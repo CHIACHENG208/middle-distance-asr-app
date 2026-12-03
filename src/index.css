@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-top {
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+}
+
+/* 深色主題全域高對比適配（不影響列印樣式） */
+@media screen {
+  html.dark body {
+    background-color: #0b1120;
+    color: #e2e8f0;
+  }
+
+  html.dark .bg-slate-50 {
+    background-color: #0b1120;
+  }
+
+  html.dark main .bg-white,
+  html.dark nav.fixed.bg-white,
+  html.dark aside.bg-white {
+    background-color: #111827;
+  }
+
+  html.dark main .bg-slate-50,
+  html.dark main .bg-slate-50\/70,
+  html.dark aside.bg-white .bg-slate-50 {
+    background-color: #1e293b;
+  }
+
+  html.dark main .bg-slate-100 {
+    background-color: #273549;
+  }
+
+  html.dark main .border-slate-200,
+  html.dark main .border-slate-200\/80,
+  html.dark main .border-slate-100,
+  html.dark main .border-slate-300,
+  html.dark nav.fixed.border-slate-200,
+  html.dark aside.bg-white .border-slate-200 {
+    border-color: #334155;
+  }
+
+  html.dark main .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #1e293b;
+  }
+
+  html.dark main .text-slate-900,
+  html.dark aside.bg-white .text-slate-900 {
+    color: #f8fafc;
+  }
+
+  html.dark main .text-slate-800,
+  html.dark main .text-slate-700,
+  html.dark aside.bg-white .text-slate-700 {
+    color: #e2e8f0;
+  }
+
+  html.dark main .text-slate-600,
+  html.dark main .text-slate-500,
+  html.dark aside.bg-white .text-slate-500 {
+    color: #94a3b8;
+  }
+
+  html.dark main input:not([type='checkbox']):not([type='radio']),
+  html.dark main select,
+  html.dark main textarea {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-color: #475569;
+  }
+
+  html.dark main svg line[stroke='#e2e8f0'] {
+    stroke: #334155;
+  }
+
+  html.dark main svg .fill-slate-800 {
+    fill: #f1f5f9;
+  }
+
+  html.dark main svg .fill-slate-600 {
+    fill: #cbd5e1;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding-bottom: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

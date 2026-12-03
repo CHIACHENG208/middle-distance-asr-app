@@ -1,0 +1,660 @@
+import { createClient } from '@supabase/supabase-js';
+import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroups';
+import { JUMP_WORKOUTS } from '../data/jumpWorkouts';
+import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
+import { parseTimeToSec } from '../engine/physiology';
+
+/**
+ * 自動清理 Supabase Project URL 尾端誤填的 /rest/v1/ 或斜線，防止雙重路徑 404
+ */
+export function sanitizeSupabaseUrl(rawUrl) {
+  return String(rawUrl || '')
+    .trim()
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+}
+
+const supabaseUrl = sanitizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL || '');
+const supabaseKey = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+
+export const isSupabaseConfigured = Boolean(
+  supabaseUrl &&
+    supabaseKey &&
+    !supabaseUrl.includes('your-project-id') &&
+    !supabaseKey.includes('your-supabase')
+);
+
+export const supabase = isSupabaseConfigured
+  ? createClient(supabaseUrl, supabaseKey)
+  : null;
+
+/**
+ * 判斷錯誤是否為 Supabase 尚未執行 schema.sql 建表或建立 RPC 函式
+ */
+export function isSchemaMissingError(err) {
+  const code = String(err?.code || '');
+  const msg = String(err?.message || '');
+  return (
+    code === 'PGRST205' ||
+    code === 'PGRST204' ||
+    code === 'PGRST202' ||
+    code === '42P01' ||
+    code === '42883' ||
+    code === '42703' ||
+    msg.includes('schema cache') ||
+    msg.includes('Could not find the table') ||
+    msg.includes('Could not find the function') ||
+    msg.includes('Could not find the')
+  );
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isUuid(val) {
+  return UUID_RE.test(String(val || ''));
+}
+
+// ==========================================
+// 1. 教練帳密登入驗證 & 密碼修改 (Supabase RPC)
+// ==========================================
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+// 僅供 Supabase 尚未執行 schema.sql 建立 RPC 前之離線雜湊預檢（正式連線一律經 Supabase RPC 驗證）
+const FALLBACK_CRED_DIGEST =
+  '02c69371a2735959a461ec7739e54a0a38f1e031d4e07aac456f95fb2e41aef0';
+
+export async function verifyCoachLogin(username, password) {
+  const u = String(username || '').trim();
+  const p = String(password || '');
+
+  if (supabase) {
+    const { data, error } = await supabase.rpc('verify_coach_login', {
+      p_user: u,
+      p_pass: p,
+    });
+    if (!error) {
+      return { ok: Boolean(data), source: 'supabase_rpc' };
+    }
+    if (!isSchemaMissingError(error)) {
+      throw error;
+    }
+  }
+
+  // 若資料庫尚未初始化 RPC，使用雜湊預檢避免教練在執行 SQL 前被鎖在外面
+  const digest = await sha256Hex(`${u}:${p}`);
+  return { ok: digest === FALLBACK_CRED_DIGEST, source: 'fallback_uninitialized' };
+}
+
+export async function updateCoachPassword(oldPass, newPass) {
+  if (!supabase) {
+    throw new Error('尚未連線 Supabase 雲端資料庫，無法修改雲端密碼');
+  }
+  const { data, error } = await supabase.rpc('update_coach_password', {
+    p_old_pass: String(oldPass || ''),
+    p_new_pass: String(newPass || ''),
+  });
+  if (error) {
+    if (isSchemaMissingError(error)) {
+      throw new Error('請先至 Supabase SQL Editor 執行 supabase/schema.sql 建立密碼更新函式');
+    }
+    throw error;
+  }
+  return Boolean(data);
+}
+
+// ==========================================
+// 2. 資料表與前端模型雙向映射 (athletes / training_logs / workouts)
+// ==========================================
+
+function extractPbMark(personalBests, eventNames) {
+  const list = Array.isArray(personalBests) ? personalBests : [];
+  const found = list.find((item) => eventNames.includes(item.event));
+  return found?.mark?.trim() || '-';
+}
+
+export function dbLogToApp(row) {
+  return {
+    id: row.id,
+    externalId: row.external_id || null,
+    date: row.log_date,
+    source: row.source || 'Manual',
+    note: row.title || '一般訓練',
+    distanceKm: row.distance_km !== null && row.distance_km !== undefined ? Number(row.distance_km) : undefined,
+    durationMin: row.duration_min !== null && row.duration_min !== undefined ? Number(row.duration_min) : 0,
+    avgHr: row.avg_hr !== null && row.avg_hr !== undefined ? Number(row.avg_hr) : 0,
+    cr10: row.cr10 !== null && row.cr10 !== undefined ? Number(row.cr10) : 4,
+    doms: row.doms !== null && row.doms !== undefined ? Number(row.doms) : 1,
+    shoeName: row.shoe_name || undefined,
+    hrvMs: row.hrv_ms !== null && row.hrv_ms !== undefined ? Number(row.hrv_ms) : undefined,
+    sleepHours: row.sleep_hours !== null && row.sleep_hours !== undefined ? Number(row.sleep_hours) : undefined,
+    trimp: row.trimp !== null && row.trimp !== undefined ? Number(row.trimp) : undefined,
+  };
+}
+
+export function appLogToDb(athleteId, log) {
+  const payload = {
+    athlete_id: athleteId,
+    log_date: log.date || new Date().toISOString().slice(0, 10),
+    source: log.source || 'Manual',
+    title: log.note || log.title || '一般訓練',
+    distance_km: Number(log.distanceKm) > 0 ? Number(log.distanceKm) : null,
+    duration_min: Number(log.durationMin) > 0 ? Number(log.durationMin) : null,
+    avg_hr: Number(log.avgHr) > 0 ? Math.round(Number(log.avgHr)) : null,
+    cr10: Number.isFinite(Number(log.cr10)) ? Math.max(0, Math.min(10, Math.round(Number(log.cr10)))) : null,
+    doms: Number.isFinite(Number(log.doms)) ? Math.max(1, Math.min(5, Math.round(Number(log.doms)))) : null,
+    shoe_name: log.shoeName || null,
+    hrv_ms: Number(log.hrvMs) > 10 ? Math.round(Number(log.hrvMs)) : null,
+    sleep_hours: Number(log.sleepHours) > 0 ? Number(log.sleepHours) : null,
+    trimp: Number.isFinite(Number(log.trimp)) ? Number(log.trimp) : null,
+  };
+  if (log.externalId) payload.external_id = log.externalId;
+  return payload;
+}
+
+export function dbAthleteToApp(row, logs = []) {
+  const tel = row.telemetry && typeof row.telemetry === 'object' ? row.telemetry : {};
+
+  // 由獨立欄位與 telemetry.personalBests 組裝完整 PB 清單
+  let personalBests = Array.isArray(tel.personalBests) ? tel.personalBests : [];
+  if (personalBests.length === 0) {
+    const built = [];
+    if (row.pb_800m && row.pb_800m !== '-') built.push({ id: `pb-${row.id}-800`, event: '800m', mark: row.pb_800m });
+    if (row.pb_1500m && row.pb_1500m !== '-') built.push({ id: `pb-${row.id}-1500`, event: '1500m', mark: row.pb_1500m });
+    if (row.pb_3000m && row.pb_3000m !== '-') built.push({ id: `pb-${row.id}-3000`, event: '3000m', mark: row.pb_3000m });
+    if (row.pb_2000msc && row.pb_2000msc !== '-') built.push({ id: `pb-${row.id}-2000sc`, event: '2000m障礙', mark: row.pb_2000msc });
+    personalBests = built;
+  }
+
+  const parsed1500 =
+    Number(row.target_1500_sec) > 0
+      ? Number(row.target_1500_sec)
+      : parseTimeToSec(row.pb_1500m) || 300;
+  const parsed800 =
+    Number(row.target_800_sec) > 0
+      ? Number(row.target_800_sec)
+      : parseTimeToSec(row.pb_800m) || Math.round(parsed1500 * 0.51);
+
+  const mappedLogs = (Array.isArray(logs) ? logs : []).map(dbLogToApp);
+
+  // 若最新 log 具備 HRV / sleep / DOMS，覆蓋為最新狀態
+  const latestLog = mappedLogs.length > 0 ? mappedLogs[mappedLogs.length - 1] : null;
+  const baseHrv = tel.hrv || {};
+  const baseSleep = tel.sleep || {};
+  const baseSubj = tel.subjective || {};
+
+  return normalizeAthleteTelemetry({
+    id: row.id,
+    name: row.name,
+    groupId: row.group_id || tel.groupId || 'distance',
+    specialtyMetrics:
+      row.specialty_metrics && Object.keys(row.specialty_metrics).length > 0
+        ? row.specialty_metrics
+        : tel.specialtyMetrics || {},
+    grade: row.grade || '國二',
+    sex: row.sex || 'male',
+    age: Number(row.age) || 14,
+    heightCm: Number(tel.heightCm) || (row.sex === 'female' ? 158 : 168),
+    weightKg: Number(tel.weightKg) || (row.sex === 'female' ? 46 : 54),
+    rhrBaseline: Number(tel.rhrBaseline) || 52,
+    hrMaxMeasured: Number(tel.hrMaxMeasured) > 100 ? Number(tel.hrMaxMeasured) : null,
+    cpWatts: Number(tel.cpWatts) || 0,
+    mainEvent: row.main_event || '1500m',
+    profileOverride: tel.profileOverride || 'auto',
+    masMethod: row.mas_method || '3000m',
+    masValue: Number(row.mas_value) || 720,
+    mssMethod: row.mss_method || '30m_fly',
+    mssValue: Number(row.mss_value) || (row.sex === 'female' ? 4.2 : 3.8),
+    mssStatus: row.mss_status || 'estimated',
+    handTimedAdjust: Boolean(tel.handTimedAdjust),
+    target800Sec: parsed800,
+    target1500Sec: parsed1500,
+    vdotRef: Number(row.vdot_ref) || null,
+    personalBests,
+    notes: row.notes || '',
+    intervalsAthleteId: row.intervals_athlete_id || '',
+    intervalsApiKey: tel.intervalsApiKey || '',
+    lastGarminSyncAt: tel.lastGarminSyncAt || null,
+    hrv: {
+      ...baseHrv,
+      todayRmssd: latestLog?.hrvMs ?? baseHrv.todayRmssd,
+    },
+    sleep: {
+      ...baseSleep,
+      hours: latestLog?.sleepHours ?? baseSleep.hours,
+    },
+    aerobicTest: tel.aerobicTest,
+    biomechanics: tel.biomechanics,
+    subjective: {
+      ...baseSubj,
+      cr10: latestLog?.cr10 ?? baseSubj.cr10,
+      doms: latestLog?.doms ?? baseSubj.doms,
+      durationMin: latestLog?.durationMin ?? baseSubj.durationMin,
+      avgHr: latestLog?.avgHr ?? baseSubj.avgHr,
+    },
+    gear: tel.gear,
+    injuryStatus: tel.injuryStatus,
+    pmcInitial: tel.pmcInitial,
+    environment: tel.environment,
+    trainingLog: mappedLogs,
+  });
+}
+
+export function appAthleteToDb(athlete, { includeV21Columns = true } = {}) {
+  const norm = normalizeAthleteTelemetry(athlete);
+  const pb800 = extractPbMark(norm.personalBests, ['800m']);
+  const pb1500 = extractPbMark(norm.personalBests, ['1500m']);
+  const pb3000 = extractPbMark(norm.personalBests, ['3000m']);
+  const pb2000sc = extractPbMark(norm.personalBests, ['2000m障礙', '2000mSC']);
+
+  const dbRow = {
+    name: norm.name,
+    grade: norm.grade || '國二',
+    sex: norm.sex || 'male',
+    age: Number(norm.age) || 14,
+    main_event: norm.mainEvent || '1500m',
+    mas_method: norm.masMethod || '3000m',
+    mas_value: Number(norm.masValue) || 720,
+    mss_method: norm.mssMethod || '30m_fly',
+    mss_value: Number(norm.mssValue) || (norm.sex === 'female' ? 4.2 : 3.8),
+    mss_status: norm.mssStatus || 'estimated',
+    pb_800m: pb800,
+    pb_1500m: pb1500,
+    pb_3000m: pb3000,
+    pb_2000msc: pb2000sc,
+    target_800_sec: Number(norm.target800Sec) || null,
+    target_1500_sec: Number(norm.target1500Sec) || null,
+    vdot_ref: Number(norm.vdotRef) || null,
+    intervals_athlete_id: norm.intervalsAthleteId || null,
+    notes: norm.notes || '',
+    telemetry: {
+      groupId: norm.groupId || 'distance',
+      specialtyMetrics: norm.specialtyMetrics || {},
+      heightCm: norm.heightCm,
+      weightKg: norm.weightKg,
+      rhrBaseline: norm.rhrBaseline,
+      hrMaxMeasured: norm.hrMaxMeasured,
+      cpWatts: norm.cpWatts,
+      profileOverride: norm.profileOverride,
+      handTimedAdjust: norm.handTimedAdjust,
+      personalBests: norm.personalBests,
+      hrv: norm.hrv,
+      sleep: norm.sleep,
+      environment: norm.environment,
+      aerobicTest: norm.aerobicTest,
+      biomechanics: norm.biomechanics,
+      subjective: norm.subjective,
+      gear: norm.gear,
+      injuryStatus: norm.injuryStatus,
+      pmcInitial: norm.pmcInitial,
+      intervalsApiKey: norm.intervalsApiKey || '',
+      lastGarminSyncAt: norm.lastGarminSyncAt || null,
+    },
+    updated_at: new Date().toISOString(),
+  };
+
+  if (includeV21Columns) {
+    dbRow.group_id = norm.groupId || 'distance';
+    dbRow.specialty_metrics = norm.specialtyMetrics || {};
+  }
+
+  if (isUuid(norm.id)) {
+    dbRow.id = norm.id;
+  }
+  return dbRow;
+}
+
+// ==========================================
+// 3. Supabase CRUD 函式（含 v2.1 training_groups 與無痛向下相容重試）
+// ==========================================
+
+export async function fetchTrainingGroups() {
+  if (!supabase) return { groups: null, schemaReady: false };
+  const { data, error } = await supabase
+    .from('training_groups')
+    .select('*')
+    .order('sort_order', { ascending: true });
+  if (error) {
+    if (isSchemaMissingError(error)) {
+      return { groups: null, schemaReady: false };
+    }
+    throw error;
+  }
+  return {
+    groups: (data || []).map((g, idx) => normalizeTrainingGroup(g, idx + 1)),
+    schemaReady: true,
+  };
+}
+
+export async function upsertTrainingGroup(group) {
+  if (!supabase) return null;
+  const norm = normalizeTrainingGroup(group);
+  const { data, error } = await supabase
+    .from('training_groups')
+    .upsert(norm, { onConflict: 'id' })
+    .select()
+    .single();
+  if (error) throw error;
+  return normalizeTrainingGroup(data);
+}
+
+export async function deleteTrainingGroupDb(groupId) {
+  if (!supabase) return;
+  const { error } = await supabase.from('training_groups').delete().eq('id', groupId);
+  if (error) throw error;
+}
+
+export async function fetchAthletes() {
+  if (!supabase) return [];
+  const [{ data: athRows, error: athErr }, { data: logRows, error: logErr }] =
+    await Promise.all([
+      supabase.from('athletes').select('*').order('created_at', { ascending: true }),
+      supabase.from('training_logs').select('*').order('log_date', { ascending: true }),
+    ]);
+
+  if (athErr) throw athErr;
+  const logsByAth = new Map();
+  if (!logErr && Array.isArray(logRows)) {
+    for (const row of logRows) {
+      const list = logsByAth.get(row.athlete_id) || [];
+      list.push(row);
+      logsByAth.set(row.athlete_id, list);
+    }
+  }
+
+  return (athRows || []).map((row) => dbAthleteToApp(row, logsByAth.get(row.id) || []));
+}
+
+export async function upsertAthlete(athletePayload) {
+  if (!supabase) throw new Error('尚未設定 Supabase 連線');
+  const buildRow = (includeV21Columns) =>
+    athletePayload.mas_method !== undefined
+      ? { ...athletePayload, updated_at: new Date().toISOString() }
+      : appAthleteToDb(athletePayload, { includeV21Columns });
+
+  const execute = async (row) => {
+    const query = row.id
+      ? supabase.from('athletes').upsert(row, { onConflict: 'id' }).select().single()
+      : supabase.from('athletes').insert(row).select().single();
+    return query;
+  };
+
+  let { data, error } = await execute(buildRow(true));
+  if (error && isSchemaMissingError(error)) {
+    // 若尚未執行 v2.1 migration_v2.1.sql，自動降級移除 group_id / specialty_metrics 欄位並以 telemetry JSONB 無損保存
+    const fallbackRow = buildRow(false);
+    delete fallbackRow.group_id;
+    delete fallbackRow.specialty_metrics;
+    ({ data, error } = await execute(fallbackRow));
+  }
+  if (error) throw error;
+  return dbAthleteToApp(data, []);
+}
+
+export async function deleteAthleteDb(athleteId) {
+  if (!supabase || !isUuid(athleteId)) return;
+  const { error } = await supabase.from('athletes').delete().eq('id', athleteId);
+  if (error) throw error;
+}
+
+export async function fetchTrainingLogs(athleteId) {
+  if (!supabase || !isUuid(athleteId)) return [];
+  const { data, error } = await supabase
+    .from('training_logs')
+    .select('*')
+    .eq('athlete_id', athleteId)
+    .order('log_date', { ascending: true });
+  if (error) throw error;
+  return (data || []).map(dbLogToApp);
+}
+
+export async function addTrainingLog(athleteId, logPayload) {
+  if (!supabase || !isUuid(athleteId)) return null;
+  const dbRow =
+    logPayload.log_date !== undefined ? logPayload : appLogToDb(athleteId, logPayload);
+  const { data, error } = await supabase
+    .from('training_logs')
+    .insert(dbRow)
+    .select()
+    .single();
+  if (error) throw error;
+  return dbLogToApp(data);
+}
+
+export async function upsertTrainingLogsBatch(athleteId, records = []) {
+  if (!supabase || !isUuid(athleteId) || !Array.isArray(records) || records.length === 0) {
+    return [];
+  }
+  const dbRows = records.map((r) =>
+    r.log_date !== undefined
+      ? {
+          athlete_id: athleteId,
+          external_id: r.external_id || r.externalId || null,
+          log_date: r.log_date,
+          source: r.source || 'Garmin',
+          title: r.title || 'Garmin 訓練',
+          distance_km: r.distance_km ?? null,
+          duration_min: r.duration_min ?? null,
+          avg_hr: r.avg_hr ?? null,
+          trimp: r.trimp ?? null,
+          hrv_ms: r.hrv_ms ?? null,
+          sleep_hours: r.sleep_hours ?? null,
+          ctl: r.ctl ?? null,
+          atl: r.atl ?? null,
+          tsb: r.tsb ?? null,
+          acwr: r.acwr ?? null,
+        }
+      : appLogToDb(athleteId, r)
+  );
+
+  const withExternal = dbRows.filter((r) => Boolean(r.external_id));
+  const withoutExternal = dbRows.filter((r) => !r.external_id);
+  const saved = [];
+
+  if (withExternal.length > 0) {
+    const { data, error } = await supabase
+      .from('training_logs')
+      .upsert(withExternal, { onConflict: 'external_id' })
+      .select();
+    if (error) throw error;
+    if (Array.isArray(data)) saved.push(...data.map(dbLogToApp));
+  }
+  if (withoutExternal.length > 0) {
+    const { data, error } = await supabase
+      .from('training_logs')
+      .insert(withoutExternal)
+      .select();
+    if (error) throw error;
+    if (Array.isArray(data)) saved.push(...data.map(dbLogToApp));
+  }
+  return saved;
+}
+
+export async function deleteTrainingLogByRef(athleteId, { id, externalId } = {}) {
+  if (!supabase || !isUuid(athleteId)) return;
+  if (externalId) {
+    const { error } = await supabase
+      .from('training_logs')
+      .delete()
+      .eq('athlete_id', athleteId)
+      .eq('external_id', externalId);
+    if (error) throw error;
+    return;
+  }
+  if (id && isUuid(id)) {
+    const { error } = await supabase
+      .from('training_logs')
+      .delete()
+      .eq('athlete_id', athleteId)
+      .eq('id', id);
+    if (error) throw error;
+  }
+}
+
+export async function updateTrainingLogByRef(athleteId, { id, externalId } = {}, patch = {}) {
+  if (!supabase || !isUuid(athleteId)) return;
+  const dbPatch = {};
+  if (patch.note !== undefined || patch.title !== undefined) {
+    dbPatch.title = patch.note ?? patch.title;
+  }
+  if (patch.distanceKm !== undefined) {
+    dbPatch.distance_km = Number(patch.distanceKm) >= 0 ? Number(patch.distanceKm) : null;
+  }
+  if (patch.durationMin !== undefined) {
+    dbPatch.duration_min = Number(patch.durationMin) > 0 ? Number(patch.durationMin) : null;
+  }
+  if (patch.avgHr !== undefined) {
+    dbPatch.avg_hr = Number(patch.avgHr) > 0 ? Math.round(Number(patch.avgHr)) : null;
+  }
+  if (Object.keys(dbPatch).length === 0) return;
+
+  if (externalId) {
+    const { error } = await supabase
+      .from('training_logs')
+      .update(dbPatch)
+      .eq('athlete_id', athleteId)
+      .eq('external_id', externalId);
+    if (error) throw error;
+    return;
+  }
+  if (id && isUuid(id)) {
+    const { error } = await supabase
+      .from('training_logs')
+      .update(dbPatch)
+      .eq('athlete_id', athleteId)
+      .eq('id', id);
+    if (error) throw error;
+  }
+}
+
+export async function fetchSyncAuditLogs(athleteId = null, limit = 10) {
+  if (!supabase) return [];
+  let query = supabase
+    .from('sync_audit_logs')
+    .select('*')
+    .order('synced_at', { ascending: false })
+    .limit(limit);
+  if (athleteId && isUuid(athleteId)) {
+    query = query.eq('athlete_id', athleteId);
+  }
+  const { data, error } = await query;
+  if (error) {
+    if (isSchemaMissingError(error)) return [];
+    throw error;
+  }
+  return data || [];
+}
+
+export async function insertSyncAuditLog(entry) {
+  if (!supabase || !isUuid(entry?.athlete_id)) return null;
+  const { data, error } = await supabase
+    .from('sync_audit_logs')
+    .insert(entry)
+    .select()
+    .maybeSingle();
+  if (error) {
+    if (isSchemaMissingError(error)) return null;
+    throw error;
+  }
+  return data;
+}
+
+export async function syncJumpWorkoutsToSupabase() {
+  if (!supabase) throw new Error('尚未設定 Supabase 連線');
+  const rowsWithGroups = JUMP_WORKOUTS.map((w) => ({
+    id: w.id,
+    code: w.code,
+    name: w.name,
+    goal: w.goal,
+    phases: w.phases,
+    is_extended: Boolean(w.isExtended),
+    group_ids: w.group_ids,
+    payload: {
+      ...w,
+      groupIds: w.group_ids,
+    },
+    updated_at: new Date().toISOString(),
+  }));
+
+  let { error } = await supabase.from('workouts').upsert(rowsWithGroups, { onConflict: 'id' });
+  if (error && isSchemaMissingError(error)) {
+    const fallbackRows = rowsWithGroups.map(({ group_ids: _ignored, ...rest }) => rest);
+    ({ error } = await supabase.from('workouts').upsert(fallbackRows, { onConflict: 'id' }));
+  }
+  if (error) throw error;
+  return rowsWithGroups.length;
+}
+
+export async function fetchWorkouts() {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('workouts')
+    .select('*')
+    .order('code', { ascending: true });
+  if (error) throw error;
+  return (data || []).map((row) => {
+    const merged = {
+      ...(row.payload || {}),
+      id: row.id,
+      code: row.code,
+      name: row.name,
+      goal: row.goal,
+      phases: Array.isArray(row.phases) ? row.phases : row.payload?.phases || [],
+      isExtended: Boolean(row.is_extended),
+    };
+    const gIds = Array.isArray(row.group_ids) && row.group_ids.length > 0
+      ? row.group_ids
+      : getWorkoutGroupIds(merged);
+    return { ...merged, groupIds: gIds };
+  });
+}
+
+export async function upsertWorkout(workout) {
+  if (!supabase) return;
+  const gIds = getWorkoutGroupIds(workout);
+  const basePayload = {
+    id: workout.id,
+    code: workout.code,
+    name: workout.name,
+    goal: workout.goal,
+    phases: workout.phases || [],
+    is_extended: Boolean(workout.isExtended),
+    payload: { ...workout, groupIds: gIds },
+    updated_at: new Date().toISOString(),
+  };
+
+  let { error } = await supabase
+    .from('workouts')
+    .upsert({ ...basePayload, group_ids: gIds }, { onConflict: 'id' });
+  if (error && isSchemaMissingError(error)) {
+    ({ error } = await supabase
+      .from('workouts')
+      .upsert(basePayload, { onConflict: 'id' }));
+  }
+  if (error) throw error;
+}
+
+export async function deleteWorkoutDb(workoutId) {
+  if (!supabase) return;
+  const { error } = await supabase.from('workouts').delete().eq('id', workoutId);
+  if (error) throw error;
+}
+
+export async function fetchAppConfig() {
+  if (!supabase) return {};
+  const { data, error } = await supabase.from('app_config').select('key, value');
+  if (error) throw error;
+  return Object.fromEntries((data || []).map((row) => [row.key, row.value]));
+}
+
+export async function updateAppConfig(key, value) {
+  if (!supabase) return;
+  const { error } = await supabase
+    .from('app_config')
+    .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (error) throw error;
+}

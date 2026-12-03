@@ -1,0 +1,455 @@
+import { DEFAULT_ATHLETES } from '../data/defaultAthletes';
+import { DEFAULT_TRAINING_GROUPS, normalizeTrainingGroup } from '../data/defaultGroups';
+import { ALL_DEFAULT_WORKOUTS, JUMP_WORKOUTS } from '../data/defaultWorkouts';
+import {
+  buildDefaultWeeklyHistory,
+  buildWeeklyTemplate,
+  normalizeWeeklyPlan,
+} from '../data/defaultWeeklyPlan';
+import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
+
+export const STORAGE_KEY = 'md_asr_coach_app_v1';
+export const SCHEMA_VERSION = 8;
+
+export const DEFAULT_DASHBOARD_WIDGETS = [
+  { id: 'athlete_strip', label: '選手核心狀態條', enabled: true, order: 1 },
+  { id: 'readiness_banner', label: '準備度 (<60警示)', enabled: true, order: 2 },
+  { id: 'watch_sync_audit', label: '手錶匯入檢核卡', enabled: true, order: 3 },
+  { id: 'pmc_chart', label: 'PMC 體能疲勞走勢', enabled: true, order: 4 },
+  { id: 'hrv_personal_band', label: 'HRV 個人平均通道', enabled: true, order: 5 },
+  { id: 'specialty_metrics', label: '分組專項指標 (LSS/GCT/1RM)', enabled: true, order: 6 },
+  { id: 'quick_assign', label: '課表快速指派區', enabled: true, order: 7 },
+];
+
+export const DEFAULT_VISIBLE_WORKOUT_COLUMNS = [
+  'code',
+  'name',
+  'structure',
+  'intensity',
+  't200',
+  't400',
+  'recovery',
+  'copy',
+];
+
+export const DEFAULT_APP_CONFIG = {
+  site_brand: {
+    title: '明德田徑訓練課表管理系統',
+  },
+  athlete_ui: {
+    show_acwr: true,
+    show_hrv: true,
+    show_trimp: false,
+    show_sleep: true,
+    allow_self_sync: true,
+    announcement: '歡迎使用明德田徑訓練系統，練完請記得回報 CR-10 與 DOMS！',
+  },
+  thresholds: {
+    readiness_alert: 60,
+    acwr_warning: 1.3,
+    acwr_danger: 1.5,
+    dew_point_alert: 16.5,
+    hrv_sd_multiplier: 1.0,
+    hrv_min_pct_band: 0.1,
+    hrv_window_days: 60,
+  },
+  watch_sync_rules: {
+    allowed_activity_types: [
+      'Run',
+      'Track',
+      'WeightTraining',
+      'Workout',
+      'VirtualRun',
+      'TrailRun',
+    ],
+    default_sync_days: 7,
+    auto_show_audit_drawer: true,
+  },
+  coach_ui_layout: {
+    sidebarMode: 'expanded', // 'expanded' | 'narrow' | 'collapsed'
+    headerDensity: 'compact', // 'full' | 'compact' | 'hidden'
+    tableDensity: 'compact', // 'ultra_compact' | 'compact' | 'comfortable'
+    workoutViewMode: 'table', // 'table' | 'grid'
+    gridColumns: 3, // 2 | 3 | 4
+    visibleWorkoutColumns: [...DEFAULT_VISIBLE_WORKOUT_COLUMNS],
+    dashboardWidgets: DEFAULT_DASHBOARD_WIDGETS.map((w) => ({ ...w })),
+  },
+  shoe_options: [
+    '日常有氧慢跑鞋',
+    '碳板競速鞋',
+    '田徑釘鞋',
+    '恢復緩震鞋',
+  ],
+};
+
+const DEMO_SHOE_IDS = new Set([
+  'shoe-1',
+  'shoe-2',
+  'shoe-3',
+  'hzc-shoe-1',
+  'hzc-shoe-2',
+  'hzh-shoe-1',
+  'hzh-shoe-2',
+  'hyr-shoe-1',
+  'hyr-shoe-2',
+  'cxy-shoe-1',
+  'cxy-shoe-2',
+  'yyj-shoe-1',
+  'yyj-shoe-2',
+]);
+
+const DEMO_LOG_IDS = new Set([
+  'hzc-l1',
+  'hzc-l2',
+  'hzc-l3',
+  'hzh-l1',
+  'hzh-l2',
+  'hzh-l3',
+  'hyr-l1',
+  'hyr-l2',
+  'cxy-l1',
+  'cxy-l2',
+  'yyj-l1',
+  'yyj-l2',
+]);
+
+const DEMO_HIST_IDS = new Set(['hist-w1', 'hist-w2', 'hist-w3']);
+
+export function stripDemoDataFromAthlete(raw) {
+  if (!raw || typeof raw !== 'object') return raw;
+  const cleanedGear = Array.isArray(raw.gear)
+    ? raw.gear.filter((g) => g && !DEMO_SHOE_IDS.has(g.id))
+    : [];
+  const cleanedLogs = Array.isArray(raw.trainingLog)
+    ? raw.trainingLog.filter((l) => l && !DEMO_LOG_IDS.has(l.id))
+    : [];
+
+  // 若為系統先前自動注入之固定 PMC 初值 (66/64, 54/52, 46/45 等) 且無實測紀錄，歸零避免污染
+  const isKnownDemoPmc =
+    cleanedLogs.length === 0 &&
+    raw.pmcInitial &&
+    ((raw.pmcInitial.ctl === 66 && raw.pmcInitial.atl === 64) ||
+      (raw.pmcInitial.ctl === 54 && raw.pmcInitial.atl === 52) ||
+      (raw.pmcInitial.ctl === 46 && raw.pmcInitial.atl === 45) ||
+      (raw.pmcInitial.ctl === 48 && raw.pmcInitial.atl === 46) ||
+      (raw.pmcInitial.ctl === 44 && raw.pmcInitial.atl === 43) ||
+      (raw.pmcInitial.ctl === 42 && raw.pmcInitial.atl === 41) ||
+      (raw.pmcInitial.ctl === 38 && raw.pmcInitial.atl === 37));
+
+  return {
+    ...raw,
+    gear: cleanedGear,
+    trainingLog: cleanedLogs,
+    pmcInitial: isKnownDemoPmc ? { ctl: 0, atl: 0 } : raw.pmcInitial || { ctl: 0, atl: 0 },
+  };
+}
+
+export function normalizeAppConfig(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const rawLayout = src.coach_ui_layout || {};
+  const rawWidgets = Array.isArray(rawLayout.dashboardWidgets)
+    ? rawLayout.dashboardWidgets
+    : null;
+
+  const mergedWidgets = DEFAULT_DASHBOARD_WIDGETS.map((def) => {
+    const found = rawWidgets?.find((w) => w && w.id === def.id);
+    return found
+      ? {
+          id: def.id,
+          label: found.label || def.label,
+          enabled: found.enabled !== false,
+          order: Number.isFinite(Number(found.order)) ? Number(found.order) : def.order,
+        }
+      : { ...def };
+  }).sort((a, b) => a.order - b.order);
+
+  return {
+    site_brand: {
+      title:
+        String(src.site_brand?.title || '').trim() ||
+        DEFAULT_APP_CONFIG.site_brand.title,
+    },
+    athlete_ui: {
+      ...DEFAULT_APP_CONFIG.athlete_ui,
+      ...(src.athlete_ui || {}),
+    },
+    thresholds: {
+      readiness_alert:
+        Number.isFinite(Number(src.thresholds?.readiness_alert)) &&
+        Number(src.thresholds?.readiness_alert) >= 20
+          ? Number(src.thresholds.readiness_alert)
+          : DEFAULT_APP_CONFIG.thresholds.readiness_alert,
+      acwr_warning:
+        Number(src.thresholds?.acwr_warning) > 0
+          ? Number(src.thresholds.acwr_warning)
+          : DEFAULT_APP_CONFIG.thresholds.acwr_warning,
+      acwr_danger:
+        Number(src.thresholds?.acwr_danger) > 0
+          ? Number(src.thresholds.acwr_danger)
+          : DEFAULT_APP_CONFIG.thresholds.acwr_danger,
+      dew_point_alert:
+        Number.isFinite(Number(src.thresholds?.dew_point_alert))
+          ? Number(src.thresholds.dew_point_alert)
+          : DEFAULT_APP_CONFIG.thresholds.dew_point_alert,
+      hrv_sd_multiplier:
+        Number(src.thresholds?.hrv_sd_multiplier) > 0
+          ? Number(src.thresholds.hrv_sd_multiplier)
+          : DEFAULT_APP_CONFIG.thresholds.hrv_sd_multiplier,
+      hrv_min_pct_band:
+        Number(src.thresholds?.hrv_min_pct_band) > 0
+          ? Number(src.thresholds.hrv_min_pct_band)
+          : DEFAULT_APP_CONFIG.thresholds.hrv_min_pct_band,
+      hrv_window_days:
+        Number(src.thresholds?.hrv_window_days) >= 7
+          ? Number(src.thresholds.hrv_window_days)
+          : DEFAULT_APP_CONFIG.thresholds.hrv_window_days,
+    },
+    watch_sync_rules: {
+      allowed_activity_types:
+        Array.isArray(src.watch_sync_rules?.allowed_activity_types) &&
+        src.watch_sync_rules.allowed_activity_types.length > 0
+          ? src.watch_sync_rules.allowed_activity_types.map((s) => String(s).trim()).filter(Boolean)
+          : [...DEFAULT_APP_CONFIG.watch_sync_rules.allowed_activity_types],
+      default_sync_days:
+        Number(src.watch_sync_rules?.default_sync_days) > 0
+          ? Number(src.watch_sync_rules.default_sync_days)
+          : DEFAULT_APP_CONFIG.watch_sync_rules.default_sync_days,
+      auto_show_audit_drawer:
+        src.watch_sync_rules?.auto_show_audit_drawer !== undefined
+          ? Boolean(src.watch_sync_rules.auto_show_audit_drawer)
+          : DEFAULT_APP_CONFIG.watch_sync_rules.auto_show_audit_drawer,
+    },
+    coach_ui_layout: {
+      sidebarMode: ['expanded', 'narrow', 'collapsed'].includes(rawLayout.sidebarMode)
+        ? rawLayout.sidebarMode
+        : DEFAULT_APP_CONFIG.coach_ui_layout.sidebarMode,
+      headerDensity: ['full', 'compact', 'hidden'].includes(rawLayout.headerDensity)
+        ? rawLayout.headerDensity
+        : DEFAULT_APP_CONFIG.coach_ui_layout.headerDensity,
+      tableDensity: ['ultra_compact', 'compact', 'comfortable'].includes(rawLayout.tableDensity)
+        ? rawLayout.tableDensity
+        : DEFAULT_APP_CONFIG.coach_ui_layout.tableDensity,
+      workoutViewMode: ['table', 'grid'].includes(rawLayout.workoutViewMode)
+        ? rawLayout.workoutViewMode
+        : DEFAULT_APP_CONFIG.coach_ui_layout.workoutViewMode,
+      gridColumns: [2, 3, 4].includes(Number(rawLayout.gridColumns))
+        ? Number(rawLayout.gridColumns)
+        : DEFAULT_APP_CONFIG.coach_ui_layout.gridColumns,
+      visibleWorkoutColumns:
+        Array.isArray(rawLayout.visibleWorkoutColumns) &&
+        rawLayout.visibleWorkoutColumns.length > 0
+          ? rawLayout.visibleWorkoutColumns
+          : [...DEFAULT_VISIBLE_WORKOUT_COLUMNS],
+      dashboardWidgets: mergedWidgets,
+    },
+    shoe_options:
+      Array.isArray(src.shoe_options) && src.shoe_options.length > 0
+        ? src.shoe_options.map((s) => String(s).trim()).filter(Boolean)
+        : [...DEFAULT_APP_CONFIG.shoe_options],
+  };
+}
+
+export function mergeJumpWorkoutsIntoList(workoutsList = []) {
+  const existingIds = new Set(workoutsList.map((w) => w.id));
+  const missingJumps = JUMP_WORKOUTS.filter((jw) => !existingIds.has(jw.id));
+  return missingJumps.length > 0 ? [...workoutsList, ...missingJumps] : workoutsList;
+}
+
+export function loadAppState() {
+  const buildDefaults = () => ({
+    schemaVersion: SCHEMA_VERSION,
+    trainingGroups: DEFAULT_TRAINING_GROUPS.map((g, idx) => normalizeTrainingGroup(g, idx + 1)),
+    athletes: DEFAULT_ATHLETES.map(normalizeAthleteTelemetry),
+    workouts: ALL_DEFAULT_WORKOUTS,
+    selectedAthleteId: DEFAULT_ATHLETES[0].id,
+    weeklyPlan: buildWeeklyTemplate('clean_empty'),
+    weeklyHistory: buildDefaultWeeklyHistory(),
+    appConfig: normalizeAppConfig(DEFAULT_APP_CONFIG),
+    completedSessions: {},
+  });
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return buildDefaults();
+
+    const parsed = JSON.parse(raw);
+    const prevSchema = Number(parsed.schemaVersion) || 0;
+    const isLegacyDemoAthletes =
+      prevSchema < 6 &&
+      Array.isArray(parsed.athletes) &&
+      parsed.athletes.every(
+        (a) => a.id === 'ath-chen-speed-800' || a.id === 'ath-lin-endur-1500'
+      );
+
+    const rawAthletes =
+      !isLegacyDemoAthletes && Array.isArray(parsed.athletes) && parsed.athletes.length > 0
+        ? parsed.athletes
+        : DEFAULT_ATHLETES;
+
+    const athletes = rawAthletes
+      .map((a) => (prevSchema < 8 ? stripDemoDataFromAthlete(a) : a))
+      .map(normalizeAthleteTelemetry);
+
+    const baseWorkouts =
+      Array.isArray(parsed.workouts) && parsed.workouts.length > 0
+        ? parsed.workouts
+        : ALL_DEFAULT_WORKOUTS;
+    const workouts = prevSchema < 8 ? mergeJumpWorkoutsIntoList(baseWorkouts) : baseWorkouts;
+
+    const selectedAthleteId = athletes.some((a) => a.id === parsed.selectedAthleteId)
+      ? parsed.selectedAthleteId
+      : athletes[0].id;
+
+    // 若舊版為內建 SPP 示範課表標題且升級至 v8，轉為乾淨未排課狀態
+    const isDefaultDemoPlan =
+      prevSchema < 8 &&
+      parsed.weeklyPlan?.title === '專項準備期 (SPP) 標準週課表' &&
+      parsed.weeklyPlan?.phaseNote ===
+        '主課間隔 48 小時安排，兼顧最大攝氧功率與專項速度耐力';
+
+    const weeklyPlan = isDefaultDemoPlan
+      ? buildWeeklyTemplate('clean_empty')
+      : normalizeWeeklyPlan(parsed.weeklyPlan);
+
+    const weeklyHistory = Array.isArray(parsed.weeklyHistory)
+      ? parsed.weeklyHistory
+          .filter((item) => !(prevSchema < 8 && DEMO_HIST_IDS.has(item?.id)))
+          .map((item) => ({
+            ...item,
+            plan: normalizeWeeklyPlan(item.plan),
+          }))
+      : buildDefaultWeeklyHistory();
+
+    const appConfig = normalizeAppConfig(parsed.appConfig);
+    const completedSessions =
+      parsed.completedSessions && typeof parsed.completedSessions === 'object'
+        ? parsed.completedSessions
+        : {};
+
+    const trainingGroups =
+      Array.isArray(parsed.trainingGroups) && parsed.trainingGroups.length > 0
+        ? parsed.trainingGroups.map((g, idx) => normalizeTrainingGroup(g, idx + 1))
+        : DEFAULT_TRAINING_GROUPS.map((g, idx) => normalizeTrainingGroup(g, idx + 1));
+
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      trainingGroups,
+      athletes,
+      workouts,
+      selectedAthleteId,
+      weeklyPlan,
+      weeklyHistory,
+      appConfig,
+      completedSessions,
+    };
+  } catch {
+    return buildDefaults();
+  }
+}
+
+export function saveAppState({
+  trainingGroups,
+  athletes,
+  workouts,
+  selectedAthleteId,
+  weeklyPlan,
+  weeklyHistory,
+  appConfig,
+  completedSessions,
+}) {
+  try {
+    const payload = {
+      schemaVersion: SCHEMA_VERSION,
+      updatedAt: new Date().toISOString(),
+      trainingGroups:
+        Array.isArray(trainingGroups) && trainingGroups.length > 0
+          ? trainingGroups
+          : DEFAULT_TRAINING_GROUPS,
+      athletes,
+      workouts,
+      selectedAthleteId,
+      weeklyPlan,
+      weeklyHistory,
+      appConfig: normalizeAppConfig(appConfig),
+      completedSessions: completedSessions || {},
+    };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // 忽略隱私模式或配額上限錯誤
+  }
+}
+
+export function validateBackupPayload(data) {
+  if (!data || typeof data !== 'object') {
+    return { ok: false, error: 'JSON 格式錯誤：頂層必須為物件。' };
+  }
+  if (!Array.isArray(data.athletes) || data.athletes.length === 0) {
+    return { ok: false, error: '備份檔缺少有效的選手名單（athletes）。' };
+  }
+  if (!Array.isArray(data.workouts) || data.workouts.length === 0) {
+    return { ok: false, error: '備份檔缺少有效的課表庫（workouts）。' };
+  }
+
+  for (const a of data.athletes) {
+    if (
+      !a.id ||
+      !a.name ||
+      !a.masMethod ||
+      !(Number(a.masValue) > 0) ||
+      !a.mssMethod ||
+      !(Number(a.mssValue) > 0)
+    ) {
+      return { ok: false, error: `選手資料欄位不完整：${a.name || '未命名選手'}` };
+    }
+  }
+  for (const w of data.workouts) {
+    if (!w.id || !w.name || !w.goal || !Array.isArray(w.segments) || w.segments.length === 0) {
+      return { ok: false, error: `課表資料欄位不完整：${w.name || '未命名課表'}` };
+    }
+  }
+
+  if (data.weeklyPlan !== undefined) {
+    if (!data.weeklyPlan || !Array.isArray(data.weeklyPlan.days) || data.weeklyPlan.days.length !== 7) {
+      return { ok: false, error: '備份檔中的週課表結構無效（須包含 7 天設定）。' };
+    }
+  }
+
+  return {
+    ok: true,
+    data: {
+      ...data,
+      athletes: data.athletes.map(normalizeAthleteTelemetry),
+      appConfig: normalizeAppConfig(data.appConfig),
+    },
+  };
+}
+
+export function exportBackupJson({
+  athletes,
+  workouts,
+  selectedAthleteId,
+  weeklyPlan,
+  weeklyHistory,
+  appConfig,
+  completedSessions,
+}) {
+  const payload = {
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    athletes,
+    workouts,
+    selectedAthleteId,
+    weeklyPlan,
+    weeklyHistory,
+    appConfig: normalizeAppConfig(appConfig),
+    completedSessions: completedSessions || {},
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateTag = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `mingde-track-backup-${dateTag}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
