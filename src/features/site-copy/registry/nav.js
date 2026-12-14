@@ -4,6 +4,7 @@ export const NAV_COPY = {
   'coach.nav.weekly':    { default: '週課表',   max: 8, group: '教練端・側欄導覽' },
   'coach.nav.testing':   { default: '測驗登錄', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.technical': { default: '步點計算', max: 8, group: '教練端・側欄導覽' },
+  'coach.nav.raceday':   { default: '出賽名單', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.results':   { default: '比賽成績', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.analytics': { default: '訓練分析', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.monitor':   { default: '選手監控', max: 8, group: '教練端・側欄導覽' },

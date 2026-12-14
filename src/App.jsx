@@ -28,6 +28,7 @@ const AthleteRecordsPage = lazy(() => import('./pages/athlete/AthleteRecordsPage
 const BatchTestingPage = lazy(() => import('./pages/coach/BatchTestingPage'));
 const TechnicalTrainingPage = lazy(() => import('./pages/coach/TechnicalTrainingPage'));
 const CompetitionResultsPage = lazy(() => import('./pages/coach/CompetitionResultsPage'));
+const CoachRaceRosterPage = lazy(() => import('./features/race-day/coach/CoachRaceRosterPage'));
 const WeeklyPlannerPage = lazy(() => import('./components/WeeklyPlannerPage'));
 const AnalyticsPage = lazy(() => import('./components/AnalyticsPage'));
 const MetricsDashboard = lazy(() => import('./components/MetricsDashboard'));
@@ -383,6 +384,7 @@ function AppShell() {
             <Route path="testing" element={<BatchTestingPage />} />
             <Route path="technical" element={<TechnicalTrainingPage />} />
             <Route path="results" element={<CompetitionResultsPage />} />
+            <Route path="raceday" element={<CoachRaceRosterPage />} />
             <Route path="analytics" element={<CoachAnalyticsRoute />} />
             <Route path="monitor" element={<CoachMonitorRoute />} />
             <Route path="glossary" element={<CoachGlossaryRoute />} />

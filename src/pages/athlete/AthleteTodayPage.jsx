@@ -7,11 +7,10 @@ import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
 import { useApp } from '../../contexts/AppContext';
 import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkoutCard';
 import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
-import RaceDayWarmupCard from '../../components/athlete/RaceDayWarmupCard';
+import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
 import AthletePinModal from '../../components/modals/AthletePinModal';
 import {
   describePacingTone,
-  findImminentMeet,
   summarizeAthleteStatus,
 } from '../../features/athlete-today/todayViewModel';
 
@@ -34,6 +33,7 @@ export default function AthleteTodayPage() {
     handleSetAthletePin,
     toggleSessionCompleted,
     isSessionCompleted,
+    showToast,
   } = useApp();
 
   const navigate = useNavigate();
@@ -62,10 +62,6 @@ export default function AthleteTodayPage() {
   const statusItems = useMemo(
     () => summarizeAthleteStatus(currentAthlete, fullPhysiology, ui),
     [currentAthlete, fullPhysiology, ui]
-  );
-  const imminentMeet = useMemo(
-    () => findImminentMeet(appConfig?.competitions, todayIso, 3),
-    [appConfig?.competitions, todayIso]
   );
 
   const spec = currentAthlete?.specialtyMetrics || {};
@@ -97,13 +93,7 @@ export default function AthleteTodayPage() {
         </div>
       )}
 
-      {imminentMeet && (
-        <RaceDayWarmupCard
-          athlete={currentAthlete}
-          competitions={appConfig?.competitions || []}
-          raceDayCuesConfig={appConfig?.race_day_cues || {}}
-        />
-      )}
+      <AthleteRaceDayCard athlete={currentAthlete} showToast={showToast} />
 
       {/* 【卡 1】今日課表 */}
       <AthleteTodayWorkoutCard
@@ -169,22 +159,6 @@ export default function AthleteTodayPage() {
           ))}
         </div>
       </section>
-
-      {/* 平時真正收合比賽日熱身計算器 */}
-      {!imminentMeet && (
-        <details className="field-sheet overflow-hidden text-xs">
-          <summary className="cursor-pointer select-none px-4 py-3 font-bold text-ink hover:bg-paper">
-            比賽日熱身倒推計算（點此展開）
-          </summary>
-          <div className="border-t border-line p-3">
-            <RaceDayWarmupCard
-              athlete={currentAthlete}
-              competitions={appConfig?.competitions || []}
-              raceDayCuesConfig={appConfig?.race_day_cues || {}}
-            />
-          </div>
-        </details>
-      )}
 
       {ui.allow_self_sync !== false && isBound && (
         <div className="field-sheet flex items-center justify-between gap-2 px-4 py-2.5 text-xs">

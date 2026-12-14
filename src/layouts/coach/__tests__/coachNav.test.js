@@ -7,9 +7,10 @@ describe('側欄導覽', () => {
   const items = nav.flatMap((s) => s.items);
   const byTo = (to) => items.find((i) => i.to === to);
 
-  it('5 個分組、10 個頁面，路由不變', () => {
+  it('5 個分組、11 個頁面（含出賽名單），路由不變', () => {
     expect(nav).toHaveLength(5);
-    expect(items).toHaveLength(10);
+    expect(items).toHaveLength(11);
+    expect(byTo('/coach/raceday')?.label).toBe('出賽名單');
   });
   it('舊的 custom_labels（nav_overview）仍然生效', () => {
     expect(byTo('/coach/overview').label).toBe('今日戰情');

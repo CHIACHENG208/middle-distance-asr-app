@@ -8,7 +8,10 @@ import {
 } from '../data/defaultWeeklyPlan';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import {
-  DEFAULT_QUALIFYING_STANDARDS,
+  buildDefaultQualifyingStandards115,
+  buildQualifyingStandardRows115,
+} from '../data/qualifyingStandards115';
+import {
   DEFAULT_RACE_DAY_CUES,
 } from '../engine/seasonEngine';
 import { migrateLegacyLabels, sanitizeOverrides } from '../features/site-copy/copyModel';
@@ -89,7 +92,8 @@ export const DEFAULT_APP_CONFIG = {
     '恢復緩震鞋',
   ],
   competitions: [],
-  qualifying_standards: [...DEFAULT_QUALIFYING_STANDARDS],
+  qualifying_standards: buildQualifyingStandardRows115(),
+  qualifying_standards_115: buildDefaultQualifyingStandards115(),
   race_day_cues: { ...DEFAULT_RACE_DAY_CUES },
   custom_labels: {},
   site_copy: {},
@@ -276,7 +280,13 @@ export function normalizeAppConfig(raw) {
     qualifying_standards:
       Array.isArray(src.qualifying_standards) && src.qualifying_standards.length > 0
         ? src.qualifying_standards.filter((s) => s && s.event && s.mark)
-        : [...DEFAULT_QUALIFYING_STANDARDS],
+        : buildQualifyingStandardRows115(),
+    qualifying_standards_115:
+      src.qualifying_standards_115 &&
+      typeof src.qualifying_standards_115 === 'object' &&
+      !Array.isArray(src.qualifying_standards_115)
+        ? src.qualifying_standards_115
+        : buildDefaultQualifyingStandards115(),
     race_day_cues: {
       ...DEFAULT_RACE_DAY_CUES,
       ...(src.race_day_cues && typeof src.race_day_cues === 'object' ? src.race_day_cues : {}),
