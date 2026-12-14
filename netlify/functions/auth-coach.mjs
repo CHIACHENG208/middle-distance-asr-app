@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { hmacDerive } from './_lib/cryptoBox.mjs';
 import {
@@ -119,19 +120,25 @@ export async function handler(event) {
       return jsonRes(429, { error: '登入錯誤次數過多，請 15 分鐘後再試' });
     }
 
-    const { data: rows, error: rpcErr } = await adminDb.rpc('internal_verify_coach_password', {
-      p_username: username,
-      p_password: password,
-    });
+    const { data: candidate, error: queryErr } = await adminDb
+      .from('coach_accounts')
+      .select(
+        'id, username, display_name, password_hash, role, auth_user_id, allowed_group_ids, permissions, is_active, must_change_password'
+      )
+      .ilike('username', username.trim())
+      .maybeSingle();
 
-    if (rpcErr && (rpcErr.code === 'PGRST202' || rpcErr.code === '42883' || rpcErr.code === '42P01')) {
+    if (queryErr && (queryErr.code === 'PGRST205' || queryErr.code === '42P01')) {
       return jsonRes(503, {
         error: '資料庫尚未執行 migration_v4_01_security_core.sql',
         code: 'V4_CUTOVER_PENDING',
       });
     }
 
-    const coach = !rpcErr && Array.isArray(rows) ? rows[0] : null;
+    const passwordOk =
+      Boolean(candidate?.password_hash) &&
+      (await bcrypt.compare(password, candidate.password_hash).catch(() => false));
+    const coach = passwordOk ? candidate : null;
 
     if (!coach || !coach.is_active) {
       await Promise.all([
@@ -229,16 +236,17 @@ export async function handler(event) {
       });
     }
 
-    const { data: rows } = await adminDb.rpc('internal_verify_coach_password', {
-      p_username: caller.coach.username,
-      p_password: currentPassword,
-    });
-    if (!rows?.length) return jsonRes(401, { error: '目前密碼不正確' });
+    const { data: currentRow } = await adminDb
+      .from('coach_accounts')
+      .select('id, password_hash')
+      .eq('id', caller.coach.id)
+      .maybeSingle();
+    const curOk =
+      Boolean(currentRow?.password_hash) &&
+      (await bcrypt.compare(currentPassword, currentRow.password_hash).catch(() => false));
+    if (!curOk) return jsonRes(401, { error: '目前密碼不正確' });
 
-    const { data: newHash, error: hashErr } = await adminDb.rpc('internal_hash_secret', {
-      p_plain: newPassword,
-    });
-    if (hashErr || !newHash) return jsonRes(500, { error: '密碼雜湊更新失敗' });
+    const newHash = await bcrypt.hash(newPassword, 12);
 
     await adminDb
       .from('coach_accounts')

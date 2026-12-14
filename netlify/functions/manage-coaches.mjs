@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { clearRateLimit, jsonRes, verifyCaller, writeAuditLog } from './_lib/verifyCaller.mjs';
 
@@ -102,10 +103,7 @@ export async function handler(event) {
     const { username, display_name, role, allowed_group_ids, permissions } = parsed.data;
     const tempPassword = generateInitialPassword(10);
 
-    const { data: pwdHash, error: hashErr } = await adminDb.rpc('internal_hash_secret', {
-      p_plain: tempPassword,
-    });
-    if (hashErr || !pwdHash) return jsonRes(500, { error: '建立初始密碼失敗' });
+    const pwdHash = await bcrypt.hash(tempPassword, 12);
 
     const defaultPerms =
       role === 'physio'
@@ -228,7 +226,7 @@ export async function handler(event) {
     if (!target) return jsonRes(404, { error: '找不到指定帳號' });
 
     const tempPassword = generateInitialPassword(10);
-    const { data: pwdHash } = await adminDb.rpc('internal_hash_secret', { p_plain: tempPassword });
+    const pwdHash = await bcrypt.hash(tempPassword, 12);
     await adminDb
       .from('coach_accounts')
       .update({

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { getEnvVar, hmacDerive } from './_lib/cryptoBox.mjs';
 import {
@@ -180,12 +181,7 @@ export async function handler(event) {
       return jsonRes(409, { error: '此檔案已設定過 PIN，請直接輸入 PIN 登入；若忘記請找教練重設' });
     }
 
-    const { data: pinHash, error: hashErr } = await adminDb.rpc('internal_hash_secret', {
-      p_plain: parsed.data.newPin,
-    });
-    if (hashErr || !pinHash) {
-      return jsonRes(500, { error: '設定 PIN 雜湊失敗' });
-    }
+    const pinHash = await bcrypt.hash(parsed.data.newPin, 12);
 
     await adminDb.from('athlete_pins').upsert({
       athlete_id: athleteId,
@@ -201,17 +197,22 @@ export async function handler(event) {
     });
   } else {
     // 分支 B：既有 PIN 登入驗證
-    const { data: verified, error: rpcErr } = await adminDb.rpc('internal_verify_athlete_pin', {
-      p_athlete_id: athleteId,
-      p_pin: parsed.data.pin,
-    });
+    const { data: pinRow, error: pinErr } = await adminDb
+      .from('athlete_pins')
+      .select('pin_hash')
+      .eq('athlete_id', athleteId)
+      .maybeSingle();
 
-    if (rpcErr && (rpcErr.code === 'PGRST202' || rpcErr.code === '42883' || rpcErr.code === '42P01')) {
+    if (pinErr && (pinErr.code === 'PGRST205' || pinErr.code === '42P01')) {
       return jsonRes(503, {
         error: '資料庫尚未執行 migration_v4_01_security_core.sql',
         code: 'V4_CUTOVER_PENDING',
       });
     }
+
+    const verified =
+      Boolean(pinRow?.pin_hash) &&
+      (await bcrypt.compare(parsed.data.pin, pinRow.pin_hash).catch(() => false));
 
     if (!verified) {
       await Promise.all([

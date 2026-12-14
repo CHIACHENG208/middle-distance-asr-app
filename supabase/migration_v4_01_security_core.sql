@@ -197,6 +197,9 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
 REVOKE ALL ON FUNCTION internal_verify_coach_password(TEXT, TEXT) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION internal_hash_secret(TEXT) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION internal_verify_athlete_pin(UUID, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION internal_verify_coach_password(TEXT, TEXT) TO service_role;
+GRANT EXECUTE ON FUNCTION internal_hash_secret(TEXT) TO service_role;
+GRANT EXECUTE ON FUNCTION internal_verify_athlete_pin(UUID, TEXT) TO service_role;
 
 -- 10. 預先建立脫敏登入名單與教練自身 Profile RPC
 CREATE OR REPLACE FUNCTION get_my_coach_profile()
