@@ -128,10 +128,17 @@ export async function handler(event) {
       .ilike('username', username.trim())
       .maybeSingle();
 
-    if (queryErr && (queryErr.code === 'PGRST205' || queryErr.code === '42P01')) {
-      return jsonRes(503, {
-        error: '資料庫尚未執行 migration_v4_01_security_core.sql',
-        code: 'V4_CUTOVER_PENDING',
+    if (queryErr) {
+      if (queryErr.code === 'PGRST205' || queryErr.code === '42P01') {
+        return jsonRes(503, {
+          error: '資料庫尚未執行 migration_v4_01_security_core.sql',
+          code: 'V4_CUTOVER_PENDING',
+        });
+      }
+      console.error('[auth-coach] coach_accounts query error:', queryErr.code, queryErr.message);
+      return jsonRes(500, {
+        error: `後端資料庫驗證失敗（${queryErr.code || 'DB_ERR'}：${queryErr.message || '請檢查 Netlify SUPABASE_SERVICE_ROLE_KEY'}）`,
+        code: queryErr.code || 'DB_ERR',
       });
     }
 
