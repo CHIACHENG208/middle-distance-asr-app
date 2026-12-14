@@ -66,16 +66,18 @@ export default function AthleteRecordsPage() {
     if (!wearableAllowed) return showToast('家長同意書尚未勾選穿戴裝置同步授權', 'error');
     try {
       const res = await saveAthleteGarminKeySecure(currentAthlete.id, icuKey.trim(), icuId.trim() || '0');
+      const finalIcuId = res?.intervalsAthleteId || icuId.trim() || '0';
       await handleInlineUpdateAthlete({
         ...currentAthlete,
-        intervalsAthleteId: icuId.trim() || '0',
+        intervalsAthleteId: finalIcuId,
         hasGarminKey: Boolean(res?.hasKey),
         wearableSyncEnabled: true,
         intervalsApiKey: '',
       });
+      setIcuId(finalIcuId === '0' ? '' : finalIcuId);
       setIcuKey('');
       setShowBindForm(false);
-      showToast('已安全綁定 Garmin 同步金鑰');
+      showToast('已驗證並安全更新 Garmin 同步金鑰');
     } catch (err) {
       showToast(err?.message || '綁定失敗', 'error');
     }
@@ -175,6 +177,13 @@ export default function AthleteRecordsPage() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setShowBindForm((v) => !v)}
+                  className="h-8 rounded border border-line bg-surface px-2.5 font-bold text-ink hover:border-track"
+                >
+                  {showBindForm ? '收合更新' : '更新金鑰'}
+                </button>
+                <button
+                  type="button"
                   onClick={async () => {
                     if (!window.confirm('確定要移除雲端手錶金鑰嗎？')) return;
                     await clearAthleteGarminKeySecure(currentAthlete.id);
@@ -191,11 +200,11 @@ export default function AthleteRecordsPage() {
               </button>
             )}
           </div>
-          {showBindForm && !isBound && (
+          {showBindForm && (
             <form onSubmit={handleSaveBind} className="grid grid-cols-1 gap-2 border-t border-line pt-2.5 sm:grid-cols-3">
-              <input value={icuId} onChange={(e) => setIcuId(e.target.value)} placeholder="Athlete ID（選填）" className="h-9 rounded border border-line bg-paper px-2.5 font-mono" />
-              <input type="password" required value={icuKey} onChange={(e) => setIcuKey(e.target.value)} placeholder="API Key" className="h-9 rounded border border-line bg-paper px-2.5 font-mono" />
-              <button type="submit" className="h-9 rounded bg-track font-bold text-white">儲存綁定</button>
+              <input value={icuId} onChange={(e) => setIcuId(e.target.value)} placeholder="Athlete ID（可留空自動偵測）" className="h-9 rounded border border-line bg-paper px-2.5 font-mono" />
+              <input type="text" required value={icuKey} onChange={(e) => setIcuKey(e.target.value)} placeholder="Intervals.icu Developer API Key" className="h-9 rounded border border-line bg-paper px-2.5 font-mono" />
+              <button type="submit" className="h-9 rounded bg-track font-bold text-white">{isBound ? '驗證並更新金鑰' : '驗證並儲存綁定'}</button>
             </form>
           )}
         </section>

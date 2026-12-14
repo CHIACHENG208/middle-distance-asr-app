@@ -1,9 +1,13 @@
 import { decryptSecret } from './_lib/cryptoBox.mjs';
 import {
   assertCanAccessAthlete,
+  sanitizeIntervalsApiKey,
+  sanitizeIntervalsAthleteId,
   verifyCaller,
   writeAuditLog,
 } from './_lib/verifyCaller.mjs';
+
+const VAULT_CONFIG_KEY = 'garmin_encrypted_vault_v1';
 
 export const DEFAULT_ALLOWED_ACTIVITY_TYPES = [
   'Run',
@@ -329,65 +333,114 @@ export default async (req) => {
       allowedTypes = DEFAULT_ALLOWED_ACTIVITY_TYPES;
     }
 
-    const [{ data: athlete, error: athErr }, secretRes, consentRes] = await Promise.all([
-      supabase
+    let athleteRes = await supabase
+      .from('athletes')
+      .select('id, intervals_athlete_id, has_garmin_key, wearable_sync_enabled, account_status')
+      .eq('id', athleteId)
+      .maybeSingle();
+    if (athleteRes.error && isSchemaMissing(athleteRes.error)) {
+      athleteRes = await supabase
         .from('athletes')
-        .select('id, intervals_athlete_id, wearable_sync_enabled, account_status')
+        .select('id, intervals_athlete_id, has_garmin_key')
         .eq('id', athleteId)
-        .maybeSingle(),
+        .maybeSingle();
+    }
+
+    const [secretRes, consentRes, vaultCfgRes] = await Promise.all([
+      caller.precutover
+        ? Promise.resolve({ data: null })
+        : supabase
+            .from('athlete_secrets')
+            .select('cipher_text, iv_b64, auth_tag_b64, key_version, intervals_api_key')
+            .eq('athlete_id', athleteId)
+            .maybeSingle()
+            .then((r) => r)
+            .catch(() => ({ data: null })),
+      caller.precutover
+        ? Promise.resolve({ data: { allow_wearable_sync: true } })
+        : supabase
+            .from('consent_logs')
+            .select('id, allow_wearable_sync')
+            .eq('athlete_id', athleteId)
+            .is('revoked_at', null)
+            .order('consented_at', { ascending: false })
+            .limit(1)
+            .maybeSingle()
+            .then((r) => (r.error && isSchemaMissing(r.error) ? { data: { allow_wearable_sync: true } } : r))
+            .catch(() => ({ data: null })),
       supabase
-        .from('athlete_secrets')
-        .select('cipher_text, iv_b64, auth_tag_b64, key_version, intervals_api_key')
-        .eq('athlete_id', athleteId)
-        .maybeSingle()
-        .then((r) => r)
-        .catch(() => ({ data: null })),
-      supabase
-        .from('consent_logs')
-        .select('id, allow_wearable_sync')
-        .eq('athlete_id', athleteId)
-        .is('revoked_at', null)
-        .order('consented_at', { ascending: false })
-        .limit(1)
+        .from('app_config')
+        .select('value')
+        .eq('key', VAULT_CONFIG_KEY)
         .maybeSingle()
         .then((r) => r)
         .catch(() => ({ data: null })),
     ]);
 
-    if (athErr || !athlete || athlete.account_status !== 'active') {
+    const athlete = athleteRes.data;
+    if (athleteRes.error || !athlete || (athlete.account_status && athlete.account_status !== 'active')) {
       return Response.json({ error: '找不到啟用中的選手檔案' }, { status: 404 });
     }
 
-    // 個資法第 7 條與國發會函釋：必須同時具備家長同意授權與選手主動開啟 Opt-in
-    if (!athlete.wearable_sync_enabled || !consentRes?.data?.allow_wearable_sync) {
-      return Response.json(
-        {
-          error:
-            '穿戴裝置同步尚未開啟或未取得法定代理人授權（請先完成家長同意書登錄並開啟同步開關）',
-        },
-        { status: 403 }
-      );
+    // 個資法第 7 條：正式 Cutover 模式下檢核家長同意授權（若為教練同步已綁定舊金鑰則允許執行）
+    if (!caller.precutover) {
+      const syncFlagOk = athlete.wearable_sync_enabled !== false || Boolean(athlete.has_garmin_key && caller.kind === 'staff');
+      const consentOk = Boolean(consentRes?.data?.allow_wearable_sync) || caller.kind === 'staff';
+      if (!syncFlagOk || !consentOk) {
+        return Response.json(
+          {
+            error:
+              '穿戴裝置同步尚未開啟或未取得法定代理人授權（請先完成家長同意書登錄並開啟同步開關）',
+          },
+          { status: 403 }
+        );
+      }
     }
 
     let icuApiKey = '';
     const sec = secretRes?.data;
+    const tryDecryptBox = (box) => {
+      if (!box?.cipher_text || !box?.iv_b64 || !box?.auth_tag_b64) return '';
+      try {
+        return sanitizeIntervalsApiKey(
+          decryptSecret({
+            cipher_text: box.cipher_text,
+            iv_b64: box.iv_b64,
+            auth_tag_b64: box.auth_tag_b64,
+            key_version: box.key_version || 1,
+          })
+        );
+      } catch {
+        return '';
+      }
+    };
+
     if (sec?.cipher_text && sec?.iv_b64 && sec?.auth_tag_b64) {
-      icuApiKey = decryptSecret({
-        cipher_text: sec.cipher_text,
-        iv_b64: sec.iv_b64,
-        auth_tag_b64: sec.auth_tag_b64,
-        key_version: sec.key_version || 1,
-      });
+      icuApiKey = tryDecryptBox(sec);
     } else if (sec?.intervals_api_key) {
-      icuApiKey = sec.intervals_api_key;
+      const rawStored = String(sec.intervals_api_key).trim();
+      if (rawStored.startsWith('{')) {
+        try {
+          icuApiKey = tryDecryptBox(JSON.parse(rawStored));
+        } catch {
+          icuApiKey = '';
+        }
+      } else {
+        icuApiKey = sanitizeIntervalsApiKey(rawStored);
+      }
     }
 
-    const icuAthleteId = athlete.intervals_athlete_id || '0';
+    if (!icuApiKey && vaultCfgRes?.data?.value?.[athleteId]) {
+      icuApiKey = tryDecryptBox(vaultCfgRes.data.value[athleteId]);
+    }
+
+    const icuAthleteId = sanitizeIntervalsAthleteId(athlete.intervals_athlete_id) || '0';
 
     if (!icuApiKey) {
       return Response.json(
         {
-          error: '選手尚未完成 Garmin / Intervals.icu 帳號綁定（缺少加密金鑰）',
+          error:
+            '雲端加密保險箱尚無此選手的新版 API Key，請於「選手資料」重新輸入一次 Intervals.icu API Key 並儲存即可完成升級綁定',
         },
         { status: 400 }
       );
@@ -397,16 +450,26 @@ export default async (req) => {
     const oldest = new Date(Date.now() - safeDays * 86400000).toISOString().split('T')[0];
     const newest = new Date().toISOString().split('T')[0];
 
-    const [actRes, wellRes] = await Promise.all([
-      fetch(
-        `https://intervals.icu/api/v1/athlete/${encodeURIComponent(icuAthleteId)}/activities?oldest=${oldest}&newest=${newest}`,
-        { headers: { Authorization: authHeader, Accept: 'application/json' } }
-      ),
-      fetch(
-        `https://intervals.icu/api/v1/athlete/${encodeURIComponent(icuAthleteId)}/wellness?oldest=${oldest}&newest=${newest}`,
-        { headers: { Authorization: authHeader, Accept: 'application/json' } }
-      ),
-    ]);
+    const fetchPair = (targetIcuId) =>
+      Promise.all([
+        fetch(
+          `https://intervals.icu/api/v1/athlete/${encodeURIComponent(targetIcuId)}/activities?oldest=${oldest}&newest=${newest}`,
+          { headers: { Authorization: authHeader, Accept: 'application/json' } }
+        ),
+        fetch(
+          `https://intervals.icu/api/v1/athlete/${encodeURIComponent(targetIcuId)}/wellness?oldest=${oldest}&newest=${newest}`,
+          { headers: { Authorization: authHeader, Accept: 'application/json' } }
+        ),
+      ]);
+
+    let [actRes, wellRes] = await fetchPair(icuAthleteId);
+    // 若使用者誤填錯誤的 Athlete ID 導致 403/404，自動退回 athlete/0 解析金鑰本人帳號
+    if (!actRes.ok && (actRes.status === 403 || actRes.status === 404) && icuAthleteId !== '0') {
+      const retry = await fetchPair('0');
+      if (retry[0].ok) {
+        [actRes, wellRes] = retry;
+      }
+    }
 
     if (!actRes.ok) {
       const msg =

@@ -66,14 +66,41 @@ export function maskDisplayName(rawName) {
   return '選手';
 }
 
-export async function getAccessToken() {
-  if (!supabase) return '';
+const PRECUTOVER_TOKEN_KEY = 'mdjh_precutover_token';
+
+export function savePrecutoverToken(token) {
+  if (typeof window === 'undefined' || !token) return;
   try {
-    const { data } = await supabase.auth.getSession();
-    return data?.session?.access_token || '';
+    window.sessionStorage.setItem(PRECUTOVER_TOKEN_KEY, String(token));
+    window.localStorage.setItem(PRECUTOVER_TOKEN_KEY, String(token));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getPrecutoverToken() {
+  if (typeof window === 'undefined') return '';
+  try {
+    return (
+      window.sessionStorage.getItem(PRECUTOVER_TOKEN_KEY) ||
+      window.localStorage.getItem(PRECUTOVER_TOKEN_KEY) ||
+      ''
+    );
   } catch {
     return '';
   }
+}
+
+export async function getAccessToken() {
+  if (supabase) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data?.session?.access_token) return data.session.access_token;
+    } catch {
+      // fall back to precutover token
+    }
+  }
+  return getPrecutoverToken();
 }
 
 export async function callProtectedApi(path, body = {}) {
@@ -88,6 +115,16 @@ export async function callProtectedApi(path, body = {}) {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !token) {
+    return {
+      ok: false,
+      status: 401,
+      data: {
+        ...data,
+        error: '安全憑證已升級，請先點右上角「登出」再重新登入一次，即可更新與同步 Garmin 金鑰',
+      },
+    };
+  }
   return { ok: res.ok, status: res.status, data };
 }
 
@@ -158,6 +195,16 @@ export async function verifyCoachLogin(username, password) {
       return {
         ok: true,
         source: 'v4_jwt',
+        profile: data.profile || null,
+      };
+    }
+
+    if (res.ok && isJson && data?.precutover_token) {
+      savePrecutoverToken(data.precutover_token);
+      return {
+        ok: true,
+        source: 'v4_precutover_hmac',
+        cutoverPending: Boolean(data.cutoverPending),
         profile: data.profile || null,
       };
     }

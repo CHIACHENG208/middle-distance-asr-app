@@ -62,6 +62,7 @@ export function useTeamCrud({
       const prevAthlete = athletes.find((a) => a.id === saved.id) || null;
       const normalized = normalizeAthleteTelemetry(saved);
       let finalAthlete = normalized;
+      let garminKeyUpdated = false;
       if (isSupabaseConfigured && cloudStatus === 'connected') {
         try {
           const cloudSaved = await upsertAthlete(normalized);
@@ -69,7 +70,7 @@ export function useTeamCrud({
             ...cloudSaved,
             trainingLog: normalized.trainingLog,
           });
-          // v4.0：金鑰一律經 /api/athlete-secrets 檢查家長同意書並以 AES-256-GCM 加密儲存，前端絕不留存明文
+          // v4.0：金鑰一律經 /api/athlete-secrets 驗證與 AES-256-GCM 加密儲存，前端絕不留存明文
           if (normalized.intervalsApiKey && isUuid(finalAthlete.id)) {
             try {
               const secRes = await saveAthleteGarminKeySecure(
@@ -79,13 +80,15 @@ export function useTeamCrud({
               );
               finalAthlete = {
                 ...finalAthlete,
+                intervalsAthleteId: secRes?.intervalsAthleteId || finalAthlete.intervalsAthleteId,
                 hasGarminKey: Boolean(secRes?.storedInVault),
                 wearableSyncEnabled: Boolean(secRes?.wearableSyncEnabled),
                 intervalsApiKey: '',
               };
+              garminKeyUpdated = true;
             } catch (secErr) {
-              finalAthlete = { ...finalAthlete, intervalsApiKey: '' };
-              showToast(secErr?.message || '穿戴裝置金鑰未寫入（請先確認已登錄家長同意授權）', 'error');
+              showToast(secErr?.message || 'Garmin / Intervals.icu API Key 驗證或寫入失敗', 'error');
+              return;
             }
           }
         } catch (err) {
@@ -101,7 +104,15 @@ export function useTeamCrud({
       setSelectedAthleteId(finalAthlete.id);
       setAthleteModalState({ open: false, athlete: null });
 
-      if (prevAthlete && pushUndo) {
+      if (garminKeyUpdated) {
+        showToast(
+          `已驗證並更新 ${finalAthlete.name} 的 Garmin 金鑰${
+            finalAthlete.intervalsAthleteId && finalAthlete.intervalsAthleteId !== '0'
+              ? `（帳號 ${finalAthlete.intervalsAthleteId}）`
+              : ''
+          }`
+        );
+      } else if (prevAthlete && pushUndo) {
         pushUndo({
           label: `已修改選手資料：${finalAthlete.name}`,
           undoFn: async () => {

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { getEnvVar, hmacDerive } from './cryptoBox.mjs';
 
@@ -118,8 +119,60 @@ export async function recordRateFailure(adminDb, bucketKey, maxFails = 5, lockMi
   return { failCount: nextCount, lockedUntil };
 }
 
-export async function clearRateLimit(adminDb, bucketKey) {
-  await adminDb.from('auth_rate_limits').delete().eq('bucket_key', bucketKey);
+export function clearRateLimit(adminDb, bucketKey) {
+  return adminDb.from('auth_rate_limits').delete().eq('bucket_key', bucketKey);
+}
+
+const PRECUTOVER_PREFIX = 'precutover.';
+
+export function issuePrecutoverToken(claims) {
+  const payload = {
+    ...claims,
+    exp: claims?.exp || Date.now() + 12 * 3600_000,
+  };
+  const b64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = hmacDerive('COACH_AUTH_PEPPER', `precutover:${b64}`);
+  return `${PRECUTOVER_PREFIX}${b64}.${sig}`;
+}
+
+export function verifyPrecutoverToken(rawToken) {
+  const str = String(rawToken || '');
+  if (!str.startsWith(PRECUTOVER_PREFIX)) return null;
+  const rest = str.slice(PRECUTOVER_PREFIX.length);
+  const dotIdx = rest.indexOf('.');
+  if (dotIdx <= 0) return null;
+  const b64 = rest.slice(0, dotIdx);
+  const sig = rest.slice(dotIdx + 1);
+  try {
+    const expected = hmacDerive('COACH_AUTH_PEPPER', `precutover:${b64}`);
+    const bufA = Buffer.from(sig, 'utf8');
+    const bufB = Buffer.from(expected, 'utf8');
+    if (bufA.length !== bufB.length || !crypto.timingSafeEqual(bufA, bufB)) return null;
+    const parsed = JSON.parse(Buffer.from(b64, 'base64url').toString('utf8'));
+    if (!parsed || !(Number(parsed.exp) > Date.now())) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function sanitizeIntervalsApiKey(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .replace(/^API_KEY\s*:\s*/i, '')
+    .trim();
+}
+
+export function sanitizeIntervalsAthleteId(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s === '0') return '';
+  const urlMatch = s.match(/athlete\/([iI]?\d+)/);
+  if (urlMatch) {
+    const idPart = urlMatch[1];
+    return /^[iI]/.test(idPart) ? `i${idPart.slice(1)}` : idPart;
+  }
+  return s;
 }
 
 /**
@@ -130,7 +183,61 @@ export async function verifyCaller(eventOrReq) {
   const match = String(authHeader || '').match(/^Bearer\s+(.+)$/i);
   if (!match) return { ok: false, status: 401, error: '未提供有效憑證' };
 
+  const token = match[1].trim();
+
   if (!hasServiceRoleConfig()) {
+    const pre = verifyPrecutoverToken(token);
+    if (pre) {
+      try {
+        const anonDb = getAnonAuthClient();
+        if (pre.kind === 'staff') {
+          return {
+            ok: true,
+            precutover: true,
+            kind: 'staff',
+            userId: null,
+            coach: {
+              id: null,
+              username: pre.username || 'mdjh',
+              display_name: pre.display_name || '明德總管',
+              role: pre.role || 'super_admin',
+              allowed_group_ids: null,
+              permissions: {
+                can_edit_athletes: true,
+                can_edit_plans: true,
+                can_manage_consent: true,
+                can_edit_config: true,
+                can_export_data: true,
+              },
+              is_active: true,
+              must_change_password: false,
+            },
+            adminDb: anonDb,
+          };
+        }
+        if (pre.kind === 'athlete' && pre.athleteId) {
+          const { data: athlete } = await anonDb
+            .from('athletes')
+            .select('id, group_id')
+            .eq('id', pre.athleteId)
+            .maybeSingle();
+          if (!athlete) return { ok: false, status: 403, error: '找不到選手帳號' };
+          return {
+            ok: true,
+            precutover: true,
+            kind: 'athlete',
+            userId: null,
+            athlete: { ...athlete, account_status: 'active', wearable_sync_enabled: true },
+            adminDb: anonDb,
+          };
+        }
+      } catch {
+        // fall through to 503 if anon env vars are missing
+      }
+    }
+    if (token.startsWith(PRECUTOVER_PREFIX)) {
+      return { ok: false, status: 401, error: '登入憑證已過期，請重新登入' };
+    }
     return { ok: false, status: 503, error: '後端認證環境變數尚未完成初始化', code: 'V4_CUTOVER_PENDING' };
   }
 

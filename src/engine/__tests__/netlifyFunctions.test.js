@@ -5,6 +5,12 @@ import {
   runActivitySanityChecks,
 } from '../../../netlify/functions/sync-garmin.mjs';
 import { recalculatePmcSeries } from '../../../netlify/functions/recalc-pmc.mjs';
+import {
+  issuePrecutoverToken,
+  sanitizeIntervalsApiKey,
+  sanitizeIntervalsAthleteId,
+  verifyPrecutoverToken,
+} from '../../../netlify/functions/_lib/verifyCaller.mjs';
 
 describe('模組 E：Netlify Functions 後端核心自動化測試', () => {
   it('1. sync-garmin.mjs 完整持久化 5 項進階欄位並支援舊表安全回退', () => {
@@ -87,5 +93,21 @@ describe('模組 E：Netlify Functions 後端核心自動化測試', () => {
     );
     expect(watchRes.series[0].trimp).toBeGreaterThan(50);
     expect(watchRes.series[0].load_source).toBe('HR');
+  });
+
+  it('4. Garmin / Intervals.icu 金鑰清理、網址 ID 萃取與 Precutover HMAC 憑證簽章驗證', () => {
+    process.env.COACH_AUTH_PEPPER = 'c'.repeat(64);
+    expect(sanitizeIntervalsApiKey('  "API_KEY:abc123xyz987" \n')).toBe('abc123xyz987');
+    expect(sanitizeIntervalsAthleteId('https://intervals.icu/athlete/i654321/activities')).toBe('i654321');
+    expect(sanitizeIntervalsAthleteId('0')).toBe('');
+
+    const tok = issuePrecutoverToken({ kind: 'staff', username: 'mdjh', role: 'super_admin' });
+    const verified = verifyPrecutoverToken(tok);
+    expect(verified).toMatchObject({ kind: 'staff', username: 'mdjh', role: 'super_admin' });
+
+    // 竄改簽章或過期一律拒絕
+    expect(verifyPrecutoverToken(`${tok}tamper`)).toBeNull();
+    const expired = issuePrecutoverToken({ kind: 'staff', username: 'mdjh', exp: Date.now() - 1000 });
+    expect(verifyPrecutoverToken(expired)).toBeNull();
   });
 });

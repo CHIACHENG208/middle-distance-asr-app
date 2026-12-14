@@ -309,6 +309,7 @@ export default function AthleteModal({
             onAddPbRow={() => setPbRows((prev) => [...prev, createEmptyPbRow()])}
             onUpdatePbRow={(id, patch) => setPbRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)))}
             onRemovePbRow={(id) => setPbRows((prev) => prev.filter((r) => r.id !== id))}
+            hasGarminKey={Boolean(base?.hasGarminKey)}
             intervalsAthleteId={intervalsAthleteId}
             setIntervalsAthleteId={setIntervalsAthleteId}
             intervalsApiKey={intervalsApiKey}

@@ -18,6 +18,7 @@ export async function saveAthleteGarminKeySecure(athleteId, apiKey, intervalsAth
       storedInVault: true,
       hasKey: true,
       wearableSyncEnabled: Boolean(res.data?.wearableSyncEnabled),
+      intervalsAthleteId: res.data?.intervalsAthleteId || '',
     };
   }
   throw new Error(res.data?.error || '儲存加密穿戴裝置金鑰失敗');

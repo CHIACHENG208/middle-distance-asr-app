@@ -8,6 +8,7 @@ import {
   getAnonAuthClient,
   getClientIpHash,
   hasServiceRoleConfig,
+  issuePrecutoverToken,
   jsonRes,
   recordRateFailure,
   writeAuditLog,
@@ -57,6 +58,58 @@ export async function handler(event) {
   if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
 
   if (!hasServiceRoleConfig()) {
+    let preBody = {};
+    try {
+      preBody = JSON.parse(event.body || '{}');
+    } catch {
+      return jsonRes(400, { error: '無效的 JSON 請求' });
+    }
+    try {
+      const anonDb = getAnonAuthClient();
+      if (preBody.action === 'claim_and_set_pin') {
+        const parsed = claimSchema.safeParse(preBody);
+        if (!parsed.success) return jsonRes(400, { error: parsed.error.issues[0]?.message || '輸入格式不符' });
+        const { data: setOk, error: setErr } = await anonDb.rpc('set_athlete_pin', {
+          p_athlete_id: parsed.data.athleteId,
+          p_new_pin: parsed.data.newPin,
+          p_old_pin: null,
+        });
+        if (!setErr && setOk !== false) {
+          const precutover_token = issuePrecutoverToken({
+            kind: 'athlete',
+            athleteId: parsed.data.athleteId,
+          });
+          return jsonRes(200, {
+            ok: true,
+            cutoverPending: true,
+            precutover_token,
+            athleteId: parsed.data.athleteId,
+          });
+        }
+      } else if (preBody.action === 'login') {
+        const parsed = loginSchema.safeParse(preBody);
+        if (!parsed.success) return jsonRes(400, { error: parsed.error.issues[0]?.message || '輸入格式不符' });
+        const { data: rpcOk, error: rpcErr } = await anonDb.rpc('verify_athlete_pin', {
+          p_athlete_id: parsed.data.athleteId,
+          p_pin: parsed.data.pin,
+        });
+        if (!rpcErr) {
+          if (!rpcOk) return jsonRes(401, { error: 'PIN 碼錯誤' });
+          const precutover_token = issuePrecutoverToken({
+            kind: 'athlete',
+            athleteId: parsed.data.athleteId,
+          });
+          return jsonRes(200, {
+            ok: true,
+            cutoverPending: true,
+            precutover_token,
+            athleteId: parsed.data.athleteId,
+          });
+        }
+      }
+    } catch {
+      // fall through to 503
+    }
     return jsonRes(503, {
       error: '後端認證金鑰尚未設定（請於 Netlify 設定 SUPABASE_SERVICE_ROLE_KEY 並執行 v4.0 SQL）',
       code: 'V4_CUTOVER_PENDING',

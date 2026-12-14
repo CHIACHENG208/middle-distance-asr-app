@@ -1,4 +1,10 @@
-import { callProtectedApi, isSchemaMissingError, isUuid, supabase } from './supabaseClient';
+import {
+  callProtectedApi,
+  isSchemaMissingError,
+  isUuid,
+  savePrecutoverToken,
+  supabase,
+} from './supabaseClient';
 
 const TRUSTED_DEVICES_KEY = 'mdjh_trusted_athlete_pins_v1';
 const FOUR_DIGIT_PIN_REGEX = /^[0-9]{4}$/;
@@ -73,6 +79,16 @@ export async function authenticateAthleteWithApi({
       });
     }
     return { ok: true, athleteId: data.athleteId || athleteId, source: 'v4_jwt' };
+  }
+
+  if (res.ok && isJson && data?.precutover_token) {
+    savePrecutoverToken(data.precutover_token);
+    return {
+      ok: true,
+      athleteId: data.athleteId || athleteId,
+      source: 'v4_precutover_hmac',
+      cutoverPending: Boolean(data.cutoverPending),
+    };
   }
 
   // 本機 Vite 預覽未啟動 Netlify Functions (404 / 非 JSON) 或 Cutover 尚未完成 (503) 時，改走雲端 RPC

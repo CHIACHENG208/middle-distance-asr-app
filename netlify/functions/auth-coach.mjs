@@ -7,6 +7,7 @@ import {
   getAnonAuthClient,
   getClientIpHash,
   hasServiceRoleConfig,
+  issuePrecutoverToken,
   jsonRes,
   recordRateFailure,
   verifyCaller,
@@ -37,6 +38,55 @@ export async function handler(event) {
   if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
 
   if (!hasServiceRoleConfig()) {
+    let preBody = {};
+    try {
+      preBody = JSON.parse(event.body || '{}');
+    } catch {
+      return jsonRes(400, { error: '無效的 JSON 請求' });
+    }
+    if (preBody.action === 'login') {
+      const parsed = loginSchema.safeParse(preBody);
+      if (!parsed.success) return jsonRes(400, { error: '請輸入有效帳號與密碼' });
+      try {
+        const anonDb = getAnonAuthClient();
+        const { data: rpcOk, error: rpcErr } = await anonDb.rpc('verify_coach_login', {
+          p_user: parsed.data.username,
+          p_pass: parsed.data.password,
+        });
+        if (!rpcErr) {
+          if (!rpcOk) return jsonRes(401, { error: '帳號或密碼錯誤' });
+          const uname = parsed.data.username.toLowerCase();
+          const profile = {
+            username: uname,
+            display_name: '明德總管',
+            role: 'super_admin',
+            allowed_group_ids: null,
+            permissions: {
+              can_edit_athletes: true,
+              can_edit_plans: true,
+              can_manage_consent: true,
+              can_edit_config: true,
+              can_export_data: true,
+            },
+            must_change_password: false,
+          };
+          const precutover_token = issuePrecutoverToken({
+            kind: 'staff',
+            username: uname,
+            display_name: profile.display_name,
+            role: 'super_admin',
+          });
+          return jsonRes(200, {
+            ok: true,
+            cutoverPending: true,
+            precutover_token,
+            profile,
+          });
+        }
+      } catch {
+        // fall through to 503 if anon client or pepper not configured
+      }
+    }
     return jsonRes(503, {
       error: '後端認證金鑰尚未設定（請於 Netlify 設定 SUPABASE_SERVICE_ROLE_KEY 並執行 v4.0 SQL）',
       code: 'V4_CUTOVER_PENDING',

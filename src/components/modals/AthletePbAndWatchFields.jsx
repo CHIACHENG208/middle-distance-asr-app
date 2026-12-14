@@ -1,5 +1,5 @@
-import React from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { PRESET_EVENTS } from '../../data/defaultAthletes';
 
 export default function AthletePbAndWatchFields({
@@ -7,6 +7,7 @@ export default function AthletePbAndWatchFields({
   onAddPbRow,
   onUpdatePbRow,
   onRemovePbRow,
+  hasGarminKey = false,
   intervalsAthleteId,
   setIntervalsAthleteId,
   intervalsApiKey,
@@ -14,6 +15,7 @@ export default function AthletePbAndWatchFields({
   notes,
   setNotes,
 }) {
+  const [showKey, setShowKey] = useState(false);
   return (
     <>
       {/* 項目最佳成績 (PB) */}
@@ -106,10 +108,21 @@ export default function AthletePbAndWatchFields({
 
       {/* Garmin / Intervals.icu 手錶數據橋接 */}
       <div className="p-4 rounded-xs bg-turf-tint border border-turf/30 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-extrabold text-turf">
-            Garmin / Intervals.icu 自動同步設定
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-extrabold text-turf">
+              Garmin / Intervals.icu 自動同步設定
+            </span>
+            <span
+              className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold ${
+                hasGarminKey
+                  ? 'bg-turf text-white'
+                  : 'bg-surface border border-line text-muted'
+              }`}
+            >
+              {hasGarminKey ? '雲端已綁定（輸入新金鑰儲存即可覆寫更新）' : '尚未綁定'}
+            </span>
+          </div>
           <span className="font-mono text-[11px] font-semibold text-turf">
             Garmin Connect → Intervals.icu → 系統 API
           </span>
@@ -117,29 +130,46 @@ export default function AthletePbAndWatchFields({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label className="block text-[11px] font-semibold text-muted mb-1">
-              Intervals.icu Athlete ID
+              Intervals.icu Athlete ID（選填，留空將自動偵測）
             </label>
             <input
               type="text"
               value={intervalsAthleteId}
               onChange={(e) => setIntervalsAthleteId(e.target.value)}
-              placeholder="例如：i123456"
+              placeholder="例如：i123456（可留空自動抓取）"
               className="w-full h-10 px-3 rounded-xs border border-line bg-surface text-ink text-xs font-mono outline-none focus:border-turf"
             />
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-muted mb-1">
-              Intervals.icu API Key
+              {hasGarminKey ? '更換／重新輸入 Intervals.icu API Key' : 'Intervals.icu API Key'}
             </label>
-            <input
-              type="password"
-              value={intervalsApiKey}
-              onChange={(e) => setIntervalsApiKey(e.target.value)}
-              placeholder="於 Intervals.icu Settings 取得"
-              className="w-full h-10 px-3 rounded-xs border border-line bg-surface text-ink text-xs font-mono outline-none focus:border-turf"
-            />
+            <div className="relative">
+              <input
+                type={showKey ? 'text' : 'password'}
+                value={intervalsApiKey}
+                onChange={(e) => setIntervalsApiKey(e.target.value)}
+                placeholder={
+                  hasGarminKey
+                    ? '留空維持原金鑰；輸入新金鑰後點儲存即可驗證更新'
+                    : '至 Intervals.icu → Settings 最下方 Developer Settings 取得'
+                }
+                className="w-full h-10 pl-3 pr-9 rounded-xs border border-line bg-surface text-ink text-xs font-mono outline-none focus:border-turf"
+              />
+              <button
+                type="button"
+                onClick={() => setShowKey((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                aria-label={showKey ? '隱藏金鑰' : '顯示金鑰'}
+              >
+                {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
         </div>
+        <p className="text-[11px] text-muted leading-relaxed">
+          提示：請填寫 Intervals.icu 設定頁最下方「Developer Settings → API Key」產生之金鑰字串（勿填寫登入密碼或 Garmin 帳號密碼）；儲存時系統會即時向 Intervals.icu 驗證並自動帶入正確 Athlete ID。
+        </p>
       </div>
 
       <div>
