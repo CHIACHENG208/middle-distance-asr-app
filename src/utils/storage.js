@@ -8,8 +8,12 @@ import {
 } from '../data/defaultWeeklyPlan';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import {
+  QUALIFYING_STANDARDS_116_VERSION,
+  buildDefaultQualifyingStandards116,
+  buildQualifyingStandardRows116,
+} from '../data/qualifyingStandards116';
+import {
   buildDefaultQualifyingStandards115,
-  buildQualifyingStandardRows115,
 } from '../data/qualifyingStandards115';
 import {
   DEFAULT_RACE_DAY_CUES,
@@ -92,8 +96,11 @@ export const DEFAULT_APP_CONFIG = {
     '恢復緩震鞋',
   ],
   competitions: [],
-  qualifying_standards: buildQualifyingStandardRows115(),
+  qualifying_standards_version: QUALIFYING_STANDARDS_116_VERSION,
+  qualifying_standards: buildQualifyingStandardRows116(),
+  qualifying_standards_116: buildDefaultQualifyingStandards116(),
   qualifying_standards_115: buildDefaultQualifyingStandards115(),
+  team_records: {},
   race_day_cues: { ...DEFAULT_RACE_DAY_CUES },
   custom_labels: {},
   site_copy: {},
@@ -277,16 +284,29 @@ export function normalizeAppConfig(raw) {
           .filter((c) => c && c.name && c.date)
           .sort((a, b) => String(a.date).localeCompare(String(b.date)))
       : [],
+    qualifying_standards_version: QUALIFYING_STANDARDS_116_VERSION,
     qualifying_standards:
-      Array.isArray(src.qualifying_standards) && src.qualifying_standards.length > 0
+      src.qualifying_standards_version === QUALIFYING_STANDARDS_116_VERSION &&
+      Array.isArray(src.qualifying_standards) &&
+      src.qualifying_standards.length > 0
         ? src.qualifying_standards.filter((s) => s && s.event && s.mark)
-        : buildQualifyingStandardRows115(),
+        : buildQualifyingStandardRows116(),
+    qualifying_standards_116:
+      src.qualifying_standards_116 &&
+      typeof src.qualifying_standards_116 === 'object' &&
+      !Array.isArray(src.qualifying_standards_116)
+        ? src.qualifying_standards_116
+        : buildDefaultQualifyingStandards116(),
     qualifying_standards_115:
       src.qualifying_standards_115 &&
       typeof src.qualifying_standards_115 === 'object' &&
       !Array.isArray(src.qualifying_standards_115)
         ? src.qualifying_standards_115
         : buildDefaultQualifyingStandards115(),
+    team_records:
+      src.team_records && typeof src.team_records === 'object' && !Array.isArray(src.team_records)
+        ? { ...src.team_records }
+        : {},
     race_day_cues: {
       ...DEFAULT_RACE_DAY_CUES,
       ...(src.race_day_cues && typeof src.race_day_cues === 'object' ? src.race_day_cues : {}),

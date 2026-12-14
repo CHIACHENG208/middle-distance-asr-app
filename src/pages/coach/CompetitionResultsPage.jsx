@@ -1,5 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { Award, Check, Flag, Plus, Sliders, Trash2, Trophy } from 'lucide-react';
+import {
+  Award,
+  Check,
+  Edit3,
+  Flag,
+  Plus,
+  RotateCcw,
+  Sliders,
+  Trash2,
+  Trophy,
+  X,
+} from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import {
   AthleteBibBadge,
@@ -8,12 +19,19 @@ import {
   WindGaugeBadge,
 } from '../../components/ui/TrackPrimitives';
 import {
-  buildTeamPbWall,
-  DEFAULT_QUALIFYING_STANDARDS,
   DEFAULT_RACE_DAY_CUES,
   evaluateAthleteResults,
   isWindAffectedEvent,
 } from '../../engine/seasonEngine';
+import {
+  QUALIFYING_STANDARDS_116_META,
+  QUALIFYING_STANDARDS_116_VERSION,
+  buildQualifyingStandardRows116,
+} from '../../data/qualifyingStandards116';
+import {
+  buildAnnualRecordsBoard,
+  getAvailableRecordYears,
+} from '../../features/results/annualRecordsModel';
 import { todayTaipei } from '../../utils/taipeiDate';
 
 const COMMON_EVENTS = [
@@ -23,14 +41,23 @@ const COMMON_EVENTS = [
   '800m',
   '1500m',
   '3000m',
-  '2000m障礙',
   '100mH',
   '110mH',
   '400mH',
-  '跳遠',
-  '三級跳',
+  '2000m障礙',
+  '3000m競走',
+  '4x100m接力',
+  '4x400m接力',
+  '4x100m混合接力',
+  '4x400m混合接力',
   '跳高',
-  '撐竿跳',
+  '跳遠',
+  '撐竿跳高',
+  '鉛球',
+  '鐵餅',
+  '標槍',
+  '鏈球',
+  '全能運動',
 ];
 
 export default function CompetitionResultsPage() {
@@ -46,8 +73,20 @@ export default function CompetitionResultsPage() {
     showToast,
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState('pb_wall'); // 'pb_wall' | 'log_results' | 'standards'
+  const currentYear = useMemo(() => todayTaipei().slice(0, 4), []);
+
+  const [activeTab, setActiveTab] = useState('annual_records'); // 'annual_records' | 'log_results' | 'standards'
+  const [selectedSex, setSelectedSex] = useState('male'); // 'male' | 'female'
+  const [selectedYear, setSelectedYear] = useState(currentYear); // '2026' | ... | 'all'
   const [groupFilter, setGroupFilter] = useState('all');
+  const [stdSexFilter, setStdSexFilter] = useState('all'); // 'all' | 'male' | 'female'
+
+  // 田徑隊最高紀錄（隊史紀錄）行內編輯狀態
+  const [editingTeamRecordKey, setEditingTeamRecordKey] = useState(null);
+  const [trMark, setTrMark] = useState('');
+  const [trHolder, setTrHolder] = useState('');
+  const [trYear, setTrYear] = useState('');
+  const [trMeet, setTrMeet] = useState('');
 
   // 新增官方賽事成績表單狀態
   const [athleteId, setAthleteId] = useState(currentAthlete?.id || athletes[0]?.id || '');
@@ -63,7 +102,7 @@ export default function CompetitionResultsPage() {
   const [notes, setNotes] = useState('');
 
   // 新增達標標準狀態
-  const [stdLabel, setStdLabel] = useState('全中運參賽標準');
+  const [stdLabel, setStdLabel] = useState('116年全中運參賽標準');
   const [stdSex, setStdSex] = useState('male');
   const [stdEvent, setStdEvent] = useState('100m');
   const [stdMark, setStdMark] = useState('');
@@ -72,36 +111,60 @@ export default function CompetitionResultsPage() {
     () =>
       Array.isArray(appConfig?.qualifying_standards) && appConfig.qualifying_standards.length > 0
         ? appConfig.qualifying_standards
-        : DEFAULT_QUALIFYING_STANDARDS,
+        : buildQualifyingStandardRows116(),
     [appConfig?.qualifying_standards]
+  );
+
+  const teamRecords = useMemo(
+    () =>
+      appConfig?.team_records && typeof appConfig.team_records === 'object'
+        ? appConfig.team_records
+        : {},
+    [appConfig?.team_records]
   );
 
   const raceDayCues = appConfig?.race_day_cues || DEFAULT_RACE_DAY_CUES;
 
-  const pbWallSections = useMemo(
-    () => buildTeamPbWall(athletes, competitionResults, standards),
-    [athletes, competitionResults, standards]
+  const availableYears = useMemo(
+    () => getAvailableRecordYears(athletes, competitionResults, currentYear),
+    [athletes, competitionResults, currentYear]
   );
 
-  const filteredSections = useMemo(() => {
-    if (groupFilter === 'all') return pbWallSections;
-    return pbWallSections
-      .map((sec) => ({
-        ...sec,
-        entries: sec.entries.filter((e) => e.groupId === groupFilter),
-      }))
-      .filter((sec) => sec.entries.length > 0);
-  }, [pbWallSections, groupFilter]);
+  const maleBoard = useMemo(
+    () =>
+      buildAnnualRecordsBoard({
+        athletes,
+        results: competitionResults,
+        standards,
+        teamRecords,
+        sex: 'male',
+        year: selectedYear,
+        groupFilter,
+      }),
+    [athletes, competitionResults, standards, teamRecords, selectedYear, groupFilter]
+  );
 
-  const qualifiedCount = useMemo(() => {
-    const ids = new Set();
-    for (const sec of pbWallSections) {
-      for (const e of sec.entries) {
-        if (e.qualifying?.qualified) ids.add(`${e.athleteId}-${e.event}`);
-      }
-    }
-    return ids.size;
-  }, [pbWallSections]);
+  const femaleBoard = useMemo(
+    () =>
+      buildAnnualRecordsBoard({
+        athletes,
+        results: competitionResults,
+        standards,
+        teamRecords,
+        sex: 'female',
+        year: selectedYear,
+        groupFilter,
+      }),
+    [athletes, competitionResults, standards, teamRecords, selectedYear, groupFilter]
+  );
+
+  const activeBoard = selectedSex === 'female' ? femaleBoard : maleBoard;
+  const totalQualifiedCount = maleBoard.qualifiedEntries + femaleBoard.qualifiedEntries;
+
+  const visibleStandards = useMemo(() => {
+    if (stdSexFilter === 'all') return standards;
+    return standards.filter((s) => s.sex === stdSexFilter);
+  }, [standards, stdSexFilter]);
 
   // 彙整全隊所有官方紀錄列表（按日期新→舊）
   const allEnrichedRecords = useMemo(() => {
@@ -143,6 +206,70 @@ export default function CompetitionResultsPage() {
     return out.sort((a, b) => b.meetDate.localeCompare(a.meetDate));
   }, [athletes, competitionResults]);
 
+  const openTeamRecordEditor = (sec) => {
+    setEditingTeamRecordKey(sec.teamRecordKey);
+    setTrMark(sec.teamRecord?.mark || '');
+    setTrHolder(sec.teamRecord?.holderName || '');
+    setTrYear(sec.teamRecord?.year || '');
+    setTrMeet(sec.teamRecord?.meetName || '');
+  };
+
+  const closeTeamRecordEditor = () => {
+    setEditingTeamRecordKey(null);
+    setTrMark('');
+    setTrHolder('');
+    setTrYear('');
+    setTrMeet('');
+  };
+
+  const handleSaveTeamRecord = async (e, sec) => {
+    e.preventDefault();
+    const markClean = trMark.trim();
+    const holderClean = trHolder.trim();
+    const yearClean = trYear.trim();
+    const meetClean = trMeet.trim();
+
+    const nextRecords = { ...teamRecords };
+    if (!markClean && !holderClean && !yearClean && !meetClean) {
+      delete nextRecords[sec.teamRecordKey];
+    } else {
+      nextRecords[sec.teamRecordKey] = {
+        mark: markClean,
+        holderName: holderClean,
+        year: yearClean,
+        meetName: meetClean,
+        updatedDate: todayTaipei(),
+      };
+    }
+
+    const ok = await updateAppConfig({ team_records: nextRecords }, { silent: true });
+    if (ok) {
+      showToast(
+        `已更新${sec.sex === 'female' ? '國女組' : '國男組'} ${sec.event} 田徑隊最高紀錄`
+      );
+      closeTeamRecordEditor();
+    }
+  };
+
+  const handleClearTeamRecord = async (sec) => {
+    const nextRecords = { ...teamRecords };
+    delete nextRecords[sec.teamRecordKey];
+    const ok = await updateAppConfig({ team_records: nextRecords }, { silent: true });
+    if (ok) {
+      showToast(`已清除 ${sec.event} 隊史紀錄`);
+      closeTeamRecordEditor();
+    }
+  };
+
+  const handleQuickLogForEvent = (evtName) => {
+    setEvent(evtName);
+    const matchingAth = athletes.find(
+      (a) => (a.sex === 'female' ? 'female' : 'male') === selectedSex
+    );
+    if (matchingAth) setAthleteId(matchingAth.id);
+    setActiveTab('log_results');
+  };
+
   const handleSubmitResult = async (e) => {
     e.preventDefault();
     if (!athleteId || !markRaw.trim()) return;
@@ -167,28 +294,55 @@ export default function CompetitionResultsPage() {
   const handleAddStandard = async (e) => {
     e.preventDefault();
     if (!stdEvent.trim() || !stdMark.trim()) return;
-    const id = `std-${stdSex}-${stdEvent}-${Date.now()}`;
+    const id = `std116-${stdSex === 'female' ? 'g' : 'b'}-${stdEvent.trim()}-${Date.now()}`;
     const filtered = standards.filter(
       (s) => !(s.event === stdEvent.trim() && s.sex === stdSex)
     );
     const next = [
       {
         id,
-        label: stdLabel.trim() || '參賽達標線',
+        label: stdLabel.trim() || '116年全中運參賽標準',
         sex: stdSex,
         event: stdEvent.trim(),
         mark: stdMark.trim(),
+        year: '116',
       },
       ...filtered,
     ];
-    await updateAppConfig({ qualifying_standards: next }, { silent: true });
+    await updateAppConfig(
+      {
+        qualifying_standards: next,
+        qualifying_standards_version: QUALIFYING_STANDARDS_116_VERSION,
+      },
+      { silent: true }
+    );
     setStdMark('');
-    showToast(`已更新 ${stdSex === 'female' ? '女子' : '男子'} ${stdEvent} 達標門檻`);
+    showToast(`已更新 ${stdSex === 'female' ? '國女' : '國男'} ${stdEvent} 達標門檻`);
+  };
+
+  const handleResetStandards116 = async () => {
+    const fresh = buildQualifyingStandardRows116();
+    const ok = await updateAppConfig(
+      {
+        qualifying_standards: fresh,
+        qualifying_standards_version: QUALIFYING_STANDARDS_116_VERSION,
+      },
+      { silent: true }
+    );
+    if (ok) {
+      showToast('已覆寫並同步為 116 年全中運參賽成績標準（國中組）');
+    }
   };
 
   const handleDeleteStandard = async (id) => {
     const next = standards.filter((s) => s.id !== id);
-    await updateAppConfig({ qualifying_standards: next }, { silent: true });
+    await updateAppConfig(
+      {
+        qualifying_standards: next,
+        qualifying_standards_version: QUALIFYING_STANDARDS_116_VERSION,
+      },
+      { silent: true }
+    );
     showToast('已移除該項達標門檻');
   };
 
@@ -210,18 +364,23 @@ export default function CompetitionResultsPage() {
 
   return (
     <div className="space-y-4">
+      <datalist id="md-track-events-list">
+        {COMMON_EVENTS.map((ev) => (
+          <option key={ev} value={ev} />
+        ))}
+      </datalist>
       <TrackMasthead
-        kicker="賽事成績與 PB 紀錄"
-        title="官方賽事成績庫、達標對照與隊內 PB 牆"
-        subtitle="記錄歷場正式賽會成績與風速、自動標記合規 PB / SB，並即時計算每位選手距離全中運或市中運達標線的秒數／公分差距。"
+        kicker="賽事成績與年度紀錄"
+        title="年度紀錄、田徑隊最高紀錄與 116 全中運達標標準"
+        subtitle="依國男組／國女組完整列出全中運所有競賽項目，同步呈現田徑隊最高紀錄、年度選手最佳表現與 116 年全中運參賽標準差距。"
         mark="trophy"
-        metaRight={`達標人次 ${qualifiedCount} 項 · 歷史紀錄 ${allEnrichedRecords.length} 筆`}
+        metaRight={`達標人次 ${totalQualifiedCount} 項 · 歷史紀錄 ${allEnrichedRecords.length} 筆`}
         rightSlot={
           <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { id: 'pb_wall', label: '隊內 PB 榮譽牆', icon: Trophy },
+              { id: 'annual_records', label: '年度紀錄', icon: Trophy },
               { id: 'log_results', label: '登錄賽事成績', icon: Plus },
-              { id: 'standards', label: '達標門檻與比賽提示', icon: Sliders },
+              { id: 'standards', label: '116 全中運標準與提示', icon: Sliders },
             ].map((t) => {
               const Icon = t.icon;
               const active = activeTab === t.id;
@@ -245,158 +404,374 @@ export default function CompetitionResultsPage() {
         }
       />
 
-      {/* 分頁 1：隊內 PB 榮譽榜 (Championship Broadsheet PB Wall) */}
-      {activeTab === 'pb_wall' && (
+      {/* 分頁 1：年度紀錄（分男女生＋田徑隊最高紀錄＋全項目完整顯示） */}
+      {activeTab === 'annual_records' && (
         <div className="space-y-4">
           <div className="field-sheet overflow-hidden">
-            <TrackEightLanesStrip caption="明德田徑隊・個人最佳與達標進度" dark />
-            <div className="px-4 py-2.5 bg-surface flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[10px] font-bold uppercase text-muted mr-1">
-                  FILTER GROUP:
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setGroupFilter('all')}
-                  className={`px-2.5 py-1 rounded-xs font-bold border ${
-                    groupFilter === 'all'
-                      ? 'bg-ink text-white border-ink'
-                      : 'bg-paper text-ink border-line hover:bg-subtle'
-                  }`}
-                >
-                  全隊項目
-                </button>
-                {trainingGroups.map((g) => (
+            <TrackEightLanesStrip
+              caption={`明德田徑隊・${selectedYear === 'all' ? '歷年最佳' : `${selectedYear} 年度紀錄`}（${selectedSex === 'female' ? '國女組' : '國男組'}）`}
+              dark
+            />
+
+            {/* 控制列：男女生分組切換 ＋ 年度選擇 ＋ 訓練組別篩選 */}
+            <div className="px-4 py-3 bg-surface space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* 男女生分組 */}
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
-                    key={g.id}
                     type="button"
-                    onClick={() => setGroupFilter(g.id)}
-                    className={`px-2.5 py-1 rounded-xs font-bold border ${
-                      groupFilter === g.id
+                    onClick={() => setSelectedSex('male')}
+                    className={`px-3.5 h-8 rounded-xs font-bold border transition ${
+                      selectedSex === 'male'
                         ? 'bg-ink text-white border-ink'
                         : 'bg-paper text-ink border-line hover:bg-subtle'
                     }`}
                   >
-                    {g.name}
+                    國男組（{maleBoard.recordedEvents}/{maleBoard.totalEvents} 項有成績）
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSex('female')}
+                    className={`px-3.5 h-8 rounded-xs font-bold border transition ${
+                      selectedSex === 'female'
+                        ? 'bg-track text-white border-track'
+                        : 'bg-paper text-ink border-line hover:bg-subtle'
+                    }`}
+                  >
+                    國女組（{femaleBoard.recordedEvents}/{femaleBoard.totalEvents} 項有成績）
+                  </button>
+                </div>
+
+                {/* 年度選擇 + 新增按鈕 */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono text-[10px] font-bold uppercase text-muted">
+                      年度：
+                    </span>
+                    <select
+                      value={selectedYear}
+                      onChange={(e) => setSelectedYear(e.target.value)}
+                      className="h-8 px-2.5 rounded-xs border border-line bg-paper font-mono font-bold text-ink"
+                    >
+                      {availableYears.map((yr) => (
+                        <option key={yr} value={yr}>
+                          {yr} 年度
+                        </option>
+                      ))}
+                      <option value="all">歷年全部（PB）</option>
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('log_results')}
+                    className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs bg-track text-white font-bold hover:bg-track-dark"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    新增正式賽成績
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab('log_results')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-track text-white font-bold hover:bg-track-dark"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                新增正式賽成績
-              </button>
+
+              {/* 訓練組別篩選（僅篩選卡片內選手，不隱藏無成績項目） */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-muted mr-1">
+                    組別篩選:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setGroupFilter('all')}
+                    className={`px-2.5 py-1 rounded-xs font-bold border ${
+                      groupFilter === 'all'
+                        ? 'bg-ink text-white border-ink'
+                        : 'bg-paper text-ink border-line hover:bg-subtle'
+                    }`}
+                  >
+                    全隊
+                  </button>
+                  {trainingGroups.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setGroupFilter(g.id)}
+                      className={`px-2.5 py-1 rounded-xs font-bold border ${
+                        groupFilter === g.id
+                          ? 'bg-ink text-white border-ink'
+                          : 'bg-paper text-ink border-line hover:bg-subtle'
+                      }`}
+                    >
+                      {g.name}
+                    </button>
+                  ))}
+                </div>
+                <span className="font-mono text-[11px] text-muted">
+                  共顯示 {activeBoard.totalEvents} 項標準賽事（含尚無成績項目）
+                </span>
+              </div>
             </div>
           </div>
 
-          {filteredSections.length === 0 ? (
-            <div className="field-sheet p-8 text-center space-y-2">
-              <div className="font-editorial-title text-lg font-bold text-ink">
-                尚無已登錄之專項最佳紀錄
-              </div>
-              <p className="text-xs text-muted">
-                請點擊右上角「登錄賽事成績」新增正式比賽紀錄，或在選手個人資料填入 PB，系統將自動生成各項目榮譽榜與達標進度條。
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {filteredSections.map((sec) => (
-                <section key={sec.event} className="field-sheet overflow-hidden num-precision">
-                  <div className="px-4 py-2.5 bg-ink text-white flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Award className="w-4 h-4 text-split" />
-                      <h2 className="font-scoreboard text-xl font-extrabold tracking-wide">
+          {/* 各項目年度紀錄卡片（每個項目皆顯示，無論有無成績） */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {activeBoard.sections.map((sec) => {
+              const isEditingTr = editingTeamRecordKey === sec.teamRecordKey;
+              return (
+                <section
+                  key={`${sec.sex}-${sec.event}`}
+                  className="field-sheet overflow-hidden num-precision flex flex-col"
+                >
+                  {/* 項目頂部標題列 */}
+                  <div className="px-4 py-2.5 bg-ink text-white flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Award className="w-4 h-4 text-split shrink-0" />
+                      <h2 className="font-scoreboard text-xl font-extrabold tracking-wide truncate">
                         {sec.event}
                       </h2>
+                      {sec.label && sec.label !== sec.event && (
+                        <span className="text-[11px] text-white/70 truncate hidden sm:inline">
+                          {sec.label}
+                        </span>
+                      )}
                     </div>
-                    <span className="font-mono text-[10px] text-white/70 uppercase">
-                      {sec.entries.length} ATHLETES
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {sec.standard?.mark && (
+                        <span className="px-2 py-0.5 rounded-xs bg-white/10 border border-white/20 font-mono text-[11px] font-bold text-split">
+                          116全中運 {sec.standard.mark}
+                        </span>
+                      )}
+                      <span className="font-mono text-[10px] text-white/70 uppercase">
+                        {sec.entries.length} 人
+                      </span>
+                    </div>
                   </div>
                   <div className="photo-finish-rule" />
-                  <div className="divide-y divide-line">
-                    {sec.entries.map((entry, idx) => {
-                      const q = entry.qualifying;
-                      return (
-                        <div key={`${entry.athleteId}-${sec.event}`} className="px-4 py-2.5 spec-table-row space-y-1.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span
-                                className={`w-5 h-5 rounded-xs font-scoreboard text-sm font-extrabold flex items-center justify-center shrink-0 ${
-                                  idx === 0
-                                    ? 'bg-track text-white'
-                                    : idx === 1
-                                      ? 'bg-ink text-white'
-                                      : 'bg-subtle text-ink border border-line'
-                                }`}
-                              >
-                                {idx + 1}
-                              </span>
-                              <AthleteBibBadge
-                                code="MD"
-                                number={entry.classSeat || String(idx + 1).padStart(2, '0')}
-                              />
-                              <span className="font-bold text-sm text-ink truncate">
-                                {entry.athleteName}
-                              </span>
-                              {entry.grade && (
-                                <span className="font-mono text-[10px] text-muted">{entry.grade}</span>
-                              )}
-                            </div>
 
-                            <div className="flex items-center gap-2 shrink-0">
-                              {entry.record.wind !== null && (
-                                <WindGaugeBadge wind={entry.record.wind} />
-                              )}
-                              {entry.record.isSb && (
-                                <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono text-[10px] font-bold">
-                                  SB
+                  {/* 田徑隊最高紀錄（隊史紀錄）預留欄位 */}
+                  <div className="px-4 py-2.5 bg-paper border-b border-line text-xs">
+                    {!isEditingTr ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
+                          <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono text-[10px] font-bold shrink-0">
+                            田徑隊最高紀錄
+                          </span>
+                          {sec.teamRecord ? (
+                            <div className="flex flex-wrap items-baseline gap-2 min-w-0">
+                              <span className="font-scoreboard text-lg font-extrabold text-ink">
+                                {sec.teamRecord.mark || '--'}
+                              </span>
+                              {sec.teamRecord.holderName && (
+                                <span className="font-bold text-ink">
+                                  {sec.teamRecord.holderName}
                                 </span>
                               )}
-                              <span className="px-1.5 py-0.5 rounded-xs bg-ink text-split font-mono text-[10px] font-bold">
-                                PB
-                              </span>
-                              <span className="font-scoreboard text-2xl font-extrabold text-ink">
-                                {entry.record.formattedMark}
-                              </span>
+                              {(sec.teamRecord.year || sec.teamRecord.meetName) && (
+                                <span className="text-[11px] text-muted">
+                                  {[sec.teamRecord.year, sec.teamRecord.meetName]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </span>
+                              )}
                             </div>
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                            <span className="text-muted truncate">
-                              {entry.record.meetName}
-                              {entry.record.meetDate ? ` · ${entry.record.meetDate}` : ''}
+                          ) : (
+                            <span className="font-mono text-[11px] text-muted">
+                              尚未登錄（預留欄位）
                             </span>
-                            {q?.hasStandard && (
-                              <span
-                                className={`font-mono font-bold ${
-                                  q.qualified ? 'text-turf' : 'text-track'
-                                }`}
-                              >
-                                {q.gapText}
-                              </span>
-                            )}
-                          </div>
-
-                          {q?.hasStandard && (
-                            <div className="h-1.5 bg-subtle rounded-xs overflow-hidden">
-                              <div
-                                style={{ width: `${q.progressPct}%` }}
-                                className={`h-full ${q.qualified ? 'bg-turf' : 'bg-track'}`}
-                              />
-                            </div>
                           )}
                         </div>
-                      );
-                    })}
+                        <button
+                          type="button"
+                          onClick={() => openTeamRecordEditor(sec)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-surface text-[11px] font-bold text-ink hover:bg-subtle shrink-0"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                          <span>{sec.teamRecord ? '編輯' : '登錄隊史紀錄'}</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <form
+                        onSubmit={(e) => handleSaveTeamRecord(e, sec)}
+                        className="space-y-2"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[10px] font-bold uppercase text-track">
+                            編輯田徑隊最高紀錄（{sec.sex === 'female' ? '國女組' : '國男組'} {sec.event}）
+                          </span>
+                          <button
+                            type="button"
+                            onClick={closeTeamRecordEditor}
+                            className="p-0.5 text-muted hover:text-ink"
+                            title="取消"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                          <input
+                            type="text"
+                            value={trMark}
+                            onChange={(e) => setTrMark(e.target.value)}
+                            placeholder="成績 (如 11.20)"
+                            className="h-8 px-2 rounded-xs border border-line bg-surface font-mono font-bold text-ink"
+                          />
+                          <input
+                            type="text"
+                            value={trHolder}
+                            onChange={(e) => setTrHolder(e.target.value)}
+                            placeholder="保持人姓名"
+                            className="h-8 px-2 rounded-xs border border-line bg-surface font-bold text-ink"
+                          />
+                          <input
+                            type="text"
+                            value={trYear}
+                            onChange={(e) => setTrYear(e.target.value)}
+                            placeholder="年度 (如 114年)"
+                            className="h-8 px-2 rounded-xs border border-line bg-surface font-mono text-ink"
+                          />
+                          <input
+                            type="text"
+                            value={trMeet}
+                            onChange={(e) => setTrMeet(e.target.value)}
+                            placeholder="賽會名稱 (選填)"
+                            className="h-8 px-2 rounded-xs border border-line bg-surface text-ink"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          {sec.teamRecord ? (
+                            <button
+                              type="button"
+                              onClick={() => handleClearTeamRecord(sec)}
+                              className="text-[11px] font-bold text-track hover:underline"
+                            >
+                              清除此筆隊史紀錄
+                            </button>
+                          ) : (
+                            <span />
+                          )}
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={closeTeamRecordEditor}
+                              className="px-2.5 h-7 rounded-xs border border-line bg-surface font-bold text-ink hover:bg-subtle"
+                            >
+                              取消
+                            </button>
+                            <button
+                              type="submit"
+                              className="px-3 h-7 rounded-xs bg-track text-white font-bold hover:bg-track-dark"
+                            >
+                              儲存隊史紀錄
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    )}
                   </div>
+
+                  {/* 年度選手成績列表（無成績時明確顯示佔位列） */}
+                  {sec.entries.length === 0 ? (
+                    <div className="px-4 py-4 flex items-center justify-between gap-2 text-xs text-muted bg-surface flex-1">
+                      <span>
+                        {selectedYear === 'all'
+                          ? '本項目尚無選手出賽紀錄'
+                          : `${selectedYear} 年度尚無出賽成績`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickLogForEvent(sec.event)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-paper text-[11px] font-bold text-ink hover:bg-subtle shrink-0"
+                      >
+                        <Plus className="w-3 h-3" />
+                        登錄成績
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-line">
+                      {sec.entries.map((entry, idx) => {
+                        const q = entry.qualifying;
+                        return (
+                          <div
+                            key={`${entry.athleteId}-${sec.event}`}
+                            className="px-4 py-2.5 spec-table-row space-y-1.5"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span
+                                  className={`w-5 h-5 rounded-xs font-scoreboard text-sm font-extrabold flex items-center justify-center shrink-0 ${
+                                    idx === 0
+                                      ? 'bg-track text-white'
+                                      : idx === 1
+                                        ? 'bg-ink text-white'
+                                        : 'bg-subtle text-ink border border-line'
+                                  }`}
+                                >
+                                  {idx + 1}
+                                </span>
+                                <AthleteBibBadge
+                                  code="MD"
+                                  number={entry.classSeat || String(idx + 1).padStart(2, '0')}
+                                />
+                                <span className="font-bold text-sm text-ink truncate">
+                                  {entry.athleteName}
+                                </span>
+                                {entry.grade && (
+                                  <span className="font-mono text-[10px] text-muted">
+                                    {entry.grade}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                {entry.record.wind !== null && (
+                                  <WindGaugeBadge wind={entry.record.wind} />
+                                )}
+                                {selectedYear !== 'all' ? (
+                                  <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono text-[10px] font-bold">
+                                    {selectedYear}
+                                  </span>
+                                ) : (
+                                  <span className="px-1.5 py-0.5 rounded-xs bg-ink text-split font-mono text-[10px] font-bold">
+                                    PB
+                                  </span>
+                                )}
+                                <span className="font-scoreboard text-2xl font-extrabold text-ink">
+                                  {entry.record.formattedMark}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                              <span className="text-muted truncate">
+                                {entry.record.meetName}
+                                {entry.record.meetDate ? ` · ${entry.record.meetDate}` : ''}
+                              </span>
+                              {q?.hasStandard && (
+                                <span
+                                  className={`font-mono font-bold ${
+                                    q.qualified ? 'text-turf' : 'text-track'
+                                  }`}
+                                >
+                                  {q.gapText}
+                                </span>
+                              )}
+                            </div>
+
+                            {q?.hasStandard && (
+                              <div className="h-1.5 bg-subtle rounded-xs overflow-hidden">
+                                <div
+                                  style={{ width: `${q.progressPct}%` }}
+                                  className={`h-full ${q.qualified ? 'bg-turf' : 'bg-track'}`}
+                                />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </section>
-              ))}
-            </div>
-          )}
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -410,7 +785,7 @@ export default function CompetitionResultsPage() {
                   OFFICIAL RESULT ENTRY
                 </div>
                 <h2 className="font-editorial-title text-base font-bold text-ink">
-                  登錄正式賽會成績（自動判定風速合規與刷新 PB / SB）
+                  登錄正式賽會成績（自動判定風速合規與刷新年度紀錄 / PB）
                 </h2>
               </div>
               {Array.isArray(appConfig?.competitions) && appConfig.competitions.length > 0 && (
@@ -448,7 +823,8 @@ export default function CompetitionResultsPage() {
                 >
                   {athletes.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name}（{a.grade || '隊員'} · {a.mainEvent || '田徑'}）
+                      {a.name}（{a.sex === 'female' ? '女' : '男'} · {a.grade || '隊員'} ·{' '}
+                      {a.mainEvent || '田徑'}）
                     </option>
                   ))}
                 </select>
@@ -461,7 +837,7 @@ export default function CompetitionResultsPage() {
                   required
                   value={meetName}
                   onChange={(e) => setMeetName(e.target.value)}
-                  placeholder="如 115年全國中等學校運動會"
+                  placeholder="如 116年全國中等學校運動會"
                   className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-medium text-ink"
                 />
               </label>
@@ -488,15 +864,10 @@ export default function CompetitionResultsPage() {
                   placeholder="如 100m / 1500m / 跳遠"
                   className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
                 />
-                <datalist id="md-track-events-list">
-                  {COMMON_EVENTS.map((ev) => (
-                    <option key={ev} value={ev} />
-                  ))}
-                </datalist>
               </label>
 
               <label className="space-y-1">
-                <span className="font-bold text-ink">官方成績（秒 / 分:秒 / 公尺）</span>
+                <span className="font-bold text-ink">官方成績（秒 / 分:秒 / 公尺 / 分數）</span>
                 <input
                   type="text"
                   required
@@ -509,7 +880,8 @@ export default function CompetitionResultsPage() {
 
               <label className="space-y-1">
                 <span className="font-bold text-ink">
-                  風速 m/s {isWindAffectedEvent(event) ? '（選填，> +2.0 標超風速）' : '（本項不計風速）'}
+                  風速 m/s{' '}
+                  {isWindAffectedEvent(event) ? '（選填，> +2.0 標超風速）' : '（本項不計風速）'}
                 </span>
                 <input
                   type="number"
@@ -590,7 +962,9 @@ export default function CompetitionResultsPage() {
                         <td className="py-2 px-3 font-mono text-muted">{rec.meetDate}</td>
                         <td className="py-2 px-3 font-medium text-ink">
                           {rec.meetName}
-                          {rec.round ? <span className="ml-1 text-muted">({rec.round})</span> : null}
+                          {rec.round ? (
+                            <span className="ml-1 text-muted">({rec.round})</span>
+                          ) : null}
                         </td>
                         <td className="py-2 px-3 font-bold text-ink">{rec.athleteName}</td>
                         <td className="py-2 px-3 font-mono font-bold text-ink">{rec.event}</td>
@@ -637,24 +1011,41 @@ export default function CompetitionResultsPage() {
         </div>
       )}
 
-      {/* 分頁 3：達標門檻設定 ＋ 比賽日教練 3 條賽中提示管理 */}
+      {/* 分頁 3：116 全中運達標門檻設定 ＋ 比賽日教練 3 條賽中提示管理 */}
       {activeTab === 'standards' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
           {/* 左欄：各組達標門檻設定 */}
           <section className="field-sheet p-4 space-y-3.5">
-            <div>
-              <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-track">
-                QUALIFYING STANDARDS
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-track">
+                  116 NYG QUALIFYING STANDARDS
+                </div>
+                <h2 className="font-editorial-title text-base font-bold text-ink">
+                  {QUALIFYING_STANDARDS_116_META.source}
+                </h2>
+                <p className="text-[11px] text-muted mt-0.5">
+                  系統會自動於「全隊戰情總覽」、「年度紀錄」與「選手手機首頁」計算每位選手距離此門檻還差幾秒、幾公分或幾分。
+                </p>
               </div>
-              <h2 className="font-editorial-title text-base font-bold text-ink">
-                全中運／市中運達標標準設定
-              </h2>
-              <p className="text-[11px] text-muted mt-0.5">
-                系統會自動於「全隊戰情總覽」、「隊內 PB 牆」與「選手手機首頁」計算每位選手距離此門檻還差幾秒或幾公分。
-              </p>
+              <button
+                type="button"
+                onClick={handleResetStandards116}
+                className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs border border-track bg-track-tint text-track font-bold hover:bg-track hover:text-white transition shrink-0"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>覆寫為 116 全中運標準</span>
+              </button>
             </div>
 
-            <form onSubmit={handleAddStandard} className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2.5 bg-paper border border-line rounded-xs">
+            <div className="p-2.5 rounded-xs bg-paper border border-line text-[11px] text-muted leading-relaxed">
+              備註：{QUALIFYING_STANDARDS_116_META.timingNote}
+            </div>
+
+            <form
+              onSubmit={handleAddStandard}
+              className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2.5 bg-paper border border-line rounded-xs"
+            >
               <input
                 type="text"
                 value={stdLabel}
@@ -667,8 +1058,8 @@ export default function CompetitionResultsPage() {
                 onChange={(e) => setStdSex(e.target.value)}
                 className="h-8 px-2 rounded-xs border border-line bg-surface font-bold text-ink"
               >
-                <option value="male">國男／男子</option>
-                <option value="female">國女／女子</option>
+                <option value="male">國男組</option>
+                <option value="female">國女組</option>
               </select>
               <input
                 type="text"
@@ -683,7 +1074,7 @@ export default function CompetitionResultsPage() {
                   type="text"
                   value={stdMark}
                   onChange={(e) => setStdMark(e.target.value)}
-                  placeholder="11.45"
+                  placeholder="11.58"
                   className="w-full h-8 px-2 rounded-xs border border-line bg-surface font-mono font-bold text-ink"
                 />
                 <button
@@ -695,23 +1086,56 @@ export default function CompetitionResultsPage() {
               </div>
             </form>
 
+            {/* 性別快速切換 */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1">
+                {[
+                  { id: 'all', label: `全部 (${standards.length})` },
+                  {
+                    id: 'male',
+                    label: `國男組 (${standards.filter((s) => s.sex === 'male').length})`,
+                  },
+                  {
+                    id: 'female',
+                    label: `國女組 (${standards.filter((s) => s.sex === 'female').length})`,
+                  },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setStdSexFilter(opt.id)}
+                    className={`px-2.5 py-1 rounded-xs font-bold border ${
+                      stdSexFilter === opt.id
+                        ? 'bg-ink text-white border-ink'
+                        : 'bg-paper text-ink border-line hover:bg-subtle'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="max-h-96 overflow-y-auto border border-line rounded-xs divide-y divide-line num-precision">
-              {standards.map((s) => (
-                <div key={s.id} className="px-3 py-2 flex items-center justify-between gap-2 spec-table-row">
-                  <div className="flex items-center gap-2">
+              {visibleStandards.map((s) => (
+                <div
+                  key={s.id}
+                  className="px-3 py-2 flex items-center justify-between gap-2 spec-table-row"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold border ${
+                      className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold border shrink-0 ${
                         s.sex === 'female'
                           ? 'bg-track-tint text-track border-track/35'
                           : 'bg-turf-tint text-turf border-turf/35'
                       }`}
                     >
-                      {s.sex === 'female' ? '女子' : '男子'}
+                      {s.sex === 'female' ? '國女' : '國男'}
                     </span>
-                    <span className="font-bold text-ink">{s.event}</span>
-                    <span className="text-muted text-[11px]">{s.label}</span>
+                    <span className="font-bold text-ink shrink-0">{s.event}</span>
+                    <span className="text-muted text-[11px] truncate">{s.label}</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <span className="font-scoreboard text-lg font-bold text-ink">{s.mark}</span>
                     <button
                       type="button"

@@ -75,11 +75,11 @@ describe('v4.5 115 全中錦參賽標準與預設設定串接', () => {
 
     const rows = buildQualifyingStandardRows115();
     expect(rows.length).toBeGreaterThanOrEqual(40);
-    expect(DEFAULT_APP_CONFIG.qualifying_standards.some((r) => r.id === 'std115-b-1500m')).toBe(true);
+    expect(DEFAULT_APP_CONFIG.qualifying_standards.some((r) => r.id === 'std116-b-1500m')).toBe(true);
     expect(DEFAULT_APP_CONFIG.qualifying_standards_115.meta.year).toBe('115');
 
     const norm = normalizeAppConfig({});
-    expect(norm.qualifying_standards.some((r) => r.id === 'std115-g-100m')).toBe(true);
+    expect(norm.qualifying_standards.some((r) => r.id === 'std116-g-100m')).toBe(true);
     expect(norm.qualifying_standards_115.female['100m']).toBe(13.22);
   });
 });

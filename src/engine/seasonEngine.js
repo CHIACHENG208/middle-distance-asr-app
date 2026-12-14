@@ -456,6 +456,15 @@ export function isFieldDistanceEvent(event = '') {
   return /跳遠|三級跳|跳高|撐竿跳|鉛球|鐵餅|標槍|鏈球|壘球|\b(lj|tj|hj|pv|sp|dt|jt|ht)\b/.test(s);
 }
 
+export function isCombinedPointsEvent(event = '') {
+  const s = String(event || '').trim().toLowerCase();
+  return /全能|十項|七項|五項|\b(dec|hep|pent)\b/.test(s);
+}
+
+export function isHigherBetterEvent(event = '') {
+  return isFieldDistanceEvent(event) || isCombinedPointsEvent(event);
+}
+
 export function isWindAffectedEvent(event = '') {
   const s = String(event || '').trim().toLowerCase();
   if (/400/.test(s)) return false;
@@ -507,6 +516,9 @@ export function parseAthleticMark(rawMark, event = '') {
 export function formatAthleticMark(val, event = '') {
   const num = Number(val);
   if (!Number.isFinite(num) || num <= 0) return '--';
+  if (isCombinedPointsEvent(event)) {
+    return `${Math.round(num)} 分`;
+  }
   if (isFieldDistanceEvent(event)) {
     return `${num.toFixed(2)}m`;
   }
@@ -519,14 +531,25 @@ export function formatAthleticMark(val, event = '') {
 }
 
 export function normalizeEventKey(event = '') {
-  return String(event || '')
+  const base = String(event || '')
     .trim()
+    .replace(/\s+/g, '')
     .replace(/公尺/g, 'm')
     .replace(/跨欄|欄架/g, '欄')
     .replace(/^110m欄$/i, '110mH')
     .replace(/^100m欄$/i, '100mH')
     .replace(/^400m欄$/i, '400mH')
+    .replace(/^2000mSC$/i, '2000m障礙')
+    .replace(/^3000mW$/i, '3000m競走')
+    .replace(/^mixed4x100m$/i, '4x100m混合接力')
+    .replace(/^mixed4x400m$/i, '4x400m混合接力')
+    .replace(/^4x100m混合接力$/i, '4x100m混合接力')
+    .replace(/^4x400m混合接力$/i, '4x400m混合接力')
+    .replace(/^4x100m(接力)?$/i, '4x100m接力')
+    .replace(/^4x400m(接力)?$/i, '4x400m接力')
+    .replace(/^撐竿跳$/, '撐竿跳高')
     .replace(/三級跳遠/g, '三級跳');
+  return base;
 }
 
 /**
@@ -581,8 +604,8 @@ export function evaluateAthleteResults(results = [], athlete = null, seasonYear 
   const bestByEvent = {};
 
   for (const [evt, list] of byEvent.entries()) {
-    const isField = isFieldDistanceEvent(evt);
-    const isBetter = (a, b) => (isField ? a > b : a < b);
+    const higherBetter = isHigherBetterEvent(evt);
+    const isBetter = (a, b) => (higherBetter ? a > b : a < b);
 
     // 依日期升冪計算歷程是否刷新當時 PB
     const chronological = [...list].sort((a, b) => a.meetDate.localeCompare(b.meetDate));
@@ -640,7 +663,8 @@ export function evaluateAthleteResults(results = [], athlete = null, seasonYear 
       if (!evt || !val) continue;
       const existing = bestByEvent[evt];
       const isField = isFieldDistanceEvent(evt);
-      const better = !existing || (isField ? val > existing.markValue : val < existing.markValue);
+      const higherBetter = isHigherBetterEvent(evt);
+      const better = !existing || (higherBetter ? val > existing.markValue : val < existing.markValue);
       if (better) {
         bestByEvent[evt] = {
           id: `static-pb-${athlete.id}-${evt}`,
@@ -728,6 +752,33 @@ export function evaluateQualifyingGap({
       gapText: `目標 ${formatAthleticMark(stdVal, targetEvent)}（尚無實測成績）`,
       shortBadge: '待登錄 PB',
       progressPct: 0,
+    };
+  }
+
+  const isCombined = isCombinedPointsEvent(targetEvent);
+  if (isCombined) {
+    const diffPts = Math.round(actualVal - stdVal);
+    const absPts = Math.abs(diffPts);
+    const qualified = diffPts >= 0;
+    const pct = Math.min(100, Math.max(25, Number(((actualVal / stdVal) * 100).toFixed(1))));
+    return {
+      hasStandard: true,
+      isField: true,
+      isCombined: true,
+      standardLabel: matchedStd.label || '參賽達標線',
+      standardValue: stdVal,
+      standardFormatted: formatAthleticMark(stdVal, targetEvent),
+      event: targetEvent,
+      bestMarkValue: actualVal,
+      bestFormatted: formatAthleticMark(actualVal, targetEvent),
+      bestRecord: bestRec,
+      qualified,
+      diffValue: diffPts,
+      gapText: qualified
+        ? `已達${matchedStd.label || '標準'}（超出 +${absPts} 分）`
+        : `距${matchedStd.label || '達標'}還差 ${absPts} 分`,
+      shortBadge: qualified ? `已達標 +${absPts}分` : `差 ${absPts}分`,
+      progressPct: qualified ? 100 : pct,
     };
   }
 

@@ -89,7 +89,13 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
         coach_ui_layout: { ...appConfig.coach_ui_layout, ...(nextPartial.coach_ui_layout || {}) },
         shoe_options: nextPartial.shoe_options ?? appConfig.shoe_options,
         competitions: nextPartial.competitions ?? appConfig.competitions,
+        qualifying_standards_version:
+          nextPartial.qualifying_standards_version ?? appConfig.qualifying_standards_version,
         qualifying_standards: nextPartial.qualifying_standards ?? appConfig.qualifying_standards,
+        team_records:
+          nextPartial.team_records !== undefined
+            ? { ...(nextPartial.team_records || {}) }
+            : appConfig.team_records || {},
         race_day_cues: { ...(appConfig.race_day_cues || {}), ...(nextPartial.race_day_cues || {}) },
         custom_labels: { ...(appConfig.custom_labels || {}), ...(nextPartial.custom_labels || {}) },
         chart_presets: { ...(appConfig.chart_presets || {}), ...(nextPartial.chart_presets || {}) },
@@ -118,6 +124,22 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
           }
           if (nextPartial.qualifying_standards !== undefined) {
             tasks.push(updateCloudAppConfig('qualifying_standards', merged.qualifying_standards));
+            tasks.push(
+              updateCloudAppConfig(
+                'qualifying_standards_version',
+                merged.qualifying_standards_version
+              )
+            );
+          } else if (nextPartial.qualifying_standards_version !== undefined) {
+            tasks.push(
+              updateCloudAppConfig(
+                'qualifying_standards_version',
+                merged.qualifying_standards_version
+              )
+            );
+          }
+          if (nextPartial.team_records !== undefined) {
+            tasks.push(updateCloudAppConfig('team_records', merged.team_records));
           }
           if (nextPartial.race_day_cues !== undefined) {
             tasks.push(updateCloudAppConfig('race_day_cues', merged.race_day_cues));

@@ -42,7 +42,7 @@ const SECTIONS = [
     title: '賽事與資料',
     items: [
       { id: 'raceday', to: '/coach/raceday', fallback: '出賽名單', icon: Flag },
-      { id: 'results', to: '/coach/results', fallback: '賽事與 PB 牆', icon: Trophy },
+      { id: 'results', to: '/coach/results', fallback: '賽事與年度紀錄', icon: Trophy },
       { id: 'glossary', to: '/coach/glossary', fallback: '指標手冊', icon: BookOpen },
     ],
   },
