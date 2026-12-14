@@ -13,15 +13,23 @@ import {
 } from 'lucide-react';
 import { GOAL_OPTIONS } from '../data/defaultWorkouts';
 import { copyTextToClipboard, formatWorkoutForLine } from '../utils/clipboardFormatter';
+import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
+import { formatV2WorkoutForLine } from '../features/workouts/workoutFormatter';
+import GroupPrescriptionMatrixView from '../features/workouts/components/GroupPrescriptionMatrixView';
+import V2BlockCardList from '../features/workouts/components/V2BlockCardList';
 
 export default function WorkoutDetailModal({
   prescription,
+  athletes = [],
+  readiness = 'normal',
   onClose,
   onEdit,
+  onClone,
   onDelete,
   onSwitchToRecovery,
 }) {
   const [copied, setCopied] = useState(false);
+  const [viewTab, setViewTab] = useState('single'); // 'single' | 'matrix'
 
   if (!prescription) return null;
 
@@ -40,7 +48,12 @@ export default function WorkoutDetailModal({
   const goalMeta = GOAL_OPTIONS.find((g) => g.id === workout.goal);
 
   const handleCopy = async () => {
-    const text = formatWorkoutForLine(prescription);
+    const text =
+      workout.schemaVersion === 2
+        ? formatV2WorkoutForLine(normalizeWorkoutToV2(workout), athlete, {
+            fatigued: readiness === 'fatigued',
+          })
+        : formatWorkoutForLine(prescription);
     await copyTextToClipboard(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2200);
@@ -87,6 +100,34 @@ export default function WorkoutDetailModal({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-surface">
+          <div className="inline-flex rounded-xs border border-line bg-paper p-0.5 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setViewTab('single')}
+              className={`px-3 py-1 rounded-xs ${viewTab === 'single' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
+            >
+              單人處方明細
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewTab('matrix')}
+              className={`px-3 py-1 rounded-xs ${viewTab === 'matrix' ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
+            >
+              全組配速／配重對照表
+            </button>
+          </div>
+
+          {viewTab === 'matrix' ? (
+            <GroupPrescriptionMatrixView
+              workout={workout}
+              athletes={athletes.length > 0 ? athletes : [athlete]}
+              defaultGroupId={athlete?.groupId}
+            />
+          ) : (
+            <>
+              {workout.schemaVersion === 2 && (
+                <V2BlockCardList workout={workout} athlete={athlete} readiness={readiness} />
+              )}
           {/* 負荷警示橫幅 */}
           {fatigueWarning && (
             <div
@@ -252,6 +293,8 @@ export default function WorkoutDetailModal({
               ))}
             </div>
           )}
+            </>
+          )}
         </div>
 
         {/* Sticky Footer Actions */}
@@ -265,6 +308,16 @@ export default function WorkoutDetailModal({
               <Edit3 className="w-4 h-4" />
               編輯
             </button>
+            {onClone && (
+              <button
+                type="button"
+                onClick={() => onClone(workout)}
+                className="inline-flex items-center gap-1 px-3 h-10 rounded-xs border border-line bg-surface text-xs sm:text-sm font-bold text-ink hover:bg-subtle"
+              >
+                <Copy className="w-4 h-4" />
+                複製成新課表
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onDelete(workout.id)}

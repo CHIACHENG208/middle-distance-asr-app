@@ -1,0 +1,107 @@
+import { useMemo, useState } from 'react';
+import { AlertTriangle, Check, Copy } from 'lucide-react';
+import { copyTextToClipboard } from '../../../utils/clipboardFormatter';
+import { formatV2WorkoutForLine } from '../workoutFormatter';
+import { summarizeWorkoutPlan } from '../workoutModel';
+
+export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], defaultAthlete }) {
+  const [previewAthId, setPreviewAthId] = useState(defaultAthlete?.id || athletes[0]?.id || '');
+  const [simFatigued, setSimFatigued] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const previewAthlete = useMemo(
+    () => athletes.find((a) => a.id === previewAthId) || defaultAthlete || athletes[0] || null,
+    [athletes, previewAthId, defaultAthlete]
+  );
+
+  const summary = useMemo(() => summarizeWorkoutPlan(draftWorkout), [draftWorkout]);
+  const lineText = useMemo(
+    () => formatV2WorkoutForLine(draftWorkout, previewAthlete, { fatigued: simFatigued }),
+    [draftWorkout, previewAthlete, simFatigued]
+  );
+
+  const handleCopy = async () => {
+    await copyTextToClipboard(lineText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <aside className="rounded-xs border border-line bg-paper p-3.5 space-y-3 text-xs num-precision">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+        <span className="font-bold text-ink">即時處方換算與 LINE 預覽</span>
+        <label className="inline-flex items-center gap-1 text-[11px] font-bold text-sand cursor-pointer">
+          <input
+            type="checkbox"
+            checked={simFatigued}
+            onChange={(e) => setSimFatigued(e.target.checked)}
+            className="accent-[#C83E2B]"
+          />
+          模擬疲勞日
+        </label>
+      </div>
+
+      {athletes.length > 0 && (
+        <select
+          value={previewAthlete?.id || ''}
+          onChange={(e) => setPreviewAthId(e.target.value)}
+          className="h-8 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink"
+        >
+          {athletes.map((a) => (
+            <option key={a.id} value={a.id}>
+              預覽套用：{a.name}（{a.mainEvent || '田徑'}）
+            </option>
+          ))}
+        </select>
+      )}
+
+      <div className="grid grid-cols-3 gap-1.5 text-center">
+        <div className="rounded-xs border border-line bg-surface p-2">
+          <div className="text-[10px] text-muted">預估時間</div>
+          <div className="font-scoreboard text-base font-bold text-ink">{summary.estMinutes} 分</div>
+        </div>
+        <div className="rounded-xs border border-line bg-surface p-2">
+          <div className="text-[10px] text-muted">計畫跑量</div>
+          <div className="font-scoreboard text-base font-bold text-ink">{summary.plannedKm} km</div>
+        </div>
+        <div className="rounded-xs border border-line bg-surface p-2">
+          <div className="text-[10px] text-muted">預估負荷</div>
+          <div className="font-scoreboard text-base font-bold text-track">{summary.plannedSrpeAu} AU</div>
+        </div>
+      </div>
+
+      {(summary.plannedHssd90 > 0 || summary.plannedPvl > 0) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px]">
+          {summary.plannedHssd90 > 0 && <span>HSSD_90：{summary.plannedHssd90} m</span>}
+          {summary.plannedPvl > 0 && (
+            <span className={summary.exceedsPhvCap ? 'font-bold text-track' : 'text-ink'}>
+              PVL：{summary.plannedPvl} WU（{summary.totalContacts} 觸地）
+            </span>
+          )}
+        </div>
+      )}
+
+      {summary.exceedsPhvCap && (
+        <div className="flex items-start gap-1.5 rounded-xs border-l-4 border-track bg-track-tint p-2 font-bold text-track">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>PVL 超過青少年 PHV 上限 (112 WU)，請留意生長痛風險。</span>
+        </div>
+      )}
+
+      <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xs border border-line bg-surface p-2.5 font-mono text-[11px] leading-relaxed text-ink">
+        {lineText}
+      </pre>
+
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={`inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xs font-bold text-white ${
+          copied ? 'bg-turf' : 'bg-ink hover:bg-ink/90'
+        }`}
+      >
+        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+        {copied ? '已複製預覽文字' : '複製預覽 LINE 文字'}
+      </button>
+    </aside>
+  );
+}

@@ -30,6 +30,8 @@ import {
 import { useApp } from '../../contexts/AppContext';
 import CompactWorkoutTable from '../../components/CompactWorkoutTable';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
+import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
+import { WORKOUT_TYPE_FILTERS, matchesTypeFilter } from '../../features/workouts/workoutModel';
 
 const GRID_COL_CLASS = {
   2: 'grid-cols-1 md:grid-cols-2',
@@ -70,6 +72,7 @@ export default function WorkoutManagerPage() {
   const [selectedPhases, setSelectedPhases] = useState([]);
   const [onlyExtended, setOnlyExtended] = useState(false);
   const [showAllGroups, setShowAllGroups] = useState(false);
+  const [typeFilter, setTypeFilter] = useState('all');
   const [searchText, setSearchText] = useState('');
   const [quickDay, setQuickDay] = useState('tue');
   const [quickWorkoutId, setQuickWorkoutId] = useState('');
@@ -109,8 +112,9 @@ export default function WorkoutManagerPage() {
       readiness,
       onlyExtended,
     }).filter((w) => {
-      if (showAllGroups) return true;
-      return getWorkoutGroupIds(w).includes(activeGroupId);
+      if (!showAllGroups && !getWorkoutGroupIds(w).includes(activeGroupId)) return false;
+      if (typeFilter !== 'all' && !matchesTypeFilter(normalizeWorkoutToV2(w), typeFilter)) return false;
+      return true;
     });
     const q = searchText.trim().toLowerCase();
     if (!q) return base;
@@ -127,6 +131,7 @@ export default function WorkoutManagerPage() {
     readiness,
     onlyExtended,
     showAllGroups,
+    typeFilter,
     activeGroupId,
     searchText,
   ]);
@@ -472,6 +477,24 @@ export default function WorkoutManagerPage() {
                 </button>
               ))}
             </div>
+
+            {/* 積木型態快篩列 */}
+            <div className="inline-flex rounded-xs bg-paper p-0.5 border border-line text-xs font-bold">
+              {WORKOUT_TYPE_FILTERS.map((tf) => (
+                <button
+                  key={tf.id}
+                  type="button"
+                  onClick={() => setTypeFilter(tf.id)}
+                  className={`px-2.5 py-1 rounded-xs transition ${
+                    typeFilter === tf.id
+                      ? 'bg-track text-white'
+                      : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {tf.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -599,6 +622,7 @@ export default function WorkoutManagerPage() {
             </label>
             {(selectedGoals.length > 0 ||
               selectedPhases.length > 0 ||
+              typeFilter !== 'all' ||
               onlyExtended ||
               searchText) && (
               <button
@@ -606,6 +630,7 @@ export default function WorkoutManagerPage() {
                 onClick={() => {
                   setSelectedGoals([]);
                   setSelectedPhases([]);
+                  setTypeFilter('all');
                   setOnlyExtended(false);
                   setSearchText('');
                 }}
@@ -674,10 +699,17 @@ export default function WorkoutManagerPage() {
           weeklySheets={weeklySheets}
           activeWeekStart={activeWeekStart}
           readiness={readiness}
+          typeFilter={typeFilter}
           visibleColumns={visibleColumns}
           tableDensity={tableDensity}
           onAssignToWeekly={handleAssignWorkoutToWeekly}
           onEditWorkout={(w) => setWorkoutEditorState({ open: true, workout: w })}
+          onCloneWorkout={(w) =>
+            setWorkoutEditorState({
+              open: true,
+              workout: { ...w, id: undefined, code: undefined, name: `${w.name} (副本)` },
+            })
+          }
           onDeleteWorkout={handleDeleteWorkout}
           showToast={showToast}
         />

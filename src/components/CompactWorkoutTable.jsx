@@ -23,6 +23,11 @@ import {
   formatWorkoutForLine,
 } from '../utils/clipboardFormatter';
 import { DEFAULT_VISIBLE_WORKOUT_COLUMNS } from '../utils/storage';
+import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
+import { formatV2WorkoutForLine } from '../features/workouts/workoutFormatter';
+import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
+import GroupPrescriptionMatrixView from '../features/workouts/components/GroupPrescriptionMatrixView';
+import V2BlockCardList from '../features/workouts/components/V2BlockCardList';
 
 /**
  * 統一暖白細框＋左側 3px 田徑語意色條（取代五顏六色泡泡標籤）
@@ -55,14 +60,17 @@ export default function CompactWorkoutTable({
   weeklySheets = [],
   activeWeekStart = null,
   readiness,
+  typeFilter = 'all',
   visibleColumns = DEFAULT_VISIBLE_WORKOUT_COLUMNS,
   tableDensity = 'compact',
   onAssignToWeekly,
   onEditWorkout,
+  onCloneWorkout,
   onDeleteWorkout,
   showToast,
 }) {
   const [activeWorkoutId, setActiveWorkoutId] = useState(null);
+  const [drawerTab, setDrawerTab] = useState('single'); // 'single' | 'matrix'
   const [copiedId, setCopiedId] = useState(null);
   const [assignTarget, setAssignTarget] = useState(null);
   const [checkedExerciseKeys, setCheckedExerciseKeys] = useState({});
@@ -107,11 +115,16 @@ export default function CompactWorkoutTable({
 
   const rows = useMemo(
     () =>
-      (workouts || []).map((workout) => ({
-        workout,
-        rx: calculateWorkoutPrescription(athlete, workout, readiness),
-        goalMeta: GOAL_OPTIONS.find((g) => g.id === workout.goal),
-      })),
+      (workouts || []).map((workout) => {
+        const v2 = normalizeWorkoutToV2(workout);
+        return {
+          workout,
+          v2,
+          planSummary: summarizeWorkoutPlan(v2),
+          rx: calculateWorkoutPrescription(athlete, workout, readiness),
+          goalMeta: GOAL_OPTIONS.find((g) => g.id === workout.goal),
+        };
+      }),
     [workouts, athlete, readiness]
   );
 
@@ -126,7 +139,13 @@ export default function CompactWorkoutTable({
 
   const handleCopy = async (e, rx) => {
     e?.stopPropagation();
-    await copyTextToClipboard(formatWorkoutForLine(rx));
+    const text =
+      rx.workout.schemaVersion === 2
+        ? formatV2WorkoutForLine(normalizeWorkoutToV2(rx.workout), athlete, {
+            fatigued: readiness === 'fatigued',
+          })
+        : formatWorkoutForLine(rx);
+    await copyTextToClipboard(text);
     setCopiedId(rx.workout.id);
     showToast?.(`已複製課表：${rx.workout.name}`);
     setTimeout(() => setCopiedId(null), 1800);
@@ -196,11 +215,13 @@ export default function CompactWorkoutTable({
                   <th className="py-2 px-3 w-36 whitespace-nowrap">強度 / 模式</th>
                 )}
                 {colSet.has('t200') && (
-                  <th className="py-2 px-3 w-24 text-right whitespace-nowrap">200m</th>
+                  <th className="py-2 px-3 w-24 text-right whitespace-nowrap">
+                    {typeFilter === 'plyo_tech' ? '觸地 / PVL' : typeFilter === 'strength' || typeFilter === 'circuit' ? '組數 / 預估' : '200m'}
+                  </th>
                 )}
                 {colSet.has('t400') && (
                   <th className="py-2 px-3 w-28 text-right text-track whitespace-nowrap">
-                    400m / 份量
+                    {typeFilter === 'strength' ? '1RM 強度' : typeFilter === 'plyo_tech' ? '衝擊負荷' : '400m / 份量'}
                   </th>
                 )}
                 {colSet.has('km') && (
@@ -219,7 +240,7 @@ export default function CompactWorkoutTable({
             </thead>
 
             <tbody className="divide-y divide-line text-[13px] num-precision">
-              {rows.map(({ workout, rx, goalMeta }, idx) => {
+              {rows.map(({ workout, v2, planSummary, rx, goalMeta }, idx) => {
                 const seg = rx.primarySegment;
                 const isSelected = activeWorkoutId === workout.id;
                 const isNonPace = Boolean(seg.isNonPaceMode);
@@ -261,6 +282,11 @@ export default function CompactWorkoutTable({
                     <td className={cellPad}>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-bold text-ink leading-snug">{workout.name}</span>
+                        {v2.blocks.length > 1 && (
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 border border-track/35 bg-track-tint text-track font-bold rounded-xs">
+                            {v2.blocks.length} 區塊
+                          </span>
+                        )}
                         {workout.isExtended && (
                           <span className="font-mono text-[10px] px-1 py-0.5 border border-line bg-paper text-muted font-bold rounded-xs">
                             進階
@@ -294,17 +320,25 @@ export default function CompactWorkoutTable({
 
                     {colSet.has('t200') && (
                       <td className={`${cellPad} text-right font-mono text-xs text-ink whitespace-nowrap`}>
-                        {isNonPace ? setsRepsLabel : seg.unitType === 'hill' ? '—' : seg.t200Text}
+                        {typeFilter === 'plyo_tech' && planSummary.plannedPvl > 0
+                          ? `${planSummary.totalContacts}次`
+                          : isNonPace
+                            ? `${setsRepsLabel} (${planSummary.estMinutes}m)`
+                            : seg.unitType === 'hill'
+                              ? '—'
+                              : seg.t200Text}
                       </td>
                     )}
 
                     {colSet.has('t400') && (
                       <td className={`${cellPad} text-right font-mono text-[13px] font-bold text-track whitespace-nowrap`}>
-                        {isNonPace
-                          ? seg.formulaText
-                          : seg.unitType === 'hill'
-                            ? seg.repTarget
-                            : seg.t400Text}
+                        {typeFilter === 'plyo_tech' && planSummary.plannedPvl > 0
+                          ? `${planSummary.plannedPvl} WU`
+                          : isNonPace
+                            ? seg.formulaText
+                            : seg.unitType === 'hill'
+                              ? seg.repTarget
+                              : seg.t400Text}
                       </td>
                     )}
 
@@ -360,6 +394,19 @@ export default function CompactWorkoutTable({
                             )}
                             複製
                           </button>
+                          {onCloneWorkout && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onCloneWorkout(workout);
+                              }}
+                              className="inline-flex items-center px-2 h-7 text-[11px] font-bold rounded-xs border border-line bg-paper text-ink hover:bg-subtle"
+                              title="複製成新課表"
+                            >
+                              另存
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={(e) => openAssignModal(e, workout)}
@@ -431,6 +478,38 @@ export default function CompactWorkoutTable({
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
+              <div className="inline-flex rounded-xs border border-line bg-surface p-0.5 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setDrawerTab('single')}
+                  className={`px-3 py-1 rounded-xs ${drawerTab === 'single' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
+                >
+                  單人處方
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDrawerTab('matrix')}
+                  className={`px-3 py-1 rounded-xs ${drawerTab === 'matrix' ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
+                >
+                  全組對照表
+                </button>
+              </div>
+
+              {drawerTab === 'matrix' ? (
+                <GroupPrescriptionMatrixView
+                  workout={activeRow.workout}
+                  athletes={athletes.length > 0 ? athletes : athlete ? [athlete] : []}
+                  defaultGroupId={athlete?.groupId}
+                />
+              ) : (
+                <>
+                  {activeRow.workout.schemaVersion === 2 && (
+                    <V2BlockCardList
+                      workout={activeRow.workout}
+                      athlete={athlete}
+                      readiness={readiness}
+                    />
+                  )}
               {activeRow.rx.structureInfo.isAdjusted && (
                 <div className="border-l-4 border-sand bg-sand-tint px-3.5 py-2.5 text-xs text-ink">
                   <div className="font-bold text-sand">
@@ -586,6 +665,8 @@ export default function CompactWorkoutTable({
                   )}
                 </div>
               </div>
+                </>
+              )}
             </div>
 
             <div className="px-5 pt-3 safe-bottom bg-surface border-t border-line flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -602,6 +683,20 @@ export default function CompactWorkoutTable({
                   <Edit3 className="w-3.5 h-3.5" />
                   編輯
                 </button>
+                {onCloneWorkout && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const w = activeRow.workout;
+                      setActiveWorkoutId(null);
+                      onCloneWorkout(w);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    複製新課表
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {

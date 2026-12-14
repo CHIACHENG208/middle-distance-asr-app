@@ -1,0 +1,232 @@
+import { parseStrengthLines } from './workoutTextParser';
+
+const LEGACY_MODE_MAP = {
+  RM: 'strength',
+  CIRCUIT: 'circuit',
+  PLYO: 'plyo',
+  TECH: 'tech',
+};
+
+/** 讀取任何課表時皆經此函式：v2 原樣回傳；v1 舊課表自動轉為 blocks[]，不破壞原欄位 */
+export function normalizeWorkoutToV2(workout) {
+  if (!workout) return workout;
+  if (workout.schemaVersion === 2 && Array.isArray(workout.blocks)) return workout;
+
+  const segments = Array.isArray(workout.segments) ? workout.segments : [];
+  const blocks = segments.map((seg, idx) => {
+    const mappedType = LEGACY_MODE_MAP[seg.mode] || 'run';
+    const id = `legacy-${workout.id || 'w'}-${idx}`;
+
+    if (mappedType === 'run') {
+      return {
+        id,
+        type: 'run',
+        title: seg.label || '跑步處方',
+        fatigueRule: 'reduce',
+        runMode: 'standard',
+        distanceM: seg.unitType === 'dist' ? Number(seg.unitVal) || 400 : 400,
+        sets: Number(workout.structure?.sets) || 1,
+        reps: Number(workout.structure?.reps) || 4,
+        repRestSec: 90,
+        setRestSec: 180,
+        intensityMode: seg.mode || 'MAS',
+        lowPct: Math.round((Number(seg.lowPct) || 0.9) * 100),
+        highPct: Math.round((Number(seg.highPct) || 1.0) * 100),
+        fixedSec: '',
+        compoundText: (seg.exercises || []).join('；'),
+        isNonMotorized: false,
+        cue: workout.cues || '',
+      };
+    }
+
+    if (mappedType === 'strength') {
+      const parsed = parseStrengthLines((seg.exercises || []).join('\n'));
+      return {
+        id,
+        type: 'strength',
+        title: seg.label || '重量訓練',
+        fatigueRule: 'reduce',
+        items: parsed,
+      };
+    }
+
+    if (mappedType === 'circuit') {
+      return {
+        id,
+        type: 'circuit',
+        title: seg.label || '核心／循環',
+        fatigueRule: 'keep',
+        mode: seg.unitType === 'sec' ? 'timed' : 'list',
+        workSec: seg.unitType === 'sec' ? Number(seg.unitVal) || 30 : 30,
+        stationRestSec: 15,
+        rounds: Number(workout.structure?.sets) || 3,
+        roundRestSec: 120,
+        items: (seg.exercises || []).map((ex, i) => ({
+          id: `${id}-c${i}`,
+          name: ex,
+          sets: 3,
+          repsText: String(seg.unitVal || 12),
+          equip: '',
+        })),
+      };
+    }
+
+    if (mappedType === 'plyo') {
+      return {
+        id,
+        type: 'plyo',
+        title: seg.label || '增強式／足踝',
+        fatigueRule: 'skip_on_red',
+        items: (seg.exercises || []).map((ex, i) => ({
+          id: `${id}-p${i}`,
+          name: ex,
+          sets: Number(workout.structure?.sets) || 4,
+          value: Number(seg.unitVal) || 8,
+          unit: seg.unitType === 'dist' ? 'm' : 'reps',
+          wf: 2.0,
+          restSec: 120,
+          equip: '',
+          cue: '',
+        })),
+      };
+    }
+
+    return {
+      id,
+      type: 'tech',
+      title: seg.label || '專項技術',
+      fatigueRule: 'reduce',
+      discipline: 'longJump',
+      autoInjectTechMarks: true,
+      items: (seg.exercises || []).map((ex, i) => ({
+        id: `${id}-t${i}`,
+        name: ex,
+        sets: Number(workout.structure?.sets) || 1,
+        reps: Number(seg.unitVal) || 6,
+        unit: 'reps',
+        approachSteps: '',
+        maleSpec: '',
+        femaleSpec: '',
+        cue: '',
+      })),
+    };
+  });
+
+  return {
+    ...workout,
+    schemaVersion: 2,
+    blocks: blocks.length > 0 ? blocks : [],
+    rainBackupWorkoutId: workout.rainBackupWorkoutId || '',
+  };
+}
+
+/** 儲存 v2 課表時同步反編譯出相容 segments[] 與 structure，確保週課表／備份檔／舊配速引擎零斷裂 */
+export function compileV2WorkoutPayload(v2Workout) {
+  const blocks = Array.isArray(v2Workout?.blocks) ? v2Workout.blocks : [];
+  const segments = blocks.map((b, idx) => {
+    if (b.type === 'run') {
+      const ex = [];
+      if (b.runMode === 'compound' && b.compoundText) ex.push(b.compoundText);
+      if (b.isNonMotorized) ex.push('無動力跑步機執行');
+      return {
+        label: b.title || `跑步區段 ${idx + 1}`,
+        mode: b.intensityMode || 'MAS',
+        lowPct: (Number(b.lowPct) || 95) / 100,
+        highPct: (Number(b.highPct) || Number(b.lowPct) || 100) / 100,
+        unitType: 'dist',
+        unitVal: Number(b.distanceM) || 400,
+        exercises: ex,
+      };
+    }
+    if (b.type === 'strength') {
+      const pcts = (b.items || [])
+        .filter((it) => it.loadMode === 'pct_1rm' && Number(it.loadValue) > 0)
+        .map((it) => Number(it.loadValue));
+      const lo = pcts.length > 0 ? Math.min(...pcts) / 100 : 0.7;
+      const hi = pcts.length > 0 ? Math.max(...pcts) / 100 : 0.85;
+      return {
+        label: b.title || '重量訓練',
+        mode: 'RM',
+        lowPct: lo,
+        highPct: hi,
+        unitType: 'reps',
+        unitVal: Number(b.items?.[0]?.repsValue) || 8,
+        exercises: (b.items || [])
+          .filter((it) => it.name)
+          .map((it) => `${it.name} ${it.sets}×${it.pyramidText || it.repsValue}${it.loadMode === 'pct_1rm' && it.loadValue ? ` (${it.loadValue}%)` : ''}`),
+      };
+    }
+    if (b.type === 'circuit') {
+      return {
+        label: b.title || '核心／循環',
+        mode: 'CIRCUIT',
+        lowPct: 0.7,
+        highPct: 0.8,
+        unitType: b.mode === 'timed' ? 'sec' : 'reps',
+        unitVal: b.mode === 'timed' ? Number(b.workSec) || 30 : 12,
+        exercises: (b.items || [])
+          .filter((it) => it.name)
+          .map((it) => (b.mode === 'timed' ? `${it.name}${it.equip ? ` (${it.equip})` : ''}` : `${it.name} ${it.sets}×${it.repsText}`)),
+      };
+    }
+    if (b.type === 'plyo') {
+      return {
+        label: b.title || '增強式／足踝',
+        mode: 'PLYO',
+        lowPct: 0.85,
+        highPct: 0.95,
+        unitType: b.items?.[0]?.unit === 'm' ? 'dist' : 'reps',
+        unitVal: Number(b.items?.[0]?.value) || 8,
+        exercises: (b.items || [])
+          .filter((it) => it.name)
+          .map((it) => `${it.name} ${it.sets}×${it.value}${it.unit} (WF ${it.wf})`),
+      };
+    }
+    return {
+      label: b.title || '專項技術',
+      mode: 'TECH',
+      lowPct: 0.9,
+      highPct: 0.95,
+      unitType: 'reps',
+      unitVal: Number(b.items?.[0]?.reps) || 6,
+      exercises: (b.items || [])
+        .filter((it) => it.name)
+        .map((it) => `${it.name} ${it.sets}×${it.reps}${it.unit}${it.cue ? ` (${it.cue})` : ''}`),
+    };
+  });
+
+  const safeSegments =
+    segments.length > 0
+      ? segments
+      : [{ label: '主課段', mode: 'MAS', lowPct: 0.9, highPct: 0.95, unitType: 'dist', unitVal: 400, exercises: [] }];
+
+  const firstRun = blocks.find((b) => b.type === 'run');
+  const autoStandardText =
+    blocks
+      .map((b) => {
+        if (b.type === 'run') {
+          return b.runMode === 'compound' && b.compoundText
+            ? b.compoundText
+            : `${b.sets > 1 ? `${b.sets}×` : ''}${b.reps}×${b.distanceM}m`;
+        }
+        return `${b.title} (${(b.items || []).length}項)`;
+      })
+      .join(' ＋ ') || '自訂積木課表';
+
+  return {
+    ...v2Workout,
+    schemaVersion: 2,
+    blocks,
+    segments: safeSegments,
+    structure: {
+      ...(v2Workout.structure || {}),
+      sets: Number(firstRun?.sets) || Number(v2Workout.structure?.sets) || 1,
+      reps: Number(firstRun?.reps) || Number(v2Workout.structure?.reps) || 4,
+      unitDesc: firstRun ? `${firstRun.distanceM}m` : v2Workout.structure?.unitDesc || '多區塊',
+      standardText: v2Workout.structure?.standardText?.trim() || autoStandardText,
+      restText: firstRun
+        ? `趟休 ${firstRun.repRestSec}s${firstRun.sets > 1 ? ` / 組休 ${firstRun.setRestSec}s` : ''}`
+        : v2Workout.structure?.restText || '依各區塊休息秒數執行',
+    },
+  };
+}

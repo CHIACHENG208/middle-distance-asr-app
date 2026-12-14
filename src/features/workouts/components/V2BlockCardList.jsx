@@ -1,0 +1,195 @@
+import { useState } from 'react';
+import { CheckSquare, Compass, Link2, Square } from 'lucide-react';
+import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
+import { normalizeWorkoutToV2 } from '../workoutAdapter';
+import {
+  resolveGenderSpec,
+  resolveRunBlockTarget,
+  resolveTechMarkHint,
+} from '../workoutFormatter';
+import { BLOCK_TYPES, summarizeWorkoutPlan } from '../workoutModel';
+
+function readBlockChecks(storageKey) {
+  if (!storageKey) return {};
+  try {
+    return JSON.parse(localStorage.getItem(storageKey) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+export default function V2BlockCardList({
+  workout,
+  athlete,
+  readiness = 'normal',
+  checkStorageKey = '',
+}) {
+  const v2 = normalizeWorkoutToV2(workout);
+  const fatigued = readiness === 'fatigued';
+  const [checkedMap, setCheckedMap] = useState(() => readBlockChecks(checkStorageKey));
+
+  if (!v2 || !Array.isArray(v2.blocks) || v2.blocks.length === 0) return null;
+  const sum = summarizeWorkoutPlan(v2);
+
+  const toggleBlock = (blockId) => {
+    const next = { ...checkedMap, [blockId]: !checkedMap[blockId] };
+    setCheckedMap(next);
+    if (checkStorageKey) {
+      try {
+        localStorage.setItem(checkStorageKey, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+  };
+
+  return (
+    <div className="space-y-2 text-xs num-precision">
+      {v2.blocks.map((b, idx) => {
+        const skipped = fatigued && b.fatigueRule === 'skip_on_red';
+        const done = Boolean(checkedMap[b.id || idx]);
+        const typeLabel = BLOCK_TYPES.find((t) => t.id === b.type)?.label || b.type;
+        const runRx = b.type === 'run' ? resolveRunBlockTarget(b, athlete) : null;
+        const techHint = b.type === 'tech' ? resolveTechMarkHint(b, athlete) : '';
+
+        return (
+          <div
+            key={b.id || idx}
+            className={`rounded-xs border p-2.5 space-y-1.5 transition ${
+              skipped
+                ? 'border-sand/40 bg-sand-tint/50 opacity-75'
+                : done
+                  ? 'border-turf/40 bg-turf-tint/40'
+                  : 'border-line bg-paper/70'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => toggleBlock(b.id || idx)}
+                className="flex items-center gap-1.5 text-left font-bold text-ink"
+              >
+                {done ? (
+                  <CheckSquare className="h-3.5 w-3.5 shrink-0 text-turf" />
+                ) : (
+                  <Square className="h-3.5 w-3.5 shrink-0 text-muted" />
+                )}
+                <span className={done ? 'line-through text-muted' : ''}>
+                  {idx + 1}. {b.title}
+                </span>
+              </button>
+              <span className="rounded-xs border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                {typeLabel}
+              </span>
+            </div>
+
+            {skipped ? (
+              <div className="text-[11px] font-bold text-sand">
+                疲勞日保護：略過此高衝擊區塊，改做低衝擊足踝活化。
+              </div>
+            ) : b.type === 'run' ? (
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-1">
+                  <span className="font-bold text-ink">
+                    {b.runMode !== 'standard' && b.compoundText
+                      ? b.compoundText
+                      : `${b.sets > 1 ? `${b.sets}組×` : ''}${b.reps}×${b.distanceM}m @ ${b.lowPct}–${b.highPct}% ${b.intensityMode}`}
+                  </span>
+                  {runRx && (
+                    <span className="font-scoreboard text-base font-extrabold text-track">
+                      {runRx.repTarget}
+                    </span>
+                  )}
+                </div>
+                {runRx && (
+                  <div className="font-mono text-[11px] text-muted">
+                    200m {runRx.t200Text} ｜ 400m <strong className="text-track">{runRx.t400Text}</strong> ｜ km {runRx.kmText}
+                  </div>
+                )}
+                <div className="text-[11px] text-muted">
+                  趟休 {b.repRestSec}s{b.sets > 1 ? ` · 組休 ${b.setRestSec}s` : ''}
+                  {b.isNonMotorized ? ' · 無動力跑步機' : ''}
+                </div>
+              </div>
+            ) : b.type === 'strength' ? (
+              <ul className="space-y-1">
+                {(b.items || []).filter((it) => it.name).map((it, i) => {
+                  const sets = fatigued && b.fatigueRule === 'reduce' ? Math.max(1, Math.round(it.sets * 0.75)) : it.sets;
+                  const unit = it.measureMode === 'per_side' ? '/邊' : it.measureMode === 'seconds' ? '秒' : '下';
+                  return (
+                    <li key={it.id || i} className="flex flex-wrap items-center justify-between gap-1 border-b border-line/50 pb-1 last:border-b-0 last:pb-0">
+                      <span className="font-bold text-ink">
+                        {it.pairedWithPrev && <Link2 className="inline h-3 w-3 mr-1 text-track" />}
+                        {it.name}
+                        {resolveGenderSpec(it, athlete?.sex)}
+                        <span className="ml-1.5 font-mono font-normal text-muted">
+                          {sets}×{it.pyramidText || `${it.repsValue}${unit}`}
+                        </span>
+                      </span>
+                      <span className="rounded-xs bg-surface border border-line px-1.5 py-0.5 font-mono text-[11px] font-bold text-track">
+                        {resolveStrengthLoadLabel(it, athlete)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : b.type === 'circuit' ? (
+              <div className="space-y-1">
+                {b.mode === 'timed' && (
+                  <div className="font-mono text-[11px] font-bold text-track">
+                    每站 {b.workSec}s / 休 {b.stationRestSec}s × {b.rounds} 循環（組休 {b.roundRestSec}s）
+                  </div>
+                )}
+                <div className="flex flex-wrap gap-1.5">
+                  {(b.items || []).filter((it) => it.name).map((it, i) => (
+                    <span key={it.id || i} className="rounded-xs border border-line bg-surface px-2 py-0.5 text-[11px] text-ink">
+                      {b.mode === 'timed'
+                        ? `${i + 1}. ${it.name}${it.equip ? ` (${it.equip})` : ''}`
+                        : `${it.name} ${it.sets}×${it.repsText}`}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : b.type === 'plyo' ? (
+              <ul className="space-y-0.5">
+                {(b.items || []).filter((it) => it.name).map((it, i) => (
+                  <li key={it.id || i} className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-ink">{it.name}</span>
+                    <span className="font-mono text-muted">
+                      {it.sets}×{it.value}{it.unit} · 休 {it.restSec}s
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="space-y-1">
+                {techHint && (
+                  <div className="inline-flex items-center gap-1 rounded-xs bg-track-tint px-2 py-0.5 font-mono text-[11px] font-bold text-track">
+                    <Compass className="h-3 w-3 shrink-0" />
+                    {techHint}
+                  </div>
+                )}
+                <ul className="space-y-0.5">
+                  {(b.items || []).filter((it) => it.name).map((it, i) => (
+                    <li key={it.id || i} className="text-[11px] text-ink">
+                      • <strong>{it.name}</strong>{resolveGenderSpec(it, athlete?.sex)}：{it.sets}×{it.reps}{it.unit}
+                      {it.cue ? <span className="text-muted">（{it.cue}）</span> : ''}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      {(sum.plannedKm > 0 || sum.plannedPvl > 0) && (
+        <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-[10px] text-muted">
+          <span>預估 {sum.estMinutes} 分鐘</span>
+          {sum.plannedKm > 0 && <span>跑量 {sum.plannedKm} km</span>}
+          {sum.plannedPvl > 0 && <span>觸地 {sum.totalContacts} 次 · PVL {sum.plannedPvl} WU</span>}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -453,6 +453,9 @@ function AppShell() {
         {workoutEditorState.open && (
           <WorkoutEditorModal
             workout={workoutEditorState.workout}
+            workouts={workouts}
+            athletes={athletes}
+            currentAthlete={currentAthlete}
             trainingGroups={trainingGroups}
             nextCode={nextWorkoutCode}
             onSave={handleSaveWorkout}
@@ -502,10 +505,17 @@ function AppShell() {
       {activePrescription && (
         <WorkoutDetailModal
           prescription={activePrescription}
+          athletes={athletes}
+          readiness={readiness}
           onClose={() => setDetailState(null)}
           onEdit={(w) => {
             setDetailState(null);
             setWorkoutEditorState({ open: true, workout: w });
+          }}
+          onClone={(w) => {
+            setDetailState(null);
+            const cloned = { ...w, id: undefined, code: undefined, name: `${w.name} (副本)` };
+            setWorkoutEditorState({ open: true, workout: cloned });
           }}
           onDelete={handleDeleteWorkout}
           onSwitchToRecovery={() => setDetailState({ workoutId: 'w14' })}

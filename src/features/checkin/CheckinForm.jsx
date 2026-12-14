@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { NON_MEDICAL_NOTICE } from '../../constants/legalTexts';
-import { todayTaipei } from '../../utils/taipeiDate';
+import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
+import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
+import { normalizeWorkoutToV2 } from '../workouts/workoutAdapter';
+import { summarizeWorkoutPlan } from '../workouts/workoutModel';
 import {
   buildPayload,
   buildShoeChoices,
@@ -19,7 +22,7 @@ import ExtrasSection from './sections/ExtrasSection';
 
 // 回報表單的容器：只負責狀態、必填檢查與送出，各區塊的畫面在 sections/
 export default function CheckinForm({ athlete, locked, hasWearable }) {
-  const { appConfig, submitAthleteCheckin } = useApp();
+  const { appConfig, workouts, getAthleteWeeklySheet, submitAthleteCheckin } = useApp();
   const navigate = useNavigate();
   const groupId = athlete?.groupId || 'distance';
   const hasExternal = groupId === 'jumps' || groupId === 'sprint';
@@ -32,6 +35,29 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
   const errors = useMemo(() => validateDraft(draft), [draft]);
   const missingCount = Object.keys(errors).length;
   const external = useMemo(() => computeExternalLoad({ athlete, draft }), [athlete, draft]);
+
+  // 彙算今日指派課表之計畫 PVL / HSSD_90（僅供選手主動點擊帶入，嚴守零預設原則）
+  const plannedExternalRef = useMemo(() => {
+    if (!athlete?.id || !getAthleteWeeklySheet) return null;
+    const todayIso = todayTaipei();
+    const sheet = getAthleteWeeklySheet(athlete.id, getWeekStartMonday(todayIso));
+    const dayKey = getTaipeiDayKey();
+    const dayPlan = sheet?.payload?.days?.find((d) => d.dayKey === dayKey);
+    if (!dayPlan) return null;
+    const wkMap = new Map((workouts || []).map((w) => [w.id, w]));
+    let plannedPvl = 0;
+    let plannedHssd90 = 0;
+    for (const s of dayPlan.sessions || []) {
+      for (const b of s.blocks || []) {
+        const wk = b.mode === 'workout' ? wkMap.get(b.workoutId) : null;
+        if (!wk) continue;
+        const sum = summarizeWorkoutPlan(normalizeWorkoutToV2(wk));
+        plannedPvl += sum.plannedPvl;
+        plannedHssd90 += sum.plannedHssd90;
+      }
+    }
+    return { plannedPvl, plannedHssd90 };
+  }, [athlete?.id, getAthleteWeeklySheet, workouts]);
 
   useEffect(() => {
     return () => {
@@ -63,7 +89,13 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
         <TrainingSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
         <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
         <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
-        <ExternalLoadSection draft={draft} patch={patch} groupId={groupId} external={external} />
+        <ExternalLoadSection
+          draft={draft}
+          patch={patch}
+          groupId={groupId}
+          external={external}
+          plannedRef={plannedExternalRef}
+        />
         <ExtrasSection
           step={hasExternal ? '5' : '4'}
           draft={draft}

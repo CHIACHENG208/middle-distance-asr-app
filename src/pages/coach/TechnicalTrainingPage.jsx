@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Compass, Footprints, Layers, Ruler, UserCheck } from 'lucide-react';
+import { Compass, Dumbbell, Footprints, Layers, Ruler, UserCheck } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import HurdleCalculatorPanel from '../../components/technical/HurdleCalculatorPanel';
 import HighJumpCalculatorPanel from '../../components/technical/HighJumpCalculatorPanel';
 import LongJumpCalculatorPanel from '../../components/technical/LongJumpCalculatorPanel';
+import RmConversionTableTab from '../../features/technical/RmConversionTableTab';
+import { LIFT_DEFINITIONS } from '../../features/technical/rmTableModel';
 
 const TECH_TABS = [
   {
@@ -30,6 +32,14 @@ const TECH_TABS = [
     desc: '10 組 18 步累積尺規 · MARK / COACHES CHECK · Fly 10m 速度潛力與步頻推估',
     icon: Footprints,
     mark: 'jump',
+  },
+  {
+    id: 'rm_table',
+    label: '1RM 與次數換算',
+    en: '1RM & LOAD TABLE',
+    desc: 'Wathen 青少年安全估算 · 奧舉防呆 · 50–100% 槓片進位與單邊掛片查表',
+    icon: Dumbbell,
+    mark: 'track',
   },
 ];
 
@@ -102,6 +112,20 @@ export default function TechnicalTrainingPage() {
           ? '跳高弧線標記'
           : '跳遠 18 步標記';
     showToast(`已儲存 ${currentAthlete.name} 的${domainLabel}，選手手機首頁已同步更新`);
+  };
+
+  const handleSaveBenchmark = async (liftKey, kgVal) => {
+    if (!currentAthlete || !(Number(kgVal) > 0)) return;
+    const def = LIFT_DEFINITIONS.find((l) => l.key === liftKey);
+    const prevSpec = currentAthlete.specialtyMetrics || {};
+    const prevBench = prevSpec.benchmarks || {};
+    const nextSpec = {
+      ...prevSpec,
+      benchmarks: { ...prevBench, [liftKey]: Number(kgVal) },
+    };
+    if (def?.legacyKey) nextSpec[def.legacyKey] = Number(kgVal);
+    await handleInlineUpdateAthlete({ ...currentAthlete, specialtyMetrics: nextSpec });
+    showToast(`已更新 ${currentAthlete.name} 的 ${def?.label || liftKey} 1RM = ${kgVal} kg`);
   };
 
   const activeTabMeta = TECH_TABS.find((t) => t.id === activeTab) || TECH_TABS[0];
@@ -183,8 +207,8 @@ export default function TechnicalTrainingPage() {
         </section>
       )}
 
-      {/* 三大專項技術分頁切換列（Track Editorial 1px 實線結構） */}
-      <div className="field-sheet grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-line overflow-hidden">
+      {/* 四大專項技術與重訓分頁切換列（Track Editorial 1px 實線結構） */}
+      <div className="field-sheet grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line overflow-hidden">
         {TECH_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -251,6 +275,13 @@ export default function TechnicalTrainingPage() {
           athleteMss={currentMetrics?.mss}
           onSaveTechMark={handleSaveTechMark}
           showToast={showToast}
+        />
+      )}
+
+      {activeTab === 'rm_table' && (
+        <RmConversionTableTab
+          currentAthlete={currentAthlete}
+          onSaveBenchmark={handleSaveBenchmark}
         />
       )}
     </div>
