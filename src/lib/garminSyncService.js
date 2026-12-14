@@ -3,6 +3,8 @@
  * 呼叫 Netlify Function (/api/sync-garmin)，支援依運動類型篩選、正確性檢核報告與 externalId 去重合併
  */
 
+import { callProtectedApi } from '../services/supabaseClient';
+
 export async function requestGarminSync(
   athlete,
   { days = 14, allowedActivityTypes = null } = {}
@@ -10,22 +12,14 @@ export async function requestGarminSync(
   const payload = {
     athleteId: athlete.id,
     days,
-    intervalsAthleteId: athlete.intervalsAthleteId || '0',
-    intervalsApiKey: athlete.intervalsApiKey || '',
     allowedActivityTypes,
   };
 
-  const res = await fetch('/api/sync-garmin', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-
-  const data = await res.json().catch(() => ({}));
+  const res = await callProtectedApi('/api/sync-garmin', payload);
   if (!res.ok) {
-    throw new Error(data.error || `同步端點回應錯誤 (HTTP ${res.status})`);
+    throw new Error(res.data?.error || `同步端點回應錯誤 (HTTP ${res.status})`);
   }
-  return data;
+  return res.data;
 }
 
 export function rawSyncRecordToAppLog(act, fallbackDoms = 1) {

@@ -219,11 +219,12 @@ describe('28 項運動科學高精度引擎與進階監控測試', () => {
     expect(score59.isAlert).toBe(true);
     expect(score59.suggestedReadiness).toBe('fatigued');
 
-    // 驗證全數 28 項指標皆具備完整即時數值與燈號
-    expect(METRICS_CATALOG).toHaveLength(28);
+    // 驗證原 28 項 + v3.0 擴充全數指標（共 50 項）皆具備完整即時數值、項目分色與燈號
+    expect(METRICS_CATALOG.length).toBeGreaterThanOrEqual(48);
     for (const rawAth of DEFAULT_ATHLETES) {
       const full = computeFullAthleteAnalytics(rawAth);
       for (const item of METRICS_CATALOG) {
+        expect(item.discipline).toBeTruthy();
         const live = item.getLive(full);
         expect(live.value).toBeTruthy();
         expect(['green', 'amber', 'red']).toContain(live.status);

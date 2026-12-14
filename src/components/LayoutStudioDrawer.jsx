@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowUp,
@@ -7,7 +8,6 @@ import {
   LayoutDashboard,
   RotateCcw,
   Sliders,
-  Sparkles,
   Square,
   Watch,
   X,
@@ -17,6 +17,8 @@ import {
   DEFAULT_DASHBOARD_WIDGETS,
   DEFAULT_VISIBLE_WORKOUT_COLUMNS,
 } from '../utils/storage';
+import { applyFontPreset, loadSavedFontPreset } from '../theme/fontPresets';
+import { FontPresetSwitcher } from './ui/TrackPrimitives';
 
 const WORKOUT_COLUMN_OPTIONS = [
   { id: 'code', label: '編號 / 分類標籤' },
@@ -221,28 +223,32 @@ export default function LayoutStudioDrawer({
       coach_ui_layout: DEFAULT_APP_CONFIG.coach_ui_layout,
       thresholds: DEFAULT_APP_CONFIG.thresholds,
       watch_sync_rules: DEFAULT_APP_CONFIG.watch_sync_rules,
+      custom_labels: {},
     });
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-[1px]">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col">
+    <div className="fixed inset-0 z-50 flex justify-end bg-ink/55">
+      <div className="w-full max-w-md bg-paper h-full border-l-2 border-ink flex flex-col">
+        <div className="track-lane-bar shrink-0" />
         {/* Header */}
-        <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div className="px-5 safe-top pb-3.5 bg-ink text-white flex items-center justify-between shrink-0">
           <div>
             <div className="flex items-center gap-2">
-              <LayoutDashboard className="w-4 h-4 text-cyan-400" />
-              <h2 className="text-sm sm:text-base font-extrabold">自訂教練工作區 (Layout Studio)</h2>
+              <LayoutDashboard className="w-4 h-4 text-split" />
+              <h2 className="font-editorial-title text-sm sm:text-base font-bold">
+                教練工作區與排印設定
+              </h2>
             </div>
-            <p className="text-[11px] text-slate-300 mt-0.5">
-              即時預覽生效 · 自動儲存至 Supabase 雲端與本機
+            <p className="font-mono text-[11px] text-white/65 mt-0.5">
+              即時預覽生效 · 同步至 Supabase 與本機
             </p>
           </div>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={resetStudioDefaults}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-200"
+              className="inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-xs bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white/85"
               title="還原預設版面與門檻"
             >
               <RotateCcw className="w-3 h-3" />
@@ -251,7 +257,7 @@ export default function LayoutStudioDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
+              className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-white/75 hover:text-white hover:bg-white/10 flex items-center justify-center"
               aria-label="關閉自訂工作區"
             >
               <X className="w-4 h-4" />
@@ -260,11 +266,20 @@ export default function LayoutStudioDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+        <div className="flex-1 overflow-y-auto p-5 safe-main-pb space-y-5 text-xs">
+          {/* 0. 三套田徑排印字體即時切換 */}
+          <FontPresetSwitcher
+            value={layout.fontPreset || loadSavedFontPreset()}
+            onChange={(nextPreset) => {
+              applyFontPreset(nextPreset);
+              patchLayout({ fontPreset: nextPreset });
+            }}
+          />
+
           {/* 快速切換組別預設工作區範本 */}
-          <section className="space-y-2">
-            <div className="flex items-center gap-1.5 font-extrabold text-slate-800 dark:text-slate-100">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+          <section className="space-y-2 pt-3 border-t border-line">
+            <div className="flex items-center gap-1.5 font-bold text-ink">
+              <Sliders className="w-3.5 h-3.5 text-track" />
               <span>一鍵套用專項組別工作區範本</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -273,25 +288,23 @@ export default function LayoutStudioDrawer({
                   key={key}
                   type="button"
                   onClick={() => applyGroupTemplate(key)}
-                  className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-blue-500 hover:bg-blue-50/60 text-left transition"
+                  className="p-2.5 rounded-xs border border-line bg-surface hover:border-track hover:bg-track-tint text-left transition"
                 >
-                  <div className="font-extrabold text-slate-900 dark:text-white">{tpl.label}</div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
-                    {tpl.desc}
-                  </div>
+                  <div className="font-bold text-ink">{tpl.label}</div>
+                  <div className="text-[10px] text-muted mt-0.5 line-clamp-2">{tpl.desc}</div>
                 </button>
               ))}
             </div>
           </section>
 
           {/* 1. 版面與空間比例 */}
-          <section className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
-            <div className="font-extrabold text-slate-800 dark:text-slate-100">
+          <section className="space-y-3 pt-3 border-t border-line">
+            <div className="font-bold text-ink">
               1. 版面與空間比例控制
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-[11px] font-bold text-muted mb-1">
                 左側導覽與選手選單寬度
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -304,10 +317,10 @@ export default function LayoutStudioDrawer({
                     key={opt.id}
                     type="button"
                     onClick={() => patchLayout({ sidebarMode: opt.id })}
-                    className={`py-1.5 px-2 rounded-lg font-bold border transition ${
+                    className={`py-1.5 px-2 rounded-xs font-bold border transition ${
                       layout.sidebarMode === opt.id
-                        ? 'bg-blue-600 text-white border-blue-600'
-                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        ? 'bg-track text-white border-track'
+                        : 'bg-surface text-ink border-line hover:bg-subtle'
                     }`}
                   >
                     {opt.label}
@@ -317,7 +330,7 @@ export default function LayoutStudioDrawer({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-[11px] font-bold text-muted mb-1">
                 頂部選手核心狀態條
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -330,10 +343,10 @@ export default function LayoutStudioDrawer({
                     key={opt.id}
                     type="button"
                     onClick={() => patchLayout({ headerDensity: opt.id })}
-                    className={`py-1.5 px-2 rounded-lg font-bold border transition ${
+                    className={`py-1.5 px-2 rounded-xs font-bold border transition ${
                       layout.headerDensity === opt.id
-                        ? 'bg-slate-900 text-white border-slate-900 dark:bg-blue-600 dark:border-blue-600'
-                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        ? 'bg-ink text-white border-ink'
+                        : 'bg-surface text-ink border-line hover:bg-subtle'
                     }`}
                   >
                     {opt.label}
@@ -343,7 +356,7 @@ export default function LayoutStudioDrawer({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-[11px] font-bold text-muted mb-1">
                 主畫面與表格留白密度
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -356,10 +369,10 @@ export default function LayoutStudioDrawer({
                     key={opt.id}
                     type="button"
                     onClick={() => patchLayout({ tableDensity: opt.id })}
-                    className={`py-1.5 px-2 rounded-lg font-bold border transition ${
+                    className={`py-1.5 px-2 rounded-xs font-bold border transition ${
                       layout.tableDensity === opt.id
-                        ? 'bg-slate-900 text-white border-slate-900 dark:bg-blue-600 dark:border-blue-600'
-                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        ? 'bg-ink text-white border-ink'
+                        : 'bg-surface text-ink border-line hover:bg-subtle'
                     }`}
                   >
                     {opt.label}
@@ -370,27 +383,27 @@ export default function LayoutStudioDrawer({
           </section>
 
           {/* 2. 儀表板元件積木化 */}
-          <section className="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
-            <div className="font-extrabold text-slate-800 dark:text-slate-100">
+          <section className="space-y-2.5 pt-3 border-t border-line">
+            <div className="font-bold text-ink">
               2. 工作區儀表板元件（勾選顯示 ＋ 上下排序）
             </div>
             <div className="space-y-1.5">
               {widgets.map((w, idx) => (
                 <div
                   key={w.id}
-                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60"
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xs border border-line bg-surface"
                 >
                   <button
                     type="button"
                     onClick={() => toggleWidget(w.id)}
-                    className="flex items-center gap-2 text-left font-bold text-slate-800 dark:text-slate-200"
+                    className="flex items-center gap-2 text-left font-bold text-ink"
                   >
                     {w.enabled ? (
-                      <CheckSquare className="w-4 h-4 text-blue-600 shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-track shrink-0" />
                     ) : (
-                      <Square className="w-4 h-4 text-slate-400 shrink-0" />
+                      <Square className="w-4 h-4 text-muted shrink-0" />
                     )}
-                    <span className={w.enabled ? '' : 'line-through text-slate-400'}>
+                    <span className={w.enabled ? '' : 'line-through text-muted'}>
                       {idx + 1}. {w.label}
                     </span>
                   </button>
@@ -399,7 +412,7 @@ export default function LayoutStudioDrawer({
                       type="button"
                       disabled={idx === 0}
                       onClick={() => moveWidget(idx, -1)}
-                      className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30"
+                      className="p-1 rounded-xs hover:bg-subtle disabled:opacity-30"
                       title="上移"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
@@ -408,7 +421,7 @@ export default function LayoutStudioDrawer({
                       type="button"
                       disabled={idx === widgets.length - 1}
                       onClick={() => moveWidget(idx, 1)}
-                      className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30"
+                      className="p-1 rounded-xs hover:bg-subtle disabled:opacity-30"
                       title="下移"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
@@ -420,9 +433,9 @@ export default function LayoutStudioDrawer({
           </section>
 
           {/* 3. 課表列表視圖與欄位自訂 */}
-          <section className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-1.5 font-extrabold text-slate-800 dark:text-slate-100">
-              <Columns3 className="w-3.5 h-3.5 text-blue-600" />
+          <section className="space-y-3 pt-3 border-t border-line">
+            <div className="flex items-center gap-1.5 font-bold text-ink">
+              <Columns3 className="w-3.5 h-3.5 text-track" />
               <span>3. 課表列表視圖與顯示欄位</span>
             </div>
 
@@ -430,10 +443,10 @@ export default function LayoutStudioDrawer({
               <button
                 type="button"
                 onClick={() => patchLayout({ workoutViewMode: 'table' })}
-                className={`py-1.5 px-2 rounded-lg font-bold border ${
+                className={`py-1.5 px-2 rounded-xs font-bold border ${
                   layout.workoutViewMode === 'table'
-                    ? 'bg-blue-600 text-white border-blue-600'
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                    ? 'bg-track text-white border-track'
+                    : 'bg-surface text-ink border-line hover:bg-subtle'
                 }`}
               >
                 緊湊表格
@@ -443,10 +456,10 @@ export default function LayoutStudioDrawer({
                   key={cols}
                   type="button"
                   onClick={() => patchLayout({ workoutViewMode: 'grid', gridColumns: cols })}
-                  className={`py-1.5 px-2 rounded-lg font-bold border ${
+                  className={`py-1.5 px-2 rounded-xs font-bold border ${
                     layout.workoutViewMode === 'grid' && Number(layout.gridColumns) === cols
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      ? 'bg-track text-white border-track'
+                      : 'bg-surface text-ink border-line hover:bg-subtle'
                   }`}
                 >
                   {cols} 欄卡片
@@ -462,16 +475,16 @@ export default function LayoutStudioDrawer({
                     key={col.id}
                     type="button"
                     onClick={() => toggleColumn(col.id)}
-                    className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-left font-semibold transition ${
+                    className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xs border text-left font-semibold transition ${
                       checked
-                        ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200'
-                        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500'
+                        ? 'bg-track-tint border-track/40 text-ink'
+                        : 'bg-surface border-line text-muted'
                     }`}
                   >
                     {checked ? (
-                      <CheckSquare className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <CheckSquare className="w-3.5 h-3.5 text-track shrink-0" />
                     ) : (
-                      <Square className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <Square className="w-3.5 h-3.5 text-muted shrink-0" />
                     )}
                     <span className="truncate">{col.label}</span>
                   </button>
@@ -481,17 +494,17 @@ export default function LayoutStudioDrawer({
           </section>
 
           {/* 4. 準備度 60 分警示線、HRV 寬容係數與手錶同步規則 */}
-          <section className="space-y-3.5 pt-3 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-1.5 font-extrabold text-slate-800 dark:text-slate-100">
-              <Sliders className="w-3.5 h-3.5 text-blue-600" />
+          <section className="space-y-3.5 pt-3 border-t border-line">
+            <div className="flex items-center gap-1.5 font-bold text-ink">
+              <Sliders className="w-3.5 h-3.5 text-track" />
               <span>4. 準備度警示門檻、HRV 常模與手錶同步規則</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div className="p-3 rounded-xs bg-surface border border-line space-y-2.5">
               <div>
-                <div className="flex items-center justify-between font-bold text-slate-700 dark:text-slate-200">
+                <div className="flex items-center justify-between font-bold text-ink">
                   <span>準備度紅燈警示線（低於此分才發警示）</span>
-                  <span className="text-rose-600 dark:text-rose-400 font-mono text-sm">
+                  <span className="text-track font-mono text-sm">
                     &lt; {thresholds.readiness_alert ?? 60} 分
                   </span>
                 </div>
@@ -504,9 +517,9 @@ export default function LayoutStudioDrawer({
                   onChange={(e) =>
                     patchThresholds({ readiness_alert: Number(e.target.value) })
                   }
-                  className="w-full accent-rose-600 mt-1"
+                  className="w-full accent-[#C83E2B] mt-1"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400">
+                <div className="flex justify-between text-[10px] text-muted">
                   <span>40（寬鬆冬訓期）</span>
                   <span>預設 60 分</span>
                   <span>80（嚴格賽前調整）</span>
@@ -515,9 +528,9 @@ export default function LayoutStudioDrawer({
 
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div>
-                  <div className="flex items-center justify-between font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center justify-between font-bold text-ink">
                     <span>HRV 寬容倍率</span>
-                    <span className="font-mono text-blue-600">
+                    <span className="font-mono text-sand">
                       {Number(thresholds.hrv_sd_multiplier ?? 1.0).toFixed(1)}x SD
                     </span>
                   </div>
@@ -530,13 +543,13 @@ export default function LayoutStudioDrawer({
                     onChange={(e) =>
                       patchThresholds({ hrv_sd_multiplier: Number(e.target.value) })
                     }
-                    className="w-full accent-blue-600 mt-1"
+                    className="w-full accent-[#B45309] mt-1"
                   />
                 </div>
                 <div>
-                  <div className="flex items-center justify-between font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center justify-between font-bold text-ink">
                     <span>最小保底通道寬度</span>
-                    <span className="font-mono text-emerald-600">
+                    <span className="font-mono text-turf">
                       ±{Math.round((thresholds.hrv_min_pct_band ?? 0.1) * 100)}%
                     </span>
                   </div>
@@ -549,15 +562,15 @@ export default function LayoutStudioDrawer({
                     onChange={(e) =>
                       patchThresholds({ hrv_min_pct_band: Number(e.target.value) })
                     }
-                    className="w-full accent-emerald-600 mt-1"
+                    className="w-full accent-[#1E6B45] mt-1"
                   />
                 </div>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
-                <Watch className="w-3.5 h-3.5 text-blue-600" />
+              <div className="flex items-center gap-1.5 font-bold text-ink">
+                <Watch className="w-3.5 h-3.5 text-track" />
                 <span>手錶允許同步的活動類型</span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
@@ -568,16 +581,16 @@ export default function LayoutStudioDrawer({
                       key={opt.id}
                       type="button"
                       onClick={() => toggleActivityType(opt.id)}
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-left font-semibold ${
+                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xs border text-left font-semibold ${
                         checked
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
-                          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500'
+                          ? 'bg-turf-tint border-turf/35 text-turf'
+                          : 'bg-surface border-line text-muted'
                       }`}
                     >
                       {checked ? (
-                        <CheckSquare className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <CheckSquare className="w-3.5 h-3.5 text-turf shrink-0" />
                       ) : (
-                        <Square className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <Square className="w-3.5 h-3.5 text-muted shrink-0" />
                       )}
                       <span className="truncate text-[11px]">{opt.label}</span>
                     </button>
@@ -585,6 +598,13 @@ export default function LayoutStudioDrawer({
                 })}
               </div>
             </div>
+          </section>
+
+          {/* 6. 介面文字自訂 */}
+          <section className="space-y-2 pt-3 border-t border-line">
+            <Link onClick={onClose} to="/coach/copy" className="text-xs font-bold text-track hover:underline">
+              前往介面文字自訂 →
+            </Link>
           </section>
         </div>
       </div>

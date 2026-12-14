@@ -54,57 +54,254 @@ export function isUuid(val) {
 }
 
 // ==========================================
-// 1. 教練帳密登入驗證 & 密碼修改 (Supabase RPC)
+// 1. v4.0 零信任後端認證、Bearer API 呼叫、脫敏登入名單與家長同意書 CRUD
 // ==========================================
 
-async function sha256Hex(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+export function maskDisplayName(rawName) {
+  const s = String(rawName || '').trim();
+  const chars = Array.from(s);
+  if (chars.length >= 3) return `${chars[0]}○${chars[chars.length - 1]}`;
+  if (chars.length === 2) return `${chars[0]}○`;
+  return '選手';
 }
 
-// 僅供 Supabase 尚未執行 schema.sql 建立 RPC 前之離線雜湊預檢（正式連線一律經 Supabase RPC 驗證）
-const FALLBACK_CRED_DIGEST =
-  '02c69371a2735959a461ec7739e54a0a38f1e031d4e07aac456f95fb2e41aef0';
+export async function getAccessToken() {
+  if (!supabase) return '';
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data?.session?.access_token || '';
+  } catch {
+    return '';
+  }
+}
+
+export async function callProtectedApi(path, body = {}) {
+  const token = await getAccessToken();
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const res = await fetch(path, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
+function isLocalDevHost() {
+  return Boolean(
+    import.meta.env.DEV &&
+      typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1'].includes(window.location?.hostname)
+  );
+}
+
+function isFunctionsEndpointUnavailable(res, data) {
+  if (!res) return true;
+  if (res.status === 404) return true;
+  if (res.status === 503 && data?.code === 'V4_CUTOVER_PENDING') return true;
+  const ct = String(res.headers?.get?.('content-type') || '');
+  if (!ct.includes('application/json')) return true;
+  return false;
+}
 
 export async function verifyCoachLogin(username, password) {
   const u = String(username || '').trim();
   const p = String(password || '');
+  if (!u || !p) return { ok: false, error: '請輸入帳號與密碼' };
 
-  if (supabase) {
-    const { data, error } = await supabase.rpc('verify_coach_login', {
-      p_user: u,
-      p_pass: p,
+  const tryLegacyOrLocalDev = async () => {
+    if (supabase) {
+      const { data: rpcOk, error } = await supabase.rpc('verify_coach_login', {
+        p_user: u,
+        p_pass: p,
+      });
+      if (!error) {
+        return {
+          ok: Boolean(rpcOk),
+          source: 'legacy_rpc_pre_cutover',
+          cutoverPending: true,
+          error: rpcOk ? null : '帳號或密碼錯誤',
+        };
+      }
+    }
+    // 僅限本機開發預覽 (localhost / 127.0.0.1 且 import.meta.env.DEV)，正式建置會完全移除此分支
+    if (import.meta.env.DEV && isLocalDevHost() && u.toLowerCase() === 'mdjh' && p === 'mdjh') {
+      return {
+        ok: true,
+        source: 'local_dev_preview',
+        cutoverPending: true,
+      };
+    }
+    return null;
+  };
+
+  try {
+    const res = await fetch('/api/auth-coach', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', username: u, password: p }),
     });
-    if (!error) {
-      return { ok: Boolean(data), source: 'supabase_rpc' };
-    }
-    if (!isSchemaMissingError(error)) {
-      throw error;
-    }
-  }
+    const isJson = String(res.headers?.get?.('content-type') || '').includes('application/json');
+    const data = isJson ? await res.json().catch(() => ({})) : {};
 
-  // 若資料庫尚未初始化 RPC，使用雜湊預檢避免教練在執行 SQL 前被鎖在外面
-  const digest = await sha256Hex(`${u}:${p}`);
-  return { ok: digest === FALLBACK_CRED_DIGEST, source: 'fallback_uninitialized' };
+    if (res.ok && isJson && data?.access_token && data?.refresh_token) {
+      if (supabase) {
+        await supabase.auth.setSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+        });
+      }
+      return {
+        ok: true,
+        source: 'v4_jwt',
+        profile: data.profile || null,
+      };
+    }
+
+    // 當本機 Vite 預覽未啟動 Netlify Functions (404 / 回傳 HTML) 或尚未完成 Cutover (503) 時，改走既有雲端 RPC
+    if (isFunctionsEndpointUnavailable(res, data)) {
+      const fallback = await tryLegacyOrLocalDev();
+      if (fallback) return fallback;
+    }
+
+    return {
+      ok: false,
+      status: res.status,
+      error: data?.error || '帳號或密碼錯誤',
+    };
+  } catch {
+    if (import.meta.env.DEV && isLocalDevHost()) {
+      const fallback = await tryLegacyOrLocalDev();
+      if (fallback) return fallback;
+    }
+    return {
+      ok: false,
+      source: 'network_unavailable',
+      error: '無法連線後端認證服務，請確認網路連線',
+    };
+  }
 }
 
 export async function updateCoachPassword(oldPass, newPass) {
-  if (!supabase) {
-    throw new Error('尚未連線 Supabase 雲端資料庫，無法修改雲端密碼');
-  }
-  const { data, error } = await supabase.rpc('update_coach_password', {
-    p_old_pass: String(oldPass || ''),
-    p_new_pass: String(newPass || ''),
+  const res = await callProtectedApi('/api/auth-coach', {
+    action: 'change_password',
+    currentPassword: String(oldPass || ''),
+    newPassword: String(newPass || ''),
   });
+
+  if (res.ok && res.data?.ok) return true;
+
+  if (
+    (res.status === 404 || (res.status === 503 && res.data?.code === 'V4_CUTOVER_PENDING')) &&
+    supabase
+  ) {
+    const { data, error } = await supabase.rpc('update_coach_password', {
+      p_old_pass: String(oldPass || ''),
+      p_new_pass: String(newPass || ''),
+    });
+    if (error) throw error;
+    return Boolean(data);
+  }
+
+  throw new Error(res.data?.error || '更新密碼失敗');
+}
+
+export async function fetchMyCoachProfile() {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('get_my_coach_profile');
+  if (error) return null;
+  return Array.isArray(data) ? data[0] || null : data || null;
+}
+
+export async function fetchLoginRoster() {
+  if (!supabase) return { roster: [], isMaskedRpc: false };
+  const { data, error } = await supabase.rpc('get_login_roster');
+  if (!error && Array.isArray(data)) {
+    return {
+      isMaskedRpc: true,
+      roster: data.map((r) => ({
+        id: r.id,
+        name: r.masked_name || '選手',
+        maskedName: r.masked_name || '選手',
+        groupId: r.group_id || 'distance',
+        hasPin: Boolean(r.has_pin),
+        hasConsent: Boolean(r.has_consent),
+      })),
+    };
+  }
+
+  // Cutover Step 1 SQL 尚未執行前之安全脫敏降級（仍強制遮罩姓名且不拉取日誌／生理數據）
+  if (error && isSchemaMissingError(error)) {
+    const light = await fetchAthletes({ lightweightOnly: true }).catch(() => []);
+    return {
+      isMaskedRpc: false,
+      roster: light.map((a) => ({
+        id: a.id,
+        name: maskDisplayName(a.name),
+        maskedName: maskDisplayName(a.name),
+        groupId: a.groupId || 'distance',
+        grade: a.grade || '',
+        hasPin: Boolean(a.hasPin),
+        hasConsent: false,
+      })),
+    };
+  }
+  return { roster: [], isMaskedRpc: false };
+}
+
+export async function fetchAthleteConsents(athleteId) {
+  if (!supabase || !isUuid(athleteId)) return [];
+  const { data, error } = await supabase
+    .from('consent_logs')
+    .select('*')
+    .eq('athlete_id', athleteId)
+    .order('consented_at', { ascending: false });
   if (error) {
-    if (isSchemaMissingError(error)) {
-      throw new Error('請先至 Supabase SQL Editor 執行 supabase/schema.sql 建立密碼更新函式');
-    }
+    if (isSchemaMissingError(error)) return [];
     throw error;
   }
-  return Boolean(data);
+  return data || [];
+}
+
+export async function fetchActiveConsentMap() {
+  if (!supabase) return { schemaReady: false, map: {} };
+  const { data, error } = await supabase
+    .from('consent_logs')
+    .select('id, athlete_id, policy_version, allow_wearable_sync, post_graduation_action')
+    .is('revoked_at', null)
+    .order('consented_at', { ascending: true });
+  if (error) {
+    if (isSchemaMissingError(error)) return { schemaReady: false, map: {} };
+    return { schemaReady: true, map: {} };
+  }
+  const map = {};
+  for (const row of data || []) {
+    map[row.athlete_id] = row;
+  }
+  return { schemaReady: true, map };
+}
+
+export async function insertAthleteConsent(payload) {
+  if (!supabase) throw new Error('尚未連線 Supabase');
+  const { data, error } = await supabase
+    .from('consent_logs')
+    .insert(payload)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function revokeAthleteConsent(consentId) {
+  if (!supabase || !isUuid(consentId)) return;
+  const { error } = await supabase
+    .from('consent_logs')
+    .update({ revoked_at: new Date().toISOString() })
+    .eq('id', consentId);
+  if (error) throw error;
 }
 
 // ==========================================
@@ -123,20 +320,34 @@ export function dbLogToApp(row) {
     externalId: row.external_id || null,
     date: row.log_date,
     source: row.source || 'Manual',
+    activityType: row.activity_type || undefined,
     note: row.title || '一般訓練',
     distanceKm: row.distance_km !== null && row.distance_km !== undefined ? Number(row.distance_km) : undefined,
     durationMin: row.duration_min !== null && row.duration_min !== undefined ? Number(row.duration_min) : 0,
     avgHr: row.avg_hr !== null && row.avg_hr !== undefined ? Number(row.avg_hr) : 0,
+    maxHr: row.max_hr !== null && row.max_hr !== undefined ? Number(row.max_hr) : undefined,
+    cadenceSpm: row.cadence_spm !== null && row.cadence_spm !== undefined ? Number(row.cadence_spm) : undefined,
+    powerW: row.power_w !== null && row.power_w !== undefined ? Number(row.power_w) : undefined,
     cr10: row.cr10 !== null && row.cr10 !== undefined ? Number(row.cr10) : 4,
     doms: row.doms !== null && row.doms !== undefined ? Number(row.doms) : 1,
     shoeName: row.shoe_name || undefined,
     hrvMs: row.hrv_ms !== null && row.hrv_ms !== undefined ? Number(row.hrv_ms) : undefined,
+    rhrBpm: row.rhr_bpm !== null && row.rhr_bpm !== undefined ? Number(row.rhr_bpm) : undefined,
     sleepHours: row.sleep_hours !== null && row.sleep_hours !== undefined ? Number(row.sleep_hours) : undefined,
     trimp: row.trimp !== null && row.trimp !== undefined ? Number(row.trimp) : undefined,
+    srpeLoad: row.srpe_load !== null && row.srpe_load !== undefined ? Number(row.srpe_load) : undefined,
+    effectiveLoad: row.effective_load !== null && row.effective_load !== undefined ? Number(row.effective_load) : undefined,
+    loadSource: row.load_source || undefined,
+    hooperSleep: row.hooper_sleep !== null && row.hooper_sleep !== undefined ? Number(row.hooper_sleep) : undefined,
+    hooperFatigue: row.hooper_fatigue !== null && row.hooper_fatigue !== undefined ? Number(row.hooper_fatigue) : undefined,
+    hooperStress: row.hooper_stress !== null && row.hooper_stress !== undefined ? Number(row.hooper_stress) : undefined,
+    plyoPvl: row.plyo_pvl !== null && row.plyo_pvl !== undefined ? Number(row.plyo_pvl) : undefined,
+    sprintHssd90: row.sprint_hssd_90 !== null && row.sprint_hssd_90 !== undefined ? Number(row.sprint_hssd_90) : undefined,
+    sprintSel: row.sprint_sel !== null && row.sprint_sel !== undefined ? Number(row.sprint_sel) : undefined,
   };
 }
 
-export function appLogToDb(athleteId, log) {
+export function appLogToDb(athleteId, log, { includeV3Columns = true } = {}) {
   const payload = {
     athlete_id: athleteId,
     log_date: log.date || new Date().toISOString().slice(0, 10),
@@ -152,6 +363,22 @@ export function appLogToDb(athleteId, log) {
     sleep_hours: Number(log.sleepHours) > 0 ? Number(log.sleepHours) : null,
     trimp: Number.isFinite(Number(log.trimp)) ? Number(log.trimp) : null,
   };
+  if (includeV3Columns) {
+    if (log.activityType) payload.activity_type = log.activityType;
+    if (Number(log.maxHr) > 60) payload.max_hr = Math.round(Number(log.maxHr));
+    if (Number(log.cadenceSpm) > 40) payload.cadence_spm = Math.round(Number(log.cadenceSpm));
+    if (Number(log.powerW) > 30) payload.power_w = Math.round(Number(log.powerW));
+    if (Number(log.rhrBpm) > 25) payload.rhr_bpm = Math.round(Number(log.rhrBpm));
+    if (Number.isFinite(Number(log.srpeLoad))) payload.srpe_load = Number(log.srpeLoad);
+    if (Number.isFinite(Number(log.effectiveLoad))) payload.effective_load = Number(log.effectiveLoad);
+    if (log.loadSource) payload.load_source = log.loadSource;
+    if (Number(log.hooperSleep) >= 1) payload.hooper_sleep = Math.round(Number(log.hooperSleep));
+    if (Number(log.hooperFatigue) >= 1) payload.hooper_fatigue = Math.round(Number(log.hooperFatigue));
+    if (Number(log.hooperStress) >= 1) payload.hooper_stress = Math.round(Number(log.hooperStress));
+    if (Number(log.plyoPvl) > 0) payload.plyo_pvl = Number(log.plyoPvl);
+    if (Number(log.sprintHssd90) > 0) payload.sprint_hssd_90 = Number(log.sprintHssd90);
+    if (Number(log.sprintSel) > 0) payload.sprint_sel = Number(log.sprintSel);
+  }
   if (log.externalId) payload.external_id = log.externalId;
   return payload;
 }
@@ -196,6 +423,8 @@ export function dbAthleteToApp(row, logs = []) {
         ? row.specialty_metrics
         : tel.specialtyMetrics || {},
     grade: row.grade || '國二',
+    classSeat: tel.classSeat || row.specialty_metrics?.classSeat || '',
+    birthDate: tel.birthDate || row.specialty_metrics?.birthDate || '',
     sex: row.sex || 'male',
     age: Number(row.age) || 14,
     heightCm: Number(tel.heightCm) || (row.sex === 'female' ? 158 : 168),
@@ -210,6 +439,7 @@ export function dbAthleteToApp(row, logs = []) {
     mssMethod: row.mss_method || '30m_fly',
     mssValue: Number(row.mss_value) || (row.sex === 'female' ? 4.2 : 3.8),
     mssStatus: row.mss_status || 'estimated',
+    mssTimingSource: tel.mssTimingSource || (tel.handTimedAdjust ? 'HAND_RAW' : 'FAT'),
     handTimedAdjust: Boolean(tel.handTimedAdjust),
     target800Sec: parsed800,
     target1500Sec: parsed1500,
@@ -217,7 +447,10 @@ export function dbAthleteToApp(row, logs = []) {
     personalBests,
     notes: row.notes || '',
     intervalsAthleteId: row.intervals_athlete_id || '',
-    intervalsApiKey: tel.intervalsApiKey || '',
+    intervalsApiKey: '',
+    hasGarminKey: Boolean(row.has_garmin_key || tel.intervalsApiKey),
+    wearableSyncEnabled: Boolean(row.wearable_sync_enabled),
+    accountStatus: row.account_status || 'active',
     lastGarminSyncAt: tel.lastGarminSyncAt || null,
     hrv: {
       ...baseHrv,
@@ -236,6 +469,8 @@ export function dbAthleteToApp(row, logs = []) {
       durationMin: latestLog?.durationMin ?? baseSubj.durationMin,
       avgHr: latestLog?.avgHr ?? baseSubj.avgHr,
     },
+    hooper: tel.hooper && typeof tel.hooper === 'object' ? tel.hooper : {},
+    hasPin: Boolean(row.has_pin),
     gear: tel.gear,
     injuryStatus: tel.injuryStatus,
     pmcInitial: tel.pmcInitial,
@@ -273,6 +508,8 @@ export function appAthleteToDb(athlete, { includeV21Columns = true } = {}) {
     notes: norm.notes || '',
     telemetry: {
       groupId: norm.groupId || 'distance',
+      classSeat: norm.classSeat || '',
+      birthDate: norm.birthDate || '',
       specialtyMetrics: norm.specialtyMetrics || {},
       heightCm: norm.heightCm,
       weightKg: norm.weightKg,
@@ -280,7 +517,8 @@ export function appAthleteToDb(athlete, { includeV21Columns = true } = {}) {
       hrMaxMeasured: norm.hrMaxMeasured,
       cpWatts: norm.cpWatts,
       profileOverride: norm.profileOverride,
-      handTimedAdjust: norm.handTimedAdjust,
+      mssTimingSource: norm.mssTimingSource || 'FAT',
+      handTimedAdjust: false,
       personalBests: norm.personalBests,
       hrv: norm.hrv,
       sleep: norm.sleep,
@@ -288,10 +526,10 @@ export function appAthleteToDb(athlete, { includeV21Columns = true } = {}) {
       aerobicTest: norm.aerobicTest,
       biomechanics: norm.biomechanics,
       subjective: norm.subjective,
+      hooper: norm.hooper || {},
       gear: norm.gear,
       injuryStatus: norm.injuryStatus,
       pmcInitial: norm.pmcInitial,
-      intervalsApiKey: norm.intervalsApiKey || '',
       lastGarminSyncAt: norm.lastGarminSyncAt || null,
     },
     updated_at: new Date().toISOString(),
@@ -348,25 +586,144 @@ export async function deleteTrainingGroupDb(groupId) {
   if (error) throw error;
 }
 
-export async function fetchAthletes() {
-  if (!supabase) return [];
-  const [{ data: athRows, error: athErr }, { data: logRows, error: logErr }] =
-    await Promise.all([
-      supabase.from('athletes').select('*').order('created_at', { ascending: true }),
-      supabase.from('training_logs').select('*').order('log_date', { ascending: true }),
-    ]);
+export const DEFAULT_TEAM_LOG_LOOKBACK_DAYS = 30;
 
-  if (athErr) throw athErr;
-  const logsByAth = new Map();
-  if (!logErr && Array.isArray(logRows)) {
-    for (const row of logRows) {
-      const list = logsByAth.get(row.athlete_id) || [];
-      list.push(row);
-      logsByAth.set(row.athlete_id, list);
+export function getLookbackCutoffDate(days = DEFAULT_TEAM_LOG_LOOKBACK_DAYS) {
+  const safeDays = Math.max(1, Number(days) || DEFAULT_TEAM_LOG_LOOKBACK_DAYS);
+  const d = new Date();
+  d.setDate(d.getDate() - safeDays);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * 撈取全隊選手與近 N 天訓練紀錄（P0-1：預設追溯 30 天並分頁避開 PostgREST 1,000 筆靜默截斷）
+ * BUG-P1-4：當 lightweightOnly === true（未登入之 /login 頁）僅拉取登入選單所需輕量欄位，不載入訓練日誌與完整 telemetry。
+ */
+export async function fetchAthletes({
+  logDays = DEFAULT_TEAM_LOG_LOOKBACK_DAYS,
+  athleteIdOnly = null,
+  lightweightOnly = false,
+} = {}) {
+  if (!supabase) return [];
+
+  if (lightweightOnly) {
+    let { data, error } = await supabase
+      .from('athletes')
+      .select('id, name, group_id, grade, sex, main_event, has_pin, telemetry')
+      .is('deleted_at', null)
+      .order('created_at', { ascending: true });
+    if (error && isSchemaMissingError(error)) {
+      ({ data, error } = await supabase
+        .from('athletes')
+        .select('id, name, grade, sex, main_event, telemetry')
+        .order('created_at', { ascending: true }));
     }
+    if (error) throw error;
+    return (data || []).map((row) => {
+      const tel = row.telemetry && typeof row.telemetry === 'object' ? row.telemetry : {};
+      const sex = row.sex || 'male';
+      return normalizeAthleteTelemetry({
+        id: row.id,
+        name: row.name,
+        groupId: row.group_id || tel.groupId || 'distance',
+        grade: row.grade || '國二',
+        sex,
+        age: 14,
+        mainEvent: row.main_event || '1500m',
+        classSeat: tel.classSeat || '',
+        hasPin: Boolean(row.has_pin),
+        masMethod: '3000m',
+        masValue: 720,
+        mssMethod: '30m_fly',
+        mssValue: sex === 'female' ? 4.2 : 3.8,
+        mssStatus: 'estimated',
+        target800Sec: 150,
+        target1500Sec: 300,
+        trainingLog: [],
+      });
+    });
   }
 
-  return (athRows || []).map((row) => dbAthleteToApp(row, logsByAth.get(row.id) || []));
+  const cutoffDate = getLookbackCutoffDate(logDays);
+
+  const loadAthletesRows = async () => {
+    let q = supabase.from('athletes').select('*').is('deleted_at', null).order('created_at', { ascending: true });
+    let { data, error } = await q;
+    if (error && isSchemaMissingError(error)) {
+      ({ data, error } = await supabase.from('athletes').select('*').order('created_at', { ascending: true }));
+    }
+    if (error) throw error;
+    return data || [];
+  };
+
+  const loadLogsPaged = async () => {
+    const PAGE_SIZE = 900;
+    const all = [];
+    let useSoftFilter = true;
+    for (let page = 0; page < 10; page += 1) {
+      const from = page * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+      let q = supabase
+        .from('training_logs')
+        .select('*')
+        .gte('log_date', cutoffDate)
+        .order('log_date', { ascending: true })
+        .range(from, to);
+      if (useSoftFilter) q = q.is('deleted_at', null);
+      if (athleteIdOnly && isUuid(athleteIdOnly)) q = q.eq('athlete_id', athleteIdOnly);
+
+      let { data, error } = await q;
+      if (error && useSoftFilter && isSchemaMissingError(error)) {
+        useSoftFilter = false;
+        let retryQ = supabase
+          .from('training_logs')
+          .select('*')
+          .gte('log_date', cutoffDate)
+          .order('log_date', { ascending: true })
+          .range(from, to);
+        if (athleteIdOnly && isUuid(athleteIdOnly)) retryQ = retryQ.eq('athlete_id', athleteIdOnly);
+        ({ data, error } = await retryQ);
+      }
+      if (error) break;
+      const chunk = Array.isArray(data) ? data : [];
+      all.push(...chunk);
+      if (chunk.length < PAGE_SIZE) break;
+    }
+    return all;
+  };
+
+  const [athRows, logRows] = await Promise.all([loadAthletesRows(), loadLogsPaged()]);
+
+  const logsByAth = new Map();
+  for (const row of logRows) {
+    const list = logsByAth.get(row.athlete_id) || [];
+    list.push(row);
+    logsByAth.set(row.athlete_id, list);
+  }
+
+  return athRows.map((row) => dbAthleteToApp(row, logsByAth.get(row.id) || []));
+}
+
+/**
+ * 單一選手完整歷史紀錄延遲載入（供 /coach/monitor 與 /coach/analytics 檢視 >30 天長期曲線）
+ */
+export async function fetchAthleteFullTrainingLogs(athleteId) {
+  if (!supabase || !isUuid(athleteId)) return [];
+  let { data, error } = await supabase
+    .from('training_logs')
+    .select('*')
+    .eq('athlete_id', athleteId)
+    .is('deleted_at', null)
+    .order('log_date', { ascending: true });
+  if (error && isSchemaMissingError(error)) {
+    ({ data, error } = await supabase
+      .from('training_logs')
+      .select('*')
+      .eq('athlete_id', athleteId)
+      .order('log_date', { ascending: true }));
+  }
+  if (error) throw error;
+  return (data || []).map(dbLogToApp);
 }
 
 export async function upsertAthlete(athletePayload) {
@@ -415,12 +772,16 @@ export async function fetchTrainingLogs(athleteId) {
 export async function addTrainingLog(athleteId, logPayload) {
   if (!supabase || !isUuid(athleteId)) return null;
   const dbRow =
-    logPayload.log_date !== undefined ? logPayload : appLogToDb(athleteId, logPayload);
-  const { data, error } = await supabase
+    logPayload.log_date !== undefined ? logPayload : appLogToDb(athleteId, logPayload, { includeV3Columns: true });
+  let { data, error } = await supabase
     .from('training_logs')
     .insert(dbRow)
     .select()
     .single();
+  if (error && isSchemaMissingError(error) && logPayload.log_date === undefined) {
+    const fallbackRow = appLogToDb(athleteId, logPayload, { includeV3Columns: false });
+    ({ data, error } = await supabase.from('training_logs').insert(fallbackRow).select().single());
+  }
   if (error) throw error;
   return dbLogToApp(data);
 }
@@ -429,49 +790,79 @@ export async function upsertTrainingLogsBatch(athleteId, records = []) {
   if (!supabase || !isUuid(athleteId) || !Array.isArray(records) || records.length === 0) {
     return [];
   }
-  const dbRows = records.map((r) =>
-    r.log_date !== undefined
-      ? {
-          athlete_id: athleteId,
-          external_id: r.external_id || r.externalId || null,
-          log_date: r.log_date,
-          source: r.source || 'Garmin',
-          title: r.title || 'Garmin 訓練',
-          distance_km: r.distance_km ?? null,
-          duration_min: r.duration_min ?? null,
-          avg_hr: r.avg_hr ?? null,
-          trimp: r.trimp ?? null,
-          hrv_ms: r.hrv_ms ?? null,
-          sleep_hours: r.sleep_hours ?? null,
-          ctl: r.ctl ?? null,
-          atl: r.atl ?? null,
-          tsb: r.tsb ?? null,
-          acwr: r.acwr ?? null,
-        }
-      : appLogToDb(athleteId, r)
-  );
 
-  const withExternal = dbRows.filter((r) => Boolean(r.external_id));
-  const withoutExternal = dbRows.filter((r) => !r.external_id);
-  const saved = [];
+  // BUG-P1-6：補齊 activity_type / max_hr / cadence_spm / power_w / rhr_bpm 與三軌負荷欄位並保留舊表降級容錯
+  const buildBatchRows = (includeV3Columns) =>
+    records.map((r) =>
+      r.log_date !== undefined
+        ? {
+            athlete_id: athleteId,
+            external_id: r.external_id || r.externalId || null,
+            log_date: r.log_date,
+            source: r.source || 'Garmin',
+            title: r.title || 'Garmin 訓練',
+            distance_km: r.distance_km ?? null,
+            duration_min: r.duration_min ?? null,
+            avg_hr: r.avg_hr ?? null,
+            trimp: r.trimp ?? null,
+            hrv_ms: r.hrv_ms ?? null,
+            sleep_hours: r.sleep_hours ?? null,
+            ctl: r.ctl ?? null,
+            atl: r.atl ?? null,
+            tsb: r.tsb ?? null,
+            acwr: r.acwr ?? null,
+            ...(includeV3Columns
+              ? {
+                  activity_type: r.activity_type || r.activityType || 'Run',
+                  max_hr: r.max_hr ?? r.maxHr ?? null,
+                  cadence_spm: r.cadence_spm ?? r.cadenceSpm ?? null,
+                  power_w: r.power_w ?? r.powerW ?? null,
+                  rhr_bpm: r.rhr_bpm ?? r.rhrBpm ?? null,
+                  srpe_load: r.srpe_load ?? r.srpeLoad ?? null,
+                  effective_load: r.effective_load ?? r.effectiveLoad ?? null,
+                  load_source: r.load_source || r.loadSource || null,
+                  plyo_pvl: r.plyo_pvl ?? r.plyoPvl ?? null,
+                  sprint_hssd_90: r.sprint_hssd_90 ?? r.sprintHssd90 ?? null,
+                  sprint_sel: r.sprint_sel ?? r.sprintSel ?? null,
+                }
+              : {}),
+          }
+        : appLogToDb(athleteId, r, { includeV3Columns })
+    );
 
-  if (withExternal.length > 0) {
-    const { data, error } = await supabase
-      .from('training_logs')
-      .upsert(withExternal, { onConflict: 'external_id' })
-      .select();
-    if (error) throw error;
-    if (Array.isArray(data)) saved.push(...data.map(dbLogToApp));
+  const executeBatch = async (includeV3Columns) => {
+    const dbRows = buildBatchRows(includeV3Columns);
+    const withExternal = dbRows.filter((r) => Boolean(r.external_id));
+    const withoutExternal = dbRows.filter((r) => !r.external_id);
+    const saved = [];
+
+    if (withExternal.length > 0) {
+      const { data, error } = await supabase
+        .from('training_logs')
+        .upsert(withExternal, { onConflict: 'external_id' })
+        .select();
+      if (error) throw error;
+      if (Array.isArray(data)) saved.push(...data.map(dbLogToApp));
+    }
+    if (withoutExternal.length > 0) {
+      const { data, error } = await supabase
+        .from('training_logs')
+        .insert(withoutExternal)
+        .select();
+      if (error) throw error;
+      if (Array.isArray(data)) saved.push(...data.map(dbLogToApp));
+    }
+    return saved;
+  };
+
+  try {
+    return await executeBatch(true);
+  } catch (err) {
+    if (isSchemaMissingError(err)) {
+      return await executeBatch(false);
+    }
+    throw err;
   }
-  if (withoutExternal.length > 0) {
-    const { data, error } = await supabase
-      .from('training_logs')
-      .insert(withoutExternal)
-      .select();
-    if (error) throw error;
-    if (Array.isArray(data)) saved.push(...data.map(dbLogToApp));
-  }
-  return saved;
 }
 
 export async function deleteTrainingLogByRef(athleteId, { id, externalId } = {}) {
@@ -529,6 +920,43 @@ export async function updateTrainingLogByRef(athleteId, { id, externalId } = {},
       .eq('id', id);
     if (error) throw error;
   }
+}
+
+/**
+ * BUG-P0-3：寫入每日 30 秒 Hooper 與五大局部紅旗篩檢表 (daily_redflag_logs)
+ * 若尚未執行 v3.0 migration，自動靜默降級不阻斷選手送出。
+ */
+export async function saveDailyRedFlagLog(
+  athleteId,
+  {
+    logDate = new Date().toISOString().slice(0, 10),
+    hooperRaw = {},
+    hooperTotal = null,
+    redflags = {},
+    triageLevel = 'green',
+    overrideAction = null,
+  } = {}
+) {
+  if (!supabase || !isUuid(athleteId)) return null;
+  const row = {
+    athlete_id: athleteId,
+    log_date: logDate,
+    hooper_raw: hooperRaw || {},
+    hooper_total: Number.isFinite(Number(hooperTotal)) ? Number(hooperTotal) : null,
+    redflags: redflags || {},
+    triage_level: ['green', 'yellow', 'red'].includes(triageLevel) ? triageLevel : 'green',
+    override_action: overrideAction || null,
+  };
+  const { data, error } = await supabase
+    .from('daily_redflag_logs')
+    .upsert(row, { onConflict: 'athlete_id,log_date' })
+    .select()
+    .single();
+  if (error) {
+    if (isSchemaMissingError(error)) return null;
+    throw error;
+  }
+  return data;
 }
 
 export async function fetchSyncAuditLogs(athleteId = null, limit = 10) {
@@ -591,10 +1019,17 @@ export async function syncJumpWorkoutsToSupabase() {
 
 export async function fetchWorkouts() {
   if (!supabase) return [];
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('workouts')
     .select('*')
+    .is('deleted_at', null)
     .order('code', { ascending: true });
+  if (error && isSchemaMissingError(error)) {
+    ({ data, error } = await supabase
+      .from('workouts')
+      .select('*')
+      .order('code', { ascending: true }));
+  }
   if (error) throw error;
   return (data || []).map((row) => {
     const merged = {
@@ -657,4 +1092,140 @@ export async function updateAppConfig(key, value) {
     .from('app_config')
     .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
   if (error) throw error;
+}
+
+// ==========================================
+// 4. v3.0 任意多選對象週課表 CRUD (weekly_plan_sheets / weekly_plan_assignments)
+// ==========================================
+
+export function dbWeeklySheetToApp(row) {
+  return {
+    id: row.id,
+    weekStart: String(row.week_start || '').slice(0, 10),
+    title: row.title || '週訓練課表',
+    groupId: row.group_id || null,
+    targetPhase: row.target_phase || 'SPP',
+    phaseNote: row.phase_note || '',
+    payload: row.payload || null,
+    createdAt: row.created_at || null,
+    updatedAt: row.updated_at || null,
+  };
+}
+
+export function dbWeeklyAssignmentToApp(row) {
+  return {
+    athleteId: row.athlete_id,
+    weekStart: String(row.week_start || '').slice(0, 10),
+    sheetId: row.sheet_id,
+    assignedAt: row.assigned_at || null,
+  };
+}
+
+export async function fetchWeeklySheetsAndAssignments() {
+  if (!supabase) return { sheets: null, assignments: null, schemaReady: false };
+  let sheetsRes = await supabase
+    .from('weekly_plan_sheets')
+    .select('*')
+    .is('deleted_at', null)
+    .order('week_start', { ascending: false })
+    .order('created_at', { ascending: true });
+  if (sheetsRes.error && isSchemaMissingError(sheetsRes.error)) {
+    sheetsRes = await supabase
+      .from('weekly_plan_sheets')
+      .select('*')
+      .order('week_start', { ascending: false })
+      .order('created_at', { ascending: true });
+  }
+  const assignsRes = await supabase.from('weekly_plan_assignments').select('*');
+
+  if (sheetsRes.error || assignsRes.error) {
+    const err = sheetsRes.error || assignsRes.error;
+    if (isSchemaMissingError(err)) {
+      return { sheets: null, assignments: null, schemaReady: false };
+    }
+    throw err;
+  }
+
+  return {
+    sheets: (sheetsRes.data || []).map(dbWeeklySheetToApp),
+    assignments: (assignsRes.data || []).map(dbWeeklyAssignmentToApp),
+    schemaReady: true,
+  };
+}
+
+export async function upsertWeeklyPlanSheetDb(sheet) {
+  if (!supabase || !sheet) return null;
+  const row = {
+    week_start: sheet.weekStart,
+    title: sheet.title,
+    group_id: sheet.groupId || null,
+    target_phase: sheet.targetPhase || 'SPP',
+    phase_note: sheet.phaseNote || '',
+    payload: sheet.payload,
+    updated_at: new Date().toISOString(),
+  };
+  if (isUuid(sheet.id)) {
+    row.id = sheet.id;
+  }
+  const { data, error } = await supabase
+    .from('weekly_plan_sheets')
+    .upsert(row, { onConflict: 'id' })
+    .select()
+    .single();
+  if (error) {
+    if (isSchemaMissingError(error)) return null;
+    throw error;
+  }
+  return dbWeeklySheetToApp(data);
+}
+
+export async function deleteWeeklyPlanSheetDb(sheetId) {
+  if (!supabase || !isUuid(sheetId)) return;
+  const { error } = await supabase.from('weekly_plan_sheets').delete().eq('id', sheetId);
+  if (error && !isSchemaMissingError(error)) throw error;
+}
+
+export async function syncSheetAssignmentsDb(weekStart, sheetId, athleteIds = []) {
+  if (!supabase || !isUuid(sheetId)) return;
+  const validIds = (athleteIds || []).filter((id) => isUuid(id));
+
+  // 1. 先刪除原本指派至此 sheetId 但已取消勾選的關聯
+  const { data: existingForSheet, error: selErr } = await supabase
+    .from('weekly_plan_assignments')
+    .select('athlete_id')
+    .eq('week_start', weekStart)
+    .eq('sheet_id', sheetId);
+  if (selErr) {
+    if (isSchemaMissingError(selErr)) return;
+    throw selErr;
+  }
+  const keepSet = new Set(validIds);
+  const toDelete = (existingForSheet || [])
+    .map((r) => r.athlete_id)
+    .filter((id) => !keepSet.has(id));
+
+  if (toDelete.length > 0) {
+    const { error: delErr } = await supabase
+      .from('weekly_plan_assignments')
+      .delete()
+      .eq('week_start', weekStart)
+      .eq('sheet_id', sheetId)
+      .in('athlete_id', toDelete);
+    if (delErr && !isSchemaMissingError(delErr)) throw delErr;
+  }
+
+  // 2. 以複合主鍵 (athlete_id, week_start) Upsert 新勾選對象（覆蓋他表自動生效）
+  if (validIds.length > 0) {
+    const now = new Date().toISOString();
+    const rows = validIds.map((athleteId) => ({
+      athlete_id: athleteId,
+      week_start: weekStart,
+      sheet_id: sheetId,
+      assigned_at: now,
+    }));
+    const { error: upErr } = await supabase
+      .from('weekly_plan_assignments')
+      .upsert(rows, { onConflict: 'athlete_id,week_start' });
+    if (upErr && !isSchemaMissingError(upErr)) throw upErr;
+  }
 }

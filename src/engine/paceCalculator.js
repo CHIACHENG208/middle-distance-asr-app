@@ -1,200 +1,13 @@
-import {
-  computeAthleteMetrics,
-  fatigueAdjustReps,
-  fmtPaceKm,
-  fmtTime,
-} from './physiology';
+import { computeAthleteMetrics, fatigueAdjustReps } from './physiology';
+import { NON_PACE_MODES, computeDisciplineSegment } from './disciplines';
 
-const MODE_LABELS = {
-  MAS: '% MAS',
-  ASR: '% ASR',
-  MSS: '% MSS',
-  RP800: '% 800m 目標配速',
-  RP1500: '% 1500m 目標配速',
-  RM: '% 1RM',
-  PLYO: '% 增強式輸出',
-  CIRCUIT: '% 循環強度',
-  TECH: '% 技術節奏',
-};
-
-export const NON_PACE_MODES = ['RM', 'PLYO', 'CIRCUIT', 'TECH'];
+export { NON_PACE_MODES };
 
 /**
- * 依指定公式計算單一課表區段之配速或重訓／增強式／技術負荷處方
+ * 依指定公式計算單一課表區段之配速或重訓／增強式／技術負荷目標（委派至 disciplines 外掛）
  */
-export function calculateSegment(metrics, segment) {
-  const { mas, mss, asr, v800, v1500 } = metrics;
-  const { mode, lowPct = 0.8, highPct = 0.85, unitType, unitVal, label, note, exercises } = segment;
-  const exerciseList = Array.isArray(exercises) ? exercises : [];
-  const isNonPaceMode = NON_PACE_MODES.includes(mode);
-
-  if (isNonPaceMode) {
-    const loInt = Math.round(lowPct * 100);
-    const hiInt = Math.round(highPct * 100);
-    const pctRange = loInt === hiInt ? `${loInt}%` : `${loInt}–${hiInt}%`;
-
-    let formulaText = `${pctRange} 強度`;
-    let pctMasText = '專項肌力／技術';
-    if (mode === 'RM') {
-      formulaText = `${pctRange} 1RM`;
-      pctMasText = '重量／爆發力';
-    } else if (mode === 'PLYO') {
-      formulaText = `增強式 (${pctRange})`;
-      pctMasText = 'SSC 彈性剛性';
-    } else if (mode === 'CIRCUIT') {
-      formulaText = unitType === 'sec' ? `${unitVal || 30}s 循環` : `肌力循環 (${pctRange})`;
-      pctMasText = '循環／核心穩定';
-    } else if (mode === 'TECH') {
-      formulaText = `專項技術 (${pctRange})`;
-      pctMasText = '動作控制／步點';
-    }
-
-    let repTargetLabel = '執行組次';
-    let repTarget = '依動作清單執行';
-    if (unitType === 'reps' && unitVal > 0) {
-      repTargetLabel = '單組基準次數';
-      repTarget = `${unitVal} 下 / 趟`;
-    } else if ((unitType === 'sec' || unitType === 'time') && unitVal > 0) {
-      repTargetLabel = '單站／單組時間';
-      repTarget = `${unitVal} 秒`;
-    } else if (unitType === 'dist' && unitVal > 0) {
-      repTargetLabel = '單趟執行距離';
-      repTarget = `${unitVal} m`;
-    }
-
-    // 保留合法數值供既有測試邊界檢查（vLo > 0 且 vHi <= mss）
-    const safeSpeed = Math.min(mss, Math.max(1, mas * 0.8));
-
-    return {
-      label,
-      note: note || '',
-      mode,
-      isNonPaceMode: true,
-      exercises: exerciseList,
-      formulaText,
-      vLo: safeSpeed,
-      vHi: safeSpeed,
-      t200Fast: '--',
-      t200Slow: '--',
-      t200Text: '--',
-      t400Fast: '--',
-      t400Slow: '--',
-      t400Text: repTarget,
-      kmFast: '--',
-      kmSlow: '--',
-      kmText: pctMasText,
-      repTargetLabel,
-      repTarget,
-      pctMasLo: 0,
-      pctMasHi: 0,
-      pctMasText,
-      pctAsrLo: 0,
-      pctAsrHi: 0,
-      pctAsrText: pctMasText,
-      pctMssLo: loInt,
-      pctMssHi: hiInt,
-      unitType,
-      unitVal,
-    };
-  }
-
-  const resolveSpeed = (pct) => {
-    switch (mode) {
-      case 'MAS':
-        return mas * pct;
-      case 'ASR':
-        return mas + asr * pct;
-      case 'MSS':
-        return mss * pct;
-      case 'RP800':
-        return v800 * pct;
-      case 'RP1500':
-        return v1500 * pct;
-      default:
-        return mas * pct;
-    }
-  };
-
-  // 強制裁切不超過 100% MSS，避免不合理超極速處方
-  let vLo = Math.min(resolveSpeed(lowPct), mss);
-  let vHi = Math.min(resolveSpeed(highPct), mss);
-  if (vLo > vHi) {
-    [vLo, vHi] = [vHi, vLo];
-  }
-
-  const t200Fast = fmtTime(200.0 / vHi);
-  const t200Slow = fmtTime(200.0 / vLo);
-  const t400Fast = fmtTime(400.0 / vHi);
-  const t400Slow = fmtTime(400.0 / vLo);
-  const kmFast = fmtPaceKm(vHi);
-  const kmSlow = fmtPaceKm(vLo);
-
-  const pctMasLo = Number(((vLo / mas) * 100).toFixed(1));
-  const pctMasHi = Number(((vHi / mas) * 100).toFixed(1));
-  const pctAsrLo = Number((((vLo - mas) / asr) * 100).toFixed(1));
-  const pctAsrHi = Number((((vHi - mas) / asr) * 100).toFixed(1));
-  const pctMssLo = Number(((vLo / mss) * 100).toFixed(1));
-  const pctMssHi = Number(((vHi / mss) * 100).toFixed(1));
-
-  let repTargetLabel = '單趟目標';
-  let repTarget = '依體感穩定執行';
-
-  if (unitType === 'time' && unitVal > 0) {
-    const dLo = Math.round(vLo * unitVal);
-    const dHi = Math.round(vHi * unitVal);
-    repTargetLabel = unitVal >= 60 ? `${Math.round(unitVal / 60)} 分鐘目標跑距` : `${unitVal} 秒目標跑距`;
-    repTarget = dLo === dHi ? `${dLo} m` : `${dLo}–${dHi} m`;
-  } else if (unitType === 'dist' && unitVal > 0) {
-    const tf = fmtTime(unitVal / vHi);
-    const ts = fmtTime(unitVal / vLo);
-    repTargetLabel = `單趟 ${unitVal}m 目標秒數`;
-    repTarget = tf === ts ? tf : `${tf}–${ts}`;
-  } else if (unitType === 'hill') {
-    repTargetLabel = '斜坡執行基準';
-    repTarget = '6–10% 陡坡全力衝刺 8–10 秒（不看平地秒數）';
-  }
-
-  const formulaText =
-    lowPct === highPct
-      ? `${Math.round(lowPct * 100)}${MODE_LABELS[mode] || ''}`
-      : `${Math.round(lowPct * 100)}–${Math.round(highPct * 100)}${MODE_LABELS[mode] || ''}`;
-
-  return {
-    label,
-    note: note || '',
-    mode,
-    isNonPaceMode: false,
-    exercises: exerciseList,
-    formulaText,
-    vLo,
-    vHi,
-    t200Fast,
-    t200Slow,
-    t200Text: t200Fast === t200Slow ? t200Fast : `${t200Fast} – ${t200Slow}`,
-    t400Fast,
-    t400Slow,
-    t400Text: t400Fast === t400Slow ? t400Fast : `${t400Fast} – ${t400Slow}`,
-    kmFast,
-    kmSlow,
-    kmText: kmFast === kmSlow ? kmFast : `${kmFast.replace('/km', '')} – ${kmSlow}`,
-    repTargetLabel,
-    repTarget,
-    pctMasLo,
-    pctMasHi,
-    pctMasText: pctMasLo === pctMasHi ? `${pctMasLo}% MAS` : `${pctMasLo}–${pctMasHi}% MAS`,
-    pctAsrLo,
-    pctAsrHi,
-    pctAsrText:
-      pctAsrHi < 0
-        ? '有氧域（低於 MAS）'
-        : pctAsrLo === pctAsrHi
-          ? `${pctAsrLo}% ASR`
-          : `${Math.max(0, pctAsrLo)}–${pctAsrHi}% ASR`,
-    pctMssLo,
-    pctMssHi,
-    unitType,
-    unitVal,
-  };
+export function calculateSegment(metrics, segment, athlete = null) {
+  return computeDisciplineSegment(metrics, segment, athlete);
 }
 
 export function buildStructureText(workout, readiness) {
@@ -253,7 +66,7 @@ export function buildStructureText(workout, readiness) {
 
 export function calculateWorkoutPrescription(athlete, workout, readiness = 'normal') {
   const metrics = computeAthleteMetrics(athlete);
-  const segments = (workout.segments || []).map((seg) => calculateSegment(metrics, seg));
+  const segments = (workout.segments || []).map((seg) => calculateSegment(metrics, seg, athlete));
   const structureInfo = buildStructureText(workout, readiness);
 
   const isHighRiskWhenFatigued =

@@ -1,5 +1,5 @@
-import React from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
   ArrowLeft,
@@ -7,18 +7,21 @@ import {
   BookOpen,
   CalendarDays,
   ClipboardCheck,
+  FileText,
   Gauge,
   LogOut,
   Megaphone,
   Moon,
   Sun,
 } from 'lucide-react';
-import { GROUP_BADGE_DARK } from '../data/defaultGroups';
+import { NON_MEDICAL_NOTICE } from '../constants/legalTexts';
 import { useApp } from '../contexts/AppContext';
+import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
 
 export default function AthleteLayout() {
   const {
     siteTitle,
+    trainingGroups,
     currentAthlete,
     currentGroup,
     athletes,
@@ -30,12 +33,19 @@ export default function AthleteLayout() {
     logout,
   } = useApp();
   const navigate = useNavigate();
+  const [swUpdatePending, setSwUpdatePending] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onPending = () => setSwUpdatePending(true);
+    window.addEventListener('mdjh-sw-update-pending', onPending);
+    return () => window.removeEventListener('mdjh-sw-update-pending', onPending);
+  }, []);
 
   const isCoachPreview = session?.role === 'coach';
   const announcement = appConfig?.athlete_ui?.announcement?.trim();
-  const groupBadgeCls = GROUP_BADGE_DARK[currentGroup?.color] || GROUP_BADGE_DARK.blue;
 
-  // 底部 5 分頁導覽（置中突顯「快速回報」）
+  // 頂部單行 5 等分主導覽（避開 iOS 底部 Home Indicator 與右下角浮水印遮蔽）
   const tabs = [
     { to: '/athlete/today', label: '今日狀態', icon: Activity },
     { to: '/athlete/plan', label: '本週課表', icon: CalendarDays },
@@ -45,28 +55,39 @@ export default function AthleteLayout() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-[100dvh] bg-paper text-ink flex flex-col">
       {/* 教練預覽提示條（僅教練預覽可見，選手無法看到隊友切換） */}
       {isCoachPreview && (
-        <div className="bg-blue-700 text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-track text-white px-4 safe-top pb-2 text-xs flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-extrabold">教練預覽選手端模式</span>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider">
+              COACH PREVIEW
+            </span>
             <select
               value={currentAthlete?.id || ''}
               onChange={(e) => setSelectedAthleteId(e.target.value)}
-              className="h-7 px-2 rounded bg-blue-800 border border-blue-500 text-white text-xs font-bold outline-none"
+              className="h-8 px-2 rounded-xs bg-ink border border-white/25 text-white text-xs font-bold outline-none max-w-[230px]"
             >
-              {athletes.map((a) => (
-                <option key={a.id} value={a.id}>
-                  檢視：{a.name} ({a.mainEvent})
-                </option>
-              ))}
+              {(trainingGroups || []).map((grp) => {
+                const members = athletes.filter((a) => (a.groupId || 'distance') === grp.id);
+                if (members.length === 0) return null;
+                return (
+                  <optgroup key={grp.id} label={`${grp.name} (${members.length})`}>
+                    {members.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.classSeat ? `[${a.classSeat}] ` : ''}
+                        {a.name} ({a.grade || ''} · {a.mainEvent})
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </select>
           </div>
           <button
             type="button"
             onClick={() => navigate('/coach/workouts')}
-            className="inline-flex items-center gap-1 px-2.5 h-7 rounded bg-white text-blue-800 font-extrabold hover:bg-blue-50"
+            className="inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-xs bg-surface text-ink font-bold hover:bg-paper"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             返回教練後台
@@ -74,115 +95,147 @@ export default function AthleteLayout() {
         </div>
       )}
 
-      {/* 頂部列（放寬至 max-w-3xl 兼顧手機與桌機檢視） */}
-      <header className="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
-              <Gauge className="w-4 h-4 text-white" />
+      {/* Sticky 頂部容器：深色頂欄（含 iOS Safe Area 下推）＋ 5 等分主分頁導覽列 */}
+      <div className="sticky top-0 z-40">
+        <header className="bg-ink text-white border-b border-white/10">
+          <div className="track-lane-bar" />
+          <div
+            className={`max-w-3xl mx-auto px-3.5 sm:px-4 ${
+              isCoachPreview ? 'pt-2.5' : 'safe-top'
+            } pb-2.5 flex items-center justify-between gap-2`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xs bg-track flex items-center justify-center shrink-0">
+                <Gauge className="w-4 h-4 text-white" />
+              </div>
+              <div className="min-w-0">
+                <div className="font-editorial-title text-sm font-bold leading-tight truncate">
+                  {siteTitle}
+                </div>
+                <div className="flex items-center gap-1.5 mt-0.5 font-mono text-[11px] text-white/75 truncate">
+                  <span className="font-bold text-white">{currentAthlete?.name}</span>
+                  <span className="px-1.5 py-0 rounded-xs border border-white/25 text-[10px] font-bold text-split">
+                    {currentGroup?.short_name || '中長跑'}
+                  </span>
+                  <span>{currentAthlete?.mainEvent}</span>
+                </div>
+              </div>
             </div>
-            <div className="min-w-0">
-              <div className="text-sm font-extrabold leading-tight truncate">
-                {siteTitle}
-              </div>
-              <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-300 truncate">
-                <span className="font-bold text-white">{currentAthlete?.name}</span>
-                <span className={`px-1.5 py-0 rounded border text-[10px] font-bold ${groupBadgeCls}`}>
-                  {currentGroup?.short_name || '中長跑'}
-                </span>
-                <span>{currentAthlete?.mainEvent}</span>
-              </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setDarkMode((v) => !v)}
+                className="w-9 h-9 min-h-[36px] rounded-xs bg-white/10 hover:bg-white/20 flex items-center justify-center"
+                title="切換深色／淺色外觀"
+                aria-label="切換深色或淺色外觀"
+              >
+                {darkMode ? (
+                  <Sun className="w-4 h-4 text-split" />
+                ) : (
+                  <Moon className="w-4 h-4 text-white/85" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  navigate('/login');
+                }}
+                className="min-h-[36px] h-9 px-2.5 rounded-xs bg-white/10 hover:bg-track border border-white/20 flex items-center justify-center gap-1 text-xs font-bold text-white transition-colors"
+                title="切換身分 / 登出"
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
+                <span>切換</span>
+              </button>
             </div>
           </div>
+        </header>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setDarkMode((v) => !v)}
-              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              title="切換深色／淺色外觀"
-            >
-              {darkMode ? (
-                <Sun className="w-4 h-4 text-amber-300" />
-              ) : (
-                <Moon className="w-4 h-4 text-slate-200" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                logout();
-                navigate('/login');
-              }}
-              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-rose-600/80 flex items-center justify-center"
-              title="切換身分 / 登出"
-            >
-              <LogOut className="w-4 h-4 text-slate-200" />
-            </button>
+        {/* 5 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
+        <nav
+          aria-label="選手功能分頁"
+          className="athlete-top-tabs bg-surface border-b-2 border-ink shadow-xs"
+        >
+          <div className="max-w-3xl mx-auto grid grid-cols-5 divide-x divide-line/60">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <NavLink
+                  key={tab.to}
+                  to={tab.to}
+                  className={({ isActive }) =>
+                    `relative min-h-[46px] py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition ${
+                      isActive
+                        ? 'text-track bg-track-tint/70 shadow-[inset_0_-2.5px_0_0_#C83E2B]'
+                        : tab.featured
+                          ? 'text-ink hover:text-track bg-paper/60'
+                          : 'text-muted hover:text-ink'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive || tab.featured ? 'text-track' : 'opacity-80'
+                        }`}
+                      />
+                      <span className="whitespace-nowrap leading-none tracking-tight">
+                        {tab.label}
+                      </span>
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
           </div>
-        </div>
-      </header>
+        </nav>
+      </div>
 
-      {/* 教練公告橫幅（由 app_config.athlete_ui.announcement 動態控制） */}
+      {/* 賽季目標賽事倒數橫幅（置於 sticky 外，下滑自然捲走） */}
+      <CompetitionCountdownBanner competitions={appConfig?.competitions || []} />
+
+      {/* 教練公告橫幅（置於 sticky 外，進頁可見、下滑自然捲走） */}
       {announcement && (
-        <div className="bg-amber-50 border-b border-amber-200">
-          <div className="max-w-3xl mx-auto px-4 py-2 flex items-start gap-2 text-xs text-amber-950 font-semibold">
-            <Megaphone className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="bg-sand-tint border-b border-sand/35">
+          <div className="max-w-3xl mx-auto px-4 py-2 flex items-start gap-2 text-xs text-sand font-bold">
+            <Megaphone className="w-4 h-4 text-track shrink-0 mt-0.5" />
             <span>{announcement}</span>
           </div>
         </div>
       )}
 
-      {/* 主內容捲動區（放寬至 max-w-3xl） */}
-      <main className="flex-1 w-full max-w-3xl mx-auto px-3.5 sm:px-5 pt-4 pb-24">
-        <Outlet />
-      </main>
-
-      {/* 固定底部 5 分頁導覽列（390px 手機寬度零擠壓） */}
-      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-lg">
-        <div className="max-w-3xl mx-auto grid grid-cols-5 h-16">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <NavLink
-                key={tab.to}
-                to={tab.to}
-                className={({ isActive }) =>
-                  `flex flex-col items-center justify-center gap-0.5 px-1 text-[10px] sm:text-[11px] font-bold transition ${
-                    isActive
-                      ? 'text-blue-600 bg-blue-50/50'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`
-                }
-              >
-                {({ isActive }) =>
-                  tab.featured ? (
-                    <>
-                      <span
-                        className={`w-9 h-9 -mt-3 rounded-full flex items-center justify-center shadow-md border-2 border-white transition ${
-                          isActive
-                            ? 'bg-blue-700 text-white'
-                            : 'bg-blue-600 text-white hover:bg-blue-700'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </span>
-                      <span className={isActive ? 'text-blue-700 font-extrabold' : 'text-blue-600 font-extrabold'}>
-                        {tab.label}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Icon className="w-[18px] h-[18px]" />
-                      <span className="truncate">{tab.label}</span>
-                    </>
-                  )
-                }
-              </NavLink>
-            );
-          })}
+      {swUpdatePending && (
+        <div className="bg-sand-tint border-b border-sand/40 px-4 py-2 text-xs text-ink flex items-center justify-between gap-2">
+          <span className="font-bold">新版已就緒（待回報送出後點此更新）</span>
+          <button
+            type="button"
+            onClick={() => {
+              window.__MDJH_FORM_DIRTY__ = false;
+              window.location.reload();
+            }}
+            className="px-2.5 h-7 rounded-xs bg-ink text-white font-bold shrink-0"
+          >
+            套用更新
+          </button>
         </div>
-      </nav>
+      )}
+
+      {/* 主內容捲動區（底部預留 safe-main-pb 避開 Home Indicator 與右下角浮水印） */}
+      <main className="flex-1 w-full max-w-3xl mx-auto px-3.5 sm:px-5 pt-4 safe-main-pb">
+        <Outlet />
+        <footer className="no-print mt-8 pt-3 border-t border-line space-y-1.5 text-[11px] text-muted">
+          <p className="leading-relaxed">{NON_MEDICAL_NOTICE}</p>
+          <Link
+            to="/legal"
+            className="inline-flex items-center gap-1 font-bold text-ink hover:text-track underline"
+          >
+            <FileText className="w-3 h-3 text-track" />
+            個人資料蒐集告知事項與非醫療聲明
+          </Link>
+        </footer>
+      </main>
     </div>
   );
 }

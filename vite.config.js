@@ -25,8 +25,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait-primary',
-        background_color: '#0f172a',
-        theme_color: '#0f172a',
+        background_color: '#111110',
+        theme_color: '#111110',
         categories: ['sports', 'fitness', 'health', 'utilities'],
         icons: [
           {
@@ -59,16 +59,9 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'CacheFirst',
+            handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'google-fonts-stylesheets',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
             },
           },
           {
@@ -77,7 +70,8 @@ export default defineConfig({
             options: {
               cacheName: 'google-fonts-webfonts',
               expiration: {
-                maxEntries: 20,
+                // 繁體中文字體（思源宋體／黑體／昭源黑體）採 Unicode-range 切片，保留 120 片確保操場離線不缺字
+                maxEntries: 120,
                 maxAgeSeconds: 60 * 60 * 24 * 365,
               },
               cacheableResponse: {

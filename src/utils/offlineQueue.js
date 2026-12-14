@@ -1,0 +1,116 @@
+/**
+ * 操場弱訊號離線同步重試佇列 (P0-5)
+ * 當網路不穩導致選手回報或完訓寫入 Supabase 失敗時，自動排入 localStorage 佇列，
+ * 並在恢復連線 (online) 或重新開啟 App 時自動補送，且防止 refreshFromCloud 覆蓋未同步回報。
+ */
+
+const QUEUE_KEY = 'mdjh_offline_mutation_queue_v1';
+
+export function readOfflineQueue() {
+  try {
+    const raw = window.localStorage.getItem(QUEUE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeOfflineQueue(queue) {
+  try {
+    window.localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function clearOfflineQueue() {
+  try {
+    window.localStorage.removeItem(QUEUE_KEY);
+  } catch {
+    // ignore storage access errors
+  }
+}
+
+export function enqueueOfflineMutation(mutation) {
+  const queue = readOfflineQueue();
+  const item = {
+    queueId: `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    enqueuedAt: new Date().toISOString(),
+    attempts: 0,
+    ...mutation,
+  };
+  const next = [...queue, item];
+  writeOfflineQueue(next);
+  return next;
+}
+
+/**
+ * 將尚未補送成功的本機回報紀錄合併回雲端選手列表，避免 refreshFromCloud 洗掉離線資料
+ */
+export function mergePendingCheckinsIntoAthletes(athletes = [], queue = readOfflineQueue()) {
+  if (!Array.isArray(queue) || queue.length === 0) return athletes;
+  const checkinsByAth = new Map();
+  const redflagsByAth = new Map();
+  for (const item of queue) {
+    if (item.type === 'checkin' && item.athleteId && item.log) {
+      const list = checkinsByAth.get(item.athleteId) || [];
+      list.push(item.log);
+      checkinsByAth.set(item.athleteId, list);
+      if (item.athletePatch?.specialtyMetrics?.redflags) {
+        redflagsByAth.set(item.athleteId, item.athletePatch.specialtyMetrics.redflags);
+      }
+    }
+  }
+  if (checkinsByAth.size === 0) return athletes;
+
+  return athletes.map((ath) => {
+    const pendingLogs = checkinsByAth.get(ath.id);
+    if (!pendingLogs || pendingLogs.length === 0) return ath;
+    const existingIds = new Set((ath.trainingLog || []).map((l) => l.id));
+    const missing = pendingLogs.filter((pl) => !existingIds.has(pl.id));
+    const pendingRedflags = redflagsByAth.get(ath.id);
+    if (missing.length === 0 && !pendingRedflags) return ath;
+    return {
+      ...ath,
+      trainingLog: [...(ath.trainingLog || []), ...missing].sort((a, b) =>
+        String(a.date || '').localeCompare(String(b.date || ''))
+      ),
+      ...(pendingRedflags
+        ? {
+            specialtyMetrics: {
+              ...(ath.specialtyMetrics || {}),
+              redflags: pendingRedflags,
+            },
+          }
+        : {}),
+    };
+  });
+}
+
+/**
+ * 逐筆補送佇列中待同步的變更，成功者移除，失敗者保留等待下次重試
+ */
+export async function flushOfflineQueue(handlers = {}) {
+  const queue = readOfflineQueue();
+  if (queue.length === 0) return { flushed: 0, remaining: 0 };
+
+  const remaining = [];
+  let flushed = 0;
+
+  for (const item of queue) {
+    const handler = handlers[item.type];
+    if (typeof handler !== 'function') {
+      continue;
+    }
+    try {
+      await handler(item);
+      flushed += 1;
+    } catch {
+      remaining.push({ ...item, attempts: (item.attempts || 0) + 1 });
+    }
+  }
+
+  writeOfflineQueue(remaining);
+  return { flushed, remaining: remaining.length };
+}

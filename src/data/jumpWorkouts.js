@@ -583,7 +583,7 @@ export const JUMP_WORKOUTS = [
     },
     segments: [
       {
-        label: '標準快速力量處方（參考 5/7、6/4、7/6）',
+        label: '標準快速力量課表（參考 5/7、6/4、7/6）',
         mode: 'PLYO',
         lowPct: 0.9,
         highPct: 1.0,

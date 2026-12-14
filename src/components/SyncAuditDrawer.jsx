@@ -18,23 +18,23 @@ import {
 const STATUS_BADGE = {
   imported: {
     label: '新增匯入',
-    className: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+    className: 'bg-turf-tint text-turf border-turf/35',
   },
   updated: {
     label: '已更新',
-    className: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800',
+    className: 'bg-paper text-ink border-line',
   },
   skipped: {
     label: '已略過',
-    className: 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    className: 'bg-subtle text-muted border-line',
   },
   removed: {
     label: '已移除',
-    className: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+    className: 'bg-track-tint text-track border-track/40',
   },
   forced: {
     label: '強制匯入',
-    className: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800',
+    className: 'bg-sand-tint text-sand border-sand/40',
   },
 };
 
@@ -44,7 +44,7 @@ function getSanitySummary(item) {
       level: 'skipped',
       label: '類型略過',
       icon: Info,
-      badgeClass: 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800',
+      badgeClass: 'text-muted bg-subtle border border-line',
     };
   }
   const checks = Array.isArray(item.checks) ? item.checks : [];
@@ -53,7 +53,7 @@ function getSanitySummary(item) {
       level: 'error',
       label: '資料異常',
       icon: XCircle,
-      badgeClass: 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800',
+      badgeClass: 'text-track bg-track-tint border border-track/40',
     };
   }
   if (checks.some((c) => c.level === 'warn')) {
@@ -61,14 +61,14 @@ function getSanitySummary(item) {
       level: 'warn',
       label: '部分缺值',
       icon: AlertTriangle,
-      badgeClass: 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800',
+      badgeClass: 'text-sand bg-sand-tint border border-sand/40',
     };
   }
   return {
     level: 'ok',
     label: '檢核通過',
     icon: CheckCircle2,
-    badgeClass: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800',
+    badgeClass: 'text-turf bg-turf-tint border border-turf/35',
   };
 }
 
@@ -92,7 +92,7 @@ export default function SyncAuditDrawer({
     duration_min: '',
     avg_hr: '',
   });
-  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'issues' | 'skipped'
+  const [filterMode, setFilterMode] = useState('all');
 
   const items = useMemo(
     () => (Array.isArray(auditReport?.items) ? auditReport.items : []),
@@ -168,32 +168,33 @@ export default function SyncAuditDrawer({
   ).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/50 backdrop-blur-[1px]">
-      <div className="w-full max-w-3xl bg-white dark:bg-slate-900 h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col">
+    <div className="fixed inset-0 z-50 flex justify-end bg-ink/60">
+      <div className="w-full max-w-3xl bg-paper h-full border-l-2 border-ink flex flex-col">
+        <div className="track-lane-bar shrink-0" />
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+        <div className="px-5 safe-top pb-3.5 bg-ink text-white flex items-start justify-between gap-3 shrink-0">
           <div>
             <div className="flex items-center gap-2">
-              <FileCheck2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+              <FileCheck2 className="w-5 h-5 text-split" />
+              <h2 className="font-editorial-title text-base font-bold">
                 Garmin 手錶匯入明細與正確性檢核報告
               </h2>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              選手：<strong className="text-slate-800 dark:text-slate-200">{auditReport?.athleteName || '當前選手'}</strong>
+            <p className="font-mono text-xs text-white/70 mt-1">
+              選手：<strong className="text-white">{auditReport?.athleteName || '當前選手'}</strong>
               {auditReport?.dateRange ? ` ｜ 檢索區間：${auditReport.dateRange}` : ''}
               {auditReport?.syncedAt
                 ? ` ｜ 同步時間：${new Date(auditReport.syncedAt).toLocaleString('zh-TW', { hour12: false })}`
                 : ''}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {onResync && (
               <button
                 type="button"
                 onClick={onResync}
                 disabled={syncing}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white"
+                className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xs text-xs font-bold bg-track hover:bg-track-dark disabled:opacity-50 text-white whitespace-nowrap"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                 {syncing ? '同步中...' : '重新同步'}
@@ -202,7 +203,7 @@ export default function SyncAuditDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-white/75 hover:bg-white/10 hover:text-white flex items-center justify-center"
               aria-label="關閉檢核報告"
             >
               <X className="w-5 h-5" />
@@ -211,33 +212,31 @@ export default function SyncAuditDrawer({
         </div>
 
         {/* Summary KPI Strip + History Selector */}
-        <div className="px-5 py-3 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div className="px-5 py-3 bg-paper border-b border-line space-y-2.5 num-precision">
           <div className="grid grid-cols-4 gap-2">
-            <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2">
-              <div className="text-[11px] font-semibold text-slate-500">新增匯入</div>
-              <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <div className="rounded-xs bg-surface border border-line px-3 py-2">
+              <div className="text-[11px] font-semibold text-muted">新增匯入</div>
+              <div className="font-scoreboard text-xl font-extrabold text-turf">
                 {importedCount} 筆
               </div>
             </div>
-            <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2">
-              <div className="text-[11px] font-semibold text-slate-500">覆蓋更新</div>
-              <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400 tabular-nums">
+            <div className="rounded-xs bg-surface border border-line px-3 py-2">
+              <div className="text-[11px] font-semibold text-muted">覆蓋更新</div>
+              <div className="font-scoreboard text-xl font-extrabold text-ink">
                 {updatedCount} 筆
               </div>
             </div>
-            <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2">
-              <div className="text-[11px] font-semibold text-slate-500">類型略過</div>
-              <div className="text-lg font-extrabold text-slate-700 dark:text-slate-300 tabular-nums">
+            <div className="rounded-xs bg-surface border border-line px-3 py-2">
+              <div className="text-[11px] font-semibold text-muted">類型略過</div>
+              <div className="font-scoreboard text-xl font-extrabold text-muted">
                 {skippedCount} 筆
               </div>
             </div>
-            <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2">
-              <div className="text-[11px] font-semibold text-slate-500">注意 / 異常</div>
+            <div className="rounded-xs bg-surface border border-line px-3 py-2">
+              <div className="text-[11px] font-semibold text-muted">注意 / 異常</div>
               <div
-                className={`text-lg font-extrabold tabular-nums ${
-                  issueCount > 0
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : 'text-slate-700 dark:text-slate-300'
+                className={`font-scoreboard text-xl font-extrabold ${
+                  issueCount > 0 ? 'text-sand' : 'text-ink'
                 }`}
               >
                 {issueCount} 筆
@@ -256,10 +255,10 @@ export default function SyncAuditDrawer({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilterMode(tab.id)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                  className={`px-2.5 py-1 rounded-xs text-xs font-bold border transition ${
                     filterMode === tab.id
-                      ? 'bg-slate-900 text-white dark:bg-blue-600'
-                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                      ? 'bg-ink text-white border-ink'
+                      : 'bg-surface text-muted border-line hover:text-ink'
                   }`}
                 >
                   {tab.label}
@@ -275,7 +274,7 @@ export default function SyncAuditDrawer({
                     if (found) onSelectAuditHistory(found);
                   }}
                   defaultValue={auditReport?.id || ''}
-                  className="px-2.5 py-1 rounded-md text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+                  className="px-2.5 py-1 rounded-xs text-xs bg-surface border border-line text-ink"
                 >
                   {auditHistory.map((h, i) => (
                     <option key={h.id || i} value={h.id || i}>
@@ -289,7 +288,7 @@ export default function SyncAuditDrawer({
                 <button
                   type="button"
                   onClick={handleBatchDelete}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xs text-xs font-bold bg-track hover:bg-track-dark text-white"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   刪除勾選錯誤匯入 ({selectedExtIds.length})
@@ -300,34 +299,34 @@ export default function SyncAuditDrawer({
         </div>
 
         {/* File Audit Table */}
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-5 safe-main-pb bg-surface">
           {filteredItems.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center space-y-2">
-              <FileCheck2 className="w-8 h-8 text-slate-400 mx-auto" />
-              <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
+            <div className="rounded-xs border border-dashed border-line bg-paper p-10 text-center space-y-2">
+              <FileCheck2 className="w-8 h-8 text-muted mx-auto" />
+              <div className="text-sm font-bold text-ink">
                 {items.length === 0
                   ? '尚無本次同步檢核明細'
                   : '此篩選條件下無對應活動檔案'}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-muted">
                 點擊右上角「重新同步」即可拉取 Intervals.icu / Garmin 活動檔案並執行 5 項資料健康度檢核。
               </p>
             </div>
           ) : (
-            <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-              <table className="w-full text-left border-collapse text-xs">
+            <div className="border border-line rounded-xs overflow-hidden">
+              <table className="w-full text-left border-collapse text-xs num-precision">
                 <thead>
-                  <tr className="bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                  <tr className="bg-paper text-muted font-mono text-[10px] uppercase border-b border-line">
                     <th className="py-2.5 px-2.5 w-8 text-center">
                       <button
                         type="button"
                         onClick={toggleSelectAllRemovable}
-                        className="text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                        className="text-muted hover:text-ink"
                         title="全選可移除紀錄"
                       >
                         {removableIds.length > 0 &&
                         removableIds.every((id) => selectedExtIds.includes(id)) ? (
-                          <CheckSquare className="w-4 h-4 text-blue-600" />
+                          <CheckSquare className="w-4 h-4 text-track" />
                         ) : (
                           <Square className="w-4 h-4" />
                         )}
@@ -341,7 +340,7 @@ export default function SyncAuditDrawer({
                     <th className="py-2.5 px-2.5 font-bold text-right whitespace-nowrap">修正操作</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-line">
                   {filteredItems.map((item) => {
                     const badge = STATUS_BADGE[item.status] || STATUS_BADGE.imported;
                     const sanity = getSanitySummary(item);
@@ -356,12 +355,12 @@ export default function SyncAuditDrawer({
                     return (
                       <React.Fragment key={item.external_id}>
                         <tr
-                          className={`transition ${
+                          className={`spec-table-row ${
                             sanity.level === 'error'
-                              ? 'bg-rose-50/40 dark:bg-rose-950/20'
+                              ? 'bg-track-tint/40'
                               : item.status === 'removed'
-                                ? 'opacity-50 bg-slate-50 dark:bg-slate-900'
-                                : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
+                                ? 'opacity-50 bg-paper'
+                                : ''
                           }`}
                         >
                           <td className="py-2.5 px-2.5 text-center align-top">
@@ -369,48 +368,46 @@ export default function SyncAuditDrawer({
                               <button
                                 type="button"
                                 onClick={() => toggleSelect(item.external_id)}
-                                className="text-slate-500 hover:text-blue-600"
+                                className="text-muted hover:text-track"
                               >
                                 {isChecked ? (
-                                  <CheckSquare className="w-4 h-4 text-blue-600" />
+                                  <CheckSquare className="w-4 h-4 text-track" />
                                 ) : (
                                   <Square className="w-4 h-4" />
                                 )}
                               </button>
                             ) : (
-                              <span className="text-slate-300 dark:text-slate-700">—</span>
+                              <span className="text-muted">—</span>
                             )}
                           </td>
-                          <td className="py-2.5 px-2.5 font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap align-top">
+                          <td className="py-2.5 px-2.5 font-mono text-ink whitespace-nowrap align-top">
                             {item.date}
                           </td>
                           <td className="py-2.5 px-2.5 align-top">
-                            <div className="font-bold text-slate-900 dark:text-white">
-                              {item.title}
-                            </div>
-                            <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-400">
+                            <div className="font-bold text-ink">{item.title}</div>
+                            <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-xs bg-paper border border-line text-[10px] font-mono text-muted">
                               {item.activity_type}
                             </span>
                           </td>
-                          <td className="py-2.5 px-2.5 font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap align-top">
+                          <td className="py-2.5 px-2.5 font-mono text-ink whitespace-nowrap align-top">
                             <div>
                               {item.summary?.distance_km ?? 0} km · {item.summary?.duration_min ?? 0} min
                             </div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-[11px] text-muted">
                               HR {item.summary?.avg_hr ? `${item.summary.avg_hr} bpm` : '無'} · HRV{' '}
                               {item.summary?.hrv_ms ? `${item.summary.hrv_ms} ms` : '無'}
                             </div>
                           </td>
                           <td className="py-2.5 px-2.5 whitespace-nowrap align-top">
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold ${badge.className}`}
+                              className={`inline-flex items-center px-2 py-0.5 rounded-xs border text-[11px] font-bold ${badge.className}`}
                             >
                               {badge.label}
                             </span>
                           </td>
                           <td className="py-2.5 px-2.5 align-top">
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${sanity.badgeClass}`}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-xs text-[11px] font-bold ${sanity.badgeClass}`}
                             >
                               <SanityIcon className="w-3.5 h-3.5 shrink-0" />
                               {sanity.label}
@@ -422,10 +419,10 @@ export default function SyncAuditDrawer({
                                     key={cIdx}
                                     className={`text-[11px] leading-snug ${
                                       chk.level === 'error'
-                                        ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                                        ? 'text-track font-semibold'
                                         : chk.level === 'warn'
-                                          ? 'text-amber-700 dark:text-amber-300'
-                                          : 'text-slate-500 dark:text-slate-400'
+                                          ? 'text-sand'
+                                          : 'text-muted'
                                     }`}
                                   >
                                     • {chk.msg}
@@ -441,7 +438,7 @@ export default function SyncAuditDrawer({
                                   <button
                                     type="button"
                                     onClick={() => startEdit(item)}
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-semibold text-slate-700 dark:text-slate-200"
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-surface hover:bg-subtle text-[11px] font-bold text-ink"
                                   >
                                     <Edit3 className="w-3 h-3" />
                                     編輯數值
@@ -449,7 +446,7 @@ export default function SyncAuditDrawer({
                                   <button
                                     type="button"
                                     onClick={() => onRemoveItems && onRemoveItems([item.external_id])}
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded border border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-[11px] font-semibold text-rose-600 dark:text-rose-300"
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-track/35 bg-track-tint hover:bg-track hover:text-white text-[11px] font-bold text-track transition"
                                   >
                                     <Trash2 className="w-3 h-3" />
                                     移除
@@ -460,7 +457,7 @@ export default function SyncAuditDrawer({
                                 <button
                                   type="button"
                                   onClick={() => onForceImportItem(item)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-sand hover:opacity-90 text-white text-[11px] font-bold"
                                 >
                                   <Download className="w-3 h-3" />
                                   強制匯入
@@ -472,11 +469,11 @@ export default function SyncAuditDrawer({
 
                         {/* Inline Edit Row */}
                         {isEditing && (
-                          <tr className="bg-blue-50/60 dark:bg-blue-950/30">
+                          <tr className="bg-track-tint/60">
                             <td colSpan={7} className="px-4 py-3">
                               <div className="flex flex-wrap items-end gap-3">
                                 <div className="flex-1 min-w-[160px]">
-                                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                                  <label className="block text-[11px] font-bold text-ink mb-1">
                                     活動標題
                                   </label>
                                   <input
@@ -485,11 +482,11 @@ export default function SyncAuditDrawer({
                                     onChange={(e) =>
                                       setEditForm((f) => ({ ...f, title: e.target.value }))
                                     }
-                                    className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                                    className="w-full px-2.5 py-1.5 rounded-xs border border-line bg-surface text-xs text-ink"
                                   />
                                 </div>
                                 <div className="w-24">
-                                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                                  <label className="block text-[11px] font-bold text-ink mb-1">
                                     距離 (km)
                                   </label>
                                   <input
@@ -499,11 +496,11 @@ export default function SyncAuditDrawer({
                                     onChange={(e) =>
                                       setEditForm((f) => ({ ...f, distance_km: e.target.value }))
                                     }
-                                    className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
+                                    className="w-full px-2.5 py-1.5 rounded-xs border border-line bg-surface text-xs font-mono text-ink"
                                   />
                                 </div>
                                 <div className="w-24">
-                                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                                  <label className="block text-[11px] font-bold text-ink mb-1">
                                     時間 (min)
                                   </label>
                                   <input
@@ -513,11 +510,11 @@ export default function SyncAuditDrawer({
                                     onChange={(e) =>
                                       setEditForm((f) => ({ ...f, duration_min: e.target.value }))
                                     }
-                                    className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
+                                    className="w-full px-2.5 py-1.5 rounded-xs border border-line bg-surface text-xs font-mono text-ink"
                                   />
                                 </div>
                                 <div className="w-24">
-                                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                                  <label className="block text-[11px] font-bold text-ink mb-1">
                                     均心 (bpm)
                                   </label>
                                   <input
@@ -526,14 +523,14 @@ export default function SyncAuditDrawer({
                                     onChange={(e) =>
                                       setEditForm((f) => ({ ...f, avg_hr: e.target.value }))
                                     }
-                                    className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
+                                    className="w-full px-2.5 py-1.5 rounded-xs border border-line bg-surface text-xs font-mono text-ink"
                                   />
                                 </div>
                                 <div className="flex items-center gap-1.5">
                                   <button
                                     type="button"
                                     onClick={() => saveEdit(item)}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
                                   >
                                     <Save className="w-3.5 h-3.5" />
                                     儲存修正
@@ -541,7 +538,7 @@ export default function SyncAuditDrawer({
                                   <button
                                     type="button"
                                     onClick={() => setEditingExtId(null)}
-                                    className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                                    className="px-2.5 py-1.5 rounded-xs border border-line bg-surface text-xs font-bold text-muted hover:text-ink"
                                   >
                                     取消
                                   </button>

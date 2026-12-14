@@ -80,11 +80,31 @@ export function formatWeeklyPlanForLine(rawWeeklyPlan, athlete, workouts) {
   const analytics = computeWeeklyAnalytics(weeklyPlan, athlete, workouts);
   const workoutMap = new Map(workouts.map((w) => [w.id, w]));
 
+  const groupId = athlete.groupId || 'distance';
+  const spec = athlete.specialtyMetrics || {};
+  const weeklyHeaderTag =
+    groupId === 'jumps'
+      ? '【明德跳部週課表】'
+      : groupId === 'sprint'
+        ? '【明德短跑週課表】'
+        : groupId === 'distance'
+          ? '【明德中長跑週課表】'
+          : '【明德田徑週課表】';
+
+  const benchmarkLine =
+    groupId === 'jumps'
+      ? `專項基準：深蹲 1RM ${spec.rmSquat ? `${spec.rmSquat} kg` : '待測'}｜上搏 ${spec.rmClean ? `${spec.rmClean} kg` : '待測'}｜助跑 MSS ${metrics.mss.toFixed(2)} m/s`
+      : groupId === 'sprint'
+        ? `專項基準：30m 飛躍 ${spec.fly30m || athlete.mssValue}s｜MSS ${metrics.mss.toFixed(2)} m/s｜主項 ${athlete.mainEvent}`
+        : `生理基準：MAS ${metrics.mas.toFixed(2)} m/s (${metrics.masPaceKm})｜MSS ${metrics.mss.toFixed(2)} m/s｜ASR ${metrics.asr.toFixed(2)} m/s`;
+
   const lines = [
-    `【明德中長跑週課表】${athlete.name}（${metrics.effectiveLabel}｜主項 ${athlete.mainEvent}）`,
+    `${weeklyHeaderTag}${athlete.name}（${metrics.effectiveLabel}｜主項 ${athlete.mainEvent}）`,
     `課表名稱：${weeklyPlan.title || '週訓練課表'}`,
-    `生理基準：MAS ${metrics.mas.toFixed(2)} m/s (${metrics.masPaceKm})｜MSS ${metrics.mss.toFixed(2)} m/s｜ASR ${metrics.asr.toFixed(2)} m/s`,
-    `目標成績：800m ${fmtTime(athlete.target800Sec)}｜1500m ${fmtTime(athlete.target1500Sec)}`,
+    benchmarkLine,
+    ...(groupId === 'distance'
+      ? [`目標成績：800m ${fmtTime(athlete.target800Sec)}｜1500m ${fmtTime(athlete.target1500Sec)}`]
+      : []),
     `週量摘要：${analytics.trainingDays} 天訓練 / ${analytics.restDays} 天休息｜預估總跑量 ${analytics.totalDistKm} km｜負荷量 ${analytics.totalLoadAu} AU`,
   ];
 

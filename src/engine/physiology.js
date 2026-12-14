@@ -46,21 +46,22 @@ export function calcMas(method, value) {
 
 /**
  * 計算最大衝刺速度 MSS (m/s)
+ * v3.0 實證修正：移除 30m 飛躍跑錯誤的 +0.20s 校正（手持碼錶在飛躍段反因預判略慢），
+ * 改以 timingSource ('FAT' | 'VIDEO_240' | 'HAND_RAW') 標記誤差警示。
  * @param {'30m_fly' | '200m' | '400m'} method
  * @param {number} value - 秒數
- * @param {boolean} handTimedAdjust - 30m 飛躍跑若為手持碼錶，可選加計 +0.20s 校正
+ * @param {'FAT' | 'VIDEO_240' | 'HAND_RAW' | boolean} timingSource
  * @returns {number} MSS (m/s)
  */
-export function calcMss(method, value, handTimedAdjust = false) {
+export function calcMss(method, value, timingSource = 'FAT') {
   const num = Number(value);
   if (!Number.isFinite(num) || num <= 0) {
     throw new Error('速度基準秒數必須大於 0');
   }
   switch (method) {
-    case '30m_fly': {
-      const tEff = num + (handTimedAdjust ? 0.2 : 0);
-      return 30.0 / tEff;
-    }
+    case '30m_fly':
+      // v3.0：飛躍段嚴禁加計 +0.20s / +0.24s，一律以原始秒數換算並由 diagnoseProfile 標註手計 5.2% 誤差警示
+      return 30.0 / num;
     case '200m':
       return (200.0 / num) * 1.09;
     case '400m':
@@ -71,10 +72,16 @@ export function calcMss(method, value, handTimedAdjust = false) {
 }
 
 /**
- * 依 MAS 與 MSS 計算 ASR、SRR 並自動診斷移動能力輪廓
+ * 依 MAS 與 MSS 計算 ASR、SRR 並自動分類移動能力輪廓
  * 門檻基準：SRR >= 1.58 速度型；1.48–1.57 均衡型；<= 1.47 耐力型
  */
-export function diagnoseProfile(mas, mss, mainEvent = '800m', mssMethod = '30m_fly') {
+export function diagnoseProfile(
+  mas,
+  mss,
+  mainEvent = '800m',
+  mssMethod = '30m_fly',
+  mssTimingSource = 'FAT'
+) {
   if (!Number.isFinite(mas) || !Number.isFinite(mss) || mas <= 0 || mss <= 0) {
     throw new Error('MAS 與 MSS 數值無效');
   }
@@ -111,6 +118,11 @@ export function diagnoseProfile(mas, mss, mainEvent = '800m', mssMethod = '30m_f
   } else if (mssMethod === '200m') {
     warnings.push('200m 為生物力學經驗估算（誤差約 ±3–4%），實測 30m 飛躍跑可獲最高精度。');
   }
+  if (mssMethod === '30m_fly' && mssTimingSource === 'HAND_RAW') {
+    warnings.push(
+      '30m 飛躍跑採手持碼錶（已移除 +0.20s 偏差校正），具 ±5.2% MDC95 誤差，建議以 240fps 攝影或光電閘校準。'
+    );
+  }
   if (mainEvent === '1500m' && srr >= 1.58) {
     warnings.push('主項為 1500m 但 SRR ≥ 1.58，反映有氧引擎（MAS）落後於速度，下週期建議優先強化閾值與有氧基礎。');
   }
@@ -134,16 +146,30 @@ export function diagnoseProfile(mas, mss, mainEvent = '800m', mssMethod = '30m_f
  * 完整計算選手生理檔案
  */
 export function computeAthleteMetrics(athlete) {
-  const mas = calcMas(athlete.masMethod, athlete.masValue);
-  const mss = calcMss(athlete.mssMethod, athlete.mssValue, Boolean(athlete.handTimedAdjust));
-  const diag = diagnoseProfile(mas, mss, athlete.mainEvent, athlete.mssMethod);
+  const safeAth = athlete && typeof athlete === 'object' ? athlete : {};
+  const timingSource =
+    safeAth.mssTimingSource || (safeAth.handTimedAdjust ? 'HAND_RAW' : 'FAT');
+  const safeMasMethod = safeAth.masMethod || '3000m';
+  const safeMasValue = Number(safeAth.masValue) > 0 ? Number(safeAth.masValue) : 720;
+  const safeMssMethod = safeAth.mssMethod || '30m_fly';
+  const safeMssValue =
+    Number(safeAth.mssValue) > 0
+      ? Number(safeAth.mssValue)
+      : safeAth.sex === 'female'
+        ? 4.2
+        : 3.8;
 
-  const v800 = athlete.target800Sec > 0 ? 800.0 / athlete.target800Sec : mas * 1.2;
-  const v1500 = athlete.target1500Sec > 0 ? 1500.0 / athlete.target1500Sec : mas * 1.08;
+  const mas = calcMas(safeMasMethod, safeMasValue);
+  const rawMss = calcMss(safeMssMethod, safeMssValue, timingSource);
+  const mss = rawMss > mas ? rawMss : Number((mas + 0.5).toFixed(2));
+  const diag = diagnoseProfile(mas, mss, safeAth.mainEvent || '1500m', safeMssMethod, timingSource);
+
+  const v800 = Number(safeAth.target800Sec) > 0 ? 800.0 / Number(safeAth.target800Sec) : mas * 1.2;
+  const v1500 = Number(safeAth.target1500Sec) > 0 ? 1500.0 / Number(safeAth.target1500Sec) : mas * 1.08;
 
   const effectiveProfile =
-    athlete.profileOverride && athlete.profileOverride !== 'auto'
-      ? athlete.profileOverride
+    safeAth.profileOverride && safeAth.profileOverride !== 'auto'
+      ? safeAth.profileOverride
       : diag.autoProfile;
 
   const profileLabels = {
@@ -157,9 +183,9 @@ export function computeAthleteMetrics(athlete) {
     effectiveProfile,
     effectiveLabel: profileLabels[effectiveProfile] || diag.autoLabel,
     isOverridden:
-      Boolean(athlete.profileOverride) &&
-      athlete.profileOverride !== 'auto' &&
-      athlete.profileOverride !== diag.autoProfile,
+      Boolean(safeAth.profileOverride) &&
+      safeAth.profileOverride !== 'auto' &&
+      safeAth.profileOverride !== diag.autoProfile,
     v800,
     v1500,
     pctAsr800: ((v800 - mas) / diag.asr) * 100,

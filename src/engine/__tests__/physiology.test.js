@@ -54,9 +54,10 @@ describe('MAS / MSS / ASR 生理數學引擎驗算', () => {
     expect(calcMas('3000m', 525)).toBeCloseTo(5.964, 3);
   });
 
-  it('正確推算 30m 飛躍跑（電計與手計校正）、200m 與 400m 之 MSS', () => {
-    expect(calcMss('30m_fly', 3.2, false)).toBeCloseTo(9.375, 3);
-    expect(calcMss('30m_fly', 3.2, true)).toBeCloseTo(30 / 3.4, 3);
+  it('正確推算 30m 飛躍跑（v3.0 移除錯誤 +0.20s 校正）、200m 與 400m 之 MSS', () => {
+    expect(calcMss('30m_fly', 3.2, 'FAT')).toBeCloseTo(9.375, 3);
+    // v3.0 實證修正：飛躍跑手持碼錶不加計 +0.20s，保留原值並由 diagnoseProfile 標註 5.2% MDC95 警示
+    expect(calcMss('30m_fly', 3.2, 'HAND_RAW')).toBeCloseTo(9.375, 3);
     expect(calcMss('200m', 23.2)).toBeCloseTo((200 / 23.2) * 1.09, 3);
     expect(calcMss('400m', 49.8)).toBeCloseTo((400 / 49.8) * 1.16, 3);
   });

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 
 export default function PwaInstallModal({
+  siteTitle = '明德田徑訓練課表管理系統',
   isOnline,
   isStandalone,
   offlineReady,
@@ -20,18 +21,19 @@ export default function PwaInstallModal({
   onClose,
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/65 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200">
-        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-slate-900 text-white border-b border-slate-800">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
+      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-surface rounded-t-sm sm:rounded-sm shadow-2xl border border-line">
+        <div className="track-lane-bar" />
+        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-ink text-white border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xs bg-track flex items-center justify-center">
               <Smartphone className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-extrabold leading-tight">
+              <h2 className="font-editorial-title text-base sm:text-lg font-bold leading-tight">
                 安裝桌面與手機主畫面捷徑
               </h2>
-              <p className="text-[11px] text-slate-300">
+              <p className="text-[11px] text-white/70">
                 支援離線開啟與本機資料儲存
               </p>
             </div>
@@ -39,7 +41,7 @@ export default function PwaInstallModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-300 hover:bg-white/10"
+            className="p-2 rounded-xs text-white/70 hover:bg-white/10"
             aria-label="關閉視窗"
           >
             <X className="w-5 h-5" />
@@ -47,14 +49,14 @@ export default function PwaInstallModal({
         </div>
 
         <div className="p-5 space-y-4 text-sm">
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div className="p-3.5 rounded-xs bg-paper border border-line space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-600">網路狀態</span>
+              <span className="font-medium text-muted">網路狀態</span>
               <span
-                className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full ${
+                className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-xs ${
                   isOnline
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-amber-100 text-amber-900'
+                    ? 'bg-turf-tint text-turf'
+                    : 'bg-sand-tint text-sand'
                 }`}
               >
                 {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
@@ -63,12 +65,12 @@ export default function PwaInstallModal({
             </div>
 
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-600">離線快取狀態</span>
+              <span className="font-medium text-muted">離線快取狀態</span>
               <span
-                className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full ${
+                className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-xs ${
                   offlineReady
-                    ? 'bg-blue-100 text-blue-800'
-                    : 'bg-slate-200 text-slate-700'
+                    ? 'bg-turf-tint text-turf'
+                    : 'bg-subtle text-muted'
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -77,8 +79,8 @@ export default function PwaInstallModal({
             </div>
 
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-600">目前視窗模式</span>
-              <span className="font-bold text-slate-800">
+              <span className="font-medium text-muted">目前視窗模式</span>
+              <span className="font-bold text-ink">
                 {isStandalone ? '獨立應用程式視窗' : '一般瀏覽器分頁'}
               </span>
             </div>
@@ -88,53 +90,53 @@ export default function PwaInstallModal({
             <button
               type="button"
               onClick={onPromptInstall}
-              className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition"
+              className="w-full h-12 rounded-xs bg-track hover:bg-track-dark text-white font-bold text-sm flex items-center justify-center gap-2 transition"
             >
               <Download className="w-4 h-4" />
-              安裝「明德中長跑訓練課表管理系統」
+              安裝「{siteTitle}」
             </button>
           )}
 
           <div className="space-y-3">
             <div
-              className={`p-3.5 rounded-xl border space-y-1.5 ${
+              className={`p-3.5 rounded-xs border space-y-1.5 ${
                 isIos
-                  ? 'bg-blue-50/70 border-blue-300 ring-1 ring-blue-100'
-                  : 'bg-white border-slate-200'
+                  ? 'bg-track-tint border-track ring-1 ring-track/30'
+                  : 'bg-surface border-line'
               }`}
             >
-              <div className="flex items-center gap-1.5 font-extrabold text-slate-900 text-xs sm:text-sm">
-                <Share className="w-4 h-4 text-blue-600" />
+              <div className="flex items-center gap-1.5 font-bold text-ink text-xs sm:text-sm">
+                <Share className="w-4 h-4 text-track" />
                 iPhone / iPad（Safari）
                 {isIos && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-600 text-white">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-xs bg-track text-white">
                     目前裝置
                   </span>
                 )}
               </div>
-              <ol className="list-decimal list-inside text-xs text-slate-700 space-y-1 leading-relaxed">
+              <ol className="list-decimal list-inside text-xs text-muted space-y-1 leading-relaxed">
                 <li>點擊 Safari 底部或右上角的「分享」按鈕。</li>
                 <li>選擇「加入主畫面」。</li>
                 <li>點擊右上角「新增」完成安裝。</li>
               </ol>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
-              <div className="flex items-center gap-1.5 font-extrabold text-slate-900 text-xs sm:text-sm">
-                <Smartphone className="w-4 h-4 text-emerald-600" />
+            <div className="p-3.5 rounded-xs bg-surface border border-line space-y-1.5">
+              <div className="flex items-center gap-1.5 font-bold text-ink text-xs sm:text-sm">
+                <Smartphone className="w-4 h-4 text-turf" />
                 Android（Chrome / Edge）
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
+              <p className="text-xs text-muted leading-relaxed">
                 點擊上方安裝按鈕，或開啟右上角「⋮」選單選擇「安裝應用程式 / 加到主畫面」。
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
-              <div className="flex items-center gap-1.5 font-extrabold text-slate-900 text-xs sm:text-sm">
-                <Laptop className="w-4 h-4 text-violet-600" />
+            <div className="p-3.5 rounded-xs bg-surface border border-line space-y-1.5">
+              <div className="flex items-center gap-1.5 font-bold text-ink text-xs sm:text-sm">
+                <Laptop className="w-4 h-4 text-sand" />
                 電腦桌面（Mac / Windows）
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
+              <p className="text-xs text-muted leading-relaxed">
                 Chrome / Edge：點擊網址列右側安裝圖示。<br />
                 macOS Safari：上方選單列「檔案 → 加入 Dock…」。
               </p>
@@ -145,7 +147,7 @@ export default function PwaInstallModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 h-11 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800"
+              className="px-5 h-10 rounded-xs bg-ink text-white text-sm font-bold hover:bg-ink/90"
             >
               關閉
             </button>

@@ -1,3 +1,12 @@
+import {
+  CORE_DISCIPLINE_MAP,
+  CORE_EQUIPMENT_MAP,
+  DISCIPLINE_THEMES,
+  EXTENDED_METRICS_CATALOG,
+} from './metricsCatalogExtended';
+
+export { DISCIPLINE_THEMES };
+
 export const METRIC_CATEGORIES = [
   { id: 'pmc', label: '體能與疲勞模型 (PMC)', short: 'PMC 模型', count: 5 },
   { id: 'aerobic', label: '有氧耐力與心血管效率', short: '有氧與心率', count: 5 },
@@ -5,12 +14,16 @@ export const METRIC_CATEGORIES = [
   { id: 'biomech', label: '生物力學與跑步動態', short: '生物力學', count: 8 },
   { id: 'subjective', label: '自覺強度與主觀負荷 (sRPE)', short: '主觀負荷', count: 4 },
   { id: 'vdot', label: 'VDOT 跑力與配速參照', short: 'VDOT 參照', count: 3 },
+  { id: 'jumps_eval', label: '跳部與 My Jump 爆發力', short: '跳部爆發', count: 11 },
+  { id: 'sprint_eval', label: '短跑計時、輪廓與外部負荷', short: '短跑專項', count: 5 },
+  { id: 'strength_eval', label: '肌力、1RM 與無氧功率', short: '肌力重訓', count: 3 },
+  { id: 'youth_safety', label: '青少年生長、Hooper 與紅旗', short: '青少年安全', count: 3 },
 ];
 
 /**
- * 完整 28 項運動科學監控指標手冊（動態綁定當前選手即時數據與狀態燈號）
+ * 既有 28 項中長跑與通用監控指標
  */
-export const METRICS_CATALOG = [
+const CORE_METRICS_CATALOG = [
   // ==================== 1. PMC (5) ====================
   {
     id: 'ctl',
@@ -478,7 +491,7 @@ export const METRICS_CATALOG = [
       '對應輕鬆有氧 (E)、馬拉松配速 (M)、乳酸閾值 (T)、最大攝氧間歇 (I) 與高步頻經濟性反覆跑 (R) 之五段配速參照。',
     formula: 'E(59–74%) · M(75–84%) · T(83–88%) · I(95–100%) · R(105–110% VDOT)',
     benchmark: '5000m 以上長距離建議 E 區佔總跑量 75–80%，避免中強度灰色區間過高。',
-    tip: '1500m 兼項 5000m 選手可對照 E/T 區配速；超最大有氧速度之短間歇則優先採用本系統 %ASR 處方。',
+    tip: '1500m 兼項 5000m 選手可對照 E/T 區配速；超最大有氧速度之短間歇則優先採用本系統 %ASR 配速換算。',
     getLive: (an) => ({
       value: an.vdot.vdot1500 ? `I ${an.vdot.vdot1500.I.fastKm}` : '--',
       sub: an.vdot.vdot1500 ? `E ${an.vdot.vdot1500.E.paceText}` : '',
@@ -502,4 +515,16 @@ export const METRICS_CATALOG = [
       status: 'green',
     }),
   },
+];
+
+/**
+ * 完整 50 項全田徑運動科學監控指標手冊（含 6 大項目專屬分色與器材標示）
+ */
+export const METRICS_CATALOG = [
+  ...CORE_METRICS_CATALOG.map((item) => ({
+    ...item,
+    discipline: item.discipline || CORE_DISCIPLINE_MAP[item.id] || 'common',
+    equipment: item.equipment || CORE_EQUIPMENT_MAP[item.id] || '一般測驗',
+  })),
+  ...EXTENDED_METRICS_CATALOG,
 ];

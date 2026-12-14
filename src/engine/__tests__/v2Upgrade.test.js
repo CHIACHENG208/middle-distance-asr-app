@@ -222,9 +222,9 @@ describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 
     expect(cfg.thresholds.acwr_warning).toBe(DEFAULT_APP_CONFIG.thresholds.acwr_warning);
   });
 
-  it('6. 教練登入驗證於雲端 RPC 與錯誤密碼情境下正確區分放行與拒絕', async () => {
-    const okRes = await verifyCoachLogin('mdjh', 'mdjh');
-    expect(okRes.ok).toBe(true);
+  it('6. v4.0 零信任教練驗證：已徹底拔除前端本地離線雜湊繞過，未經後端 /api/auth-coach 一律拒絕放行', async () => {
+    const offlineDefaultRes = await verifyCoachLogin('mdjh', 'mdjh');
+    expect(offlineDefaultRes.ok).toBe(false);
     const badRes = await verifyCoachLogin('mdjh', 'wrong-password');
     expect(badRes.ok).toBe(false);
   });

@@ -9,6 +9,16 @@
   node_bundler = "esbuild"
 
 [[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+[[headers]]
   for = "/sw.js"
   [headers.values]
     Cache-Control = "max-age=0, no-cache, no-store, must-revalidate"
@@ -17,6 +27,36 @@
   for = "/manifest.json"
   [headers.values]
     Content-Type = "application/manifest+json; charset=utf-8"
+
+[[redirects]]
+  from = "/api/auth-coach"
+  to = "/.netlify/functions/auth-coach"
+  status = 200
+
+[[redirects]]
+  from = "/api/manage-coaches"
+  to = "/.netlify/functions/manage-coaches"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth-athlete"
+  to = "/.netlify/functions/auth-athlete"
+  status = 200
+
+[[redirects]]
+  from = "/api/athlete-secrets"
+  to = "/.netlify/functions/athlete-secrets"
+  status = 200
+
+[[redirects]]
+  from = "/api/athlete-lifecycle"
+  to = "/.netlify/functions/athlete-lifecycle"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
 
 [[redirects]]
   from = "/*"

@@ -1,0 +1,270 @@
+# 明德田徑訓練課表管理系統 — 更新日記 (CHANGELOG)
+
+> 本文件記錄系統自 v3.0 升級起每一階段完成之架構重構、新功能、Bug 修補、測試與正式站部署紀錄。
+> 正式站網址：https://chiachengtrainingplan.netlify.app/
+
+---
+
+## 2026-12-14｜v4.0.2 修正本機開發預覽（`npm run dev`）無法登入問題
+- **根因修正**：本機執行 `npm run dev`（Vite 開發伺服器）時不會同時啟動 Netlify Functions，導致前端呼叫 `/api/auth-coach` 與 `/api/auth-athlete` 收到 `404` 或 SPA `text/html` 回應，原先僅對 `503` 降級的邏輯未觸發而判定登入失敗。
+- **更新 [supabaseClient.js](src/services/supabaseClient.js) 與 [athletePinService.js](src/services/athletePinService.js)**：
+  - 偵測到 `/api/*` 回傳 `404` 或非 JSON 回應時，自動改走雲端 Supabase RPC（`verify_coach_login` / `verify_athlete_pin` / `set_athlete_pin`）驗證。
+  - 若於 `localhost` / `127.0.0.1` 開發模式（`import.meta.env.DEV`）且後端與舊 RPC 皆不可用，提供本機預覽登入通道（教練預設 `mdjh / mdjh`、選手直接點選預覽），且正式建置（`npm run build`）會透過 Dead-Code Elimination 自動完全移除此開發分支，不影響正式站零信任防護。
+
+---
+
+## 2026-12-11｜v4.0.1 選手首次免開通碼直設 PIN ＋ 全站過多英文裝飾標語中文化精簡
+- **移除「6 碼一次性開通碼」，改由選手首次登入直接自訂個人 PIN 碼**：
+  - 更新 `netlify/functions/auth-athlete.mjs`、`src/services/athletePinService.js`、`src/contexts/AuthContext.jsx` 與 `src/pages/LoginPage.jsx`：未設定 PIN 的選手首次點選自己名字後，不需先向教練領取 6 碼開通碼，可直接設定並確認 4～6 位數字 PIN 碼即完成登入與原生 JWT 簽發（已設過 PIN 者仍受後端保護不可覆寫，忘記時可由教練於後台清除重設）。
+  - 精簡 `src/components/ConsentStatusModal.jsx`、`src/components/AthleteModal.jsx`、`src/layouts/CoachLayout.jsx` 與 `src/pages/coach/StaffManagementPanel.jsx`，移除開通碼產生區塊，保留「清除舊 PIN 並強制踢出所有連線」功能。
+- **清除全站不知所云的英文裝飾標語，全面改為自然清楚的繁體中文**：
+  - 移除登入頁 `ZERO-TRUST v4.0`、`400M STANDARD TRACK // SELECT LANE & IDENTITY`、`STAGGER START`、`FIRST-TIME CLAIM // 24H TOKEN` 等裝飾字樣，改為「明德田徑隊訓練系統」、「雲端資料庫已連線」、「首次登入設定個人 PIN」。
+  - 同步整理全站 14 個頁面與共用元件（`TrackPrimitives.jsx`、`AthleteQuickCheckinPage.jsx`、`AthleteTodayPage.jsx`、`CoachWebSettingsPage.jsx`、`TeamOverviewPage.jsx`、`WorkoutManagerPage.jsx`、`BatchTestingPage.jsx`、`TechnicalTrainingPage.jsx`、`CompetitionResultsPage.jsx`、`MetricsDashboard.jsx`、`MetricsGlossary.jsx`、`LegalPage.jsx`、`ConsentStatusModal.jsx`、`CoachLayout.jsx`、`StaffManagementPanel.jsx`、`App.jsx`）之頁首副標與標籤。
+
+---
+
+## 2026-12-09｜v4.0 零信任資安與台灣法規合規全面升級（MDJH-SEC-DEV-v4.0）
+- **1. 教練與防護員分權管理（保留 `mdjh` 最高總管模式）**：
+  - 建立 `coach_accounts` 資料表（`super_admin` / `coach` / `physio`、`allowed_group_ids` 組別邊界、5 項細部權限 `permissions` JSONB 與 `must_change_password` 首次強制改密旗標），徹底淘汰舊版 `app_config.coach_auth` 與前端 `FALLBACK_CRED_DIGEST`。
+  - 新增後端端點 `netlify/functions/auth-coach.mjs`（bcrypt 雜湊驗證、雙桶防暴破鎖定 15 分鐘、影子帳號簽發原生 Supabase Auth JWT、強制 `>=10` 碼英數混合強密碼規則）與 `netlify/functions/manage-coaches.mjs`（新增帳號配發 10 碼臨時密碼、權限／組別調整、停權即刻 `signOut(..., 'global')` 踢出、重設密碼與解鎖）。
+  - 新增 `src/pages/coach/StaffManagementPanel.jsx` 並掛載於設定頁，供 `mdjh` 總管一站管理分組教練與運動防護員，並即時查閱最近 100 筆不可竄改資安稽核日誌。
+- **2. 選手低摩擦真認證、脫敏登入名單與 6 碼一次性開通碼**：
+  - 未登入 `/login` 頁全面改由 `get_login_roster()` RPC 供應脫敏名單（僅回傳遮罩姓名如 `王○明`、組別、`has_pin`、`has_consent`），杜絕未授權 `anon` 直接 `SELECT` 全隊個資與訓練日誌。
+  - 新增 `netlify/functions/auth-athlete.mjs` 與升級 `src/pages/LoginPage.jsx`：未開通選手須輸入教練配發之 24 小時有效 **6 碼一次性開通碼**（`athlete_claim_tokens` SHA-256 雜湊比對）並自訂 4～6 碼 PIN，驗證通過後簽發原生 Supabase Auth JWT（`app_metadata: { app_role: 'athlete', athlete_id }`）。
+- **3. PostgreSQL `FORCE ROW LEVEL SECURITY` 兩階段零停機遷移腳本**：
+  - 新增 `supabase/migration_v4_01_security_core.sql`（建立 `coach_accounts`、`consent_logs`、`athlete_claim_tokens`、`auth_rate_limits`、Append-Only `security_audit_logs` 防竄改 Trigger、加密欄位與內部驗證 RPC）與 `supabase/migration_v4_02_rls_lockdown.sql`（撤銷 `anon` 全表權限、刪除舊版無保護 RPC、全表 20 張業務表啟用 `FORCE ROW LEVEL SECURITY` 與總管／分組教練／防護員／選手本人／家長同意書閘門策略）。
+- **4. 後端 API 統一驗票與 AES-256-GCM 金鑰加密保險箱**：
+  - 新增 `netlify/functions/_lib/verifyCaller.mjs` 與 `netlify/functions/_lib/cryptoBox.mjs`（Node 原生 `aes-256-gcm` 加解密與 HMAC-SHA256 衍生）及一次性舊金鑰遷移工具 `scripts/encrypt-legacy-secrets.mjs`。
+  - 新增 `netlify/functions/athlete-secrets.mjs`，並強化 `sync-garmin.mjs`、`recalc-pmc.mjs`、`scheduled-garmin-sync.mjs`：所有敏感 API 未帶有效 Bearer JWT 一律回傳 `HTTP 401`；穿戴金鑰全面以 AES-256-GCM 密文落庫並自動清除 `telemetry.intervalsApiKey` 明文，且強制雙重檢核家長同意書 `allow_wearable_sync` 與選手主動 Opt-in `wearable_sync_enabled`。
+- **5. 台灣個資法／民法未成年同意權／非醫療界線合規與離隊處置**：
+  - 新增 `src/constants/legalTexts.js` 與公開免登入法規頁 `src/pages/LegalPage.jsx`（`/legal`，含〈個人資料蒐集告知事項 2026.12-v1〉與可直接 A4 列印之〈紙本法定代理人同意書〉）；全站掃描清零醫療診斷／骨折／OSD-Sever's／處方／病歷字眼，並於雙端頁尾與紅旗卡附上固定非醫療轉介聲明。
+  - 新增 `src/components/ConsentStatusModal.jsx` 與 `netlify/functions/athlete-lifecycle.mjs`：支援教練登錄／撤回紙本家長同意書（未登錄者於 `AthleteQuickCheckinPage.jsx` 與資料庫 RLS 自動鎖定生理回報寫入）、配發 6 碼開通碼、重設 PIN 並踢出舊連線、當事人完整 JSON 可攜匯出、畢業去識別化統計封存（`anonymize`）與完整硬刪除（`hard_delete`）。
+- **6. 傳輸安全標頭、30 分鐘閒置登出與 PWA 填表防遺失**：
+  - 更新 `netlify.toml` 部署 HSTS、嚴格 CSP、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy` 與 `Permissions-Policy`。
+  - 新增 `src/hooks/useIdleLogout.js`（教練／防護員閒置 30 分鐘自動登出並完整清理 JWT Session、`localStorage`、`sessionStorage`、離線佇列與應用快取）；升級 `src/main.jsx` 於表單編輯期間（`__MDJH_FORM_DIRTY__`）暫緩 SW 自動重整並顯示安全更新提示條。
+- **7. 自動化資安測試與正式站部署**：
+  - 新增 `src/engine/__tests__/securityRls.test.js`（覆蓋 AES-256-GCM 加解密與竄改攔截、強密碼規則、全敏感端點無 Token `401` 攔截、總管／分組教練／防護員／選手本人權限隔離、法規字眼與機密變數零洩漏靜態掃描）；全站 **22 支測試檔／111 項測試 100% 通過**，`npm audit --omit=dev` **0 漏洞**。
+  - 已於 Netlify 自動寫入 `COACH_AUTH_PEPPER`、`ATHLETE_AUTH_PEPPER`、`SECRETS_ENCRYPTION_KEY_V1`、`AUDIT_IP_SALT` 四組 64-hex 後端密鑰並正式部署至 https://chiachengtrainingplan.netlify.app/（Deploy ID：`6b18f26a222e5a50b4e1ea79`）。
+
+---
+
+## 2026-12-09｜v3.3.1 iOS 全螢幕 PWA 上下介面遮蔽修正（狀態列安全區下推・選手 5 分頁頂置・底部浮水印緩衝）
+- **共用底層安全區與動態視窗高度（`index.html`、`src/index.css`）**：
+  - 確認 `index.html` 開通 `viewport-fit=cover`、`theme-color="#111110"`、`apple-mobile-web-app-capable="yes"` 與 `apple-mobile-web-app-status-bar-style="black-translucent"`。
+  - `src/index.css` 實作三大安全區公用樣式：`.safe-top`（`calc(env(safe-area-inset-top, 0px) + 0.625rem)`，深色底直達上緣、文字與按鈕避開時間／電量狀態列）、`.safe-bottom`（`calc(env(safe-area-inset-bottom, 0px) + 0.625rem)`，避開底部 Home Indicator 黑條）、`.safe-main-pb`（`calc(6rem + env(safe-area-inset-bottom, 0px))`，主內容捲動到底預留充足緩衝以閃開右下角 `Powered by Netlify` 標籤），桌機瀏覽器自動退回 `0px` 不增加多餘空白。
+  - 全站外層容器（`CoachLayout.jsx`、`AthleteLayout.jsx`、`LoginPage.jsx`）統一由 `100vh` 升級為 `100dvh`，解決 iOS 工具列伸縮裁切。
+- **選手端導覽重構（`src/layouts/AthleteLayout.jsx`）**：
+  - 拆除原先被底部黑條與右下角 Netlify 標籤遮擋的 `fixed bottom-0` 導覽列，改將 **5 個主分頁（今日狀態／本週課表／快速回報／訓練分析／指標手冊）** 移至深色頂欄正下方，與 `.safe-top` 深色頂欄共同包覆於 `sticky top-0 z-40` 容器內，單行 5 等分且文字不折行。
+  - 右上角登出按鈕改為 `min-h-[36px]` 圖文並茂的 **「切換」** 按鈕，避開右上角訊號／電量區且不誤觸系統控制中心；賽事倒數與教練公告條移出 `sticky` 容器隨捲動自然收起；`<main>` 套用 `.safe-main-pb`。
+- **教練端工具列、手機側邊欄與全站滑出抽屜安全區（`CoachLayout.jsx` 與各抽屜）**：
+  - `CoachLayout.jsx` 頂部深色工具列套用 `.safe-top pb-2.5`；手機版上下兩排固定 `gap-2`、組別膠囊與 4 顆操作鈕補齊 `shrink-0` 與 `min-h-[34px]`（`lg:` 桌機維持原單排緊湊排版不變）；手機展開側欄頂部補 `.safe-top`、底部工具列補 `.safe-bottom`；`<main>` 套用 `.safe-main-pb`。
+  - 全站滑出抽屜與全高彈窗（`LayoutStudioDrawer.jsx`、`SyncAuditDrawer.jsx`、`WorkoutDetailModal.jsx`、`CompactWorkoutTable.jsx` 詳情抽屜、`TrashDrawer.jsx`、`SpecialtyAssessmentDrawer.jsx`、`UndoToast.jsx`）統一補齊 `.safe-top` 與 `.safe-bottom` / `.safe-main-pb`，確保右上角 `X` 關閉鈕與底部操作鈕皆不撞到系統狀態列或黑條。
+- **測試與正式站部署驗證**：
+  - 擴充 `src/engine/__tests__/pwa.test.js` 納入 iOS 安全區與頂置 5 分頁回歸檢查；全站 **21 支測試檔／105 項測試 100% 通過**，`vite build` 零錯誤產出。
+  - 正式部署至 https://chiachengtrainingplan.netlify.app/（Deploy ID：`6b18a0cee842c21c9b188a6c`）。
+
+---
+
+## 2026-12-09｜v3.3 全站 Track Editorial 視覺 100% 統一 ＋ 專屬田徑場視覺元素 ＋ 賽季大週期・比賽日檢錄熱身・官方賽事成績與 PB 牆（Modules 5–7）
+- **100% 消除新舊樣式衝突與田徑場視覺元素深化**：
+  - 全面盤點並清零全站 `src/` 殘留之 v1/v2 SaaS 電光藍紫與大圓角（`bg-blue-*`、`bg-indigo-*`、`text-cyan-*`、`bg-violet-*`、`rounded-xl`、`rounded-2xl`、`rounded-3xl`、`bg-slate-800/900`），統一對齊 Track Editorial 暖白紀錄紙（`#F6F3EC`）、純白規格表（`#FFFFFF`）、炭黑油墨（`#111110`）、Mondo 跑道磚紅（`#C83E2B`）、內場草地綠（`#1E6B45`）、跳遠沙坑赭（`#B45309`）與琥珀讀秒（`#F59E0B`），並將零舊版樣式寫入 `src/engine/__tests__/trackTheme.test.js` 永久防回歸。
+  - 擴充 `src/components/ui/TrackPrimitives.jsx` 與 `src/index.css`：新增 **標準 8 道磚紅跑道階梯起跑線橫幅（`TrackEightLanesStrip`）**、**終點攝影毫米刻度標尺（`.photo-finish-rule`）**、**四角別針號碼布徽章（`AthleteBibBadge` `[MD-XX]`）**、**世界田總風速計合法／超風速徽章（`WindGaugeBadge`）**，以及 **起跑器（`StartingBlockCadMark`）、欄架（`HurdleCadMark`）、終點計時鐘（`FinishTimerCadMark`）** 極細 CAD 技術線稿。
+- **模組 5｜年度／學期大週期甘特圖與賽前 4 週減量導引（`SeasonMacrocycleBanner.jsx`）**：
+  - 新增 `src/engine/seasonEngine.js` 之 `getCurrentWeekMacroPhase()` 與 `buildSeasonMacrocycle()`，串接 `appConfig.competitions` 至 `WeeklyPlannerPage.jsx` 頂部。
+  - 自動標示當前週次所處大週期（鍛鍊期 GPP／強化期 SPP／賽前 4 週減量 T-4..T-1／賽後過渡期）與建議課表配比；進入目標大賽前 4 週時自動亮起 **「賽前 4 週減量導引條」**（如 T-2 小量大強度 `60–65% 量 × 95–100% 強度`、T-1 小量中上強度 `40–50% 量`），並附可展開點擊跳轉之 **16 週橫向大週期甘特時間軸**。
+- **模組 6｜選手端「比賽日模式」檢錄倒推個人化熱身時間軸（`RaceDayWarmupCard.jsx`）**：
+  - 於選手手機首頁 `AthleteTodayPage.jsx` 新增一鍵展開之「比賽日檢錄熱身倒推卡」。
+  - 學生輸入出賽項目、起跑時間與檢錄提前分鐘數（15/20/30/40 分），自動精確倒推 6 大熱身節點（`T-70m` 進場關節喚醒 → `T-50m` 慢跑＋馬克操 → `T-35m` 換釘鞋漸速／丈量步點 → `T-20m` 檢錄處報到 → `T-5m` 進場定錨 → `T-0` 起賽），支援點擊打勾追蹤進度與教練自訂 **3 條賽中技術提示**。
+- **模組 7｜官方賽事成績庫、參賽達標門檻對照與隊內 PB 榮譽牆（`/coach/results`）**：
+  - 新增教練端側欄專頁 `src/pages/coach/CompetitionResultsPage.jsx`、雲端／本機雙寫服務 `src/services/competitionService.js` 及 `supabase/migration_v3_all_in_one.sql` 之 `competition_results` 資料表（支援垃圾桶與 8 秒 Undo 復原）。
+  - 內建田徑徑賽分秒／秒數與田賽公尺解析、世界田總風速合法性判定（`≤ +2.0 m/s` 合規 vs `> +2.0w` 超風速不計合法 PB）、自動標記生涯 `PB` 與當季 `SB`（創 PB 時自動同步選手檔案 `personalBests`）、自訂全中運／市中運達標標準，並於 `TeamOverviewPage.jsx` 與 `AthleteTodayPage.jsx` 即時顯示 **「距達標還差 X.XX 秒／XX cm」進度條** 與各項目 **隊內 PB 榮譽排行榜**。
+- **測試與正式站部署驗證**：
+  - 新增 `src/engine/__tests__/seasonEngine.test.js` 並擴充 `trackTheme.test.js` 與 `appRenderSmoke.test.jsx`；全站 **21 支測試檔／104 項測試 100% 通過**，`vite build` 零錯誤產出。
+  - 正式部署至 https://chiachengtrainingplan.netlify.app/（Deploy ID：`6b189819e8de4018f40ab5da`）。
+
+---
+
+## 2026-12-08｜v3.2 專項技術訓練與場邊丈量計算專區（欄架・跳高・跳遠／三級跳）＋ PWA 零殘留自動刷新
+- **全新技術換算資料表與純函式引擎**：
+  - 新增 `src/data/technicalConversionTables.js`：完整收錄欄架 5 格精確高度表（含修正值第 2 格 `83.8 cm`、第 4 格 `99.1 cm`）、110m 欄標準間距 `9.14 m`、`96% / 94%` 比賽速度練習欄間距雙維度矩陣（`98%` 明確標註缺漏待補）、跳高 `4/6/8/10` 步 8 級距弧線表（含 10 步 `1.96–2.05m` `Out = 3.8m` 修正）、起跳點中線偏移（女 `0.65m` / 男 `0.85m`）、跳高 4 大標記點／3 級程度／4 大失誤檢核、跳遠／三級跳 10 組 18 步逐一步長模型（即時逐歩加總使 `8.20–8.34m` 精確對齊第 14 步 `29.67m`、全長 `38.83m`、`COACHES CHECK = 9.16m`），以及 12 級距 `Fly 10m` 速度潛力表。
+  - 新增 `src/engine/technicalEngine.js`：實作英吋↔公分換算、`lookupHurdleSpacing`、`getHighJumpApproach`（含超界防呆夾限）、`getLongJumpApproachPlan`（含缺口與低於 `5.64m` 青少年縮步提示）、`getJumpTierByFly10`、`getJumpPotentialFromMss`（串接系統既有 `MSS` 診斷助跑速度與起跳轉換落差）、`estimateGaitFromAnthropometry`（`L0 = 0.527 × 身高` 推估極速步態）與 `formatTechnicalMarkForLine`。
+- **教練端側欄「技術訓練」專區與跨模組深度整合**：
+  - 新增 `src/pages/coach/TechnicalTrainingPage.jsx` 與三支互動計算面板 `HurdleCalculatorPanel.jsx`、`HighJumpCalculatorPanel.jsx`（含 CAD 風格 J 型助跑弧線 SVG）、`LongJumpCalculatorPanel.jsx`（含 CAD 18 步三區間尺規 SVG、Fly 10m 潛力對照與身高步頻試算器）。
+  - 掛載至教練端側欄 `/coach/technical`（`CoachLayout.jsx`、`App.jsx`、`LayoutStudioDrawer.jsx` 支援自訂側欄名稱 `nav_technical`），切換選手時自動帶入性別、身高、既有 `MSS`（自動換算等效 `Fly 10m`）與專項 PB，並自動導引至最合適的技術分頁。
+  - 支援一鍵儲存至選手雲端檔案 `specialtyMetrics.techMarks.{hurdle|highJump|longJump}`，並於選手手機端 `src/pages/athlete/AthleteTodayPage.jsx` 自動呈現「我的專屬場邊丈量標記」精簡卡片，學生在操場即可直接拉尺丈量。
+- **PWA 自動更新防白屏強化**：
+  - `src/main.jsx` 新增 `vite:preloadError` 與 Service Worker `controllerchange`（僅限舊版升級觸發）自動刷新保護，杜絕桌機瀏覽器在版本更新後殘留舊快取 Chunk。
+- **測試與正式站部署驗證**：
+  - 新增 `src/engine/__tests__/technicalEngine.test.js`（11 項精確驗算），並擴充 `appRenderSmoke.test.jsx` 覆蓋 `TechnicalTrainingPage` 與三大計算面板；全站 **20 支測試檔／101 項測試全數通過**，`vite build` 產出獨立懶載入 Chunk（`TechnicalTrainingPage` 16.15 kB gzip）。
+  - 正式部署至 https://chiachengtrainingplan.netlify.app/（Deploy ID：`6b1786d0101c9e80c0e08af3`）。
+
+---
+
+## 2026-12-08｜v3.1.1 緊急白屏修補（未登入輕量查詢缺 MAS 基準導致崩潰 ＋ 全局 ErrorBoundary 防護）
+- **根因定位**：v3.1 `BUG-P1-4` 於未登入 `/login` 改為 `fetchAthletes({ lightweightOnly: true })` 時，回傳之輕量選手物件未帶 `masValue` / `mssValue`，導致 `TeamDataContext` 計算 `computeAthleteMetrics()` 時觸發 `Error: 有氧基準數值必須大於 0`，使 React 渲染樹在雲端名冊回傳後崩潰白屏。
+- **完整修補**：
+  - `src/services/supabaseClient.js`：`fetchAthletes({ lightweightOnly: true })` 補上安全預設基準欄位（不洩露任何訓練日誌與私密 telemetry）。
+  - `src/engine/physiology.js`：`computeAthleteMetrics()` 加入防禦性回退（缺值或 `mss <= mas` 時安全降級，永不拋錯拖垮全站）。
+  - `src/App.jsx`：補上 `AppShell` 解構 `siteTitle`（消除開啟 PWA 彈窗潛在 `ReferenceError`），並加入全站 `AppErrorBoundary` 異常復原介面。
+  - 新增 `src/engine/__tests__/appRenderSmoke.test.jsx`（全站 19 支測試檔／90 項測試全過），並以無頭 Chrome 實測正式站 `https://chiachengtrainingplan.netlify.app/login` 零 Console 錯誤、49 位真實選手完整渲染（Deploy ID：`6b1776f96f3535ad03712804`）。
+
+---
+
+## 2026-12-08｜v3.1 全系統 Debug（P0/P1/P2）＋ 5 大功能閉環補齊（Sprint D1–D3 & F1–F2）
+- **專案執行藍圖歸檔**：建立 [DEBUG_AND_COMPLETION_PLAN.md](file:///Users/chiacheng/.gemini/antigravity/scratch/middle-distance-asr-app/DEBUG_AND_COMPLETION_PLAN.md)，完整收錄 6 項 P0、8 項 P1、P2 收尾與 5 大功能模組及 v3.5–v4.0 展望。
+- **Sprint D1｜6 項 P0 阻斷型 Bug 全面止血**：
+  - `BUG-P0-1`：升級 `TrackPrimitives.jsx` 的 `TrackMasthead` 同時相容 `eyebrow || kicker`、`subtitle` 與 `actions || rightSlot`，恢復設定／測驗／課表庫／指標手冊 4 頁主按鈕。
+  - `BUG-P0-2`：修補 `CoachWebSettingsPage.jsx` 改傳 `{ competitions: nextComps }`，並於 `ConfigContext.jsx` 補上 `competitions`、`custom_labels`、`chart_presets` 合併與雲端寫入。
+  - `BUG-P0-3`：將 `redflags` 單次原子合併進 `useAthleteCheckins.js` 的 `submitAthleteCheckin` 與離線佇列，並透過 `supabaseClient.js` 新增 `saveDailyRedFlagLog` 寫入 `daily_redflag_logs`（未建表安全降級）。
+  - `BUG-P0-4`：於 `TeamDataContext.jsx` 新增 `handleAddManualTrainingLog` 與 `handleDeleteTrainingLog`，並串接至 `PmcLoadPanel.jsx`（新增／CSV 匯入／刪除直接同步雲端 `training_logs`，刪除接入垃圾桶與 8 秒 Undo）。
+  - `BUG-P0-5`：修正 `DailyAttendanceCard.jsx` 僅以 `level === 'pain'`（或純文字傷勢）與五大紅旗硬覆寫計入傷病名單，不再誤把預設 4 個 `normal` 部位算成全隊 49 人傷兵，並獨立顯示緊繃觀察人數。
+  - `BUG-P0-6`：修補 `TracksidePaceSheetModal.jsx` 改讀 `rx.structureInfo?.display` 與 `rx.structureInfo?.restText || rx.recommendedRecovery`，並於彈窗頂部內建本週多堂課表切換下拉選單。
+- **Sprint D2｜8 項 P1 演算法銜接、資安與雲端一致性修正**：
+  - `BUG-P1-1`：`metricsEngine.js` 讓 `orchestratedReadiness.isHardOverride` 直接覆寫 `readinessEval`（`isAlert = true`、`verdictStatus = 'red'`、`suggestedReadiness = 'fatigued'`），並於 `ReadinessHeaderCard.jsx` 與 `AthleteReadinessSummaryCard.jsx` 頂部置入紅底硬覆寫警告與非醫療轉介警語。
+  - `BUG-P1-2`：`youthSafety.js` 的 `calcHooperAndDivergence` 統一支援 1–5 分制（`>=14` 高疲勞、`<=9` 低疲勞），同時向下相容 1–7 分制既有測試。
+  - `BUG-P1-3`：全站綁定判斷統一為 `Boolean(ath.hasGarminKey || ath.intervalsApiKey)`，`AthleteTodayPage.jsx` 與 `useTeamCrud.js` 寫入 `athlete_secrets` 成功後清空明文 `telemetry.intervalsApiKey`。
+  - `BUG-P1-4`：`supabaseClient.js` 與 `TeamDataContext.jsx` 於未登入狀態（`/login`）僅執行輕量名冊查詢，不撈取全隊 `training_logs` 與完整個資。
+  - `BUG-P1-5`：`useUndoStack.js` 改以 `pastRef / futureRef` 同步存取堆疊避開 React 18 批次失效；`useWeeklySheets.js` 之 Undo/Redo 同步還原雲端 `weekly_plan_sheets` 與 `weekly_plan_assignments`。
+  - `BUG-P1-6`：`netlify/functions/recalc-pmc.mjs` 支援無心率自動改採 `srpe_load / 4.0` 並回傳三軌 EWMA 快照；`supabaseClient.js` 的 `upsertTrainingLogsBatch` 補齊 5 項手錶進階欄位與三軌欄位（含舊表容錯降級）。
+  - `BUG-P1-7`：`CoachWebSettingsPage.jsx` 監聽 `appConfig` 同步表單初值；`ConfigContext.jsx` 以 `toastTimerRef` 先清除舊計時器。
+  - `BUG-P1-8`：`BatchTestingPage.jsx` 身高生長速率 GV 改依 `assessmentHistory` 上一筆真實日期差計算。
+- **Sprint D3｜P2 硬編碼淨空、視覺 100% 統一與 SQL 整併**：
+  - 清除 `analyticsEngine.js` 寫死人名、`PwaInstallModal.jsx` 改吃動態 `siteTitle`、`clipboardFormatter.js` 依組別動態輸出週課表標頭與專項基準、`schemaHealthService.js` 修正檔名提示。
+  - 統一剩餘 13 支元件之 `field-sheet` / `bg-track` / `bg-ink` / `rounded-xs` 視覺系統；更新 `.gitignore` 並整併冪等單檔遷移腳本 `supabase/migration_v3_all_in_one.sql`。
+- **Sprint F1｜模組 A（跳部 My Jump & 短跑專項介面）＋ 模組 B（三軌 EWMA & PHV 全流程）**：
+  - 新增 `src/components/testing/SpecialtyAssessmentDrawer.jsx`（SJ 兩點 F-V、DJ RSI/ODH、10/5 RJT、單腳 LSI、跳遠／三級跳／跳高轉換，附 240fps 硬地閘門並寫入 `assessment_logs`）與 `src/components/monitor/SprintTracksideTool.jsx`（短跑三維輪廓、6 區間配速表、400m 前 200m 與場邊 `VL_rep` 逐趟停課檢查器）。
+  - `TripleJumpRatioRuler` 與 `SprintVelocityLossBar` 串接真實 `specialtyMetrics` 實測值（無實測誠實標示）。
+  - `AthleteQuickCheckinPage.jsx` 依組別動態顯示跳部 PVL 衝擊與短跑 HSSD_90 / SEL 距離快填；`PmcLoadPanel.jsx` 新增「三軌獨立 EWMA（sRPE / PVL / SEL）與青少年 PHV 0.75× 保護上限」切換面板。
+- **Sprint F2｜模組 C（計畫 vs 實測閉環）＋ 模組 D（教練工作室 v2）＋ 模組 E（後端與回歸測試）**：
+  - `analyticsEngine.js` 新增 `computeWeeklyCompliance()` 並接入 `TeamOverviewPage.jsx`、`AnalyticsPage.jsx` 與 `AthleteTodayPage.jsx`。
+  - `LayoutStudioDrawer.jsx` 與 `CoachLayout.jsx` 實作 `custom_labels` 文案字典覆寫；`AnalyticsPage.jsx` 與 `PmcLoadPanel.jsx` 實作 `chart_presets` 窗口與指標快速配置器。
+  - 新增 `src/engine/__tests__/netlifyFunctions.test.js` 與 `src/engine/__tests__/bugfixRegression.test.js`。
+- **最終驗證與正式站上線**：全站 **18 支測試檔／85 項測試全數通過**；`vite build` 零錯誤零警示；正式部署至 https://chiachengtrainingplan.netlify.app/（Deploy ID：`6b176d5e9ba092f8f131334a`），12 條路由與 `/api/recalc-pmc` 雙軌接口皆驗證通過。
+
+---
+
+## 2026-12-07｜v3.0 Phase 9：全站去 AI 化「Track Editorial × Precision Timing」視覺設計系統升級
+- **三階排印系統、字體即時切換與 PWA 離線快取**：
+  - 升級 `index.html`、`tailwind.config.js` 與 `src/index.css`：導入「思源宋體（`Noto Serif TC`）社論大標 ＋ `Barlow Condensed` 計分板數字 ＋ 思源／昭源黑體內文 ＋ `JetBrains Mono` 等寬讀秒」，全站強制開啟 OpenType `tnum`（等寬對齊數字）、`cv05`（帶尾小寫 l）與 `zero`（斜線零），並加入 GOV.UK 等級高顯眼焦點框（`#FFDD00`）。
+  - 新增 `src/theme/fontPresets.js` 並串接 `src/utils/storage.js`、`src/App.jsx`、`src/components/LayoutStudioDrawer.jsx` 與 `src/pages/coach/CoachWebSettingsPage.jsx`：教練可於「自訂工作區」或「網站設定頁」即時切換三種字體組合（`editorial` 田徑公報混搭／`precision` 精密儀表黑體／`instant` 零延遲原生系統字），設定自動同步 `app_config` 與本機快取。
+  - 升級 `vite.config.js` Workbox 快取策略：新增 `google-fonts-stylesheets`（StaleWhileRevalidate）與 `google-fonts-webfonts`（CacheFirst，**特別針對繁體中文 unicode-range 多切片將 `maxEntries` 由 20 調高至 120**，避免操場離線時缺字），並同步 PWA 主題色至炭黑 `#111110`。
+- **田徑場語意色板與實體元素原件庫**：
+  - 建置 `src/components/ui/TrackPrimitives.jsx`：內建跑道 8 線與跳遠沙坑極細 CAD 技術線稿（`TrackOvalCadMark` / `JumpPitCadMark`）、社論級頁首（`TrackMasthead`）、Apple/NYT 單指標統計條（`EditorialStatStrip`）、炭黑底琥珀字「電子計分板讀秒條」（`SplitScoreboardBar`）、GOV.UK 無障礙單欄表單元件（`GovAccessibleField`）、字體切換器（`FontPresetSwitcher`），以及專項微圖示「三級跳步幅比例尺（`TripleJumpRatioRuler`）」與「短跑速度衰減條（`SprintVelocityLossBar`）」。
+  - 全面採用暖白紀錄紙畫布（`#F6F3EC`）、純白規格表（`#FFFFFF`）、炭黑油墨側欄／導覽（`#111110`）、1px Hairline 細格線（`#DDD8CE`）與單一 Mondo 跑道磚紅主行動色（`#C83E2B`），並同步相容 Track Night 夜間模式。
+- **核心介面全面翻新與假資料淨空**：
+  - 重寫 `src/components/CompactWorkoutTable.jsx`（McMaster-Carr 高密度 12–13px 規格表 ＋ NYT 細線滑出抽屜 ＋ `Esc` 關閉，完整保留 v3.0 多週表／指定選手指派選擇器）。
+  - 升級 `src/pages/athlete/AthleteQuickCheckinPage.jsx`（GOV.UK 單欄大字 16px+ 手機快填表單 ＋ 即時串接 v3.0 **五大局部骨骼／生長板紅旗 30 秒快篩**）與 `src/pages/athlete/AthleteTodayPage.jsx`（頂部電子計分板 `SplitScoreboardBar`）。
+  - 升級 `src/components/AnalyticsPage.jsx`、`src/components/analytics/WeeklyVolumeTrendChart.jsx`、`src/components/analytics/AnalyticsKpiRow.jsx` 與 `src/components/monitor/PmcLoadPanel.jsx`：圖表全面改為 NYT 暖灰降噪三層級 ＋ 單一跑道磚紅高亮線，並**徹底移除舊版人工合成假 `estEf` 曲線**，改由真實心率與距離紀錄計算（無實測數據時誠實標示 `EF 待實測`），同步嵌入三級跳步幅比例尺與短跑速度衰減條。
+  - 全站視覺統一涵蓋 `CoachLayout.jsx`、`AthleteLayout.jsx`、`GroupedAthleteSidebar.jsx`、`LoginPage.jsx`、`TeamOverviewPage.jsx`、`TeamOverviewKpiGrid.jsx`、`WorkoutManagerPage.jsx`、`WeeklyPlannerPage.jsx`、`BatchTestingPage.jsx`、`MetricsDashboard.jsx` 與 `MetricsGlossary.jsx`。
+- **全站零 AI 套路驗證與正式站上線**：
+  - 徹底清除全站所有 `Sparkles` 圖示、`backdrop-blur` 毛玻璃與 `bg-gradient-to-` 藍紫漸層（全站 0 殘留）。
+  - 新增回歸防護測試 `src/engine/__tests__/trackTheme.test.js`，全站 **16 支測試檔／75 項測試全數通過**；`vite build` 零錯誤零警示；正式部署至 https://chiachengtrainingplan.netlify.app/（Deploy ID：`6b16cd9202c76eaf468f71f0`）。
+
+---
+
+## 2026-12-07｜v3.0 Phase 7–8：P1 教學現場 6 大升級 ＋ P2 路由懶載入瘦身與正式上線
+- **P1 教學現場 6 大功能全數實作**：
+  - **P1-1 測驗日批次登錄表＋歷史成長曲線（`/coach/testing`）**：新增 `src/pages/coach/BatchTestingPage.jsx`、`src/components/testing/AssessmentHistoryChart.jsx` 與 `src/services/assessmentService.js`，支援全隊 49 人依組別／年級一次填寫 30m 飛躍跑（FAT/240fps/碼錶）、3000m、深蹲 Wathen e1RM、上搏實重（奧舉鎖定）、My Jump CMJ 3 跳平均（240fps 硬地閘門）與季度身高（GV/PHV），並內建 Excel 複製貼上批次匯入、Undo 復原與 SVG 個人成長曲線。
+  - **P1-2 今日回報與完訓點名板**：新增 `src/components/coach/DailyAttendanceCard.jsx` 嵌入 `/coach/overview`，即時顯示全隊回報率、課表標記完訓人數、傷病／紅旗名單，支援一鍵複製「尚未回報名單」貼進 LINE 群組催交。
+  - **P1-3 賽季行事曆、大賽倒數與 PB 紀錄軸**：新增 `src/components/common/CompetitionCountdownBanner.jsx` 與 `src/components/settings/CompetitionCalendarCard.jsx`，教練與選手端頂部自動倒數 `D-XX 天`（`<=14` 天自動提示賽前減量期）；`AthleteModal.jsx` 與 `AthletePbAndWatchFields.jsx` 之 PB 列擴充「創紀錄日期」與「賽事名稱」。
+  - **P1-4 場邊一頁式分組配速／配重總表**：新增 `src/components/common/TracksidePaceSheetModal.jsx` 嵌入週課表步驟 3，支援橫向對照所選全組選手之 200m / 400m / 配速或 1RM 目標公斤數、單頁列印與一鍵複製整組 LINE 總表。
+  - **P1-5 Garmin 每日排程自動同步**：新增 Netlify Scheduled Function `netlify/functions/scheduled-garmin-sync.mjs`（每日台灣時間 07:00 與 21:00 自動拉取全隊已綁定選手近 7 天活動與 HRV）。
+  - **P1-6 資料庫 Schema 健檢燈號**：新增 `src/services/schemaHealthService.js` 與 `src/components/settings/SchemaHealthPanel.jsx` 嵌入網站設定頁，即時顯示 9 項雲端表／欄位／安全機制綠燈或待遷移提醒，並新增「開放／關閉學生首頁自助註冊」開關。
+- **P2 效能優化（路由與重型元件 Code Splitting）**：
+  - `src/App.jsx` 改用 `React.lazy()` + `Suspense` 拆分教練後台與重型分析／設定／測驗模組，顯著瘦身學生手機首屏下載體積並消除 Vite 500 kB 主包警示。
+- **驗證與正式站部署**：新增 `src/engine/__tests__/phase7P1Features.test.js`，全站 **15 支測試檔／71 項測試全數通過**；`vite build` 零 500 kB 警示（主包 658 kB → 316 kB）；正式部署至 https://chiachengtrainingplan.netlify.app/（Deploy ID：`6b16541e6016dd8a5250ae2c`）。
+
+---
+
+## 2026-12-07｜v3.0 Phase 5–6：回到上一步 (Undo)、垃圾桶軟刪除 ＋ P0 全數實戰穩健升級
+- **操作防呆雙層安全網（Phase 5）**：
+  - 新增 `supabase/migration_v3_algo_and_safety.sql`：冪等升級 `deleted_at` 軟刪除欄位、`assessment_logs`、`daily_redflag_logs`、`session_completions` 與 RLS 鎖死之 `athlete_secrets` 表及金鑰隔離 RPC（`set_athlete_garmin_key` / `clear_athlete_garmin_key`）。
+  - 新增 `src/hooks/useUndoStack.js` 與 `src/components/common/UndoToast.jsx`：全站維護最多 20 步復原／重做堆疊、8 秒底部「↩ 回到上一步」倒數浮動條、電腦端頂部復原／重做按鈕與 `Ctrl/Cmd+Z`、`Ctrl/Cmd+Shift+Z` 快捷鍵。
+  - 新增 `src/hooks/useTrashBin.js`、`src/services/trashService.js` 與 `src/components/common/TrashDrawer.jsx`：選手、課表庫、週課表與手錶訓練紀錄全面改為軟刪除，移入垃圾桶保留 30 天並支援一鍵還原與輸入「刪除」二次確認永久清除。
+- **P0 49 人實戰規模與資料安全全數升級（Phase 6）**：
+  - **P0-1 30 天追溯與分頁防截斷**：`fetchAthletes()` 改為預設追溯近 30 天並分頁拉取（徹底消除 PostgREST 1,000 筆靜默截斷）；進入 `/coach/monitor` 與 `/coach/analytics` 時自動延遲載入單一選手完整歷史。
+  - **P0-2 完訓點名雲端同步**：新增 `src/services/sessionCompletionService.js`，將選手端 `completedSessions` 即時同步至 Supabase（支援 `session_completions` 表與 `app_config` 雙軌降級）。
+  - **P0-3 49 人名單篩選重構**：`LoginPage.jsx` 新增姓名／座號搜尋、年級快篩、關閉自助註冊預設鎖定與同名防呆；`WeeklyTargetSelector.jsx` 新增姓名／座號搜尋、組別／年級／性別篩選與「全選目前篩選」；`GroupedAthleteSidebar.jsx` 支援座號搜尋與年級快篩；`CoachLayout.jsx` 摺疊頭像與 `AthleteLayout.jsx` 教練預覽全面改為依組別分區。
+  - **P0-4 隱私與金鑰隔離**：新增 `src/services/garminSecretService.js` 與 `src/utils/studentPrivacy.js`，`sync-garmin.mjs` 優先讀取受 RLS 封鎖之 `athlete_secrets`，選手端自動剝除隊友 API Key、日誌、生日與傷病紀錄。
+  - **P0-5 操場弱訊號離線補送佇列**：新增 `src/utils/offlineQueue.js`，離線送出回報與完訓自動排入本機重試佇列，連網恢復即自動補送且不被雲端重新整理覆蓋。
+- **驗證**：新增 `src/engine/__tests__/phase5And6SafetyScale.test.js`。
+
+---
+
+## 2026-12-07｜v3.0 Phase 4：全田徑 50 項分色指標手冊升級
+- 新增 `src/data/metricsCatalogExtended.js` 並升級 `src/data/metricsCatalog.js`：指標手冊由 28 項擴充至 **50 項**（補齊 Samozino F-V、DJ RSI/ODH、10/5 RJT、Bishop RSImod、Dalleau 剛性、Bosco 功率、EUR、LSI/方向性不對稱、跳遠／三級跳／跳高轉換效率、PVL、FAT 校準、短跑輪廓、VL_rep、HSSD_90、SEL、Wathen e1RM、青少年相對肌力 S_rel、Hooper 背離矩陣、GV/PHV 與五大局部紅旗覆寫），全面標註所需器材與 6 大項目色彩標籤。
+- 升級 `src/components/MetricsGlossary.jsx`：導入 6 色項目分色左邊框與標籤（中長跑藍／短跑玫紅／跳部琥珀／肌力紫／共用翠綠／青少年安全青色），新增「依項目組別分色快篩」、「只看選手組別」一鍵切換與器材關鍵字檢索。
+- **驗證**：新增 `src/engine/__tests__/phase4Glossary.test.js`，同步更新 `metricsEngine.test.js`。
+
+---
+
+## 2026-12-07｜v3.0 Phase 3：三軌獨立 EWMA 負荷、青少年 PHV 保護與五大局部紅旗覆寫
+- 新增 `src/engine/core/ewmaLoad.js`：實作急性 7d ($\lambda_a=0.25$)／慢性 28d ($\lambda_c=2/29$) 三軌獨立 EWMA（內部 `sRPE`、跳部 `PVL`、短跑 `HSSD_90` / `SEL`），涵蓋單週增幅 `>25%`、單調度 `>=2.0`、慢性低基線暴增、Pre/Circa/Post-PHV 單日 PVL 上限（90/150/220 WU）與 10–14 天去適應／48h 連 2 堂極速紅燈。
+- 新增 `src/engine/core/youthSafety.js`：實作季度生長速率 `GV`（男 `>=7.2`、女 `>=6.5` cm/年 → 跳躍上限 `0.75×`）、Moore (2015) 成熟偏移 `MO`、五大局部紅旗（骨骼零容忍 `<5cm` 壓痛／單腳跳痛／夜間痛／生長板紅燈強制 `STOP_IMPACT_AND_REFER` 並加註非醫療診斷警語）與 Hooper 睡眠方向反轉及主客觀背離矩陣。
+- 新增 `src/engine/core/readinessOrchestrator.js` 並整合至 `src/engine/metricsEngine.js`：建立三層決策覆寫架構，骨骼紅旗可直接覆寫高分準備度並輸出降量／停衝擊建議。
+- **驗證**：新增 `src/engine/__tests__/phase3EwmaSafety.test.js`。
+
+---
+
+## 2026-12-07｜v3.0 Phase 1–2：器材雜訊閘門、短跑／肌力／跳部實證演算法引擎
+- **Phase 1（雜訊閘門、短跑與肌力引擎）**：
+  - 新增 `src/engine/core/noiseGate.js`：實作 My Jump `>=240fps` 硬地與非 `ai_60hz` 精度閘門、手持碼錶轉電計 `convertToFat`（10–20m 封鎖、30m 飛躍不加 `+0.20/+0.24s` 改標記 5.2% MDC95 警示、靜止 50–300m 進位至 0.1s 後 `+0.24s`、400m `+0.14s`）、CV/MDC95/SWC 雜訊過濾與 CMJ 3 跳平均閘門。
+  - 修正 `src/engine/physiology.js`、`AthleteModal.jsx` 與 `AthletePhysiologyFields.jsx`：移除 30m 飛躍跑錯誤的 `+0.20s` 校正，改為 `FAT` / `VIDEO_240` / `HAND_RAW` 三來源切換與 5.2% 誤差警示。
+  - 升級 `src/engine/disciplines/sprint.js`：新增短跑三維輪廓（MSS / `AI_30` / `SER`）、6 大訓練區間目標秒數、青少年 400m 前 200m 配速（93–94.5%）與 `VL_rep` 停課紅線（含手計 `<=30m` 連 2 趟 `>=3.5%` 或 CMJ 雙重確認）。
+  - 新增 `src/engine/disciplines/strength.js`：實作 Wathen e1RM（`r_eff <= 10` 閘門、硬舉 5–10% 偏保守註記）、奧舉（上搏／抓舉／高拉）力竭公式全面封鎖、青少年相對肌力 `S_rel >= 1.5×BW` 高箱下落跳安全閘門。
+- **Phase 2（My Jump 與跳部生物力學引擎）**：
+  - 新增 `src/engine/disciplines/jumpsMath.js` 與 `src/engine/disciplines/registry.js`，升級 `jumps.js`：實作 Samozino Cardano 垂直力-速曲線（鎖定 SJ、未滿 15 歲暫緩、正負號鎖定）、DJ RSI 與 ODH 離心超載偵測、10/5 RJT（捨棄第 0 跳、濾除 `GCT > 0.250s`、MDC95 `±0.14`）、Bishop 校正 `RSImod`、Dalleau 剛性 `K_leg`、Bosco 功率、EUR 僅展示鎖定、LSI 與方向性不對稱 Bishop 閘門，以及跳遠／三級跳／跳高轉換效率（女子跳遠不套男子回歸、三級跳第二跳 `<28%` 紅旗、跳高助跑增益 `<=0%` 紅旗）。
+- **驗證**：新增 `phase1SprintStrength.test.js` 與 `phase2Jumps.test.js`。
+
+---
+
+## 2026-12-07｜Sprint 3：跳部動作編輯器、組別分析視角 ＋ 明德國中 47 名學生批次建檔
+- **多型態課表與動作清單編輯器**：升級 `src/components/WorkoutEditorModal.jsx` 並新增 `src/components/modals/WorkoutExerciseListEditor.jsx`，強度模式擴充支援 `% 1RM (RM)`、`增強式 (PLYO)`、`循環／核心 (CIRCUIT)`、`專項技術 (TECH)`，支援多分段切換與 `exercises[]` 動作明細行內編輯、新增、刪除及上下排序（可直接於網頁編修 `J01`–`J16`）。
+- **組別視角訓練分析升級**：
+  - `src/engine/analyticsEngine.js`：擴充 `systemStats` 涵蓋全部 12 大訓練目標（中長跑 5 類 ＋ 跳部／重訓 7 類），新增 `highCnsDays`、`highCnsSessions`、`cnsLoadBreakdown` 與跳部／短跑專屬下週調整依據。
+  - `AnalyticsKpiRow.jsx`、`WeeklyVolumeTrendChart.jsx`、`IntensityBreakdownCard.jsx`：依選手組別自動切換視角——中長跑組看週跑量 (km) 與三區比重；跳部／短跑組改以週總 sRPE 負荷 (AU)、高神經負荷日數 (High CNS) 與 7 大跳部專項目標佔比呈現。
+- **全隊 47 名學生雲端建檔與快速分組工具**：
+  - 依明德國中最新名冊於 Supabase `athletes` 表完成 47 名學生建檔（七年級／國一 14 人、八年級／國二 18 人、九年級／國三 15 人；連同既有 2 名公開組共 49 人）。
+  - 既有 5 名隊員保留完整 UUID、Garmin 金鑰、58 天 HRV 與既有課表紀錄，補齊班級座號與出生年月日，並將「蔡幸研→蔡幸妍」、「黃子橙→黃子澄」依正式名冊正名不重複建檔。
+  - 升級 `src/pages/coach/TeamOverviewPage.jsx`：新增班級座號徽章、年級快篩（國一／國二／國三／公開）及列表內「一鍵調整所屬組別」下拉選單，方便教練快速將全隊分組並即時寫回雲端。
+- **驗證與部署**：新增 `src/engine/__tests__/sprint3JumpAnalytics.test.js`，全站 9 支測試檔 51 項測試全數通過；Deploy ID `6b1645ef7c485a809d2ff20d` 部署至正式站。
+
+---
+
+## 2026-12-07｜Sprint 2：有無手錶平權引擎 ＋ 選手 4 碼數字 PIN 機制
+- **資料庫升級腳本**：新增冪等遷移腳本 `supabase/migration_v3.0.sql`，補齊 `training_logs` 手錶與雙軌負荷欄位（`activity_type`, `max_hr`, `cadence_spm`, `power_w`, `rhr_bpm`, `srpe_load`, `effective_load`, `load_source`, `hooper_sleep`, `hooper_fatigue`, `hooper_stress`），新增 `athletes.has_pin` 旗標、受 RLS 嚴格封鎖之 `athlete_pins` 表與 3 支 `SECURITY DEFINER` RPC（`set_athlete_pin`, `verify_athlete_pin`, `coach_reset_athlete_pin`），並預建 `app_config` 之 `custom_labels` 與 `chart_presets`。
+- **有無手錶平權負荷引擎（`src/engine/loadEngine.js`）**：
+  - 建立雙軌對等負荷模型：有有效心率採 Banister TRIMP（`HR`），無心率自動以 `sRPE / 4.0` 正規化（`sRPE`），確保無手錶選手同樣擁有同量級 CTL / ATL / TSB / ACWR 趨勢曲線。
+  - 建立晨間 4 題微問卷 Hooper Index（睡眠品質、全身疲勞感、肌肉痠痛 DOMS、心理壓力），無 HRV 時平滑補足 0–100 準備度評分，高度疲勞正確觸發 `< 60` 紅燈警示。
+- **無階層感自適應介面**：
+  - `AthleteQuickCheckinPage.jsx`：新增晨間 4 題 Hooper 滑桿與總分徽章，均心改為選填（無錶留空自動入 sRPE-PMC），手錶數值欄位對無錶選手預設收合。
+  - `AthleteTodayPage.jsx`（同步瘦身拆分至 `src/components/athlete/`）：無錶選手自動隱藏空白「HRV 待實測」與佔版同步區，改以 Hooper 身心恢復與 sRPE 負荷分佈填滿版面；頂部新增可關閉的 4 碼 PIN 保護設定引導條。
+  - `TeamOverviewPage.jsx`：全隊總覽表 ACWR 旁新增 `⌚ 心率`／`📝 主觀` 來源徽章，晨間恢復欄依有無手錶平等顯示 HRV 或 Hooper 指數。
+  - `MetricsDashboard.jsx` / `PmcLoadPanel.jsx` / `RecoveryDynamicsPanel.jsx` / `HrZoneOrSubjectiveCard.jsx`：新增「自動混合 (Auto)／純主觀 (sRPE-PMC)」模式切換與無錶 Hooper / sRPE 卡片適配。
+- **選手免密首登＋後設 4 碼數字 PIN 保護**：
+  - 新增 `src/services/athletePinService.js` 與 `src/components/modals/AthletePinModal.jsx`（4 格大型數字鍵盤），前端絕不於 `athletes` 表或本機儲存密碼明文或雜湊。
+  - `LoginPage.jsx` 支援無 PIN 免密進入、有 PIN 於非信任裝置彈出 4 碼驗證；`AthleteModal.jsx` 新增教練端「重設（清除）此選手 4 碼密碼」救援按鈕。
+- **驗證與部署**：新增 `src/engine/__tests__/loadAndPin.test.js`，全站 8 支測試檔 49 項測試全數通過；Deploy ID `6b1642cec1ed95e4d0a4fd0c` 部署至正式站。
+
+---
+
+## 2026-12-07｜Sprint 1：架構瘦身、Bug 修補與全田徑組別外掛地基
+- **修補 3 項核心 Bug**：
+  1. `netlify/functions/sync-garmin.mjs`：`dbRows` 補齊寫入 `activity_type`, `max_hr`, `cadence_spm`, `power_w`, `rhr_bpm`，並內建舊版欄位自動降級容錯。
+  2. `MetricsGlossary.jsx` 與 `App.jsx`：教練端與選手端指標手冊呼叫 `computeFullAthleteAnalytics` 全面傳入 `{ thresholds: appConfig.thresholds }`。
+  3. `AthleteModal.jsx`：解除非中長跑組（跳部、短跑、自訂組）對 800m / 1500m 配速目標之必填鎖定，並動態渲染專項基準與 1RM 槽位。
+- **全田徑組別外掛註冊表（`src/engine/disciplines/`）**：抽離 `distance.js`、`jumps.js`、`sprint.js`、`index.js`，並重構 `paceCalculator.js` 委派至外掛模組，跳部 RM 課表自動換算個人 1RM 目標公斤數。
+- **巨型檔案全面瘦身（新／重構檔全數 `<= 350` 行）**：
+  - `AppContext.jsx`（1,290 → 45 行）拆分至 `ConfigContext`、`AuthContext`、`TeamDataContext` 及 4 支領域 Hook。
+  - `MetricsDashboard.jsx`（1,644 → 119 行）拆分至 `src/components/monitor/` 7 支子元件。
+  - `AnalyticsPage.jsx`（1,292 → 320 行）拆分至 `src/components/analytics/` 6 支子元件。
+  - `AthleteModal.jsx`（827 → 332 行）拆分至 `src/components/modals/` 3 支子元件。
+- **驗證與部署**：新增 `src/engine/__tests__/sprint1Disciplines.test.js`，7 支測試檔 45 項測試通過；Deploy ID `6b163f6a30ecf1b4fd9f4350` 上線驗證 HTTP 200。
+
+---
+
+## 2026-12-07｜v3.0-alpha：多對象複選週課表架構（`/coach/weekly` 四步排課動線）
+- **資料庫架構（`supabase/migration_v3.sql`）**：建立 `weekly_plan_sheets` 與 `weekly_plan_assignments` 雙表（複合主鍵 `(athlete_id, week_start)` 強制每人每週唯一生效課表），並採 `app_config.weekly_plan_state` 雙寫鏡像確保未執行 SQL 前即能跨裝置同步。
+- **`/coach/weekly` 全面改版與瘦身**：原 1,294 行 `WeeklyPlannerPage.jsx` 拆分至 `src/components/weekly/`（全檔 `<= 350` 行），改為「① 週次與對象多選／狀態標籤 → ② 7 天編排與 3 種起手式（含跳部範本與複製上週） → ③ 所選選手群配速與 1RM 配重對照 → ④ 覆蓋衝突防呆與週中單人拆出微調」。
+- **下游連動**：選手端 `/athlete/today`、`/athlete/plan` 依個人週次精準讀取課表；`AnalyticsPage.jsx` 改以個人實際指派課表建構時間軸；`CompactWorkoutTable.jsx` 快速排課支援指定本週既有表或勾選對象新建表。
+- **驗證與部署**：新增 `src/engine/__tests__/weeklySheets.test.js`，6 支測試檔 42 項測試通過；Deploy ID `6b163b771b6ae1ca31865311` 上線驗證 HTTP 200。

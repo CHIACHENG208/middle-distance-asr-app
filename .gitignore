@@ -3,5 +3,7 @@ dist
 dev-dist
 .netlify
 .env
+.env.local
 .env.*
+bundle-*.md
 .DS_Store

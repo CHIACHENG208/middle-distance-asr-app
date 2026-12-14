@@ -1,4 +1,15 @@
 import { fmtPaceKm, fmtTime } from './physiology';
+import {
+  computeHooperIndex,
+  computeHooperReadinessPenalty,
+  computeSessionLoad,
+  computeSrpeDistribution,
+  detectHasWearableData,
+} from './loadEngine';
+import { computeThreeTrackEwma } from './core/ewmaLoad';
+import { orchestrateReadiness } from './core/readinessOrchestrator';
+
+export { detectHasWearableData, computeHooperIndex, computeSrpeDistribution };
 
 /**
  * 補齊選手檔案之 28 項進階生理監測、睡眠、裝備與個人最佳紀錄預設值（向下相容 localStorage）
@@ -69,6 +80,8 @@ export function normalizeAthleteTelemetry(athlete) {
       doms: athlete.subjective?.doms ?? 1,
       avgHr: athlete.subjective?.avgHr ?? 0,
     },
+    hooper: athlete.hooper && typeof athlete.hooper === 'object' ? athlete.hooper : {},
+    hasPin: Boolean(athlete.hasPin ?? athlete.has_pin ?? false),
     gear: Array.isArray(athlete.gear) ? athlete.gear : [],
     injuryStatus: Array.isArray(athlete.injuryStatus)
       ? athlete.injuryStatus
@@ -118,8 +131,10 @@ export function simulatePmc(
   initialAtl = 55,
   rhr = 48,
   hrMax = 193,
-  sex = 'male'
+  sex = 'male',
+  options = {}
 ) {
+  const loadMode = options?.loadMode === 'srpe' ? 'srpe' : 'auto';
   const kCtl = 1 - Math.exp(-1 / 42);
   const kAtl = 1 - Math.exp(-1 / 7);
 
@@ -128,16 +143,16 @@ export function simulatePmc(
 
   const sorted = [...logs].sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const history = [];
+  let hrSessions = 0;
+  let srpeSessions = 0;
 
   for (const entry of sorted) {
-    const trimp =
-      Number.isFinite(Number(entry.trimp)) && entry.trimp !== null && entry.trimp !== undefined
-        ? Number(entry.trimp)
-        : calcTrimp(entry.durationMin, entry.avgHr, rhr, hrMax, sex);
+    const load = computeSessionLoad(entry, calcTrimp, { rhr, hrMax, sex, loadMode });
+    if (load.loadSource === 'HR') hrSessions += 1;
+    else if (load.effectiveLoad > 0) srpeSessions += 1;
 
-    const srpeLoad = (Number(entry.cr10) || 0) * (Number(entry.durationMin) || 0);
-    ctl = ctl + (trimp - ctl) * kCtl;
-    atl = atl + (trimp - atl) * kAtl;
+    ctl = ctl + (load.effectiveLoad - ctl) * kCtl;
+    atl = atl + (load.effectiveLoad - atl) * kAtl;
     const tsb = ctl - atl;
     const acwr = ctl > 0 ? atl / ctl : 0;
 
@@ -154,8 +169,11 @@ export function simulatePmc(
       ...entry,
       distanceKm: distKm > 0 ? Number(distKm.toFixed(2)) : null,
       sessionEf,
-      trimp: Number(trimp.toFixed(1)),
-      srpeLoad: Math.round(srpeLoad),
+      trimp: load.trimp,
+      srpeLoad: load.srpeLoad,
+      normalizedSrpe: load.normalizedSrpe,
+      effectiveLoad: load.effectiveLoad,
+      loadSource: load.loadSource,
       ctl: Number(ctl.toFixed(1)),
       atl: Number(atl.toFixed(1)),
       tsb: Number(tsb.toFixed(1)),
@@ -170,6 +188,8 @@ export function simulatePmc(
     acwr: ctl > 0 ? Number((atl / ctl).toFixed(2)) : 0,
     trimp: 0,
     srpeLoad: 0,
+    effectiveLoad: 0,
+    loadSource: 'sRPE',
   };
 
   const prev7 = history.length >= 8 ? history[history.length - 8] : history[0];
@@ -201,6 +221,9 @@ export function simulatePmc(
     tsbLabel = '賽前減量超補償區 (+5~+20)';
   }
 
+  const primaryLoadSource =
+    loadMode === 'srpe' ? 'sRPE' : hrSessions > 0 ? 'HR' : 'sRPE';
+
   return {
     history,
     ctl: latest.ctl,
@@ -208,6 +231,12 @@ export function simulatePmc(
     tsb: latest.tsb,
     acwr: latest.acwr,
     latestTrimp: latest.trimp,
+    latestEffectiveLoad: latest.effectiveLoad ?? latest.trimp,
+    latestSrpeLoad: latest.srpeLoad ?? 0,
+    loadMode,
+    primaryLoadSource,
+    hrSessions,
+    srpeSessions,
     weeklyCtlDelta,
     acwrStatus,
     acwrLabel,
@@ -464,7 +493,7 @@ export function calcHrvSwc(
   let rhrLabel = hasMeasuredRhr ? '平穩正常' : '尚無晨間量測';
   if (rhrDelta >= 5) {
     rhrStatus = 'red';
-    rhrLabel = `較基準高 +${rhrDelta} bpm（疲勞／潛在發炎警訊）`;
+    rhrLabel = `較基準高 +${rhrDelta} bpm（疲勞累積或恢復不足提醒）`;
   } else if (rhrDelta >= 3) {
     rhrStatus = 'amber';
     rhrLabel = `略高於基準 (+${rhrDelta} bpm)`;
@@ -685,7 +714,7 @@ export function calcVdotZones(vdot) {
 // ==========================================
 
 export function computeReadinessScore(
-  { pmc = {}, hrv = {}, subjective = {}, sleepHours = 7.5, injuryStatus = [] },
+  { pmc = {}, hrv = {}, hooper = null, subjective = {}, sleepHours = 7.5, injuryStatus = [] },
   thresholds = { readinessAlert: 60, acwrDanger: 1.5, acwrWarning: 1.3 }
 ) {
   const acwrWarn =
@@ -700,7 +729,7 @@ export function computeReadinessScore(
   let score = 100;
   const factors = [];
 
-  // 1. 個人化 HRV 偏差（最多扣 25 分）
+  // 1. 個人化 HRV 偏差（有手錶）；若無手錶實測 HRV 則改由 Hooper Index 權重平滑補足
   if (hrv.hasMeasuredHrv !== false && Number(hrv.todayRmssd) > 0 && hrv.todayRmssd < hrv.swcLow) {
     const refHalf = Math.max(
       1,
@@ -715,6 +744,12 @@ export function computeReadinessScore(
       delta: -penalty,
       note: `HRV 低於個人下限 (${hrv.todayRmssd} < ${hrv.swcLow} ms)`,
     });
+  } else if (hrv.hasMeasuredHrv === false && hooper?.hasData) {
+    const hooperAdj = computeHooperReadinessPenalty(hooper);
+    if (hooperAdj.penalty > 0) {
+      score -= hooperAdj.penalty;
+      factors.push({ key: 'Hooper', delta: -hooperAdj.penalty, note: hooperAdj.note });
+    }
   }
 
   // 2. 靜息心率 RHR 飆升（最多扣 15 分）
@@ -805,6 +840,7 @@ export function computeReadinessScore(
 export function evaluateReadinessSignals({
   pmc,
   hrv,
+  hooper = null,
   subjective,
   sleep,
   injuryStatus = [],
@@ -823,6 +859,7 @@ export function evaluateReadinessSignals({
     {
       pmc,
       hrv,
+      hooper,
       subjective,
       sleepHours: sleep?.hours ?? null,
       injuryStatus,
@@ -871,12 +908,18 @@ export function evaluateReadinessSignals({
       source: 'HRV / SWC',
       message: `晨間 HRV (${hrv.todayRmssd} ms) 低於個人下限 (${hrv.swcLow} ms)：留意自主神經恢復。`,
     });
+  } else if (hrv.hasMeasuredHrv === false && hooper?.hasData && hooper.status !== 'green') {
+    alerts.push({
+      level: itemLevel(hooper.status === 'red' ? 'red' : 'amber'),
+      source: 'Hooper 恢復',
+      message: `晨間微問卷 Hooper 指數 ${hooper.total}/20（睡眠 ${hooper.sleep}、疲勞 ${hooper.fatigue}、壓力 ${hooper.stress}）：${hooper.label}。`,
+    });
   }
   if (hrv.rhrStatus === 'red') {
     alerts.push({
       level: itemLevel('red'),
       source: 'RHR',
-      message: `晨間靜息心率 (${hrv.todayRhr} bpm) 較基準高 +${hrv.rhrDelta} bpm：留意睡眠、水分或發炎反應。`,
+      message: `晨間靜息心率 (${hrv.todayRhr} bpm) 較基準高 +${hrv.rhrDelta} bpm：留意睡眠、水分補充與全身疲勞恢復。`,
     });
   }
   if (subjective.hrBorgMismatch) {
@@ -1018,6 +1061,7 @@ export function parseExternalCsvActivities(csvText) {
 export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
   const athlete = normalizeAthleteTelemetry(rawAthlete);
   const thresholds = options?.thresholds || {};
+  const loadMode = options?.loadMode === 'srpe' ? 'srpe' : 'auto';
   const hrMax = athlete.hrMaxMeasured || calcTanakaHrMax(athlete.age);
   const hrMaxSource = athlete.hrMaxMeasured ? '實測最大值' : 'Tanaka 公式推估';
   const karvonen = calcKarvonenZones(hrMax, athlete.rhrBaseline);
@@ -1028,7 +1072,8 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     athlete.pmcInitial.atl,
     athlete.rhrBaseline,
     hrMax,
-    athlete.sex
+    athlete.sex,
+    { loadMode }
   );
 
   const ef = calcEfAndDecoupling(
@@ -1061,6 +1106,9 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     athlete.cpWatts
   );
   const subjective = calcSubjectiveLoad(athlete.subjective);
+  const hasWearableData = detectHasWearableData(athlete);
+  const hooper = computeHooperIndex(athlete.hooper, athlete.trainingLog, subjective.doms);
+  const srpeDistribution = computeSrpeDistribution(pmc.history);
 
   const vdot800Val = calcVdot(800, athlete.target800Sec);
   const vdot1500Val = calcVdot(1500, athlete.target1500Sec);
@@ -1071,21 +1119,85 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
   const vdot1500 = calcVdotZones(vdot1500Val);
   const vdot800 = calcVdotZones(vdot800Val);
 
-  const readinessEval = evaluateReadinessSignals({
+  const baseReadinessEval = evaluateReadinessSignals({
     pmc,
     hrv,
+    hooper,
     subjective,
     sleep: athlete.sleep,
     injuryStatus: athlete.injuryStatus,
     thresholds,
   });
 
+  const threeTrackEwma = computeThreeTrackEwma(athlete.trainingLog);
+  const orchestratedReadiness = orchestrateReadiness({
+    baseReadinessScore: baseReadinessEval.readinessScore,
+    redflags: athlete.redflags || athlete.specialtyMetrics?.redflags || {},
+    maturity:
+      athlete.age && athlete.heightCm
+        ? { ageYears: athlete.age, heightCm: athlete.heightCm, sex: athlete.sex }
+        : null,
+    cmjDropPct: athlete.specialtyMetrics?.cmjDropPct ?? null,
+    rjtDropPct: athlete.specialtyMetrics?.rjtDropPct ?? null,
+    rjtMdcExceeded: Boolean(athlete.specialtyMetrics?.rjtMdcExceeded),
+    hooperInput: hooper?.hasData
+      ? {
+          sleepNeg: hooper.sleep,
+          fatigue: hooper.fatigue,
+          doms: hooper.doms,
+          stress: hooper.stress,
+          scaleMax: 5,
+        }
+      : null,
+    threeTrackEwma,
+  });
+
+  // BUG-P1-1：五大局部骨骼／生長板紅旗硬覆寫直接接通全站 readinessEval
+  const readinessEval = orchestratedReadiness.isHardOverride
+    ? {
+        ...baseReadinessEval,
+        isAlert: true,
+        isHardOverride: true,
+        overrideAction: orchestratedReadiness.overrideAction,
+        verdictStatus: 'red',
+        verdictLabel: '骨骼／生長板紅旗硬覆寫：強制暫停衝擊並轉介評估',
+        suggestedReadiness: 'fatigued',
+        hasRed: true,
+        alerts: [
+          ...(orchestratedReadiness.localRedFlags?.hardTriggers || []).map((msg) => ({
+            level: 'red',
+            source: '局部紅旗硬覆寫',
+            message: msg,
+          })),
+          ...(orchestratedReadiness.localRedFlags?.medicalDisclaimer
+            ? [
+                {
+                  level: 'red',
+                  source: '安全轉介警語',
+                  message: orchestratedReadiness.localRedFlags.medicalDisclaimer,
+                },
+              ]
+            : []),
+          ...baseReadinessEval.alerts,
+        ],
+      }
+    : {
+        ...baseReadinessEval,
+        isHardOverride: false,
+        overrideAction: orchestratedReadiness.overrideAction,
+      };
+
   return {
     athlete,
+    hasWearableData,
+    hooper,
+    srpeDistribution,
     hrMax,
     hrMaxSource,
     karvonen,
     pmc,
+    threeTrackEwma,
+    orchestratedReadiness,
     ef,
     gap,
     heat,

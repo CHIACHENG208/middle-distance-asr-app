@@ -1,0 +1,418 @@
+import { useCallback } from 'react';
+import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroups';
+import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
+import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
+import { mergeJumpWorkoutsIntoList } from '../utils/storage';
+import { assignWorkoutToWeeklyPlan } from '../utils/weeklyAssigner';
+import {
+  clearDeviceTrustForAthlete,
+  coachResetAthletePinRpc,
+  markDeviceTrustedForAthlete,
+  setAthletePinRpc,
+} from '../services/athletePinService';
+import {
+  deleteTrainingGroupDb,
+  isSchemaMissingError,
+  isSupabaseConfigured,
+  isUuid,
+  syncJumpWorkoutsToSupabase,
+  updateAppConfig as updateCloudAppConfig,
+  upsertAthlete,
+  upsertTrainingGroup,
+  upsertWorkout,
+} from '../services/supabaseClient';
+import {
+  restoreAthleteCloud,
+  restoreWorkoutCloud,
+  softDeleteAthleteCloud,
+  softDeleteWorkoutCloud,
+} from '../services/trashService';
+import { saveAthleteGarminKeySecure } from '../services/garminSecretService';
+
+export function useTeamCrud({
+  athletes,
+  setAthletes,
+  selectedAthleteId,
+  setSelectedAthleteId,
+  setAthleteModalState,
+  trainingGroups,
+  setTrainingGroups,
+  hasGroupsSchema,
+  workouts,
+  setWorkouts,
+  weeklyPlan,
+  setWeeklyPlan,
+  setWeeklyPlanState,
+  weeklyHistory,
+  setWeeklyHistory,
+  persistWeeklyStateToCloud,
+  assignWorkoutToSheetOrAthletes,
+  detailState,
+  setDetailState,
+  setWorkoutEditorState,
+  cloudStatus,
+  pushUndo,
+  addToTrash,
+  removeFromTrash,
+  showToast,
+}) {
+  const handleSaveAthlete = useCallback(
+    async (saved) => {
+      const prevAthlete = athletes.find((a) => a.id === saved.id) || null;
+      const normalized = normalizeAthleteTelemetry(saved);
+      let finalAthlete = normalized;
+      if (isSupabaseConfigured && cloudStatus === 'connected') {
+        try {
+          const cloudSaved = await upsertAthlete(normalized);
+          finalAthlete = normalizeAthleteTelemetry({
+            ...cloudSaved,
+            trainingLog: normalized.trainingLog,
+          });
+          // v4.0：金鑰一律經 /api/athlete-secrets 檢查家長同意書並以 AES-256-GCM 加密儲存，前端絕不留存明文
+          if (normalized.intervalsApiKey && isUuid(finalAthlete.id)) {
+            try {
+              const secRes = await saveAthleteGarminKeySecure(
+                finalAthlete.id,
+                normalized.intervalsApiKey,
+                normalized.intervalsAthleteId
+              );
+              finalAthlete = {
+                ...finalAthlete,
+                hasGarminKey: Boolean(secRes?.storedInVault),
+                wearableSyncEnabled: Boolean(secRes?.wearableSyncEnabled),
+                intervalsApiKey: '',
+              };
+            } catch (secErr) {
+              finalAthlete = { ...finalAthlete, intervalsApiKey: '' };
+              showToast(secErr?.message || '穿戴裝置金鑰未寫入（請先確認已登錄家長同意授權）', 'error');
+            }
+          }
+        } catch (err) {
+          if (!isSchemaMissingError(err)) showToast(`雲端儲存失敗：${err.message}`, 'error');
+        }
+      }
+      setAthletes((prev) => {
+        const exists = prev.some((a) => a.id === normalized.id || a.id === finalAthlete.id);
+        return exists
+          ? prev.map((a) => (a.id === normalized.id || a.id === finalAthlete.id ? finalAthlete : a))
+          : [...prev, finalAthlete];
+      });
+      setSelectedAthleteId(finalAthlete.id);
+      setAthleteModalState({ open: false, athlete: null });
+
+      if (prevAthlete && pushUndo) {
+        pushUndo({
+          label: `已修改選手資料：${finalAthlete.name}`,
+          undoFn: async () => {
+            setAthletes((prev) => prev.map((a) => (a.id === prevAthlete.id ? prevAthlete : a)));
+            if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(prevAthlete.id)) {
+              await upsertAthlete(prevAthlete).catch(() => {});
+            }
+          },
+          redoFn: async () => {
+            setAthletes((prev) => prev.map((a) => (a.id === finalAthlete.id ? finalAthlete : a)));
+            if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(finalAthlete.id)) {
+              await upsertAthlete(finalAthlete).catch(() => {});
+            }
+          },
+        });
+      } else {
+        showToast(`已儲存選手資料：${finalAthlete.name}`);
+      }
+    },
+    [athletes, cloudStatus, setAthletes, setSelectedAthleteId, setAthleteModalState, pushUndo, showToast]
+  );
+
+  const handleInlineUpdateAthlete = useCallback(
+    async (updated) => {
+      const normalized = normalizeAthleteTelemetry(updated);
+      setAthletes((prev) => prev.map((a) => (a.id === normalized.id ? normalized : a)));
+      if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(normalized.id)) {
+        upsertAthlete(normalized).catch(() => {});
+      }
+    },
+    [cloudStatus, setAthletes]
+  );
+
+  const handleDeleteAthlete = useCallback(
+    async (id) => {
+      if (athletes.length <= 1) return;
+      const target = athletes.find((a) => a.id === id);
+      if (!target) return;
+      const next = athletes.filter((a) => a.id !== id);
+      setAthletes(next);
+      if (selectedAthleteId === id) setSelectedAthleteId(next[0].id);
+      setAthleteModalState({ open: false, athlete: null });
+
+      const trashEntry = addToTrash?.({
+        type: 'athlete',
+        id: target.id,
+        title: target.name,
+        subtitle: `${target.grade || ''} · ${target.mainEvent || ''}`,
+        payload: target,
+      });
+
+      if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(id)) {
+        softDeleteAthleteCloud(id).catch(() => {});
+      }
+
+      if (pushUndo) {
+        pushUndo({
+          label: `已將「${target.name}」移至垃圾桶`,
+          undoFn: async () => {
+            setAthletes((prev) => (prev.some((a) => a.id === target.id) ? prev : [...prev, target]));
+            if (trashEntry) removeFromTrash?.(trashEntry.trashKey);
+            if (isSupabaseConfigured && cloudStatus === 'connected') {
+              await restoreAthleteCloud(target).catch(() => {});
+            }
+          },
+          redoFn: async () => {
+            setAthletes((prev) => prev.filter((a) => a.id !== target.id));
+            if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(target.id)) {
+              await softDeleteAthleteCloud(target.id).catch(() => {});
+            }
+          },
+        });
+      } else {
+        showToast(`已將「${target.name}」移至垃圾桶（保留 30 天）`);
+      }
+    },
+    [
+      athletes,
+      setAthletes,
+      selectedAthleteId,
+      setSelectedAthleteId,
+      setAthleteModalState,
+      cloudStatus,
+      addToTrash,
+      removeFromTrash,
+      pushUndo,
+      showToast,
+    ]
+  );
+  const handleSaveWorkout = useCallback(
+    async (saved) => {
+      const prevWorkout = workouts.find((w) => w.id === saved.id) || null;
+      setWorkouts((prev) =>
+        prev.some((w) => w.id === saved.id)
+          ? prev.map((w) => (w.id === saved.id ? saved : w))
+          : [...prev, saved]
+      );
+      setWorkoutEditorState({ open: false, workout: null });
+      if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(saved).catch(() => {});
+      if (prevWorkout && pushUndo) {
+        pushUndo({
+          label: `已修改課表：${saved.name}`,
+          undoFn: async () => {
+            setWorkouts((prev) => prev.map((w) => (w.id === prevWorkout.id ? prevWorkout : w)));
+            if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(prevWorkout).catch(() => {});
+          },
+          redoFn: async () => {
+            setWorkouts((prev) => prev.map((w) => (w.id === saved.id ? saved : w)));
+            if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(saved).catch(() => {});
+          },
+        });
+      } else {
+        showToast(`已儲存課表：${saved.name}`);
+      }
+    },
+    [workouts, setWorkouts, setWorkoutEditorState, cloudStatus, pushUndo, showToast]
+  );
+
+  const handleDeleteWorkout = useCallback(
+    async (id) => {
+      if (workouts.length <= 1) {
+        showToast('至少須保留一組課表', 'error');
+        return;
+      }
+      const target = workouts.find((w) => w.id === id);
+      if (!target) return;
+      setWorkouts((prev) => prev.filter((w) => w.id !== id));
+      if (detailState?.workoutId === id) setDetailState(null);
+
+      const trashEntry = addToTrash?.({
+        type: 'workout',
+        id: target.id,
+        title: `${target.code || ''} ${target.name}`.trim(),
+        subtitle: `目標：${target.goal || ''}`,
+        payload: target,
+      });
+
+      if (isSupabaseConfigured && cloudStatus === 'connected') {
+        softDeleteWorkoutCloud(id).catch(() => {});
+      }
+
+      if (pushUndo) {
+        pushUndo({
+          label: `已將課表「${target.name}」移至垃圾桶`,
+          undoFn: async () => {
+            setWorkouts((prev) => (prev.some((w) => w.id === target.id) ? prev : [...prev, target]));
+            if (trashEntry) removeFromTrash?.(trashEntry.trashKey);
+            if (isSupabaseConfigured && cloudStatus === 'connected') {
+              await restoreWorkoutCloud(target).catch(() => {});
+            }
+          },
+          redoFn: async () => {
+            setWorkouts((prev) => prev.filter((w) => w.id !== target.id));
+            if (isSupabaseConfigured && cloudStatus === 'connected') {
+              await softDeleteWorkoutCloud(target.id).catch(() => {});
+            }
+          },
+        });
+      } else {
+        showToast(`已將課表「${target.name}」移至垃圾桶`);
+      }
+    },
+    [workouts, setWorkouts, detailState, setDetailState, cloudStatus, addToTrash, removeFromTrash, pushUndo, showToast]
+  );
+
+  const handleAssignWorkoutToWeekly = useCallback(
+    async (options) => {
+      const targetWorkout = workouts.find((w) => w.id === options.workoutId);
+      if (
+        options.targetSheetId ||
+        (Array.isArray(options.targetAthleteIds) && options.targetAthleteIds.length > 0)
+      ) {
+        await assignWorkoutToSheetOrAthletes({ ...options, workoutName: targetWorkout?.name || '課表' });
+        return;
+      }
+      setWeeklyPlan((prev) => assignWorkoutToWeeklyPlan(prev, options));
+      showToast(`已將「${targetWorkout?.name || '課表'}」指派至週課表`);
+    },
+    [workouts, assignWorkoutToSheetOrAthletes, setWeeklyPlan, showToast]
+  );
+
+  const handleSaveCurrentToHistory = useCallback(
+    (customLabel) => {
+      const label =
+        customLabel || `第 ${(weeklyHistory?.length || 0) + 1} 週 (${weeklyPlan.targetPhase || 'SPP'})`;
+      const entry = {
+        id: `hist-${Date.now()}`,
+        label,
+        savedAt: new Date().toISOString().slice(0, 10),
+        plan: JSON.parse(JSON.stringify(normalizeWeeklyPlan(weeklyPlan))),
+      };
+      const nextHistory = [...weeklyHistory, entry];
+      setWeeklyHistory(nextHistory);
+      persistWeeklyStateToCloud(weeklyPlan, nextHistory);
+      showToast(`已儲存週課表紀錄：${label}`);
+    },
+    [weeklyHistory, weeklyPlan, setWeeklyHistory, persistWeeklyStateToCloud, showToast]
+  );
+
+  const handleDeleteHistoryItem = useCallback(
+    (id) => {
+      const nextHistory = weeklyHistory.filter((item) => item.id !== id);
+      setWeeklyHistory(nextHistory);
+      persistWeeklyStateToCloud(weeklyPlan, nextHistory);
+      showToast('已刪除該筆週紀錄');
+    },
+    [weeklyHistory, weeklyPlan, setWeeklyHistory, persistWeeklyStateToCloud, showToast]
+  );
+
+  const handleLoadHistoryToEditor = useCallback(
+    (plan, label) => {
+      const nextPlan = JSON.parse(JSON.stringify(normalizeWeeklyPlan(plan)));
+      setWeeklyPlanState(nextPlan);
+      persistWeeklyStateToCloud(nextPlan, weeklyHistory);
+      showToast(`已載入「${label}」至週課表編輯器`);
+    },
+    [setWeeklyPlanState, persistWeeklyStateToCloud, weeklyHistory, showToast]
+  );
+
+  const handleSaveTrainingGroup = useCallback(
+    async (groupInput) => {
+      const norm = normalizeTrainingGroup(groupInput, trainingGroups.length + 1);
+      const nextGroups = trainingGroups.some((g) => g.id === norm.id)
+        ? trainingGroups.map((g) => (g.id === norm.id ? norm : g))
+        : [...trainingGroups, norm];
+      setTrainingGroups(nextGroups);
+      if (isSupabaseConfigured && cloudStatus === 'connected') {
+        (hasGroupsSchema
+          ? upsertTrainingGroup(norm)
+          : updateCloudAppConfig('custom_groups', nextGroups)
+        ).catch(() => {});
+      }
+      showToast(`已儲存訓練組別：${norm.name}`);
+    },
+    [trainingGroups, setTrainingGroups, cloudStatus, hasGroupsSchema, showToast]
+  );
+
+  const handleDeleteTrainingGroup = useCallback(
+    async (groupId) => {
+      if (['distance', 'sprint', 'jumps'].includes(groupId)) {
+        showToast('系統內建核心組別不可刪除', 'error');
+        return;
+      }
+      const nextGroups = trainingGroups.filter((g) => g.id !== groupId);
+      setTrainingGroups(nextGroups);
+      if (isSupabaseConfigured && cloudStatus === 'connected') {
+        (hasGroupsSchema
+          ? deleteTrainingGroupDb(groupId)
+          : updateCloudAppConfig('custom_groups', nextGroups)
+        ).catch(() => {});
+      }
+      showToast('已移除自訂組別');
+    },
+    [trainingGroups, setTrainingGroups, cloudStatus, hasGroupsSchema, showToast]
+  );
+
+  const handleSyncJumpWorkouts = useCallback(async () => {
+    setWorkouts((prev) =>
+      mergeJumpWorkoutsIntoList(prev).map((w) => ({ ...w, groupIds: getWorkoutGroupIds(w) }))
+    );
+    if (isSupabaseConfigured && cloudStatus === 'connected') {
+      try {
+        const count = await syncJumpWorkoutsToSupabase();
+        showToast(`已同步 ${count} 組跳部／重訓標準課表 (J01–J16) 至雲端資料庫`);
+        return count;
+      } catch (err) {
+        showToast(`本機已載入，雲端寫入異常：${err.message}`, 'error');
+        return 0;
+      }
+    }
+    showToast('已載入 16 組跳部／重訓標準課表 (J01–J16)');
+    return 16;
+  }, [setWorkouts, cloudStatus, showToast]);
+
+  const handleSetAthletePin = useCallback(
+    async (athleteId, newPin, oldPin = null) => {
+      const ok = await setAthletePinRpc(athleteId, newPin, oldPin);
+      if (!ok) return false;
+      markDeviceTrustedForAthlete(athleteId);
+      setAthletes((prev) => prev.map((a) => (a.id === athleteId ? { ...a, hasPin: true } : a)));
+      showToast('已設定 4 碼個人專屬密碼');
+      return true;
+    },
+    [setAthletes, showToast]
+  );
+
+  const handleCoachResetAthletePin = useCallback(
+    async (athleteId) => {
+      const ok = await coachResetAthletePinRpc(athleteId);
+      if (!ok) return false;
+      clearDeviceTrustForAthlete(athleteId);
+      setAthletes((prev) => prev.map((a) => (a.id === athleteId ? { ...a, hasPin: false } : a)));
+      showToast('已重設該選手 4 碼密碼，選手現在可重新免密進入');
+      return true;
+    },
+    [setAthletes, showToast]
+  );
+
+  return {
+    handleSaveAthlete,
+    handleInlineUpdateAthlete,
+    handleDeleteAthlete,
+    handleSetAthletePin,
+    handleCoachResetAthletePin,
+    handleSaveWorkout,
+    handleDeleteWorkout,
+    handleAssignWorkoutToWeekly,
+    handleSaveCurrentToHistory,
+    handleDeleteHistoryItem,
+    handleLoadHistoryToEditor,
+    handleSaveTrainingGroup,
+    handleDeleteTrainingGroup,
+    handleSyncJumpWorkouts,
+  };
+}

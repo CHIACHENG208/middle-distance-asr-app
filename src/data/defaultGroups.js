@@ -29,30 +29,30 @@ export const DEFAULT_TRAINING_GROUPS = [
 ];
 
 export const GROUP_COLOR_OPTIONS = [
-  { id: 'blue', label: '藍色' },
-  { id: 'rose', label: '玫紅' },
-  { id: 'amber', label: '琥珀' },
-  { id: 'violet', label: '紫色' },
-  { id: 'emerald', label: '翠綠' },
-  { id: 'cyan', label: '青色' },
+  { id: 'blue', label: '內場草綠（耐力／中長跑）' },
+  { id: 'rose', label: '跑道磚紅（短跑／欄架）' },
+  { id: 'amber', label: '沙坑赭金（跳部／爆發）' },
+  { id: 'emerald', label: '深森草綠（全能／體能）' },
+  { id: 'violet', label: '炭黑公報（專項／投擲）' },
+  { id: 'cyan', label: '計時琥珀（技術／測驗）' },
 ];
 
 export const GROUP_BADGE_DARK = {
-  blue: 'bg-blue-500/20 text-blue-200 border-blue-400/30',
-  rose: 'bg-rose-500/20 text-rose-200 border-rose-400/30',
-  amber: 'bg-amber-500/20 text-amber-200 border-amber-400/30',
-  violet: 'bg-violet-500/20 text-violet-200 border-violet-400/30',
-  emerald: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30',
-  cyan: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/30',
+  blue: 'bg-turf/25 text-[#9FE3BE] border-[#9FE3BE]/35',
+  rose: 'bg-track/30 text-[#FFD2CA] border-track/60',
+  amber: 'bg-split/20 text-split border-split/40',
+  violet: 'bg-white/15 text-white border-white/30',
+  emerald: 'bg-turf/30 text-[#B6F0D1] border-[#9FE3BE]/40',
+  cyan: 'bg-split/25 text-split border-split/45',
 };
 
 export const GROUP_BADGE_LIGHT = {
-  blue: 'bg-blue-50 text-blue-800 border-blue-200',
-  rose: 'bg-rose-50 text-rose-800 border-rose-200',
-  amber: 'bg-amber-50 text-amber-900 border-amber-200',
-  violet: 'bg-violet-50 text-violet-800 border-violet-200',
-  emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  cyan: 'bg-cyan-50 text-cyan-900 border-cyan-200',
+  blue: 'bg-turf-tint text-turf border-turf/35',
+  rose: 'bg-track-tint text-track border-track/35',
+  amber: 'bg-sand-tint text-sand border-sand/35',
+  violet: 'bg-subtle text-ink border-ink/30',
+  emerald: 'bg-turf-tint text-turf border-turf/40',
+  cyan: 'bg-sand-tint text-sand border-sand/40',
 };
 
 export function normalizeTrainingGroup(raw, fallbackOrder = 99) {

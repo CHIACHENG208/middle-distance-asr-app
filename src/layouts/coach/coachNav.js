@@ -1,0 +1,74 @@
+import {
+  BarChart3,
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
+  Compass,
+  HeartPulse,
+  LayoutGrid,
+  Settings,
+  Trophy,
+  Users,
+} from 'lucide-react';
+
+// 側欄分組與路由。名稱可被 custom_labels 覆寫（沿用舊的 nav_xxx key，不用遷移資料）
+const SECTIONS = [
+  {
+    id: 'today',
+    title: '今天',
+    items: [{ id: 'overview', to: '/coach/overview', fallback: '全隊戰情總覽', icon: Users }],
+  },
+  {
+    id: 'plan',
+    title: '排課',
+    items: [
+      { id: 'workouts', to: '/coach/workouts', fallback: '課表管理', icon: LayoutGrid },
+      { id: 'weekly', to: '/coach/weekly', fallback: '週課表', icon: CalendarDays },
+    ],
+  },
+  {
+    id: 'athlete',
+    title: '選手與測驗',
+    items: [
+      { id: 'testing', to: '/coach/testing', fallback: '測驗日登錄', icon: ClipboardList },
+      { id: 'technical', to: '/coach/technical', fallback: '技術訓練', icon: Compass },
+      { id: 'monitor', to: '/coach/monitor', fallback: '生理監控', icon: HeartPulse },
+      { id: 'analytics', to: '/coach/analytics', fallback: '訓練分析', icon: BarChart3 },
+    ],
+  },
+  {
+    id: 'data',
+    title: '賽事與資料',
+    items: [
+      { id: 'results', to: '/coach/results', fallback: '賽事與 PB 牆', icon: Trophy },
+      { id: 'glossary', to: '/coach/glossary', fallback: '指標手冊', icon: BookOpen },
+    ],
+  },
+  {
+    id: 'system',
+    title: '系統',
+    items: [{ id: 'settings', to: '/coach/settings', fallback: '網頁與系統設定', icon: Settings }],
+  },
+];
+
+/** 組出側欄資料：徽章只出現在「全隊需留意」與「目前選手警戒」兩處 */
+export function buildCoachNav({ t = null, labels = {}, teamAlertCount = 0, currentHasAlert = false }) {
+  return SECTIONS.map((section) => ({
+    id: section.id,
+    title: section.title,
+    items: section.items.map((item) => {
+      const label = t ? t(`coach.nav.${item.id}`) : labels[`nav_${item.id}`] || item.fallback;
+      let badge = null;
+      let badgeRed = false;
+      if (item.id === 'overview' && teamAlertCount > 0) {
+        badge = teamAlertCount;
+        badgeRed = true;
+      }
+      if (item.id === 'monitor' && currentHasAlert) {
+        badge = '!';
+        badgeRed = true;
+      }
+      return { to: item.to, label, icon: item.icon, badge, badgeRed };
+    }),
+  }));
+}

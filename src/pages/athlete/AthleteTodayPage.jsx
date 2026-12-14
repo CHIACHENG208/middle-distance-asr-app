@@ -1,38 +1,40 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  ClipboardCheck,
-  Flame,
-  HeartPulse,
-  Moon,
-  RefreshCw,
-  ShieldAlert,
-  Thermometer,
-  TrendingUp,
-  Watch,
-} from 'lucide-react';
-import {
-  DAYS_OF_WEEK,
-  getBlockCategoryLabel,
-} from '../../data/defaultWeeklyPlan';
-import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
+import { useNavigate } from 'react-router-dom';
+import { Compass, KeyRound, RefreshCw, Trophy, Watch, X } from 'lucide-react';
+import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getTodayDayKey } from '../../utils/weeklyAssigner';
+import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { useApp } from '../../contexts/AppContext';
+import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkoutCard';
+import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
+import AthleteReadinessSummaryCard from '../../components/athlete/AthleteReadinessSummaryCard';
+import RaceDayWarmupCard from '../../components/athlete/RaceDayWarmupCard';
+import AthletePinModal from '../../components/modals/AthletePinModal';
+import { SplitScoreboardBar } from '../../components/ui/TrackPrimitives';
+import {
+  clearAthleteGarminKeySecure,
+  saveAthleteGarminKeySecure,
+  toggleAthleteWearableSyncSecure,
+} from '../../services/garminSecretService';
+import { computeWeeklyCompliance } from '../../engine/analyticsEngine';
+import { evaluateQualifyingGap } from '../../engine/seasonEngine';
 
 export default function AthleteTodayPage() {
   const {
     currentAthlete,
+    currentGroup,
+    currentMetrics,
     fullPhysiology,
-    weeklyPlan,
+    activeConsentMap,
+    consentSchemaReady,
+    getAthleteWeeklySheet,
     workouts,
     appConfig,
     syncAthleteGarmin,
     syncingAthleteId,
     openSyncAuditDrawer,
     handleInlineUpdateAthlete,
+    handleSetAthletePin,
     toggleSessionCompleted,
     isSessionCompleted,
     showToast,
@@ -42,594 +44,386 @@ export default function AthleteTodayPage() {
   const [showBindForm, setShowBindForm] = useState(false);
   const [icuId, setIcuId] = useState(currentAthlete?.intervalsAthleteId || '');
   const [icuKey, setIcuKey] = useState(currentAthlete?.intervalsApiKey || '');
+  const [pinBannerDismissed, setPinBannerDismissed] = useState(false);
+  const [pinModalOpen, setPinModalOpen] = useState(false);
 
   const ui = appConfig.athlete_ui;
   const thresholds = appConfig.thresholds;
-  const { pmc, hrv, heat, readinessEval } = fullPhysiology;
+  const currentWeekStart = useMemo(() => getWeekStartMonday(), []);
+  const assignedSheet = useMemo(
+    () => getAthleteWeeklySheet(currentAthlete?.id, currentWeekStart),
+    [getAthleteWeeklySheet, currentAthlete?.id, currentWeekStart]
+  );
+  const myWeeklyPlan = assignedSheet?.payload || null;
+  const weeklyCompliance = useMemo(
+    () =>
+      computeWeeklyCompliance(
+        assignedSheet,
+        currentAthlete?.trainingLog || [],
+        currentAthlete,
+        workouts,
+        currentWeekStart
+      ),
+    [assignedSheet, currentAthlete, workouts, currentWeekStart]
+  );
+
+  const qualGap = useMemo(
+    () =>
+      evaluateQualifyingGap({
+        athlete: currentAthlete,
+        event: currentAthlete?.mainEvent,
+        results: currentAthlete?.specialtyMetrics?.competitionResults || [],
+        standards: appConfig?.qualifying_standards,
+      }),
+    [currentAthlete, appConfig?.qualifying_standards]
+  );
 
   const todayKey = useMemo(() => getTodayDayKey(), []);
   const todayMeta = DAYS_OF_WEEK.find((d) => d.key === todayKey) || DAYS_OF_WEEK[0];
   const todayPlan = useMemo(
-    () => weeklyPlan.days.find((d) => d.dayKey === todayKey) || weeklyPlan.days[0],
-    [weeklyPlan, todayKey]
+    () => myWeeklyPlan?.days?.find((d) => d.dayKey === todayKey) || myWeeklyPlan?.days?.[0] || null,
+    [myWeeklyPlan, todayKey]
   );
+  const workoutMap = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
 
-  const workoutMap = useMemo(
-    () => new Map(workouts.map((w) => [w.id, w])),
-    [workouts]
-  );
-
-  const isBound = Boolean(currentAthlete?.intervalsApiKey);
+  const isBound = Boolean(currentAthlete?.hasGarminKey || currentAthlete?.intervalsApiKey);
   const isSyncing = syncingAthleteId === currentAthlete?.id;
+  const activeConsent = activeConsentMap?.[currentAthlete?.id] || null;
+  const wearableConsentGranted = !consentSchemaReady || Boolean(activeConsent?.allow_wearable_sync);
 
-  const handleSaveBind = (e) => {
+  const handleSaveBind = async (e) => {
     e.preventDefault();
-    if (!icuKey.trim()) return;
-    handleInlineUpdateAthlete({
-      ...currentAthlete,
-      intervalsAthleteId: icuId.trim() || '0',
-      intervalsApiKey: icuKey.trim(),
-    });
-    setShowBindForm(false);
-    showToast('已儲存 Intervals.icu 綁定設定，現在可一鍵同步手錶');
+    const cleanKey = icuKey.trim();
+    if (!cleanKey) return;
+    if (!wearableConsentGranted) {
+      showToast('法定代理人同意書尚未勾選「穿戴裝置數據同步」授權，無法綁定金鑰', 'error');
+      return;
+    }
+    const cleanId = icuId.trim() || '0';
+    try {
+      const secRes = await saveAthleteGarminKeySecure(currentAthlete.id, cleanKey, cleanId);
+      await handleInlineUpdateAthlete({
+        ...currentAthlete,
+        intervalsAthleteId: cleanId,
+        hasGarminKey: Boolean(secRes?.hasKey),
+        wearableSyncEnabled: true,
+        intervalsApiKey: '',
+      });
+      setIcuKey('');
+      setShowBindForm(false);
+      showToast('已以 AES-256-GCM 加密儲存穿戴金鑰並開啟主動同步');
+    } catch (err) {
+      showToast(err?.message || '儲存穿戴裝置金鑰失敗', 'error');
+    }
   };
 
-  // 近 14 日 PMC 圖表數據
-  const chartLogs = pmc.history.slice(-14);
-  const maxPmcAxis = Math.max(
-    80,
-    ...chartLogs.map((d) => Math.max(d.ctl, d.atl, (d.trimp || 0) / 1.8))
-  );
+  const handleToggleWearableOptIn = async () => {
+    const nextEnabled = !currentAthlete?.wearableSyncEnabled;
+    try {
+      const enabled = await toggleAthleteWearableSyncSecure(currentAthlete.id, nextEnabled);
+      await handleInlineUpdateAthlete({
+        ...currentAthlete,
+        wearableSyncEnabled: enabled,
+      });
+      showToast(enabled ? '已開啟穿戴裝置主動同步 (Opt-in)' : '已暫停穿戴裝置自動同步 (Opt-out)');
+    } catch (err) {
+      showToast(err?.message || '切換穿戴同步狀態失敗', 'error');
+    }
+  };
 
-  // HRV SWC 視覺軌道比例換算
-  const swcMin = Math.max(20, hrv.mean60 - 2.2 * hrv.sd60);
-  const swcMax = hrv.mean60 + 2.2 * hrv.sd60;
-  const toSwcPct = (val) =>
-    Math.max(2, Math.min(98, ((val - swcMin) / Math.max(1, swcMax - swcMin)) * 100));
+  const handleRevokeWearableKey = async () => {
+    if (!window.confirm('確定要撤銷並刪除雲端加密保存的 Intervals.icu API Key 嗎？')) return;
+    try {
+      await clearAthleteGarminKeySecure(currentAthlete.id);
+      await handleInlineUpdateAthlete({
+        ...currentAthlete,
+        hasGarminKey: false,
+        wearableSyncEnabled: false,
+        intervalsApiKey: '',
+      });
+      showToast('已永久銷毀雲端穿戴裝置金鑰並停用同步');
+    } catch (err) {
+      showToast(err?.message || '撤銷金鑰失敗', 'error');
+    }
+  };
 
-  // ACWR 視覺儀表條（0.4 ~ 1.8 區間）
-  const acwrMin = 0.4;
-  const acwrMax = 1.8;
-  const toAcwrPct = (val) =>
-    Math.max(2, Math.min(98, ((val - acwrMin) / (acwrMax - acwrMin)) * 100));
+  const groupId = currentAthlete?.groupId || 'distance';
+  const spec = currentAthlete?.specialtyMetrics || {};
+  const scoreboardSplits = useMemo(() => {
+    const score = fullPhysiology?.readinessEval?.readinessScore ?? '--';
+    if (groupId === 'jumps') {
+      return [
+        { label: 'SQUAT 1RM', value: spec.rmSquat ? `${spec.rmSquat}kg` : '待測', accent: true },
+        { label: 'MSS', value: `${currentMetrics.mss.toFixed(2)}`, accent: false },
+        { label: 'READY', value: `${score}`, accent: false },
+      ];
+    }
+    if (groupId === 'sprint') {
+      return [
+        { label: '30M FLY', value: `${spec.fly30m || currentAthlete?.mssValue}s`, accent: true },
+        { label: 'MSS', value: `${currentMetrics.mss.toFixed(2)}`, accent: false },
+        { label: 'READY', value: `${score}`, accent: false },
+      ];
+    }
+    return [
+      { label: 'MAS', value: currentMetrics.masPaceKm, accent: true },
+      { label: 'MSS', value: `${currentMetrics.mss.toFixed(2)}`, accent: false },
+      { label: 'READY', value: `${score}`, accent: false },
+    ];
+  }, [groupId, spec, currentMetrics, currentAthlete, fullPhysiology]);
 
   return (
     <div className="space-y-4">
-      {/* ============================================================
-          【第 1 順位】今日指派課表（熱身 ＋ 主課表 ＋ 個人配速換算）
-         ============================================================ */}
-      <section className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-base font-extrabold text-slate-900">
-              今日指派課表（{todayMeta.label}）
-            </h1>
-            <p className="text-[11px] text-slate-500">
-              {weeklyPlan.title} · 已自動換算本人目標配速
-            </p>
+      {/* 炭黑場邊計時條：大太陽下直覺讀秒與準備度 */}
+      <div className="overflow-hidden border border-ink rounded-xs">
+        <SplitScoreboardBar
+          athleteName={currentAthlete?.name || '選手'}
+          groupLabel={currentGroup?.short_name || '中長跑'}
+          event={currentAthlete?.mainEvent || '1500m'}
+          splits={scoreboardSplits}
+        />
+      </div>
+
+      {/* 輕量可關閉之 4 碼 PIN 設定引導條 */}
+      {!currentAthlete?.hasPin && !pinBannerDismissed && (
+        <div className="rounded-xs bg-surface border border-line border-l-4 border-l-track px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 text-ink font-bold">
+            <KeyRound className="w-4 h-4 text-track shrink-0" />
+            <span>保護個人訓練資料：設定 4 碼專屬密碼</span>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('/athlete/checkin')}
-            className="inline-flex items-center gap-1 px-3 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"
-          >
-            <ClipboardCheck className="w-3.5 h-3.5" />
-            練後回報
-          </button>
-        </div>
-
-        {todayPlan.sessionCount === 0 || todayPlan.sessions.length === 0 ? (
-          <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1">
-            <div className="text-sm font-extrabold text-slate-800">今日安排為休息恢復日</div>
-            <div className="text-xs text-slate-500">
-              {todayPlan.restNote || '請注重睡眠、補水與伸展放鬆'}
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {todayPlan.sessions.map((slot) => {
-              const done = isSessionCompleted(currentAthlete.id, todayKey, slot.id);
-              return (
-                <div
-                  key={slot.id}
-                  className={`rounded-xl border p-3.5 space-y-2.5 transition ${
-                    done
-                      ? 'bg-emerald-50/60 border-emerald-300'
-                      : 'bg-slate-50/70 border-slate-200'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-white">
-                      {slot.periodLabel}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => toggleSessionCompleted(currentAthlete.id, todayKey, slot.id)}
-                      className={`inline-flex items-center gap-1 px-2.5 h-7 rounded-lg text-xs font-bold border transition ${
-                        done
-                          ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                      }`}
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      {done ? '已完成' : '標記完成'}
-                    </button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {(slot.blocks || []).map((blk) => {
-                      const catLabel = getBlockCategoryLabel(blk);
-                      const workout = blk.mode === 'workout' ? workoutMap.get(blk.workoutId) : null;
-                      const rx = workout
-                        ? calculateWorkoutPrescription(
-                            currentAthlete,
-                            workout,
-                            blk.readiness || 'normal'
-                          )
-                        : null;
-
-                      return (
-                        <div
-                          key={blk.id}
-                          className="p-3 rounded-lg bg-white border border-slate-200 space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-800">
-                              {catLabel}
-                            </span>
-                            {rx && (
-                              <span className="text-[11px] font-bold text-blue-700 tabular-nums">
-                                {rx.primarySegment.isNonPaceMode
-                                  ? rx.primarySegment.formulaText
-                                  : `400m ${rx.primarySegment.t400Text}`}
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs sm:text-sm font-extrabold text-slate-900">
-                            {workout ? workout.name : blk.customTitle || '自訂訓練項目'}
-                          </div>
-                          {rx ? (
-                            <div className="text-[11px] text-slate-600 tabular-nums space-y-1">
-                              <div>結構：{rx.structureInfo.display}</div>
-                              {!rx.primarySegment.isNonPaceMode && (
-                                <div>
-                                  200m {rx.primarySegment.t200Text}｜400m{' '}
-                                  <strong className="text-blue-700">
-                                    {rx.primarySegment.t400Text}
-                                  </strong>
-                                  ｜每公里 {rx.primarySegment.kmText}
-                                </div>
-                              )}
-                              {rx.segments.some(
-                                (s) => Array.isArray(s.exercises) && s.exercises.length > 0
-                              ) && (
-                                <ul className="pt-1 space-y-0.5 text-slate-700">
-                                  {rx.segments
-                                    .flatMap((s) => s.exercises || [])
-                                    .map((ex, eIdx) => (
-                                      <li key={eIdx}>• {ex}</li>
-                                    ))}
-                                </ul>
-                              )}
-                            </div>
-                          ) : (
-                            <div className="text-[11px] text-slate-500 tabular-nums">
-                              {blk.distanceM > 0 ? `${(blk.distanceM / 1000).toFixed(1)} km` : ''}
-                              {blk.durationMin > 0 ? ` · 約 ${blk.durationMin} 分鐘` : ''}
-                            </div>
-                          )}
-                          {blk.note && (
-                            <div className="text-[11px] text-amber-800 bg-amber-50 px-2 py-1 rounded">
-                              注意：{blk.note}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* ============================================================
-          【第 2 順位】可視化趨勢圖表（雙欄響應式：PMC 走勢 ＋ HRV/ACWR 儀表）
-         ============================================================ */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-        {/* 圖表 A：近 14 日 PMC 體能 (CTL) / 疲勞 (ATL) / TRIMP 走勢圖 */}
-        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4 text-blue-600" />
-              <h2 className="text-xs sm:text-sm font-extrabold text-slate-900">
-                近 14 日體能與疲勞趨勢 (PMC)
-              </h2>
-            </div>
-            <Link
-              to="/athlete/analytics"
-              className="inline-flex items-center gap-0.5 text-[11px] font-bold text-blue-600 hover:underline"
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setPinModalOpen(true)}
+              className="px-2.5 h-7 rounded-xs bg-track hover:bg-track-dark text-white font-bold"
             >
-              完整分析
-              <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-
-          {chartLogs.length === 0 ? (
-            <div className="h-36 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-xs text-slate-500">
-              尚無歷史訓練紀錄，完成第一次回報後自動繪製趨勢
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <svg viewBox="0 0 320 132" className="w-full h-36 select-none">
-                {[0, 0.5, 1].map((r, idx) => {
-                  const y = 108 - r * 88;
-                  return (
-                    <g key={idx}>
-                      <line
-                        x1="28"
-                        y1={y}
-                        x2="310"
-                        y2={y}
-                        stroke="#e2e8f0"
-                        strokeDasharray={idx === 0 ? undefined : '3 3'}
-                      />
-                      <text
-                        x="24"
-                        y={y + 3}
-                        textAnchor="end"
-                        className="fill-slate-400 text-[9px] font-semibold"
-                      >
-                        {Math.round(maxPmcAxis * r)}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* 單日 TRIMP 柱狀底圖 */}
-                {chartLogs.map((d, idx) => {
-                  const step = 282 / Math.max(1, chartLogs.length);
-                  const cx = 28 + step * idx + step / 2;
-                  const barW = Math.min(12, step * 0.55);
-                  const h = Math.min(86, ((d.trimp || 0) / 1.8 / maxPmcAxis) * 88);
-                  return (
-                    <g key={d.id || idx}>
-                      <rect
-                        x={cx - barW / 2}
-                        y={108 - h}
-                        width={barW}
-                        height={Math.max(1, h)}
-                        rx="2"
-                        fill="#e2e8f0"
-                      />
-                      {(idx === 0 || idx === chartLogs.length - 1 || idx % 3 === 0) && (
-                        <text
-                          x={cx}
-                          y="123"
-                          textAnchor="middle"
-                          className="fill-slate-400 text-[8px] font-semibold"
-                        >
-                          {String(d.date || '').slice(5)}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-
-                {/* CTL 長期體能折線 */}
-                {chartLogs.length > 1 && (
-                  <polyline
-                    fill="none"
-                    stroke="#2563eb"
-                    strokeWidth="2.2"
-                    points={chartLogs
-                      .map((d, idx) => {
-                        const step = 282 / chartLogs.length;
-                        const cx = 28 + step * idx + step / 2;
-                        const cy = 108 - (d.ctl / maxPmcAxis) * 88;
-                        return `${cx},${cy}`;
-                      })
-                      .join(' ')}
-                  />
-                )}
-
-                {/* ATL 短期疲勞折線 */}
-                {chartLogs.length > 1 && (
-                  <polyline
-                    fill="none"
-                    stroke="#e11d48"
-                    strokeWidth="2"
-                    strokeDasharray="4 2"
-                    points={chartLogs
-                      .map((d, idx) => {
-                        const step = 282 / chartLogs.length;
-                        const cx = 28 + step * idx + step / 2;
-                        const cy = 108 - (d.atl / maxPmcAxis) * 88;
-                        return `${cx},${cy}`;
-                      })
-                      .join(' ')}
-                  />
-                )}
-              </svg>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold tabular-nums">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1 text-blue-700">
-                    <span className="w-3 h-0.5 bg-blue-600" />
-                    CTL {pmc.ctl}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-rose-700">
-                    <span className="w-3 h-0.5 bg-rose-600" />
-                    ATL {pmc.atl}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-slate-500">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-slate-300" />
-                    TRIMP
-                  </span>
-                </div>
-                <span className="text-slate-600">
-                  TSB {pmc.tsb >= 0 ? '+' : ''}
-                  {pmc.tsb}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* 圖表 B：晨間 HRV (SWC 常模通道) 與 ACWR 視覺儀表條 */}
-        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 flex flex-col justify-between space-y-4 tabular-nums">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs sm:text-sm font-extrabold text-slate-900">
-              恢復通道與負荷平衡儀表
-            </h2>
-            <span className="text-[11px] text-slate-500">即時常模對照</span>
-          </div>
-
-          <div className="space-y-4">
-            {/* HRV SWC 軌道條 */}
-            {ui.show_hrv && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-700 flex items-center gap-1">
-                    <HeartPulse className="w-3.5 h-3.5 text-rose-500" />
-                    晨間 HRV (SWC 常模)
-                  </span>
-                  <span
-                    className={`font-extrabold ${
-                      hrv.hrvStatus === 'red' ? 'text-rose-600' : 'text-emerald-700'
-                    }`}
-                  >
-                    {hrv.todayRmssd} ms
-                  </span>
-                </div>
-                <div className="relative h-5 rounded-full bg-slate-100 border border-slate-200 overflow-hidden">
-                  {/* SWC 理想通道色帶 */}
-                  <div
-                    style={{
-                      left: `${toSwcPct(hrv.swcLow)}%`,
-                      width: `${Math.max(8, toSwcPct(hrv.swcHigh) - toSwcPct(hrv.swcLow))}%`,
-                    }}
-                    className="absolute top-0 bottom-0 bg-emerald-200/90 border-x border-emerald-400"
-                    title={`個人 SWC 基準通道：${hrv.swcLow}–${hrv.swcHigh} ms`}
-                  />
-                  {/* 今日 HRV 標記點 */}
-                  <div
-                    style={{ left: `${toSwcPct(hrv.todayRmssd)}%` }}
-                    className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 border-white shadow ${
-                      hrv.hrvStatus === 'red' ? 'bg-rose-600' : 'bg-slate-900'
-                    }`}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-slate-500">
-                  <span>低於下限 ({hrv.swcLow})</span>
-                  <span className="font-bold text-emerald-700">
-                    常模 {hrv.swcLow}–{hrv.swcHigh} ms
-                  </span>
-                  <span>高於上限 ({hrv.swcHigh})</span>
-                </div>
-              </div>
-            )}
-
-            {/* ACWR 急慢負荷比視覺色階儀表 */}
-            {ui.show_acwr && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-700">急慢負荷比 (ACWR)</span>
-                  <span
-                    className={`font-extrabold ${
-                      pmc.acwr > thresholds.acwr_danger
-                        ? 'text-rose-600'
-                        : pmc.acwr > thresholds.acwr_warning
-                          ? 'text-amber-700'
-                          : 'text-emerald-700'
-                    }`}
-                  >
-                    {pmc.acwr.toFixed(2)}
-                  </span>
-                </div>
-                <div className="relative h-5 rounded-full overflow-hidden flex border border-slate-200">
-                  <div
-                    style={{ width: `${toAcwrPct(0.8)}%` }}
-                    className="bg-slate-200"
-                    title="低負荷減量區 (<0.80)"
-                  />
-                  <div
-                    style={{ width: `${toAcwrPct(thresholds.acwr_warning) - toAcwrPct(0.8)}%` }}
-                    className="bg-emerald-300"
-                    title={`安全推進區 (0.80–${thresholds.acwr_warning})`}
-                  />
-                  <div
-                    style={{
-                      width: `${
-                        toAcwrPct(thresholds.acwr_danger) - toAcwrPct(thresholds.acwr_warning)
-                      }%`,
-                    }}
-                    className="bg-amber-300"
-                    title={`警戒區 (${thresholds.acwr_warning}–${thresholds.acwr_danger})`}
-                  />
-                  <div className="flex-1 bg-rose-300" title={`高風險區 (>${thresholds.acwr_danger})`} />
-
-                  {/* 指標針 */}
-                  <div
-                    style={{ left: `${toAcwrPct(pmc.acwr)}%` }}
-                    className="absolute top-0 bottom-0 w-1 -translate-x-1/2 bg-slate-950 shadow"
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-slate-500">
-                  <span>0.80 安全</span>
-                  <span>警戒 {thresholds.acwr_warning}</span>
-                  <span>危險 {thresholds.acwr_danger}</span>
-                </div>
-              </div>
-            )}
-
-            {!ui.show_hrv && !ui.show_acwr && (
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 text-center">
-                目前由教練設定隱藏 HRV／ACWR 數值，請專注完成今日課表配速與練後主觀回報。
-              </div>
-            )}
+              立即設定
+            </button>
+            <button
+              type="button"
+              onClick={() => setPinBannerDismissed(true)}
+              className="p-1 text-muted hover:text-ink"
+              aria-label="關閉提示"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
-      </section>
+      )}
 
-      {/* ============================================================
-          【第 3 順位】今日訓練準備度與生理摘要（60分以下才觸發紅燈警示）
-         ============================================================ */}
-      <section className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-        <div
-          className={`p-4 flex items-center gap-3.5 ${
-            readinessEval.isAlert
-              ? 'bg-rose-50 border-b border-rose-200'
-              : readinessEval.verdictStatus === 'normal'
-                ? 'bg-blue-50/70 border-b border-blue-200'
-                : 'bg-emerald-50/80 border-b border-emerald-200'
-          }`}
-        >
-          <div
-            className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-white font-extrabold tabular-nums shrink-0 shadow-sm ${
-              readinessEval.isAlert
-                ? 'bg-rose-600'
-                : readinessEval.verdictStatus === 'normal'
-                  ? 'bg-blue-600'
-                  : 'bg-emerald-600'
-            }`}
-          >
-            <span className="text-xl leading-none">{readinessEval.readinessScore}</span>
-            <span className="text-[10px] opacity-90 mt-0.5">/ 100</span>
-          </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-slate-500">
-              今日訓練準備度綜合摘要（低於 {readinessEval.alertLine ?? 60} 分啟動減量警示）
-            </div>
-            <div className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
-              {readinessEval.verdictLabel}
-            </div>
-            <div className="text-xs text-slate-600 mt-0.5 tabular-nums">
-              體能基準 CTL {pmc.ctl}｜疲勞平衡 TSB {pmc.tsb >= 0 ? '+' : ''}
-              {pmc.tsb}｜DOMS {fullPhysiology.subjective.doms}/5
-            </div>
-          </div>
-        </div>
+      {/* 【第 1 順位】今日指派課表 */}
+      <AthleteTodayWorkoutCard
+        currentAthlete={currentAthlete}
+        currentWeekStart={currentWeekStart}
+        todayMeta={todayMeta}
+        todayKey={todayKey}
+        myWeeklyPlan={myWeeklyPlan}
+        todayPlan={todayPlan}
+        workoutMap={workoutMap}
+        isSessionCompleted={isSessionCompleted}
+        toggleSessionCompleted={toggleSessionCompleted}
+        onGoCheckin={() => navigate('/athlete/checkin')}
+      />
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-100 text-xs tabular-nums">
-          {ui.show_acwr && (
-            <div className="p-3">
-              <div className="text-slate-500 font-semibold">ACWR 負荷比</div>
-              <div className="text-base font-extrabold text-slate-900 mt-0.5">
-                {pmc.acwr.toFixed(2)}
-              </div>
-              <div className="text-[10px] text-slate-500">{pmc.acwrLabel}</div>
-            </div>
-          )}
+      {/* 模組 6：比賽日模式（檢錄倒推個人化熱身時間軸 + 教練 3 條賽中提示） */}
+      <RaceDayWarmupCard
+        athlete={currentAthlete}
+        competitions={appConfig?.competitions || []}
+        raceDayCuesConfig={appConfig?.race_day_cues || {}}
+      />
 
-          {ui.show_hrv && (
-            <div className="p-3">
-              <div className="text-slate-500 font-semibold flex items-center gap-1">
-                <HeartPulse className="w-3 h-3 text-rose-500" />
-                晨間 HRV
-              </div>
-              <div className="text-base font-extrabold text-slate-900 mt-0.5">
-                {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
-              </div>
-              <div className="text-[10px] text-slate-500">
-                通道 {hrv.swcLow}–{hrv.swcHigh} ms
-              </div>
-            </div>
-          )}
-
-          {ui.show_sleep && (
-            <div className="p-3">
-              <div className="text-slate-500 font-semibold flex items-center gap-1">
-                <Moon className="w-3 h-3 text-indigo-500" />
-                昨晚睡眠
-              </div>
-              <div className="text-base font-extrabold text-slate-900 mt-0.5">
-                {currentAthlete.sleep?.hours ? `${currentAthlete.sleep.hours} hr` : '待同步'}
-              </div>
-              <div className="text-[10px] text-slate-500">
-                {currentAthlete.sleep?.score ? `品質 ${currentAthlete.sleep.score} 分` : '尚未回報'}
-              </div>
-            </div>
-          )}
-
-          {ui.show_trimp && (
-            <div className="p-3">
-              <div className="text-slate-500 font-semibold flex items-center gap-1">
-                <Flame className="w-3 h-3 text-amber-500" />
-                最近 TRIMP
-              </div>
-              <div className="text-base font-extrabold text-slate-900 mt-0.5">
-                {pmc.latestTrimp} AU
-              </div>
-              <div className="text-[10px] text-slate-500">心率加權負荷</div>
-            </div>
-          )}
-        </div>
-
-        {/* 濕熱露點提醒 */}
-        {heat.dewPointC >= thresholds.dew_point_alert && (
-          <div className="px-4 py-2.5 bg-amber-50/90 border-t border-amber-200 flex items-center gap-2 text-xs text-amber-950 font-semibold">
-            <Thermometer className="w-4 h-4 text-amber-600 shrink-0" />
-            <span>
-              環境露點 {heat.dewPointC}°C（超過警戒 {thresholds.dew_point_alert}°C）：{heat.label}
+      {/* 模組 7：個人專項 PB 與達標門檻差距進度卡 */}
+      {qualGap && qualGap.hasStandard && qualGap.bestMarkValue && (
+        <section className="field-sheet p-3.5 space-y-2 text-xs num-precision">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-bold text-ink">
+              <Trophy className="w-3.5 h-3.5 text-track" />
+              {qualGap.event} 參賽達標進度（個人最佳 {qualGap.bestFormatted}）
+            </span>
+            <span
+              className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded-xs border ${
+                qualGap.qualified
+                  ? 'bg-turf-tint text-turf border-turf/35'
+                  : 'bg-track-tint text-track border-track/40'
+              }`}
+            >
+              {qualGap.gapText}
             </span>
           </div>
-        )}
-
-        {/* 準備度低於警示線（<60分）才顯示紅色警示；60–79分僅中性列示留意事項 */}
-        {readinessEval.alerts.length > 0 && (
-          <div
-            className={`px-4 py-3 border-t space-y-1 ${
-              readinessEval.isAlert
-                ? 'bg-rose-50/80 border-rose-200 text-rose-900'
-                : 'bg-slate-50 border-slate-200 text-slate-700'
-            }`}
-          >
-            {readinessEval.alerts.map((al, idx) => (
-              <div key={idx} className="flex items-start gap-1.5 text-xs font-semibold">
-                {readinessEval.isAlert ? (
-                  <ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertTriangle className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
-                )}
-                <span>{al.message}</span>
-              </div>
-            ))}
+          <div className="h-2 bg-subtle rounded-xs overflow-hidden">
+            <div
+              className={`h-full transition-all ${qualGap.qualified ? 'bg-turf' : 'bg-track'}`}
+              style={{ width: `${qualGap.progressPct}%` }}
+            />
           </div>
-        )}
-      </section>
+          <div className="flex justify-between font-mono text-[11px] text-muted">
+            <span>目前 PB：{qualGap.bestFormatted}</span>
+            <span>
+              {qualGap.standardLabel}：{qualGap.standardFormatted}
+            </span>
+          </div>
+        </section>
+      )}
 
-      {/* ============================================================
-          【第 4 順位】Garmin 手錶數據同步（精簡單行工具列置底＋檢核報告）
-         ============================================================ */}
-      {ui.allow_self_sync !== false && (
-        <section className="rounded-xl bg-white border border-slate-200 shadow-sm px-4 py-3 space-y-2.5">
+      {/* 【專項場邊標記】教練於「技術訓練」儲存後自動同步至選手手機，方便拉尺直接丈量 */}
+      {(spec.techMarks?.hurdle || spec.techMarks?.highJump || spec.techMarks?.longJump) && (
+        <section className="field-sheet overflow-hidden text-xs num-precision">
+          <div className="px-3.5 py-2 bg-ink text-white flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-bold">
+              <Compass className="w-3.5 h-3.5 text-split" />
+              我的專屬場邊丈量標記
+            </span>
+            <span className="text-[11px] text-white/70">
+              場邊丈量標記
+            </span>
+          </div>
+          <div className="divide-y divide-line">
+            {spec.techMarks?.hurdle && (
+              <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-mono text-[10px] text-muted uppercase">HURDLES · 欄架設定</div>
+                  <div className="font-bold text-ink mt-0.5">
+                    第 {spec.techMarks.hurdle.heightLevel} 格（{spec.techMarks.hurdle.heightCm} cm）
+                  </div>
+                </div>
+                <div className="text-right font-mono">
+                  <div className="text-sm font-bold text-track">
+                    {spec.techMarks.hurdle.spacingMeters
+                      ? `${Number(spec.techMarks.hurdle.spacingMeters).toFixed(2)} m`
+                      : '9.14 m'}
+                  </div>
+                  <div className="text-[10px] text-muted">
+                    {spec.techMarks.hurdle.speedPct}% · {spec.techMarks.hurdle.stridePattern}步→
+                    {spec.techMarks.hurdle.practiceSteps}步
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {spec.techMarks?.highJump && (
+              <div className="px-3.5 py-2.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-mono text-[10px] text-muted uppercase">
+                    HIGH JUMP · {spec.techMarks.highJump.steps} 步弧線（目標{' '}
+                    {Number(spec.techMarks.highJump.targetHeight).toFixed(2)}m）
+                  </div>
+                  <div className="font-mono text-[10px] text-muted">
+                    偏移 {Number(spec.techMarks.highJump.takeoffOffset || 0.85).toFixed(2)}m
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 font-mono">
+                  <div className="p-2 bg-paper border border-line rounded-xs">
+                    <div className="text-[10px] text-muted">RADIUS</div>
+                    <div className="text-sm font-bold text-ink">
+                      {Number(spec.techMarks.highJump.radius).toFixed(1)} m
+                    </div>
+                  </div>
+                  <div className="p-2 bg-paper border border-line rounded-xs">
+                    <div className="text-[10px] text-muted">OUT 橫向</div>
+                    <div className="text-sm font-bold text-turf">
+                      {Number(spec.techMarks.highJump.out).toFixed(1)} m
+                    </div>
+                  </div>
+                  <div className="p-2 bg-paper border border-line rounded-xs">
+                    <div className="text-[10px] text-muted">BACK 縱向</div>
+                    <div className="text-sm font-bold text-track">
+                      {Number(spec.techMarks.highJump.back).toFixed(2)} m
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {spec.techMarks?.longJump && (
+              <div className="px-3.5 py-2.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-mono text-[10px] text-muted uppercase">
+                    LONG / TRIPLE JUMP · 18 步助跑（級距 {spec.techMarks.longJump.bracket}m）
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 font-mono">
+                  <div className="p-2 bg-paper border border-line rounded-xs">
+                    <div className="text-[10px] text-muted">18步全長</div>
+                    <div className="text-sm font-bold text-ink">
+                      {Number(spec.techMarks.longJump.fullDistance).toFixed(2)} m
+                    </div>
+                  </div>
+                  <div className="p-2 bg-paper border border-line rounded-xs">
+                    <div className="text-[10px] text-muted">14步 MARK</div>
+                    <div className="text-sm font-bold text-sand">
+                      {Number(spec.techMarks.longJump.markDistanceFromStart).toFixed(2)} m
+                    </div>
+                  </div>
+                  <div className="p-2 bg-paper border border-line rounded-xs">
+                    <div className="text-[10px] text-muted">CHECK 距板</div>
+                    <div className="text-sm font-bold text-track">
+                      {Number(spec.techMarks.longJump.coachesCheckFromBoard).toFixed(2)} m
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 模組 C：本週計畫 vs 實測執行進度條 */}
+      {weeklyCompliance.hasPlan && (
+        <section className="field-sheet p-3.5 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold text-ink">本週課表執行進度（計畫 vs 實測）</span>
+            <span
+              className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded-xs border ${
+                weeklyCompliance.status === 'on_target'
+                  ? 'bg-turf-tint text-turf border-turf/30'
+                  : weeklyCompliance.status === 'over'
+                    ? 'bg-track-tint text-track border-track/40'
+                    : 'bg-sand-tint text-sand border-sand/40'
+              }`}
+            >
+              {weeklyCompliance.compliancePct ?? 0}% · {weeklyCompliance.label}
+            </span>
+          </div>
+          <div className="h-2 bg-subtle rounded-xs overflow-hidden">
+            <div
+              className="h-full bg-track transition-all"
+              style={{ width: `${Math.min(100, weeklyCompliance.compliancePct || 0)}%` }}
+            />
+          </div>
+          <div className="flex justify-between font-mono text-[11px] text-muted num-precision">
+            <span>
+              跑量：{weeklyCompliance.actualKm} / {weeklyCompliance.plannedKm} km
+            </span>
+            <span>
+              負荷：{weeklyCompliance.actualAu} / {weeklyCompliance.plannedAu} AU
+            </span>
+          </div>
+        </section>
+      )}
+
+      {/* 【第 2 順位】可視化趨勢圖表（自動適配有無手錶） */}
+      <AthleteTodayChartsRow
+        fullPhysiology={fullPhysiology}
+        ui={ui}
+        thresholds={thresholds}
+      />
+
+      {/* 【第 3 順位】今日訓練準備度與生理摘要 */}
+      <AthleteReadinessSummaryCard
+        currentAthlete={currentAthlete}
+        fullPhysiology={fullPhysiology}
+        ui={ui}
+        thresholds={thresholds}
+      />
+
+      {/* 【第 4 順位】Garmin 手錶同步（統一 Track Editorial 樣式） */}
+      {ui.allow_self_sync !== false && (fullPhysiology.hasWearableData || showBindForm) ? (
+        <section className="field-sheet px-4 py-3 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs">
-              <Watch className="w-4 h-4 text-blue-600 shrink-0" />
-              <span className="font-extrabold text-slate-900">Garmin 手錶同步</span>
-              <span className="text-[11px] text-slate-500">
+              <Watch className="w-4 h-4 text-track shrink-0" />
+              <span className="font-bold text-ink">Garmin 手錶同步</span>
+              <span className="text-[11px] text-muted">
                 {isBound
                   ? currentAthlete.lastGarminSyncAt
                     ? `上次：${currentAthlete.lastGarminSyncAt.slice(5, 16).replace('T', ' ')}`
@@ -639,47 +433,65 @@ export default function AthleteTodayPage() {
             </div>
 
             {isBound ? (
-              <div className="inline-flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleToggleWearableOptIn}
+                  className={`px-2.5 h-8 rounded-xs border text-xs font-bold ${
+                    currentAthlete.wearableSyncEnabled
+                      ? 'bg-turf-tint text-turf border-turf/40'
+                      : 'bg-paper text-muted border-line'
+                  }`}
+                >
+                  {currentAthlete.wearableSyncEnabled ? '同步開啟中' : '同步已暫停'}
+                </button>
                 <button
                   type="button"
                   onClick={() => openSyncAuditDrawer(currentAthlete.id)}
-                  className="px-2.5 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold"
+                  className="px-2.5 h-8 rounded-xs border border-line bg-surface hover:bg-subtle text-ink text-xs font-bold"
                 >
                   檢核報告
                 </button>
                 <button
                   type="button"
-                  disabled={isSyncing}
+                  disabled={isSyncing || !currentAthlete.wearableSyncEnabled}
                   onClick={() => syncAthleteGarmin(currentAthlete.id)}
-                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold disabled:opacity-45"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
                   {isSyncing ? '同步中...' : '立即同步'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRevokeWearableKey}
+                  className="px-2 h-8 rounded-xs border border-line bg-paper text-[11px] font-bold text-muted hover:text-track"
+                >
+                  撤銷金鑰
                 </button>
               </div>
             ) : (
               <button
                 type="button"
-                onClick={() => setShowBindForm((v) => !v)}
-                className="px-3 h-8 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800"
+                onClick={() => setShowBindForm(false)}
+                className="px-2.5 h-7 rounded-xs border border-line text-xs font-bold text-muted"
               >
-                {showBindForm ? '收合' : '綁定手錶'}
+                收合
               </button>
             )}
           </div>
 
           {showBindForm && (
-            <form onSubmit={handleSaveBind} className="pt-2 border-t border-slate-100 space-y-2 text-xs">
-              <p className="text-[11px] text-slate-500">
-                於 Intervals.icu 連結 Garmin Connect 後，至 Settings → Developer Settings 複製 API Key（Athlete ID 選填，留空會自動帶入本人帳號）：
+            <form onSubmit={handleSaveBind} className="pt-2 border-t border-line space-y-2 text-xs">
+              <p className="text-[11px] text-muted">
+                於 Intervals.icu 連結 Garmin Connect 後，至 Settings → Developer Settings 複製 API Key：
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <input
                   type="text"
                   value={icuId}
                   onChange={(e) => setIcuId(e.target.value)}
-                  placeholder="Athlete ID (選填，如 i123456)"
-                  className="h-9 px-3 rounded-lg border border-slate-300 font-mono outline-none focus:border-blue-500"
+                  placeholder="Athlete ID (選填)"
+                  className="h-9 px-3 rounded-xs border border-line bg-surface font-mono outline-none focus:border-track"
                 />
                 <input
                   type="password"
@@ -687,18 +499,39 @@ export default function AthleteTodayPage() {
                   value={icuKey}
                   onChange={(e) => setIcuKey(e.target.value)}
                   placeholder="API Key"
-                  className="h-9 px-3 rounded-lg border border-slate-300 font-mono outline-none focus:border-blue-500"
+                  className="h-9 px-3 rounded-xs border border-line bg-surface font-mono outline-none focus:border-track"
                 />
-                <button
-                  type="submit"
-                  className="h-9 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700"
-                >
+                <button type="submit" className="h-9 rounded-xs bg-track text-white font-bold hover:bg-track-dark">
                   儲存綁定
                 </button>
               </div>
             </form>
           )}
         </section>
+      ) : ui.allow_self_sync !== false ? (
+        <div className="text-center pt-1">
+          <button
+            type="button"
+            onClick={() => setShowBindForm(true)}
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted hover:text-track"
+          >
+            <Watch className="w-3.5 h-3.5" />
+            若有使用 Garmin 運動手錶，可點此綁定自動同步
+          </button>
+        </div>
+      ) : null}
+
+      {pinModalOpen && (
+        <AthletePinModal
+          mode="set"
+          athleteName={currentAthlete?.name}
+          onSubmitPin={async (pin) => {
+            const ok = await handleSetAthletePin(currentAthlete.id, pin);
+            if (ok) setPinModalOpen(false);
+            return ok;
+          }}
+          onClose={() => setPinModalOpen(false)}
+        />
       )}
     </div>
   );

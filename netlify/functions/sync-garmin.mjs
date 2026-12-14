@@ -1,8 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
-
-function getEnv(key) {
-  return globalThis.Netlify?.env?.get?.(key) ?? process.env[key] ?? '';
-}
+import { decryptSecret } from './_lib/cryptoBox.mjs';
+import {
+  assertCanAccessAthlete,
+  verifyCaller,
+  writeAuditLog,
+} from './_lib/verifyCaller.mjs';
 
 export const DEFAULT_ALLOWED_ACTIVITY_TYPES = [
   'Run',
@@ -20,9 +21,62 @@ function isSchemaMissing(err) {
     code === 'PGRST205' ||
     code === 'PGRST204' ||
     code === '42P01' ||
+    code === '42703' ||
     msg.includes('schema cache') ||
-    msg.includes('Could not find the table')
+    msg.includes('Could not find the table') ||
+    msg.includes('Could not find the')
   );
+}
+
+/**
+ * 建構寫入 Supabase training_logs 之完整欄位（v3.0 補齊 activity_type / max_hr / cadence_spm / power_w / rhr_bpm）
+ */
+export function buildDbTrainingLogRows(records = []) {
+  return (Array.isArray(records) ? records : []).map((r) => ({
+    athlete_id: r.athlete_id,
+    external_id: r.external_id,
+    log_date: r.log_date,
+    source: r.source,
+    activity_type: r.activity_type || 'Run',
+    title: r.title,
+    distance_km: r.distance_km,
+    duration_min: r.duration_min,
+    avg_hr: r.avg_hr,
+    max_hr: r.max_hr ?? null,
+    cadence_spm: r.cadence_spm ?? null,
+    power_w: r.power_w ?? null,
+    trimp: r.trimp,
+    hrv_ms: r.hrv_ms,
+    rhr_bpm: r.rhr_bpm ?? null,
+    sleep_hours: r.sleep_hours,
+    ctl: r.ctl,
+    atl: r.atl,
+    tsb: r.tsb,
+    acwr: r.acwr,
+  }));
+}
+
+/**
+ * 若雲端尚未執行 v3.0 ALTER TABLE，自動回退舊版欄位集合以確保同步不中斷
+ */
+export function buildLegacyDbTrainingLogRows(records = []) {
+  return (Array.isArray(records) ? records : []).map((r) => ({
+    athlete_id: r.athlete_id,
+    external_id: r.external_id,
+    log_date: r.log_date,
+    source: r.source,
+    title: r.title,
+    distance_km: r.distance_km,
+    duration_min: r.duration_min,
+    avg_hr: r.avg_hr,
+    trimp: r.trimp,
+    hrv_ms: r.hrv_ms,
+    sleep_hours: r.sleep_hours,
+    ctl: r.ctl,
+    atl: r.atl,
+    tsb: r.tsb,
+    acwr: r.acwr,
+  }));
 }
 
 /**
@@ -223,79 +277,117 @@ export default async (req) => {
     return Response.json({ error: '僅支援 POST 請求' }, { status: 405 });
   }
 
+  const caller = await verifyCaller(req);
+  if (!caller.ok) {
+    return Response.json(
+      { error: caller.error || '未提供有效憑證', code: caller.code },
+      { status: caller.status || 401 }
+    );
+  }
+
   try {
     const body = await req.json();
     const {
-      athleteId = null,
+      athleteId: rawAthleteId = null,
       days = 14,
-      intervalsAthleteId: directAthleteId = '',
-      intervalsApiKey: directApiKey = '',
       allowedActivityTypes: directAllowedTypes = null,
     } = body || {};
 
-    const safeDays = Math.max(1, Math.min(90, Number(days) || 14));
-    const rawSupabaseUrl = (getEnv('SUPABASE_URL') || getEnv('VITE_SUPABASE_URL') || '')
-      .trim()
-      .replace(/\/rest\/v1\/?$/i, '')
-      .replace(/\/+$/, '');
-    const supabaseKey = (
-      getEnv('SUPABASE_SERVICE_ROLE_KEY') ||
-      getEnv('SUPABASE_ANON_KEY') ||
-      getEnv('VITE_SUPABASE_ANON_KEY') ||
-      ''
-    ).trim();
-    const hasCloudDb = Boolean(rawSupabaseUrl && supabaseKey);
+    const athleteId =
+      rawAthleteId || (caller.kind === 'athlete' ? caller.athlete.id : null);
+    if (!athleteId) {
+      return Response.json({ error: '請指定要同步的選手 ID' }, { status: 400 });
+    }
 
-    let icuAthleteId = String(directAthleteId || '').trim();
-    let icuApiKey = String(directApiKey || '').trim();
+    const canAccess = await assertCanAccessAthlete(caller, athleteId, { allowPhysio: false });
+    if (!canAccess) {
+      return Response.json({ error: '無權限同步此選手穿戴裝置數據' }, { status: 403 });
+    }
+
+    const safeDays = Math.max(1, Math.min(90, Number(days) || 14));
+    const supabase = caller.adminDb;
+
     let allowedTypes =
       Array.isArray(directAllowedTypes) && directAllowedTypes.length > 0
         ? directAllowedTypes
         : null;
-    let supabase = null;
 
-    if (hasCloudDb) {
-      supabase = createClient(rawSupabaseUrl, supabaseKey);
-
-      // 1. 讀取教練設定允許同步的手錶活動類型（app_config.watch_sync_rules）
-      if (!allowedTypes) {
-        const { data: cfg } = await supabase
-          .from('app_config')
-          .select('value')
-          .eq('key', 'watch_sync_rules')
-          .maybeSingle();
-        if (Array.isArray(cfg?.value?.allowed_activity_types) && cfg.value.allowed_activity_types.length > 0) {
-          allowedTypes = cfg.value.allowed_activity_types;
-        }
-      }
-
-      if (athleteId) {
-        const { data: athlete, error } = await supabase
-          .from('athletes')
-          .select('id, intervals_athlete_id, telemetry')
-          .eq('id', athleteId)
-          .maybeSingle();
-
-        if (!error && athlete) {
-          icuAthleteId = athlete.intervals_athlete_id || icuAthleteId;
-          icuApiKey = athlete.telemetry?.intervalsApiKey || icuApiKey;
-        }
+    if (!allowedTypes) {
+      const { data: cfg } = await supabase
+        .from('app_config')
+        .select('value')
+        .eq('key', 'watch_sync_rules')
+        .maybeSingle();
+      if (
+        Array.isArray(cfg?.value?.allowed_activity_types) &&
+        cfg.value.allowed_activity_types.length > 0
+      ) {
+        allowedTypes = cfg.value.allowed_activity_types;
       }
     }
-
     if (!allowedTypes) {
       allowedTypes = DEFAULT_ALLOWED_ACTIVITY_TYPES;
     }
 
-    // Intervals.icu API 支援 athlete_id = '0' 自動解析為該 API Key 擁有者帳號
-    if (!icuAthleteId && icuApiKey) {
-      icuAthleteId = '0';
+    const [{ data: athlete, error: athErr }, secretRes, consentRes] = await Promise.all([
+      supabase
+        .from('athletes')
+        .select('id, intervals_athlete_id, wearable_sync_enabled, account_status')
+        .eq('id', athleteId)
+        .maybeSingle(),
+      supabase
+        .from('athlete_secrets')
+        .select('cipher_text, iv_b64, auth_tag_b64, key_version, intervals_api_key')
+        .eq('athlete_id', athleteId)
+        .maybeSingle()
+        .then((r) => r)
+        .catch(() => ({ data: null })),
+      supabase
+        .from('consent_logs')
+        .select('id, allow_wearable_sync')
+        .eq('athlete_id', athleteId)
+        .is('revoked_at', null)
+        .order('consented_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+        .then((r) => r)
+        .catch(() => ({ data: null })),
+    ]);
+
+    if (athErr || !athlete || athlete.account_status !== 'active') {
+      return Response.json({ error: '找不到啟用中的選手檔案' }, { status: 404 });
     }
+
+    // 個資法第 7 條與國發會函釋：必須同時具備家長同意授權與選手主動開啟 Opt-in
+    if (!athlete.wearable_sync_enabled || !consentRes?.data?.allow_wearable_sync) {
+      return Response.json(
+        {
+          error:
+            '穿戴裝置同步尚未開啟或未取得法定代理人授權（請先完成家長同意書登錄並開啟同步開關）',
+        },
+        { status: 403 }
+      );
+    }
+
+    let icuApiKey = '';
+    const sec = secretRes?.data;
+    if (sec?.cipher_text && sec?.iv_b64 && sec?.auth_tag_b64) {
+      icuApiKey = decryptSecret({
+        cipher_text: sec.cipher_text,
+        iv_b64: sec.iv_b64,
+        auth_tag_b64: sec.auth_tag_b64,
+        key_version: sec.key_version || 1,
+      });
+    } else if (sec?.intervals_api_key) {
+      icuApiKey = sec.intervals_api_key;
+    }
+
+    const icuAthleteId = athlete.intervals_athlete_id || '0';
 
     if (!icuApiKey) {
       return Response.json(
         {
-          error: '選手尚未完成 Garmin / Intervals.icu 帳號綁定（缺少 API Key）',
+          error: '選手尚未完成 Garmin / Intervals.icu 帳號綁定（缺少加密金鑰）',
         },
         { status: 400 }
       );
@@ -319,7 +411,7 @@ export default async (req) => {
     if (!actRes.ok) {
       const msg =
         actRes.status === 401 || actRes.status === 403
-          ? 'Intervals.icu API Key 驗證失敗，請檢查選手綁定金鑰'
+          ? 'Intervals.icu API Key 驗證失敗，請重新綁定有效金鑰'
           : `Intervals.icu 活動端點回應異常 (HTTP ${actRes.status})`;
       return Response.json({ error: msg }, { status: actRes.status });
     }
@@ -327,9 +419,8 @@ export default async (req) => {
     const activities = await actRes.json();
     const wellnessList = wellRes.ok ? await wellRes.json() : [];
 
-    // 2. 查詢已存在的 external_id，區分「新增 (imported)」或「更新 (updated)」
     let existingExternalIds = [];
-    if (supabase && Array.isArray(activities) && activities.length > 0) {
+    if (Array.isArray(activities) && activities.length > 0) {
       const candidateIds = activities
         .filter((a) => a && a.id !== undefined)
         .map((a) => `icu-${a.id}`);
@@ -357,36 +448,26 @@ export default async (req) => {
     ).length;
     const dateRange = `${oldest} ~ ${newest}`;
 
-    // 3. 寫入 training_logs 與 sync_audit_logs
     let persistedToCloud = false;
-    if (supabase && athleteId) {
-      if (records.length > 0) {
-        const dbRows = records.map((r) => ({
-          athlete_id: r.athlete_id,
-          external_id: r.external_id,
-          log_date: r.log_date,
-          source: r.source,
-          title: r.title,
-          distance_km: r.distance_km,
-          duration_min: r.duration_min,
-          avg_hr: r.avg_hr,
-          trimp: r.trimp,
-          hrv_ms: r.hrv_ms,
-          sleep_hours: r.sleep_hours,
-          ctl: r.ctl,
-          atl: r.atl,
-          tsb: r.tsb,
-          acwr: r.acwr,
-        }));
-        const { error: upsertErr } = await supabase
+    if (records.length > 0) {
+      const dbRows = buildDbTrainingLogRows(records);
+      let { error: upsertErr } = await supabase
+        .from('training_logs')
+        .upsert(dbRows, { onConflict: 'external_id' });
+      if (upsertErr && isSchemaMissing(upsertErr)) {
+        const fallbackRes = await supabase
           .from('training_logs')
-          .upsert(dbRows, { onConflict: 'external_id' });
-        if (!upsertErr) {
-          persistedToCloud = true;
-        }
+          .upsert(buildLegacyDbTrainingLogRows(records), { onConflict: 'external_id' });
+        upsertErr = fallbackRes.error;
       }
+      if (!upsertErr) {
+        persistedToCloud = true;
+      }
+    }
 
-      const { error: auditErr } = await supabase.from('sync_audit_logs').insert({
+    await supabase
+      .from('sync_audit_logs')
+      .insert({
         athlete_id: athleteId,
         date_range: dateRange,
         imported_count: importedCount,
@@ -394,16 +475,22 @@ export default async (req) => {
         skipped_count: skippedCount,
         warning_count: warningCount,
         items: auditItems,
-      });
-      if (auditErr && !isSchemaMissing(auditErr)) {
-        // 不阻斷同步主流程
-      }
+      })
+      .catch(() => {});
 
-      await supabase
-        .from('athletes')
-        .update({ updated_at: new Date().toISOString() })
-        .eq('id', athleteId);
-    }
+    await supabase
+      .from('athletes')
+      .update({ updated_at: new Date().toISOString() })
+      .eq('id', athleteId);
+
+    await writeAuditLog(supabase, req, {
+      eventType: 'WEARABLE_SYNC_OK',
+      actorUserId: caller.userId,
+      actorRole: caller.kind === 'staff' ? caller.coach.role : 'athlete',
+      actorLabel: caller.kind === 'staff' ? caller.coach.username : `athlete:${athleteId}`,
+      targetAthleteId: athleteId,
+      detail: { importedCount, updatedCount, dateRange },
+    });
 
     return Response.json({
       syncedCount: records.length,
@@ -419,8 +506,9 @@ export default async (req) => {
       activities: records,
     });
   } catch (err) {
+    console.error('[sync-garmin] internal error:', err?.message || 'unknown');
     return Response.json(
-      { error: err?.message || '同步 Garmin 數據時發生未預期錯誤' },
+      { error: '同步穿戴數據時發生內部錯誤，請稍後再試' },
       { status: 500 }
     );
   }

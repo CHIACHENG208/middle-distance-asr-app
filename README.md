@@ -1,2 +1,0 @@
-# middle-distance-asr-app
-

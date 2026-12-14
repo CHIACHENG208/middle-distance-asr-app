@@ -1,0 +1,37 @@
+import { describe, it, expect } from 'vitest';
+import { buildCoachNav } from '../coachNav';
+import { readLayoutSettings } from '../layoutSettings';
+
+describe('側欄導覽', () => {
+  const nav = buildCoachNav({ labels: { nav_overview: '今日戰情' }, teamAlertCount: 3, currentHasAlert: true });
+  const items = nav.flatMap((s) => s.items);
+  const byTo = (to) => items.find((i) => i.to === to);
+
+  it('5 個分組、10 個頁面，路由不變', () => {
+    expect(nav).toHaveLength(5);
+    expect(items).toHaveLength(10);
+  });
+  it('舊的 custom_labels（nav_overview）仍然生效', () => {
+    expect(byTo('/coach/overview').label).toBe('今日戰情');
+  });
+  it('全隊留意人數與目前選手警戒各自顯示在對應頁面', () => {
+    expect(byTo('/coach/overview').badge).toBe(3);
+    expect(byTo('/coach/monitor').badge).toBe('!');
+  });
+  it('其他頁面沒有徽章', () => {
+    const others = items.filter((i) => !['/coach/overview', '/coach/monitor'].includes(i.to));
+    expect(others.every((i) => i.badge === null)).toBe(true);
+  });
+});
+
+describe('版面設定', () => {
+  it('預設：展開側欄、顯示狀態條', () => {
+    const ls = readLayoutSettings({});
+    expect(ls.sidebarWidthCls).toBe('w-64');
+    expect(ls.showAthleteStrip).toBe(true);
+    expect(ls.isCollapsed).toBe(false);
+  });
+  it('headerDensity = hidden 時隱藏狀態條', () => {
+    expect(readLayoutSettings({ coach_ui_layout: { headerDensity: 'hidden' } }).showAthleteStrip).toBe(false);
+  });
+});

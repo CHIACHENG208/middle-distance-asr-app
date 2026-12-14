@@ -19,9 +19,9 @@ export const PHASE_OPTIONS = [
 ];
 
 export const READINESS_OPTIONS = [
-  { id: 'good', label: '狀態佳', desc: '配速區間上限', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
-  { id: 'normal', label: '標準', desc: '標準訓練量 100%', badgeClass: 'bg-blue-100 text-blue-800 border-blue-300' },
-  { id: 'fatigued', label: '偏疲勞', desc: '自動減量 20–30%', badgeClass: 'bg-amber-100 text-amber-900 border-amber-300' },
+  { id: 'good', label: '狀態佳', desc: '配速區間上限', badgeClass: 'bg-turf-tint text-turf border-turf/35' },
+  { id: 'normal', label: '標準', desc: '標準訓練量 100%', badgeClass: 'bg-paper text-ink border-line' },
+  { id: 'fatigued', label: '偏疲勞', desc: '自動減量 20–30%', badgeClass: 'bg-sand-tint text-sand border-sand/40' },
 ];
 
 export const DEFAULT_WORKOUTS = [

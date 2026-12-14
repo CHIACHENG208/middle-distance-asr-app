@@ -1,0 +1,213 @@
+import { z } from 'zod';
+import { hmacDerive } from './_lib/cryptoBox.mjs';
+import {
+  checkRateLimit,
+  clearRateLimit,
+  getAdminDb,
+  getAnonAuthClient,
+  getClientIpHash,
+  hasServiceRoleConfig,
+  jsonRes,
+  recordRateFailure,
+  verifyCaller,
+  writeAuditLog,
+} from './_lib/verifyCaller.mjs';
+
+const loginSchema = z.object({
+  action: z.literal('login'),
+  username: z.string().trim().min(2).max(40),
+  password: z.string().min(1).max(128),
+});
+
+const changePwdSchema = z.object({
+  action: z.literal('change_password'),
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(10, '新密碼長度至少 10 碼').max(128),
+});
+
+export function isStrongCoachPassword(pwd, username = '') {
+  if (!pwd || pwd.length < 10) return false;
+  if (pwd.toLowerCase() === String(username || '').toLowerCase() || pwd.toLowerCase() === 'mdjh') {
+    return false;
+  }
+  return /[a-zA-Z]/.test(pwd) && /\d/.test(pwd);
+}
+
+export async function handler(event) {
+  if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
+
+  if (!hasServiceRoleConfig()) {
+    return jsonRes(503, {
+      error: '後端認證金鑰尚未設定（請於 Netlify 設定 SUPABASE_SERVICE_ROLE_KEY 並執行 v4.0 SQL）',
+      code: 'V4_CUTOVER_PENDING',
+    });
+  }
+
+  let body;
+  try {
+    body = JSON.parse(event.body || '{}');
+  } catch {
+    return jsonRes(400, { error: '無效的 JSON 請求' });
+  }
+
+  const adminDb = getAdminDb();
+
+  // 分支 A：教練登入
+  if (body.action === 'login') {
+    const parsed = loginSchema.safeParse(body);
+    if (!parsed.success) return jsonRes(400, { error: '請輸入有效帳號與密碼' });
+
+    const { username, password } = parsed.data;
+    const unameKey = `coach:${username.toLowerCase()}`;
+    const ipKey = `ip_coach:${getClientIpHash(event)}`;
+
+    const [uRl, ipRl] = await Promise.all([
+      checkRateLimit(adminDb, unameKey),
+      checkRateLimit(adminDb, ipKey),
+    ]);
+    if (uRl.locked || ipRl.locked) {
+      return jsonRes(429, { error: '登入錯誤次數過多，請 15 分鐘後再試' });
+    }
+
+    const { data: rows, error: rpcErr } = await adminDb.rpc('internal_verify_coach_password', {
+      p_username: username,
+      p_password: password,
+    });
+
+    if (rpcErr && (rpcErr.code === 'PGRST202' || rpcErr.code === '42883' || rpcErr.code === '42P01')) {
+      return jsonRes(503, {
+        error: '資料庫尚未執行 migration_v4_01_security_core.sql',
+        code: 'V4_CUTOVER_PENDING',
+      });
+    }
+
+    const coach = !rpcErr && Array.isArray(rows) ? rows[0] : null;
+
+    if (!coach || !coach.is_active) {
+      await Promise.all([
+        recordRateFailure(adminDb, unameKey, 5, 15),
+        recordRateFailure(adminDb, ipKey, 20, 15),
+      ]);
+      await writeAuditLog(adminDb, event, {
+        eventType: 'COACH_LOGIN_FAIL',
+        actorRole: 'anon',
+        actorLabel: username,
+      });
+      return jsonRes(401, { error: '帳號或密碼錯誤' });
+    }
+
+    await clearRateLimit(adminDb, unameKey);
+
+    let shadowPassword;
+    try {
+      shadowPassword = hmacDerive('COACH_AUTH_PEPPER', `coach:${coach.id}`);
+    } catch {
+      return jsonRes(500, { error: '認證胡椒環境變數未正確設定' });
+    }
+
+    const shadowEmail = `coach_${coach.id}@coach.internal`;
+    let authUserId = coach.auth_user_id;
+
+    if (!authUserId) {
+      const { data: created, error: createErr } = await adminDb.auth.admin.createUser({
+        email: shadowEmail,
+        password: shadowPassword,
+        email_confirm: true,
+        app_metadata: { app_role: 'coach', coach_id: coach.id, role: coach.role },
+      });
+      if (createErr) return jsonRes(500, { error: '認證系統初始化失敗' });
+      authUserId = created.user.id;
+      await adminDb.from('coach_accounts').update({ auth_user_id: authUserId }).eq('id', coach.id);
+    } else {
+      // 同步確保既有影子帳號 app_metadata 最新角色與衍生密碼一致
+      await adminDb.auth.admin.updateUserById(authUserId, {
+        password: shadowPassword,
+        app_metadata: { app_role: 'coach', coach_id: coach.id, role: coach.role },
+      });
+    }
+
+    const authClient = getAnonAuthClient();
+    const { data: signData, error: signErr } = await authClient.auth.signInWithPassword({
+      email: shadowEmail,
+      password: shadowPassword,
+    });
+    if (signErr || !signData?.session) return jsonRes(500, { error: '無法核發工作階段' });
+
+    await adminDb
+      .from('coach_accounts')
+      .update({ last_login_at: new Date().toISOString() })
+      .eq('id', coach.id);
+
+    await writeAuditLog(adminDb, event, {
+      eventType: 'COACH_LOGIN_OK',
+      actorUserId: authUserId,
+      actorRole: coach.role,
+      actorLabel: coach.username,
+    });
+
+    return jsonRes(200, {
+      access_token: signData.session.access_token,
+      refresh_token: signData.session.refresh_token,
+      profile: {
+        id: coach.id,
+        username: coach.username,
+        display_name: coach.display_name,
+        role: coach.role,
+        allowed_group_ids: coach.allowed_group_ids,
+        permissions: coach.permissions,
+        must_change_password: coach.must_change_password,
+      },
+    });
+  }
+
+  // 分支 B：教練自行變更密碼
+  if (body.action === 'change_password') {
+    const caller = await verifyCaller(event);
+    if (!caller.ok || caller.kind !== 'staff') {
+      return jsonRes(caller.status || 401, { error: '請先以教練身分登入' });
+    }
+
+    const parsed = changePwdSchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonRes(400, { error: parsed.error.issues[0]?.message || '密碼格式不符' });
+    }
+
+    const { currentPassword, newPassword } = parsed.data;
+    if (!isStrongCoachPassword(newPassword, caller.coach.username)) {
+      return jsonRes(400, {
+        error: '新密碼須至少 10 碼且包含英文與數字，不可與帳號或預設密碼相同',
+      });
+    }
+
+    const { data: rows } = await adminDb.rpc('internal_verify_coach_password', {
+      p_username: caller.coach.username,
+      p_password: currentPassword,
+    });
+    if (!rows?.length) return jsonRes(401, { error: '目前密碼不正確' });
+
+    const { data: newHash, error: hashErr } = await adminDb.rpc('internal_hash_secret', {
+      p_plain: newPassword,
+    });
+    if (hashErr || !newHash) return jsonRes(500, { error: '密碼雜湊更新失敗' });
+
+    await adminDb
+      .from('coach_accounts')
+      .update({
+        password_hash: newHash,
+        must_change_password: false,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', caller.coach.id);
+
+    await writeAuditLog(adminDb, event, {
+      eventType: 'COACH_PASSWORD_CHANGED',
+      actorUserId: caller.userId,
+      actorRole: caller.coach.role,
+      actorLabel: caller.coach.username,
+    });
+
+    return jsonRes(200, { ok: true });
+  }
+
+  return jsonRes(400, { error: '不支援的操作類型' });
+}

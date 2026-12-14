@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -9,60 +9,83 @@ import {
 import { Check } from 'lucide-react';
 import { AppProvider, useApp } from './contexts/AppContext';
 import { calculateWorkoutPrescription } from './engine/paceCalculator';
-import CoachLayout from './layouts/CoachLayout';
+import { applyFontPreset, loadSavedFontPreset } from './theme/fontPresets';
 import AthleteLayout from './layouts/AthleteLayout';
 import LoginPage from './pages/LoginPage';
-import TeamOverviewPage from './pages/coach/TeamOverviewPage';
-import WorkoutManagerPage from './pages/coach/WorkoutManagerPage';
-import CoachWebSettingsPage from './pages/coach/CoachWebSettingsPage';
 import AthleteTodayPage from './pages/athlete/AthleteTodayPage';
 import AthleteQuickCheckinPage from './pages/athlete/AthleteQuickCheckinPage';
 import AthleteWeeklyPlanPage from './pages/athlete/AthleteWeeklyPlanPage';
-import AnalyticsPage from './components/AnalyticsPage';
-import AthleteModal from './components/AthleteModal';
-import MetricsDashboard from './components/MetricsDashboard';
-import MetricsGlossary from './components/MetricsGlossary';
 import PwaInstallModal from './components/PwaInstallModal';
-import SyncAuditDrawer from './components/SyncAuditDrawer';
-import LayoutStudioDrawer from './components/LayoutStudioDrawer';
-import WeeklyPlannerPage from './components/WeeklyPlannerPage';
 import WorkoutDetailModal from './components/WorkoutDetailModal';
-import WorkoutEditorModal from './components/WorkoutEditorModal';
+
+// P2 路由與重型元件懶載入（大幅縮小學生手機端首次下載體積）
+const CoachLayout = lazy(() => import('./layouts/CoachLayout'));
+const TeamOverviewPage = lazy(() => import('./pages/coach/TeamOverviewPage'));
+const WorkoutManagerPage = lazy(() => import('./pages/coach/WorkoutManagerPage'));
+const CoachWebSettingsPage = lazy(() => import('./pages/coach/CoachWebSettingsPage'));
+const BatchTestingPage = lazy(() => import('./pages/coach/BatchTestingPage'));
+const TechnicalTrainingPage = lazy(() => import('./pages/coach/TechnicalTrainingPage'));
+const CompetitionResultsPage = lazy(() => import('./pages/coach/CompetitionResultsPage'));
+const WeeklyPlannerPage = lazy(() => import('./components/WeeklyPlannerPage'));
+const AnalyticsPage = lazy(() => import('./components/AnalyticsPage'));
+const MetricsDashboard = lazy(() => import('./components/MetricsDashboard'));
+const MetricsGlossary = lazy(() => import('./components/MetricsGlossary'));
+const AthleteModal = lazy(() => import('./components/AthleteModal'));
+const ConsentStatusModal = lazy(() => import('./components/ConsentStatusModal'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+const WorkoutEditorModal = lazy(() => import('./components/WorkoutEditorModal'));
+const SyncAuditDrawer = lazy(() => import('./components/SyncAuditDrawer'));
+const LayoutStudioDrawer = lazy(() => import('./components/LayoutStudioDrawer'));
+
+function RouteLoadingFallback() {
+  return (
+    <div className="min-h-[40vh] flex items-center justify-center text-xs font-bold text-muted">
+      頁面模組載入中...
+    </div>
+  );
+}
 
 function CoachWeeklyRoute() {
   const {
-    weeklyPlan,
-    setWeeklyPlan,
+    trainingGroups,
     athletes,
-    selectedAthleteId,
-    setSelectedAthleteId,
-    setAthleteModalState,
     workouts,
+    weeklySheets,
+    weeklyAssignments,
+    activeWeekStart,
+    setActiveWeekStart,
+    saveWeeklySheetAndAssignments,
+    deleteWeeklySheet,
+    splitAthleteFromWeeklySheet,
+    setAthleteModalState,
     setDetailState,
     setWorkoutEditorState,
-    handleSaveCurrentToHistory,
+    appConfig,
     showToast,
   } = useApp();
   const navigate = useNavigate();
 
   return (
     <WeeklyPlannerPage
-      weeklyPlan={weeklyPlan}
-      onChangeWeeklyPlan={setWeeklyPlan}
+      weekStart={activeWeekStart}
+      onChangeWeekStart={setActiveWeekStart}
+      trainingGroups={trainingGroups}
       athletes={athletes}
-      selectedAthleteId={selectedAthleteId}
-      onSelectAthlete={setSelectedAthleteId}
+      workouts={workouts}
+      weeklySheets={weeklySheets}
+      weeklyAssignments={weeklyAssignments}
+      competitions={appConfig?.competitions || []}
+      onSaveSheetAndAssignments={saveWeeklySheetAndAssignments}
+      onDeleteSheet={deleteWeeklySheet}
+      onSplitAthlete={splitAthleteFromWeeklySheet}
       onOpenNewAthlete={() => setAthleteModalState({ open: true, athlete: null })}
       onOpenEditAthlete={(ath) => setAthleteModalState({ open: true, athlete: ath })}
-      workouts={workouts}
       onOpenWorkoutDetail={(workoutId, readinessOverride) =>
         setDetailState({ workoutId, readinessOverride })
       }
       onOpenCreateCustomWorkout={() => setWorkoutEditorState({ open: true, workout: null })}
-      onArchiveAndGoAnalytics={() => {
-        handleSaveCurrentToHistory();
-        navigate('/coach/analytics');
-      }}
+      onGoAnalytics={() => navigate('/coach/analytics')}
+      onGoSettings={() => navigate('/coach/settings')}
       showToast={showToast}
     />
   );
@@ -72,6 +95,10 @@ function CoachAnalyticsRoute() {
   const {
     weeklyPlan,
     weeklyHistory,
+    weeklySheets,
+    weeklyAssignments,
+    appConfig,
+    updateAppConfig,
     athletes,
     selectedAthleteId,
     setSelectedAthleteId,
@@ -79,13 +106,28 @@ function CoachAnalyticsRoute() {
     handleSaveCurrentToHistory,
     handleDeleteHistoryItem,
     handleLoadHistoryToEditor,
+    loadFullHistoryForAthlete,
   } = useApp();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (selectedAthleteId) loadFullHistoryForAthlete?.(selectedAthleteId);
+  }, [selectedAthleteId, loadFullHistoryForAthlete]);
 
   return (
     <AnalyticsPage
       currentWeeklyPlan={weeklyPlan}
       weeklyHistory={weeklyHistory}
+      weeklySheets={weeklySheets}
+      weeklyAssignments={weeklyAssignments}
+      thresholds={appConfig.thresholds}
+      chartPresets={appConfig.chart_presets}
+      onUpdateChartPresets={(partial) =>
+        updateAppConfig(
+          { chart_presets: { ...(appConfig.chart_presets || {}), ...partial } },
+          { silent: true }
+        )
+      }
       athletes={athletes}
       selectedAthleteId={selectedAthleteId}
       onSelectAthlete={setSelectedAthleteId}
@@ -106,20 +148,39 @@ function CoachMonitorRoute() {
     currentAthlete,
     currentMetrics,
     appConfig,
+    updateAppConfig,
     handleInlineUpdateAthlete,
+    handleAddManualTrainingLog,
+    handleDeleteTrainingLog,
+    importAthleteCsvLogs,
     setReadiness,
     syncAthleteGarmin,
     syncingAthleteId,
+    loadFullHistoryForAthlete,
     showToast,
   } = useApp();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (currentAthlete?.id) loadFullHistoryForAthlete?.(currentAthlete.id);
+  }, [currentAthlete?.id, loadFullHistoryForAthlete]);
 
   return (
     <MetricsDashboard
       athlete={currentAthlete}
       masMetrics={currentMetrics}
       thresholds={appConfig.thresholds}
+      chartPresets={appConfig.chart_presets}
+      onUpdateChartPresets={(partial) =>
+        updateAppConfig(
+          { chart_presets: { ...(appConfig.chart_presets || {}), ...partial } },
+          { silent: true }
+        )
+      }
       onUpdateAthlete={handleInlineUpdateAthlete}
+      onAddTrainingLog={handleAddManualTrainingLog}
+      onDeleteTrainingLog={handleDeleteTrainingLog}
+      onImportCsvLogs={importAthleteCsvLogs}
       onApplyFatigued={() => {
         setReadiness('fatigued');
         navigate('/coach/workouts');
@@ -133,8 +194,8 @@ function CoachMonitorRoute() {
 }
 
 function CoachGlossaryRoute() {
-  const { currentAthlete } = useApp();
-  return <MetricsGlossary athlete={currentAthlete} />;
+  const { currentAthlete, appConfig } = useApp();
+  return <MetricsGlossary athlete={currentAthlete} thresholds={appConfig.thresholds} />;
 }
 
 function AthleteAnalyticsRoute() {
@@ -143,6 +204,9 @@ function AthleteAnalyticsRoute() {
     currentMetrics,
     appConfig,
     handleInlineUpdateAthlete,
+    handleAddManualTrainingLog,
+    handleDeleteTrainingLog,
+    importAthleteCsvLogs,
     syncAthleteGarmin,
     syncingAthleteId,
     showToast,
@@ -153,8 +217,12 @@ function AthleteAnalyticsRoute() {
       athlete={currentAthlete}
       masMetrics={currentMetrics}
       thresholds={appConfig.thresholds}
+      chartPresets={appConfig.chart_presets}
       readOnlyCoachFields={true}
       onUpdateAthlete={handleInlineUpdateAthlete}
+      onAddTrainingLog={handleAddManualTrainingLog}
+      onDeleteTrainingLog={handleDeleteTrainingLog}
+      onImportCsvLogs={importAthleteCsvLogs}
       onSyncGarmin={
         appConfig.athlete_ui?.allow_self_sync !== false
           ? () => syncAthleteGarmin(currentAthlete.id, 14)
@@ -167,14 +235,75 @@ function AthleteAnalyticsRoute() {
 }
 
 function AthleteGlossaryRoute() {
-  const { currentAthlete } = useApp();
-  return <MetricsGlossary athlete={currentAthlete} />;
+  const { currentAthlete, appConfig } = useApp();
+  return <MetricsGlossary athlete={currentAthlete} thresholds={appConfig.thresholds} />;
+}
+
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="min-h-screen bg-paper text-ink flex items-center justify-center p-6">
+          <div className="w-full max-w-md field-sheet overflow-hidden">
+            <div className="track-lane-bar" />
+            <div className="p-6 space-y-4">
+              <div className="text-[11px] font-bold text-track">
+                系統異常復原
+              </div>
+              <h1 className="font-editorial-title text-xl font-bold text-ink">
+                頁面發生暫時性渲染異常
+              </h1>
+              <p className="text-xs text-muted leading-relaxed">
+                錯誤訊息：{String(this.state.error?.message || '未知錯誤')}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="px-4 h-10 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
+                >
+                  立即重新整理
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      window.localStorage.clear();
+                      window.sessionStorage.clear();
+                    } catch {
+                      // ignore
+                    }
+                    window.location.href = '/login';
+                  }}
+                  className="px-4 h-10 rounded-xs border border-line bg-surface hover:bg-subtle text-ink text-xs font-bold"
+                >
+                  清除本機暫存並回登入頁
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
 
 function AppShell() {
   const {
     session,
+    coachProfile,
     authLoading,
+    siteTitle,
     trainingGroups,
     athletes,
     workouts,
@@ -185,6 +314,9 @@ function AppShell() {
     pwa,
     athleteModalState,
     setAthleteModalState,
+    consentModalAthlete,
+    setConsentModalAthlete,
+    handleAthleteLifecycleChanged,
     detailState,
     setDetailState,
     workoutEditorState,
@@ -193,6 +325,7 @@ function AppShell() {
     setPwaModalOpen,
     handleSaveAthlete,
     handleDeleteAthlete,
+    handleCoachResetAthletePin,
     handleSaveWorkout,
     handleDeleteWorkout,
     appConfig,
@@ -224,9 +357,15 @@ function AppShell() {
 
   const nextWorkoutCode = String(workouts.length + 1).padStart(2, '0');
 
+  // 啟動與雲端設定同步時即時套用 3 套田徑字體排印方案
+  useEffect(() => {
+    const cloudPreset = appConfig?.coach_ui_layout?.fontPreset;
+    applyFontPreset(cloudPreset || loadSavedFontPreset());
+  }, [appConfig?.coach_ui_layout?.fontPreset]);
+
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center text-sm font-bold">
+      <div className="min-h-screen bg-ink text-white flex items-center justify-center text-sm font-bold">
         系統載入中...
       </div>
     );
@@ -236,83 +375,154 @@ function AppShell() {
     <>
       {toast && (
         <div
-          className={`no-print fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 ${
-            toast.type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
+          className={`no-print fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xs border-2 text-xs sm:text-sm font-bold flex items-center gap-2 ${
+            toast.type === 'error'
+              ? 'bg-track text-white border-ink'
+              : 'bg-ink text-white border-track'
           }`}
         >
-          <Check className="w-4 h-4 shrink-0" />
+          <Check className="w-4 h-4 text-split shrink-0" />
           <span>{toast.msg}</span>
         </div>
       )}
 
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/legal" element={<LegalPage />} />
 
-        {/* 教練端全寬路由保護 (/coach/*) */}
-        <Route
-          path="/coach"
-          element={
-            !session ? (
-              <Navigate to="/login" replace />
-            ) : session.role === 'coach' ? (
-              <CoachLayout />
-            ) : (
-              <Navigate to="/athlete/today" replace />
-            )
-          }
-        >
-          <Route index element={<Navigate to="/coach/workouts" replace />} />
-          <Route path="overview" element={<TeamOverviewPage />} />
-          <Route path="workouts" element={<WorkoutManagerPage />} />
-          <Route path="weekly" element={<CoachWeeklyRoute />} />
-          <Route path="analytics" element={<CoachAnalyticsRoute />} />
-          <Route path="monitor" element={<CoachMonitorRoute />} />
-          <Route path="glossary" element={<CoachGlossaryRoute />} />
-          <Route path="settings" element={<CoachWebSettingsPage />} />
-        </Route>
+          {/* 教練端全寬路由保護 (/coach/*) */}
+          <Route
+            path="/coach"
+            element={
+              !session ? (
+                <Navigate to="/login" replace />
+              ) : session.role === 'coach' ? (
+                <CoachLayout />
+              ) : (
+                <Navigate to="/athlete/today" replace />
+              )
+            }
+          >
+            <Route index element={<Navigate to="/coach/overview" replace />} />
+            <Route path="overview" element={<TeamOverviewPage />} />
+            <Route path="workouts" element={<WorkoutManagerPage />} />
+            <Route path="weekly" element={<CoachWeeklyRoute />} />
+            <Route path="testing" element={<BatchTestingPage />} />
+            <Route path="technical" element={<TechnicalTrainingPage />} />
+            <Route path="results" element={<CompetitionResultsPage />} />
+            <Route path="analytics" element={<CoachAnalyticsRoute />} />
+            <Route path="monitor" element={<CoachMonitorRoute />} />
+            <Route path="glossary" element={<CoachGlossaryRoute />} />
+            <Route path="settings" element={<CoachWebSettingsPage />} />
+          </Route>
 
-        {/* 選手端手機介面路由 (/athlete/*，5 大分頁，教練亦可使用預覽模式檢視) */}
-        <Route
-          path="/athlete"
-          element={session ? <AthleteLayout /> : <Navigate to="/login" replace />}
-        >
-          <Route index element={<Navigate to="/athlete/today" replace />} />
-          <Route path="today" element={<AthleteTodayPage />} />
-          <Route path="plan" element={<AthleteWeeklyPlanPage />} />
-          <Route path="checkin" element={<AthleteQuickCheckinPage />} />
-          <Route path="analytics" element={<AthleteAnalyticsRoute />} />
-          <Route path="glossary" element={<AthleteGlossaryRoute />} />
-        </Route>
+          {/* 選手端手機介面路由 (/athlete/*，5 大分頁，教練亦可使用預覽模式檢視) */}
+          <Route
+            path="/athlete"
+            element={session ? <AthleteLayout /> : <Navigate to="/login" replace />}
+          >
+            <Route index element={<Navigate to="/athlete/today" replace />} />
+            <Route path="today" element={<AthleteTodayPage />} />
+            <Route path="plan" element={<AthleteWeeklyPlanPage />} />
+            <Route path="checkin" element={<AthleteQuickCheckinPage />} />
+            <Route path="analytics" element={<AthleteAnalyticsRoute />} />
+            <Route path="glossary" element={<AthleteGlossaryRoute />} />
+          </Route>
 
-        {/* 依登入角色自動導向預設首頁 */}
-        <Route
-          path="*"
-          element={
-            <Navigate
-              to={
-                !session
-                  ? '/login'
-                  : session.role === 'coach'
-                    ? '/coach/workouts'
-                    : '/athlete/today'
-              }
-              replace
-            />
-          }
-        />
-      </Routes>
+          {/* 依登入角色自動導向預設首頁 */}
+          <Route
+            path="*"
+            element={
+              <Navigate
+                to={
+                  !session
+                    ? '/login'
+                    : session.role === 'coach'
+                      ? '/coach/workouts'
+                      : '/athlete/today'
+                }
+                replace
+              />
+            }
+          />
+        </Routes>
+      </Suspense>
 
       {/* 共用彈窗（選手資料、課表詳細、課表編輯、PWA 安裝引導） */}
-      {athleteModalState.open && (
-        <AthleteModal
-          athlete={athleteModalState.athlete}
-          trainingGroups={trainingGroups}
-          canDelete={athletes.length > 1}
-          onSave={handleSaveAthlete}
-          onDelete={handleDeleteAthlete}
-          onClose={() => setAthleteModalState({ open: false, athlete: null })}
-        />
-      )}
+      <Suspense fallback={null}>
+        {athleteModalState.open && (
+          <AthleteModal
+            athlete={athleteModalState.athlete}
+            trainingGroups={trainingGroups}
+            canDelete={athletes.length > 1}
+            onSave={handleSaveAthlete}
+            onDelete={handleDeleteAthlete}
+            onResetPin={handleCoachResetAthletePin}
+            onOpenConsentModal={(ath) => setConsentModalAthlete(ath)}
+            onClose={() => setAthleteModalState({ open: false, athlete: null })}
+          />
+        )}
+
+        {consentModalAthlete && (
+          <ConsentStatusModal
+            open={Boolean(consentModalAthlete)}
+            athlete={consentModalAthlete}
+            coachProfile={coachProfile}
+            onClose={() => setConsentModalAthlete(null)}
+            onAthleteLifecycleChanged={handleAthleteLifecycleChanged}
+            showToast={showToast}
+          />
+        )}
+
+        {workoutEditorState.open && (
+          <WorkoutEditorModal
+            workout={workoutEditorState.workout}
+            trainingGroups={trainingGroups}
+            nextCode={nextWorkoutCode}
+            onSave={handleSaveWorkout}
+            onClose={() => setWorkoutEditorState({ open: false, workout: null })}
+          />
+        )}
+
+        {syncAuditDrawerOpen && (
+          <SyncAuditDrawer
+            open={syncAuditDrawerOpen}
+            onClose={() => setSyncAuditDrawerOpen(false)}
+            auditReport={activeSyncAuditReport}
+            auditHistory={syncAuditHistory}
+            onSelectAuditHistory={(hist) =>
+              setActiveSyncAuditReport({
+                id: hist.id,
+                athleteId: hist.athlete_id || currentAthlete?.id,
+                athleteName:
+                  athletes.find((a) => a.id === hist.athlete_id)?.name || currentAthlete?.name,
+                dateRange: hist.date_range,
+                syncedAt: hist.synced_at,
+                items: Array.isArray(hist.items) ? hist.items : [],
+              })
+            }
+            onRemoveItems={handleRemoveAuditItems}
+            onEditItem={handleEditAuditItem}
+            onForceImportItem={handleForceImportAuditItem}
+            onResync={
+              activeSyncAuditReport?.athleteId || currentAthlete?.id
+                ? () => syncAthleteGarmin(activeSyncAuditReport?.athleteId || currentAthlete.id)
+                : undefined
+            }
+            syncing={Boolean(syncingAthleteId)}
+          />
+        )}
+
+        {layoutStudioOpen && (
+          <LayoutStudioDrawer
+            open={layoutStudioOpen}
+            onClose={() => setLayoutStudioOpen(false)}
+            appConfig={appConfig}
+            onUpdateConfig={(partial) => updateAppConfig(partial, { silent: true })}
+          />
+        )}
+      </Suspense>
 
       {activePrescription && (
         <WorkoutDetailModal
@@ -327,18 +537,9 @@ function AppShell() {
         />
       )}
 
-      {workoutEditorState.open && (
-        <WorkoutEditorModal
-          workout={workoutEditorState.workout}
-          trainingGroups={trainingGroups}
-          nextCode={nextWorkoutCode}
-          onSave={handleSaveWorkout}
-          onClose={() => setWorkoutEditorState({ open: false, workout: null })}
-        />
-      )}
-
       {pwaModalOpen && (
         <PwaInstallModal
+          siteTitle={siteTitle}
           isOnline={pwa.isOnline}
           isStandalone={pwa.isStandalone}
           offlineReady={pwa.offlineReady}
@@ -354,50 +555,18 @@ function AppShell() {
           onClose={() => setPwaModalOpen(false)}
         />
       )}
-
-      <SyncAuditDrawer
-        open={syncAuditDrawerOpen}
-        onClose={() => setSyncAuditDrawerOpen(false)}
-        auditReport={activeSyncAuditReport}
-        auditHistory={syncAuditHistory}
-        onSelectAuditHistory={(hist) =>
-          setActiveSyncAuditReport({
-            id: hist.id,
-            athleteId: hist.athlete_id || currentAthlete?.id,
-            athleteName:
-              athletes.find((a) => a.id === hist.athlete_id)?.name || currentAthlete?.name,
-            dateRange: hist.date_range,
-            syncedAt: hist.synced_at,
-            items: Array.isArray(hist.items) ? hist.items : [],
-          })
-        }
-        onRemoveItems={handleRemoveAuditItems}
-        onEditItem={handleEditAuditItem}
-        onForceImportItem={handleForceImportAuditItem}
-        onResync={
-          activeSyncAuditReport?.athleteId || currentAthlete?.id
-            ? () => syncAthleteGarmin(activeSyncAuditReport?.athleteId || currentAthlete.id)
-            : undefined
-        }
-        syncing={Boolean(syncingAthleteId)}
-      />
-
-      <LayoutStudioDrawer
-        open={layoutStudioOpen}
-        onClose={() => setLayoutStudioOpen(false)}
-        appConfig={appConfig}
-        onUpdateConfig={(partial) => updateAppConfig(partial, { silent: true })}
-      />
     </>
   );
 }
 
 export default function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
-    </AppProvider>
+    <AppErrorBoundary>
+      <AppProvider>
+        <BrowserRouter>
+          <AppShell />
+        </BrowserRouter>
+      </AppProvider>
+    </AppErrorBoundary>
   );
 }

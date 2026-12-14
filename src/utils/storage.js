@@ -7,9 +7,14 @@ import {
   normalizeWeeklyPlan,
 } from '../data/defaultWeeklyPlan';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
+import {
+  DEFAULT_QUALIFYING_STANDARDS,
+  DEFAULT_RACE_DAY_CUES,
+} from '../engine/seasonEngine';
+import { migrateLegacyLabels, sanitizeOverrides } from '../features/site-copy/copyModel';
 
 export const STORAGE_KEY = 'md_asr_coach_app_v1';
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 export const DEFAULT_DASHBOARD_WIDGETS = [
   { id: 'athlete_strip', label: '選手核心狀態條', enabled: true, order: 1 },
@@ -42,6 +47,7 @@ export const DEFAULT_APP_CONFIG = {
     show_trimp: false,
     show_sleep: true,
     allow_self_sync: true,
+    allow_self_register: false,
     announcement: '歡迎使用明德田徑訓練系統，練完請記得回報 CR-10 與 DOMS！',
   },
   thresholds: {
@@ -69,6 +75,7 @@ export const DEFAULT_APP_CONFIG = {
     sidebarMode: 'expanded', // 'expanded' | 'narrow' | 'collapsed'
     headerDensity: 'compact', // 'full' | 'compact' | 'hidden'
     tableDensity: 'compact', // 'ultra_compact' | 'compact' | 'comfortable'
+    fontPreset: 'editorial', // 'editorial' | 'precision' | 'instant'
     workoutViewMode: 'table', // 'table' | 'grid'
     gridColumns: 3, // 2 | 3 | 4
     visibleWorkoutColumns: [...DEFAULT_VISIBLE_WORKOUT_COLUMNS],
@@ -80,6 +87,17 @@ export const DEFAULT_APP_CONFIG = {
     '田徑釘鞋',
     '恢復緩震鞋',
   ],
+  competitions: [],
+  qualifying_standards: [...DEFAULT_QUALIFYING_STANDARDS],
+  race_day_cues: { ...DEFAULT_RACE_DAY_CUES },
+  custom_labels: {},
+  site_copy: {},
+  ui_mode: 'simple',
+  chart_presets: {
+    analyticsWindowWeeks: 6,
+    analyticsOverlay: 'load', // 'load' | 'ef' | 'doms' | 'readiness'
+    pmcWindowDays: 14,
+  },
 };
 
 const DEMO_SHOE_IDS = new Set([
@@ -229,6 +247,9 @@ export function normalizeAppConfig(raw) {
       tableDensity: ['ultra_compact', 'compact', 'comfortable'].includes(rawLayout.tableDensity)
         ? rawLayout.tableDensity
         : DEFAULT_APP_CONFIG.coach_ui_layout.tableDensity,
+      fontPreset: ['editorial', 'precision', 'instant'].includes(rawLayout.fontPreset)
+        ? rawLayout.fontPreset
+        : DEFAULT_APP_CONFIG.coach_ui_layout.fontPreset,
       workoutViewMode: ['table', 'grid'].includes(rawLayout.workoutViewMode)
         ? rawLayout.workoutViewMode
         : DEFAULT_APP_CONFIG.coach_ui_layout.workoutViewMode,
@@ -246,6 +267,32 @@ export function normalizeAppConfig(raw) {
       Array.isArray(src.shoe_options) && src.shoe_options.length > 0
         ? src.shoe_options.map((s) => String(s).trim()).filter(Boolean)
         : [...DEFAULT_APP_CONFIG.shoe_options],
+    competitions: Array.isArray(src.competitions)
+      ? src.competitions
+          .filter((c) => c && c.name && c.date)
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+      : [],
+    qualifying_standards:
+      Array.isArray(src.qualifying_standards) && src.qualifying_standards.length > 0
+        ? src.qualifying_standards.filter((s) => s && s.event && s.mark)
+        : [...DEFAULT_QUALIFYING_STANDARDS],
+    race_day_cues: {
+      ...DEFAULT_RACE_DAY_CUES,
+      ...(src.race_day_cues && typeof src.race_day_cues === 'object' ? src.race_day_cues : {}),
+    },
+    custom_labels:
+      src.custom_labels && typeof src.custom_labels === 'object' && !Array.isArray(src.custom_labels)
+        ? { ...src.custom_labels }
+        : {},
+    site_copy:
+      src.site_copy !== undefined
+        ? sanitizeOverrides(src.site_copy)
+        : migrateLegacyLabels(src.custom_labels),
+    ui_mode: src.ui_mode === 'advanced' ? 'advanced' : 'simple',
+    chart_presets: {
+      ...DEFAULT_APP_CONFIG.chart_presets,
+      ...(src.chart_presets && typeof src.chart_presets === 'object' ? src.chart_presets : {}),
+    },
   };
 }
 
@@ -264,6 +311,8 @@ export function loadAppState() {
     selectedAthleteId: DEFAULT_ATHLETES[0].id,
     weeklyPlan: buildWeeklyTemplate('clean_empty'),
     weeklyHistory: buildDefaultWeeklyHistory(),
+    weeklySheets: [],
+    weeklyAssignments: [],
     appConfig: normalizeAppConfig(DEFAULT_APP_CONFIG),
     completedSessions: {},
   });
@@ -331,6 +380,16 @@ export function loadAppState() {
         ? parsed.trainingGroups.map((g, idx) => normalizeTrainingGroup(g, idx + 1))
         : DEFAULT_TRAINING_GROUPS.map((g, idx) => normalizeTrainingGroup(g, idx + 1));
 
+    const weeklySheets = Array.isArray(parsed.weeklySheets)
+      ? parsed.weeklySheets.map((s) => ({
+          ...s,
+          payload: normalizeWeeklyPlan(s.payload),
+        }))
+      : [];
+    const weeklyAssignments = Array.isArray(parsed.weeklyAssignments)
+      ? parsed.weeklyAssignments
+      : [];
+
     return {
       schemaVersion: SCHEMA_VERSION,
       trainingGroups,
@@ -339,6 +398,8 @@ export function loadAppState() {
       selectedAthleteId,
       weeklyPlan,
       weeklyHistory,
+      weeklySheets,
+      weeklyAssignments,
       appConfig,
       completedSessions,
     };
@@ -354,6 +415,8 @@ export function saveAppState({
   selectedAthleteId,
   weeklyPlan,
   weeklyHistory,
+  weeklySheets,
+  weeklyAssignments,
   appConfig,
   completedSessions,
 }) {
@@ -370,6 +433,8 @@ export function saveAppState({
       selectedAthleteId,
       weeklyPlan,
       weeklyHistory,
+      weeklySheets: Array.isArray(weeklySheets) ? weeklySheets : [],
+      weeklyAssignments: Array.isArray(weeklyAssignments) ? weeklyAssignments : [],
       appConfig: normalizeAppConfig(appConfig),
       completedSessions: completedSessions || {},
     };

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarPlus,
   Check,
@@ -24,19 +24,22 @@ import {
 } from '../utils/clipboardFormatter';
 import { DEFAULT_VISIBLE_WORKOUT_COLUMNS } from '../utils/storage';
 
-const GOAL_BADGE_MAP = {
-  vo2max: 'bg-blue-100 text-blue-800',
-  threshold: 'bg-emerald-100 text-emerald-800',
-  speed: 'bg-violet-100 text-violet-800',
-  specific: 'bg-rose-100 text-rose-800',
-  recovery: 'bg-amber-100 text-amber-900',
-  strength_power: 'bg-rose-100 text-rose-800',
-  contrast_pap: 'bg-orange-100 text-orange-800',
-  eccentric_post: 'bg-indigo-100 text-indigo-800',
-  circuit_core: 'bg-teal-100 text-teal-800',
-  plyo_ankle: 'bg-amber-100 text-amber-900',
-  mobility_control: 'bg-cyan-100 text-cyan-800',
-  jump_tech: 'bg-purple-100 text-purple-800',
+/**
+ * 統一暖白細框＋左側 3px 田徑語意色條（取代五顏六色泡泡標籤）
+ */
+const GOAL_STRIPE_MAP = {
+  vo2max: 'border-l-track',
+  threshold: 'border-l-turf',
+  speed: 'border-l-ink',
+  specific: 'border-l-track',
+  recovery: 'border-l-turf',
+  strength_power: 'border-l-track',
+  contrast_pap: 'border-l-sand',
+  eccentric_post: 'border-l-ink',
+  circuit_core: 'border-l-turf',
+  plyo_ankle: 'border-l-sand',
+  mobility_control: 'border-l-turf',
+  jump_tech: 'border-l-sand',
 };
 
 const DENSITY_ROW_PAD = {
@@ -48,6 +51,9 @@ const DENSITY_ROW_PAD = {
 export default function CompactWorkoutTable({
   workouts,
   athlete,
+  athletes = [],
+  weeklySheets = [],
+  activeWeekStart = null,
   readiness,
   visibleColumns = DEFAULT_VISIBLE_WORKOUT_COLUMNS,
   tableDensity = 'compact',
@@ -61,11 +67,31 @@ export default function CompactWorkoutTable({
   const [assignTarget, setAssignTarget] = useState(null);
   const [checkedExerciseKeys, setCheckedExerciseKeys] = useState({});
 
-  // 快速指派週課表表單狀態
   const [assignDay, setAssignDay] = useState('tue');
   const [assignPeriod, setAssignPeriod] = useState('下午');
   const [assignCategory, setAssignCategory] = useState('main');
   const [assignNote, setAssignNote] = useState('');
+  const [assignTargetSheetId, setAssignTargetSheetId] = useState('');
+  const [assignTargetAthleteIds, setAssignTargetAthleteIds] = useState([]);
+
+  const sheetsInActiveWeek = useMemo(
+    () =>
+      activeWeekStart
+        ? weeklySheets.filter((s) => s.weekStart === activeWeekStart)
+        : weeklySheets,
+    [weeklySheets, activeWeekStart]
+  );
+
+  // Linear 鍵盤操作：Esc 依序關閉指派彈窗或抽屜
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      if (assignTarget) setAssignTarget(null);
+      else if (activeWorkoutId) setActiveWorkoutId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [assignTarget, activeWorkoutId]);
 
   const colSet = useMemo(
     () =>
@@ -81,7 +107,7 @@ export default function CompactWorkoutTable({
 
   const rows = useMemo(
     () =>
-      workouts.map((workout) => ({
+      (workouts || []).map((workout) => ({
         workout,
         rx: calculateWorkoutPrescription(athlete, workout, readiness),
         goalMeta: GOAL_OPTIONS.find((g) => g.id === workout.goal),
@@ -110,6 +136,8 @@ export default function CompactWorkoutTable({
     e?.stopPropagation();
     setAssignTarget(workout);
     setAssignNote('');
+    setAssignTargetSheetId(sheetsInActiveWeek[0]?.id || '');
+    setAssignTargetAthleteIds(athlete?.id ? [athlete.id] : []);
   };
 
   const confirmAssign = (e) => {
@@ -122,34 +150,76 @@ export default function CompactWorkoutTable({
       workoutId: assignTarget.id,
       readiness,
       note: assignNote.trim(),
+      targetSheetId: assignTargetSheetId || null,
+      targetAthleteIds: !assignTargetSheetId ? assignTargetAthleteIds : [],
     });
     setAssignTarget(null);
   };
 
+  if (rows.length === 0) {
+    return (
+      <div className="field-sheet p-10 text-center space-y-1.5">
+        <div className="font-mono text-xs font-bold tracking-widest uppercase text-muted">
+          NO MATCHING WORKOUTS
+        </div>
+        <p className="text-sm font-medium text-ink">
+          目前篩選條件下無對應課表，請調整組別或訓練系統條件。
+        </p>
+      </div>
+    );
+  }
+
   return (
     <>
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+      {/* ==================== McMaster-Carr 高密度規格表 ==================== */}
+      <div className="field-sheet overflow-hidden">
+        <div className="px-3 py-1.5 bg-paper border-b border-line flex items-center justify-between text-[11px] font-mono text-muted num-precision">
+          <span>
+            WORKOUT SPEC SHEET // {athlete?.name || '—'} ({athlete?.mainEvent || '—'})
+          </span>
+          <span>
+            COUNT: <strong className="text-ink">{rows.length}</strong> · CLICK ROW FOR SPLIT DETAIL
+          </span>
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[720px]">
+          <table className="w-full text-left border-collapse min-w-[740px]">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                {colSet.has('code') && <th className="py-2.5 px-3 w-28">編號 / 分類</th>}
-                <th className="py-2.5 px-3">
+              <tr className="bg-subtle/70 border-b border-ink/25 font-mono text-[11px] font-bold text-muted uppercase tracking-wider">
+                {colSet.has('code') && (
+                  <th className="py-2 px-3 w-36 whitespace-nowrap">道次 / 系統</th>
+                )}
+                <th className="py-2 px-3">
                   {colSet.has('structure') ? '課表名稱 / 組數結構' : '課表名稱'}
                 </th>
-                {colSet.has('intensity') && <th className="py-2.5 px-3 w-36">強度 / 模式</th>}
-                {colSet.has('t200') && <th className="py-2.5 px-3 w-24 text-right">200m</th>}
-                {colSet.has('t400') && (
-                  <th className="py-2.5 px-3 w-28 text-right text-blue-700">400m / 份量</th>
+                {colSet.has('intensity') && (
+                  <th className="py-2 px-3 w-36 whitespace-nowrap">強度 / 模式</th>
                 )}
-                {colSet.has('km') && <th className="py-2.5 px-3 w-32 text-right">每公里 / 類別</th>}
-                {colSet.has('exercises') && <th className="py-2.5 px-3 min-w-[200px]">動作明細預覽</th>}
-                {colSet.has('recovery') && <th className="py-2.5 px-3 w-24 text-center">恢復建議</th>}
-                {colSet.has('copy') && <th className="py-2.5 px-3 w-32 text-right">操作</th>}
+                {colSet.has('t200') && (
+                  <th className="py-2 px-3 w-24 text-right whitespace-nowrap">200m</th>
+                )}
+                {colSet.has('t400') && (
+                  <th className="py-2 px-3 w-28 text-right text-track whitespace-nowrap">
+                    400m / 份量
+                  </th>
+                )}
+                {colSet.has('km') && (
+                  <th className="py-2 px-3 w-32 text-right whitespace-nowrap">每公里 / 類別</th>
+                )}
+                {colSet.has('exercises') && (
+                  <th className="py-2 px-3 min-w-[200px]">動作明細預覽</th>
+                )}
+                {colSet.has('recovery') && (
+                  <th className="py-2 px-3 w-24 text-center whitespace-nowrap">恢復建議</th>
+                )}
+                {colSet.has('copy') && (
+                  <th className="py-2 px-3 w-32 text-right whitespace-nowrap">操作</th>
+                )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs sm:text-sm tabular-nums">
-              {rows.map(({ workout, rx, goalMeta }) => {
+
+            <tbody className="divide-y divide-line text-[13px] num-precision">
+              {rows.map(({ workout, rx, goalMeta }, idx) => {
                 const seg = rx.primarySegment;
                 const isSelected = activeWorkoutId === workout.id;
                 const isNonPace = Boolean(seg.isNonPaceMode);
@@ -158,29 +228,29 @@ export default function CompactWorkoutTable({
                     ? `${workout.structure.sets}×${workout.structure.reps}`
                     : seg.repTarget;
                 const allExercises = rx.segments.flatMap((s) => s.exercises || []);
+                const stripeCls = GOAL_STRIPE_MAP[workout.goal] || 'border-l-ink';
+                const laneCode = workout.code || `L${String(idx + 1).padStart(2, '0')}`;
 
                 return (
                   <tr
                     key={workout.id}
                     onClick={() => setActiveWorkoutId(workout.id)}
-                    className={`cursor-pointer transition-colors ${
+                    className={`spec-table-row cursor-pointer ${
                       isSelected
-                        ? 'bg-blue-50/90'
+                        ? '!bg-track-tint shadow-[inset_3px_0_0_0_#C83E2B]'
                         : rx.isHighRiskWhenFatigued
-                          ? 'bg-rose-50/40 hover:bg-rose-50/80'
-                          : 'hover:bg-blue-50/50'
+                          ? '!bg-track-tint/55 shadow-[inset_3px_0_0_0_#A12E1E] hover:!bg-track-tint'
+                          : 'hover:shadow-[inset_3px_0_0_0_#C83E2B]'
                     }`}
                   >
                     {colSet.has('code') && (
                       <td className={`${cellPad} whitespace-nowrap`}>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] font-bold text-slate-400">
-                            #{workout.code}
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[11px] font-bold text-muted w-8">
+                            #{laneCode}
                           </span>
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
-                              GOAL_BADGE_MAP[workout.goal] || 'bg-slate-100 text-slate-700'
-                            }`}
+                            className={`text-[10px] px-1.5 py-0.5 bg-surface border border-line border-l-[3px] ${stripeCls} font-bold text-ink rounded-xs`}
                           >
                             {goalMeta?.short || workout.goal}
                           </span>
@@ -190,27 +260,25 @@ export default function CompactWorkoutTable({
 
                     <td className={cellPad}>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-slate-900 leading-snug">
-                          {workout.name}
-                        </span>
+                        <span className="font-bold text-ink leading-snug">{workout.name}</span>
                         {workout.isExtended && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 font-bold">
+                          <span className="font-mono text-[10px] px-1 py-0.5 border border-line bg-paper text-muted font-bold rounded-xs">
                             進階
                           </span>
                         )}
                         {rx.isHighRiskWhenFatigued && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">
+                          <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 bg-track text-white font-bold rounded-xs">
                             <ShieldAlert className="w-3 h-3" />
                             高負荷
                           </span>
                         )}
                       </div>
                       {colSet.has('structure') && (
-                        <div className="text-[11px] text-slate-500 mt-0.5">
+                        <div className="text-[11px] text-muted mt-0.5 leading-tight">
                           {rx.structureInfo.display}
                           {rx.structureInfo.isAdjusted && (
-                            <span className="ml-1.5 text-amber-700 font-bold">
-                              ({rx.structureInfo.reductionLabel})
+                            <span className="ml-1.5 text-sand font-bold">
+                              [{rx.structureInfo.reductionLabel}]
                             </span>
                           )}
                         </div>
@@ -218,24 +286,20 @@ export default function CompactWorkoutTable({
                     </td>
 
                     {colSet.has('intensity') && (
-                      <td className={cellPad}>
-                        <div className="text-xs font-bold text-blue-700">{seg.formulaText}</div>
-                        <div className="text-[10px] text-slate-500">{seg.pctMasText}</div>
+                      <td className={`${cellPad} whitespace-nowrap`}>
+                        <div className="font-mono text-xs font-bold text-ink">{seg.formulaText}</div>
+                        <div className="font-mono text-[10px] text-muted">{seg.pctMasText}</div>
                       </td>
                     )}
 
                     {colSet.has('t200') && (
-                      <td
-                        className={`${cellPad} text-right font-mono text-xs text-slate-700 whitespace-nowrap`}
-                      >
-                        {isNonPace ? setsRepsLabel : seg.unitType === 'hill' ? '--' : seg.t200Text}
+                      <td className={`${cellPad} text-right font-mono text-xs text-ink whitespace-nowrap`}>
+                        {isNonPace ? setsRepsLabel : seg.unitType === 'hill' ? '—' : seg.t200Text}
                       </td>
                     )}
 
                     {colSet.has('t400') && (
-                      <td
-                        className={`${cellPad} text-right font-mono text-xs font-extrabold text-blue-700 whitespace-nowrap`}
-                      >
+                      <td className={`${cellPad} text-right font-mono text-[13px] font-bold text-track whitespace-nowrap`}>
                         {isNonPace
                           ? seg.formulaText
                           : seg.unitType === 'hill'
@@ -245,9 +309,7 @@ export default function CompactWorkoutTable({
                     )}
 
                     {colSet.has('km') && (
-                      <td
-                        className={`${cellPad} text-right font-mono text-xs text-slate-700 whitespace-nowrap`}
-                      >
+                      <td className={`${cellPad} text-right font-mono text-xs text-muted whitespace-nowrap`}>
                         {isNonPace
                           ? seg.pctMasText
                           : seg.unitType === 'hill'
@@ -257,22 +319,20 @@ export default function CompactWorkoutTable({
                     )}
 
                     {colSet.has('exercises') && (
-                      <td className={`${cellPad} text-[11px] text-slate-600 max-w-xs`}>
+                      <td className={`${cellPad} text-[11px] text-muted max-w-xs`}>
                         {allExercises.length > 0 ? (
-                          <div className="truncate" title={allExercises.join(' / ')}>
+                          <div className="truncate text-ink/85" title={allExercises.join(' / ')}>
                             {allExercises.slice(0, 2).join(' · ')}
                             {allExercises.length > 2 ? ` (+${allExercises.length - 2})` : ''}
                           </div>
                         ) : (
-                          <span className="text-slate-400">依配速區間執行</span>
+                          <span className="text-muted/70">依配速區間執行</span>
                         )}
                       </td>
                     )}
 
                     {colSet.has('recovery') && (
-                      <td
-                        className={`${cellPad} text-center text-[11px] text-slate-500 whitespace-nowrap`}
-                      >
+                      <td className={`${cellPad} text-center font-mono text-[11px] text-muted whitespace-nowrap`}>
                         {rx.recommendedRecovery}
                       </td>
                     )}
@@ -286,12 +346,12 @@ export default function CompactWorkoutTable({
                           <button
                             type="button"
                             onClick={(e) => handleCopy(e, rx)}
-                            className={`inline-flex items-center gap-1 px-2 h-7 text-[11px] font-bold rounded-md border transition ${
+                            className={`inline-flex items-center gap-1 px-2 h-7 text-[11px] font-bold rounded-xs border transition ${
                               copiedId === workout.id
-                                ? 'bg-emerald-600 text-white border-emerald-600'
-                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-900 hover:text-white'
+                                ? 'bg-turf text-white border-turf'
+                                : 'border-line bg-surface text-ink hover:bg-ink hover:text-white hover:border-ink'
                             }`}
-                            title="複製 LINE 課表文字"
+                            title="複製課表文字"
                           >
                             {copiedId === workout.id ? (
                               <Check className="w-3 h-3" />
@@ -303,7 +363,7 @@ export default function CompactWorkoutTable({
                           <button
                             type="button"
                             onClick={(e) => openAssignModal(e, workout)}
-                            className="inline-flex items-center gap-1 px-2 h-7 text-[11px] font-bold rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                            className="inline-flex items-center gap-1 px-2 h-7 text-[11px] font-bold rounded-xs bg-track text-white hover:bg-track-dark transition"
                             title="指派至本週課表"
                           >
                             <CalendarPlus className="w-3 h-3" />
@@ -320,107 +380,141 @@ export default function CompactWorkoutTable({
         </div>
       </div>
 
-      {/* ==================== 右側滑出詳細抽屜 (Detail Drawer + 動作核取清單) ==================== */}
+      {/* ==================== 右側滑出賽事公報抽屜 (Detail Drawer) ==================== */}
       {activeRow && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
-            onClick={() => setActiveWorkoutId(null)}
-          />
-          <aside className="relative z-10 w-full max-w-lg bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col overflow-hidden">
-            {/* Drawer Header */}
-            <div className="px-5 py-4 bg-slate-900 text-white flex items-start justify-between gap-3 shrink-0">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-bold text-slate-400 tabular-nums">
+        <div
+          className="fixed inset-0 z-50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`課表詳情：${activeRow.workout.name}`}
+        >
+          <div className="fixed inset-0 bg-ink/55" onClick={() => setActiveWorkoutId(null)} />
+
+          <aside className="relative z-10 w-full max-w-lg bg-paper h-full border-l-2 border-ink flex flex-col overflow-hidden">
+            <div className="track-lane-bar shrink-0" />
+
+            <div className="px-5 safe-top pb-3.5 bg-ink text-white flex items-start justify-between gap-3 shrink-0">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <span className="px-1.5 py-0.5 bg-track text-white font-bold rounded-xs">
                     #{activeRow.workout.code}
                   </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-200 border border-blue-400/30">
-                    {activeRow.goalMeta?.label}
+                  <span className="px-1.5 py-0.5 border border-white/25 text-white/85 rounded-xs">
+                    {activeRow.goalMeta?.label || activeRow.workout.goal}
                   </span>
                   {activeRow.rx.isHighRiskWhenFatigued && (
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-400/30">
-                      偏疲勞高負荷注意
+                    <span className="px-1.5 py-0.5 bg-split text-ink font-bold rounded-xs">
+                      疲勞高負荷警示
                     </span>
                   )}
                 </div>
-                <h3 className="text-base sm:text-lg font-extrabold leading-tight">
+
+                <h3 className="font-editorial-title text-lg sm:text-xl font-bold text-white leading-snug">
                   {activeRow.workout.name}
                 </h3>
-                <p className="text-xs text-slate-300">
-                  套用選手：{athlete.name}（{activeRow.rx.metrics.effectiveLabel}）｜
+
+                <p className="font-mono text-[11px] text-white/75 num-precision">
+                  {athlete?.name || '—'}（{activeRow.rx.metrics.effectiveLabel}） ·{' '}
                   {activeRow.rx.structureInfo.display}
                 </p>
               </div>
+
               <button
                 type="button"
                 onClick={() => setActiveWorkoutId(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
-                aria-label="關閉抽屜"
+                className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-white/75 hover:text-white hover:bg-white/10 shrink-0 flex items-center justify-center"
+                aria-label="關閉抽屜 (Esc)"
+                title="關閉 (Esc)"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Drawer Body */}
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
               {activeRow.rx.structureInfo.isAdjusted && (
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-950">
-                  偏疲勞減量調節：{activeRow.rx.structureInfo.reductionLabel}（原結構：
-                  {activeRow.workout.structure?.standardText || ''}）
+                <div className="border-l-4 border-sand bg-sand-tint px-3.5 py-2.5 text-xs text-ink">
+                  <div className="font-bold text-sand">
+                    偏疲勞減量調節：{activeRow.rx.structureInfo.reductionLabel}
+                  </div>
+                  {activeRow.workout.structure?.standardText && (
+                    <div className="font-mono text-[11px] text-muted mt-0.5">
+                      原標準結構：{activeRow.workout.structure.standardText}
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* 各分段目標配速 / 動作核取清單 */}
               <div className="space-y-3">
-                <div className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">
-                  分段強度與動作執行清單
+                <div className="flex items-center justify-between border-b border-line pb-1">
+                  <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider">
+                    分段配速與執行清單
+                  </span>
+                  <span className="font-mono text-[11px] text-muted">
+                    {activeRow.rx.segments.length} SEGMENTS
+                  </span>
                 </div>
+
                 {activeRow.rx.segments.map((seg, sIdx) => {
                   const hasExercises = Array.isArray(seg.exercises) && seg.exercises.length > 0;
+                  const doneCount = hasExercises
+                    ? seg.exercises.filter((_, eIdx) =>
+                        Boolean(checkedExerciseKeys[`${activeRow.workout.id}:${sIdx}:${eIdx}`])
+                      ).length
+                    : 0;
+
                   return (
                     <div
                       key={sIdx}
-                      className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 tabular-nums"
+                      className="bg-surface border border-line border-t-2 border-t-ink rounded-xs overflow-hidden num-precision"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-slate-900">{seg.label}</span>
-                        <span className="text-[11px] font-bold text-blue-700">
-                          {seg.formulaText} ({seg.pctMasText})
+                      <div className="px-3.5 py-2 bg-subtle/60 border-b border-line flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-ink">{seg.label}</span>
+                        <span className="font-mono text-[11px] font-bold text-track">
+                          {seg.formulaText} · {seg.pctMasText}
                         </span>
                       </div>
 
                       {!seg.isNonPaceMode && seg.unitType !== 'hill' && (
-                        <div className="grid grid-cols-3 gap-2 text-center">
-                          <div className="bg-white rounded-lg py-2 px-1 border border-slate-200">
-                            <div className="text-[10px] text-slate-400">200m</div>
-                            <div className="text-sm font-extrabold text-slate-900">
+                        <div className="grid grid-cols-3 divide-x divide-line border-b border-line text-center">
+                          <div className="py-2.5 px-2">
+                            <div className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                              200m
+                            </div>
+                            <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
                               {seg.t200Text}
                             </div>
                           </div>
-                          <div className="bg-white rounded-lg py-2 px-1 border border-blue-200">
-                            <div className="text-[10px] text-blue-600 font-bold">400m</div>
-                            <div className="text-sm font-extrabold text-blue-700">
+                          <div className="py-2.5 px-2 bg-track-tint/60">
+                            <div className="font-mono text-[10px] uppercase tracking-wider text-track font-bold">
+                              400m
+                            </div>
+                            <div className="font-scoreboard text-2xl font-extrabold text-track mt-0.5">
                               {seg.t400Text}
                             </div>
                           </div>
-                          <div className="bg-white rounded-lg py-2 px-1 border border-slate-200">
-                            <div className="text-[10px] text-slate-400">每公里</div>
-                            <div className="text-xs font-bold text-slate-800 mt-0.5">
+                          <div className="py-2.5 px-2">
+                            <div className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                              每公里
+                            </div>
+                            <div className="font-scoreboard text-xl font-bold text-ink mt-1">
                               {seg.kmText}
                             </div>
                           </div>
                         </div>
                       )}
 
-                      {/* 動作核取清單 (Checklist) */}
                       {hasExercises && (
-                        <div className="bg-white rounded-lg border border-slate-200 p-2.5 space-y-1.5">
-                          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-700 pb-1 border-b border-slate-100">
-                            <ListChecks className="w-3.5 h-3.5 text-blue-600" />
-                            <span>動作清單（可點擊逐項核對）</span>
+                        <div className="p-3 border-b border-line space-y-1.5">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-ink pb-1 border-b border-line">
+                            <span className="inline-flex items-center gap-1.5">
+                              <ListChecks className="w-3.5 h-3.5 text-track" />
+                              動作核取清單
+                            </span>
+                            <span className="font-mono text-muted">
+                              {doneCount}/{seg.exercises.length}
+                            </span>
                           </div>
-                          <ul className="space-y-1">
+                          <ul className="divide-y divide-line/60">
                             {seg.exercises.map((ex, eIdx) => {
                               const chkKey = `${activeRow.workout.id}:${sIdx}:${eIdx}`;
                               const done = Boolean(checkedExerciseKeys[chkKey]);
@@ -429,16 +523,16 @@ export default function CompactWorkoutTable({
                                   <button
                                     type="button"
                                     onClick={() => toggleExerciseCheck(chkKey)}
-                                    className={`w-full flex items-start gap-2 text-left text-xs py-1 px-1.5 rounded hover:bg-slate-50 transition ${
-                                      done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'
+                                    className={`w-full flex items-start gap-2 text-left text-xs py-1.5 px-1 hover:bg-subtle/50 transition ${
+                                      done ? 'line-through text-muted' : 'text-ink font-medium'
                                     }`}
                                   >
                                     {done ? (
-                                      <CheckSquare className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                      <CheckSquare className="w-3.5 h-3.5 text-turf shrink-0 mt-0.5" />
                                     ) : (
-                                      <Square className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                                      <Square className="w-3.5 h-3.5 text-muted shrink-0 mt-0.5" />
                                     )}
-                                    <span>{ex}</span>
+                                    <span className="leading-snug">{ex}</span>
                                   </button>
                                 </li>
                               );
@@ -447,13 +541,15 @@ export default function CompactWorkoutTable({
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1 border-t border-slate-200/80">
+                      <div className="px-3.5 py-2 bg-paper/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                         <span>
                           {seg.repTargetLabel}：
-                          <strong className="text-slate-900">{seg.repTarget}</strong>
+                          <strong className="font-mono text-ink ml-1">{seg.repTarget}</strong>
                         </span>
                         {activeRow.rx.structureInfo.restText && (
-                          <span>組休：{activeRow.rx.structureInfo.restText}</span>
+                          <span className="text-ink/80">
+                            組休：{activeRow.rx.structureInfo.restText}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -461,37 +557,38 @@ export default function CompactWorkoutTable({
                 })}
               </div>
 
-              {/* 執行要點與注意事項 */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-slate-900">執行要點與注意事項</span>
-                  <span className="text-slate-500 font-semibold">
-                    建議恢復：{activeRow.rx.recommendedRecovery}
+              <div className="bg-surface border border-line rounded-xs divide-y divide-line text-xs">
+                <div className="px-3.5 py-2.5 flex items-center justify-between bg-subtle/40">
+                  <span className="font-bold text-ink">執行要點與負荷參考</span>
+                  <span className="font-mono text-[11px] font-bold text-ink">
+                    恢復：{activeRow.rx.recommendedRecovery}
                   </span>
                 </div>
-                {activeRow.workout.lactateRef && (
-                  <p className="text-slate-600">
-                    <strong>負荷參考：</strong>
-                    {activeRow.workout.lactateRef}
-                  </p>
-                )}
-                {activeRow.workout.cues && (
-                  <p className="text-slate-700 leading-relaxed">
-                    <strong>要點：</strong>
-                    {activeRow.workout.cues}
-                  </p>
-                )}
-                {activeRow.workout.mistakes && (
-                  <p className="text-rose-800 leading-relaxed">
-                    <strong>注意：</strong>
-                    {activeRow.workout.mistakes}
-                  </p>
-                )}
+
+                <div className="p-3.5 space-y-2.5 leading-relaxed">
+                  {activeRow.workout.lactateRef && (
+                    <div className="text-muted">
+                      <span className="font-bold text-ink">負荷基準：</span>
+                      {activeRow.workout.lactateRef}
+                    </div>
+                  )}
+                  {activeRow.workout.cues && (
+                    <div className="text-ink">
+                      <span className="font-bold text-turf">動作要點：</span>
+                      {activeRow.workout.cues}
+                    </div>
+                  )}
+                  {activeRow.workout.mistakes && (
+                    <div className="border-l-4 border-track bg-track-tint px-3 py-2 text-ink">
+                      <span className="font-bold text-track">常見失誤：</span>
+                      {activeRow.workout.mistakes}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Drawer Footer Actions */}
-            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="px-5 pt-3 safe-bottom bg-surface border-t border-line flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -500,7 +597,7 @@ export default function CompactWorkoutTable({
                     setActiveWorkoutId(null);
                     onEditWorkout?.(w);
                   }}
-                  className="inline-flex items-center gap-1 px-3 h-9 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 px-3 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   編輯
@@ -508,13 +605,13 @@ export default function CompactWorkoutTable({
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm(`確定刪除課表「${activeRow.workout.name}」嗎？`)) {
+                    if (window.confirm(`確定將課表「${activeRow.workout.name}」移至垃圾桶嗎？`)) {
                       const id = activeRow.workout.id;
                       setActiveWorkoutId(null);
                       onDeleteWorkout?.(id);
                     }
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 h-9 rounded-lg border border-rose-200 bg-white text-xs font-bold text-rose-600 hover:bg-rose-50"
+                  className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   刪除
@@ -525,15 +622,15 @@ export default function CompactWorkoutTable({
                 <button
                   type="button"
                   onClick={(e) => handleCopy(e, activeRow.rx)}
-                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 hover:bg-slate-900 hover:text-white"
+                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-ink bg-surface text-xs font-bold text-ink hover:bg-ink hover:text-white transition"
                 >
                   <Copy className="w-3.5 h-3.5" />
-                  複製 LINE 文字
+                  複製課表
                 </button>
                 <button
                   type="button"
                   onClick={(e) => openAssignModal(e, activeRow.workout)}
-                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
+                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark transition"
                 >
                   <CalendarPlus className="w-3.5 h-3.5" />
                   指派至週課表
@@ -544,55 +641,115 @@ export default function CompactWorkoutTable({
         </div>
       )}
 
-      {/* ==================== 快速指派至週課表彈窗 ==================== */}
+      {/* ==================== 快速指派至週課表彈窗（保留 v3.0 多週表／多對象指派） ==================== */}
       {assignTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="排入週課表"
+        >
           <form
             onSubmit={confirmAssign}
-            className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+            className="w-full max-w-md bg-surface border-2 border-ink rounded-xs overflow-hidden"
           >
-            <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-              <div>
-                <div className="text-[11px] text-slate-400">快速排入週課表</div>
-                <h4 className="text-sm font-extrabold">{assignTarget.name}</h4>
+            <div className="track-lane-bar" />
+            <div className="px-5 py-3.5 bg-ink text-white flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-mono text-[10px] tracking-widest uppercase text-white/65">
+                  ASSIGN TO WEEKLY PLAN · #{assignTarget.code}
+                </div>
+                <h4 className="font-editorial-title text-base font-bold truncate mt-0.5">
+                  {assignTarget.name}
+                </h4>
               </div>
               <button
                 type="button"
                 onClick={() => setAssignTarget(null)}
-                className="p-1 text-slate-400 hover:text-white"
+                className="p-1 text-white/70 hover:text-white"
+                aria-label="關閉指派視窗"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-3.5 text-xs">
+            <div className="p-5 space-y-4 text-xs bg-paper/40 max-h-[70vh] overflow-y-auto">
+              {(sheetsInActiveWeek.length > 0 || athletes.length > 0) && (
+                <div className="space-y-2 p-3 bg-surface border border-line rounded-xs">
+                  <label className="block font-bold text-ink">
+                    指派目標週課表（或直接勾選選手）
+                  </label>
+                  <select
+                    value={assignTargetSheetId}
+                    onChange={(e) => setAssignTargetSheetId(e.target.value)}
+                    className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-bold"
+                  >
+                    {sheetsInActiveWeek.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        本週課表：《{s.title}》（{s.targetPhase}）
+                      </option>
+                    ))}
+                    <option value="">＋ 新建課表並指派給下方勾選選手</option>
+                  </select>
+
+                  {!assignTargetSheetId && athletes.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-1 max-h-28 overflow-y-auto">
+                      {athletes.map((ath) => {
+                        const picked = assignTargetAthleteIds.includes(ath.id);
+                        return (
+                          <button
+                            key={ath.id}
+                            type="button"
+                            onClick={() =>
+                              setAssignTargetAthleteIds((prev) =>
+                                prev.includes(ath.id)
+                                  ? prev.filter((id) => id !== ath.id)
+                                  : [...prev, ath.id]
+                              )
+                            }
+                            className={`px-2 py-0.5 rounded-xs border text-[11px] font-bold transition ${
+                              picked
+                                ? 'bg-track text-white border-track'
+                                : 'bg-paper text-ink border-line hover:bg-subtle'
+                            }`}
+                          >
+                            {ath.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div>
-                <label className="block font-bold text-slate-700 mb-1.5">選擇星期</label>
-                <div className="grid grid-cols-7 gap-1">
-                  {DAYS_OF_WEEK.map((d) => (
-                    <button
-                      key={d.key}
-                      type="button"
-                      onClick={() => setAssignDay(d.key)}
-                      className={`h-9 rounded-lg font-bold border transition ${
-                        assignDay === d.key
-                          ? 'bg-blue-600 text-white border-blue-600'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      {d.short}
-                    </button>
-                  ))}
+                <label className="block font-bold text-ink mb-1.5">選擇星期</label>
+                <div className="grid grid-cols-7 border border-line divide-x divide-line bg-surface rounded-xs overflow-hidden">
+                  {DAYS_OF_WEEK.map((d) => {
+                    const active = assignDay === d.key;
+                    return (
+                      <button
+                        key={d.key}
+                        type="button"
+                        onClick={() => setAssignDay(d.key)}
+                        className={`h-9 font-bold transition ${
+                          active ? 'bg-track text-white' : 'bg-surface text-ink hover:bg-subtle'
+                        }`}
+                      >
+                        {d.short}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">訓練時段</label>
+                  <label className="block font-bold text-ink mb-1">訓練時段</label>
                   <select
                     value={assignPeriod}
                     onChange={(e) => setAssignPeriod(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white font-semibold"
+                    className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-bold"
                   >
                     {SESSION_LABEL_OPTIONS.map((lbl) => (
                       <option key={lbl} value={lbl}>
@@ -601,12 +758,13 @@ export default function CompactWorkoutTable({
                     ))}
                   </select>
                 </div>
+
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">區塊類別</label>
+                  <label className="block font-bold text-ink mb-1">區塊類別</label>
                   <select
                     value={assignCategory}
                     onChange={(e) => setAssignCategory(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white font-semibold"
+                    className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-bold"
                   >
                     {BLOCK_CATEGORIES.filter((c) => c.id !== 'custom').map((c) => (
                       <option key={c.id} value={c.id}>
@@ -618,28 +776,28 @@ export default function CompactWorkoutTable({
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">課表執行備註（選填）</label>
+                <label className="block font-bold text-ink mb-1">執行備註（選填）</label>
                 <input
                   type="text"
                   value={assignNote}
                   onChange={(e) => setAssignNote(e.target.value)}
-                  placeholder="例如：穿訓練鞋、注意組休時間..."
-                  className="w-full h-9 px-3 rounded-lg border border-slate-300 outline-none focus:border-blue-500"
+                  placeholder="例如：穿訓練鞋、嚴格控制組休時間"
+                  className="w-full h-9 px-3 rounded-xs border border-line bg-surface text-ink placeholder:text-muted/70"
                 />
               </div>
             </div>
 
-            <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+            <div className="px-5 py-3 bg-surface border-t border-line flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setAssignTarget(null)}
-                className="px-3.5 h-9 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"
+                className="px-3.5 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
               >
                 取消
               </button>
               <button
                 type="submit"
-                className="px-4 h-9 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
+                className="px-4 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark transition"
               >
                 確認排入週課表
               </button>

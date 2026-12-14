@@ -281,20 +281,28 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
   let totalSessions = 0;
 
   // 依訓練區塊角色統計跑量（熱身 / 主課表 / 輔助與緩和）
-  const partDistM = {
-    warmup: 0,
-    main: 0,
-    aux: 0,
-  };
+  const partDistM = { warmup: 0, main: 0, aux: 0 };
 
-  // 依五大系統統計負荷 (AU) 與跑量 (m)
+  // 依全部 12 大訓練系統統計負荷 (AU) 與跑量 (m)（涵蓋中長跑 5 類 ＋ 跳部／重訓 7 類）
   const systemStats = {
     vo2max: { loadAu: 0, distM: 0, count: 0 },
     threshold: { loadAu: 0, distM: 0, count: 0 },
     speed: { loadAu: 0, distM: 0, count: 0 },
     specific: { loadAu: 0, distM: 0, count: 0 },
     recovery: { loadAu: 0, distM: 0, count: 0 },
+    strength_power: { loadAu: 0, distM: 0, count: 0 },
+    contrast_pap: { loadAu: 0, distM: 0, count: 0 },
+    eccentric_post: { loadAu: 0, distM: 0, count: 0 },
+    circuit_core: { loadAu: 0, distM: 0, count: 0 },
+    plyo_ankle: { loadAu: 0, distM: 0, count: 0 },
+    mobility_control: { loadAu: 0, distM: 0, count: 0 },
+    jump_tech: { loadAu: 0, distM: 0, count: 0 },
   };
+  let highCnsDays = 0;
+  let highCnsSessions = 0;
+  let highCnsLoadAu = 0;
+  let techCircuitLoadAu = 0;
+  let recoveryLoadAu = 0;
 
   const dailyBreakdown = DAYS_OF_WEEK.map((dayMeta, idx) => {
     const dayPlan = plan.days[idx];
@@ -312,6 +320,7 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
         auxDistM: 0,
         durationMin: 0,
         loadAu: 0,
+        isHighCns: false,
         blocks: [],
       };
     }
@@ -325,9 +334,11 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
     let dayAuxM = 0;
     let dayDurMin = 0;
     let dayLoadAu = 0;
+    let dayHasHighCns = false;
     const evaluatedBlocks = [];
 
     dayPlan.sessions.forEach((slot) => {
+      let slotHasHighCns = false;
       (slot.blocks || []).forEach((blk) => {
         const ev = evaluateTrainingBlock(blk, athlete, workoutMap);
         evaluatedBlocks.push({ ...ev, periodLabel: slot.periodLabel });
@@ -342,6 +353,20 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
         highDistM += ev.highDistM;
         totalDurationMin += ev.durationMin;
         totalLoadAu += ev.loadAu;
+
+        const isBlockHighCns =
+          ev.workout?.fatigueRisk === 'high_cns' ||
+          ['strength_power', 'contrast_pap', 'plyo_ankle', 'speed'].includes(ev.goal) ||
+          blk.intensityType === 'strength';
+        if (isBlockHighCns && ev.isAssigned) {
+          dayHasHighCns = true;
+          slotHasHighCns = true;
+          highCnsLoadAu += ev.loadAu;
+        } else if (ev.goal === 'recovery' || ev.goal === 'mobility_control' || blk.category === 'warmup') {
+          recoveryLoadAu += ev.loadAu;
+        } else {
+          techCircuitLoadAu += ev.loadAu;
+        }
 
         if (blk.category === 'warmup') {
           dayWarmupM += ev.totalDistM;
@@ -359,7 +384,9 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
         sys.distM += ev.totalDistM;
         if (ev.isAssigned) sys.count += 1;
       });
+      if (slotHasHighCns) highCnsSessions += 1;
     });
+    if (dayHasHighCns) highCnsDays += 1;
 
     return {
       dayKey: dayMeta.key,
@@ -374,6 +401,7 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
       auxDistM: dayAuxM,
       durationMin: dayDurMin,
       loadAu: dayLoadAu,
+      isHighCns: dayHasHighCns,
       blocks: evaluatedBlocks,
     };
   });
@@ -422,6 +450,14 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
     },
     totalDurationMin,
     totalLoadAu,
+    highCnsDays,
+    highCnsSessions,
+    cnsLoadBreakdown: {
+      highCnsAu: highCnsLoadAu,
+      techCircuitAu: techCircuitLoadAu,
+      recoveryAu: recoveryLoadAu,
+    },
+    groupId: athlete?.groupId || 'distance',
     peakDay,
     monotony,
     systemStats,
@@ -458,20 +494,76 @@ export const PHASE_TID_TARGETS = {
  */
 export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', previousAnalytics = null) {
   const target = PHASE_TID_TARGETS[targetPhase] || PHASE_TID_TARGETS.SPP;
-  const { tidPct, totalDistKm, totalLoadAu, monotony, systemStats, athlete, metrics, partDistKm } =
-    currentAnalytics;
+  const {
+    tidPct,
+    totalDistKm,
+    totalLoadAu,
+    monotony,
+    systemStats,
+    athlete,
+    metrics,
+    partDistKm,
+    highCnsDays = 0,
+    groupId = 'distance',
+  } = currentAnalytics;
 
   const items = [];
+  const isStrengthOrSpeed = groupId === 'jumps' || groupId === 'sprint';
 
-  if (totalDistKm === 0) {
+  if (totalDistKm === 0 && totalLoadAu === 0) {
     return [
       {
         level: 'warn',
         category: '排課狀態',
-        title: '本週尚無有效跑量資料',
+        title: isStrengthOrSpeed ? '本週尚無有效負荷與課表資料' : '本週尚無有效跑量資料',
         detail: '請先於「週課表」排入訓練內容，系統將自動計算強度分佈並提供下週調整依據。',
       },
     ];
+  }
+
+  if (isStrengthOrSpeed) {
+    if (highCnsDays >= 4) {
+      items.push({
+        level: 'warn',
+        category: '高神經負荷管控 (High CNS)',
+        title: `本週高神經刺激達 ${highCnsDays} 天（建議每週 2–3 天並間隔 48 小時）`,
+        detail: '連續安排爆發力重訓、箱上跳深或最大速度衝刺易造成神經疲勞與肌腱代償；建議穿插 1–2 天欄架活動度或核心恢復日。',
+      });
+    } else if (highCnsDays >= 2) {
+      items.push({
+        level: 'good',
+        category: '高神經負荷節奏 (High CNS)',
+        title: `本週高神經刺激日 ${highCnsDays} 天，符合爆發力與跳部超補償節奏`,
+        detail: '高強度肌力／增強式日與低神經技術恢復日維持強弱交替，有助於提升肌腱剛性與助跑輸出品質。',
+      });
+    } else {
+      items.push({
+        level: 'info',
+        category: '爆發力刺激密度',
+        title: `本週高神經刺激僅 ${highCnsDays} 天`,
+        detail: '若非賽前減量週，下週可安排 2 天最大肌力／複合活化（J01 / J03）或足踝增強式（J08 / J09）以維持力量與彈性。',
+      });
+    }
+    if (previousAnalytics && previousAnalytics.totalLoadAu > 0) {
+      const loadDeltaPct = ((totalLoadAu - previousAnalytics.totalLoadAu) / previousAnalytics.totalLoadAu) * 100;
+      items.push({
+        level: loadDeltaPct > 18 ? 'warn' : 'good',
+        category: 'sRPE 總負荷銜接',
+        title: `本週總負荷 ${totalLoadAu} AU（較前週 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%）`,
+        detail: loadDeltaPct > 18
+          ? '週總負荷增幅超過 18%，下週建議維持或微降 10% 確保肌腱與關節適應。'
+          : '週總負荷銜接平穩，下週可依專項週期推進重量或技術難度。',
+      });
+    }
+    if (monotony > 2.0) {
+      items.push({
+        level: 'warn',
+        category: '高低起伏檢核',
+        title: `負荷單調性偏高（${monotony} > 2.0）`,
+        detail: '建議拉開高神經訓練日與活動度恢復日之負荷落差，落實高低交替原則。',
+      });
+    }
+    return items;
   }
 
   // 1. 週跑量遞增率檢核（與前一週比對）
@@ -572,7 +664,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       title: '本週未安排最高速度／步頻技術項目',
       detail:
         metrics.effectiveProfile === 'endurance'
-          ? `林子翔等耐力型選手（SRR ${metrics.srr.toFixed(2)}）全年皆須維持極速刺激；下週建議加入 4×40m 飛躍跑（#08）或陡坡衝刺（#10）以拓寬 ASR 儲備。`
+          ? `${athlete.name}（耐力型輪廓，SRR ${metrics.srr.toFixed(2)}）全年皆須維持極速刺激；下週建議加入 4×40m 飛躍跑（#08）或陡坡衝刺（#10）以拓寬 ASR 儲備。`
           : '下週建議於新鮮日或主課前穿插 1 次短距離飛躍跑（#08）或標誌盤步頻跑（#09），維持神經徵召效率。',
     });
   }
@@ -589,4 +681,101 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
   }
 
   return items;
+}
+
+/**
+ * 模組 C：計畫 vs 實測執行合規率 (Planned vs Actual Compliance)
+ * 比對指定週次 (weekStart ~ +6 天) 指派課表之計畫跑量／負荷 AU 與 training_logs 實測加總
+ * 門檻：<75% 執行不足、75–115% 達標、>115% 超量警示
+ */
+export function computeWeeklyCompliance(
+  assignedSheet,
+  trainingLogs = [],
+  athlete = null,
+  workouts = [],
+  weekStart = null
+) {
+  const startStr = weekStart || assignedSheet?.weekStart || new Date().toISOString().slice(0, 10);
+  const startDate = new Date(`${startStr}T00:00:00`);
+  const endDate = new Date(startDate.getTime() + 6 * 86400000);
+  const endStr = Number.isNaN(endDate.getTime()) ? startStr : endDate.toISOString().slice(0, 10);
+
+  const logs = Array.isArray(trainingLogs) ? trainingLogs : [];
+  const weekLogs = logs.filter((l) => {
+    const d = String(l?.date || '').slice(0, 10);
+    return d >= startStr && d <= endStr;
+  });
+
+  const actualKm = Number(
+    weekLogs.reduce((sum, l) => sum + (Number(l?.distanceKm) || 0), 0).toFixed(1)
+  );
+  const actualAu = Math.round(
+    weekLogs.reduce((sum, l) => {
+      if (Number(l?.srpeLoad) > 0) return sum + Number(l.srpeLoad);
+      const dur = Number(l?.durationMin) || 0;
+      const cr10 = Number(l?.cr10) || 0;
+      if (dur > 0 && cr10 > 0) return sum + dur * cr10;
+      if (Number(l?.effectiveLoad) > 0) return sum + Number(l.effectiveLoad) * 4;
+      if (Number(l?.trimp) > 0) return sum + Number(l.trimp) * 4;
+      return sum;
+    }, 0)
+  );
+
+  const payload = assignedSheet?.payload || (assignedSheet?.days ? assignedSheet : null);
+  if (!payload || !athlete) {
+    return {
+      hasPlan: false,
+      weekStart: startStr,
+      weekEnd: endStr,
+      plannedKm: 0,
+      actualKm,
+      plannedAu: 0,
+      actualAu,
+      primaryMetric: 'au',
+      compliancePct: null,
+      status: 'no_plan',
+      label: '未排課表',
+      logCount: weekLogs.length,
+    };
+  }
+
+  const planned = computeWeeklyAnalytics(payload, athlete, workouts);
+  const plannedKm = Number(planned.totalDistKm) || 0;
+  const plannedAu = Math.round(Number(planned.totalLoadAu) || 0);
+  const isDistance = (athlete.groupId || 'distance') === 'distance' && plannedKm > 0;
+  const primaryMetric = isDistance ? 'km' : 'au';
+
+  const denom = primaryMetric === 'km' ? plannedKm : plannedAu;
+  const numer = primaryMetric === 'km' ? actualKm : actualAu;
+  const compliancePct = denom > 0 ? Math.round((numer / denom) * 100) : null;
+
+  let status = 'no_plan';
+  let label = '尚無基準';
+  if (compliancePct !== null) {
+    if (compliancePct < 75) {
+      status = 'under';
+      label = '執行不足 (<75%)';
+    } else if (compliancePct > 115) {
+      status = 'over';
+      label = '超量警示 (>115%)';
+    } else {
+      status = 'on_target';
+      label = '達標 (75–115%)';
+    }
+  }
+
+  return {
+    hasPlan: true,
+    weekStart: startStr,
+    weekEnd: endStr,
+    plannedKm,
+    actualKm,
+    plannedAu,
+    actualAu,
+    primaryMetric,
+    compliancePct,
+    status,
+    label,
+    logCount: weekLogs.length,
+  };
 }

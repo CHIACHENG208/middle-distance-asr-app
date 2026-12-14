@@ -42,8 +42,48 @@ describe('PWA 離線桌面安裝資源與設定檢核', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
     expect(html).toContain('明德田徑訓練課表管理系統');
     expect(html).toContain('apple-mobile-web-app-capable');
+    expect(html).toContain('black-translucent');
+    expect(html).toContain('#111110');
     expect(html).toContain('apple-touch-icon.png');
     expect(html).toContain('viewport-fit=cover');
+  });
+
+  it('iOS PWA 全螢幕安全區與底部浮水印防護（safe-top / safe-bottom / safe-main-pb / 100dvh / 頂置 5 分頁）', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf-8');
+    expect(css).toContain('.safe-top');
+    expect(css).toContain('safe-area-inset-top');
+    expect(css).toContain('.safe-bottom');
+    expect(css).toContain('.safe-main-pb');
+    expect(css).toContain('calc(6rem + env(safe-area-inset-bottom, 0px))');
+
+    const athleteLayout = fs.readFileSync(
+      path.join(ROOT, 'src/layouts/AthleteLayout.jsx'),
+      'utf-8'
+    );
+    expect(athleteLayout).toContain('min-h-[100dvh]');
+    expect(athleteLayout).toContain('safe-top');
+    expect(athleteLayout).toContain('safe-main-pb');
+    expect(athleteLayout).toContain('sticky top-0 z-40');
+    expect(athleteLayout).not.toContain('fixed bottom-0');
+
+    const readJsxFiles = (dir) => {
+      if (!fs.existsSync(dir)) return '';
+      let content = '';
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) content += readJsxFiles(full);
+        else if (entry.name.endsWith('.jsx')) content += '\n' + fs.readFileSync(full, 'utf-8');
+      }
+      return content;
+    };
+
+    const coachLayout =
+      fs.readFileSync(path.join(ROOT, 'src/layouts/CoachLayout.jsx'), 'utf-8') +
+      readJsxFiles(path.join(ROOT, 'src/layouts/coach'));
+    expect(coachLayout).toContain('h-[100dvh]');
+    expect(coachLayout).toContain('safe-top');
+    expect(coachLayout).toContain('safe-bottom');
+    expect(coachLayout).toContain('safe-main-pb');
   });
 
   it('打包輸出 dist/ 具備 manifest.json 與 Workbox Service Worker 離線快取清單', () => {

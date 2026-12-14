@@ -11,12 +11,12 @@ export const DAYS_OF_WEEK = [
 export const SESSION_LABEL_OPTIONS = ['全隊訓練', '晨練', '上午', '下午', '夜間'];
 
 export const BLOCK_CATEGORIES = [
-  { id: 'warmup', label: '熱身', badgeClass: 'bg-amber-100 text-amber-900 border-amber-200' },
-  { id: 'main', label: '主課表', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200' },
-  { id: 'aux', label: '輔助訓練', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-  { id: 'cooldown', label: '緩和收操', badgeClass: 'bg-slate-200 text-slate-700 border-slate-300' },
-  { id: 'strength', label: '肌力體能', badgeClass: 'bg-violet-100 text-violet-800 border-violet-200' },
-  { id: 'custom', label: '自訂分類', badgeClass: 'bg-cyan-100 text-cyan-900 border-cyan-200' },
+  { id: 'warmup', label: '熱身', badgeClass: 'bg-sand-tint text-sand border-sand/35' },
+  { id: 'main', label: '主課表', badgeClass: 'bg-track-tint text-track border-track/35' },
+  { id: 'aux', label: '輔助訓練', badgeClass: 'bg-turf-tint text-turf border-turf/35' },
+  { id: 'cooldown', label: '緩和收操', badgeClass: 'bg-subtle text-ink border-line' },
+  { id: 'strength', label: '肌力體能', badgeClass: 'bg-sand-tint text-sand border-sand/40' },
+  { id: 'custom', label: '自訂分類', badgeClass: 'bg-paper text-ink border-line' },
 ];
 
 export const CUSTOM_INTENSITY_OPTIONS = [

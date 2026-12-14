@@ -1,0 +1,90 @@
+// 「今天」頁的資料模型（純函式）。
+// 「需要留意」只定義一次，全隊 KPI、留意名單、表格篩選都用這一個函式。
+import { computeWeeklyCompliance } from '../../../engine/analyticsEngine';
+import { evaluateQualifyingGap } from '../../../engine/seasonEngine';
+
+export function needsAttention(snap) {
+  const e = snap.phys.readinessEval;
+  return Boolean(e.isHardOverride || e.hasRed || e.isAlert || e.suggestedReadiness === 'fatigued');
+}
+
+export function attentionReason(snap) {
+  const e = snap.phys.readinessEval;
+  if (e.isHardOverride) return '身體不適提醒';
+  if (needsAttention(snap)) return '疲勞偏高';
+  return null;
+}
+
+/** 今天有沒有手動送出回報（Garmin 同步的紀錄不算） */
+export function hasCheckedInToday(athlete, today) {
+  return (athlete.trainingLog || []).some((log) => log.date === today && log.source === 'Manual');
+}
+
+export function summarizeRoster(snapshots, today) {
+  const total = snapshots.length;
+  const sumReadiness = snapshots.reduce((sum, s) => sum + s.phys.readinessEval.readinessScore, 0);
+  return {
+    total,
+    alertCount: snapshots.filter(needsAttention).length,
+    avgReadiness: total ? Math.round(sumReadiness / total) : 0,
+    boundGarmin: snapshots.filter((s) => Boolean(s.athlete.hasGarminKey || s.athlete.intervalsApiKey)).length,
+    checkedInCount: snapshots.filter((s) => hasCheckedInToday(s.athlete, today)).length,
+  };
+}
+
+/** 排序：需要留意的排前面，其次依號碼布，沒有號碼布就依準備度 */
+function compareRows(a, b) {
+  if (a.attention !== b.attention) return a.attention ? -1 : 1;
+  const seatA = String(a.athlete.classSeat || '');
+  const seatB = String(b.athlete.classSeat || '');
+  if (seatA && seatB) return seatA.localeCompare(seatB);
+  return a.phys.readinessEval.readinessScore - b.phys.readinessEval.readinessScore;
+}
+
+/**
+ * 組出名單列。options: { today, weekStart, workouts, getSheet, competitionResults, standards }
+ */
+export function buildRosterRows(snapshots, options) {
+  const { today, weekStart, workouts, getSheet, competitionResults, standards } = options;
+
+  const resultsByAthlete = new Map();
+  for (const r of competitionResults || []) {
+    const aid = r.athlete_id || r.athleteId;
+    if (!aid) continue;
+    resultsByAthlete.set(aid, [...(resultsByAthlete.get(aid) || []), r]);
+  }
+
+  return snapshots
+    .map((snap) => {
+      const { athlete } = snap;
+      const sheet = getSheet?.(athlete.id, weekStart) || null;
+      const ownResults = [
+        ...(resultsByAthlete.get(athlete.id) || []),
+        ...(athlete.specialtyMetrics?.competitionResults || []),
+      ];
+      return {
+        ...snap,
+        attention: needsAttention(snap),
+        reason: attentionReason(snap),
+        checkedIn: hasCheckedInToday(athlete, today),
+        compliance: computeWeeklyCompliance(sheet, athlete.trainingLog, athlete, workouts, weekStart),
+        qualGap: evaluateQualifyingGap({
+          athlete,
+          event: athlete.mainEvent,
+          results: ownResults,
+          standards,
+        }),
+      };
+    })
+    .sort(compareRows);
+}
+
+/** 依組別、年級、是否只看需要留意的人做篩選 */
+export function filterRows(rows, { groupFilter = 'all', gradeFilter = 'all', alertOnly = false }) {
+  return rows.filter(
+    (r) =>
+      (groupFilter === 'all' || (r.athlete.groupId || 'distance') === groupFilter) &&
+      (gradeFilter === 'all' || (r.athlete.grade || '') === gradeFilter) &&
+      (!alertOnly || r.attention)
+  );
+}

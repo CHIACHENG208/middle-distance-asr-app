@@ -1,11 +1,30 @@
-import { createClient } from '@supabase/supabase-js';
+import { assertCanAccessAthlete, verifyCaller } from './_lib/verifyCaller.mjs';
 
-function getEnv(key) {
-  return globalThis.Netlify?.env?.get?.(key) ?? process.env[key] ?? '';
+function calcEwmaSnapshot(values = []) {
+  const kA = 2 / (7 + 1);
+  const kC = 2 / (28 + 1);
+  let acute = 0;
+  let chronic = 0;
+  for (let i = 0; i < values.length; i += 1) {
+    const v = Math.max(0, Number(values[i]) || 0);
+    if (i === 0) {
+      acute = v;
+      chronic = v;
+    } else {
+      acute = v * kA + acute * (1 - kA);
+      chronic = v * kC + chronic * (1 - kC);
+    }
+  }
+  const ratio = chronic > 0 ? acute / chronic : 0;
+  return {
+    acute: Number(acute.toFixed(1)),
+    chronic: Number(chronic.toFixed(1)),
+    ratio: Number(ratio.toFixed(2)),
+  };
 }
 
 /**
- * 伺服器端精確指數衰減 PMC 與男女分式 Banister TRIMP 重算核心
+ * 伺服器端精確指數衰減 PMC、有無手錶雙軌平權 (TRIMP / sRPE÷4.0) 與三軌 EWMA 重算核心 (BUG-P1-6)
  */
 export function recalculatePmcSeries(
   logs = [],
@@ -23,11 +42,22 @@ export function recalculatePmcSeries(
     String(a.log_date || a.date || '').localeCompare(String(b.log_date || b.date || ''))
   );
 
+  const srpeDaily = [];
+  const pvlDaily = [];
+  const selDaily = [];
+
   const series = sorted.map((entry) => {
     const dur = Number(entry.duration_min ?? entry.durationMin) || 0;
     const avgHr = Number(entry.avg_hr ?? entry.avgHr) || 0;
-    let trimp = Number(entry.trimp);
+    const cr10 = Math.max(0, Math.min(10, Number(entry.cr10) || 0));
+    const rawSrpe =
+      Number(entry.srpe_load ?? entry.srpeLoad) > 0
+        ? Number(entry.srpe_load ?? entry.srpeLoad)
+        : dur > 0 && cr10 > 0
+          ? Number((cr10 * dur).toFixed(1))
+          : 0;
 
+    let trimp = Number(entry.trimp);
     if (!Number.isFinite(trimp) || trimp <= 0) {
       if (dur > 0 && avgHr > rhr && hrMax > rhr) {
         const dHr = Math.max(0, Math.min(1, (avgHr - rhr) / (hrMax - rhr)));
@@ -37,14 +67,26 @@ export function recalculatePmcSeries(
       }
     }
 
-    ctl = ctl + (trimp - ctl) * kCtl;
-    atl = atl + (trimp - atl) * kAtl;
+    // 無手錶心率資料時，自動改採 sRPE / 4.0 等效負荷補位，不再歸零
+    const hasHrLoad = trimp > 0;
+    const effectiveLoad = hasHrLoad ? trimp : rawSrpe > 0 ? rawSrpe / 4.0 : 0;
+    const loadSource = hasHrLoad ? 'HR' : rawSrpe > 0 ? 'sRPE' : 'HR';
+
+    srpeDaily.push(rawSrpe);
+    pvlDaily.push(Number(entry.plyo_pvl ?? entry.plyoPvl) || 0);
+    selDaily.push(Number(entry.sprint_sel ?? entry.sprintSel) || 0);
+
+    ctl = ctl + (effectiveLoad - ctl) * kCtl;
+    atl = atl + (effectiveLoad - atl) * kAtl;
     const tsb = ctl - atl;
     const acwr = ctl > 0 ? atl / ctl : 0;
 
     return {
       ...entry,
       trimp: Number(trimp.toFixed(1)),
+      srpe_load: Number(rawSrpe.toFixed(1)),
+      effective_load: Number(effectiveLoad.toFixed(1)),
+      load_source: loadSource,
       ctl: Number(ctl.toFixed(1)),
       atl: Number(atl.toFixed(1)),
       tsb: Number(tsb.toFixed(1)),
@@ -57,6 +99,7 @@ export function recalculatePmcSeries(
     atl: Number(atl.toFixed(1)),
     tsb: Number((ctl - atl).toFixed(1)),
     acwr: ctl > 0 ? Number((atl / ctl).toFixed(2)) : 0,
+    load_source: 'HR',
   };
 
   return {
@@ -66,6 +109,12 @@ export function recalculatePmcSeries(
       atl: latest.atl,
       tsb: latest.tsb,
       acwr: latest.acwr,
+      loadSource: latest.load_source || 'HR',
+    },
+    threeTrackEwma: {
+      srpe: calcEwmaSnapshot(srpeDaily),
+      pvl: calcEwmaSnapshot(pvlDaily),
+      sel: calcEwmaSnapshot(selDaily),
     },
     series,
   };
@@ -74,6 +123,14 @@ export function recalculatePmcSeries(
 export default async (req) => {
   if (req.method !== 'POST') {
     return Response.json({ error: '僅支援 POST 請求' }, { status: 405 });
+  }
+
+  const caller = await verifyCaller(req);
+  if (!caller.ok) {
+    return Response.json(
+      { error: caller.error || '未提供有效憑證', code: caller.code },
+      { status: caller.status || 401 }
+    );
   }
 
   try {
@@ -88,20 +145,16 @@ export default async (req) => {
       sex = 'male',
     } = body || {};
 
-    const supabaseUrl = (getEnv('SUPABASE_URL') || getEnv('VITE_SUPABASE_URL') || '')
-      .trim()
-      .replace(/\/rest\/v1\/?$/i, '')
-      .replace(/\/+$/, '');
-    const supabaseServiceKey = (
-      getEnv('SUPABASE_SERVICE_ROLE_KEY') ||
-      getEnv('SUPABASE_ANON_KEY') ||
-      getEnv('VITE_SUPABASE_ANON_KEY') ||
-      ''
-    ).trim();
+    if (athleteId) {
+      const canAccess = await assertCanAccessAthlete(caller, athleteId, { allowPhysio: false });
+      if (!canAccess) {
+        return Response.json({ error: '無權限重算此選手之負荷曲線' }, { status: 403 });
+      }
+    }
 
     // 雲端模式：依 athleteId 從 Supabase 讀取所有日誌並批次重寫 PMC 欄位
-    if (supabaseUrl && supabaseServiceKey && athleteId && !Array.isArray(logs)) {
-      const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    if (athleteId && !Array.isArray(logs)) {
+      const supabase = caller.adminDb;
 
       const [{ data: athleteRow }, { data: dbLogs, error: logErr }] = await Promise.all([
         supabase
@@ -113,6 +166,7 @@ export default async (req) => {
           .from('training_logs')
           .select('*')
           .eq('athlete_id', athleteId)
+          .is('deleted_at', null)
           .order('log_date', { ascending: true }),
       ]);
 
@@ -157,7 +211,7 @@ export default async (req) => {
       });
     }
 
-    // 本機／直接運算模式
+    // 直接運算模式（仍須已通過 verifyCaller 驗證）
     const result = recalculatePmcSeries(Array.isArray(logs) ? logs : [], {
       initialCtl,
       initialAtl,
@@ -171,8 +225,9 @@ export default async (req) => {
       ...result,
     });
   } catch (err) {
+    console.error('[recalc-pmc] internal error:', err?.message || 'unknown');
     return Response.json(
-      { error: err?.message || '重算 PMC 負荷指標失敗' },
+      { error: '重算 PMC 負荷指標失敗，請稍後再試' },
       { status: 500 }
     );
   }

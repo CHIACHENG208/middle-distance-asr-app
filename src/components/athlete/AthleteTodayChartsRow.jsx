@@ -1,0 +1,281 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Activity, ArrowRight, HeartPulse, TrendingUp } from 'lucide-react';
+
+export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }) {
+  const { pmc, hrv, hooper, srpeDistribution, hasWearableData } = fullPhysiology;
+
+  const chartLogs = pmc.history.slice(-14);
+  const maxPmcAxis = Math.max(
+    80,
+    ...chartLogs.map((d) => Math.max(d.ctl, d.atl, (d.effectiveLoad ?? d.trimp ?? 0) / 1.8))
+  );
+
+  const swcMin = Math.max(20, hrv.mean60 - 2.2 * hrv.sd60);
+  const swcMax = hrv.mean60 + 2.2 * hrv.sd60;
+  const toSwcPct = (val) =>
+    Math.max(2, Math.min(98, ((val - swcMin) / Math.max(1, swcMax - swcMin)) * 100));
+
+  const toAcwrPct = (val) => Math.max(2, Math.min(98, ((val - 0.4) / 1.4) * 100));
+
+  return (
+    <section className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      {/* 圖表 A：近 14 日雙軌 PMC 趨勢圖（NYT 降噪灰底＋單一跑道磚紅高亮） */}
+      <div className="field-sheet p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <TrendingUp className="w-4 h-4 text-track" />
+            <h2 className="text-xs sm:text-sm font-bold text-ink">
+              近 14 日體能與疲勞趨勢 ({pmc.primaryLoadSource === 'HR' ? '心率 PMC' : 'sRPE-PMC'})
+            </h2>
+          </div>
+          <Link
+            to="/athlete/analytics"
+            className="inline-flex items-center gap-0.5 text-[11px] font-bold text-track hover:underline"
+          >
+            完整分析
+            <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+
+        {chartLogs.length === 0 ? (
+          <div className="h-36 rounded-xs bg-paper border border-line flex items-center justify-center text-xs text-muted">
+            尚無歷史訓練紀錄，完成第一次練後回報後自動繪製趨勢
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <svg viewBox="0 0 320 132" className="w-full h-36 select-none">
+              {[0, 0.5, 1].map((r, idx) => {
+                const y = 108 - r * 88;
+                return (
+                  <g key={idx}>
+                    <line
+                      x1="28"
+                      y1={y}
+                      x2="310"
+                      y2={y}
+                      stroke="#DDD8CE"
+                      strokeDasharray={idx === 0 ? undefined : '3 3'}
+                    />
+                    <text x="24" y={y + 3} textAnchor="end" className="fill-[#5C5852] text-[9px] font-mono">
+                      {Math.round(maxPmcAxis * r)}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {chartLogs.map((d, idx) => {
+                const step = 282 / Math.max(1, chartLogs.length);
+                const cx = 28 + step * idx + step / 2;
+                const barW = Math.min(12, step * 0.55);
+                const loadVal = d.effectiveLoad ?? d.trimp ?? 0;
+                const h = Math.min(86, (loadVal / 1.8 / maxPmcAxis) * 88);
+                return (
+                  <g key={d.id || idx}>
+                    <rect
+                      x={cx - barW / 2}
+                      y={108 - h}
+                      width={barW}
+                      height={Math.max(1, h)}
+                      rx="1"
+                      fill="#DDD8CE"
+                    />
+                    {(idx === 0 || idx === chartLogs.length - 1 || idx % 3 === 0) && (
+                      <text x={cx} y="123" textAnchor="middle" className="fill-[#5C5852] text-[8px] font-mono">
+                        {String(d.date || '').slice(5)}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+
+              {chartLogs.length > 1 && (
+                <polyline
+                  fill="none"
+                  stroke="#111110"
+                  strokeWidth="2.2"
+                  points={chartLogs
+                    .map((d, idx) => {
+                      const step = 282 / chartLogs.length;
+                      return `${28 + step * idx + step / 2},${108 - (d.ctl / maxPmcAxis) * 88}`;
+                    })
+                    .join(' ')}
+                />
+              )}
+
+              {chartLogs.length > 1 && (
+                <polyline
+                  fill="none"
+                  stroke="#C83E2B"
+                  strokeWidth="2"
+                  strokeDasharray="4 2"
+                  points={chartLogs
+                    .map((d, idx) => {
+                      const step = 282 / chartLogs.length;
+                      return `${28 + step * idx + step / 2},${108 - (d.atl / maxPmcAxis) * 88}`;
+                    })
+                    .join(' ')}
+                />
+              )}
+            </svg>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold num-precision">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1 text-ink">
+                  <span className="w-3 h-0.5 bg-ink" />
+                  CTL {pmc.ctl}
+                </span>
+                <span className="inline-flex items-center gap-1 text-track">
+                  <span className="w-3 h-0.5 bg-track" />
+                  ATL {pmc.atl}
+                </span>
+                <span className="inline-flex items-center gap-1 text-muted">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-line" />
+                  {pmc.primaryLoadSource === 'HR' ? 'TRIMP' : '主觀 sRPE'}
+                </span>
+              </div>
+              <span className="text-muted">
+                TSB {pmc.tsb >= 0 ? '+' : ''}
+                {pmc.tsb}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 圖表 B：有手錶顯示 HRV SWC + ACWR；無手錶自動適配為 Hooper 恢復 + sRPE 分佈 + ACWR */}
+      <div className="field-sheet p-4 flex flex-col justify-between space-y-4 num-precision">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs sm:text-sm font-bold text-ink">
+            {hasWearableData ? '恢復通道與負荷平衡儀表' : '身心恢復與主觀負荷分佈'}
+          </h2>
+          <span className="font-mono text-[11px] text-muted">
+            {hasWearableData ? '即時常模對照' : 'Hooper / sRPE 平權視角'}
+          </span>
+        </div>
+
+        <div className="space-y-4">
+          {hasWearableData && ui.show_hrv ? (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-ink flex items-center gap-1">
+                  <HeartPulse className="w-3.5 h-3.5 text-track" />
+                  晨間 HRV (SWC 常模)
+                </span>
+                <span className={`font-mono font-extrabold ${hrv.hrvStatus === 'red' ? 'text-track' : 'text-turf'}`}>
+                  {hrv.todayRmssd} ms
+                </span>
+              </div>
+              <div className="relative h-5 rounded-xs bg-subtle border border-line overflow-hidden">
+                <div
+                  style={{
+                    left: `${toSwcPct(hrv.swcLow)}%`,
+                    width: `${Math.max(8, toSwcPct(hrv.swcHigh) - toSwcPct(hrv.swcLow))}%`,
+                  }}
+                  className="absolute top-0 bottom-0 bg-turf/25 border-x border-turf/50"
+                />
+                <div
+                  style={{ left: `${toSwcPct(hrv.todayRmssd)}%` }}
+                  className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3.5 rounded-xs border border-white ${
+                    hrv.hrvStatus === 'red' ? 'bg-track' : 'bg-ink'
+                  }`}
+                />
+              </div>
+              <div className="flex items-center justify-between font-mono text-[10px] text-muted">
+                <span>下限 ({hrv.swcLow})</span>
+                <span className="font-bold text-turf">常模 {hrv.swcLow}–{hrv.swcHigh} ms</span>
+                <span>上限 ({hrv.swcHigh})</span>
+              </div>
+            </div>
+          ) : !hasWearableData ? (
+            <div className="space-y-2.5">
+              <div className="p-2.5 rounded-xs bg-paper border border-line space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-ink flex items-center gap-1">
+                    <Activity className="w-3.5 h-3.5 text-track" />
+                    Hooper 身心恢復指標
+                  </span>
+                  <span className="font-mono font-extrabold text-ink">
+                    {hooper.hasData ? `${hooper.total} / 20` : '待填寫微問卷'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-4 gap-1 text-center font-mono text-[10px]">
+                  <div className="bg-surface rounded-xs py-1 border border-line">睡眠 {hooper.sleep}</div>
+                  <div className="bg-surface rounded-xs py-1 border border-line">疲勞 {hooper.fatigue}</div>
+                  <div className="bg-surface rounded-xs py-1 border border-line">痠痛 {hooper.doms}</div>
+                  <div className="bg-surface rounded-xs py-1 border border-line">壓力 {hooper.stress}</div>
+                </div>
+              </div>
+
+              {srpeDistribution.totalAu > 0 && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-ink">
+                    <span>近期 sRPE 主觀強度分佈</span>
+                    <span className="font-mono text-muted">累計 {srpeDistribution.totalAu} AU</span>
+                  </div>
+                  <div className="h-3 w-full rounded-xs bg-subtle overflow-hidden flex border border-line">
+                    {srpeDistribution.zones.map(
+                      (z) =>
+                        z.pct > 0 && (
+                          <div key={z.id} style={{ width: `${z.pct}%` }} className={z.color} title={`${z.label}: ${z.pct}%`} />
+                        )
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2 font-mono text-[10px] text-muted">
+                    {srpeDistribution.zones
+                      .filter((z) => z.pct > 0)
+                      .map((z) => (
+                        <span key={z.id}>
+                          {z.label.split(' ')[0]} {z.pct}%
+                        </span>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : null}
+
+          {ui.show_acwr && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-ink">急慢負荷比 (ACWR)</span>
+                <span
+                  className={`font-mono font-extrabold ${
+                    pmc.acwr > thresholds.acwr_danger
+                      ? 'text-track'
+                      : pmc.acwr > thresholds.acwr_warning
+                        ? 'text-sand'
+                        : 'text-turf'
+                  }`}
+                >
+                  {pmc.acwr.toFixed(2)}
+                </span>
+              </div>
+              <div className="relative h-5 rounded-xs overflow-hidden flex border border-line">
+                <div style={{ width: `${toAcwrPct(0.8)}%` }} className="bg-subtle" />
+                <div
+                  style={{ width: `${toAcwrPct(thresholds.acwr_warning) - toAcwrPct(0.8)}%` }}
+                  className="bg-turf/30"
+                />
+                <div
+                  style={{ width: `${toAcwrPct(thresholds.acwr_danger) - toAcwrPct(thresholds.acwr_warning)}%` }}
+                  className="bg-sand/35"
+                />
+                <div className="flex-1 bg-track/35" />
+                <div
+                  style={{ left: `${toAcwrPct(pmc.acwr)}%` }}
+                  className="absolute top-0 bottom-0 w-1 -translate-x-1/2 bg-ink"
+                />
+              </div>
+              <div className="flex items-center justify-between font-mono text-[10px] text-muted">
+                <span>0.80 安全</span>
+                <span>警戒 {thresholds.acwr_warning}</span>
+                <span>危險 {thresholds.acwr_danger}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

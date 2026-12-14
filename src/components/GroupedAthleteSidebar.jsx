@@ -3,10 +3,10 @@ import { ChevronDown, ChevronRight, Search, UserPlus } from 'lucide-react';
 import { GROUP_BADGE_DARK } from '../data/defaultGroups';
 
 const READINESS_DOT = {
-  green: 'bg-emerald-400',
-  normal: 'bg-sky-400',
-  amber: 'bg-amber-400',
-  red: 'bg-rose-500',
+  green: 'bg-[#5EEAD4]',
+  normal: 'bg-white/75',
+  amber: 'bg-split',
+  red: 'bg-track',
 };
 
 export default function GroupedAthleteSidebar({
@@ -18,21 +18,30 @@ export default function GroupedAthleteSidebar({
 }) {
   const [search, setSearch] = useState('');
   const [activeGroupFilter, setActiveGroupFilter] = useState('all');
+  const [activeGradeFilter, setActiveGradeFilter] = useState('all');
   const [collapsed, setCollapsed] = useState({});
+
+  const availableGrades = useMemo(() => {
+    const order = ['國一', '國二', '國三', '公開'];
+    const found = new Set(teamSnapshots.map(({ athlete }) => athlete.grade).filter(Boolean));
+    return order.filter((g) => found.has(g)).concat([...found].filter((g) => !order.includes(g)));
+  }, [teamSnapshots]);
 
   const filteredSnapshots = useMemo(() => {
     const q = search.trim().toLowerCase();
     return teamSnapshots.filter(({ athlete }) => {
       const gId = athlete.groupId || 'distance';
       const matchGroup = activeGroupFilter === 'all' || gId === activeGroupFilter;
+      const matchGrade = activeGradeFilter === 'all' || (athlete.grade || '') === activeGradeFilter;
       const matchText =
         !q ||
         athlete.name.toLowerCase().includes(q) ||
+        String(athlete.classSeat || '').toLowerCase().includes(q) ||
         String(athlete.mainEvent || '').toLowerCase().includes(q) ||
         String(athlete.grade || '').toLowerCase().includes(q);
-      return matchGroup && matchText;
+      return matchGroup && matchGrade && matchText;
     });
-  }, [teamSnapshots, search, activeGroupFilter]);
+  }, [teamSnapshots, search, activeGroupFilter, activeGradeFilter]);
 
   const groupedList = useMemo(() => {
     const visibleGroups =
@@ -55,40 +64,71 @@ export default function GroupedAthleteSidebar({
     <div className="p-3 flex-1 flex flex-col min-h-0">
       {/* 標題與新增選手鈕 */}
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-bold text-slate-400 tracking-wide">
-          選手列表 ({filteredSnapshots.length})
+        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-white/55">
+          ROSTER ({filteredSnapshots.length})
         </span>
         <button
           type="button"
           onClick={onAddAthlete}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-400 hover:text-blue-300"
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-split hover:text-white"
         >
           <UserPlus className="w-3 h-3" />
           新增
         </button>
       </div>
 
-      {/* 搜尋框 */}
+      {/* 搜尋框（支援姓名、班級座號、主項） */}
       <div className="relative mb-2">
-        <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-3.5 h-3.5 text-white/45 absolute left-2.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
-          placeholder="搜尋選手或項目..."
+          placeholder="搜尋姓名、座號或項目..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+          className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white/5 border border-white/15 rounded-xs text-white placeholder-white/40 focus:outline-none focus:border-track"
         />
       </div>
 
-      {/* 組別快篩膠囊（全部 | 中長跑 | 短跑 | 跳部 ...） */}
+      {/* 年級快篩膠囊（國一 / 國二 / 國三 / 公開） */}
+      {availableGrades.length > 1 && (
+        <div className="flex flex-wrap gap-1 mb-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveGradeFilter('all')}
+            className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold transition ${
+              activeGradeFilter === 'all'
+                ? 'bg-track text-white'
+                : 'bg-white/10 text-white/65 hover:text-white'
+            }`}
+          >
+            全
+          </button>
+          {availableGrades.map((gr) => (
+            <button
+              key={gr}
+              type="button"
+              onClick={() => setActiveGradeFilter(gr)}
+              className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold transition ${
+                activeGradeFilter === gr
+                  ? 'bg-track text-white'
+                  : 'bg-white/10 text-white/65 hover:text-white'
+              }`}
+            >
+              {gr}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* 組別快篩膠囊 */}
       <div className="flex flex-wrap gap-1 mb-2.5">
         <button
           type="button"
           onClick={() => setActiveGroupFilter('all')}
-          className={`px-2 py-0.5 rounded text-[11px] font-bold transition ${
+          className={`px-2 py-0.5 rounded-xs text-[11px] font-bold transition ${
             activeGroupFilter === 'all'
-              ? 'bg-blue-600 text-white'
-              : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+              ? 'bg-white text-ink'
+              : 'bg-white/10 text-white/65 hover:text-white'
           }`}
         >
           全部
@@ -98,10 +138,10 @@ export default function GroupedAthleteSidebar({
             key={g.id}
             type="button"
             onClick={() => setActiveGroupFilter(g.id)}
-            className={`px-2 py-0.5 rounded text-[11px] font-bold transition ${
+            className={`px-2 py-0.5 rounded-xs text-[11px] font-bold transition ${
               activeGroupFilter === g.id
-                ? 'bg-blue-600 text-white'
-                : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                ? 'bg-white text-ink'
+                : 'bg-white/10 text-white/65 hover:text-white'
             }`}
           >
             {g.short_name}
@@ -120,23 +160,23 @@ export default function GroupedAthleteSidebar({
               <button
                 type="button"
                 onClick={() => toggleGroup(group.id)}
-                className="w-full flex items-center justify-between px-1.5 py-1 rounded text-[11px] font-bold text-slate-300 hover:text-white hover:bg-slate-800/70 transition"
+                className="w-full flex items-center justify-between px-1.5 py-1 rounded-xs text-[11px] font-bold text-white/80 hover:text-white hover:bg-white/10 transition"
               >
                 <span className="flex items-center gap-1 min-w-0">
                   {isClosed ? (
-                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-white/50" />
                   ) : (
-                    <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0 text-white/50" />
                   )}
                   <span className="truncate">{group.name}</span>
                   {group.alertCount > 0 && (
                     <span
-                      className="w-2 h-2 rounded-full bg-rose-500 shrink-0"
+                      className="w-2 h-2 rounded-xs bg-split shrink-0"
                       title={`本組有 ${group.alertCount} 位選手觸發疲勞／ACWR 警戒`}
                     />
                   )}
                 </span>
-                <span className={`px-1.5 py-0 rounded border text-[10px] tabular-nums ${badgeCls}`}>
+                <span className={`px-1.5 py-0 rounded-xs border font-mono text-[10px] num-precision ${badgeCls}`}>
                   {group.members.length}
                 </span>
               </button>
@@ -144,7 +184,7 @@ export default function GroupedAthleteSidebar({
               {!isClosed && (
                 <div className="space-y-1 pl-1">
                   {group.members.length === 0 ? (
-                    <div className="px-2.5 py-1.5 text-[11px] text-slate-500">
+                    <div className="px-2.5 py-1.5 text-[11px] text-white/45">
                       尚無此組選手
                     </div>
                   ) : (
@@ -158,29 +198,29 @@ export default function GroupedAthleteSidebar({
                           key={athlete.id}
                           type="button"
                           onClick={() => onSelectAthlete(athlete.id)}
-                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-xs transition ${
+                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xs text-left text-xs transition ${
                             active
-                              ? 'bg-blue-600/20 text-blue-200 border border-blue-500/50'
-                              : 'hover:bg-slate-800 text-slate-300 border border-transparent'
+                              ? 'bg-track/25 text-white border-l-2 border-l-track border border-track/60'
+                              : 'hover:bg-white/10 text-white/80 border border-transparent'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span
-                              className={`w-2 h-2 rounded-full shrink-0 ${dotCls}`}
+                              className={`w-2 h-2 rounded-xs shrink-0 ${dotCls}`}
                               title={`準備度 ${phys.readinessEval.readinessScore}/100`}
                             />
                             <span className="font-bold truncate">{athlete.name}</span>
                             {athlete.grade && (
-                              <span className="text-[10px] text-slate-400 shrink-0">
+                              <span className="text-[10px] text-white/50 shrink-0">
                                 {athlete.grade}
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-1 shrink-0 tabular-nums">
-                            <span className="text-[10px] text-slate-400">
+                          <div className="flex items-center gap-1 shrink-0 num-precision">
+                            <span className="font-mono text-[10px] text-white/60">
                               {phys.readinessEval.readinessScore}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">
+                            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-xs bg-white/10 text-white/85 font-semibold">
                               {athlete.mainEvent}
                             </span>
                           </div>
