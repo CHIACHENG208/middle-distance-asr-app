@@ -6,6 +6,7 @@ import {
   getBlockCategoryLabel,
   normalizeWeeklyPlan,
 } from '../data/defaultWeeklyPlan';
+import { todayTaipei } from '../utils/taipeiDate';
 
 /**
  * 依據課表屬性與選手配速，精準估算單一課表之跑量 (公尺)、持續時間 (分鐘)、訓練負荷 (sRPE AU) 與強度分區
@@ -695,7 +696,7 @@ export function computeWeeklyCompliance(
   workouts = [],
   weekStart = null
 ) {
-  const startStr = weekStart || assignedSheet?.weekStart || new Date().toISOString().slice(0, 10);
+  const startStr = weekStart || assignedSheet?.weekStart || todayTaipei();
   const startDate = new Date(`${startStr}T00:00:00`);
   const endDate = new Date(startDate.getTime() + 6 * 86400000);
   const endStr = Number.isNaN(endDate.getTime()) ? startStr : endDate.toISOString().slice(0, 10);

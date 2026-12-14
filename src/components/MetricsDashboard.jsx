@@ -19,6 +19,7 @@ export default function MetricsDashboard({
   athlete,
   masMetrics,
   thresholds,
+  uiMode = 'simple',
   chartPresets = {},
   onUpdateChartPresets,
   readOnlyCoachFields = false,
@@ -33,6 +34,13 @@ export default function MetricsDashboard({
 }) {
   const [subTab, setSubTab] = useState('pmc');
   const [loadMode, setLoadMode] = useState('auto'); // 'auto' | 'srpe'
+
+  const visibleTabs = useMemo(
+    () => (uiMode === 'advanced' ? SUB_TABS : SUB_TABS.filter((t) => t.id !== 'toolbox')),
+    [uiMode]
+  );
+  const effectiveSubTab =
+    uiMode !== 'advanced' && subTab === 'toolbox' ? 'pmc' : subTab;
 
   const analytics = useMemo(
     () => computeFullAthleteAnalytics(athlete, { thresholds, loadMode }),
@@ -82,10 +90,14 @@ export default function MetricsDashboard({
         isSyncing={isSyncing}
       />
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 border border-line bg-surface divide-x divide-y sm:divide-y-0 divide-line rounded-xs overflow-hidden">
-        {SUB_TABS.map((t) => {
+      <div
+        className={`grid grid-cols-2 ${
+          visibleTabs.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
+        } border border-line bg-surface divide-x divide-y sm:divide-y-0 divide-line rounded-xs overflow-hidden`}
+      >
+        {visibleTabs.map((t) => {
           const Icon = t.icon;
-          const active = subTab === t.id;
+          const active = effectiveSubTab === t.id;
           return (
             <button
               key={t.id}
@@ -104,8 +116,9 @@ export default function MetricsDashboard({
         })}
       </div>
 
-      {subTab === 'pmc' && (
+      {effectiveSubTab === 'pmc' && (
         <PmcLoadPanel
+          key={analytics.athlete.id}
           analytics={analytics}
           loadMode={loadMode}
           onChangeLoadMode={setLoadMode}
@@ -120,16 +133,25 @@ export default function MetricsDashboard({
         />
       )}
 
-      {subTab === 'dynamics' && (
-        <RecoveryDynamicsPanel analytics={analytics} onUpdateField={updateField} />
+      {effectiveSubTab === 'dynamics' && (
+        <RecoveryDynamicsPanel
+          key={analytics.athlete.id}
+          analytics={analytics}
+          onUpdateField={updateField}
+        />
       )}
 
-      {subTab === 'gear' && (
-        <GearInjuryPanel analytics={analytics} onUpdateField={updateField} />
+      {effectiveSubTab === 'gear' && (
+        <GearInjuryPanel
+          key={analytics.athlete.id}
+          analytics={analytics}
+          onUpdateField={updateField}
+        />
       )}
 
-      {subTab === 'toolbox' && (
+      {effectiveSubTab === 'toolbox' && (
         <ScienceToolboxPanel
+          key={analytics.athlete.id}
           analytics={analytics}
           masMetrics={masMetrics}
           onUpdateField={updateField}

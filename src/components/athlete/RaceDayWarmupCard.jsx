@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckSquare, ChevronDown, ChevronUp, Clock, Flag, Square, Timer } from 'lucide-react';
+import { CheckSquare, ChevronDown, ChevronUp, Flag, Square, Timer } from 'lucide-react';
 import { computeRaceDayTimeline } from '../../engine/seasonEngine';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 const RACE_DAY_STORAGE_PREFIX = 'md_raceday_plan_v1_';
 
@@ -13,7 +14,7 @@ export default function RaceDayWarmupCard({
 
   // 檢查未來 3 天內是否有賽事，若有則自動凸顯提示
   const imminentMeet = useMemo(() => {
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = todayTaipei();
     return (Array.isArray(competitions) ? competitions : []).find((c) => {
       if (!c?.date) return false;
       const diffDays =

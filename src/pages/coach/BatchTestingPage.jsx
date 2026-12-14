@@ -21,6 +21,7 @@ import {
 import AssessmentHistoryChart from '../../components/testing/AssessmentHistoryChart';
 import SpecialtyAssessmentDrawer from '../../components/testing/SpecialtyAssessmentDrawer';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 const TEST_TYPES = [
   { id: 'fly30m', label: '30m 飛躍跑 (MSS)', unit: '秒 (s)', placeholder: '如 3.45', lowerIsBetter: true },
@@ -41,7 +42,7 @@ export default function BatchTestingPage() {
   } = useApp();
 
   const [testType, setTestType] = useState('fly30m');
-  const [testDate, setTestDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [testDate, setTestDate] = useState(() => todayTaipei());
   const [timingSource, setTimingSource] = useState('VIDEO_240');
   const [fps, setFps] = useState(240);
   const [surface, setSurface] = useState('hard');

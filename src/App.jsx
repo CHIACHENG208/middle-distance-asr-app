@@ -23,6 +23,8 @@ const CoachLayout = lazy(() => import('./layouts/CoachLayout'));
 const TeamOverviewPage = lazy(() => import('./pages/coach/TeamOverviewPage'));
 const WorkoutManagerPage = lazy(() => import('./pages/coach/WorkoutManagerPage'));
 const CoachWebSettingsPage = lazy(() => import('./pages/coach/CoachWebSettingsPage'));
+const SiteCopyEditorPage = lazy(() => import('./features/site-copy/editor/SiteCopyEditorPage'));
+const AthleteRecordsPage = lazy(() => import('./pages/athlete/AthleteRecordsPage'));
 const BatchTestingPage = lazy(() => import('./pages/coach/BatchTestingPage'));
 const TechnicalTrainingPage = lazy(() => import('./pages/coach/TechnicalTrainingPage'));
 const CompetitionResultsPage = lazy(() => import('./pages/coach/CompetitionResultsPage'));
@@ -170,6 +172,7 @@ function CoachMonitorRoute() {
       athlete={currentAthlete}
       masMetrics={currentMetrics}
       thresholds={appConfig.thresholds}
+      uiMode={appConfig.ui_mode || 'simple'}
       chartPresets={appConfig.chart_presets}
       onUpdateChartPresets={(partial) =>
         updateAppConfig(
@@ -199,39 +202,8 @@ function CoachGlossaryRoute() {
 }
 
 function AthleteAnalyticsRoute() {
-  const {
-    currentAthlete,
-    currentMetrics,
-    appConfig,
-    handleInlineUpdateAthlete,
-    handleAddManualTrainingLog,
-    handleDeleteTrainingLog,
-    importAthleteCsvLogs,
-    syncAthleteGarmin,
-    syncingAthleteId,
-    showToast,
-  } = useApp();
-
-  return (
-    <MetricsDashboard
-      athlete={currentAthlete}
-      masMetrics={currentMetrics}
-      thresholds={appConfig.thresholds}
-      chartPresets={appConfig.chart_presets}
-      readOnlyCoachFields={true}
-      onUpdateAthlete={handleInlineUpdateAthlete}
-      onAddTrainingLog={handleAddManualTrainingLog}
-      onDeleteTrainingLog={handleDeleteTrainingLog}
-      onImportCsvLogs={importAthleteCsvLogs}
-      onSyncGarmin={
-        appConfig.athlete_ui?.allow_self_sync !== false
-          ? () => syncAthleteGarmin(currentAthlete.id, 14)
-          : undefined
-      }
-      isSyncing={syncingAthleteId === currentAthlete?.id}
-      showToast={showToast}
-    />
-  );
+  const { currentAthlete } = useApp();
+  return <AthleteRecordsPage key={currentAthlete?.id} />;
 }
 
 function AthleteGlossaryRoute() {
@@ -415,6 +387,7 @@ function AppShell() {
             <Route path="monitor" element={<CoachMonitorRoute />} />
             <Route path="glossary" element={<CoachGlossaryRoute />} />
             <Route path="settings" element={<CoachWebSettingsPage />} />
+            <Route path="copy" element={<SiteCopyEditorPage />} />
           </Route>
 
           {/* 選手端手機介面路由 (/athlete/*，5 大分頁，教練亦可使用預覽模式檢視) */}
@@ -439,7 +412,7 @@ function AppShell() {
                   !session
                     ? '/login'
                     : session.role === 'coach'
-                      ? '/coach/workouts'
+                      ? '/coach/overview'
                       : '/athlete/today'
                 }
                 replace

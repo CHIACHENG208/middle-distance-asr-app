@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Plus, ShieldAlert, TrendingUp, Upload } from 'lucide-react';
 import { parseExternalCsvActivities } from '../../engine/metricsEngine';
 import { PVL_DAILY_CAPS } from '../../engine/core/ewmaLoad';
+import { todayTaipei } from '../../utils/taipeiDate';
 import PmcActivityTable from './PmcActivityTable';
 
 const STATUS_PILL = {
@@ -26,7 +27,7 @@ export default function PmcLoadPanel({
   const { pmc, subjective } = analytics;
   const csvInputRef = useRef(null);
 
-  const [logDate, setLogDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [logDate, setLogDate] = useState(() => todayTaipei());
   const [logSource, setLogSource] = useState(analytics.hasWearableData ? 'Garmin' : '手動登錄');
   const [logShoeId, setLogShoeId] = useState(analytics.athlete.gear?.[0]?.id || '');
   const [logNote, setLogNote] = useState('專項間歇 / 有氧訓練');

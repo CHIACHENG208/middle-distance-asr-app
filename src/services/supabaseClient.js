@@ -3,6 +3,7 @@ import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroup
 import { JUMP_WORKOUTS } from '../data/jumpWorkouts';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import { parseTimeToSec } from '../engine/physiology';
+import { todayTaipei } from '../utils/taipeiDate';
 
 /**
  * 自動清理 Supabase Project URL 尾端誤填的 /rest/v1/ 或斜線，防止雙重路徑 404
@@ -350,7 +351,7 @@ export function dbLogToApp(row) {
 export function appLogToDb(athleteId, log, { includeV3Columns = true } = {}) {
   const payload = {
     athlete_id: athleteId,
-    log_date: log.date || new Date().toISOString().slice(0, 10),
+    log_date: log.date || todayTaipei(),
     source: log.source || 'Manual',
     title: log.note || log.title || '一般訓練',
     distance_km: Number(log.distanceKm) > 0 ? Number(log.distanceKm) : null,
@@ -929,7 +930,7 @@ export async function updateTrainingLogByRef(athleteId, { id, externalId } = {},
 export async function saveDailyRedFlagLog(
   athleteId,
   {
-    logDate = new Date().toISOString().slice(0, 10),
+    logDate = todayTaipei(),
     hooperRaw = {},
     hooperTotal = null,
     redflags = {},

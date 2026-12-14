@@ -73,7 +73,7 @@ export default function PmcActivityTable({
                     </td>
                     <td className="py-2.5 px-2 whitespace-nowrap font-mono">
                       <div className="font-semibold text-ink">
-                        {row.avgHr} {row.maxHr ? `/ ${row.maxHr}` : ''} bpm
+                        {row.avgHr > 0 ? `${row.avgHr}${row.maxHr ? ` / ${row.maxHr}` : ''} bpm` : '--'}
                       </div>
                       {row.sessionEf && (
                         <div className="text-[11px] text-turf font-bold">

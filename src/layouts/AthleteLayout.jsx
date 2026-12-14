@@ -4,11 +4,11 @@ import {
   Activity,
   ArrowLeft,
   BarChart3,
-  BookOpen,
   CalendarDays,
   ClipboardCheck,
   FileText,
   Gauge,
+  HelpCircle,
   LogOut,
   Megaphone,
   Moon,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { NON_MEDICAL_NOTICE } from '../constants/legalTexts';
 import { useApp } from '../contexts/AppContext';
+import { useCopy } from '../features/site-copy/useCopy';
 import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
 
 export default function AthleteLayout() {
@@ -33,6 +34,7 @@ export default function AthleteLayout() {
     logout,
   } = useApp();
   const navigate = useNavigate();
+  const t = useCopy();
   const [swUpdatePending, setSwUpdatePending] = useState(false);
 
   useEffect(() => {
@@ -45,13 +47,12 @@ export default function AthleteLayout() {
   const isCoachPreview = session?.role === 'coach';
   const announcement = appConfig?.athlete_ui?.announcement?.trim();
 
-  // 頂部單行 5 等分主導覽（避開 iOS 底部 Home Indicator 與右下角浮水印遮蔽）
+  // 頂部單行 4 等分主導覽（避開 iOS 底部 Home Indicator 與右下角浮水印遮蔽）
   const tabs = [
-    { to: '/athlete/today', label: '今日狀態', icon: Activity },
-    { to: '/athlete/plan', label: '本週課表', icon: CalendarDays },
-    { to: '/athlete/checkin', label: '快速回報', icon: ClipboardCheck, featured: true },
-    { to: '/athlete/analytics', label: '訓練分析', icon: BarChart3 },
-    { to: '/athlete/glossary', label: '指標手冊', icon: BookOpen },
+    { to: '/athlete/today', label: t('athlete.nav.today'), icon: Activity },
+    { to: '/athlete/plan', label: t('athlete.nav.plan'), icon: CalendarDays },
+    { to: '/athlete/checkin', label: t('athlete.nav.checkin'), icon: ClipboardCheck, featured: true },
+    { to: '/athlete/analytics', label: t('athlete.nav.analytics'), icon: BarChart3 },
   ];
 
   return (
@@ -86,7 +87,7 @@ export default function AthleteLayout() {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/coach/workouts')}
+            onClick={() => navigate('/coach/overview')}
             className="inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-xs bg-surface text-ink font-bold hover:bg-paper"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -123,6 +124,14 @@ export default function AthleteLayout() {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <Link
+                to="/athlete/glossary"
+                className="w-9 h-9 min-h-[36px] rounded-xs bg-white/10 hover:bg-white/20 flex items-center justify-center"
+                title={t('athlete.nav.glossary')}
+                aria-label={t('athlete.nav.glossary')}
+              >
+                <HelpCircle className="w-4 h-4 text-white/85" />
+              </Link>
               <button
                 type="button"
                 onClick={() => setDarkMode((v) => !v)}
@@ -152,12 +161,12 @@ export default function AthleteLayout() {
           </div>
         </header>
 
-        {/* 5 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
+        {/* 4 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
         <nav
           aria-label="選手功能分頁"
           className="athlete-top-tabs bg-surface border-b-2 border-ink shadow-xs"
         >
-          <div className="max-w-3xl mx-auto grid grid-cols-5 divide-x divide-line/60">
+          <div className="max-w-3xl mx-auto grid grid-cols-4 divide-x divide-line/60">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (

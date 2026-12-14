@@ -8,6 +8,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
@@ -17,7 +18,7 @@ const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export function buildDailyAttendanceSummary(
   teamSnapshots = [],
   completedSessions = {},
-  todayStr = new Date().toISOString().slice(0, 10)
+  todayStr = todayTaipei()
 ) {
   const todayDayKey = DAY_KEYS[new Date(`${todayStr}T12:00:00`).getDay()] || 'mon';
   const curWeek = getWeekStartMonday(todayStr);
@@ -115,7 +116,7 @@ export default function DailyAttendanceCard({
       '',
       ...Array.from(grouped.entries()).map(([gName, names]) => `▸ ${gName}（${names.length}人）：${names.join('、')}`),
       '',
-      '請至 https://chiachengtrainingplan.netlify.app/ 完成今日回報！',
+      `請至 ${typeof window !== 'undefined' ? window.location.origin : ''} 完成今日回報！`,
     ];
     try {
       await navigator.clipboard.writeText(lines.join('\n'));

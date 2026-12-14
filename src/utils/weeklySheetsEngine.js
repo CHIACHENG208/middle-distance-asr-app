@@ -1,5 +1,6 @@
 import { DAYS_OF_WEEK, buildWeeklyTemplate, normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
 import { buildJumpWeeklyTemplate } from '../data/jumpWeeklyTemplate';
+import { todayTaipei } from './taipeiDate';
 
 export { buildJumpWeeklyTemplate, DAYS_OF_WEEK };
 
@@ -27,7 +28,7 @@ export function parseLocalDate(dateStr) {
 }
 
 // 取得指定日期所屬週之週一日期 ('YYYY-MM-DD')
-export function getWeekStartMonday(input = new Date()) {
+export function getWeekStartMonday(input = todayTaipei()) {
   const dt = typeof input === 'string' ? parseLocalDate(input) : new Date(input.getTime());
   const day = dt.getDay();
   dt.setDate(dt.getDate() + (day === 0 ? -6 : 1 - day));
@@ -40,7 +41,7 @@ export function shiftWeekStart(weekStart, deltaWeeks = 0) {
   return formatLocalDate(dt);
 }
 
-export function formatWeekRangeLabel(weekStart, today = new Date()) {
+export function formatWeekRangeLabel(weekStart, today = todayTaipei()) {
   const mon = parseLocalDate(getWeekStartMonday(weekStart));
   const sun = new Date(mon.getTime());
   sun.setDate(sun.getDate() + 6);

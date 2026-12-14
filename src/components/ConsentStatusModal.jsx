@@ -18,6 +18,7 @@ import {
   insertAthleteConsent,
   revokeAthleteConsent,
 } from '../services/supabaseClient';
+import { todayTaipei } from '../utils/taipeiDate';
 
 /**
  * 法定代理人同意書登錄、6 碼開通碼配發與離隊個資處置彈窗 (v4.0)
@@ -160,7 +161,7 @@ export default function ConsentStatusModal({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mdjh-athlete-export-${athlete.name}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `mdjh-athlete-export-${athlete.name}-${todayTaipei()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast?.(`已匯出 ${athlete.name} 完整個人資料 JSON 並寫入資安稽核日誌`);

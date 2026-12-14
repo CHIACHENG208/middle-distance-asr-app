@@ -131,12 +131,17 @@ export default function WorkoutManagerPage() {
     searchText,
   ]);
 
+  const isAdvancedMode = appConfig?.ui_mode === 'advanced';
   const orderedWidgets = useMemo(
     () =>
       [...(layout.dashboardWidgets || [])]
-        .filter((w) => w.enabled !== false && w.id !== 'athlete_strip')
+        .filter((w) => {
+          if (w.enabled === false || w.id === 'athlete_strip') return false;
+          if (!isAdvancedMode) return w.id === 'readiness_banner';
+          return true;
+        })
         .sort((a, b) => a.order - b.order),
-    [layout.dashboardWidgets]
+    [layout.dashboardWidgets, isAdvancedMode]
   );
 
   const renderModularWidget = (w) => {
@@ -403,7 +408,7 @@ export default function WorkoutManagerPage() {
       <TrackMasthead
         kicker={`課表總覽 · ${currentGroup?.short_name || '全隊'}`}
         title={`課表庫與個人負荷換算（${currentAthlete?.name || '選手'}）`}
-        subtitle={`共 ${visibleWorkouts.length} / ${workouts.length} 組課表 · McMaster-Carr 高密度規格表即時換算個人 200m / 400m 秒數與 1RM 配重`}
+        subtitle={`共 ${visibleWorkouts.length} 組課表`}
         mark={activeGroupId === 'jumps' ? 'jump' : activeGroupId === 'sprint' ? 'sprint' : 'track'}
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">

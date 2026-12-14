@@ -3,6 +3,7 @@ import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroup
 import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import { mergeJumpWorkoutsIntoList } from '../utils/storage';
+import { todayTaipei } from '../utils/taipeiDate';
 import { assignWorkoutToWeeklyPlan } from '../utils/weeklyAssigner';
 import {
   clearDeviceTrustForAthlete,
@@ -289,7 +290,7 @@ export function useTeamCrud({
       const entry = {
         id: `hist-${Date.now()}`,
         label,
-        savedAt: new Date().toISOString().slice(0, 10),
+        savedAt: todayTaipei(),
         plan: JSON.parse(JSON.stringify(normalizeWeeklyPlan(weeklyPlan))),
       };
       const nextHistory = [...weeklyHistory, entry];

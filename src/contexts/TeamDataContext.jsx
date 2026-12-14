@@ -14,6 +14,7 @@ import {
   saveAppState,
   stripDemoDataFromAthlete,
 } from '../utils/storage';
+import { todayTaipei } from '../utils/taipeiDate';
 import {
   addTrainingLog,
   DEFAULT_TEAM_LOG_LOOKBACK_DAYS,
@@ -772,7 +773,7 @@ export function TeamDataProvider({ initialState, children }) {
         athlete_id: targetAth.id,
         athleteId: targetAth.id,
         meet_name: String(rawEntry.meetName || '正式賽會').trim(),
-        meet_date: String(rawEntry.meetDate || new Date().toISOString().slice(0, 10)).slice(0, 10),
+        meet_date: String(rawEntry.meetDate || todayTaipei()).slice(0, 10),
         event: evt,
         mark_raw: String(rawEntry.markRaw).trim(),
         mark_value: val,

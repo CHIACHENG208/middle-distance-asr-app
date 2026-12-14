@@ -13,6 +13,7 @@ import {
   getLongJumpApproachPlan,
 } from '../../engine/technicalEngine';
 import { copyTextToClipboard } from '../../utils/clipboardFormatter';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 function parseMeters(raw) {
   const n = Number(String(raw || '').replace(/[^0-9.]/g, ''));
@@ -150,7 +151,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
       markDistanceFromStart: plan.markDistanceFromStart,
       coachesCheckFromBoard: plan.coachesCheckFromBoard,
       fly10: Number(fly10Input),
-      updatedAt: new Date().toISOString().slice(0, 10),
+      updatedAt: todayTaipei(),
     });
   };
 

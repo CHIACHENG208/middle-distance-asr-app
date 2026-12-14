@@ -8,6 +8,7 @@ import {
 } from '../../data/technicalConversionTables';
 import { formatTechnicalMarkForLine, getHighJumpApproach } from '../../engine/technicalEngine';
 import { copyTextToClipboard } from '../../utils/clipboardFormatter';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 function parseHeightMeters(raw) {
   const n = Number(String(raw || '').replace(/[^0-9.]/g, ''));
@@ -171,7 +172,7 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
       back: result.back,
       takeoffOffset: result.takeoffOffset,
       errorTags: checkedErrors,
-      updatedAt: new Date().toISOString().slice(0, 10),
+      updatedAt: todayTaipei(),
     });
   };
 

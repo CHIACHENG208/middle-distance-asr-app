@@ -1,0 +1,205 @@
+import { useMemo, useState } from 'react';
+import { RefreshCw, Trophy, Watch } from 'lucide-react';
+import { useApp } from '../../contexts/AppContext';
+import { computeWeeklyCompliance } from '../../engine/analyticsEngine';
+import { evaluateQualifyingGap } from '../../engine/seasonEngine';
+import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
+import { todayTaipei } from '../../utils/taipeiDate';
+import {
+  clearAthleteGarminKeySecure,
+  saveAthleteGarminKeySecure,
+  toggleAthleteWearableSyncSecure,
+} from '../../services/garminSecretService';
+import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
+
+export default function AthleteRecordsPage() {
+  const {
+    currentAthlete,
+    fullPhysiology,
+    activeConsentMap,
+    consentSchemaReady,
+    getAthleteWeeklySheet,
+    workouts,
+    appConfig,
+    syncAthleteGarmin,
+    syncingAthleteId,
+    handleInlineUpdateAthlete,
+    showToast,
+  } = useApp();
+
+  const [showBindForm, setShowBindForm] = useState(false);
+  const [icuId, setIcuId] = useState(currentAthlete?.intervalsAthleteId || '');
+  const [icuKey, setIcuKey] = useState('');
+
+  const ui = appConfig.athlete_ui;
+  const weekStart = useMemo(() => getWeekStartMonday(todayTaipei()), []);
+  const assignedSheet = useMemo(
+    () => getAthleteWeeklySheet(currentAthlete?.id, weekStart),
+    [getAthleteWeeklySheet, currentAthlete?.id, weekStart]
+  );
+  const compliance = useMemo(
+    () => computeWeeklyCompliance(assignedSheet, currentAthlete?.trainingLog || [], currentAthlete, workouts, weekStart),
+    [assignedSheet, currentAthlete, workouts, weekStart]
+  );
+  const qualGap = useMemo(
+    () =>
+      evaluateQualifyingGap({
+        athlete: currentAthlete,
+        event: currentAthlete?.mainEvent,
+        results: currentAthlete?.specialtyMetrics?.competitionResults || [],
+        standards: appConfig?.qualifying_standards,
+      }),
+    [currentAthlete, appConfig?.qualifying_standards]
+  );
+
+  const recentLogs = useMemo(
+    () => [...(fullPhysiology?.pmc?.history || [])].reverse().slice(0, 15),
+    [fullPhysiology?.pmc?.history]
+  );
+  const isBound = Boolean(currentAthlete?.hasGarminKey || currentAthlete?.intervalsApiKey);
+  const isSyncing = syncingAthleteId === currentAthlete?.id;
+  const wearableAllowed = !consentSchemaReady || Boolean(activeConsentMap?.[currentAthlete?.id]?.allow_wearable_sync);
+
+  const handleSaveBind = async (e) => {
+    e.preventDefault();
+    if (!icuKey.trim()) return;
+    if (!wearableAllowed) return showToast('家長同意書尚未勾選穿戴裝置同步授權', 'error');
+    try {
+      const res = await saveAthleteGarminKeySecure(currentAthlete.id, icuKey.trim(), icuId.trim() || '0');
+      await handleInlineUpdateAthlete({
+        ...currentAthlete,
+        intervalsAthleteId: icuId.trim() || '0',
+        hasGarminKey: Boolean(res?.hasKey),
+        wearableSyncEnabled: true,
+        intervalsApiKey: '',
+      });
+      setIcuKey('');
+      setShowBindForm(false);
+      showToast('已安全綁定 Garmin 同步金鑰');
+    } catch (err) {
+      showToast(err?.message || '綁定失敗', 'error');
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {compliance.hasPlan && (
+        <section className="field-sheet space-y-2 p-4 text-xs num-precision">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold text-ink">本週執行進度</span>
+            <span className="font-mono font-bold text-track">{compliance.compliancePct ?? 0}% · {compliance.label}</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded bg-subtle">
+            <div className="h-full bg-track" style={{ width: `${Math.min(100, compliance.compliancePct || 0)}%` }} />
+          </div>
+          <div className="flex justify-between font-mono text-[11px] text-muted">
+            <span>跑量 {compliance.actualKm}/{compliance.plannedKm} km</span>
+            <span>負荷 {compliance.actualAu}/{compliance.plannedAu} AU</span>
+          </div>
+        </section>
+      )}
+
+      {qualGap?.hasStandard && qualGap.bestMarkValue && (
+        <section className="field-sheet space-y-2 p-4 text-xs num-precision">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-bold text-ink">
+              <Trophy className="h-3.5 w-3.5 text-track" />
+              {qualGap.event} 個人最佳 {qualGap.bestFormatted}
+            </span>
+            <span className={`font-mono font-bold ${qualGap.qualified ? 'text-turf' : 'text-track'}`}>
+              {qualGap.gapText}
+            </span>
+          </div>
+          <div className="h-2 overflow-hidden rounded bg-subtle">
+            <div className={`h-full ${qualGap.qualified ? 'bg-turf' : 'bg-track'}`} style={{ width: `${qualGap.progressPct}%` }} />
+          </div>
+        </section>
+      )}
+
+      <AthleteTodayChartsRow fullPhysiology={fullPhysiology} ui={ui} thresholds={appConfig.thresholds} />
+
+      <section className="field-sheet overflow-hidden">
+        <div className="flex items-center justify-between border-b border-line bg-paper px-4 py-2.5 text-xs">
+          <span className="font-bold text-ink">近期訓練紀錄</span>
+          <span className="font-mono text-muted">最近 {recentLogs.length} 筆</span>
+        </div>
+        {recentLogs.length === 0 ? (
+          <div className="p-6 text-center text-xs text-muted">尚無訓練紀錄，練完後點「填回報」開始累積。</div>
+        ) : (
+          <ul className="divide-y divide-line text-xs num-precision">
+            {recentLogs.map((row) => (
+              <li key={row.id} className="flex items-center justify-between gap-2 px-4 py-2.5">
+                <div className="min-w-0">
+                  <div className="truncate font-bold text-ink">{row.note || '訓練紀錄'}</div>
+                  <div className="font-mono text-[11px] text-muted">
+                    {row.date} · {row.durationMin} 分{row.distanceKm ? ` · ${row.distanceKm} km` : ''}
+                    {row.avgHr > 0 ? ` · ${row.avgHr} bpm` : ''}
+                  </div>
+                </div>
+                <span className="shrink-0 font-mono font-bold text-track">
+                  {row.srpeLoad ? `${row.srpeLoad} AU` : row.trimp ? `TRIMP ${row.trimp}` : '--'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {ui.allow_self_sync !== false && (
+        <section className="field-sheet space-y-2.5 p-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-bold text-ink">
+              <Watch className="h-4 w-4 text-track" />
+              Garmin 手錶同步設定
+            </span>
+            {isBound ? (
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const enabled = await toggleAthleteWearableSyncSecure(currentAthlete.id, !currentAthlete.wearableSyncEnabled);
+                    await handleInlineUpdateAthlete({ ...currentAthlete, wearableSyncEnabled: enabled });
+                  }}
+                  className="h-8 rounded border border-line bg-paper px-2.5 font-bold text-ink"
+                >
+                  {currentAthlete.wearableSyncEnabled ? '同步開啟中' : '同步已暫停'}
+                </button>
+                <button
+                  type="button"
+                  disabled={isSyncing || !currentAthlete.wearableSyncEnabled}
+                  onClick={() => syncAthleteGarmin(currentAthlete.id)}
+                  className="inline-flex h-8 items-center gap-1 rounded bg-track px-3 font-bold text-white disabled:opacity-45"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+                  同步
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!window.confirm('確定要移除雲端手錶金鑰嗎？')) return;
+                    await clearAthleteGarminKeySecure(currentAthlete.id);
+                    await handleInlineUpdateAthlete({ ...currentAthlete, hasGarminKey: false, wearableSyncEnabled: false, intervalsApiKey: '' });
+                  }}
+                  className="h-8 rounded border border-line px-2 text-muted hover:text-track"
+                >
+                  移除
+                </button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setShowBindForm((v) => !v)} className="font-bold text-track hover:underline">
+                {showBindForm ? '收合' : '綁定 Intervals.icu'}
+              </button>
+            )}
+          </div>
+          {showBindForm && !isBound && (
+            <form onSubmit={handleSaveBind} className="grid grid-cols-1 gap-2 border-t border-line pt-2.5 sm:grid-cols-3">
+              <input value={icuId} onChange={(e) => setIcuId(e.target.value)} placeholder="Athlete ID（選填）" className="h-9 rounded border border-line bg-paper px-2.5 font-mono" />
+              <input type="password" required value={icuKey} onChange={(e) => setIcuKey(e.target.value)} placeholder="API Key" className="h-9 rounded border border-line bg-paper px-2.5 font-mono" />
+              <button type="submit" className="h-9 rounded bg-track font-bold text-white">儲存綁定</button>
+            </form>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

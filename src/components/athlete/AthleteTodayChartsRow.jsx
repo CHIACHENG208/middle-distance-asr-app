@@ -163,7 +163,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                   晨間 HRV (SWC 常模)
                 </span>
                 <span className={`font-mono font-extrabold ${hrv.hrvStatus === 'red' ? 'text-track' : 'text-turf'}`}>
-                  {hrv.todayRmssd} ms
+                  {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
                 </span>
               </div>
               <div className="relative h-5 rounded-xs bg-subtle border border-line overflow-hidden">
@@ -174,12 +174,14 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                   }}
                   className="absolute top-0 bottom-0 bg-turf/25 border-x border-turf/50"
                 />
-                <div
-                  style={{ left: `${toSwcPct(hrv.todayRmssd)}%` }}
-                  className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3.5 rounded-xs border border-white ${
-                    hrv.hrvStatus === 'red' ? 'bg-track' : 'bg-ink'
-                  }`}
-                />
+                {hrv.hasMeasuredHrv !== false && (
+                  <div
+                    style={{ left: `${toSwcPct(hrv.todayRmssd)}%` }}
+                    className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3.5 rounded-xs border border-white ${
+                      hrv.hrvStatus === 'red' ? 'bg-track' : 'bg-ink'
+                    }`}
+                  />
+                )}
               </div>
               <div className="flex items-center justify-between font-mono text-[10px] text-muted">
                 <span>下限 ({hrv.swcLow})</span>

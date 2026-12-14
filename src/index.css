@@ -85,9 +85,8 @@ html[data-font-preset='instant'] {
 /* ==================== NYT 1px 印刷網格＋Stripe 跑道分道導引線 ==================== */
 .field-sheet {
   background-color: #ffffff;
-  border: 1px solid #ddd8ce;
-  border-top: 2px solid #111110;
-  border-radius: 2px;
+  border: 1px solid #e5e0d6;
+  border-radius: 8px;
 }
 
 /* 極淡 4 欄跑道垂直導引線（僅用於頂部英雄區或總覽背景） */
@@ -114,25 +113,8 @@ html[data-font-preset='instant'] {
 
 /* 終點攝影計時標尺線（Omega Photo-Finish Millimeter Tick Rule） */
 .photo-finish-rule {
-  height: 6px;
-  background-color: #f6f3ec;
-  border-top: 1px solid #111110;
-  border-bottom: 1px solid #ddd8ce;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      #111110 0px,
-      #111110 1px,
-      transparent 1px,
-      transparent 40px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(17, 17, 16, 0.35) 0px,
-      rgba(17, 17, 16, 0.35) 1px,
-      transparent 1px,
-      transparent 8px
-    );
+  height: 1px;
+  background-color: #e5e0d6;
 }
 
 /* 選手號碼布微框（四角別針點與頂部磚紅賽事橫條） */

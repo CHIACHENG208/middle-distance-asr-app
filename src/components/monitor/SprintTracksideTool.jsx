@@ -7,6 +7,7 @@ import {
   calcSprintTargetTime,
   evaluateRepVelocityLoss,
 } from '../../engine/disciplines/sprint';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 /**
  * 短跑專項三維輪廓、6 大區間目標秒數與場邊 VL_rep 逐趟停課計算器 (模組 A)
@@ -79,7 +80,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
         pb200: pb200 || athlete?.specialtyMetrics?.pb200,
         pb400: pb400 || athlete?.specialtyMetrics?.pb400,
         latestVlPct: repAudit.latest.vlPct,
-        latestVlDate: new Date().toISOString().slice(0, 10),
+        latestVlDate: todayTaipei(),
       },
     });
     showToast?.(`已寫入最新短跑速度衰退實測：VL_rep ${repAudit.latest.vlPct}%`);

@@ -8,6 +8,7 @@ import TrashDrawer from '../components/common/TrashDrawer';
 import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
 import CoachSidebar from './coach/sidebar/CoachSidebar';
 import CoachTopBar from './coach/topbar/CoachTopBar';
+import QuickJumpModal from './coach/QuickJumpModal';
 import ForcedPasswordModal from './coach/ForcedPasswordModal';
 import { readLayoutSettings } from './coach/layoutSettings';
 
@@ -27,8 +28,20 @@ export default function CoachLayout() {
     purgeExpired,
   } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [swUpdatePending, setSwUpdatePending] = useState(false);
   const { sidebarWidthCls, mainPadCls } = readLayoutSettings(appConfig);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setQuickJumpOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -57,7 +70,10 @@ export default function CoachLayout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-paper">
-        <CoachTopBar onOpenMenu={() => setMobileMenuOpen(true)} />
+        <CoachTopBar
+          onOpenMenu={() => setMobileMenuOpen(true)}
+          onOpenQuickJump={() => setQuickJumpOpen(true)}
+        />
 
         {swUpdatePending && (
           <div className="no-print flex items-center justify-between gap-2 border-b border-sand/40 bg-sand-tint px-4 py-2 text-xs text-ink">
@@ -92,6 +108,7 @@ export default function CoachLayout() {
         </main>
       </div>
 
+      <QuickJumpModal open={quickJumpOpen} onClose={() => setQuickJumpOpen(false)} />
       <ForcedPasswordModal />
       <UndoToast toast={activeUndoToast} onUndo={undo} onDismiss={dismissUndoToast} />
       <TrashDrawer

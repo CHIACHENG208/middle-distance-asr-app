@@ -10,6 +10,7 @@ import {
   calcVerticalFV,
 } from '../../engine/disciplines/jumpsMath';
 import { saveAssessmentLogsCloud } from '../../services/assessmentService';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 const MODES = [
   { id: 'fv', label: 'SJ 兩點 F-V 曲線' },
@@ -176,7 +177,7 @@ export default function SpecialtyAssessmentDrawer({
   const handleSaveDiagnosis = async () => {
     setSaving(true);
     try {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayTaipei();
       const specPatch = {};
       let testType = 'SJ_FV_2PT';
       let computed = {};

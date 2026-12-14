@@ -12,6 +12,7 @@ import {
   DEFAULT_RACE_DAY_CUES,
 } from '../engine/seasonEngine';
 import { migrateLegacyLabels, sanitizeOverrides } from '../features/site-copy/copyModel';
+import { todayTaipei } from './taipeiDate';
 
 export const STORAGE_KEY = 'md_asr_coach_app_v1';
 export const SCHEMA_VERSION = 9;
@@ -512,7 +513,7 @@ export function exportBackupJson({
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const dateTag = new Date().toISOString().slice(0, 10);
+  const dateTag = todayTaipei();
   a.href = url;
   a.download = `mingde-track-backup-${dateTag}.json`;
   a.click();

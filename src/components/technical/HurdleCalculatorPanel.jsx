@@ -16,6 +16,7 @@ import {
   lookupHurdleSpacing,
 } from '../../engine/technicalEngine';
 import { copyTextToClipboard } from '../../utils/clipboardFormatter';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToast }) {
   const saved = athlete?.specialtyMetrics?.techMarks?.hurdle || {};
@@ -77,7 +78,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
       stridePattern,
       practiceSteps,
       spacingMeters: spacingRes.meters,
-      updatedAt: new Date().toISOString().slice(0, 10),
+      updatedAt: todayTaipei(),
     });
   };
 

@@ -14,6 +14,7 @@ import {
   evaluateAthleteResults,
   isWindAffectedEvent,
 } from '../../engine/seasonEngine';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 const COMMON_EVENTS = [
   '100m',
@@ -53,7 +54,7 @@ export default function CompetitionResultsPage() {
   const [meetName, setMeetName] = useState(
     appConfig?.competitions?.[0]?.name || '臺北市中等學校運動會'
   );
-  const [meetDate, setMeetDate] = useState(new Date().toISOString().slice(0, 10));
+  const [meetDate, setMeetDate] = useState(() => todayTaipei());
   const [event, setEvent] = useState(currentAthlete?.mainEvent || '100m');
   const [markRaw, setMarkRaw] = useState('');
   const [wind, setWind] = useState('');

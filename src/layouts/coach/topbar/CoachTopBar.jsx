@@ -5,7 +5,7 @@ import AthleteActions from './AthleteActions';
 import HiddenStripBar from './HiddenStripBar';
 
 // 頂部狀態條：有選手且設定為顯示時是完整列，否則是極簡列
-export default function CoachTopBar({ onOpenMenu }) {
+export default function CoachTopBar({ onOpenMenu, onOpenQuickJump }) {
   const { appConfig, currentAthlete } = useApp();
   const { headerDensity, showAthleteStrip } = readLayoutSettings(appConfig);
 
@@ -21,7 +21,7 @@ export default function CoachTopBar({ onOpenMenu }) {
     >
       <div className="flex flex-col gap-2 text-xs tabular-nums lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <AthleteMetrics onOpenMenu={onOpenMenu} />
-        <AthleteActions />
+        <AthleteActions onOpenQuickJump={onOpenQuickJump} />
       </div>
     </header>
   );

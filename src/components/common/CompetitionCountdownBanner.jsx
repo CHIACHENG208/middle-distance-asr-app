@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react';
 import { Flag } from 'lucide-react';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 /**
  * 計算距離最近一場目標賽事天數（純函式）
  */
-export function getNextCompetition(competitions = [], todayStr = new Date().toISOString().slice(0, 10)) {
+export function getNextCompetition(competitions = [], todayStr = todayTaipei()) {
   if (!Array.isArray(competitions) || competitions.length === 0) return null;
   const todayMs = Date.parse(`${todayStr}T00:00:00Z`);
   if (!Number.isFinite(todayMs)) return null;

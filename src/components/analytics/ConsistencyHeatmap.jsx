@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar } from 'lucide-react';
+import { todayTaipei } from '../../utils/taipeiDate';
 
 export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
   const [heatmapMetric, setHeatmapMetric] = useState('distanceKm');
@@ -12,7 +13,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
   const heatmapData = useMemo(() => {
     const logs = historyLogs || [];
     const latestStr =
-      logs.length > 0 ? logs[logs.length - 1].date : new Date().toISOString().slice(0, 10);
+      logs.length > 0 ? logs[logs.length - 1].date : todayTaipei();
 
     const parseUtc = (str) => {
       const [y, m, d] = str.split('-').map(Number);
@@ -204,7 +205,9 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold text-muted">
               <span>{activeHeatmapRecord.distanceKm} km</span>
               <span>｜{activeHeatmapRecord.durationMin} min</span>
-              <span>｜均心 {activeHeatmapRecord.avgHr} bpm</span>
+              {activeHeatmapRecord.avgHr > 0 && (
+                <span>｜均心 {activeHeatmapRecord.avgHr} bpm</span>
+              )}
               <span className="text-track font-bold">｜TRIMP {activeHeatmapRecord.trimp}</span>
             </div>
           </div>

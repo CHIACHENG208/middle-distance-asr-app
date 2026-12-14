@@ -8,6 +8,7 @@ import {
 } from './loadEngine';
 import { computeThreeTrackEwma } from './core/ewmaLoad';
 import { orchestrateReadiness } from './core/readinessOrchestrator';
+import { todayTaipei } from '../utils/taipeiDate';
 
 export { detectHasWearableData, computeHooperIndex, computeSrpeDistribution };
 
@@ -1022,7 +1023,7 @@ export function parseExternalCsvActivities(csvText) {
     const dateMatch = rawDate.match(/\d{4}[-/]\d{1,2}[-/]\d{1,2}/);
     const date = dateMatch
       ? dateMatch[0].replace(/\//g, '-').replace(/-(\d)(?=-|$)/g, '-0$1')
-      : new Date().toISOString().slice(0, 10);
+      : todayTaipei();
 
     let distVal = idxDist >= 0 ? Number(cols[idxDist]) : 0;
     if (distVal > 400) distVal = distVal / 1000; // 公尺轉公里

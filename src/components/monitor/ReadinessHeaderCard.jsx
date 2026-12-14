@@ -19,7 +19,7 @@ export default function ReadinessHeaderCard({
         <div className="bg-track text-white px-5 py-3 border-b border-track-dark space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
             <ShieldAlert className="w-4 h-4 shrink-0" />
-            <span>局部骨骼／生長板紅旗硬覆寫（STOP IMPACT &amp; REFER）</span>
+            <span>身體不適提醒：今天先暫停跑跳</span>
             <span className="font-mono text-[10px] px-1.5 py-0.5 bg-ink/40 rounded-xs uppercase">
               凌駕準備度分數
             </span>
@@ -102,52 +102,52 @@ export default function ReadinessHeaderCard({
       </div>
 
       {/* 4 項即時狀態指標條 */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-100 tabular-nums text-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-line tabular-nums text-xs">
         <div className="p-3.5">
           {hasWearableData ? (
             <>
-              <div className="text-slate-500 font-semibold">HRV 個人化常模狀態</div>
-              <div className="text-base font-extrabold text-slate-900 mt-0.5">
+              <div className="text-muted font-semibold">HRV 個人化常模狀態</div>
+              <div className="text-base font-extrabold text-ink mt-0.5">
                 {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
               </div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-muted">
                 個人平均 {hrv.mean60} ms ± {hrv.halfWidth} ms
                 {hrv.rolling7d ? `（7日均 ${hrv.rolling7d}）` : ''}
               </div>
             </>
           ) : (
             <>
-              <div className="text-slate-500 font-semibold">Hooper 身心恢復指標</div>
-              <div className="text-base font-extrabold text-slate-900 mt-0.5">
+              <div className="text-muted font-semibold">Hooper 身心恢復指標</div>
+              <div className="text-base font-extrabold text-ink mt-0.5">
                 {hooper?.hasData ? `${hooper.total} / 20` : '待填微問卷'}
               </div>
-              <div className="text-[11px] text-slate-500">{hooper?.label || '4 題身心恢復評估'}</div>
+              <div className="text-[11px] text-muted">{hooper?.label || '4 題身心恢復評估'}</div>
             </>
           )}
         </div>
         <div className="p-3.5">
-          <div className="text-slate-500 font-semibold">TSB 疲勞平衡</div>
-          <div className="text-base font-extrabold text-slate-900 mt-0.5">
+          <div className="text-muted font-semibold">TSB 疲勞平衡</div>
+          <div className="text-base font-extrabold text-ink mt-0.5">
             {pmc.tsb >= 0 ? '+' : ''}
             {pmc.tsb} AU
           </div>
-          <div className="text-[11px] text-slate-500">{pmc.tsbLabel}</div>
+          <div className="text-[11px] text-muted">{pmc.tsbLabel}</div>
         </div>
         <div className="p-3.5">
-          <div className="text-slate-500 font-semibold">ACWR 急慢負荷比</div>
-          <div className="text-base font-extrabold text-slate-900 mt-0.5">
+          <div className="text-muted font-semibold">ACWR 急慢負荷比</div>
+          <div className="text-base font-extrabold text-ink mt-0.5">
             {pmc.acwr.toFixed(2)}
           </div>
-          <div className="text-[11px] text-slate-500">{pmc.acwrLabel}</div>
+          <div className="text-[11px] text-muted">{pmc.acwrLabel}</div>
         </div>
         <div className="p-3.5">
-          <div className="text-slate-500 font-semibold">睡眠與肌肉痠痛</div>
-          <div className="text-base font-extrabold text-slate-900 mt-0.5">
+          <div className="text-muted font-semibold">睡眠與肌肉痠痛</div>
+          <div className="text-base font-extrabold text-ink mt-0.5">
             {analytics.athlete.sleep.hours
               ? `${analytics.athlete.sleep.score ? `${analytics.athlete.sleep.score} 分 · ` : ''}${analytics.athlete.sleep.hours}h`
               : '睡眠待同步'}
           </div>
-          <div className="text-[11px] text-slate-500">DOMS 痠痛 {subjective.doms} / 5</div>
+          <div className="text-[11px] text-muted">DOMS 痠痛 {subjective.doms} / 5</div>
         </div>
       </div>
 
@@ -155,15 +155,15 @@ export default function ReadinessHeaderCard({
         <div
           className={`px-4 py-3 border-t space-y-1 ${
             readinessEval.isAlert
-              ? 'bg-rose-50/80 border-rose-200/80 text-rose-900'
-              : 'bg-slate-50 border-slate-200 text-slate-700'
+              ? 'bg-track-tint border-track/30 text-track'
+              : 'bg-paper border-line text-ink'
           }`}
         >
           {readinessEval.alerts.map((al, idx) => (
             <div key={idx} className="flex items-start gap-2 text-xs font-semibold">
               <AlertTriangle
                 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                  readinessEval.isAlert ? 'text-rose-600' : 'text-slate-500'
+                  readinessEval.isAlert ? 'text-track' : 'text-muted'
                 }`}
               />
               <span className="font-extrabold">[{al.source}]</span>
