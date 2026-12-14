@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Award,
   Check,
+  ClipboardPaste,
   Edit3,
   Flag,
   Plus,
@@ -9,6 +10,7 @@ import {
   Sliders,
   Trash2,
   Trophy,
+  Upload,
   X,
 } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
@@ -32,6 +34,14 @@ import {
   buildAnnualRecordsBoard,
   getAvailableRecordYears,
 } from '../../features/results/annualRecordsModel';
+import {
+  matchParsedResultsToAthletes,
+  parseMeetResultPaste,
+} from '../../features/results/meetResultPasteParser';
+import {
+  PRESET_TAIPEI_MEET_DEFAULT_NAME,
+  PRESET_TAIPEI_MEET_RESULTS_TEXT,
+} from '../../data/presetMeetResults';
 import { todayTaipei } from '../../utils/taipeiDate';
 
 const COMMON_EVENTS = [
@@ -69,6 +79,7 @@ export default function CompetitionResultsPage() {
     updateAppConfig,
     competitionResults,
     handleAddCompetitionResult,
+    handleBatchImportCompetitionResults,
     handleDeleteCompetitionResult,
     showToast,
   } = useApp();
@@ -106,6 +117,19 @@ export default function CompetitionResultsPage() {
   const [stdSex, setStdSex] = useState('male');
   const [stdEvent, setStdEvent] = useState('100m');
   const [stdMark, setStdMark] = useState('');
+
+  // 批次貼上官方成績單匯入狀態
+  const [batchPasteText, setBatchPasteText] = useState('');
+  const [batchMeetName, setBatchMeetName] = useState(PRESET_TAIPEI_MEET_DEFAULT_NAME);
+  const [batchMeetDate, setBatchMeetDate] = useState(() => todayTaipei());
+  const [batchAutoCreate, setBatchAutoCreate] = useState(true);
+  const [batchImporting, setBatchImporting] = useState(false);
+
+  const batchPreview = useMemo(() => {
+    if (!batchPasteText.trim()) return null;
+    const parsed = parseMeetResultPaste(batchPasteText);
+    return matchParsedResultsToAthletes(parsed, athletes);
+  }, [batchPasteText, athletes]);
 
   const standards = useMemo(
     () =>
@@ -288,6 +312,29 @@ export default function CompetitionResultsPage() {
       setMarkRaw('');
       setPlace('');
       setNotes('');
+    }
+  };
+
+  const handleLoadPresetTaipeiMeet = () => {
+    setBatchPasteText(PRESET_TAIPEI_MEET_RESULTS_TEXT);
+    setBatchMeetName(PRESET_TAIPEI_MEET_DEFAULT_NAME);
+    setActiveTab('log_results');
+  };
+
+  const handleRunBatchImport = async () => {
+    if (!batchPreview || batchPreview.validCount === 0 || batchImporting) return;
+    setBatchImporting(true);
+    try {
+      const res = await handleBatchImportCompetitionResults(batchPreview.rows, {
+        meetName: batchMeetName,
+        meetDate: batchMeetDate,
+        autoCreateMissingAthletes: batchAutoCreate,
+      });
+      if (res && res.importedCount > 0) {
+        setBatchPasteText('');
+      }
+    } finally {
+      setBatchImporting(false);
     }
   };
 
@@ -743,6 +790,9 @@ export default function CompetitionResultsPage() {
                               <span className="text-muted truncate">
                                 {entry.record.meetName}
                                 {entry.record.meetDate ? ` · ${entry.record.meetDate}` : ''}
+                                {entry.record.notes && entry.record.notes.startsWith('接力隊員：')
+                                  ? ` · ${entry.record.notes}`
+                                  : ''}
                               </span>
                               {q?.hasStandard && (
                                 <span
@@ -778,6 +828,196 @@ export default function CompetitionResultsPage() {
       {/* 分頁 2：官方賽事成績登錄與歷史清單 */}
       {activeTab === 'log_results' && (
         <div className="space-y-4">
+          {/* 批次貼上官方成績單匯入區 */}
+          <section className="field-sheet p-4 space-y-3.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
+              <div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-track">
+                  BATCH PASTE IMPORT
+                </div>
+                <h2 className="font-editorial-title text-base font-bold text-ink">
+                  貼上官方成績單批次匯入（支援風速跨行、接力四棒與自動跳過 DQ/DNS/DNF）
+                </h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleLoadPresetTaipeiMeet}
+                  className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs border border-track bg-track-tint text-track font-bold hover:bg-track hover:text-white transition"
+                >
+                  <ClipboardPaste className="w-3.5 h-3.5" />
+                  <span>帶入北市青年盃／中正盃成績單</span>
+                </button>
+                {batchPasteText && (
+                  <button
+                    type="button"
+                    onClick={() => setBatchPasteText('')}
+                    className="px-2.5 h-8 rounded-xs border border-line bg-paper font-bold text-muted hover:text-ink"
+                  >
+                    清空
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label className="space-y-1">
+                <span className="font-bold text-ink">賽會名稱</span>
+                <div className="flex gap-1">
+                  <input
+                    type="text"
+                    value={batchMeetName}
+                    onChange={(e) => setBatchMeetName(e.target.value)}
+                    placeholder="如 北市中正盃 / 北市青年盃"
+                    className="flex-1 h-8 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setBatchMeetName(batchMeetName === '北市中正盃' ? '北市青年盃' : '北市中正盃')
+                    }
+                    className="px-2 h-8 rounded-xs border border-line bg-paper text-[11px] font-bold text-ink hover:bg-subtle shrink-0"
+                    title="快速切換中正盃／青年盃"
+                  >
+                    切換名稱
+                  </button>
+                </div>
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-bold text-ink">比賽日期（決定歸屬年度）</span>
+                <input
+                  type="date"
+                  value={batchMeetDate}
+                  onChange={(e) => setBatchMeetDate(e.target.value)}
+                  className="w-full h-8 px-2.5 rounded-xs border border-line bg-surface font-mono font-bold text-ink"
+                />
+              </label>
+
+              <div className="flex items-end">
+                <label className="flex items-center gap-2 h-8 px-2.5 rounded-xs border border-line bg-paper w-full cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={batchAutoCreate}
+                    onChange={(e) => setBatchAutoCreate(e.target.checked)}
+                    className="accent-track"
+                  />
+                  <span className="font-bold text-ink truncate">
+                    自動建立未建檔選手（含性別與主項）
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <textarea
+              rows={4}
+              value={batchPasteText}
+              onChange={(e) => setBatchPasteText(e.target.value)}
+              placeholder="直接從大會成績表複製貼上（格式：組別 [Tab] 項目 [Tab] 賽別 [Tab] 學校 [Tab] 號碼姓名 [Tab] 成績，可含跨行風速與接力隊員）..."
+              className="w-full p-2.5 rounded-xs border border-line bg-surface font-mono text-[11px] text-ink"
+            />
+
+            {batchPreview && (
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xs bg-paper border border-line">
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+                    <span className="font-bold text-ink">
+                      共解析 {batchPreview.rows.length} 筆
+                    </span>
+                    <span className="font-bold text-turf">
+                      有效成績 {batchPreview.validCount} 筆
+                    </span>
+                    <span className="text-muted">
+                      略過 DQ/DNS/DNF {batchPreview.skippedCount} 筆
+                    </span>
+                    <span className="text-ink">
+                      已配對既選手 {batchPreview.matchedValidCount} 筆
+                    </span>
+                    {batchPreview.missingAthletes.length > 0 && (
+                      <span className="font-bold text-track">
+                        未建檔選手 {batchPreview.missingAthletes.length} 位
+                        {batchAutoCreate ? '（匯入時自動建檔）' : '（未勾選自動建檔將略過）'}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={batchImporting || batchPreview.validCount === 0}
+                    onClick={handleRunBatchImport}
+                    className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-xs bg-track hover:bg-track-dark text-white font-bold disabled:opacity-50"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>
+                      {batchImporting
+                        ? '上傳同步中...'
+                        : `確認批次上傳（${batchAutoCreate ? batchPreview.validCount : batchPreview.matchedValidCount} 筆）`}
+                    </span>
+                  </button>
+                </div>
+
+                {batchPreview.missingAthletes.length > 0 && (
+                  <div className="p-2.5 rounded-xs bg-sand-tint border border-sand/40 text-[11px] text-ink">
+                    <span className="font-bold">名單內尚未建檔之選手：</span>
+                    {batchPreview.missingAthletes
+                      .map((m) => `${m.name}（${m.sex === 'female' ? '女' : '男'}・${m.mainEvent}）`)
+                      .join('、')}
+                  </div>
+                )}
+
+                <div className="max-h-56 overflow-y-auto border border-line rounded-xs">
+                  <table className="w-full text-[11px] text-left border-collapse num-precision">
+                    <thead>
+                      <tr className="bg-paper border-b border-line font-mono text-[10px] uppercase text-muted sticky top-0">
+                        <th className="py-1.5 px-2.5">組別</th>
+                        <th className="py-1.5 px-2.5">項目</th>
+                        <th className="py-1.5 px-2.5">賽別</th>
+                        <th className="py-1.5 px-2.5">選手／接力</th>
+                        <th className="py-1.5 px-2.5">成績</th>
+                        <th className="py-1.5 px-2.5">風速</th>
+                        <th className="py-1.5 px-2.5">狀態</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {batchPreview.rows.map((row, idx) => (
+                        <tr key={`${row.rowIndex}-${idx}`} className="spec-table-row">
+                          <td className="py-1.5 px-2.5 font-mono">
+                            {row.sex === 'female' ? '國女' : '國男'}
+                          </td>
+                          <td className="py-1.5 px-2.5 font-bold text-ink">{row.event}</td>
+                          <td className="py-1.5 px-2.5 text-muted">{row.round}</td>
+                          <td className="py-1.5 px-2.5 font-bold text-ink">
+                            {row.isRelay ? row.relayMembers.join('、') : row.athleteName}
+                          </td>
+                          <td className="py-1.5 px-2.5 font-mono font-bold text-ink">
+                            {row.markRaw}
+                          </td>
+                          <td className="py-1.5 px-2.5 font-mono text-muted">
+                            {row.wind !== null ? `${row.wind > 0 ? '+' : ''}${row.wind.toFixed(1)}` : '--'}
+                          </td>
+                          <td className="py-1.5 px-2.5">
+                            {row.status === 'skipped' ? (
+                              <span className="px-1.5 py-0.5 rounded-xs bg-subtle text-muted font-mono">
+                                略過：{row.skipReason}
+                              </span>
+                            ) : row.matchedAthleteId ? (
+                              <span className="px-1.5 py-0.5 rounded-xs bg-turf-tint text-turf font-mono font-bold">
+                                已配對
+                              </span>
+                            ) : (
+                              <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand font-mono font-bold">
+                                {batchAutoCreate ? '將自動建檔' : '未建檔'}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </section>
+
           <form onSubmit={handleSubmitResult} className="field-sheet p-4 space-y-3.5 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
               <div>

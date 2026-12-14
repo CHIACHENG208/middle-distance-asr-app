@@ -88,6 +88,50 @@ export async function upsertCompetitionResultCloud(entry) {
   }
 }
 
+export async function upsertCompetitionResultsBatchCloud(entries = []) {
+  const rows = (Array.isArray(entries) ? entries : []).map((entry) => ({
+    id: entry.id,
+    athlete_id: entry.athleteId || entry.athlete_id,
+    meet_name: entry.meetName || entry.meet_name || '正式賽會',
+    meet_date: entry.meetDate || entry.meet_date,
+    event: entry.event,
+    mark_raw: entry.markRaw || entry.mark_raw,
+    mark_value: entry.markValue ?? entry.mark_value ?? null,
+    wind:
+      entry.wind !== '' && entry.wind !== null && entry.wind !== undefined
+        ? Number(entry.wind)
+        : null,
+    place: entry.place || '',
+    round: entry.round || '決賽',
+    notes: entry.notes || '',
+    deleted_at: null,
+  }));
+
+  if (rows.length === 0) return { savedToTable: true, rows: [] };
+
+  const currentLocal = loadLocalCompetitionResults();
+  const incomingIds = new Set(rows.map((r) => r.id));
+  const nextLocal = [...rows, ...currentLocal.filter((x) => !incomingIds.has(x.id))];
+  saveLocalCompetitionResults(nextLocal);
+
+  if (!isSupabaseConfigured || !supabase) {
+    return { savedToTable: false, rows };
+  }
+
+  try {
+    const { error } = await supabase
+      .from('competition_results')
+      .upsert(rows, { onConflict: 'id' });
+    if (error) {
+      if (isSchemaMissingError(error)) return { savedToTable: false, rows };
+      throw error;
+    }
+    return { savedToTable: true, rows };
+  } catch {
+    return { savedToTable: false, rows };
+  }
+}
+
 export async function softDeleteCompetitionResultCloud(resultId) {
   const deletedAt = new Date().toISOString();
   const currentLocal = loadLocalCompetitionResults().filter((x) => x.id !== resultId);
