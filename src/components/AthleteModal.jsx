@@ -108,6 +108,7 @@ export default function AthleteModal({
   const [intervalsAthleteId, setIntervalsAthleteId] = useState(base?.intervalsAthleteId || '');
   const [intervalsApiKey, setIntervalsApiKey] = useState(base?.intervalsApiKey || '');
   const [notes, setNotes] = useState(base?.notes || '');
+  const [saving, setSaving] = useState(false);
 
   const parsedMasValue = masMethod === '6min' ? Number(masRaw) : parseTimeToSec(masRaw);
   const parsedMssValue = parseTimeToSec(mssRaw);
@@ -171,9 +172,9 @@ export default function AthleteModal({
     if (next === '400m') setMssRaw('52.0');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !preview.ok) return;
+    if (saving || !name.trim() || !preview.ok) return;
     if (requiresDistanceTargets) {
       if (!Number.isFinite(parsed800) || parsed800 <= 0 || !Number.isFinite(parsed1500) || parsed1500 <= 0) {
         return;
@@ -231,7 +232,12 @@ export default function AthleteModal({
         sd60: Number(hrvSd60) || 10,
       },
     });
-    onSave(updated);
+    setSaving(true);
+    try {
+      await onSave(updated);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -384,11 +390,11 @@ export default function AthleteModal({
               </button>
               <button
                 type="submit"
-                disabled={!name.trim() || !preview.ok}
+                disabled={saving || !name.trim() || !preview.ok}
                 className="inline-flex items-center gap-1.5 px-5 h-11 rounded-xs bg-track text-white text-sm font-bold hover:bg-track-dark disabled:opacity-40"
               >
                 <Check className="w-4 h-4" />
-                儲存資料
+                {saving ? (intervalsApiKey.trim() ? '驗證金鑰並儲存中…' : '儲存中…') : '儲存資料'}
               </button>
             </div>
           </div>

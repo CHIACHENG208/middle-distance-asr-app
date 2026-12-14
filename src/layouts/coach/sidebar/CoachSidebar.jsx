@@ -19,15 +19,17 @@ export default function CoachSidebar({ forceExpanded = false, onNavigate }) {
   };
 
   return (
-    <div className="flex h-full select-none flex-col bg-ink text-white">
+    <div className="flex h-full select-none flex-col overflow-hidden bg-ink text-white">
       <SidebarBrand
         collapsedView={collapsedView}
         forceExpanded={forceExpanded}
         onToggleCollapse={toggleCollapse}
         onNavigate={onNavigate}
       />
-      <SidebarNav collapsedView={collapsedView} onNavigate={onNavigate} />
-      <SidebarAthletes collapsedView={collapsedView} onNavigate={onNavigate} />
+      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+        <SidebarNav collapsedView={collapsedView} onNavigate={onNavigate} />
+        <SidebarAthletes collapsedView={collapsedView} onNavigate={onNavigate} />
+      </div>
       <SidebarFooter collapsedView={collapsedView} forceExpanded={forceExpanded} onNavigate={onNavigate} />
     </div>
   );

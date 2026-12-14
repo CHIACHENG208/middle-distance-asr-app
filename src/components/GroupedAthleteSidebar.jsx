@@ -61,7 +61,7 @@ export default function GroupedAthleteSidebar({
   const toggleGroup = (id) => setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <div className="p-3 flex-1 flex flex-col min-h-0">
+    <div className="p-3 flex-1 flex flex-col min-h-[240px]">
       {/* 標題與新增選手鈕 */}
       <div className="flex items-center justify-between mb-2">
         <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-white/55">

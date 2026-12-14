@@ -528,9 +528,8 @@ export default async (req) => {
       }
     }
 
-    await supabase
-      .from('sync_audit_logs')
-      .insert({
+    try {
+      await supabase.from('sync_audit_logs').insert({
         athlete_id: athleteId,
         date_range: dateRange,
         imported_count: importedCount,
@@ -538,8 +537,10 @@ export default async (req) => {
         skipped_count: skippedCount,
         warning_count: warningCount,
         items: auditItems,
-      })
-      .catch(() => {});
+      });
+    } catch {
+      // ignore audit log write error
+    }
 
     await supabase
       .from('athletes')

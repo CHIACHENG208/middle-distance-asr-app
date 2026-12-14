@@ -207,12 +207,14 @@ export async function handler(event) {
     }
 
     if (!storedPrimary) {
-      await adminDb
-        .rpc('set_athlete_garmin_key', {
+      try {
+        await adminDb.rpc('set_athlete_garmin_key', {
           p_athlete_id: athleteId,
           p_api_key: JSON.stringify(encrypted),
-        })
-        .catch(() => {});
+        });
+      } catch {
+        // ignore legacy rpc error
+      }
       await upsertFallbackEncryptedVault(adminDb, athleteId, encrypted);
     }
 
@@ -302,7 +304,11 @@ export async function handler(event) {
     if (!caller.precutover) {
       await adminDb.from('athlete_secrets').delete().eq('athlete_id', athleteId);
     } else {
-      await adminDb.rpc('clear_athlete_garmin_key', { p_athlete_id: athleteId }).catch(() => {});
+      try {
+        await adminDb.rpc('clear_athlete_garmin_key', { p_athlete_id: athleteId });
+      } catch {
+        // ignore legacy rpc error
+      }
     }
     await removeFallbackEncryptedVault(adminDb, athleteId).catch(() => {});
 

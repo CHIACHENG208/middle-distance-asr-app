@@ -8,7 +8,7 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
   const navigate = useNavigate();
   return (
         <div
-          className={`px-2 pt-2 ${
+          className={`relative z-10 bg-ink px-2 pt-2 ${
             forceExpanded ? 'safe-bottom' : 'pb-2'
           } border-t border-white/10 space-y-1.5 shrink-0`}
         >

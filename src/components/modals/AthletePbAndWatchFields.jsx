@@ -168,7 +168,9 @@ export default function AthletePbAndWatchFields({
           </div>
         </div>
         <p className="text-[11px] text-muted leading-relaxed">
-          提示：請填寫 Intervals.icu 設定頁最下方「Developer Settings → API Key」產生之金鑰字串（勿填寫登入密碼或 Garmin 帳號密碼）；儲存時系統會即時向 Intervals.icu 驗證並自動帶入正確 Athlete ID。
+          {hasGarminKey
+            ? '目前雲端已加密保存此選手的 API Key（基於資安規範不會回顯明文，下方金鑰欄留空即維持原金鑰；若要更換請輸入新金鑰後點「儲存資料」等待驗證完成）。'
+            : '提示：請填寫 Intervals.icu 設定頁最下方「Developer Settings → API Key」產生之金鑰字串（勿填寫登入密碼或 Garmin 帳號密碼）；儲存時系統會即時向 Intervals.icu 驗證並自動帶入正確 Athlete ID。'}
         </p>
       </div>
 
