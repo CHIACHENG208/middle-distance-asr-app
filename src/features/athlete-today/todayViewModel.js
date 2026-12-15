@@ -84,7 +84,7 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
   if (ui.show_acwr !== false) {
     items.push({
       id: 'load',
-      label: '近期負荷比',
+      label: '近期負荷變化',
       value: Number.isFinite(pmc.acwr) ? pmc.acwr.toFixed(2) : '--',
       sub: pmc.acwrLabel || '穩定追蹤',
     });

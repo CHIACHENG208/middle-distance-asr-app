@@ -273,7 +273,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                 />
               </div>
               <div className="flex items-center justify-between font-mono text-[0.625rem] text-muted">
-                <span>0.80 安全</span>
+                <span>0.80 平穩</span>
                 <span>增加中 {thresholds.acwr_warning}</span>
                 <span>大幅增加 {thresholds.acwr_danger}</span>
               </div>
