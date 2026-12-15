@@ -34,6 +34,7 @@ import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
 import { WORKOUT_TYPE_FILTERS, matchesTypeFilter } from '../../features/workouts/workoutModel';
 import { formatTaipeiDateTime } from '../../utils/taipeiDate';
+import { formatHrvBand } from '../../engine/core/hrvMonitor';
 
 const GRID_COL_CLASS = {
   2: 'grid-cols-1 md:grid-cols-2',
@@ -302,7 +303,7 @@ export default function WorkoutManagerPage() {
               </strong>{' '}
               ｜正常綠區{' '}
               <strong className="text-turf">
-                {hrv.swcLow}–{hrv.swcHigh} ms
+                {formatHrvBand(hrv)}
               </strong>
               {hrv.rolling7d ? `｜7日均 ${hrv.rolling7d}` : ''}
             </div>

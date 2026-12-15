@@ -8,7 +8,9 @@ import {
 } from './loadEngine';
 import { computeThreeTrackEwma } from './core/ewmaLoad';
 import { orchestrateReadiness } from './core/readinessOrchestrator';
-import { todayTaipei } from '../utils/taipeiDate';
+import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
+
+import { collectMorningReadings, evaluateHrvTrend, evaluateRhr } from './core/hrvMonitor';
 
 export { detectHasWearableData, computeHooperIndex, computeSrpeDistribution };
 
@@ -38,6 +40,8 @@ export function normalizeAthleteTelemetry(athlete) {
     heightCm: Number(athlete.heightCm) > 0 ? Number(athlete.heightCm) : 168,
     weightKg: Number(athlete.weightKg) > 0 ? Number(athlete.weightKg) : isEndurance ? 54 : 58,
     rhrBaseline: Number(athlete.rhrBaseline) > 0 ? Number(athlete.rhrBaseline) : defaultRhr,
+    // A3：標示安靜心率是否為實測；未實測時 rhrBaseline 只是 TRIMP／心率區間的估計值，不用於晨間判讀
+    rhrBaselineMeasured: Number(athlete.rhrBaseline) > 0,
     hrMaxMeasured: Number(athlete.hrMaxMeasured) > 0 ? Number(athlete.hrMaxMeasured) : null,
     cpWatts: Number(athlete.cpWatts) > 0 ? Number(athlete.cpWatts) : 0,
     sleep: {
@@ -49,8 +53,8 @@ export function normalizeAthleteTelemetry(athlete) {
       humidityPct: athlete.environment?.humidityPct ?? 68,
     },
     hrv: {
-      mean60: Number(athlete.hrv?.mean60) > 0 ? Number(athlete.hrv.mean60) : 70,
-      sd60: Number(athlete.hrv?.sd60) > 0 ? Number(athlete.hrv.sd60) : 10,
+      mean60: Number(athlete.hrv?.mean60) > 0 ? Number(athlete.hrv.mean60) : null,
+      sd60: Number(athlete.hrv?.sd60) > 0 ? Number(athlete.hrv.sd60) : null,
       todayRmssd: athlete.hrv?.todayRmssd ?? null,
       todayRhr: athlete.hrv?.todayRhr ?? null,
       wellnessHistory: Array.isArray(athlete.hrv?.wellnessHistory)
@@ -139,23 +143,56 @@ export function simulatePmc(
   const kCtl = 1 - Math.exp(-1 / 42);
   const kAtl = 1 - Math.exp(-1 / 7);
 
-  let ctl = Number.isFinite(initialCtl) ? initialCtl : 55;
-  let atl = Number.isFinite(initialAtl) ? initialAtl : 55;
+  // v4.2 試驗版（A3）：起點預設 0，不再用 55 的任意起點；並改為「逐日」衰減，
+  // 沒有紀錄的休息日也會正確衰減（原本只在有紀錄的日子更新）。
+  const seeded = Number(initialCtl) > 0;
+  let ctl = Number.isFinite(Number(initialCtl)) ? Number(initialCtl) : 0;
+  let atl = Number.isFinite(Number(initialAtl)) ? Number(initialAtl) : 0;
 
-  const sorted = [...logs].sort((a, b) => String(a.date).localeCompare(String(b.date)));
-  const history = [];
+  const sorted = [...(Array.isArray(logs) ? logs : [])]
+    .filter((e) => /^\d{4}-\d{2}-\d{2}/.test(String(e?.date || '')))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
   let hrSessions = 0;
   let srpeSessions = 0;
 
-  for (const entry of sorted) {
+  const loadsByEntry = sorted.map((entry) => {
     const load = computeSessionLoad(entry, calcTrimp, { rhr, hrMax, sex, loadMode });
     if (load.loadSource === 'HR') hrSessions += 1;
     else if (load.effectiveLoad > 0) srpeSessions += 1;
+    return load;
+  });
+  const dailyLoad = new Map();
+  sorted.forEach((entry, i) => {
+    const key = String(entry.date).slice(0, 10);
+    dailyLoad.set(key, (dailyLoad.get(key) || 0) + (Number(loadsByEntry[i].effectiveLoad) || 0));
+  });
 
-    ctl = ctl + (load.effectiveLoad - ctl) * kCtl;
-    atl = atl + (load.effectiveLoad - atl) * kAtl;
-    const tsb = ctl - atl;
-    const acwr = ctl > 0 ? atl / ctl : 0;
+  const firstKey = sorted.length ? String(sorted[0].date).slice(0, 10) : null;
+  const lastLogKey = sorted.length ? String(sorted[sorted.length - 1].date).slice(0, 10) : null;
+  const requestedEnd = /^\d{4}-\d{2}-\d{2}$/.test(String(options?.endDate || '')) ? options.endDate : null;
+  const endKey = requestedEnd && lastLogKey && requestedEnd > lastLogKey ? requestedEnd : lastLogKey;
+
+  const dayState = new Map();
+  const dayList = [];
+  if (firstKey && endKey) {
+    for (let key = firstKey; key <= endKey; key = addDaysToDateKey(key, 1)) {
+      const load = dailyLoad.get(key) || 0;
+      ctl = ctl + (load - ctl) * kCtl;
+      atl = atl + (load - atl) * kAtl;
+      dayState.set(key, { ctl, atl });
+      dayList.push(key);
+      if (dayList.length > 4000) break; // 安全上限
+    }
+  }
+  const daysOfData = dayList.length;
+  const buildingPhase = !seeded && daysOfData < 28;
+
+  const history = [];
+  sorted.forEach((entry, i) => {
+    const load = loadsByEntry[i];
+    const st = dayState.get(String(entry.date).slice(0, 10)) || { ctl, atl };
+    const tsb = st.ctl - st.atl;
+    const acwr = st.ctl > 0 ? st.atl / st.ctl : 0;
 
     // 若紀錄具備距離與平均心率，同步計算單次有氧效率 EF
     const distKm = Number(entry.distanceKm) || 0;
@@ -175,38 +212,44 @@ export function simulatePmc(
       normalizedSrpe: load.normalizedSrpe,
       effectiveLoad: load.effectiveLoad,
       loadSource: load.loadSource,
-      ctl: Number(ctl.toFixed(1)),
-      atl: Number(atl.toFixed(1)),
+      ctl: Number(st.ctl.toFixed(1)),
+      atl: Number(st.atl.toFixed(1)),
       tsb: Number(tsb.toFixed(1)),
       acwr: Number(acwr.toFixed(2)),
     });
-  }
+  });
 
-  const latest = history[history.length - 1] || {
+  const lastEntry = history[history.length - 1];
+  const latest = {
     ctl: Number(ctl.toFixed(1)),
     atl: Number(atl.toFixed(1)),
     tsb: Number((ctl - atl).toFixed(1)),
     acwr: ctl > 0 ? Number((atl / ctl).toFixed(2)) : 0,
-    trimp: 0,
-    srpeLoad: 0,
-    effectiveLoad: 0,
-    loadSource: 'sRPE',
+    trimp: lastEntry?.trimp ?? 0,
+    srpeLoad: lastEntry?.srpeLoad ?? 0,
+    effectiveLoad: lastEntry?.effectiveLoad ?? 0,
+    loadSource: lastEntry?.loadSource ?? 'sRPE',
   };
 
-  const prev7 = history.length >= 8 ? history[history.length - 8] : history[0];
-  const weeklyCtlDelta = prev7 ? Number((latest.ctl - prev7.ctl).toFixed(1)) : 0;
+  const weekAgoKey = endKey ? addDaysToDateKey(endKey, -7) : null;
+  const weekAgo = weekAgoKey ? dayState.get(weekAgoKey) : null;
+  const weeklyCtlDelta = weekAgo ? Number((latest.ctl - weekAgo.ctl).toFixed(1)) : 0;
 
   let acwrStatus = 'green';
-  let acwrLabel = '安全推進區 (0.80–1.30)';
+  let acwrLabel = '負荷變化平穩 (0.80–1.30)';
   if (latest.acwr > 1.5) {
     acwrStatus = 'red';
-    acwrLabel = '高受傷風險 (>1.50)';
+    acwrLabel = '近期負荷大幅增加 (>1.50)';
   } else if (latest.acwr > 1.3) {
     acwrStatus = 'amber';
-    acwrLabel = '負荷警戒區 (1.30–1.50)';
+    acwrLabel = '近期負荷增加 (1.30–1.50)';
   } else if (latest.acwr < 0.8 && latest.ctl > 10) {
     acwrStatus = 'amber';
-    acwrLabel = '低負荷減量區 (<0.80)';
+    acwrLabel = '近期負荷偏低 (<0.80)';
+  }
+  if (buildingPhase) {
+    acwrStatus = 'pending';
+    acwrLabel = `建立期（已累積 ${daysOfData}/28 天），負荷變化暫不判讀`;
   }
 
   let tsbStatus = 'green';
@@ -239,6 +282,8 @@ export function simulatePmc(
     hrSessions,
     srpeSessions,
     weeklyCtlDelta,
+    daysOfData,
+    buildingPhase,
     acwrStatus,
     acwrLabel,
     tsbStatus,
@@ -408,122 +453,24 @@ export function calcDewPointAndHeatAdjust(tempC = 24, humidityPct = 70, basePace
 
 export function calcHrvSwc(
   hrvConfig = {},
-  rhrBaseline = 50,
+  rhrBaseline = null,
   trainingLogs = [],
-  options = { sdMultiplier: 1.0, minPctBand: 0.1, windowDays: 60 }
+  options = { windowDays: 60 }
 ) {
-  const { sdMultiplier = 1.0, minPctBand = 0.1, windowDays = 60 } = options || {};
-
-  // 1. 自動萃取該選手個人歷史 HRV 紀錄（合併手錶每日 Wellness 紀錄與訓練日誌，依日期去重取最近 windowDays 筆有效值）
-  const hrvByDate = new Map();
-  for (const w of Array.isArray(hrvConfig?.wellnessHistory) ? hrvConfig.wellnessHistory : []) {
-    const val = Number(w?.hrv_ms ?? w?.hrvMs);
-    const dt = String(w?.date || w?.log_date || '');
-    if (val > 0 && dt) hrvByDate.set(dt, val);
-  }
-  for (const l of Array.isArray(trainingLogs) ? trainingLogs : []) {
-    const val = Number(l?.hrv_ms ?? l?.hrvMs);
-    const dt = String(l?.log_date || l?.date || '');
-    if (val > 0 && dt) hrvByDate.set(dt, val);
-  }
-
-  const validHrvLogs = Array.from(hrvByDate.entries())
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .slice(-windowDays);
-
-  const values = validHrvLogs.map(([, v]) => v);
-  const useAutoPersonal = values.length >= 7;
-
-  // 個人平均與個人標準差
-  const personalMean = useAutoPersonal
-    ? values.reduce((sum, v) => sum + v, 0) / values.length
-    : Number(hrvConfig?.mean60) || 70;
-
-  const personalSd = useAutoPersonal
-    ? Math.sqrt(values.reduce((sum, v) => sum + Math.pow(v - personalMean, 2), 0) / values.length)
-    : Number(hrvConfig?.sd60) || 10;
-
-  const explicitTodayRmssd = Number(hrvConfig?.todayRmssd);
-  const hasMeasuredHrv = explicitTodayRmssd > 0 || values.length > 0;
-
-  // 7 天滑動平均（平滑單日雜訊）
-  const recent7 = values.slice(-7);
-  const rolling7d =
-    recent7.length > 0
-      ? Number((recent7.reduce((s, v) => s + v, 0) / recent7.length).toFixed(1))
-      : explicitTodayRmssd > 0
-        ? explicitTodayRmssd
-        : null;
-
-  const todayRmssd =
-    explicitTodayRmssd > 0
-      ? explicitTodayRmssd
-      : values[values.length - 1] ?? Number(personalMean.toFixed(1));
-
-  // 2. 放寬區間：取「sdMultiplier × 個人SD」與「個人平均 × minPctBand (預設10%)」較大者
-  const halfWidth = Math.max(sdMultiplier * personalSd, personalMean * minPctBand);
-  const swcLow = Number(Math.max(10, personalMean - halfWidth).toFixed(1));
-  const swcHigh = Number((personalMean + halfWidth).toFixed(1));
-
-  // 異常高門檻也同步放寬至 1.5 倍半寬
-  const highAnomaly = personalMean + halfWidth * 1.5;
-
-  const lnRmssd = hasMeasuredHrv && todayRmssd > 0 ? Number(Math.log(todayRmssd).toFixed(2)) : 0;
-  const explicitTodayRhr = Number(hrvConfig?.todayRhr);
-  const hasMeasuredRhr = explicitTodayRhr > 0;
-  const resolvedTodayRhr = hasMeasuredRhr ? explicitTodayRhr : rhrBaseline;
-  const rhrDelta = Number((resolvedTodayRhr - rhrBaseline).toFixed(1));
-
-  let hrvStatus = 'green';
-  let hrvLabel = `正常區間（個人平均 ${personalMean.toFixed(1)} ms ± ${halfWidth.toFixed(1)}）`;
-  if (!hasMeasuredHrv) {
-    hrvStatus = 'green';
-    hrvLabel = '尚無晨間實測紀錄（滿 7 筆自動轉個人平均）';
-  } else if (todayRmssd < swcLow) {
-    hrvStatus = 'red';
-    hrvLabel = `低於個人下限 (${swcLow} ms)：交感負荷偏高`;
-  } else if (todayRmssd > highAnomaly) {
-    hrvStatus = 'amber';
-    hrvLabel = '顯著高於個人平均（留意副交感代償）';
-  } else if (todayRmssd > swcHigh) {
-    hrvStatus = 'green';
-    hrvLabel = '高於個人基準上限（恢復充沛）';
-  }
-
-  let rhrStatus = 'green';
-  let rhrLabel = hasMeasuredRhr ? '平穩正常' : '尚無晨間量測';
-  if (rhrDelta >= 5) {
-    rhrStatus = 'red';
-    rhrLabel = `較基準高 +${rhrDelta} bpm（疲勞累積或恢復不足提醒）`;
-  } else if (rhrDelta >= 3) {
-    rhrStatus = 'amber';
-    rhrLabel = `略高於基準 (+${rhrDelta} bpm)`;
-  }
-
-  return {
-    baselineSource: useAutoPersonal
-      ? `個人近 ${values.length} 筆實測平均`
-      : '預設基準（累積滿 7 筆自動轉個人平均）',
-    sampleCount: values.length,
-    useAutoPersonal,
-    hasMeasuredHrv,
-    hasMeasuredRhr,
-    mean60: Number(personalMean.toFixed(1)),
-    sd60: Number(personalSd.toFixed(1)),
-    rolling7d,
-    halfWidth: Number(halfWidth.toFixed(1)),
-    swcLow,
-    swcHigh,
-    todayRmssd,
-    lnRmssd,
-    hrvStatus,
-    hrvLabel,
-    rhrBaseline,
-    todayRhr: resolvedTodayRhr,
-    rhrDelta,
-    rhrStatus,
-    rhrLabel,
-  };
+  // v4.2 試驗版：改用 ln(rMSSD) 7 日平均對比個人範圍；基線不足一律「建立中」，不使用預設值
+  const { windowDays = 60, swcFactor = 0.5, todayKey = todayTaipei() } = options || {};
+  const readings = collectMorningReadings(hrvConfig?.wellnessHistory, trainingLogs);
+  const hrv = evaluateHrvTrend(readings.hrv, {
+    todayMs: hrvConfig?.todayRmssd,
+    todayKey,
+    windowDays,
+    swcFactor,
+  });
+  const rhr = evaluateRhr(readings.rhr, {
+    measuredBaseline: rhrBaseline,
+    todayBpm: hrvConfig?.todayRhr,
+  });
+  return { ...hrv, ...rhr };
 }
 
 // ==========================================
@@ -731,21 +678,18 @@ export function computeReadinessScore(
   const factors = [];
 
   // 1. 個人化 HRV 偏差（有手錶）；若無手錶實測 HRV 則改由 Hooper Index 權重平滑補足
-  if (hrv.hasMeasuredHrv !== false && Number(hrv.todayRmssd) > 0 && hrv.todayRmssd < hrv.swcLow) {
-    const refHalf = Math.max(
-      1,
-      Number(hrv.halfWidth) ||
-        (Number(hrv.swcHigh) > Number(hrv.swcLow) ? (hrv.swcHigh - hrv.swcLow) / 2 : 5)
-    );
-    const dropRatio = (hrv.swcLow - hrv.todayRmssd) / refHalf;
+  const hrvUsable = hrv.hrvStatus && hrv.hrvStatus !== 'pending' && Number(hrv.rolling7d) > 0;
+  if (hrvUsable && hrv.rolling7d < hrv.swcLow) {
+    const refHalf = Math.max(1, Number(hrv.halfWidth) || 5);
+    const dropRatio = (hrv.swcLow - hrv.rolling7d) / refHalf;
     const penalty = Math.min(25, Math.round(12 + dropRatio * 13));
     score -= penalty;
     factors.push({
       key: 'HRV',
       delta: -penalty,
-      note: `HRV 低於個人下限 (${hrv.todayRmssd} < ${hrv.swcLow} ms)`,
+      note: `HRV 7 日平均低於個人範圍 (${hrv.rolling7d} < ${hrv.swcLow} ms)`,
     });
-  } else if (hrv.hasMeasuredHrv === false && hooper?.hasData) {
+  } else if (!hrvUsable && hooper?.hasData) {
     const hooperAdj = computeHooperReadinessPenalty(hooper);
     if (hooperAdj.penalty > 0) {
       score -= hooperAdj.penalty;
@@ -763,19 +707,19 @@ export function computeReadinessScore(
   }
 
   // 3. ACWR 急慢負荷比（最多扣 20 分）
-  if (pmc.acwr > acwrDanger) {
+  if (!pmc.buildingPhase && pmc.acwr > acwrDanger) {
     score -= 20;
-    factors.push({ key: 'ACWR', delta: -20, note: `ACWR ${pmc.acwr} 超過危險值 ${acwrDanger}` });
-  } else if (pmc.acwr > acwrWarn) {
+    factors.push({ key: 'ACWR', delta: -20, note: `近期負荷變化 ${pmc.acwr} 超過 ${acwrDanger}（大幅增加）` });
+  } else if (!pmc.buildingPhase && pmc.acwr > acwrWarn) {
     score -= 8;
-    factors.push({ key: 'ACWR', delta: -8, note: `ACWR ${pmc.acwr} 處於警戒區` });
+    factors.push({ key: 'ACWR', delta: -8, note: `近期負荷變化 ${pmc.acwr}（增加中）` });
   }
 
   // 4. TSB 深度疲勞（最多扣 15 分）
-  if (pmc.tsb < -25) {
+  if (!pmc.buildingPhase && pmc.tsb < -25) {
     score -= 15;
     factors.push({ key: 'TSB', delta: -15, note: `TSB ${pmc.tsb} 深度超負荷` });
-  } else if (pmc.tsb < -15) {
+  } else if (!pmc.buildingPhase && pmc.tsb < -15) {
     score -= 6;
     factors.push({ key: 'TSB', delta: -6, note: `TSB ${pmc.tsb} 累積疲勞` });
   }
@@ -883,20 +827,20 @@ export function evaluateReadinessSignals({
       message: `DOMS 痠痛指數 ${subjective.doms}/5：留意高衝擊衝刺與增強式跳躍負荷。`,
     });
   }
-  if (pmc.acwr > acwrDanger) {
+  if (!pmc.buildingPhase && pmc.acwr > acwrDanger) {
     alerts.push({
       level: itemLevel('red'),
       source: 'ACWR',
-      message: `急慢負荷比達 ${pmc.acwr.toFixed(2)} (>${acwrDanger.toFixed(2)})：近期負荷增幅偏快。`,
+      message: `近期負荷變化 ${pmc.acwr.toFixed(2)} (>${acwrDanger.toFixed(2)})：近期負荷增幅偏快，建議檢視本週量。`,
     });
-  } else if (pmc.acwr > acwrWarn) {
+  } else if (!pmc.buildingPhase && pmc.acwr > acwrWarn) {
     alerts.push({
       level: 'amber',
       source: 'ACWR',
-      message: `急慢負荷比為 ${pmc.acwr.toFixed(2)} (${acwrWarn.toFixed(2)}–${acwrDanger.toFixed(2)})：注意控制週跑量增幅於 10–15% 內。`,
+      message: `近期負荷變化為 ${pmc.acwr.toFixed(2)} (${acwrWarn.toFixed(2)}–${acwrDanger.toFixed(2)})：注意控制週跑量增幅於 10–15% 內。`,
     });
   }
-  if (pmc.tsb < -25) {
+  if (!pmc.buildingPhase && pmc.tsb < -25) {
     alerts.push({
       level: itemLevel('red'),
       source: 'TSB',
@@ -907,9 +851,9 @@ export function evaluateReadinessSignals({
     alerts.push({
       level: itemLevel('red'),
       source: 'HRV / SWC',
-      message: `晨間 HRV (${hrv.todayRmssd} ms) 低於個人下限 (${hrv.swcLow} ms)：留意自主神經恢復。`,
+      message: `晨間 HRV 7 日平均 (${hrv.rolling7d} ms) 明顯低於個人範圍 (${hrv.swcLow} ms)：留意恢復。`,
     });
-  } else if (hrv.hasMeasuredHrv === false && hooper?.hasData && hooper.status !== 'green') {
+  } else if (hrv.hrvStatus === 'pending' && hooper?.hasData && hooper.status !== 'green') {
     alerts.push({
       level: itemLevel(hooper.status === 'red' ? 'red' : 'amber'),
       source: 'Hooper 恢復',
@@ -1074,7 +1018,7 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     athlete.rhrBaseline,
     hrMax,
     athlete.sex,
-    { loadMode }
+    { loadMode, endDate: options?.endDate || todayTaipei() }
   );
 
   const ef = calcEfAndDecoupling(
@@ -1095,9 +1039,9 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     athlete.aerobicTest.half1PaceSec
   );
 
-  const hrv = calcHrvSwc(athlete.hrv, athlete.rhrBaseline, athlete.trainingLog, {
-    sdMultiplier: Number(thresholds.hrv_sd_multiplier) > 0 ? Number(thresholds.hrv_sd_multiplier) : 1.0,
-    minPctBand: Number(thresholds.hrv_min_pct_band) > 0 ? Number(thresholds.hrv_min_pct_band) : 0.1,
+  const hrv = calcHrvSwc(athlete.hrv, athlete.rhrBaselineMeasured ? athlete.rhrBaseline : null, athlete.trainingLog, {
+    // 後台「SD 倍數」滑桿沿用：預設 1.0 對應 0.5 × ln 標準差（Plews 建議的最小有意義變化）
+    swcFactor: 0.5 * (Number(thresholds.hrv_sd_multiplier) > 0 ? Number(thresholds.hrv_sd_multiplier) : 1.0),
     windowDays: Number(thresholds.hrv_window_days) >= 7 ? Number(thresholds.hrv_window_days) : 60,
   });
   const biomechanics = calcBiomechanics(
@@ -1108,7 +1052,7 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
   );
   const subjective = calcSubjectiveLoad(athlete.subjective);
   const hasWearableData = detectHasWearableData(athlete);
-  const hooper = computeHooperIndex(athlete.hooper, athlete.trainingLog, subjective.doms);
+  const hooper = computeHooperIndex(athlete.hooper, athlete.trainingLog);
   const srpeDistribution = computeSrpeDistribution(pmc.history);
 
   const vdot800Val = calcVdot(800, athlete.target800Sec);
@@ -1141,7 +1085,7 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     cmjDropPct: athlete.specialtyMetrics?.cmjDropPct ?? null,
     rjtDropPct: athlete.specialtyMetrics?.rjtDropPct ?? null,
     rjtMdcExceeded: Boolean(athlete.specialtyMetrics?.rjtMdcExceeded),
-    hooperInput: hooper?.hasData
+    hooperInput: hooper?.complete
       ? {
           sleepNeg: hooper.sleep,
           fatigue: hooper.fatigue,

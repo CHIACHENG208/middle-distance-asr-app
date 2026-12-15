@@ -2,23 +2,25 @@ import React from 'react';
 import { Activity, HeartPulse } from 'lucide-react';
 import { formatSecForInput, parseTimeToSec } from '../../engine/physiology';
 import BiomechanicsPanel from './BiomechanicsPanel';
+import { formatHrvBand, hrvAxisRange } from '../../engine/core/hrvMonitor';
 
 const STATUS_DOT = {
   green: 'bg-turf',
   amber: 'bg-sand',
   red: 'bg-track',
+  pending: 'bg-muted',
 };
 
 const STATUS_PILL = {
   green: 'bg-turf-tint text-turf border-turf/35',
   amber: 'bg-sand-tint text-sand border-sand/35',
   red: 'bg-track-tint text-track border-track/35',
+  pending: 'bg-subtle text-muted border-line',
 };
 
 export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
   const { hrv, hooper, srpeDistribution, hasWearableData, karvonen, ef } = analytics;
-  const swcMinAxis = Math.max(20, hrv.mean60 - 2.2 * hrv.sd60);
-  const swcMaxAxis = hrv.mean60 + 2.2 * hrv.sd60;
+  const { min: swcMinAxis, max: swcMaxAxis } = hrvAxisRange(hrv);
   const toSwcPct = (val) =>
     Math.max(2, Math.min(98, ((val - swcMinAxis) / (swcMaxAxis - swcMinAxis)) * 100));
 
@@ -96,28 +98,32 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
           <div className="p-3.5 rounded-xs bg-paper border border-line space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-ink font-mono">
-                SWC 常模通道：{hrv.swcLow} – {hrv.swcHigh} ms
+                個人正常範圍（ln rMSSD 7 日平均）：{formatHrvBand(hrv)}
               </span>
-              <span className="font-mono text-[0.6875rem] text-muted tabular-nums">Ln(rMSSD) = {hrv.lnRmssd}</span>
+              <span className="font-mono text-[0.6875rem] text-muted tabular-nums">7 日平均 {hrv.rolling7d ?? '—'} ms</span>
             </div>
             <div className="relative h-6 rounded-xs bg-subtle border border-line overflow-hidden">
-              <div
-                className="absolute top-0 bottom-0 bg-turf/30 border-x-2 border-turf"
-                style={{
-                  left: `${toSwcPct(hrv.swcLow)}%`,
-                  width: `${Math.max(4, toSwcPct(hrv.swcHigh) - toSwcPct(hrv.swcLow))}%`,
-                }}
-              />
-              <div
-                className={`absolute top-1 bottom-1 w-3 -ml-1.5 rounded-xs border-2 border-surface shadow ${STATUS_DOT[hrv.hrvStatus]}`}
-                style={{ left: `${toSwcPct(hrv.todayRmssd)}%` }}
-              />
+              {hrv.baselineReady && (
+                <div
+                  className="absolute top-0 bottom-0 bg-turf/30 border-x-2 border-turf"
+                  style={{
+                    left: `${toSwcPct(hrv.swcLow)}%`,
+                    width: `${Math.max(4, toSwcPct(hrv.swcHigh) - toSwcPct(hrv.swcLow))}%`,
+                  }}
+                />
+              )}
+              {(hrv.rolling7d ?? hrv.todayRmssd) != null && (
+                <div
+                  className={`absolute top-1 bottom-1 w-3 -ml-1.5 rounded-xs border-2 border-surface shadow ${STATUS_DOT[hrv.hrvStatus]}`}
+                  style={{ left: `${toSwcPct(hrv.rolling7d ?? hrv.todayRmssd)}%` }}
+                />
+              )}
             </div>
             <div className={`text-xs font-bold px-2.5 py-1.5 rounded-xs border ${STATUS_PILL[hrv.hrvStatus]}`}>
               {hrv.hrvLabel}
             </div>
             <div className={`text-xs font-bold px-2.5 py-1.5 rounded-xs border ${STATUS_PILL[hrv.rhrStatus]}`}>
-              靜息心率：{hrv.todayRhr} bpm（基準 {hrv.rhrBaseline} bpm｜{hrv.rhrLabel}）
+              靜息心率：{hrv.todayRhr ?? '—'} bpm（基線 {hrv.rhrBaseline ?? '建立中'}｜{hrv.rhrLabel}）
             </div>
           </div>
         </section>
@@ -144,7 +150,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
               ].map((it) => (
                 <div key={it.label} className="p-2.5 rounded-xs bg-paper border border-line">
                   <div className="text-[0.6875rem] text-muted">{it.label}</div>
-                  <div className="font-scoreboard text-xl font-extrabold text-ink mt-0.5">{it.val} / 5</div>
+                  <div className="font-scoreboard text-xl font-extrabold text-ink mt-0.5">{it.val ?? "—"} / 5</div>
                 </div>
               ))}
             </div>

@@ -4,6 +4,7 @@ import {
   DISCIPLINE_THEMES,
   EXTENDED_METRICS_CATALOG,
 } from './metricsCatalogExtended';
+import { formatHrvBand } from '../engine/core/hrvMonitor';
 
 export { DISCIPLINE_THEMES };
 
@@ -80,14 +81,14 @@ const CORE_METRICS_CATALOG = [
   {
     id: 'acwr',
     code: 'ACWR',
-    name: '急慢性負荷比 (Acute:Chronic Workload Ratio)',
+    name: '近期負荷變化 (ACWR)',
     category: 'pmc',
     unit: '比值 (Ratio)',
     definition:
-      '評估近期急性負荷相對於長期體能基底之變化比例，用於偵測單週訓練量突增所帶來的軟組織損傷風險。',
+      '描述近 7 天負荷相對於長期負荷的變化幅度。只代表「負荷變化快慢」，不是受傷機率；其預測受傷的能力在學界仍有爭議（Impellizzeri 2020；Lolli 2019）。',
     formula: 'ACWR = ATL (7天急性負荷) / CTL (42天慢性負荷)',
-    benchmark: '安全推進區：0.80 ~ 1.30；警戒區：1.30 ~ 1.50；高風險區：> 1.50。',
-    tip: 'ACWR 超過 1.50 時肌腱與下肢壓力性損傷風險顯著上升，應避免單週跑量突增超過 15%，並結合主觀痠痛與 HRV 綜合判讀。',
+    benchmark: '平穩：0.80 ~ 1.30；增加中：1.30 ~ 1.50；大幅增加：> 1.50（門檻可在後台調整）。',
+    tip: '優先看「單週增幅 %」與絕對週量；本比值僅作輔助。數值偏高時檢視本週安排，並搭配痠痛、疼痛回報與 HRV 綜合判讀。',
     getLive: (an) => ({
       value: an.pmc.acwr.toFixed(2),
       sub: an.pmc.acwrLabel,
@@ -232,7 +233,7 @@ const CORE_METRICS_CATALOG = [
     benchmark: '落於區間內屬正常適應；跌破個人下限代表交感壓力偏高或恢復未完全。',
     tip: '同時對照 7 日滑動平均觀察長期恢復趨勢；若異常大幅高於上限伴隨倦怠感，留意副交感代償。',
     getLive: (an) => ({
-      value: `${an.hrv.swcLow}–${an.hrv.swcHigh} ms`,
+      value: formatHrvBand(an.hrv),
       sub: `${an.hrv.baselineSource || '個人通道'}${an.hrv.rolling7d ? `｜7日均 ${an.hrv.rolling7d} ms` : ''}`,
       status: an.hrv.hrvStatus,
     }),
@@ -249,8 +250,8 @@ const CORE_METRICS_CATALOG = [
     benchmark: '中長跑選手常見範圍為 40 ~ 55 bpm。',
     tip: '若當日 RHR 較個人基準升高達 5 bpm 以上，常與脫水、晚睡、感冒前兆或未恢復疲勞相關，宜調降課表強度。',
     getLive: (an) => ({
-      value: an.hrv.hasMeasuredRhr !== false ? `${an.hrv.todayRhr} bpm` : `基準 ${an.hrv.rhrBaseline} bpm`,
-      sub: `基準 ${an.hrv.rhrBaseline}（${an.hrv.rhrDelta >= 0 ? '+' : ''}${an.hrv.rhrDelta}）`,
+      value: an.hrv.hasMeasuredRhr ? `${an.hrv.todayRhr} bpm` : '待實測',
+      sub: an.hrv.rhrDelta == null ? an.hrv.rhrLabel : `基準 ${an.hrv.rhrBaseline}（${an.hrv.rhrDelta >= 0 ? '+' : ''}${an.hrv.rhrDelta}）`,
       status: an.hrv.rhrStatus,
     }),
   },

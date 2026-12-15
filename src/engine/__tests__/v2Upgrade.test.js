@@ -201,9 +201,11 @@ describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 
     });
     const defaultEval = computeFullAthleteAnalytics(ath, {
       thresholds: { acwr_warning: 1.3, acwr_danger: 1.5 },
+      endDate: '2026-12-02',
     });
     const strictEval = computeFullAthleteAnalytics(ath, {
       thresholds: { acwr_warning: 1.2, acwr_danger: 1.4 },
+      endDate: '2026-12-02',
     });
     expect(defaultEval.readinessEval.alerts.some((a) => a.source === 'ACWR')).toBe(false);
     expect(strictEval.readinessEval.alerts.some((a) => a.source === 'ACWR')).toBe(true);

@@ -1,3 +1,5 @@
+import { formatHrvBand } from '../../engine/core/hrvMonitor';
+
 export function describePacingTone(fullPhysiology) {
   const evalObj = fullPhysiology?.readinessEval || {};
   const score = Number(evalObj.readinessScore);
@@ -58,7 +60,7 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
       sub: athlete?.sleep?.score
         ? `品質 ${athlete.sleep.score} 分`
         : hooper.hasData
-          ? `自評 ${hooper.sleep}/5`
+          ? `自評 ${hooper.sleep ?? "—"}/5`
           : '於填回報更新',
     });
   }
@@ -68,7 +70,7 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
       id: 'recovery',
       label: '晨間 HRV',
       value: `${hrv.todayRmssd} ms`,
-      sub: `正常 ${hrv.swcLow}–${hrv.swcHigh}`,
+      sub: hrv.baselineReady ? `正常 ${formatHrvBand(hrv)}` : `基線${formatHrvBand(hrv)}`,
     });
   } else {
     items.push({

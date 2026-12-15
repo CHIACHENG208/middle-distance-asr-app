@@ -9,6 +9,7 @@ import {
   Thermometer,
 } from 'lucide-react';
 import { useCopy } from '../../features/site-copy/useCopy';
+import { formatHrvBand } from '../../engine/core/hrvMonitor';
 
 export default function AthleteReadinessSummaryCard({
   currentAthlete,
@@ -79,7 +80,7 @@ export default function AthleteReadinessSummaryCard({
       <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-line text-xs num-precision">
         {ui.show_acwr && (
           <div className="p-3">
-            <div className="text-muted font-medium">ACWR 負荷比</div>
+            <div className="text-muted font-medium">近期負荷變化</div>
             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">{pmc.acwr.toFixed(2)}</div>
             <div className="font-mono text-[0.625rem] text-muted">{pmc.acwrLabel}</div>
           </div>
@@ -94,7 +95,7 @@ export default function AthleteReadinessSummaryCard({
             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
               {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
             </div>
-            <div className="font-mono text-[0.625rem] text-muted">通道 {hrv.swcLow}–{hrv.swcHigh} ms</div>
+            <div className="font-mono text-[0.625rem] text-muted">範圍 {formatHrvBand(hrv)}</div>
           </div>
         ) : (
           <div className="p-3">
@@ -122,7 +123,7 @@ export default function AthleteReadinessSummaryCard({
               {currentAthlete.sleep?.score
                 ? `品質 ${currentAthlete.sleep.score} 分`
                 : hooper.hasData
-                  ? `自評睡眠 ${hooper.sleep}/5`
+                  ? `自評睡眠 ${hooper.sleep ?? "—"}/5`
                   : '可於快速回報填寫'}
             </div>
           </div>
