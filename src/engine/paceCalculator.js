@@ -1,5 +1,7 @@
 import { computeAthleteMetrics, fatigueAdjustReps } from './physiology';
 import { NON_PACE_MODES, computeDisciplineSegment } from './disciplines';
+import { planTissueAdjustments } from './core/tissueRules';
+import { todayTaipei } from '../utils/taipeiDate';
 
 export { NON_PACE_MODES };
 
@@ -64,10 +66,56 @@ export function buildStructureText(workout, readiness) {
   };
 }
 
-export function calculateWorkoutPrescription(athlete, workout, readiness = 'normal') {
+/** #11：依部位調整後的組數（取代一律 ×0.75） */
+function applyTissueToStructure(workout, structureInfo, tissue) {
+  if (!tissue?.hasAdjustment) return structureInfo;
+  if (tissue.workoutBlocked) {
+    return {
+      ...structureInfo,
+      isAdjusted: true,
+      display: `改替代課表：${tissue.substitute}`,
+      reductionLabel: '依部位改替代課表',
+    };
+  }
+  if (tissue.volumeMultiplier >= 1) return { ...structureInfo, tissueNote: tissue.adjustments.map((a) => a.label) };
+  const { sets = 1, reps = 1, unitDesc = '', continuousMins } = workout.structure || {};
+  const m = tissue.volumeMultiplier;
+  if (continuousMins) {
+    const mins = Math.max(10, Math.round(continuousMins * m));
+    return { ...structureInfo, isAdjusted: true, display: `1 × ${mins} 分鐘連續跑（原 ${continuousMins} 分鐘）`, reductionLabel: `依部位減量 -${Math.round((1 - m) * 100)}%` };
+  }
+  const total = (sets || 1) * (reps || 1);
+  const target = Math.max(1, Math.round(total * m));
+  const newSets = sets > 1 ? Math.max(1, Math.round(target / (reps || 1))) : 1;
+  const newReps = sets > 1 ? reps : target;
+  return {
+    ...structureInfo,
+    isAdjusted: true,
+    display: newSets > 1 ? `${newSets} 組 × (${newReps} × ${unitDesc})` : `${newReps} × ${unitDesc}`,
+    reductionLabel: `依部位減量 -${Math.round((1 - m) * 100)}%`,
+    adjustedSets: newSets,
+    adjustedReps: newReps,
+  };
+}
+
+/**
+ * context（選填）：{ examWeeks, todayKey, painSites }
+ * 選手的 injuryStatus 與 RTP 階段（specialtyMetrics.rtp.stage）直接由 athlete 讀取。
+ */
+export function calculateWorkoutPrescription(athlete, workout, readiness = 'normal', context = {}) {
   const metrics = computeAthleteMetrics(athlete);
   const segments = (workout.segments || []).map((seg) => calculateSegment(metrics, seg, athlete));
-  const structureInfo = buildStructureText(workout, readiness);
+  const tissue = planTissueAdjustments(workout, {
+    injuryStatus: athlete?.injuryStatus,
+    painSites: context.painSites,
+    rtpStage: athlete?.specialtyMetrics?.rtp?.stage,
+    examWeeks: context.examWeeks,
+    todayKey: context.todayKey || todayTaipei(),
+  });
+  // 有部位資訊時用部位規則；只有全身疲勞時才用原本的整體減量
+  const structureInfo = tissue.hasAdjustment && (tissue.workoutBlocked || tissue.volumeMultiplier < 1)
+    ? applyTissueToStructure(workout, buildStructureText(workout, 'normal'), tissue)
+    : buildStructureText(workout, readiness);
 
   const isHighRiskWhenFatigued =
     readiness === 'fatigued' &&
@@ -81,6 +129,14 @@ export function calculateWorkoutPrescription(athlete, workout, readiness = 'norm
         : '高乳酸酸化負荷警示：疲勞日進行重度無氧專項課表難以達標且將大幅拉長恢復期，建議改為次閾值減量或有氧恢復跑。';
   } else if (readiness === 'fatigued' && workout.fatigueRisk !== 'recovery') {
     fatigueWarning = `已自動啟動疲勞調節（${structureInfo.reductionLabel}）：請維持動作品質，不要因疲勞降質硬撐完原組數。`;
+  }
+  if (tissue.hasAdjustment) {
+    const extra = [
+      ...tissue.adjustments.map((a) => a.label),
+      tissue.speedCapPctMss ? `速度上限 ${tissue.speedCapPctMss}% 極速` : '',
+      tissue.surface ? `場地：${tissue.surface}` : '',
+    ].filter(Boolean);
+    fatigueWarning = [fatigueWarning, ...extra].filter(Boolean).join('\n');
   }
 
   const recommendedRecovery =
@@ -117,6 +173,7 @@ export function calculateWorkoutPrescription(athlete, workout, readiness = 'norm
     segments,
     primarySegment: segments[0],
     structureInfo,
+    tissue,
     isHighRiskWhenFatigued,
     fatigueWarning,
     recommendedRecovery,

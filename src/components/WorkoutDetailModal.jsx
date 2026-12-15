@@ -144,7 +144,7 @@ export default function WorkoutDetailModal({
                 ) : (
                   <AlertTriangle className="w-5 h-5 text-sand shrink-0 mt-0.5" />
                 )}
-                <span>{fatigueWarning}</span>
+                <span className="whitespace-pre-line">{fatigueWarning}</span>
               </div>
               {isHighRiskWhenFatigued && onSwitchToRecovery && (
                 <button

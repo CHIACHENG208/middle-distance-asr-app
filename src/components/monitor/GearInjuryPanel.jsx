@@ -5,6 +5,7 @@ import { useAthleteGear } from '../../features/gear/useAthleteGear';
 import { SHOE_KINDS, usageByShoeName, usagePct } from '../../features/gear/gearModel';
 import { deleteAthleteGear, toggleAthleteGearRetired } from '../../services/athleteSelfService';
 import AthletePainHistoryCard from './AthletePainHistoryCard';
+import RtpStageSelector from './RtpStageSelector';
 
 const KIND_LABEL = Object.fromEntries(SHOE_KINDS.map((k) => [k.id, k.label]));
 
@@ -83,6 +84,7 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
           </h3>
           <p className="text-[0.6875rem] text-muted mt-0.5">{NO_MEDICAL_RECORD_PLACEHOLDER}</p>
         </div>
+        <RtpStageSelector athlete={analytics.athlete} onUpdateField={onUpdateField} />
 
         <div className="grid grid-cols-2 gap-3 text-xs p-3.5 rounded-xs bg-paper border border-line">
           <div>

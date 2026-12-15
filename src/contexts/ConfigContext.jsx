@@ -143,6 +143,12 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
           if (nextPartial.ui_mode !== undefined) {
             tasks.push(updateCloudAppConfig('ui_mode', merged.ui_mode));
           }
+          if (nextPartial.exam_weeks !== undefined) {
+            tasks.push(updateCloudAppConfig('exam_weeks', merged.exam_weeks));
+          }
+          if (nextPartial.feature_flags !== undefined) {
+            tasks.push(updateCloudAppConfig('feature_flags', merged.feature_flags));
+          }
           if (nextPartial.font_scale !== undefined) {
             tasks.push(updateCloudAppConfig('font_scale', merged.font_scale));
           }

@@ -4,6 +4,7 @@ import { GROUP_BADGE_LIGHT, GROUP_COLOR_OPTIONS } from '../../../data/defaultGro
 import { useApp } from '../../../contexts/AppContext';
 import { FontPresetSwitcher } from '../../../components/ui/TrackPrimitives';
 import FontScaleDefaultsCard from './FontScaleDefaultsCard';
+import ExamWeeksCard from './ExamWeeksCard';
 import { applyFontPreset, loadSavedFontPreset } from '../../../theme/fontPresets';
 import { createCustomGroupDraft } from './settingsModel';
 
@@ -223,6 +224,7 @@ export default function TeamDisplayTab() {
       </section>
 
       <FontScaleDefaultsCard appConfig={appConfig} updateAppConfig={updateAppConfig} showToast={showToast} />
+      <ExamWeeksCard appConfig={appConfig} updateAppConfig={updateAppConfig} showToast={showToast} />
 
       <section className="field-sheet p-5">
         <FontPresetSwitcher
