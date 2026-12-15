@@ -107,7 +107,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
             thresholds
           )}`}
         >
-          ACWR {phys.pmc.acwr.toFixed(2)}
+          {phys.pmc.buildingPhase ? '負荷建立期' : `負荷變化 ${phys.pmc.acwr.toFixed(2)}`}
         </span>
       </td>
 
