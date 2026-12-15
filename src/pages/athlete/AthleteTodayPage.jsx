@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Compass, KeyRound, RefreshCw, Watch, X } from 'lucide-react';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
@@ -7,6 +7,7 @@ import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
 import { useApp } from '../../contexts/AppContext';
 import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkoutCard';
 import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
+import CheckinFeedbackCard from '../../components/athlete/CheckinFeedbackCard';
 import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
 import AthleteGearCard from '../../features/gear/AthleteGearCard';
 import AthletePinModal from '../../components/modals/AthletePinModal';
@@ -62,6 +63,8 @@ export default function AthleteTodayPage() {
   const workoutMap = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
 
   const pacingTone = useMemo(() => describePacingTone(fullPhysiology), [fullPhysiology]);
+  const location = useLocation();
+  const [feedbackOpen, setFeedbackOpen] = useState(Boolean(location.state?.justCheckedIn));
   const statusItems = useMemo(
     () => summarizeAthleteStatus(currentAthlete, fullPhysiology, ui),
     [currentAthlete, fullPhysiology, ui]
@@ -74,6 +77,15 @@ export default function AthleteTodayPage() {
 
   return (
     <div className="space-y-4">
+      {feedbackOpen && (
+        <CheckinFeedbackCard
+          dailyAction={fullPhysiology?.dailyAction}
+          trainingLog={currentAthlete?.trainingLog}
+          hadPain={Boolean(location.state?.hadPain)}
+          onClose={() => setFeedbackOpen(false)}
+        />
+      )}
+
       <div className={`field-sheet px-4 py-3 ${TONE_CARD[pacingTone.tone] || TONE_CARD.ink}`}>
         <div className="text-sm font-bold">{pacingTone.headline}</div>
         <div className="mt-0.5 text-xs text-ink/80">{pacingTone.detail}</div>

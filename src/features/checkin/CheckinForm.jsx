@@ -64,16 +64,21 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
     const wkMap = new Map((workouts || []).map((w) => [w.id, w]));
     let plannedPvl = 0;
     let plannedHssd90 = 0;
+    let plannedMinutes = 0;
     for (const s of dayPlan.sessions || []) {
       for (const b of s.blocks || []) {
         const wk = b.mode === 'workout' ? wkMap.get(b.workoutId) : null;
-        if (!wk) continue;
+        if (!wk) {
+          plannedMinutes += Number(b.durationMin) || 0;
+          continue;
+        }
         const sum = summarizeWorkoutPlan(normalizeWorkoutToV2(wk));
         plannedPvl += sum.plannedPvl;
         plannedHssd90 += sum.plannedHssd90;
+        plannedMinutes += Number(sum.estMinutes) || 0;
       }
     }
-    return { plannedPvl, plannedHssd90 };
+    return { plannedPvl, plannedHssd90, plannedMinutes: Math.round(plannedMinutes) };
   }, [athlete?.id, getAthleteWeeklySheet, workouts]);
 
   useEffect(() => {
@@ -103,7 +108,8 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
       }
       window.__MDJH_FORM_DIRTY__ = false;
       await submitAthleteCheckin(athlete.id, buildPayload({ draft, groupId, shoeChoices, external }));
-      navigate('/athlete/today');
+      // G1：回到今日頁時顯示「回報後得到什麼」的即時回饋
+      navigate('/athlete/today', { state: { justCheckedIn: true, hadPain: draft.hasPain === true } });
     } catch (err) {
       setSaveError(describeSaveError(err));
     } finally {
@@ -115,7 +121,13 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
     <form onSubmit={handleSubmit} className="space-y-7">
       {/* 家長同意書未登錄時整區鎖定，包含所有輸入欄位 */}
       <fieldset disabled={locked} className="min-w-0 space-y-7">
-        <TrainingSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
+        <TrainingSection
+          draft={draft}
+          patch={patch}
+          errors={errors}
+          showErrors={showErrors}
+          plannedMinutes={plannedExternalRef?.plannedMinutes || 0}
+        />
         <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
         <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
         <ExternalLoadSection
