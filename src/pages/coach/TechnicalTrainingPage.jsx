@@ -7,6 +7,7 @@ import HighJumpCalculatorPanel from '../../components/technical/HighJumpCalculat
 import LongJumpCalculatorPanel from '../../components/technical/LongJumpCalculatorPanel';
 import RmConversionTableTab from '../../features/technical/RmConversionTableTab';
 import { LIFT_DEFINITIONS } from '../../features/technical/rmTableModel';
+import { fmtSpeedWithUnit } from '../../engine/core/baselineStatus';
 
 const TECH_TABS = [
   {
@@ -140,9 +141,9 @@ export default function TechnicalTrainingPage() {
         mark={activeTabMeta.mark}
         metaRight={
           currentAthlete
-            ? `MSS ${currentMetrics?.mss ? currentMetrics.mss.toFixed(2) : '--'} m/s · Fly10 ≈ ${
-                currentMetrics?.mss > 4 ? (10 / currentMetrics.mss).toFixed(2) : '--'
-              }s`
+            ? `MSS ${fmtSpeedWithUnit(currentMetrics?.mss, currentMetrics?.pendingLabel)} · Fly10 ≈ ${
+                currentMetrics?.mss > 4 ? `${(10 / currentMetrics.mss).toFixed(2)}s` : '--'
+              }`
             : undefined
         }
         rightSlot={

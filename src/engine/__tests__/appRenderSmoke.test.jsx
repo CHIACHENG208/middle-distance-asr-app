@@ -200,8 +200,12 @@ describe('全站頁面 SSR Render Smoke Test（捕捉白屏／ReferenceError／R
       sex: 'female',
       mainEvent: '1500m',
     };
+    // S6：不拋錯，但也不再補假基準；未測選手標示為待測
     const m = computeAthleteMetrics(lightweight);
-    expect(m.mas).toBeGreaterThan(2);
-    expect(m.mss).toBeGreaterThan(m.mas);
+    expect(m.masStatus).toBe('missing');
+    expect(m.mssStatus).toBe('missing');
+    expect(Number.isNaN(m.mas)).toBe(true);
+    expect(m.profileReady).toBe(false);
+    expect(m.baselineNote).toBe('待測：MAS、MSS');
   });
 });

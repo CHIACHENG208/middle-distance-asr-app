@@ -6,6 +6,8 @@
  *  - 模組 7：官方賽事成績解析、風速合規判定 (≤ +2.0 m/s)、PB/SB 標記、達標差距（秒／cm）與隊內 PB 牆
  */
 
+import { todayTaipei } from '../utils/taipeiDate';
+
 const DAY_MS = 86400000;
 
 export const MACRO_PHASE_SPECS = {
@@ -294,7 +296,8 @@ export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
  * 模組 5：展開整學期／賽季 16 週大週期甘特圖時間軸
  */
 export function buildSeasonMacrocycle(activeWeekStartIso, competitions = [], totalWeeks = 16) {
-  const baseDate = parseIsoDateUtc(activeWeekStartIso) || getMondayUtc(new Date());
+  // 未指定週次時以台北「今天」為基準，避免週一 00:00–08:00 取到上週
+  const baseDate = parseIsoDateUtc(activeWeekStartIso) || parseIsoDateUtc(todayTaipei());
   const mondayBase = formatIsoDateUtc(getMondayUtc(baseDate));
   // 往前顯示 3 週、往後展開至 totalWeeks 週，讓教練一眼看清前後脈絡與大賽落點
   const startWeek = addDaysIso(mondayBase, -3 * 7);

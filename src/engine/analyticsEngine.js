@@ -1,12 +1,13 @@
 import { computeAthleteMetrics } from './physiology';
 import { calculateWorkoutPrescription } from './paceCalculator';
+import { fmtRatio } from './core/baselineStatus';
 import {
   CUSTOM_INTENSITY_OPTIONS,
   DAYS_OF_WEEK,
   getBlockCategoryLabel,
   normalizeWeeklyPlan,
 } from '../data/defaultWeeklyPlan';
-import { todayTaipei } from '../utils/taipeiDate';
+import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
 /**
  * 依據課表屬性與選手配速，精準估算單一課表之跑量 (公尺)、持續時間 (分鐘)、訓練負荷 (sRPE AU) 與強度分區
@@ -147,8 +148,19 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     }
   }
 
+  // S6：配速基準待測時，依配速推算的跑量與時間無法估算，以 0 計並標記 volumePending
+  const volumePending =
+    segments.some((s) => s?.isPendingBaseline) ||
+    ![easyDistM, moderateDistM, highDistM, workSec].every(Number.isFinite);
+  if (volumePending) {
+    easyDistM = 0;
+    moderateDistM = 0;
+    highDistM = 0;
+    workSec = 0;
+  }
+
   const totalDistM = Math.round(easyDistM + moderateDistM + highDistM);
-  const durationMin = Math.max(8, Math.round(workSec / 60));
+  const durationMin = volumePending ? 0 : Math.max(8, Math.round(workSec / 60));
 
   // 等效 Session-RPE 係數（對應生理負荷等級）
   const rpeByRisk = {
@@ -175,6 +187,7 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     rpe: Number(rpe.toFixed(1)),
     loadAu,
     goal: workout.goal,
+    volumePending,
     prescription: rx,
   };
 }
@@ -280,6 +293,8 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
   let totalLoadAu = 0;
   let trainingDays = 0;
   let totalSessions = 0;
+  // S6：因配速基準待測而無法估算跑量的課表數
+  let pendingEstimateCount = 0;
 
   // 依訓練區塊角色統計跑量（熱身 / 主課表 / 輔助與緩和）
   const partDistM = { warmup: 0, main: 0, aux: 0 };
@@ -343,6 +358,7 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
       (slot.blocks || []).forEach((blk) => {
         const ev = evaluateTrainingBlock(blk, athlete, workoutMap);
         evaluatedBlocks.push({ ...ev, periodLabel: slot.periodLabel });
+        if (ev.volumePending) pendingEstimateCount += 1;
 
         dayDistM += ev.totalDistM;
         dayDurMin += ev.durationMin;
@@ -463,6 +479,8 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
     monotony,
     systemStats,
     dailyBreakdown,
+    pendingEstimateCount,
+    baselineNote: metrics.baselineNote,
   };
 }
 
@@ -665,7 +683,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       title: '本週未安排最高速度／步頻技術項目',
       detail:
         metrics.effectiveProfile === 'endurance'
-          ? `${athlete.name}（耐力型輪廓，SRR ${metrics.srr.toFixed(2)}）全年皆須維持極速刺激；下週建議加入 4×40m 飛躍跑（#08）或陡坡衝刺（#10）以拓寬 ASR 儲備。`
+          ? `${athlete.name}（耐力型輪廓，SRR ${fmtRatio(metrics.srr, metrics.pendingLabel)}）全年皆須維持極速刺激；下週建議加入 4×40m 飛躍跑（#08）或陡坡衝刺（#10）以拓寬 ASR 儲備。`
           : '下週建議於新鮮日或主課前穿插 1 次短距離飛躍跑（#08）或標誌盤步頻跑（#09），維持神經徵召效率。',
     });
   }
@@ -697,9 +715,8 @@ export function computeWeeklyCompliance(
   weekStart = null
 ) {
   const startStr = weekStart || assignedSheet?.weekStart || todayTaipei();
-  const startDate = new Date(`${startStr}T00:00:00`);
-  const endDate = new Date(startDate.getTime() + 6 * 86400000);
-  const endStr = Number.isNaN(endDate.getTime()) ? startStr : endDate.toISOString().slice(0, 10);
+  // 以日期字串做日曆運算；舊寫法以本地午夜解析再用 UTC 格式化，在台北時區會少算週日
+  const endStr = addDaysToDateKey(startStr, 6);
 
   const logs = Array.isArray(trainingLogs) ? trainingLogs : [];
   const weekLogs = logs.filter((l) => {

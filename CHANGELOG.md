@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-15｜v4.1 S6 資料正確性：移除假基準、台北日期、Hooper 不補值、文字還原
+- **生理基準不再補假值**：未測的 MAS／MSS 不再以 3000m 12:00（720 秒）與 30m 飛躍 3.8／4.2 秒代替；MSS 低於 MAS 時不再靜默改寫為 MAS+0.5，改標「需重測」。新增 [baselineStatus.js](src/engine/core/baselineStatus.js)。
+- **未測不出配速**：每種配速模式只檢查自己需要的基準（%MAS 需要 MAS；%MSS 需要 MSS；%ASR 兩者都要；800／1500 目標配速需要目標成績或 MAS）。缺少時所有秒數與配速顯示「待測」，週跑量估算標記 `volumePending`，不再出現 NaN。
+- **資料庫讀寫**：讀取不再把 NULL 補成 720／3.8／4.2；寫入時未測欄位不送出。新增 [migration_v4_07_baseline_nullable.sql](supabase/migration_v4_07_baseline_nullable.sql)（允許 NULL、移除預設值，不改資料）與手動檢查腳本 [s6_review_default_baselines.sql](supabase/manual/s6_review_default_baselines.sql)（備份、預覽、教練確認後才清除）。
+- **台北日期**：修正週合規率在台北時區少算週日（[analyticsEngine.js](src/engine/analyticsEngine.js)）、賽季週期在週一 00:00–08:00 取到上週（[seasonEngine.js](src/engine/seasonEngine.js)）、全隊紀錄回溯起點（[supabaseClient.js](src/services/supabaseClient.js)）。新增 `addDaysToDateKey`。熱力圖與完訓查詢原本就以 UTC 一致運算，維持不變。
+- **Hooper 不補值**：回報的黃燈判定只看當次完整填寫的四題，不再以 2 或前一次的答案補缺項（[checkinTriage.js](src/features/checkin/checkinTriage.js)）。
+- **`custom_labels` 還原預設真的清空**：合併邏輯抽出為 [appConfigMerge.js](src/utils/appConfigMerge.js)，`custom_labels` 改為整份取代。
+- **測試**：40 個檔案、190 項測試全部通過（原 36／168）；日期測試在舊程式上會失敗（已驗證）。
+
+---
+
 ## 2026-12-14｜v4.0.2 修正本機開發預覽（`npm run dev`）無法登入問題
 - **根因修正**：本機執行 `npm run dev`（Vite 開發伺服器）時不會同時啟動 Netlify Functions，導致前端呼叫 `/api/auth-coach` 與 `/api/auth-athlete` 收到 `404` 或 SPA `text/html` 回應，原先僅對 `503` 降級的邏輯未觸發而判定登入失敗。
 - **更新 [supabaseClient.js](src/services/supabaseClient.js) 與 [athletePinService.js](src/services/athletePinService.js)**：
