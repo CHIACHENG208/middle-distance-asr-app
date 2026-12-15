@@ -44,7 +44,7 @@ export function useCompetitionResults({
   showToast,
 }) {
   useEffect(() => {
-    if (sessionRole === 'coach') {
+    if (sessionRole === 'coach' || sessionRole === 'athlete') {
       fetchCompetitionResults()
         .then((rows) => {
           if (Array.isArray(rows) && rows.length > 0) setCompetitionResults(rows);

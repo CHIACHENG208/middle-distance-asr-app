@@ -11,13 +11,25 @@ import {
   toggleAthleteWearableSyncSecure,
 } from '../../services/garminSecretService';
 import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
+import AthleteCompetitionCard from '../../components/athlete/AthleteCompetitionCard';
+import AthleteProfileDataCard from '../../components/athlete/AthleteProfileDataCard';
 import { useCopy } from '../../features/site-copy/useCopy';
+
+const VIEW_TABS = [
+  { id: 'all', label: '全部一覽' },
+  { id: 'races', label: '賽事與成績' },
+  { id: 'training', label: '訓練與負荷' },
+  { id: 'profile', label: '個人資料' },
+];
 
 export default function AthleteRecordsPage() {
   const t = useCopy();
   const {
     currentAthlete,
+    currentGroup,
+    currentMetrics,
     fullPhysiology,
+    competitionResults,
     activeConsentMap,
     consentSchemaReady,
     getAthleteWeeklySheet,
@@ -29,6 +41,7 @@ export default function AthleteRecordsPage() {
     showToast,
   } = useApp();
 
+  const [viewTab, setViewTab] = useState('all');
   const [showBindForm, setShowBindForm] = useState(false);
   const [icuId, setIcuId] = useState(currentAthlete?.intervalsAthleteId || '');
   const [icuKey, setIcuKey] = useState('');
@@ -43,15 +56,29 @@ export default function AthleteRecordsPage() {
     () => computeWeeklyCompliance(assignedSheet, currentAthlete?.trainingLog || [], currentAthlete, workouts, weekStart),
     [assignedSheet, currentAthlete, workouts, weekStart]
   );
+  const mergedAthleteResults = useMemo(() => {
+    const aid = currentAthlete?.id;
+    const byId = new Map();
+    const fromTable = (competitionResults || []).filter(
+      (r) => r && (r.athlete_id === aid || r.athleteId === aid)
+    );
+    for (const r of [...fromTable, ...(currentAthlete?.specialtyMetrics?.competitionResults || [])]) {
+      if (!r || r.deleted_at || r.deletedAt) continue;
+      const key = r.id || `${r.meet_date || r.meetDate}-${r.event}-${r.mark_raw || r.markRaw}`;
+      if (!byId.has(key)) byId.set(key, r);
+    }
+    return [...byId.values()];
+  }, [competitionResults, currentAthlete?.id, currentAthlete?.specialtyMetrics?.competitionResults]);
+
   const qualGap = useMemo(
     () =>
       evaluateQualifyingGap({
         athlete: currentAthlete,
         event: currentAthlete?.mainEvent,
-        results: currentAthlete?.specialtyMetrics?.competitionResults || [],
+        results: mergedAthleteResults,
         standards: appConfig?.qualifying_standards,
       }),
-    [currentAthlete, appConfig?.qualifying_standards]
+    [currentAthlete, mergedAthleteResults, appConfig?.qualifying_standards]
   );
 
   const recentLogs = useMemo(
@@ -85,9 +112,33 @@ export default function AthleteRecordsPage() {
     }
   };
 
+  const showRaces = viewTab === 'all' || viewTab === 'races';
+  const showTraining = viewTab === 'all' || viewTab === 'training';
+  const showProfile = viewTab === 'all' || viewTab === 'profile';
+
   return (
     <div className="space-y-4">
-      {compliance.hasPlan && (
+      <div className="grid grid-cols-4 border border-line bg-surface divide-x divide-line rounded-xs overflow-hidden text-xs">
+        {VIEW_TABS.map((tab) => {
+          const active = viewTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setViewTab(tab.id)}
+              className={`h-9 px-1 font-bold transition truncate ${
+                active
+                  ? 'bg-ink text-white border-b-2 border-b-track'
+                  : 'bg-surface text-ink hover:bg-subtle'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {showTraining && compliance.hasPlan && (
         <section className="field-sheet space-y-2 p-4 text-xs num-precision">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-ink">{t('athlete.records.weekProgress')}</span>
@@ -103,7 +154,7 @@ export default function AthleteRecordsPage() {
         </section>
       )}
 
-      {qualGap?.hasStandard && qualGap.bestMarkValue && (
+      {showRaces && qualGap?.hasStandard && qualGap.bestMarkValue && (
         <section className="field-sheet space-y-2 p-4 text-xs num-precision">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 font-bold text-ink">
@@ -120,36 +171,58 @@ export default function AthleteRecordsPage() {
         </section>
       )}
 
-      <AthleteTodayChartsRow fullPhysiology={fullPhysiology} ui={ui} thresholds={appConfig.thresholds} />
+      {showRaces && (
+        <AthleteCompetitionCard
+          athlete={currentAthlete}
+          competitions={appConfig?.competitions || []}
+          results={mergedAthleteResults}
+          standards={appConfig?.qualifying_standards}
+        />
+      )}
 
-      <section className="field-sheet overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line bg-paper px-4 py-2.5 text-xs">
-          <span className="font-bold text-ink">{t('athlete.records.recentTitle')}</span>
-          <span className="font-mono text-muted">{t('athlete.records.recentCount', { count: recentLogs.length })}</span>
-        </div>
-        {recentLogs.length === 0 ? (
-          <div className="p-6 text-center text-xs text-muted">{t('athlete.records.empty')}</div>
-        ) : (
-          <ul className="divide-y divide-line text-xs num-precision">
-            {recentLogs.map((row) => (
-              <li key={row.id} className="flex items-center justify-between gap-2 px-4 py-2.5">
-                <div className="min-w-0">
-                  <div className="truncate font-bold text-ink">{row.note || '訓練紀錄'}</div>
-                  <div className="font-mono text-[0.6875rem] text-muted">
-                    {row.date} · {row.durationMin} 分{row.distanceKm ? ` · ${row.distanceKm} km` : ''}
-                    {row.avgHr > 0 ? ` · ${row.avgHr} bpm` : ''}
-                  </div>
-                </div>
-                <span className="shrink-0 font-mono font-bold text-track">
-                  {row.srpeLoad ? `${row.srpeLoad} AU` : row.trimp ? `TRIMP ${row.trimp}` : '--'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {showProfile && (
+        <AthleteProfileDataCard
+          athlete={currentAthlete}
+          group={currentGroup}
+          metrics={currentMetrics}
+          results={mergedAthleteResults}
+        />
+      )}
 
-      {ui.allow_self_sync !== false && (
+      {showTraining && (
+        <>
+          <AthleteTodayChartsRow fullPhysiology={fullPhysiology} ui={ui} thresholds={appConfig.thresholds} />
+
+          <section className="field-sheet overflow-hidden">
+            <div className="flex items-center justify-between border-b border-line bg-paper px-4 py-2.5 text-xs">
+              <span className="font-bold text-ink">{t('athlete.records.recentTitle')}</span>
+              <span className="font-mono text-muted">{t('athlete.records.recentCount', { count: recentLogs.length })}</span>
+            </div>
+            {recentLogs.length === 0 ? (
+              <div className="p-6 text-center text-xs text-muted">{t('athlete.records.empty')}</div>
+            ) : (
+              <ul className="divide-y divide-line text-xs num-precision">
+                {recentLogs.map((row) => (
+                  <li key={row.id} className="flex items-center justify-between gap-2 px-4 py-2.5">
+                    <div className="min-w-0">
+                      <div className="truncate font-bold text-ink">{row.note || '訓練紀錄'}</div>
+                      <div className="font-mono text-[0.6875rem] text-muted">
+                        {row.date} · {row.durationMin} 分{row.distanceKm ? ` · ${row.distanceKm} km` : ''}
+                        {row.avgHr > 0 ? ` · ${row.avgHr} bpm` : ''}
+                      </div>
+                    </div>
+                    <span className="shrink-0 font-mono font-bold text-track">
+                      {row.srpeLoad ? `${row.srpeLoad} AU` : row.trimp ? `TRIMP ${row.trimp}` : '--'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
+
+      {showProfile && ui.allow_self_sync !== false && (
         <section className="field-sheet space-y-2.5 p-4 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 font-bold text-ink">

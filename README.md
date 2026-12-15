@@ -1,8 +1,9 @@
 # 明德田徑隊訓練與賽務管理系統
 
-> 結合運動科學配速模型（MAS / MSS / ASR）、訓練負荷監控（PMC / ACWR / Hooper）、Garmin 自動同步、比賽日出賽名單與零信任個資防護的田徑隊全端管理系統（PWA）。
+> 結合運動科學配速模型（MAS / MSS / ASR）、單一 sRPE 日曆日 EWMA 負荷監控、每日單一行動建議、Garmin 自動同步、比賽日出賽名單與零信任個資防護的田徑隊全端管理系統（PWA）。
 
 - **正式站網址**：https://chiachengtrainingplan.netlify.app
+- **測試預覽站（Staging）**：https://mdjh-staging.netlify.app（獨立 `mdjh-staging` 資料庫，僅含虛構示範資料，見 [supabase/staging/README.md](./supabase/staging/README.md)）
 - **更新紀錄**：見 [CHANGELOG.md](./CHANGELOG.md)
 
 ---
@@ -10,20 +11,20 @@
 ## 核心功能
 
 ### 教練／防護員後台（`/coach/*`）
-- **全隊總覽（`overview`）**：即時掌握當日回報率、Hooper 疲勞紅黃燈、選手痛點警示與離線待補送狀態。
-- **課表管理與積木編輯器（`workouts`）**：支援積木式主課表結構、多組別分配、1RM 換算表與個人化配速（%MAS / %MSS / %ASR / 目標成績）自動計算；未測基準明確標示「待測」不出假配速。
-- **週課表排程（`weekly`）**：拖拉與批次派發各組週課表、個別抽離調整與賽季週期對照。
-- **體能測驗與技術訓練（`testing` / `technical`）**：批次建檔 MAS/MSS 測驗與跨欄、跳躍、投擲等專項技術課表。
+- **全隊總覽與每日單一建議（`overview`）**：即時掌握當日回報率、Hooper 疲勞紅黃燈、選手痛點警示、每位選手「每日單一行動建議」與資料信心度（置頂列直達）、組織特異性處方、RTP 五階段復歸閘門、段考週保護與教練收操回報 QR Code。
+- **課表管理與積木編輯器（`workouts`）**：支援積木式主課表結構、多組別分配、1RM 換算表與個人化配速（%MAS / %MSS / %ASR / 目標成績）自動計算；短跑分段同步顯示秒數與 m/s，未測基準明確標示「待測」不出假配速。
+- **週課表排程（`weekly`）**：拖拉與批次派發各組週課表、個別抽離調整、賽季週期對照與場邊紀錄表／LINE 通知（納入技術成績）。
+- **體能測驗與技術訓練（`testing` / `technical`）**：批次建檔 MAS/MSS 測驗與跨欄、跳躍、投擲等專項技術課表；載入器與編輯器不再自動捏造身高、體重、靜息心率或 HRV 基準。
 - **成績牆與批次匯入（`results`）**：對照 115 / 116 全中錦參賽標準、年度紀錄與隊史紀錄，支援台北盃成績單批次貼上解析（含接力與風速）。
 - **比賽日與出賽名單（`raceday`）**：出賽名單總表、Excel 雙模式匯入與範本下載（`.xlsx`）、場次檢錄與熱身時間換算、預賽晉級決賽一鍵拉人、大會延誤全場順延、公假與 LINE 通知文案複製。
-- **負荷分析與傷病監控（`analytics` / `monitor`）**：CTL / ATL / TSB / ACWR 趨勢、Garmin Connect（經 Intervals.icu API）手動與每日排程同步、同步稽核抽屜、教練端傷病監控整合選手近 14 天自報痛點（含留意理由與三天惡化警示）與選手自建鞋款里程管理。
+- **負荷分析與傷病監控（`analytics` / `monitor`）**：單一 sRPE 日曆日 EWMA 負荷趨勢（v4.2 已移除 Banister 模型）、Garmin Connect（經 Intervals.icu API）手動與每日排程同步、同步稽核抽屜、教練端傷病監控整合選手近 14 天自報痛點（含留意理由與三天惡化警示）與選手自建鞋款里程管理。
 - **系統設定與人員分權（`settings` / `copy` / `athlete-copy`）**：總管（`super_admin`）、分組教練、運動防護員與自訂人員角色模板、紙本家長同意書管理、不可竄改稽核日誌、全站字體與選手端文案自訂。
 
 ### 選手手機端 PWA（`/athlete/*`）
 - **今日狀態與個人比賽通知單（`today`）**：檢視當日課表、個人賽程與檢錄倒數（支援離線快取、熱身範本微調、裝備清單與複製給家長）、個人鞋款與里程追蹤。
 - **本週課表（`plan`）**：個人化配速與區間一覽，支援完訓打勾。
-- **快速回報（`checkin`）**：Hooper 主觀疲勞評估、訓練 RPE、鞋款就地新增與逐筆痛點紀錄（部位、側別、痛感、NRS 0–10、時機；僅可撤回不可改寫），支援離線佇列與重送冪等保護。
-- **個人紀錄與指標手冊（`analytics` / `glossary`）**：個人成績趨勢、穿戴資料與運動科學名詞說明。
+- **20 秒快速回報（`checkin`）**：一鍵帶入當日課表時長、送出後即時回饋卡、Hooper 主觀疲勞評估、訓練 RPE、鞋款就地新增與逐筆痛點紀錄（部位、側別、痛感、NRS 0–10、時機；僅可撤回不可改寫），支援離線佇列與重送冪等保護。
+- **賽事、紀錄與個人資料（`analytics` / `glossary`）**：支援「全部一覽／賽事與成績／訓練與負荷／個人資料」快速切換，檢視近期賽季目標賽事倒數、個人歷年官方參賽成績（依項目篩選、風速與達標狀態）、個人基本資料與 MAS/MSS/ASR 實測基準、PB 總覽、近期訓練紀錄與穿戴同步設定。
 
 ### 資安與法規合規（v4.0+）
 - **零信任認證與 RLS**：`/login` 未登入僅透過 `get_login_roster()` 顯示遮罩姓名（如 `王○明`）；教練採帳號密碼（bcrypt + 防暴力破解鎖定）、選手採個人 4–6 碼 PIN 簽發原生 Supabase Auth JWT，全表啟用 `FORCE ROW LEVEL SECURITY`。
@@ -34,10 +35,10 @@
 
 ## 技術架構
 
-- **前端**：React 18、Vite 5、React Router 7、Tailwind CSS 3、Lucide Icons、`vite-plugin-pwa`、SheetJS（`xlsx`）
+- **前端**：React 18、Vite 5、React Router 7、Tailwind CSS 3、Lucide Icons、`vite-plugin-pwa`、SheetJS（`xlsx`）、`qrcode`
 - **後端函式**：Netlify Functions（Node.js 24 ESM，共 8 支端點與排程）
 - **資料庫與認證**：Supabase（PostgreSQL + Auth + RLS + RPC）
-- **測試框架**：Vitest（48 個測試檔 / 246 項自動化測試）
+- **測試框架**：Vitest（57 個測試檔 / 286+ 項自動化測試）
 
 ### 專案目錄
 
@@ -62,6 +63,7 @@
 ├── supabase/
 │   ├── schema.sql            # 基礎資料表結構
 │   ├── migration_v4_*.sql    # v4.0–v4.9 資安、比賽日、選手自助、自訂角色與生理快照遷移檔
+│   ├── staging/              # mdjh-staging 獨立測試資料庫結構與說明（不含真實學生資料）
 │   └── manual/               # 需教練人工核對後執行的維護腳本
 └── netlify.toml              # 建置、SPA 路由、安全標頭與 Function 排程設定
 ```
@@ -139,12 +141,14 @@ npm run preview
 
 ---
 
-## 部署與 CI 流程
+## 部署、Staging 測試站與 CI 流程
 
-本專案已串接 **GitHub Actions CI** 與 **GitHub → Netlify Continuous Deployment**：
-- 每次推送或開立 Pull Request 至 `main`，`.github/workflows/ci.yml` 會自動執行 `npm test`（Vitest 全套測試與架構護欄）與 `npm run build`。
-- 開立 Pull Request 時，Netlify 會自動建立 **Deploy Preview** 預覽網址。
-- 合併至 `main` 分支後，Netlify 自動執行 `npm run build` 並發布前端與 8 支 Functions 至正式站。
+本專案已串接 **GitHub Actions CI**、**獨立 Staging 測試環境** 與 **GitHub → Netlify Continuous Deployment**：
+- **GitHub Actions CI**：每次推送或開立 Pull Request 至 `main`，`.github/workflows/ci.yml` 會自動執行 `npm test`（Vitest 全套測試與架構護欄）與 `npm run build`。
+- **Staging 測試環境（`mdjh-staging`）**：
+  - 獨立 Supabase 測試庫（`mdjh-staging`，僅含 6 位虛構選手與示範資料，與正式站金鑰與資料完全隔離）。
+  - 對應 Netlify 測試站 `https://mdjh-staging.netlify.app`（受存取保護），供實驗性分支（如 `trial-v4.2`）驗證，詳見 [supabase/staging/README.md](./supabase/staging/README.md)。
+- **正式站部署**：開立 Pull Request 時 Netlify 會建立 Deploy Preview；合併至 `main` 後自動建置並發布前端與 8 支 Functions 至正式站。
 
 ---
 
@@ -152,5 +156,6 @@ npm run preview
 
 `npm test` 內建多項架構守門測試，提交 PR 前請確保全數通過：
 - **台北時區統一**（`src/utils/__tests__/noUtcToday.test.js`）：`src/` 內禁止使用 `new Date().toISOString().slice(0, 10)` 取今日日期，一律使用 `todayTaipei()`。
+- **雲端寫入錯誤不靜默吞掉**：雲端寫入失敗一律彙整上報 Toast 提醒，禁止靜默 `.catch(() => {})` 掩蓋寫入失敗。
 - **田徑視覺規範**（`src/engine/__tests__/trackTheme.test.js`）：遵循田徑場紙本與跑道色彩 token，不使用漸層背景、毛玻璃或過度圓角。
 - **資安與法規掃描**（`src/engine/__tests__/securityRls.test.js`）：驗證敏感端點無 Token 必回 `401`、金鑰密文不外洩、並靜態掃描排除醫療診斷字眼。
