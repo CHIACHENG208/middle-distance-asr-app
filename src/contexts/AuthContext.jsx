@@ -57,6 +57,8 @@ export function AuthProvider({ children }) {
   const [coachProfile, setCoachProfile] = useState(initial.coachProfile);
   const [cutoverPending, setCutoverPending] = useState(false);
   const manualLoginInFlightRef = useRef(false);
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
 
   const applySupabaseAuthSession = useCallback(async (sbSession) => {
     const user = sbSession?.user;
@@ -120,8 +122,21 @@ export function AuthProvider({ children }) {
 
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
-      if (data?.session && !manualLoginInFlightRef.current) {
+      if (manualLoginInFlightRef.current) return;
+      if (data?.session) {
         applySupabaseAuthSession(data.session);
+        return;
+      }
+      // 本機留有選手編號、但雲端登入憑證已失效：清掉舊編號並回登入頁，
+      // 避免以未登入身分顯示選手畫面而出現「permission denied」錯誤。
+      if (loadCachedSession().session?.role === 'athlete') {
+        try {
+          window.localStorage.removeItem(ATHLETE_ID_KEY);
+        } catch {
+          // ignore
+        }
+        setSession((prev) => (prev?.role === 'athlete' ? null : prev));
+        showToastRef.current?.('登入已逾時，請重新登入', 'info');
       }
     });
 

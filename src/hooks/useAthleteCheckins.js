@@ -12,6 +12,14 @@ import {
   upsertAthlete,
 } from '../services/supabaseClient';
 import { updateAthleteSelfWellnessRpc } from '../services/athleteSelfService';
+
+// 選手自填 HRV／睡眠寫入是否失敗（未填寫或尚未建表不算失敗）
+export function isWellnessWriteFailed(res) {
+  if (!res) return false;
+  if (res.__failed) return true;
+  if (res.skipped || res.missing) return false;
+  return res.ok === false;
+}
 import {
   buildCompletionKey,
   saveCloudSessionCompletion,
@@ -136,12 +144,13 @@ export function useAthleteCheckins({
       setAthletes((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
 
       let redflagSaved = true;
+      let wellnessSaved = true;
       if (isSupabaseConfigured && isUuid(updated.id)) {
         try {
-          const [, , rfRes] = await Promise.all([
+          const [, wellnessRes, rfRes] = await Promise.all([
             addTrainingLog(updated.id, trainingLogPayload),
             isAthleteSession
-              ? updateAthleteSelfWellnessRpc(updated.id, wellnessSnapshot).catch(() => null)
+              ? updateAthleteSelfWellnessRpc(updated.id, wellnessSnapshot).catch(() => ({ __failed: true }))
               : upsertAthlete(updated),
             saveDailyRedFlagLog(updated.id, redflagPayload).catch((rfErr) => {
               if (isSchemaMissingError(rfErr)) return null;
@@ -149,6 +158,7 @@ export function useAthleteCheckins({
             }),
           ]);
           if (rfRes?.__failed) redflagSaved = false;
+          if (isAthleteSession && isWellnessWriteFailed(wellnessRes)) wellnessSaved = false;
         } catch (err) {
           if (!isSchemaMissingError(err)) {
             enqueueOfflineMutation({
@@ -172,6 +182,11 @@ export function useAthleteCheckins({
 
       if (redflagEval.hasHardOverride && !redflagSaved) {
         showToast('身體不適回報未能寫入雲端，請立刻當面告訴教練', 'error');
+        return;
+      }
+
+      if (!wellnessSaved) {
+        showToast('訓練回報已送出，但 HRV／心跳／睡眠數據未能寫入雲端，請稍後重送或告訴教練', 'error');
         return;
       }
 

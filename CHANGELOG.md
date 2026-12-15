@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-15｜v4.1.1 複查修正（過期登入、錯誤提示、拆檔）
+- **過期選手登入**：本機留有選手編號但雲端登入憑證已失效時，自動清除舊編號並回到登入頁，不再顯示「permission denied for table athlete_gear」。
+- **鞋款卡片**：讀取失敗時改顯示中文提示，不再把資料庫原始錯誤給選手看。
+- **選手自填 HRV／心跳／睡眠**：寫入失敗時明確提示（原本會靜默失敗）。
+- **拆檔**：`useCompetitionResults.js` 由 382 行降至 323 行，PB 與去重邏輯移到 `features/results/competitionRecordModel.js` 並補測試。
+- **CI**：Node 版本改為 24，與 Netlify 一致。
+
+---
+
 ## 2026-12-15｜v4.1 系統設定第 1–2 輪（S7 / S7b）＋ 登入跳轉修正 ＋ CI 與專案文件
 - **系統設定第 1 輪（PR #3）**：全站統一台北時間顯示、資安稽核日誌顯示選手姓名、全站字體大小切換。
 - **系統設定第 2 輪（PR #4）**：新增自訂人員角色模板（`staff_role_templates`、`supabase/migration_v4_08_staff_role_templates.sql`）與選手端文字編輯頁（`/coach/athlete-copy`）。

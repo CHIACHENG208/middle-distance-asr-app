@@ -4,10 +4,14 @@ import {
   formatAthleticMark,
   isFieldDistanceEvent,
   isHigherBetterEvent,
-  isWindAffectedEvent,
   normalizeEventKey,
   parseAthleticMark,
 } from '../engine/seasonEngine';
+import {
+  applyResultToAthlete,
+  competitionDedupKey,
+  makeUuid,
+} from '../features/results/competitionRecordModel';
 import { inferGroupIdForEvent } from '../features/results/meetResultPasteParser';
 import {
   fetchCompetitionResults,
@@ -17,12 +21,6 @@ import {
 } from '../services/competitionService';
 import { isSupabaseConfigured, isUuid, upsertAthlete } from '../services/supabaseClient';
 import { todayTaipei } from '../utils/taipeiDate';
-
-function makeUuid(seedOffset = 0) {
-  return typeof crypto !== 'undefined' && crypto.randomUUID
-    ? crypto.randomUUID()
-    : `00000000-0000-4000-8000-${String(Date.now() + seedOffset).padStart(12, '0')}`;
-}
 
 export function useCompetitionResults({
   sessionRole,
@@ -79,38 +77,9 @@ export function useCompetitionResults({
       setCompetitionResults((prev) => [record, ...prev.filter((r) => r.id !== record.id)]);
       await upsertCompetitionResultCloud(record).catch(() => {});
 
-      const prevSpec = targetAth.specialtyMetrics || {};
-      const prevCompList = Array.isArray(prevSpec.competitionResults) ? prevSpec.competitionResults : [];
-      const nextCompList = [record, ...prevCompList.filter((r) => r.id !== record.id)].slice(0, 80);
-
-      const windLegal = !isWindAffectedEvent(evt) || record.wind === null || record.wind <= 2.0;
-      const isField = isFieldDistanceEvent(evt);
-      const prevPbs = Array.isArray(targetAth.personalBests) ? [...targetAth.personalBests] : [];
-      const pbIdx = prevPbs.findIndex((p) => normalizeEventKey(p.event) === evt);
-      let brokePb = false;
-
-      if (windLegal) {
-        if (pbIdx === -1) {
-          prevPbs.push({ event: evt, mark: formatAthleticMark(val, evt), date: record.meet_date });
-          brokePb = true;
-        } else {
-          const oldVal = parseAthleticMark(prevPbs[pbIdx].mark, evt);
-          if (!oldVal || (isField ? val > oldVal : val < oldVal)) {
-            prevPbs[pbIdx] = {
-              ...prevPbs[pbIdx],
-              event: evt,
-              mark: formatAthleticMark(val, evt),
-              date: record.meet_date,
-            };
-            brokePb = true;
-          }
-        }
-      }
-
-      const updatedAth = normalizeAthleteTelemetry({
-        ...targetAth,
-        personalBests: prevPbs,
-        specialtyMetrics: { ...prevSpec, competitionResults: nextCompList },
+      const { updatedAth, brokePb } = applyResultToAthlete(targetAth, record, {
+        higherBetter: isFieldDistanceEvent(evt),
+        listLimit: 80,
       });
 
       setAthletes((prev) => prev.map((a) => (a.id === targetAth.id ? updatedAth : a)));
@@ -148,10 +117,7 @@ export function useCompetitionResults({
       const existingKeys = new Set(
         (competitionResults || [])
           .filter((r) => r && !r.deleted_at && !r.deletedAt)
-          .map(
-            (r) =>
-              `${r.athlete_id || r.athleteId}::${String(r.meet_name || r.meetName || '').trim()}::${String(r.meet_date || r.meetDate || '').slice(0, 10)}::${normalizeEventKey(r.event)}::${String(r.round || '').trim()}::${String(r.mark_raw || r.markRaw || '').trim()}`
-          )
+          .map(competitionDedupKey)
       );
 
       const newlyCreatedAthletes = [];
@@ -229,34 +195,9 @@ export function useCompetitionResults({
         newRecords.push(rec);
         touchedAthleteIds.add(targetAth.id);
 
-        const prevSpec = targetAth.specialtyMetrics || {};
-        const prevCompList = Array.isArray(prevSpec.competitionResults) ? prevSpec.competitionResults : [];
-        const nextCompList = [rec, ...prevCompList.filter((r) => r.id !== rec.id)].slice(0, 120);
-
-        const windLegal = !isWindAffectedEvent(evt) || rec.wind === null || rec.wind <= 2.0;
-        const higherBetter = isHigherBetterEvent(evt);
-        const prevPbs = Array.isArray(targetAth.personalBests) ? [...targetAth.personalBests] : [];
-        const pbIdx = prevPbs.findIndex((p) => normalizeEventKey(p.event) === evt);
-        if (windLegal) {
-          if (pbIdx === -1) {
-            prevPbs.push({ event: evt, mark: formatAthleticMark(val, evt), date: cleanMeetDate });
-          } else {
-            const oldVal = parseAthleticMark(prevPbs[pbIdx].mark, evt);
-            if (!oldVal || (higherBetter ? val > oldVal : val < oldVal)) {
-              prevPbs[pbIdx] = {
-                ...prevPbs[pbIdx],
-                event: evt,
-                mark: formatAthleticMark(val, evt),
-                date: cleanMeetDate,
-              };
-            }
-          }
-        }
-
-        const updatedAth = normalizeAthleteTelemetry({
-          ...targetAth,
-          personalBests: prevPbs,
-          specialtyMetrics: { ...prevSpec, competitionResults: nextCompList },
+        const { updatedAth } = applyResultToAthlete(targetAth, rec, {
+          higherBetter: isHigherBetterEvent(evt),
+          listLimit: 120,
         });
         workingAthletes.set(targetAth.id, updatedAth);
         athByName.set(updatedAth.name, updatedAth);
