@@ -298,8 +298,11 @@ export function TeamDataProvider({ initialState, children }) {
     return res;
   }, [showToast, session?.role]);
 
+  // 只採用最新一次同步的結果，避免較早的請求（例如過期選手身分）較晚失敗時把狀態蓋成「離線」
+  const refreshSeqRef = useRef(0);
   const refreshFromCloud = useCallback(
     async ({ silent = false } = {}) => {
+      const seq = ++refreshSeqRef.current;
       if (!isSupabaseConfigured) {
         setCloudStatus('offline');
         return false;
@@ -408,10 +411,12 @@ export function TeamDataProvider({ initialState, children }) {
         if (!silent) showToast('已同步 Supabase 雲端最新資料（近 30 天）');
         return true;
       } catch (err) {
-        setCloudStatus(isSchemaMissingError(err) ? 'schema_missing' : 'offline');
+        if (seq === refreshSeqRef.current) {
+          setCloudStatus(isSchemaMissingError(err) ? 'schema_missing' : 'offline');
+        }
         return false;
       } finally {
-        setCloudSyncing(false);
+        if (seq === refreshSeqRef.current) setCloudSyncing(false);
       }
     },
     [
