@@ -243,6 +243,7 @@ export function TeamDataProvider({ initialState, children }) {
     persistAthleteSession,
     onQueueChanged: refreshQueueCount,
     showToast,
+    isAthleteSession: session?.role === 'athlete',
   });
 
   useEffect(() => {
@@ -276,8 +277,14 @@ export function TeamDataProvider({ initialState, children }) {
     const res = await flushOfflineQueue({
       checkin: async (item) => {
         if (!isUuid(item.athleteId)) return;
-        await addTrainingLog(item.athleteId, item.log);
-        if (item.athletePatch) {
+        try {
+          await addTrainingLog(item.athleteId, item.log);
+        } catch (err) {
+          // 重送同一筆離線回報時唯一鍵會衝突，代表已寫入過，視為成功（不再重複寫入）
+          if (err?.code !== '23505') throw err;
+        }
+        // 選手身分不寫 athletes 列；舊佇列項目也不再嘗試這一步，避免永遠卡在佇列裡
+        if (item.athletePatch && session?.role !== 'athlete') {
           await upsertAthlete(item.athletePatch);
         }
         if (item.redflagLog) {
@@ -299,7 +306,7 @@ export function TeamDataProvider({ initialState, children }) {
       showToast(`已自動補送 ${res.flushed} 筆離線訓練紀錄至雲端`);
     }
     return res;
-  }, [showToast]);
+  }, [showToast, session?.role]);
 
   const refreshFromCloud = useCallback(
     async ({ silent = false } = {}) => {

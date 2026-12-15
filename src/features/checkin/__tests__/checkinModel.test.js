@@ -38,6 +38,13 @@ describe('必填檢查', () => {
   it('空白草稿有 7 項必填', () => {
     expect(Object.keys(validateDraft(d))).toHaveLength(7);
   });
+  it('有不適但沒有記錄任何痛點時，不能送出', () => {
+    const e = validateDraft({ ...filled, hasPain: true, painEntries: [] });
+    expect(e.painEntries).toBeTruthy();
+  });
+  it('有不適且已記錄痛點時，通過檢查', () => {
+    expect(validateDraft({ ...filled, hasPain: true, painEntries: [{ uid: 'x' }] })).toEqual({});
+  });
   it('填完必填後可送出', () => {
     expect(Object.keys(validateDraft(filled))).toHaveLength(0);
   });
@@ -60,15 +67,15 @@ describe('送出的 payload', () => {
   };
   const external = { pvlEval: { dailyPvl: 0 }, sprintLoadEval: { hssd90: 0, sel: 0 } };
 
-  it('沒有不適時紅旗與部位標記都清空', () => {
+  it('沒有不適時紅旗清空，且不再送出部位等級（痛點另由痛點表寫入）', () => {
     const p = buildPayload({
-      draft: { ...base, hasPain: false, redflags: { nightPain: true }, injuryStatus: [{ part: '左小腿', level: 'pain' }] },
+      draft: { ...base, hasPain: false, redflags: { nightPain: true }, painEntries: [] },
       groupId: 'distance',
       shoeChoices: choices,
       external,
     });
     expect(p.redflags).toEqual({});
-    expect(p.injuryStatus[0].level).toBe('normal');
+    expect(p).not.toHaveProperty('injuryStatus');
   });
   it('未填跑量送 0，不會把 8 km 加進鞋款', () => {
     const p = buildPayload({ draft: { ...base, hasPain: false }, groupId: 'distance', shoeChoices: choices, external });

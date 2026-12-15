@@ -20,7 +20,7 @@ export function createDraft({ athlete, today }) {
     hooper: Object.fromEntries(HOOPER_KEYS.map((key) => [key, null])),
     hasPain: null,
     redflags: {},
-    injuryStatus: Array.isArray(athlete?.injuryStatus) ? athlete.injuryStatus : [],
+    painEntries: [],
     shoeName: '',
     sleepHours: '',
     hrvMs: '',
@@ -39,6 +39,9 @@ export function validateDraft(draft) {
     if (draft.hooper[key] === null) errors[`hooper.${key}`] = '請選一個數字';
   }
   if (draft.hasPain === null) errors.hasPain = '請回答今天有沒有局部不適';
+  if (draft.hasPain === true && draft.painEntries.length === 0) {
+    errors.painEntries = '請至少記錄一個痛點，或改選「沒有不適」';
+  }
   return errors;
 }
 
@@ -131,9 +134,7 @@ export function buildPayload({ draft, groupId, shoeChoices, external }) {
     hooperStress: draft.hooper.stress,
     // 沒有不適時清空紅旗與部位標記，避免昨天的勾選延續到今天
     redflags: noPain ? {} : draft.redflags,
-    injuryStatus: noPain
-      ? draft.injuryStatus.map((item) => ({ ...item, level: 'normal' }))
-      : draft.injuryStatus,
+    // 痛點另由 athlete_pain_logs 寫入；這裡不再送部位等級（選手無權寫入 athletes 列）
     plyoPvl: groupId === 'jumps' && pvlEval.dailyPvl > 0 ? pvlEval.dailyPvl : undefined,
     sprintHssd90: groupId === 'sprint' && sprintLoadEval.hssd90 > 0 ? sprintLoadEval.hssd90 : undefined,
     sprintSel: groupId === 'sprint' && sprintLoadEval.sel > 0 ? sprintLoadEval.sel : undefined,

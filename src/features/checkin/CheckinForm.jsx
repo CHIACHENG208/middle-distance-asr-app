@@ -7,9 +7,11 @@ import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { normalizeWorkoutToV2 } from '../workouts/workoutAdapter';
 import { summarizeWorkoutPlan } from '../workouts/workoutModel';
+import { insertPainEntries } from '../../services/athleteSelfService';
+import { useAthleteGear } from '../gear/useAthleteGear';
+import { buildShoeOptions, mergeGearList } from '../gear/gearModel';
 import {
   buildPayload,
-  buildShoeChoices,
   computeExternalLoad,
   createDraft,
   validateDraft,
@@ -21,17 +23,30 @@ import ExternalLoadSection from './sections/ExternalLoadSection';
 import ExtrasSection from './sections/ExtrasSection';
 
 // 回報表單的容器：只負責狀態、必填檢查與送出，各區塊的畫面在 sections/
+// 痛點或回報寫入失敗時，給選手一句能理解、知道下一步的話
+function describeSaveError(err) {
+  if (err?.code === 'PAIN_TABLE_MISSING') return '痛點功能尚未啟用，回報尚未送出。請告訴教練。';
+  return '痛點紀錄沒有送出（可能是網路不穩），回報尚未送出。請再試一次，或當面告訴教練。';
+}
+
 export default function CheckinForm({ athlete, locked, hasWearable }) {
   const { appConfig, workouts, getAthleteWeeklySheet, submitAthleteCheckin } = useApp();
   const navigate = useNavigate();
   const groupId = athlete?.groupId || 'distance';
   const hasExternal = groupId === 'jumps' || groupId === 'sprint';
   const shoeOptions = appConfig.shoe_options || [];
+  const { rows: athleteGear, addShoe } = useAthleteGear(athlete?.id);
 
   const [draft, setDraft] = useState(() => createDraft({ athlete, today: todayTaipei() }));
   const [showErrors, setShowErrors] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
-  const shoeChoices = useMemo(() => buildShoeChoices(athlete, shoeOptions), [athlete, shoeOptions]);
+  const mergedGear = useMemo(
+    () => mergeGearList({ legacyGear: athlete?.gear, athleteGear, trainingLog: athlete?.trainingLog }),
+    [athlete, athleteGear]
+  );
+  const shoeChoices = useMemo(() => buildShoeOptions(mergedGear, shoeOptions), [mergedGear, shoeOptions]);
   const errors = useMemo(() => validateDraft(draft), [draft]);
   const missingCount = Object.keys(errors).length;
   const external = useMemo(() => computeExternalLoad({ athlete, draft }), [athlete, draft]);
@@ -70,16 +85,28 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
     setDraft((d) => ({ ...d, ...partial }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (locked) return;
+    if (locked || saving) return;
     if (missingCount > 0) {
       setShowErrors(true);
       return;
     }
-    window.__MDJH_FORM_DIRTY__ = false;
-    submitAthleteCheckin(athlete.id, buildPayload({ draft, groupId, shoeChoices, external }));
-    navigate('/athlete/today');
+    setSaving(true);
+    setSaveError('');
+    try {
+      // 痛點寫不進去就不送出整份回報，避免「回報成功、痛點卻消失」
+      if (draft.hasPain === true && draft.painEntries.length > 0) {
+        await insertPainEntries(athlete.id, draft.date, draft.painEntries);
+      }
+      window.__MDJH_FORM_DIRTY__ = false;
+      await submitAthleteCheckin(athlete.id, buildPayload({ draft, groupId, shoeChoices, external }));
+      navigate('/athlete/today');
+    } catch (err) {
+      setSaveError(describeSaveError(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -101,9 +128,16 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           draft={draft}
           patch={patch}
           shoeChoices={shoeChoices}
+          onAddShoe={addShoe}
           hasWearable={hasWearable}
         />
       </fieldset>
+
+      {saveError && (
+        <p role="alert" className="max-w-[540px] rounded-xs border-l-4 border-track bg-track-tint p-3 text-sm font-bold text-track">
+          {saveError}
+        </p>
+      )}
 
       {showErrors && missingCount > 0 && (
         <p role="alert" className="max-w-[540px] rounded-xs border-l-4 border-track bg-track-tint p-3 text-sm font-bold text-track">
@@ -114,11 +148,11 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
       <div className="max-w-[540px] space-y-2">
         <button
           type="submit"
-          disabled={locked}
+          disabled={locked || saving}
           className="flex h-12 w-full items-center justify-center gap-2 rounded-xs bg-track text-base font-bold text-white transition hover:bg-track-dark disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Check className="h-5 w-5" />
-          {locked ? '待登錄家長同意書後開放回報' : '送出今日回報'}
+          {locked ? '待登錄家長同意書後開放回報' : saving ? '送出中…' : '送出今日回報'}
         </button>
         <p className="text-[11px] leading-relaxed text-muted">{NON_MEDICAL_NOTICE}</p>
       </div>

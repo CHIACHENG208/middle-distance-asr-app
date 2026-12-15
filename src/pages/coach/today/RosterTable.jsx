@@ -96,6 +96,9 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
         ) : (
           <span className="font-bold text-muted">未回報</span>
         )}
+        {row.painEntries?.length > 0 && (
+          <div className="mt-0.5 text-[11px] font-bold text-track">痛點 {row.painEntries.length} 處</div>
+        )}
       </td>
 
       <td className="px-3 py-2.5">
