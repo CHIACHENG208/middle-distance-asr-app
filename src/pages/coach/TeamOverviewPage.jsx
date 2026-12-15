@@ -12,6 +12,7 @@ import AttentionList from './today/AttentionList';
 import RosterFilters from './today/RosterFilters';
 import RosterTable from './today/RosterTable';
 import { buildRosterRows, filterRows, summarizeRoster } from './today/rosterModel';
+import { usePainToday } from './today/usePainToday';
 
 const ATTENTION_PREVIEW = 6;
 
@@ -52,7 +53,11 @@ export default function TeamOverviewPage() {
     [teamSnapshots, groupFilter]
   );
 
-  const summary = useMemo(() => summarizeRoster(groupSnapshots, today), [groupSnapshots, today]);
+  const pain = usePainToday(today);
+  const summary = useMemo(
+    () => summarizeRoster(groupSnapshots, today, pain.byAthlete),
+    [groupSnapshots, today, pain.byAthlete]
+  );
 
   const allRows = useMemo(
     () =>
@@ -63,8 +68,9 @@ export default function TeamOverviewPage() {
         getSheet: getAthleteWeeklySheet,
         competitionResults,
         standards,
+        painByAthlete: pain.byAthlete,
       }),
-    [groupSnapshots, today, weekStart, workouts, getAthleteWeeklySheet, competitionResults, standards]
+    [groupSnapshots, today, weekStart, workouts, getAthleteWeeklySheet, competitionResults, standards, pain.byAthlete]
   );
 
   const attentionRows = useMemo(() => allRows.filter((r) => r.attention), [allRows]);

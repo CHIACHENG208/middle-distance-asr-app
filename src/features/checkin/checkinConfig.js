@@ -11,12 +11,6 @@ export const REDFLAG_CHECKS = [
   { key: 'hamstringAcutePull', label: '大腿後側急性拉扯感或無法加速' },
 ];
 
-export const INJURY_LEVELS = [
-  { id: 'normal', label: '正常', active: 'border-transparent bg-turf text-white' },
-  { id: 'tight', label: '緊繃', active: 'border-transparent bg-sand text-white' },
-  { id: 'pain', label: '疼痛', active: 'border-transparent bg-track text-white' },
-];
-
 export const PVL_PRESETS = [
   { id: 'low', label: '低衝擊原地跳 / 跳繩', wf: 1.0, defaultContacts: 20 },
   { id: 'med', label: '跨步跳 / 欄架連跳', wf: 2.0, defaultContacts: 10 },

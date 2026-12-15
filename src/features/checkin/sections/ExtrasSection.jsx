@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { FIELD_CLASS } from '../checkinConfig';
+import ShoeSelect from '../../gear/ShoeSelect';
 import { SectionHead } from './formAtoms';
 
 // 補充資料預設收合；有手錶的選手預設展開
-export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, hasWearable }) {
+export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, onAddShoe, hasWearable }) {
   const [open, setOpen] = useState(Boolean(hasWearable));
 
   return (
@@ -22,18 +23,13 @@ export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, h
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block space-y-1">
             <span className="text-xs font-bold text-ink">本堂穿著鞋款</span>
-            <select
+            <ShoeSelect
               value={draft.shoeName}
-              onChange={(e) => patch({ shoeName: e.target.value })}
+              onChange={(name) => patch({ shoeName: name })}
+              options={shoeChoices}
+              onAddShoe={onAddShoe}
               className={`${FIELD_CLASS} font-sans text-sm`}
-            >
-              <option value="">未記錄</option>
-              {shoeChoices.map((s) => (
-                <option key={`${s.id}-${s.name}`} value={s.name}>
-                  {s.name}（{s.sub}）
-                </option>
-              ))}
-            </select>
+            />
           </label>
           <label className="block space-y-1">
             <span className="text-xs font-bold text-ink">昨晚睡眠 (小時)</span>

@@ -1,50 +1,82 @@
+import { useState } from 'react';
 import { AlertTriangle, ShieldAlert } from 'lucide-react';
 import { NON_MEDICAL_NOTICE } from '../../../constants/legalTexts';
 import { evaluateLocalRedFlags } from '../../../engine/core/youthSafety';
-import { INJURY_LEVELS, REDFLAG_CHECKS } from '../checkinConfig';
+import { REDFLAG_CHECKS } from '../checkinConfig';
+import { addPainEntry } from '../../pain/painModel';
+import { MAX_PAIN_ENTRIES, findSiteLabel, findTimingLabel, findTypeLabel, nrsBand } from '../../pain/painCatalog';
+import PainEntryForm from './PainEntryForm';
 import { SectionHead, FieldError } from './formAtoms';
 
+// 步驟 3：有沒有局部不適。有的話，可以逐一記錄部位、痛感、程度與時機
 export default function PainSection({ draft, patch, errors, showErrors }) {
-  const { hasPain, redflags, injuryStatus } = draft;
+  const { hasPain, redflags, painEntries } = draft;
   const flagEval = evaluateLocalRedFlags(redflags);
+  const [limitError, setLimitError] = useState('');
 
   const answer = (value) => {
     if (value) {
       patch({ hasPain: true });
       return;
     }
-    // 回答「沒有」時清掉紅旗與部位標記，避免殘留
-    patch({
-      hasPain: false,
-      redflags: {},
-      injuryStatus: injuryStatus.map((item) => ({ ...item, level: 'normal' })),
-    });
+    // 回答「沒有」時清掉所有痛點與紅旗，避免殘留
+    patch({ hasPain: false, redflags: {}, painEntries: [] });
   };
 
+  const addEntry = (entry) => {
+    const result = addPainEntry(painEntries, entry);
+    if (result.error) {
+      setLimitError(result.error);
+      return;
+    }
+    setLimitError('');
+    patch({ painEntries: result.list });
+  };
+
+  const removeEntry = (uid) => patch({ painEntries: painEntries.filter((e) => e.uid !== uid) });
   const toggleFlag = (key, checked) => patch({ redflags: { ...redflags, [key]: checked } });
-  const setPartLevel = (part, level) =>
-    patch({ injuryStatus: injuryStatus.map((item) => (item.part === part ? { ...item, level } : item)) });
 
   return (
     <section className="space-y-4">
-      <SectionHead step="3" title="身體有沒有局部不適？" required hint="沒有就點左邊；有痠痛、壓痛或疼痛就點右邊" />
+      <SectionHead step="3" title="身體有沒有局部不適？" required hint="沒有就點左邊；有痠痛、壓痛或疼痛就點右邊，再逐一記錄" />
 
       <div role="radiogroup" aria-label="局部不適" className="grid max-w-[540px] grid-cols-2 gap-3">
-        <AnswerButton active={hasPain === false} onClick={() => answer(false)}>
-          沒有不適
-        </AnswerButton>
-        <AnswerButton active={hasPain === true} tone="track" onClick={() => answer(true)}>
-          有不適或疼痛
-        </AnswerButton>
+        <AnswerButton active={hasPain === false} onClick={() => answer(false)}>沒有不適</AnswerButton>
+        <AnswerButton active={hasPain === true} tone="track" onClick={() => answer(true)}>有不適或疼痛</AnswerButton>
       </div>
       <FieldError message={showErrors ? errors.hasPain : undefined} />
 
       {hasPain === true && (
-        <div className="max-w-[540px] space-y-4 border-l-4 border-track bg-track-tint p-3.5">
-          <div className="space-y-2">
+        <div className="max-w-[540px] space-y-4">
+          {painEntries.length > 0 && (
+            <ul className="space-y-2">
+              {painEntries.map((e) => (
+                <li key={e.uid} className="flex items-start justify-between gap-2 rounded-xs border border-line bg-surface p-2.5 text-xs">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="font-bold text-ink">
+                      {e.siteLabel || findSiteLabel(e.siteCode)}
+                      <span className="ml-1.5 font-mono text-track">{e.nrs} 分 · {nrsBand(e.nrs).label}</span>
+                    </div>
+                    <div className="text-muted">
+                      {e.painTypes.map(findTypeLabel).join('、')} · {findTimingLabel(e.timing)}
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => removeEntry(e.uid)} className="shrink-0 font-bold text-muted hover:text-track">
+                    移除
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <PainEntryForm disabled={painEntries.length >= MAX_PAIN_ENTRIES} onAdd={addEntry} />
+          {limitError && <p role="alert" className="text-[12px] font-bold text-track">{limitError}</p>}
+          <FieldError message={showErrors ? errors.painEntries : undefined} />
+
+          <div className="space-y-2 border-l-4 border-track bg-track-tint p-3.5">
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 shrink-0 text-track" />
-              <span className="text-sm font-bold text-ink">哪一項符合？（可複選）</span>
+              <span className="text-sm font-bold text-ink">有以下情形嗎？（可複選）</span>
             </div>
             <p className="text-xs text-muted">只供調整訓練參考，請勿輸入醫院病歷內容。</p>
             <div className="space-y-1.5">
@@ -54,9 +86,7 @@ export default function PainSection({ draft, patch, errors, showErrors }) {
                   <label
                     key={rf.key}
                     className={`flex cursor-pointer items-center gap-2.5 rounded-xs border p-2.5 text-sm ${
-                      checked
-                        ? 'border-track bg-track font-bold text-white'
-                        : 'border-line bg-surface text-ink hover:bg-subtle/60'
+                      checked ? 'border-track bg-track font-bold text-white' : 'border-line bg-surface text-ink hover:bg-subtle/60'
                     }`}
                   >
                     <input
@@ -70,46 +100,16 @@ export default function PainSection({ draft, patch, errors, showErrors }) {
                 );
               })}
             </div>
-          </div>
-
-          {flagEval.hasHardOverride && (
-            <div role="alert" className="space-y-1 border-l-4 border-split bg-ink p-3 text-xs text-white">
-              <div className="flex items-center gap-1.5 font-bold text-split">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                今天先不要跑跳，請馬上告訴教練
-              </div>
-              <p className="text-white/85">{NON_MEDICAL_NOTICE}</p>
-            </div>
-          )}
-
-          {injuryStatus.length > 0 && (
-            <div className="space-y-2">
-              <div className="text-sm font-bold text-ink">下肢部位標記</div>
-              {injuryStatus.map((item) => (
-                <div
-                  key={item.part}
-                  className="flex items-center justify-between gap-2 rounded-xs border border-line bg-paper px-3 py-2 text-xs"
-                >
-                  <span className="font-bold text-ink">{item.part}</span>
-                  <div className="inline-flex gap-1">
-                    {INJURY_LEVELS.map((level) => (
-                      <button
-                        key={level.id}
-                        type="button"
-                        aria-pressed={item.level === level.id}
-                        onClick={() => setPartLevel(item.part, level.id)}
-                        className={`h-8 rounded-xs border px-2.5 text-xs font-bold transition ${
-                          item.level === level.id ? level.active : 'border-line bg-surface text-muted'
-                        }`}
-                      >
-                        {level.label}
-                      </button>
-                    ))}
-                  </div>
+            {flagEval.hasHardOverride && (
+              <div role="alert" className="space-y-1 border-l-4 border-split bg-ink p-3 text-xs text-white">
+                <div className="flex items-center gap-1.5 font-bold text-split">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  今天先不要跑跳，請馬上告訴教練
                 </div>
-              ))}
-            </div>
-          )}
+                <p className="text-white/85">{NON_MEDICAL_NOTICE}</p>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </section>

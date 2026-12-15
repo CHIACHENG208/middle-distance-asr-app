@@ -38,6 +38,8 @@ export function useAthleteCheckins({
   persistAthleteSession,
   onQueueChanged,
   showToast,
+  // 選手身分不能寫入 athletes 列（RLS 會擋），只寫訓練紀錄與紅旗
+  isAthleteSession = false,
 }) {
   const [completedSessions, setCompletedSessions] = useState(initialCompletedSessions);
 
@@ -308,12 +310,15 @@ export function useAthleteCheckins({
         overrideAction: redflagEval.overrideAction || null,
       };
 
+      // 以回報 id 作為 external_id：離線重送時唯一鍵會擋下重複，不會多寫一筆
+      const trainingLogPayload = { ...newLog, externalId: newLog.id };
+
       let redflagSaved = true;
       if (isSupabaseConfigured && isUuid(updated.id)) {
         try {
           const [, , rfRes] = await Promise.all([
-            addTrainingLog(updated.id, newLog),
-            upsertAthlete(updated),
+            addTrainingLog(updated.id, trainingLogPayload),
+            isAthleteSession ? Promise.resolve(null) : upsertAthlete(updated),
             saveDailyRedFlagLog(updated.id, redflagPayload).catch((rfErr) => {
               if (isSchemaMissingError(rfErr)) return null;
               return { __failed: true };
@@ -325,8 +330,8 @@ export function useAthleteCheckins({
             enqueueOfflineMutation({
               type: 'checkin',
               athleteId: updated.id,
-              log: newLog,
-              athletePatch: updated,
+              log: trainingLogPayload,
+              athletePatch: isAthleteSession ? undefined : updated,
               redflagLog: redflagPayload,
             });
             onQueueChanged?.();

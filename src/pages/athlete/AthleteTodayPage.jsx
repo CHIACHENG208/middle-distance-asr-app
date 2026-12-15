@@ -8,6 +8,7 @@ import { useApp } from '../../contexts/AppContext';
 import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkoutCard';
 import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
 import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
+import AthleteGearCard from '../../features/gear/AthleteGearCard';
 import AthletePinModal from '../../components/modals/AthletePinModal';
 import {
   describePacingTone,
@@ -94,6 +95,8 @@ export default function AthleteTodayPage() {
       )}
 
       <AthleteRaceDayCard athlete={currentAthlete} showToast={showToast} />
+
+      <AthleteGearCard athlete={currentAthlete} showToast={showToast} />
 
       {/* 【卡 1】今日課表 */}
       <AthleteTodayWorkoutCard
