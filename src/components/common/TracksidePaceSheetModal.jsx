@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Copy, Printer, X } from 'lucide-react';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
+import { summarizeAthleteTechMarks } from '../../features/workouts/workoutFormatter';
 
 /**
  * 產生場邊多人對照配速／配重總表純資料列（供列印表與 LINE 群發共用）
@@ -30,6 +31,9 @@ export function buildTracksidePaceRows(athletes = [], workout, readiness = 'norm
       t400: seg?.t400Text || '--',
       kmPace: seg?.kmText || '--',
       repTarget: seg?.repTarget || '--',
+      sprintView: Boolean(seg?.sprintView),
+      speedMs: seg?.speedMsText || '',
+      techMarks: summarizeAthleteTechMarks(ath),
       recovery: restText,
     };
   });
@@ -44,11 +48,15 @@ export function formatTracksideSheetForLine(workout, rows = []) {
     `課表：${workout.code || ''} ${workout.name}`.trim(),
     `組休／恢復：${recoverySummary}`,
     '--------------------------------',
-    ...rows.map((r) =>
-      r.isNonPace
-        ? `${r.classSeat ? `[${r.classSeat}] ` : ''}${r.name}｜${r.structure}｜目標：${r.repTarget}`
-        : `${r.classSeat ? `[${r.classSeat}] ` : ''}${r.name}｜200m ${r.t200}｜400m ${r.t400}｜配速 ${r.kmPace}`
-    ),
+    ...rows.map((r) => {
+      const who = `${r.classSeat ? `[${r.classSeat}] ` : ''}${r.name}`;
+      const body = r.isNonPace
+        ? `${r.structure}｜目標：${r.repTarget}`
+        : r.sprintView
+          ? `單趟 ${r.repTarget}｜${r.speedMs}`
+          : `200m ${r.t200}｜400m ${r.t400}｜配速 ${r.kmPace}`;
+      return `${who}｜${body}${r.techMarks ? `｜步點：${r.techMarks}` : ''}`;
+    }),
   ];
   return lines.join('\n');
 }
@@ -186,6 +194,8 @@ export default function TracksidePaceSheetModal({
                   <td className="border border-line px-2.5 py-1.5 font-bold text-ink">
                     {r.name}
                     {r.grade && <span className="ml-1 text-[0.625rem] text-muted">{r.grade}</span>}
+                    {r.techMarks && <div className="text-[0.625rem] font-medium text-split">步點：{r.techMarks}</div>}
+                    {r.sprintView && <div className="text-[0.625rem] font-medium text-track">{r.speedMs}</div>}
                   </td>
                   <td className="border border-line px-2.5 py-1.5 font-medium text-ink">
                     {r.structure}

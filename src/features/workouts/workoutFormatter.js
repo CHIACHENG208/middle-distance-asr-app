@@ -49,6 +49,16 @@ export function resolveTechMarkHint(block, athlete) {
   return '';
 }
 
+/** #13：選手全部已儲存的技術步點（不分課表區塊），供場邊總表與 LINE 文字使用 */
+export function summarizeAthleteTechMarks(athlete) {
+  const out = [];
+  for (const discipline of ['hurdle', 'highJump', 'longJump']) {
+    const hint = resolveTechMarkHint({ type: 'tech', autoInjectTechMarks: true, discipline }, athlete);
+    if (hint) out.push(hint);
+  }
+  return out.join('；');
+}
+
 /** 產生單一選手的 LINE 複製課表（依積木區塊自動分段） */
 export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = {}) {
   const sum = summarizeWorkoutPlan(workout);

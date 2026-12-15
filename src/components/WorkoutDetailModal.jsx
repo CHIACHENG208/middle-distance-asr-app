@@ -208,7 +208,14 @@ export default function WorkoutDetailModal({
                     </span>
                   </div>
 
-                  {!seg.isNonPaceMode && seg.unitType !== 'hill' && (
+                  {seg.sprintView && (
+                    <div className="p-2.5 rounded-xs bg-track text-white text-center num-precision">
+                      <div className="font-mono text-[0.6875rem] font-medium text-white/85">目標速度</div>
+                      <div className="font-scoreboard text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight">{seg.speedMsText}</div>
+                    </div>
+                  )}
+
+                  {!seg.isNonPaceMode && !seg.sprintView && seg.unitType !== 'hill' && (
                     <div className="grid grid-cols-3 gap-2.5 text-center num-precision">
                       <div className="p-2.5 rounded-xs bg-ink text-white">
                         <div className="font-mono text-[0.6875rem] font-medium text-white/70">每 200m 秒數</div>
