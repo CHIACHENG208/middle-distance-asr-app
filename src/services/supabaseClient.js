@@ -257,11 +257,21 @@ export async function updateCoachPassword(oldPass, newPass) {
   throw new Error(res.data?.error || '更新密碼失敗');
 }
 
+export async function fetchMyCoachProfileDetailed() {
+  if (!supabase) return { profile: null, error: new Error('Supabase not configured') };
+  try {
+    const { data, error } = await supabase.rpc('get_my_coach_profile');
+    if (error) return { profile: null, error };
+    const profile = Array.isArray(data) ? data[0] || null : data || null;
+    return { profile, error: null };
+  } catch (err) {
+    return { profile: null, error: err };
+  }
+}
+
 export async function fetchMyCoachProfile() {
-  if (!supabase) return null;
-  const { data, error } = await supabase.rpc('get_my_coach_profile');
-  if (error) return null;
-  return Array.isArray(data) ? data[0] || null : data || null;
+  const { profile } = await fetchMyCoachProfileDetailed();
+  return profile;
 }
 
 export async function fetchLoginRoster() {

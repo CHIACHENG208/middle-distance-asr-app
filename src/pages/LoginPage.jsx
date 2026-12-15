@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -25,6 +25,7 @@ import {
 
 export default function LoginPage() {
   const {
+    session,
     siteTitle,
     trainingGroups,
     loginRoster,
@@ -38,6 +39,12 @@ export default function LoginPage() {
     loginAsAthlete,
   } = useApp();
   const navigate = useNavigate();
+
+  // 一旦 session 建立完成即自動導向對應首頁，避免顯示登入成功卻停留在 /login
+  useEffect(() => {
+    if (!session?.role) return;
+    navigate(session.role === 'coach' ? '/coach/overview' : '/athlete/today', { replace: true });
+  }, [session?.role, navigate]);
 
   const [tab, setTab] = useState('athlete');
   const [isRegistering, setIsRegistering] = useState(false);
@@ -146,8 +153,7 @@ export default function LoginPage() {
       }
 
       setActiveAthleteAuth(null);
-      await refreshFromCloud({ silent: true });
-      navigate('/athlete/today');
+      navigate('/athlete/today', { replace: true });
     } catch (err) {
       setModalError(err?.message || '驗證連線失敗');
     } finally {
@@ -193,8 +199,7 @@ export default function LoginPage() {
         setErrorMsg(res.error || '帳號或密碼錯誤');
         return;
       }
-      await refreshFromCloud({ silent: true });
-      navigate('/coach/overview');
+      navigate('/coach/overview', { replace: true });
     } catch (err) {
       setErrorMsg(`登入驗證異常：${err.message}`);
     } finally {

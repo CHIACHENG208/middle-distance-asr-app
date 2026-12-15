@@ -107,6 +107,51 @@ export async function insertPainEntries(athleteId, date, entries = []) {
   return (data || []).map(mapPainRow);
 }
 
+/** 教練／選手切換自建鞋款退役狀態 */
+export async function toggleAthleteGearRetired(id, retired) {
+  if (!supabase || !id) throw new Error('尚未連線到雲端');
+  const { data, error } = await supabase
+    .from('athlete_gear')
+    .update({ retired: Boolean(retired) })
+    .eq('id', id)
+    .select(GEAR_COLUMNS)
+    .single();
+  if (error) throw error;
+  return mapGearRow(data);
+}
+
+/** 教練刪除選手自建鞋款（RLS 僅允許教練，選手端改採退役） */
+export async function deleteAthleteGear(id) {
+  if (!supabase || !id) throw new Error('尚未連線到雲端');
+  const { error } = await supabase.from('athlete_gear').delete().eq('id', id);
+  if (error) throw error;
+  return true;
+}
+
+/**
+ * 選手自助更新今日生理快照（HRV / 靜息心率 / 睡眠時數），走 v4_09 SECURITY DEFINER RPC，
+ * 不開放選手直接 UPDATE athletes 全表。若尚未執行 migration_v4_09 則安全略過回傳 { skipped: true }。
+ */
+export async function updateAthleteSelfWellnessRpc(athleteId, { hrvMs, rhrBpm, sleepHours } = {}) {
+  if (!ready(athleteId)) return { ok: false, skipped: true };
+  const pHrv = Number(hrvMs) > 10 ? Number(hrvMs) : null;
+  const pRhr = Number(rhrBpm) > 30 ? Number(rhrBpm) : null;
+  const pSleep = Number(sleepHours) > 0 ? Number(sleepHours) : null;
+  if (pHrv == null && pRhr == null && pSleep == null) return { ok: false, skipped: true };
+
+  const { data, error } = await supabase.rpc('athlete_update_self_wellness', {
+    p_athlete_id: athleteId,
+    p_hrv_ms: pHrv,
+    p_rhr_bpm: pRhr,
+    p_sleep_hours: pSleep,
+  });
+  if (error) {
+    if (isSchemaMissingError(error)) return { ok: false, missing: true };
+    throw error;
+  }
+  return { ok: Boolean(data), missing: false };
+}
+
 /** 撤回（軟刪除）一筆痛點；選手只能撤回，不能改內容（見 migration 的 trigger） */
 export async function withdrawPainEntry(id) {
   const { error } = await supabase

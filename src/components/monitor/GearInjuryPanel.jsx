@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { RotateCcw, Trash2 } from 'lucide-react';
 import { NO_MEDICAL_RECORD_PLACEHOLDER, NON_MEDICAL_NOTICE } from '../../constants/legalTexts';
+import { useAthleteGear } from '../../features/gear/useAthleteGear';
+import { SHOE_KINDS, usageByShoeName, usagePct } from '../../features/gear/gearModel';
+import { deleteAthleteGear, toggleAthleteGearRetired } from '../../services/athleteSelfService';
+import AthletePainHistoryCard from './AthletePainHistoryCard';
+
+const KIND_LABEL = Object.fromEntries(SHOE_KINDS.map((k) => [k.id, k.label]));
 
 export default function GearInjuryPanel({ analytics, onUpdateField }) {
   const { subjective } = analytics;
@@ -8,6 +14,33 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
   const [newShoeType, setNewShoeType] = useState('trainer');
   const [newShoeMaxKm, setNewShoeMaxKm] = useState(700);
   const [newPartName, setNewPartName] = useState('');
+  const [gearBusyId, setGearBusyId] = useState('');
+
+  const athleteGearApi = useAthleteGear(analytics.athlete.id);
+  const shoeUsageMap = useMemo(
+    () => usageByShoeName(analytics.athlete.trainingLog || []),
+    [analytics.athlete.trainingLog]
+  );
+
+  const handleToggleAthleteShoeRetired = async (shoe) => {
+    setGearBusyId(shoe.id);
+    try {
+      await toggleAthleteGearRetired(shoe.id, !shoe.retired);
+      await athleteGearApi.reload();
+    } finally {
+      setGearBusyId('');
+    }
+  };
+
+  const handleDeleteAthleteShoe = async (shoe) => {
+    setGearBusyId(shoe.id);
+    try {
+      await deleteAthleteGear(shoe.id);
+      await athleteGearApi.reload();
+    } finally {
+      setGearBusyId('');
+    }
+  };
 
   const handleAddShoe = (e) => {
     e.preventDefault();
@@ -117,6 +150,8 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
             </div>
           </div>
         </div>
+
+        <AthletePainHistoryCard athleteId={analytics.athlete.id} />
 
         <div className="space-y-2">
           <div className="text-xs font-bold text-ink">
@@ -246,6 +281,82 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
             );
           })}
         </div>
+
+        {/* 選手自建鞋款（athlete_gear 表，里程由訓練紀錄加總） */}
+        {!athleteGearApi.missing && athleteGearApi.rows.length > 0 && (
+          <div className="space-y-2 pt-2 border-t border-line tabular-nums">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-extrabold text-ink">選手自建鞋款（訓練紀錄自動加總）</span>
+              <span className="font-mono text-[0.6875rem] text-muted">
+                共 {athleteGearApi.rows.length} 雙
+              </span>
+            </div>
+            {athleteGearApi.rows.map((shoe) => {
+              const distKm = shoeUsageMap.get(String(shoe.name || '').trim().toLowerCase()) || 0;
+              const pct = usagePct(distKm, shoe.maxKm);
+              const warn = pct >= 85;
+              const busy = gearBusyId === shoe.id;
+              return (
+                <div
+                  key={shoe.id}
+                  className={`p-3 rounded-xs border border-line bg-paper space-y-2 ${
+                    shoe.retired ? 'opacity-65' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs sm:text-sm font-extrabold text-ink">{shoe.name}</span>
+                      <span className="font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-surface border border-line text-muted">
+                        {KIND_LABEL[shoe.kind] || '其他'}
+                      </span>
+                      <span className="font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-turf-tint border border-turf/35 text-turf">
+                        選手自建
+                      </span>
+                      {shoe.retired && (
+                        <span className="font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-subtle border border-line text-muted">
+                          已退役
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleToggleAthleteShoeRetired(shoe)}
+                        className="px-2 py-0.5 rounded-xs bg-surface border border-line text-[0.6875rem] font-bold text-ink hover:bg-subtle disabled:opacity-50 inline-flex items-center gap-1"
+                        title={shoe.retired ? '恢復使用' : '標記退役'}
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        {shoe.retired ? '復用' : '退役'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleDeleteAthleteShoe(shoe)}
+                        className="p-1 text-muted hover:text-track disabled:opacity-50"
+                        title="刪除選手自建鞋款"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="text-xs font-mono">
+                    <span className={warn ? 'text-track font-bold' : 'text-muted'}>
+                      累積 {distKm} / {shoe.maxKm} km（{pct}%）
+                      {pct >= 100 ? ' — 建議更換' : warn ? ' — 接近壽命上限' : ''}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-xs bg-subtle overflow-hidden">
+                    <div
+                      style={{ width: `${pct}%` }}
+                      className={`h-full ${pct >= 90 ? 'bg-track' : pct >= 75 ? 'bg-sand' : 'bg-ink'}`}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         <form onSubmit={handleAddShoe} className="p-3 rounded-xs bg-paper border border-line space-y-2 text-xs">
           <div className="font-bold text-ink">新增鞋款</div>

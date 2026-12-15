@@ -1,0 +1,199 @@
+import { parseTimeToSec } from '../../engine/physiology';
+import { computeSessionLoad } from '../../engine/loadEngine';
+import {
+  calcTanakaHrMax,
+  calcTrimp,
+  normalizeAthleteTelemetry,
+} from '../../engine/metricsEngine';
+import { evaluateLocalRedFlags } from '../../engine/core/youthSafety';
+import { todayTaipei } from '../../utils/taipeiDate';
+import {
+  computeCheckinTriage,
+  nextStoredHooper,
+  readHooperFromPayload,
+} from './checkinTriage';
+
+/** 建立新隊員自助註冊草稿（未填寫之 PB 維持 NULL，不補假預設值） */
+export function buildNewAthleteDraft({
+  name,
+  groupId = 'distance',
+  grade = '國二',
+  sex = 'male',
+  age = 14,
+  mainEvent = '1500m',
+  pb1500m = '',
+  pb3000m = '',
+  specialtyMark = '',
+}) {
+  const trimmedName = String(name || '').trim();
+  const parsed3000 = parseTimeToSec(pb3000m);
+  const parsed1500 = parseTimeToSec(pb1500m);
+  const masValue = parsed3000 > 300 ? parsed3000 : null;
+  const target1500Sec = parsed1500 > 180 ? parsed1500 : null;
+  const target800Sec = target1500Sec ? Math.round(target1500Sec * 0.52) : null;
+
+  const personalBests = [];
+  if (groupId === 'distance') {
+    if (pb1500m.trim()) {
+      personalBests.push({ id: `pb-reg-1500-${Date.now()}`, event: '1500m', mark: pb1500m.trim() });
+    }
+    if (pb3000m.trim()) {
+      personalBests.push({ id: `pb-reg-3000-${Date.now()}`, event: '3000m', mark: pb3000m.trim() });
+    }
+  } else if (specialtyMark.trim()) {
+    personalBests.push({
+      id: `pb-reg-spec-${Date.now()}`,
+      event: mainEvent,
+      mark: specialtyMark.trim(),
+    });
+  }
+
+  const specialtyMetrics = {};
+  if (groupId === 'sprint' && specialtyMark.trim()) {
+    if (mainEvent === '100m') specialtyMetrics.pb100 = specialtyMark.trim();
+    else if (mainEvent === '200m') specialtyMetrics.pb200 = specialtyMark.trim();
+  } else if (groupId === 'jumps' && specialtyMark.trim()) {
+    if (mainEvent === '跳高') specialtyMetrics.pbHighJump = specialtyMark.trim();
+    else specialtyMetrics.pbLongJump = specialtyMark.trim();
+  }
+
+  return normalizeAthleteTelemetry({
+    id: `ath-${Date.now()}`,
+    name: trimmedName,
+    groupId,
+    specialtyMetrics,
+    grade,
+    sex,
+    age: Number(age) || (grade === '國一' ? 13 : grade === '國三' ? 15 : 14),
+    mainEvent,
+    masMethod: '3000m',
+    masValue,
+    mssMethod: '30m_fly',
+    mssValue: null,
+    mssStatus: 'estimated',
+    target800Sec,
+    target1500Sec,
+    personalBests,
+    notes: '新隊員自助註冊建立，30m 飛躍跑待補測。',
+  });
+}
+
+/** 組合選手快速回報之訓練日誌、本地更新後選手狀態、紅旗負荷與生理快照（純函式） */
+export function buildAthleteCheckinMutation(target, payload) {
+  const distKm = Number(payload.distanceKm) || 0;
+  const durationMin = Number(payload.durationMin) || 0;
+  const avgHr = Number(payload.avgHr) > 50 ? Math.round(Number(payload.avgHr)) : 0;
+  const cr10 = Number(payload.cr10) || 0;
+  const doms = Number(payload.doms) || 1;
+  const borg = Math.min(20, Math.max(6, Math.round(6 + cr10 * 1.4)));
+  const hooperSleep = Number(payload.hooperSleep) >= 1 ? Number(payload.hooperSleep) : undefined;
+  const hooperFatigue = Number(payload.hooperFatigue) >= 1 ? Number(payload.hooperFatigue) : undefined;
+  const hooperStress = Number(payload.hooperStress) >= 1 ? Number(payload.hooperStress) : undefined;
+
+  const hrMax = target.hrMaxMeasured || calcTanakaHrMax(target.age);
+  const load = computeSessionLoad(
+    { durationMin, avgHr, cr10 },
+    calcTrimp,
+    { rhr: target.rhrBaseline || 52, hrMax, sex: target.sex || 'male', loadMode: 'auto' }
+  );
+
+  const newLog = {
+    id: `checkin-${Date.now()}`,
+    date: payload.date || todayTaipei(),
+    source: 'Manual',
+    shoeId: payload.shoeId || undefined,
+    shoeName: payload.shoeName || undefined,
+    note: payload.title?.trim() || '選手回報訓練',
+    distanceKm: distKm > 0 ? distKm : undefined,
+    durationMin,
+    avgHr,
+    cr10,
+    borg,
+    doms,
+    trimp: load.trimp > 0 ? load.trimp : undefined,
+    srpeLoad: load.srpeLoad,
+    effectiveLoad: load.effectiveLoad,
+    loadSource: load.loadSource,
+    hooperSleep,
+    hooperFatigue,
+    hooperStress,
+    plyoPvl: Number(payload.plyoPvl) > 0 ? Number(payload.plyoPvl) : undefined,
+    sprintHssd90: Number(payload.sprintHssd90) > 0 ? Number(payload.sprintHssd90) : undefined,
+    sprintSel: Number(payload.sprintSel) > 0 ? Number(payload.sprintSel) : undefined,
+    hrvMs: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : undefined,
+    sleepHours: Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : undefined,
+  };
+
+  const nextGear = (target.gear || []).map((g) => {
+    const matched =
+      (payload.shoeId && g.id === payload.shoeId) ||
+      (payload.shoeName && g.name === payload.shoeName);
+    return matched && distKm > 0
+      ? { ...g, distanceKm: Number((g.distanceKm + distKm).toFixed(1)) }
+      : g;
+  });
+
+  const submittedHooper = readHooperFromPayload(payload);
+  const nextHooper = nextStoredHooper(target.hooper, submittedHooper);
+
+  const hasRedflagsPayload = payload.redflags && typeof payload.redflags === 'object';
+  const nextRedflags = hasRedflagsPayload
+    ? { ...payload.redflags }
+    : target.specialtyMetrics?.redflags || {};
+  const redflagEval = evaluateLocalRedFlags(nextRedflags);
+  const { triageLevel, hooperTotal } = computeCheckinTriage({
+    hasHardOverride: redflagEval.hasHardOverride,
+    hooper: submittedHooper,
+  });
+
+  const updated = normalizeAthleteTelemetry({
+    ...target,
+    trainingLog: [...(target.trainingLog || []), newLog],
+    gear: nextGear,
+    hooper: nextHooper,
+    hrv: {
+      ...target.hrv,
+      todayRmssd: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : target.hrv?.todayRmssd,
+      todayRhr: Number(payload.rhrBpm) > 30 ? Number(payload.rhrBpm) : target.hrv?.todayRhr,
+    },
+    sleep: {
+      ...target.sleep,
+      hours: Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : target.sleep?.hours,
+    },
+    subjective: { borg, cr10, durationMin, doms, avgHr },
+    injuryStatus: Array.isArray(payload.injuryStatus) ? payload.injuryStatus : target.injuryStatus,
+    specialtyMetrics: {
+      ...(target.specialtyMetrics || {}),
+      ...(hasRedflagsPayload ? { redflags: nextRedflags } : {}),
+    },
+  });
+
+  const redflagPayload = {
+    logDate: newLog.date,
+    hooperRaw: {
+      sleep: submittedHooper.sleep,
+      fatigue: submittedHooper.fatigue,
+      doms: submittedHooper.doms,
+      stress: submittedHooper.stress,
+    },
+    hooperTotal,
+    redflags: nextRedflags,
+    triageLevel,
+    overrideAction: redflagEval.overrideAction || null,
+  };
+
+  const wellnessSnapshot = {
+    hrvMs: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : null,
+    rhrBpm: Number(payload.rhrBpm) > 30 ? Number(payload.rhrBpm) : null,
+    sleepHours: Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : null,
+  };
+
+  return {
+    newLog,
+    trainingLogPayload: { ...newLog, externalId: newLog.id },
+    updated,
+    redflagEval,
+    redflagPayload,
+    wellnessSnapshot,
+  };
+}

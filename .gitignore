@@ -6,4 +6,5 @@ dev-dist
 .env.local
 .env.*
 bundle-*.md
+project-bundle.md
 .DS_Store

@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-15｜v4.1 系統設定第 1–2 輪（S7 / S7b）＋ 登入跳轉修正 ＋ CI 與專案文件
+- **系統設定第 1 輪（PR #3）**：全站統一台北時間顯示、資安稽核日誌顯示選手姓名、全站字體大小切換。
+- **系統設定第 2 輪（PR #4）**：新增自訂人員角色模板（`staff_role_templates`、`supabase/migration_v4_08_staff_role_templates.sql`）與選手端文字編輯頁（`/coach/athlete-copy`）。
+- **登入跳轉競態修正**：修正 `AuthContext` 於 `onAuthStateChange` 期間因 RPC 鎖競爭誤清 Session 及 `LoginPage` 阻塞跳轉之問題；新增已登入自動導向守衛。
+- **教練端傷病監控整合痛點與鞋款**：[GearInjuryPanel.jsx](src/components/monitor/GearInjuryPanel.jsx) 與 [AthletePainHistoryCard.jsx](src/components/monitor/AthletePainHistoryCard.jsx) 正式串接選手近 14 天 `athlete_pain_logs`（顯示留意理由與三天惡化警示）及 `athlete_gear`（自動由訓練紀錄加總里程，支援教練端退役／復用／刪除）。
+- **選手端生理快照與穿戴開關安全寫入**：新增 `supabase/migration_v4_09_athlete_self_wellness.sql`（`athlete_update_self_wellness` 限權 `SECURITY DEFINER` RPC），讓選手回報之 HRV／靜息心率／睡眠可安全落庫；`useTeamCrud` 依角色避免選手端對 `athletes` 表發出無效 `upsert`。
+- **大型模組拆分與工程清理**：將 `useAthleteCheckins.js` 拆出純函式 `checkinPayloadBuilder.js`（降至 206 行），將 `TeamDataContext.jsx` 賽事成績模組抽離至 `useCompetitionResults.js`（縮減近 380 行）；撰寫完整 `README.md`、新增 GitHub Actions CI（`.github/workflows/ci.yml`）、移出 `project-bundle.md` 追蹤並清理過時本機分支。
+
+---
+
 ## 2026-12-15｜v4.1 Sprint 5 選手自助補充（痛點紀錄・個人鞋款）＋ 回報寫入路徑修正
 - **痛點紀錄改為逐筆記錄**：回報「有不適」後，可選部位（下肢 14 處、軀幹與上肢 6 處）、哪一側、痛的感覺（可複選）、痛到幾分（0–10）、什麼時候痛（活動中／活動後／隔天早上／夜間／休息時）；一天最多 12 筆，可撤回。
 - **部位可自行新增**：選「其他（自行輸入）」即可輸入任何部位名稱，不必等教練。
@@ -25,6 +35,24 @@
 - **Hooper 不補值**：回報的黃燈判定只看當次完整填寫的四題，不再以 2 或前一次的答案補缺項（[checkinTriage.js](src/features/checkin/checkinTriage.js)）。
 - **`custom_labels` 還原預設真的清空**：合併邏輯抽出為 [appConfigMerge.js](src/utils/appConfigMerge.js)，`custom_labels` 改為整份取代。
 - **測試**：40 個檔案、190 項測試全部通過（原 36／168）；日期測試在舊程式上會失敗（已驗證）。
+
+---
+
+## 2026-12-14｜116 全中錦標準與年度／隊史紀錄牆 ＋ 台北盃批次成績匯入
+- **116 全中錦參賽標準與紀錄牆升級**：更新 116 全中錦標準，將 PB 牆升級為年度最佳與隊史紀錄牆。
+- **台北盃成績單批次貼上匯入**：支援直接貼上大會成績文字批次解析（含接力與風速欄位），自動歸類組別並入庫。
+
+---
+
+## 2026-12-14｜v4.6 積木式課表編輯器與 1RM 換算表 ＋ Garmin / 登入修復
+- **v4.6 模組化積木課表**：升級主課表為積木段落編輯器，並內建肌力 1RM 換算表。
+- **認證與 Garmin 同步修復**：修正 `auth-coach` / `auth-athlete` / `manage-coaches` 改用 Node 端 `bcryptjs` 驗證、`sync-garmin` PostgREST 例外與側邊欄重疊。
+
+---
+
+## 2026-12-14｜v4.5 比賽日與出賽名單管理模組
+- **教練端出賽名單與賽務工具**：出賽總表、Excel 雙模式匯入與範本下載（`.xlsx`）、場次檢錄與熱身設定、預賽拉人進決賽、大會延誤一鍵順延、全隊時間軸、公假與 LINE 通知複製（`supabase/migration_v4_05_race_day.sql`）。
+- **選手端個人比賽通知單**：接回 `AthleteTodayPage`，支援檢錄自動換算微調、自由排熱身與慣用範本、裝備打勾清單、複製給家長與離線快取。
 
 ---
 

@@ -52,6 +52,7 @@ export function useTeamCrud({
   setDetailState,
   setWorkoutEditorState,
   cloudStatus,
+  isAthleteSession = false,
   pushUndo,
   addToTrash,
   removeFromTrash,
@@ -139,11 +140,12 @@ export function useTeamCrud({
     async (updated) => {
       const normalized = normalizeAthleteTelemetry(updated);
       setAthletes((prev) => prev.map((a) => (a.id === normalized.id ? normalized : a)));
-      if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(normalized.id)) {
+      // 選手身分無權直接 UPDATE athletes 列（穿戴開關與金鑰由 athlete-secrets.mjs 透過 service_role 持久化）
+      if (!isAthleteSession && isSupabaseConfigured && cloudStatus === 'connected' && isUuid(normalized.id)) {
         upsertAthlete(normalized).catch(() => {});
       }
     },
-    [cloudStatus, setAthletes]
+    [cloudStatus, isAthleteSession, setAthletes]
   );
 
   const handleDeleteAthlete = useCallback(

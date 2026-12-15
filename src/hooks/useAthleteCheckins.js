@@ -1,9 +1,5 @@
 import { useCallback, useState } from 'react';
-import { parseTimeToSec } from '../engine/physiology';
-import { computeSessionLoad } from '../engine/loadEngine';
 import {
-  calcTanakaHrMax,
-  calcTrimp,
   normalizeAthleteTelemetry,
   parseExternalCsvActivities,
 } from '../engine/metricsEngine';
@@ -15,19 +11,17 @@ import {
   saveDailyRedFlagLog,
   upsertAthlete,
 } from '../services/supabaseClient';
-import { evaluateLocalRedFlags } from '../engine/core/youthSafety';
+import { updateAthleteSelfWellnessRpc } from '../services/athleteSelfService';
 import {
   buildCompletionKey,
   saveCloudSessionCompletion,
 } from '../services/sessionCompletionService';
 import { getWeekStartMonday } from '../utils/weeklySheetsEngine';
 import { enqueueOfflineMutation } from '../utils/offlineQueue';
-import { todayTaipei } from '../utils/taipeiDate';
 import {
-  computeCheckinTriage,
-  nextStoredHooper,
-  readHooperFromPayload,
-} from '../features/checkin/checkinTriage';
+  buildAthleteCheckinMutation,
+  buildNewAthleteDraft,
+} from '../features/checkin/checkinPayloadBuilder';
 
 export function useAthleteCheckins({
   initialCompletedSessions = {},
@@ -38,7 +32,7 @@ export function useAthleteCheckins({
   persistAthleteSession,
   onQueueChanged,
   showToast,
-  // 選手身分不能寫入 athletes 列（RLS 會擋），只寫訓練紀錄與紅旗
+  // 選手身分不能直接寫入 athletes 列（RLS 會擋），改寫 training_logs、紅旗與 v4_09 安全 RPC
   isAthleteSession = false,
 }) {
   const [completedSessions, setCompletedSessions] = useState(initialCompletedSessions);
@@ -62,26 +56,7 @@ export function useAthleteCheckins({
         return nextSnapshot;
       });
 
-      if (isSupabaseConfigured && cloudStatus === 'connected') {
-        saveCloudSessionCompletion({
-          athleteId,
-          dayKey,
-          sessionId,
-          completed: nextCompleted,
-          weekStart,
-          fullMapSnapshot: nextSnapshot,
-        }).catch(() => {
-          enqueueOfflineMutation({
-            type: 'completion',
-            athleteId,
-            dayKey,
-            sessionId,
-            completed: nextCompleted,
-            weekStart,
-          });
-          onQueueChanged?.();
-        });
-      } else {
+      const enqueueCompletion = () => {
         enqueueOfflineMutation({
           type: 'completion',
           athleteId,
@@ -91,6 +66,19 @@ export function useAthleteCheckins({
           weekStart,
         });
         onQueueChanged?.();
+      };
+
+      if (isSupabaseConfigured && cloudStatus === 'connected') {
+        saveCloudSessionCompletion({
+          athleteId,
+          dayKey,
+          sessionId,
+          completed: nextCompleted,
+          weekStart,
+          fullMapSnapshot: nextSnapshot,
+        }).catch(enqueueCompletion);
+      } else {
+        enqueueCompletion();
       }
     },
     [cloudStatus, onQueueChanged]
@@ -105,21 +93,10 @@ export function useAthleteCheckins({
   );
 
   const registerNewAthlete = useCallback(
-    async ({
-      name,
-      groupId = 'distance',
-      grade = '國二',
-      sex = 'male',
-      age = 14,
-      mainEvent = '1500m',
-      pb1500m = '',
-      pb3000m = '',
-      specialtyMark = '',
-    }) => {
-      const trimmedName = String(name || '').trim();
+    async (input) => {
+      const trimmedName = String(input?.name || '').trim();
       if (!trimmedName) throw new Error('請輸入姓名');
 
-      // P0-3 防呆：阻擋與現有名單完全同名重複建檔
       const duplicate = athletes.find(
         (a) => String(a.name || '').trim().toLowerCase() === trimmedName.toLowerCase()
       );
@@ -129,58 +106,7 @@ export function useAthleteCheckins({
         );
       }
 
-      const parsed3000 = parseTimeToSec(pb3000m);
-      const parsed1500 = parseTimeToSec(pb1500m);
-      // S6：沒填 PB 就是未測，不補 3000m 12:00 或 1500m 5:00
-      const masValue = parsed3000 > 300 ? parsed3000 : null;
-      const target1500Sec = parsed1500 > 180 ? parsed1500 : null;
-      const target800Sec = target1500Sec ? Math.round(target1500Sec * 0.52) : null;
-
-      const personalBests = [];
-      if (groupId === 'distance') {
-        if (pb1500m.trim()) {
-          personalBests.push({ id: `pb-reg-1500-${Date.now()}`, event: '1500m', mark: pb1500m.trim() });
-        }
-        if (pb3000m.trim()) {
-          personalBests.push({ id: `pb-reg-3000-${Date.now()}`, event: '3000m', mark: pb3000m.trim() });
-        }
-      } else if (specialtyMark.trim()) {
-        personalBests.push({
-          id: `pb-reg-spec-${Date.now()}`,
-          event: mainEvent,
-          mark: specialtyMark.trim(),
-        });
-      }
-
-      const specialtyMetrics = {};
-      if (groupId === 'sprint' && specialtyMark.trim()) {
-        if (mainEvent === '100m') specialtyMetrics.pb100 = specialtyMark.trim();
-        else if (mainEvent === '200m') specialtyMetrics.pb200 = specialtyMark.trim();
-      } else if (groupId === 'jumps' && specialtyMark.trim()) {
-        if (mainEvent === '跳高') specialtyMetrics.pbHighJump = specialtyMark.trim();
-        else specialtyMetrics.pbLongJump = specialtyMark.trim();
-      }
-
-      const draft = normalizeAthleteTelemetry({
-        id: `ath-${Date.now()}`,
-        name: trimmedName,
-        groupId,
-        specialtyMetrics,
-        grade,
-        sex,
-        age: Number(age) || (grade === '國一' ? 13 : grade === '國三' ? 15 : 14),
-        mainEvent,
-        masMethod: '3000m',
-        masValue,
-        mssMethod: '30m_fly',
-        mssValue: null,
-        mssStatus: 'estimated',
-        target800Sec,
-        target1500Sec,
-        personalBests,
-        notes: '新隊員自助註冊建立，30m 飛躍跑待補測。',
-      });
-
+      const draft = buildNewAthleteDraft(input);
       let created = draft;
       if (isSupabaseConfigured && cloudStatus === 'connected') {
         try {
@@ -204,121 +130,19 @@ export function useAthleteCheckins({
       const target = athletes.find((a) => a.id === athleteId);
       if (!target) return;
 
-      const distKm = Number(payload.distanceKm) || 0;
-      const durationMin = Number(payload.durationMin) || 0;
-      const avgHr = Number(payload.avgHr) > 50 ? Math.round(Number(payload.avgHr)) : 0;
-      const cr10 = Number(payload.cr10) || 0;
-      const doms = Number(payload.doms) || 1;
-      const borg = Math.min(20, Math.max(6, Math.round(6 + cr10 * 1.4)));
-      const hooperSleep = Number(payload.hooperSleep) >= 1 ? Number(payload.hooperSleep) : undefined;
-      const hooperFatigue = Number(payload.hooperFatigue) >= 1 ? Number(payload.hooperFatigue) : undefined;
-      const hooperStress = Number(payload.hooperStress) >= 1 ? Number(payload.hooperStress) : undefined;
-
-      const hrMax = target.hrMaxMeasured || calcTanakaHrMax(target.age);
-      const load = computeSessionLoad(
-        { durationMin, avgHr, cr10 },
-        calcTrimp,
-        { rhr: target.rhrBaseline || 52, hrMax, sex: target.sex || 'male', loadMode: 'auto' }
-      );
-
-      const newLog = {
-        id: `checkin-${Date.now()}`,
-        date: payload.date || todayTaipei(),
-        source: 'Manual',
-        shoeId: payload.shoeId || undefined,
-        shoeName: payload.shoeName || undefined,
-        note: payload.title?.trim() || '選手回報訓練',
-        distanceKm: distKm > 0 ? distKm : undefined,
-        durationMin,
-        avgHr,
-        cr10,
-        borg,
-        doms,
-        trimp: load.trimp > 0 ? load.trimp : undefined,
-        srpeLoad: load.srpeLoad,
-        effectiveLoad: load.effectiveLoad,
-        loadSource: load.loadSource,
-        hooperSleep,
-        hooperFatigue,
-        hooperStress,
-        plyoPvl: Number(payload.plyoPvl) > 0 ? Number(payload.plyoPvl) : undefined,
-        sprintHssd90: Number(payload.sprintHssd90) > 0 ? Number(payload.sprintHssd90) : undefined,
-        sprintSel: Number(payload.sprintSel) > 0 ? Number(payload.sprintSel) : undefined,
-        hrvMs: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : undefined,
-        sleepHours: Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : undefined,
-      };
-
-      const nextGear = (target.gear || []).map((g) => {
-        const matched =
-          (payload.shoeId && g.id === payload.shoeId) ||
-          (payload.shoeName && g.name === payload.shoeName);
-        return matched && distKm > 0
-          ? { ...g, distanceKm: Number((g.distanceKm + distKm).toFixed(1)) }
-          : g;
-      });
-
-      // S6：Hooper 只採用這次回報完整填寫的四題，不用舊資料或預設值補
-      const submittedHooper = readHooperFromPayload(payload);
-      const nextHooper = nextStoredHooper(target.hooper, submittedHooper);
-
-      // BUG-P0-3：單次原子合併 specialtyMetrics.redflags，避免雙重呼叫舊閉包互蓋
-      const hasRedflagsPayload = payload.redflags && typeof payload.redflags === 'object';
-      const nextRedflags = hasRedflagsPayload
-        ? { ...payload.redflags }
-        : target.specialtyMetrics?.redflags || {};
-      const redflagEval = evaluateLocalRedFlags(nextRedflags);
-      const { triageLevel, hooperTotal } = computeCheckinTriage({
-        hasHardOverride: redflagEval.hasHardOverride,
-        hooper: submittedHooper,
-      });
-
-      const updated = normalizeAthleteTelemetry({
-        ...target,
-        trainingLog: [...(target.trainingLog || []), newLog],
-        gear: nextGear,
-        hooper: nextHooper,
-        hrv: {
-          ...target.hrv,
-          todayRmssd: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : target.hrv?.todayRmssd,
-          todayRhr: Number(payload.rhrBpm) > 30 ? Number(payload.rhrBpm) : target.hrv?.todayRhr,
-        },
-        sleep: {
-          ...target.sleep,
-          hours: Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : target.sleep?.hours,
-        },
-        subjective: { borg, cr10, durationMin, doms, avgHr },
-        injuryStatus: Array.isArray(payload.injuryStatus) ? payload.injuryStatus : target.injuryStatus,
-        specialtyMetrics: {
-          ...(target.specialtyMetrics || {}),
-          ...(hasRedflagsPayload ? { redflags: nextRedflags } : {}),
-        },
-      });
+      const { trainingLogPayload, updated, redflagEval, redflagPayload, wellnessSnapshot } =
+        buildAthleteCheckinMutation(target, payload);
 
       setAthletes((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-
-      const redflagPayload = {
-        logDate: newLog.date,
-        hooperRaw: {
-          sleep: submittedHooper.sleep,
-          fatigue: submittedHooper.fatigue,
-          doms: submittedHooper.doms,
-          stress: submittedHooper.stress,
-        },
-        hooperTotal,
-        redflags: nextRedflags,
-        triageLevel,
-        overrideAction: redflagEval.overrideAction || null,
-      };
-
-      // 以回報 id 作為 external_id：離線重送時唯一鍵會擋下重複，不會多寫一筆
-      const trainingLogPayload = { ...newLog, externalId: newLog.id };
 
       let redflagSaved = true;
       if (isSupabaseConfigured && isUuid(updated.id)) {
         try {
           const [, , rfRes] = await Promise.all([
             addTrainingLog(updated.id, trainingLogPayload),
-            isAthleteSession ? Promise.resolve(null) : upsertAthlete(updated),
+            isAthleteSession
+              ? updateAthleteSelfWellnessRpc(updated.id, wellnessSnapshot).catch(() => null)
+              : upsertAthlete(updated),
             saveDailyRedFlagLog(updated.id, redflagPayload).catch((rfErr) => {
               if (isSchemaMissingError(rfErr)) return null;
               return { __failed: true };
@@ -357,7 +181,7 @@ export function useAthleteCheckins({
           : '已送出今日訓練與身體狀態回報'
       );
     },
-    [athletes, setAthletes, onQueueChanged, showToast]
+    [athletes, setAthletes, onQueueChanged, showToast, isAthleteSession]
   );
 
   const importAthleteCsvLogs = useCallback(
