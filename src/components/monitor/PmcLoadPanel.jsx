@@ -360,7 +360,9 @@ export default function PmcLoadPanel({
                       PHV 單日安全上限 {plyoCapMult < 1 ? '(×0.75保護)' : ''}
                     </div>
                     <div className="font-scoreboard text-xl font-bold text-split">{pvlEffCap} WU</div>
-                    <div className="text-[0.625rem] text-white/70">{maturity?.stageLabel || 'Circa-PHV'}</div>
+                    <div className="text-[0.625rem] text-white/70">
+                      {maturity?.valid ? `${maturity.stageLabel}（成熟偏移 ${maturity.intervalLabel}）` : '成熟度待量測'}
+                    </div>
                   </>
                 ) : ewmaTrack === 'sel' ? (
                   <>

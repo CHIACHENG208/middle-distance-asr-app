@@ -22,6 +22,15 @@ import {
 import { isSupabaseConfigured, isUuid, upsertAthlete } from '../services/supabaseClient';
 import { todayTaipei } from '../utils/taipeiDate';
 
+// F2：雲端寫入不再靜默失敗。回傳 true／false，由呼叫端彙整後明確提示。
+// 服務層在連線失敗時回傳 savedToTable:false（不丟錯），這裡一併視為失敗；未設定雲端（純本機模式）不算失敗。
+const tryWrite = (promise) =>
+  Promise.resolve(promise).then(
+    (res) => !(isSupabaseConfigured && (res === false || res?.savedToTable === false)),
+    () => false
+  );
+const CLOUD_FAIL_MSG = (n) => `有 ${n} 項資料未能寫入雲端（已保留在本機），請確認網路後重新整理檢查`;
+
 export function useCompetitionResults({
   sessionRole,
   athletes,
@@ -75,7 +84,7 @@ export function useCompetitionResults({
       };
 
       setCompetitionResults((prev) => [record, ...prev.filter((r) => r.id !== record.id)]);
-      await upsertCompetitionResultCloud(record).catch(() => {});
+      let failed = (await tryWrite(upsertCompetitionResultCloud(record))) ? 0 : 1;
 
       const { updatedAth, brokePb } = applyResultToAthlete(targetAth, record, {
         higherBetter: isFieldDistanceEvent(evt),
@@ -84,9 +93,10 @@ export function useCompetitionResults({
 
       setAthletes((prev) => prev.map((a) => (a.id === targetAth.id ? updatedAth : a)));
       if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(targetAth.id)) {
-        await upsertAthlete(updatedAth).catch(() => {});
+        if (!(await tryWrite(upsertAthlete(updatedAth)))) failed += 1;
       }
 
+      if (failed) showToast(CLOUD_FAIL_MSG(failed), 'error');
       showToast(
         brokePb
           ? `已登錄 ${targetAth.name} ${evt} ${formatAthleticMark(val, evt)} — 恭喜刷新個人最佳 PB！`
@@ -203,6 +213,7 @@ export function useCompetitionResults({
         athByName.set(updatedAth.name, updatedAth);
       }
 
+      let batchFailed = 0;
       if (newlyCreatedAthletes.length > 0 || touchedAthleteIds.size > 0) {
         const nextAthletesList = [
           ...athletes.map((a) => workingAthletes.get(a.id) || a),
@@ -213,19 +224,19 @@ export function useCompetitionResults({
         if (isSupabaseConfigured && cloudStatus === 'connected') {
           for (const created of newlyCreatedAthletes) {
             const latest = workingAthletes.get(created.id) || created;
-            if (isUuid(latest.id)) await upsertAthlete(latest).catch(() => {});
+            if (isUuid(latest.id) && !(await tryWrite(upsertAthlete(latest)))) batchFailed += 1;
           }
           for (const aid of touchedAthleteIds) {
             if (newlyCreatedAthletes.some((c) => c.id === aid)) continue;
             const latest = workingAthletes.get(aid);
-            if (latest && isUuid(latest.id)) await upsertAthlete(latest).catch(() => {});
+            if (latest && isUuid(latest.id) && !(await tryWrite(upsertAthlete(latest)))) batchFailed += 1;
           }
         }
       }
 
       if (newRecords.length > 0) {
         setCompetitionResults((prev) => [...newRecords, ...prev]);
-        await upsertCompetitionResultsBatchCloud(newRecords).catch(() => {});
+        if (!(await tryWrite(upsertCompetitionResultsBatchCloud(newRecords)))) batchFailed += 1;
       }
 
       const parts = [`已匯入 ${newRecords.length} 筆成績`];
@@ -233,6 +244,7 @@ export function useCompetitionResults({
       if (skippedDuplicateCount > 0) parts.push(`略過重複 ${skippedDuplicateCount} 筆`);
       if (unmatchedCount > 0) parts.push(`未配對 ${unmatchedCount} 筆`);
       showToast(parts.join('・'));
+      if (batchFailed) showToast(CLOUD_FAIL_MSG(batchFailed), 'error');
 
       return {
         importedCount: newRecords.length,
@@ -257,7 +269,7 @@ export function useCompetitionResults({
       const targetAth = athletes.find((a) => a.id === resolvedAthId);
 
       setCompetitionResults((prev) => prev.filter((r) => r.id !== resultId));
-      await softDeleteCompetitionResultCloud(resultId).catch(() => {});
+      let delFailed = (await tryWrite(softDeleteCompetitionResultCloud(resultId))) ? 0 : 1;
 
       if (targetAth) {
         const prevSpec = targetAth.specialtyMetrics || {};
@@ -268,9 +280,10 @@ export function useCompetitionResults({
         });
         setAthletes((prev) => prev.map((a) => (a.id === targetAth.id ? updatedAth : a)));
         if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(targetAth.id)) {
-          await upsertAthlete(updatedAth).catch(() => {});
+          if (!(await tryWrite(upsertAthlete(updatedAth)))) delFailed += 1;
         }
       }
+      if (delFailed) showToast(CLOUD_FAIL_MSG(delFailed), 'error');
 
       const trashEntry = trashApi.addToTrash({
         type: 'competition_result',
@@ -284,7 +297,7 @@ export function useCompetitionResults({
         undoFn: async () => {
           setCompetitionResults((prev) => [targetRec, ...prev.filter((r) => r.id !== targetRec.id)]);
           if (trashEntry?.trashKey) trashApi.removeFromTrash(trashEntry.trashKey);
-          await upsertCompetitionResultCloud(targetRec).catch(() => {});
+          if (!(await tryWrite(upsertCompetitionResultCloud(targetRec)))) showToast(CLOUD_FAIL_MSG(1), 'error');
           if (targetAth) {
             setAthletes((prev) =>
               prev.map((a) =>
@@ -308,11 +321,11 @@ export function useCompetitionResults({
         },
         redoFn: async () => {
           setCompetitionResults((prev) => prev.filter((r) => r.id !== resultId));
-          await softDeleteCompetitionResultCloud(resultId).catch(() => {});
+          if (!(await tryWrite(softDeleteCompetitionResultCloud(resultId)))) showToast(CLOUD_FAIL_MSG(1), 'error');
         },
       });
     },
-    [competitionResults, setCompetitionResults, athletes, setAthletes, cloudStatus, trashApi, undoApi]
+    [competitionResults, setCompetitionResults, athletes, setAthletes, cloudStatus, trashApi, undoApi, showToast]
   );
 
   return {

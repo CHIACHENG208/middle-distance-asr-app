@@ -13,7 +13,7 @@ import { useApp } from '../../contexts/AppContext';
 import { parseTimeToSec } from '../../engine/physiology';
 import { convertToFat, computeCmj3Avg } from '../../engine/core/noiseGate';
 import { calcWathenE1rm, evaluateYouthRelativeStrength } from '../../engine/disciplines/strength';
-import { calcGrowthVelocity } from '../../engine/core/youthSafety';
+import { GV_MIN_DAYS, calcGrowthVelocity } from '../../engine/core/youthSafety';
 import {
   parseBatchPasteText,
   saveAssessmentLogsCloud,
@@ -195,12 +195,15 @@ export default function BatchTestingPage() {
             .filter((item) => item && item.testType === 'heightCm' && Number(item.value) > 100 && item.date)
             .sort((a, b) => String(a.date).localeCompare(String(b.date)))
         : [];
-      const prevEntry = history.filter((item) => String(item.date) < String(testDate)).slice(-1)[0] || null;
-      const daysBetween = prevEntry
-        ? Math.round((new Date(`${testDate}T12:00:00`) - new Date(`${prevEntry.date}T12:00:00`)) / 86400000)
-        : 0;
+      const dayDiff = (d) =>
+        Math.round((new Date(`${testDate}T12:00:00`) - new Date(`${d}T12:00:00`)) / 86400000);
+      const earlier = history.filter((item) => String(item.date) < String(testDate));
+      // C3：取「距今 ≥ 90 天」的最近一筆作為比較基準，避免短間隔的量測誤差被放大成生長速率
+      const prevEntry = earlier.filter((item) => dayDiff(item.date) >= GV_MIN_DAYS).slice(-1)[0] || null;
+      const latestEarlier = earlier.slice(-1)[0] || null;
+      const daysBetween = prevEntry ? dayDiff(prevEntry.date) : 0;
       const gv =
-        prevEntry && daysBetween >= 14
+        prevEntry && daysBetween >= GV_MIN_DAYS
           ? calcGrowthVelocity({
               prevHeightCm: Number(prevEntry.value),
               currHeightCm: h,
@@ -213,7 +216,9 @@ export default function BatchTestingPage() {
         numericValue: h,
         displaySummary: gv?.valid
           ? `${h} cm（間隔 ${daysBetween} 天 · GV ${gv.gvCmPerYr} cm/yr${gv.isHighGrowth ? ' 高速生長!' : ''}）`
-          : `${h} cm（首次基線登錄，下次量測將自動計算 GV）`,
+          : latestEarlier
+            ? `${h} cm（距上次量測未滿 ${GV_MIN_DAYS} 天，暫不計算 GV）`
+            : `${h} cm（首次基線登錄，${GV_MIN_DAYS} 天後再量可計算 GV）`,
         warning: gv?.warning || null,
         patchAthlete: (a) => ({ ...a, heightCm: h }),
       };
