@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, HeartPulse, TrendingUp } from 'lucide-react';
 import { useCopy } from '../../features/site-copy/useCopy';
+import { formatHrvBand, hrvAxisRange } from '../../engine/core/hrvMonitor';
 
 export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }) {
   const t = useCopy();
@@ -13,8 +14,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
     ...chartLogs.map((d) => Math.max(d.ctl, d.atl, (d.effectiveLoad ?? d.trimp ?? 0) / 1.8))
   );
 
-  const swcMin = Math.max(20, hrv.mean60 - 2.2 * hrv.sd60);
-  const swcMax = hrv.mean60 + 2.2 * hrv.sd60;
+  const { min: swcMin, max: swcMax } = hrvAxisRange(hrv);
   const toSwcPct = (val) =>
     Math.max(2, Math.min(98, ((val - swcMin) / Math.max(1, swcMax - swcMin)) * 100));
 
@@ -169,13 +169,15 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                 </span>
               </div>
               <div className="relative h-5 rounded-xs bg-subtle border border-line overflow-hidden">
-                <div
-                  style={{
-                    left: `${toSwcPct(hrv.swcLow)}%`,
-                    width: `${Math.max(8, toSwcPct(hrv.swcHigh) - toSwcPct(hrv.swcLow))}%`,
-                  }}
-                  className="absolute top-0 bottom-0 bg-turf/25 border-x border-turf/50"
-                />
+                {hrv.baselineReady && (
+                  <div
+                    style={{
+                      left: `${toSwcPct(hrv.swcLow)}%`,
+                      width: `${Math.max(8, toSwcPct(hrv.swcHigh) - toSwcPct(hrv.swcLow))}%`,
+                    }}
+                    className="absolute top-0 bottom-0 bg-turf/25 border-x border-turf/50"
+                  />
+                )}
                 {hrv.hasMeasuredHrv !== false && (
                   <div
                     style={{ left: `${toSwcPct(hrv.todayRmssd)}%` }}
@@ -186,9 +188,8 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                 )}
               </div>
               <div className="flex items-center justify-between font-mono text-[0.625rem] text-muted">
-                <span>下限 ({hrv.swcLow})</span>
-                <span className="font-bold text-turf">常模 {hrv.swcLow}–{hrv.swcHigh} ms</span>
-                <span>上限 ({hrv.swcHigh})</span>
+                <span className="font-bold text-turf">個人範圍 {formatHrvBand(hrv)}</span>
+                {hrv.rolling7d ? <span>7 日平均 {hrv.rolling7d} ms</span> : null}
               </div>
             </div>
           ) : !hasWearableData ? (
@@ -204,10 +205,10 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                   </span>
                 </div>
                 <div className="grid grid-cols-4 gap-1 text-center font-mono text-[0.625rem]">
-                  <div className="bg-surface rounded-xs py-1 border border-line">睡眠 {hooper.sleep}</div>
-                  <div className="bg-surface rounded-xs py-1 border border-line">疲勞 {hooper.fatigue}</div>
-                  <div className="bg-surface rounded-xs py-1 border border-line">痠痛 {hooper.doms}</div>
-                  <div className="bg-surface rounded-xs py-1 border border-line">壓力 {hooper.stress}</div>
+                  <div className="bg-surface rounded-xs py-1 border border-line">睡眠 {hooper.sleep ?? '—'}</div>
+                  <div className="bg-surface rounded-xs py-1 border border-line">疲勞 {hooper.fatigue ?? '—'}</div>
+                  <div className="bg-surface rounded-xs py-1 border border-line">痠痛 {hooper.doms ?? '—'}</div>
+                  <div className="bg-surface rounded-xs py-1 border border-line">壓力 {hooper.stress ?? '—'}</div>
                 </div>
               </div>
 
@@ -242,7 +243,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
           {ui.show_acwr && (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-ink">急慢負荷比 (ACWR)</span>
+                <span className="font-bold text-ink">近期負荷變化 (ACWR)</span>
                 <span
                   className={`font-mono font-extrabold ${
                     pmc.acwr > thresholds.acwr_danger
@@ -272,9 +273,9 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                 />
               </div>
               <div className="flex items-center justify-between font-mono text-[0.625rem] text-muted">
-                <span>0.80 安全</span>
-                <span>警戒 {thresholds.acwr_warning}</span>
-                <span>危險 {thresholds.acwr_danger}</span>
+                <span>0.80 平穩</span>
+                <span>增加中 {thresholds.acwr_warning}</span>
+                <span>大幅增加 {thresholds.acwr_danger}</span>
               </div>
             </div>
           )}

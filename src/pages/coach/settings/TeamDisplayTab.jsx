@@ -4,11 +4,12 @@ import { GROUP_BADGE_LIGHT, GROUP_COLOR_OPTIONS } from '../../../data/defaultGro
 import { useApp } from '../../../contexts/AppContext';
 import { FontPresetSwitcher } from '../../../components/ui/TrackPrimitives';
 import FontScaleDefaultsCard from './FontScaleDefaultsCard';
+import ExamWeeksCard from './ExamWeeksCard';
 import { applyFontPreset, loadSavedFontPreset } from '../../../theme/fontPresets';
 import { createCustomGroupDraft } from './settingsModel';
 
 const ATHLETE_UI_SWITCHES = [
-  { key: 'show_acwr', label: '顯示急慢負荷比 (ACWR)', desc: '在選手今日摘要顯示負荷比' },
+  { key: 'show_acwr', label: '顯示近期負荷變化 (ACWR)', desc: '在選手今日摘要顯示負荷比' },
   { key: 'show_hrv', label: '顯示晨間 HRV', desc: '顯示手錶 rMSSD 與個人通道' },
   { key: 'show_trimp', label: '顯示單次負荷分數', desc: '顯示最近訓練的負荷值' },
   { key: 'show_sleep', label: '顯示睡眠時數', desc: '呈現手錶同步或回報的睡眠' },
@@ -223,6 +224,7 @@ export default function TeamDisplayTab() {
       </section>
 
       <FontScaleDefaultsCard appConfig={appConfig} updateAppConfig={updateAppConfig} showToast={showToast} />
+      <ExamWeeksCard appConfig={appConfig} updateAppConfig={updateAppConfig} showToast={showToast} />
 
       <section className="field-sheet p-5">
         <FontPresetSwitcher

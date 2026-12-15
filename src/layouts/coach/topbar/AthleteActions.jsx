@@ -72,7 +72,10 @@ export default function AthleteActions({ onOpenQuickJump }) {
               : 'border border-white/20 bg-turf text-white'
         }`}
       >
-        狀態 {fullPhysiology.readinessEval.readinessScore}/100
+        {/* E1：顯示每日行動建議；分數降為輔助資訊（未經驗證的加權） */}
+        {fullPhysiology.dailyAction
+          ? `今日：${fullPhysiology.dailyAction.label}`
+          : `狀態 ${fullPhysiology.readinessEval.readinessScore}/100`}
       </span>
 
       <div className="hidden items-center rounded border border-white/15 bg-white/10 p-0.5 sm:inline-flex">

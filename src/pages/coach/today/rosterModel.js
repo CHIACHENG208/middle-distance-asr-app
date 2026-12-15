@@ -4,7 +4,12 @@ import { computeWeeklyCompliance } from '../../../engine/analyticsEngine';
 import { evaluateQualifyingGap } from '../../../engine/seasonEngine';
 import { coachAttentionReasons } from '../../../features/pain/painModel';
 
+// E1：以「每天一個行動建議」為準；轉介、改課表、減量才列入需要留意（「留意狀況」不列，避免警示疲勞）
+const ATTENTION_ACTIONS = new Set(['refer', 'modify', 'reduce']);
+
 export function needsAttention(snap) {
+  const da = snap.phys.dailyAction;
+  if (da) return ATTENTION_ACTIONS.has(da.action);
   const e = snap.phys.readinessEval;
   return Boolean(e.isHardOverride || e.hasRed || e.isAlert || e.suggestedReadiness === 'fatigued');
 }
@@ -15,9 +20,11 @@ export function isAttentionRow(snap, painEntries = []) {
 }
 
 export function attentionReason(snap, painEntries = []) {
+  const da = snap.phys.dailyAction;
+  if (da && needsAttention(snap)) return [da.label, da.reasons[0]].filter(Boolean).join('：');
   const e = snap.phys.readinessEval;
-  if (e.isHardOverride) return '身體不適提醒';
-  if (needsAttention(snap)) return '疲勞偏高';
+  if (!da && e.isHardOverride) return '身體不適提醒';
+  if (!da && needsAttention(snap)) return '疲勞偏高';
   return coachAttentionReasons(painEntries)[0] || null;
 }
 

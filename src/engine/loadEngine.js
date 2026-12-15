@@ -116,27 +116,33 @@ function clamp1to5(val) {
 /**
  * 計算晨間 4 題微問卷 Hooper Index（總分 4–20，越低代表恢復越佳）與歷史趨勢
  */
-export function computeHooperIndex(hooperInput = {}, trainingLog = [], fallbackDoms = 1) {
+// v4.2 試驗版（B1）：缺值一律視為「未填」，不再以 2 分或 1 分（最好）補值。
+// 部分填寫時，以已填題目的平均換算回 4 題總分（/20），並標示 complete=false。
+// 註：本量表為改良式 Hooper（1–5 分），原版 Hooper & Mackinnon (1995) 為 1–7 分，不可直接與文獻數值比較。
+export const HOOPER_SCALE_NOTE = '改良式 Hooper（1–5 分，總分 /20）';
+
+function summarizeHooper(sleep, fatigue, doms, stress) {
+  const answered = [sleep, fatigue, doms, stress].filter((v) => v != null);
+  if (!answered.length) return null;
+  const restAnswered = [sleep, fatigue, stress].filter((v) => v != null);
+  const total = Math.round((answered.reduce((a, b) => a + b, 0) / answered.length) * 4);
+  const restSubTotal = restAnswered.length
+    ? Math.round((restAnswered.reduce((a, b) => a + b, 0) / restAnswered.length) * 3)
+    : null;
+  return { total, restSubTotal, answeredCount: answered.length, complete: answered.length === 4 };
+}
+
+export function computeHooperIndex(hooperInput = {}, trainingLog = []) {
   const logs = Array.isArray(trainingLog) ? trainingLog : [];
   const history = logs
     .map((l) => {
-      const s = clamp1to5(l.hooperSleep);
-      const f = clamp1to5(l.hooperFatigue);
-      const st = clamp1to5(l.hooperStress);
-      const d = clamp1to5(l.doms);
-      if (s === null && f === null && st === null) return null;
-      const sleep = s ?? 2;
-      const fatigue = f ?? 2;
-      const doms = d ?? 2;
-      const stress = st ?? 2;
-      return {
-        date: l.date,
-        sleep,
-        fatigue,
-        doms,
-        stress,
-        total: sleep + fatigue + doms + stress,
-      };
+      const sleep = clamp1to5(l.hooperSleep);
+      const fatigue = clamp1to5(l.hooperFatigue);
+      const stress = clamp1to5(l.hooperStress);
+      const doms = clamp1to5(l.doms);
+      if (sleep === null && fatigue === null && stress === null) return null;
+      const sum = summarizeHooper(sleep, fatigue, doms, stress);
+      return { date: l.date, sleep, fatigue, doms, stress, ...sum };
     })
     .filter(Boolean)
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))
@@ -147,40 +153,43 @@ export function computeHooperIndex(hooperInput = {}, trainingLog = [], fallbackD
   const fIn = clamp1to5(hooperInput?.fatigue);
   const stIn = clamp1to5(hooperInput?.stress);
   const hasDirectInput = sIn !== null || fIn !== null || stIn !== null;
-  const hasData = hasDirectInput || Boolean(latestFromLog);
+  const src = hasDirectInput
+    ? { sleep: sIn, fatigue: fIn, stress: stIn, doms: clamp1to5(hooperInput?.doms) }
+    : latestFromLog || { sleep: null, fatigue: null, stress: null, doms: null };
 
-  const sleep = sIn ?? latestFromLog?.sleep ?? 2;
-  const fatigue = fIn ?? latestFromLog?.fatigue ?? 2;
-  const stress = stIn ?? latestFromLog?.stress ?? 2;
-  const doms = clamp1to5(hooperInput?.doms) ?? latestFromLog?.doms ?? clamp1to5(fallbackDoms) ?? 1;
+  const sum = summarizeHooper(src.sleep, src.fatigue, src.doms, src.stress);
+  const hasData = Boolean(sum);
+  const total = sum?.total ?? null;
 
-  const total = sleep + fatigue + doms + stress;
-  const restSubTotal = sleep + fatigue + stress; // 3–15（排除 DOMS 避免重複扣分）
-  const score100 = Math.max(0, Math.min(100, Math.round(100 - ((total - 4) / 16) * 80)));
-
-  let status = 'green';
-  let label = '身心恢復良好';
-  if (!hasData) {
-    label = '尚未填寫晨間微問卷';
-  } else if (total >= 14) {
-    status = 'red';
-    label = '身心疲勞偏高（建議減量調整）';
-  } else if (total >= 10) {
-    status = 'amber';
-    label = '輕中度疲勞累積（維持監控）';
+  let status = 'pending';
+  let label = '尚未填寫晨間微問卷';
+  if (hasData) {
+    status = 'green';
+    label = '身心恢復良好';
+    if (total >= 14) {
+      status = 'red';
+      label = '身心疲勞偏高（建議減量調整）';
+    } else if (total >= 10) {
+      status = 'amber';
+      label = '輕中度疲勞累積（維持監控）';
+    }
+    if (!sum.complete) label += `（僅填 ${sum.answeredCount}/4 題，依已填題目換算）`;
   }
 
   return {
     hasData,
-    sleep,
-    fatigue,
-    doms,
-    stress,
+    complete: Boolean(sum?.complete),
+    answeredCount: sum?.answeredCount ?? 0,
+    sleep: src.sleep,
+    fatigue: src.fatigue,
+    doms: src.doms,
+    stress: src.stress,
     total,
-    restSubTotal,
-    score100,
+    restSubTotal: sum?.restSubTotal ?? null,
+    score100: hasData ? Math.max(0, Math.min(100, Math.round(100 - ((total - 4) / 16) * 80))) : null,
     status,
     label,
+    scaleNote: HOOPER_SCALE_NOTE,
     history,
   };
 }
@@ -190,7 +199,8 @@ export function computeHooperIndex(hooperInput = {}, trainingLog = [], fallbackD
  */
 export function computeHooperReadinessPenalty(hooper) {
   if (!hooper || !hooper.hasData) return { penalty: 0, note: '' };
-  const sub = Number(hooper.restSubTotal) || 3; // 3..15
+  if (hooper.restSubTotal == null) return { penalty: 0, note: '' };
+  const sub = Number(hooper.restSubTotal); // 3..15
   let penalty = 0;
   if (sub >= 14) penalty = 32;
   else if (sub >= 12) penalty = 25;

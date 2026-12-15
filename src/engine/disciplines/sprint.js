@@ -221,7 +221,25 @@ export function computeSprintSegmentTarget(metrics, segment, athlete = null) {
   if (NON_PACE.has(segment?.mode)) {
     return computeNonPaceSegmentTarget(metrics, segment, athlete);
   }
-  return computeDistanceSegmentTarget(metrics, segment);
+  const base = computeDistanceSegmentTarget(metrics, segment);
+  return toSprintView(base, segment);
+}
+
+/**
+ * #5：短跑選手看「單趟秒數＋速度（m/s）」，不看每公里配速或 400m 分段。
+ * 只套用在 ≤ 300 m 的距離型區段；更長的（例如 600m 速耐）維持原本顯示。
+ */
+export function toSprintView(rx, segment = {}) {
+  if (!rx || rx.pending || !(Number(rx.vLo) > 0)) return rx;
+  const isShortDist = segment.unitType === 'dist' && Number(segment.unitVal) > 0 && Number(segment.unitVal) <= 300;
+  if (!isShortDist) return rx;
+  const lo = Number(rx.vLo).toFixed(2);
+  const hi = Number(rx.vHi).toFixed(2);
+  return {
+    ...rx,
+    sprintView: true,
+    speedMsText: lo === hi ? `${hi} m/s` : `${lo}–${hi} m/s`,
+  };
 }
 
 export const sprintDiscipline = {

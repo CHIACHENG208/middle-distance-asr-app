@@ -9,6 +9,7 @@ const STATUS_PILL = {
   green: 'bg-turf-tint text-turf border-turf/35',
   amber: 'bg-sand-tint text-sand border-sand/35',
   red: 'bg-track-tint text-track border-track/35',
+  pending: 'bg-subtle text-muted border-line',
 };
 
 export default function PmcLoadPanel({
@@ -222,7 +223,7 @@ export default function PmcLoadPanel({
             <div className="text-[0.6875rem] font-semibold truncate">{pmc.tsbLabel}</div>
           </div>
           <div className={`rounded-xs border p-3 ${STATUS_PILL[pmc.acwrStatus]}`}>
-            <div className="text-[0.6875rem] font-bold opacity-85">ACWR 急慢負荷比</div>
+            <div className="text-[0.6875rem] font-bold opacity-85">近期負荷變化 (ACWR)</div>
             <div className="font-scoreboard text-2xl font-extrabold mt-0.5">{pmc.acwr.toFixed(2)}</div>
             <div className="text-[0.6875rem] font-semibold truncate">{pmc.acwrLabel}</div>
           </div>
@@ -359,7 +360,9 @@ export default function PmcLoadPanel({
                       PHV 單日安全上限 {plyoCapMult < 1 ? '(×0.75保護)' : ''}
                     </div>
                     <div className="font-scoreboard text-xl font-bold text-split">{pvlEffCap} WU</div>
-                    <div className="text-[0.625rem] text-white/70">{maturity?.stageLabel || 'Circa-PHV'}</div>
+                    <div className="text-[0.625rem] text-white/70">
+                      {maturity?.valid ? `${maturity.stageLabel}（成熟偏移 ${maturity.intervalLabel}）` : '成熟度待量測'}
+                    </div>
                   </>
                 ) : ewmaTrack === 'sel' ? (
                   <>

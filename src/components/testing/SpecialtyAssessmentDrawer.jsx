@@ -11,6 +11,7 @@ import {
 } from '../../engine/disciplines/jumpsMath';
 import { saveAssessmentLogsCloud } from '../../services/assessmentService';
 import { todayTaipei } from '../../utils/taipeiDate';
+import { reportCloudWriteFailure } from '../../services/cloudWriteMonitor';
 
 const MODES = [
   { id: 'fv', label: 'SJ 兩點 F-V 曲線' },
@@ -281,7 +282,7 @@ export default function SpecialtyAssessmentDrawer({
           computedMetrics: computed,
           isValid,
         },
-      ]).catch(() => {});
+      ]).catch(reportCloudWriteFailure('專項測驗'));
 
       showToast?.(`已寫入 ${athlete.name} 之 ${testType} 專項檢測結果`);
       onClose?.();

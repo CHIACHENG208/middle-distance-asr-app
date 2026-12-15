@@ -5,7 +5,7 @@ import { sessionSrpe } from '../checkinModel';
 import { SectionHead, FieldError } from './formAtoms';
 import { useCopy } from '../../site-copy/useCopy';
 
-export default function TrainingSection({ draft, patch, errors, showErrors }) {
+export default function TrainingSection({ draft, patch, errors, showErrors, plannedMinutes = 0 }) {
   const t = useCopy();
   const srpe = sessionSrpe(draft);
   const errorFor = (key) => (showErrors ? errors[key] : undefined);
@@ -13,6 +13,22 @@ export default function TrainingSection({ draft, patch, errors, showErrors }) {
   return (
     <section className="space-y-4">
       <SectionHead step="1" title={t('athlete.checkin.step1Title')} required />
+
+      {/* G1：一鍵帶入課表時間。必須由選手主動按，不自動預填（避免照抄假數據） */}
+      {plannedMinutes > 0 && (
+        <button
+          type="button"
+          onClick={() => patch({ durationMin: String(plannedMinutes) })}
+          aria-pressed={String(draft.durationMin) === String(plannedMinutes)}
+          className={`h-10 w-full max-w-[540px] rounded-xs border text-sm font-bold transition ${
+            String(draft.durationMin) === String(plannedMinutes)
+              ? 'border-turf bg-turf text-white'
+              : 'border-turf/45 bg-turf-tint text-turf hover:bg-turf hover:text-white'
+          }`}
+        >
+          照課表完成（約 {plannedMinutes} 分鐘）
+        </button>
+      )}
 
       <div className="grid max-w-[540px] grid-cols-2 gap-4">
         <GovAccessibleField id="chk-dur" label={t('athlete.checkin.durationLabel')}>

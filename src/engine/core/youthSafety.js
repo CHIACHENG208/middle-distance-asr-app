@@ -18,12 +18,23 @@ export const LOCAL_REDFLAG_DOMAINS = [
  * 季度生長速率 GV (cm/year)
  * 男 >= 7.2 cm/yr、女 >= 6.5 cm/yr 觸發高速生長期保護（跳躍上限 × 0.75）
  */
+// v4.2 試驗版（C3）：身高量測誤差約 ±0.5 cm，間隔太短時 GV 幾乎都是誤差，至少需 90 天
+export const GV_MIN_DAYS = 90;
+// Moore (2015) 成熟偏移預測的估計標準誤約 0.5 年
+export const MATURITY_OFFSET_SEE_YEARS = 0.5;
+
 export function calcGrowthVelocity({ prevHeightCm, currHeightCm, daysBetween, sex = 'male' } = {}) {
   const prev = Number(prevHeightCm);
   const curr = Number(currHeightCm);
   const days = Number(daysBetween);
-  if (!Number.isFinite(prev) || !Number.isFinite(curr) || !Number.isFinite(days) || days < 14) {
-    return { valid: false, gvCmPerYr: null, isHighGrowth: false, plyoCapMultiplier: 1.0 };
+  if (!Number.isFinite(prev) || !Number.isFinite(curr) || !Number.isFinite(days) || days < GV_MIN_DAYS) {
+    return {
+      valid: false,
+      gvCmPerYr: null,
+      isHighGrowth: false,
+      plyoCapMultiplier: 1.0,
+      reason: Number.isFinite(days) && days > 0 ? `兩次量測間隔 ${days} 天，需 ≥ ${GV_MIN_DAYS} 天才計算生長速率` : null,
+    };
   }
 
   const gv = ((curr - prev) / days) * 365.25;
@@ -64,6 +75,9 @@ export function calcMooreMaturityOffset({ ageYears, heightCm, sittingHeightCm = 
   }
 
   const rounded = Number(mo.toFixed(2));
+  const see = MATURITY_OFFSET_SEE_YEARS;
+  const moLow = Number((rounded - see).toFixed(2));
+  const moHigh = Number((rounded + see).toFixed(2));
   let stage = 'circa';
   let stageLabel = 'Circa-PHV（生長高峰期）';
   if (rounded < -1.0) {
@@ -73,17 +87,25 @@ export function calcMooreMaturityOffset({ ageYears, heightCm, sittingHeightCm = 
     stage = 'post';
     stageLabel = 'Post-PHV（高峰後期）';
   }
+  // 誤差區間與 -1 ~ +1 年重疊時，採保守處理：視為「可能處於生長高峰期」
+  const possiblyCirca = stage !== 'circa' && moLow <= 1.0 && moHigh >= -1.0;
+  if (possiblyCirca) stageLabel += '・誤差區間涵蓋高峰期，保守處理';
 
-  const isCircaPhv = stage === 'circa';
+  const isCircaPhv = stage === 'circa' || possiblyCirca;
+  const sign = (v) => `${v >= 0 ? '+' : ''}${v}`;
   return {
     valid: true,
     maturityOffset: rounded,
+    moLow,
+    moHigh,
+    intervalLabel: `${sign(rounded)} ± ${see} 年`,
     stage,
     stageLabel,
+    possiblyCirca,
     isCircaPhv,
     plyoCapMultiplier: isCircaPhv ? 0.75 : 1.0,
     warning: isCircaPhv
-      ? `成熟偏移 MO = ${rounded >= 0 ? '+' : ''}${rounded} 年（Circa-PHV 生長高峰期），跳躍與高衝擊總量上限自動乘以 0.75。`
+      ? `成熟偏移 ${sign(rounded)} ± ${see} 年（${possiblyCirca ? '可能處於' : ''}生長高峰期），跳躍與高衝擊總量上限自動乘以 0.75。`
       : null,
   };
 }

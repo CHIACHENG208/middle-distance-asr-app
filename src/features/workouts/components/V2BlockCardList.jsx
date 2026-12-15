@@ -103,7 +103,11 @@ export default function V2BlockCardList({
                 </div>
                 {runRx && (
                   <div className="font-mono text-[0.6875rem] text-muted">
-                    200m {runRx.t200Text} ｜ 400m <strong className="text-track">{runRx.t400Text}</strong> ｜ km {runRx.kmText}
+                    {runRx.sprintView ? (
+                      <>速度 <strong className="text-track">{runRx.speedMsText}</strong></>
+                    ) : (
+                      <>200m {runRx.t200Text} ｜ 400m <strong className="text-track">{runRx.t400Text}</strong> ｜ km {runRx.kmText}</>
+                    )}
                   </div>
                 )}
                 <div className="text-[0.6875rem] text-muted">

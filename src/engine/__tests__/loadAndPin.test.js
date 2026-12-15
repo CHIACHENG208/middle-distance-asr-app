@@ -56,7 +56,8 @@ describe('Sprint 2：有無手錶平權引擎 (loadEngine) 與選手 4 碼 PIN �
     };
 
     expect(detectHasWearableData(watchlessAthlete)).toBe(false);
-    const full = computeFullAthleteAnalytics(watchlessAthlete);
+    // 逐日衰減後需固定計算日，避免測試隨真實日期變動
+    const full = computeFullAthleteAnalytics(watchlessAthlete, { endDate: '2026-12-04' });
     expect(full.hasWearableData).toBe(false);
     expect(full.pmc.primaryLoadSource).toBe('sRPE');
     expect(full.pmc.ctl).toBeGreaterThan(30);

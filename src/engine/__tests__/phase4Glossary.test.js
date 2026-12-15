@@ -37,7 +37,7 @@ describe('Phase 4：全田徑分色指標手冊 (50 項指標與 6 大項目色�
       expect(DISCIPLINE_THEMES[m.discipline]).toBeDefined();
       const live = m.getLive(full);
       expect(live.value).toBeTruthy();
-      expect(['green', 'amber', 'red']).toContain(live.status);
+      expect(['green', 'amber', 'red', 'pending']).toContain(live.status);
     }
   });
 });

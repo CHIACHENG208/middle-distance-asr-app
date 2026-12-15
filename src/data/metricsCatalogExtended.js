@@ -518,7 +518,7 @@ export const EXTENDED_METRICS_CATALOG = [
     benchmark: '4–12 良好；13–17 輕度疲勞；≥18 高負荷警戒。主觀佳但 CMJ 跌 >5% 為「潛在神經疲勞」須強制切 Low-CNS。',
     tip: '無手錶選手同樣享有完整疲勞監控；若主觀疲勞高但 CMJ 正常，應優先排查睡眠與課業考試壓力。',
     getLive: (an) => ({
-      value: an.hooper?.hasData ? `${an.hooper.total} / 28` : '待填報',
+      value: an.hooper?.hasData ? `${an.hooper.total} / 20` : '待填報',
       sub: an.orchestratedReadiness?.hooperMatrix?.matrixLabel || an.hooper?.label || '晨間 4 題微問卷',
       status: an.hooper?.status || 'green',
     }),

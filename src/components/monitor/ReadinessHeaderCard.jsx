@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw, ShieldAlert } from 'lucide-react';
+import { formatHrvBand } from '../../engine/core/hrvMonitor';
 
 export default function ReadinessHeaderCard({
   analytics,
@@ -111,7 +112,7 @@ export default function ReadinessHeaderCard({
                 {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
               </div>
               <div className="text-[0.6875rem] text-muted">
-                個人平均 {hrv.mean60} ms ± {hrv.halfWidth} ms
+                {hrv.baselineReady ? `個人範圍 ${formatHrvBand(hrv)}` : `基線${formatHrvBand(hrv)}`}
                 {hrv.rolling7d ? `（7日均 ${hrv.rolling7d}）` : ''}
               </div>
             </>
@@ -134,7 +135,7 @@ export default function ReadinessHeaderCard({
           <div className="text-[0.6875rem] text-muted">{pmc.tsbLabel}</div>
         </div>
         <div className="p-3.5">
-          <div className="text-muted font-semibold">ACWR 急慢負荷比</div>
+          <div className="text-muted font-semibold">近期負荷變化 (ACWR)</div>
           <div className="text-base font-extrabold text-ink mt-0.5">
             {pmc.acwr.toFixed(2)}
           </div>

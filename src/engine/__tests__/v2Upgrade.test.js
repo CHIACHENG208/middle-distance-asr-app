@@ -34,6 +34,7 @@ import {
   validateBackupPayload,
 } from '../../utils/storage';
 import { assignWorkoutToWeeklyPlan } from '../../utils/weeklyAssigner';
+import { unifyLoadRatio } from '../core/loadUnification';
 
 describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 同步驗算', () => {
   it('1. 明德國中 5 位真實選手之性別、年齡 (13–14)、3000m 校準 MAS 與男女 TRIMP 係數零誤差', () => {
@@ -194,19 +195,12 @@ describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 
     expect(res.updatedCount).toBe(2);
     expect(res.latest.ctl).toBeGreaterThan(46);
 
-    const ath = normalizeAthleteTelemetry({
-      ...DEFAULT_ATHLETES[0],
-      pmcInitial: { ctl: 50, atl: 62 },
-      trainingLog: [{ id: 'x1', date: '2026-12-02', durationMin: 60, trimp: 85, cr10: 6 }],
-    });
-    const defaultEval = computeFullAthleteAnalytics(ath, {
-      thresholds: { acwr_warning: 1.3, acwr_danger: 1.5 },
-    });
-    const strictEval = computeFullAthleteAnalytics(ath, {
-      thresholds: { acwr_warning: 1.2, acwr_danger: 1.4 },
-    });
-    expect(defaultEval.readinessEval.alerts.some((a) => a.source === 'ACWR')).toBe(false);
-    expect(strictEval.readinessEval.alerts.some((a) => a.source === 'ACWR')).toBe(true);
+    // v4.2：近期負荷變化改由 EWMA sRPE 統一計算，動態門檻直接作用在統一後的狀態
+    const basePmc = { acwr: 1.0, daysOfData: 60, buildingPhase: false };
+    const ewma = { daysCount: 60, srpe: { ratio: 1.35, weeklyRampPct: 10, weeklyRampAlert: false, monotonyAlert: false, chronic: 200 } };
+    expect(unifyLoadRatio(basePmc, ewma, { acwr_warning: 1.3, acwr_danger: 1.5 }).acwrStatus).toBe('amber');
+    expect(unifyLoadRatio(basePmc, ewma, { acwr_warning: 1.2, acwr_danger: 1.3 }).acwrStatus).toBe('red');
+    expect(unifyLoadRatio(basePmc, ewma, { acwr_warning: 1.4, acwr_danger: 1.6 }).acwrStatus).toBe('green');
 
     const blankPlan = buildWeeklyTemplate('blank');
     const afterSun = assignWorkoutToWeeklyPlan(blankPlan, {

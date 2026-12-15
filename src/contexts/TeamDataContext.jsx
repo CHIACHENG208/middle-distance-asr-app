@@ -70,6 +70,7 @@ import { useTrashBin } from '../hooks/useTrashBin';
 import { useCompetitionResults } from '../hooks/useCompetitionResults';
 import { useConfig } from './ConfigContext';
 import { useAuth } from './AuthContext';
+import { reportCloudWriteFailure } from '../services/cloudWriteMonitor';
 
 const TeamDataContext = createContext(null);
 
@@ -129,25 +130,25 @@ export function TeamDataProvider({ initialState, children }) {
         const ath = normalizeAthleteTelemetry(entry.payload);
         setAthletes((prev) => (prev.some((a) => a.id === ath.id) ? prev : [...prev, ath]));
         if (isSupabaseConfigured && cloudStatus === 'connected') {
-          await restoreAthleteCloud(ath).catch(() => {});
+          await restoreAthleteCloud(ath).catch(reportCloudWriteFailure('還原選手'));
         }
       } else if (entry.type === 'workout' && entry.payload) {
         setWorkouts((prev) =>
           prev.some((w) => w.id === entry.payload.id) ? prev : [...prev, entry.payload]
         );
         if (isSupabaseConfigured && cloudStatus === 'connected') {
-          await restoreWorkoutCloud(entry.payload).catch(() => {});
+          await restoreWorkoutCloud(entry.payload).catch(reportCloudWriteFailure('還原課表'));
         }
       } else if (entry.type === 'weekly_sheet' && entry.payload?.sheet) {
         const { sheet, assignments = [] } = entry.payload;
         weeklySheetsApiRef.current?.restoreSheetSnapshot?.(sheet, assignments);
         if (isSupabaseConfigured && cloudStatus === 'connected') {
-          await restoreWeeklySheetCloud(sheet).catch(() => {});
+          await restoreWeeklySheetCloud(sheet).catch(reportCloudWriteFailure('還原週課表'));
           await syncSheetAssignmentsDb(
             sheet.weekStart,
             sheet.id,
             assignments.map((a) => a.athleteId)
-          ).catch(() => {});
+          ).catch(reportCloudWriteFailure('週課表指派'));
         }
       } else if (entry.type === 'training_log' && entry.payload?.athleteId && entry.payload?.log) {
         const { athleteId, log } = entry.payload;
@@ -164,12 +165,12 @@ export function TeamDataProvider({ initialState, children }) {
           )
         );
         if (isSupabaseConfigured && cloudStatus === 'connected') {
-          await restoreTrainingLogCloud(athleteId, log).catch(() => {});
+          await restoreTrainingLogCloud(athleteId, log).catch(reportCloudWriteFailure('還原訓練紀錄'));
         }
       } else if (entry.type === 'competition_result' && entry.payload?.record) {
         const rec = entry.payload.record;
         setCompetitionResults((prev) => (prev.some((r) => r.id === rec.id) ? prev : [rec, ...prev]));
-        await upsertCompetitionResultCloud(rec).catch(() => {});
+        await upsertCompetitionResultCloud(rec).catch(reportCloudWriteFailure('賽事成績'));
       }
     },
     [cloudStatus]
@@ -179,13 +180,13 @@ export function TeamDataProvider({ initialState, children }) {
     async (entry) => {
       if (!isSupabaseConfigured || cloudStatus !== 'connected') return;
       if (entry.type === 'athlete') {
-        await permanentDeleteAthleteCloud(entry.id).catch(() => {});
+        await permanentDeleteAthleteCloud(entry.id).catch(reportCloudWriteFailure('永久刪除'));
       } else if (entry.type === 'workout') {
-        await permanentDeleteWorkoutCloud(entry.id).catch(() => {});
+        await permanentDeleteWorkoutCloud(entry.id).catch(reportCloudWriteFailure('永久刪除'));
       } else if (entry.type === 'weekly_sheet') {
-        await permanentDeleteWeeklySheetCloud(entry.id).catch(() => {});
+        await permanentDeleteWeeklySheetCloud(entry.id).catch(reportCloudWriteFailure('永久刪除'));
       } else if (entry.type === 'training_log' && entry.payload?.athleteId) {
-        await permanentDeleteTrainingLogCloud(entry.payload.athleteId, entry.payload.log).catch(() => {});
+        await permanentDeleteTrainingLogCloud(entry.payload.athleteId, entry.payload.log).catch(reportCloudWriteFailure('永久刪除'));
       }
     },
     [cloudStatus]
@@ -278,7 +279,7 @@ export function TeamDataProvider({ initialState, children }) {
           await upsertAthlete(item.athletePatch);
         }
         if (item.redflagLog) {
-          await saveDailyRedFlagLog(item.athleteId, item.redflagLog).catch(() => null);
+          await saveDailyRedFlagLog(item.athleteId, item.redflagLog).catch(reportCloudWriteFailure('身體警訊回報'));
         }
       },
       completion: async (item) => {
@@ -298,8 +299,11 @@ export function TeamDataProvider({ initialState, children }) {
     return res;
   }, [showToast, session?.role]);
 
+  // 只採用最新一次同步的結果，避免較早的請求（例如過期選手身分）較晚失敗時把狀態蓋成「離線」
+  const refreshSeqRef = useRef(0);
   const refreshFromCloud = useCallback(
     async ({ silent = false } = {}) => {
+      const seq = ++refreshSeqRef.current;
       if (!isSupabaseConfigured) {
         setCloudStatus('offline');
         return false;
@@ -329,7 +333,7 @@ export function TeamDataProvider({ initialState, children }) {
           return true;
         }
 
-        await flushPendingOfflineMutations().catch(() => {});
+        await flushPendingOfflineMutations().catch(() => {}); // 補送失敗會留在佇列下次重試，刻意不提示
 
         const isStudentMode = session?.role === 'athlete';
         const [cloudAthletes, cloudWorkouts, cloudConfig, groupRes, consentRes] = await Promise.all([
@@ -379,7 +383,7 @@ export function TeamDataProvider({ initialState, children }) {
             }))
           );
         } else {
-          Promise.all(ALL_DEFAULT_WORKOUTS.map((w) => upsertWorkout(w))).catch(() => {});
+          Promise.all(ALL_DEFAULT_WORKOUTS.map((w) => upsertWorkout(w))).catch(() => {}); // 背景補建預設課表，非使用者操作，刻意不提示
         }
 
         if (cloudConfig && Object.keys(cloudConfig).length > 0) {
@@ -408,10 +412,12 @@ export function TeamDataProvider({ initialState, children }) {
         if (!silent) showToast('已同步 Supabase 雲端最新資料（近 30 天）');
         return true;
       } catch (err) {
-        setCloudStatus(isSchemaMissingError(err) ? 'schema_missing' : 'offline');
+        if (seq === refreshSeqRef.current) {
+          setCloudStatus(isSchemaMissingError(err) ? 'schema_missing' : 'offline');
+        }
         return false;
       } finally {
-        setCloudSyncing(false);
+        if (seq === refreshSeqRef.current) setCloudSyncing(false);
       }
     },
     [
@@ -458,7 +464,7 @@ export function TeamDataProvider({ initialState, children }) {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onOnline = () => {
-      flushPendingOfflineMutations().catch(() => {});
+      flushPendingOfflineMutations().catch(() => {}); // 同上：失敗留在佇列
     };
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
@@ -515,7 +521,7 @@ export function TeamDataProvider({ initialState, children }) {
           weeklyHistory: nextHistory,
           sheets: weeklySheets,
           assignments: weeklyAssignments,
-        }).catch(() => {});
+        }).catch(reportCloudWriteFailure('週課表'));
       }
     },
     [cloudStatus, weeklySheets, weeklyAssignments]
@@ -623,7 +629,7 @@ export function TeamDataProvider({ initialState, children }) {
 
       setAthletes((prev) => prev.map((a) => (a.id === athleteId ? updatedAthlete : a)));
       if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(athleteId)) {
-        upsertAthlete(updatedAthlete).catch(() => {});
+        upsertAthlete(updatedAthlete).catch(reportCloudWriteFailure('選手資料'));
       }
 
       undoApi.pushUndo({
@@ -640,7 +646,7 @@ export function TeamDataProvider({ initialState, children }) {
             )
           );
           if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(athleteId)) {
-            await softDeleteTrainingLogCloud(athleteId, persistedLog).catch(() => {});
+            await softDeleteTrainingLogCloud(athleteId, persistedLog).catch(reportCloudWriteFailure('刪除訓練紀錄'));
           }
         },
         redoFn: async () => {
@@ -657,7 +663,7 @@ export function TeamDataProvider({ initialState, children }) {
             )
           );
           if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(athleteId)) {
-            await restoreTrainingLogCloud(athleteId, persistedLog).catch(() => {});
+            await restoreTrainingLogCloud(athleteId, persistedLog).catch(reportCloudWriteFailure('還原訓練紀錄'));
           }
         },
       });
@@ -716,7 +722,7 @@ export function TeamDataProvider({ initialState, children }) {
           );
           if (trashEntry?.trashKey) trashApi.removeFromTrash(trashEntry.trashKey);
           if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(athleteId)) {
-            await restoreTrainingLogCloud(athleteId, targetLog).catch(() => {});
+            await restoreTrainingLogCloud(athleteId, targetLog).catch(reportCloudWriteFailure('還原訓練紀錄'));
           }
         },
         redoFn: async () => {
@@ -731,7 +737,7 @@ export function TeamDataProvider({ initialState, children }) {
             )
           );
           if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(athleteId)) {
-            await softDeleteTrainingLogCloud(athleteId, targetLog).catch(() => {});
+            await softDeleteTrainingLogCloud(athleteId, targetLog).catch(reportCloudWriteFailure('刪除訓練紀錄'));
           }
         },
       });
@@ -760,7 +766,7 @@ export function TeamDataProvider({ initialState, children }) {
     async (evt) => {
       if (!evt?.athleteId) return;
       if (evt.type === 'consent_updated') {
-        const res = await fetchActiveConsentMap().catch(() => null);
+        const res = await fetchActiveConsentMap().catch(() => null); // 讀取，失敗時顯示未知
         if (res) {
           setConsentSchemaReady(Boolean(res.schemaReady));
           setActiveConsentMap(res.map || {});

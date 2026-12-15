@@ -96,39 +96,36 @@ describe('28 項運動科學高精度引擎與進階監控測試', () => {
     expect(karv.zones).toHaveLength(5);
     expect(karv.zones[1].low).toBe(Math.round(44 + 150 * 0.59));
 
-    // 未滿 7 筆時採預設基準 + 1.0x SD（76 ± max(10, 7.6) => 下限 66 ms）
-    const hrvMildDip = calcHrvSwc(
-      { mean60: 76, sd60: 10, todayRmssd: 68, todayRhr: 51 },
-      45
-    );
-    expect(hrvMildDip.swcLow).toBe(66);
-    expect(hrvMildDip.hrvStatus).toBe('green'); // 68 ms 在寬容通道內不再誤報紅燈
-    expect(hrvMildDip.rhrStatus).toBe('red');
+    // v4.2：未滿 14 筆實測時不使用任何預設基線，一律「建立中」、不發燈號
+    const hrvNoBaseline = calcHrvSwc({ todayRmssd: 62, todayRhr: 51 }, 45, [], { todayKey: '2026-11-30' });
+    expect(hrvNoBaseline.hrvStatus).toBe('pending');
+    expect(hrvNoBaseline.swcLow).toBeNull();
+    expect(hrvNoBaseline.rhrStatus).toBe('red'); // 實測 RHR 基線 45，今日 51 => +6
 
-    const hrvTrueAlert = calcHrvSwc(
-      { mean60: 76, sd60: 10, todayRmssd: 62, todayRhr: 51 },
-      45
-    );
-    expect(hrvTrueAlert.hrvStatus).toBe('red');
+    // RHR 無實測基線且晨測不足 7 筆：不判讀
+    const rhrPending = calcHrvSwc({ todayRhr: 70 }, null, [], { todayKey: '2026-11-30' });
+    expect(rhrPending.rhrStatus).toBe('pending');
+    expect(rhrPending.rhrDelta).toBeNull();
 
-    // 累積滿 7 筆實測紀錄自動轉為個人平均（並測試 ±10% 最小保底寬度）
-    const logs8 = [98, 100, 102, 99, 101, 100, 100, 100].map((v, idx) => ({
-      date: `2026-11-${String(idx + 10).padStart(2, '0')}`,
-      hrv_ms: v,
+    // 滿 14 筆：以 ln(rMSSD) 建立個人範圍；7 日平均落在範圍內 => 綠燈
+    const steady = Array.from({ length: 20 }, (_, i) => ({
+      date: `2026-11-${String(i + 1).padStart(2, '0')}`,
+      hrv_ms: [98, 100, 102, 99, 101][i % 5],
     }));
-    const personalBand = calcHrvSwc(
-      { mean60: 70, sd60: 10, todayRmssd: 94, todayRhr: 48 },
-      48,
-      logs8,
-      { sdMultiplier: 1.0, minPctBand: 0.1, windowDays: 60 }
-    );
-    expect(personalBand.useAutoPersonal).toBe(true);
-    expect(personalBand.mean60).toBe(100);
-    // SD 很小 (~1.1ms)，保底寬度自動撐開至 100 * 10% = 10 ms => swcLow = 90, swcHigh = 110
-    expect(personalBand.halfWidth).toBe(10);
-    expect(personalBand.swcLow).toBe(90);
-    expect(personalBand.swcHigh).toBe(110);
+    const personalBand = calcHrvSwc({}, 48, steady, { todayKey: '2026-11-20' });
+    expect(personalBand.baselineReady).toBe(true);
+    expect(personalBand.mean60).toBeCloseTo(100, 0);
+    expect(personalBand.swcLow).toBeLessThan(100);
+    expect(personalBand.swcHigh).toBeGreaterThan(100);
     expect(personalBand.hrvStatus).toBe('green');
+
+    // 最近 7 天整體下滑 => 7 日平均低於範圍，單日波動不會單獨觸發
+    const dipping = steady.map((r, i) => (i >= 14 ? { ...r, hrv_ms: 80 } : r));
+    const dip = calcHrvSwc({}, 48, dipping, { todayKey: '2026-11-20' });
+    expect(['amber', 'red']).toContain(dip.hrvStatus);
+
+    const singleDip = steady.map((r, i) => (i === 19 ? { ...r, hrv_ms: 80 } : r));
+    expect(calcHrvSwc({}, 48, singleDip, { todayKey: '2026-11-20' }).hrvStatus).toBe('green');
   });
 
   it('7. Morin (2005) 正弦波下肢彈簧剛度 k_leg 與跑步生物力學', () => {
@@ -205,6 +202,8 @@ describe('28 項運動科學高精度引擎與進階監控測試', () => {
         pmc: { acwr: 1.1, tsb: -28 },
         hrv: {
           hasMeasuredHrv: true,
+          hrvStatus: 'amber',
+          rolling7d: 63.8,
           todayRmssd: 63.8,
           swcLow: 70,
           halfWidth: 10,
@@ -227,7 +226,7 @@ describe('28 項運動科學高精度引擎與進階監控測試', () => {
         expect(item.discipline).toBeTruthy();
         const live = item.getLive(full);
         expect(live.value).toBeTruthy();
-        expect(['green', 'amber', 'red']).toContain(live.status);
+        expect(['green', 'amber', 'red', 'pending']).toContain(live.status);
       }
     }
   });
@@ -247,5 +246,17 @@ describe('28 項運動科學高精度引擎與進階監控測試', () => {
     expect(rows[1].distanceKm).toBe(7.5);
     expect(rows[1].durationMin).toBe(39);
     expect(rows[1].cadenceSpm).toBe(178);
+  });
+});
+
+describe('v4.2 試驗版：PMC 逐日衰減與建立期', () => {
+  it('休息日也會衰減，且未滿 28 天標示建立期、不判讀負荷變化', () => {
+    const logs = [{ id: 'a', date: '2026-12-01', durationMin: 60, cr10: 6 }];
+    const sameDay = simulatePmc(logs, 0, 0, 55, 200, 'male', { endDate: '2026-12-01' });
+    const tenDaysLater = simulatePmc(logs, 0, 0, 55, 200, 'male', { endDate: '2026-12-11' });
+    expect(tenDaysLater.atl).toBeLessThan(sameDay.atl);
+    expect(tenDaysLater.daysOfData).toBe(11);
+    expect(tenDaysLater.buildingPhase).toBe(true);
+    expect(tenDaysLater.acwrStatus).toBe('pending');
   });
 });

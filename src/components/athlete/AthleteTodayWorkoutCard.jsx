@@ -3,6 +3,7 @@ import { CheckCircle2, ClipboardCheck, CloudRain } from 'lucide-react';
 import { getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import V2BlockCardList from '../../features/workouts/components/V2BlockCardList';
 import { useCopy } from '../../features/site-copy/useCopy';
+import TissueAdjustmentNotice from './TissueAdjustmentNotice';
 
 export default function AthleteTodayWorkoutCard({
   currentAthlete,
@@ -107,6 +108,10 @@ export default function AthleteTodayWorkoutCard({
                         <div className="text-xs sm:text-sm font-bold text-ink">
                           {workout ? workout.name : blk.customTitle || '自訂訓練項目'}
                         </div>
+
+                        {workout && (
+                          <TissueAdjustmentNotice athlete={currentAthlete} workout={workout} />
+                        )}
 
                         {workout ? (
                           <V2BlockCardList

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RefreshCw, Trophy, UserPlus } from 'lucide-react';
+import { QrCode, RefreshCw, Trophy, UserPlus } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import TeamOverviewKpiGrid from '../../components/coach/TeamOverviewKpiGrid';
 import DailyAttendanceCard from '../../components/coach/DailyAttendanceCard';
+import CheckinQrModal from '../../components/coach/CheckinQrModal';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
@@ -18,6 +19,7 @@ const ATTENTION_PREVIEW = 6;
 
 // 「今天」頁：先看誰需要留意，再看全隊名單。組裝元件，資料邏輯在 today/rosterModel.js
 export default function TeamOverviewPage() {
+  const [qrOpen, setQrOpen] = useState(false);
   const {
     trainingGroups,
     teamSnapshots,
@@ -98,12 +100,21 @@ export default function TeamOverviewPage() {
 
   return (
     <div className="space-y-5">
+      <CheckinQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
       <TrackMasthead
-        eyebrow={`今天 · ${today} · ACWR 門檻 ${thresholds.acwr_warning} / ${thresholds.acwr_danger}`}
+        eyebrow={`今天 · ${today} · 負荷變化門檻 ${thresholds.acwr_warning} / ${thresholds.acwr_danger}`}
         title={t('coach.today.title')}
         metaRight={`${summary.checkedInCount}/${summary.total} 已回報`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setQrOpen(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-track bg-track-tint px-3 text-xs font-bold text-track hover:bg-track hover:text-white"
+            >
+              <QrCode className="h-3.5 w-3.5" />
+              收操回報 QR
+            </button>
             <button
               type="button"
               onClick={() => navigate('/coach/results')}

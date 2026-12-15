@@ -12,6 +12,7 @@ const STATUS_BADGE = {
   green: 'bg-turf-tint text-turf border-turf/35',
   amber: 'bg-sand-tint text-sand border-sand/35',
   red: 'bg-track-tint text-track border-track/35',
+  pending: 'bg-subtle text-muted border-line',
 };
 
 const DISCIPLINE_ORDER = ['distance', 'sprint', 'jumps', 'strength', 'common', 'safety'];

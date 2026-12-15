@@ -234,6 +234,12 @@ export function calcSprintExternalLoad({
 /**
  * 由訓練紀錄陣列彙算三軌獨立 EWMA (sRPE / PVL / SEL)
  */
+function nextDateKey(key) {
+  const d = new Date(`${key}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 export function computeThreeTrackEwma(trainingLogs = [], options = {}) {
   const logs = Array.isArray(trainingLogs) ? trainingLogs : [];
   const byDate = new Map();
@@ -252,16 +258,31 @@ export function computeThreeTrackEwma(trainingLogs = [], options = {}) {
     byDate.set(d, prev);
   }
 
-  const dates = Array.from(byDate.keys()).sort();
-  const srpeVals = dates.map((d) => byDate.get(d).srpe);
-  const pvlVals = dates.map((d) => byDate.get(d).pvl);
-  const selVals = dates.map((d) => byDate.get(d).sel);
+  // v4.2 試驗版：補齊沒有紀錄的日子（以 0 計），讓「近 7 天」「上週總量」與 EWMA 都以日曆天計算，
+  // 而不是「最近 7 筆紀錄」。原本休息日不存在，週增幅與比值會失真。
+  const loggedDates = Array.from(byDate.keys()).sort();
+  const dates = [];
+  if (loggedDates.length) {
+    const first = loggedDates[0];
+    const lastLogged = loggedDates[loggedDates.length - 1];
+    const end =
+      /^\d{4}-\d{2}-\d{2}$/.test(String(options.endDate || '')) && options.endDate > lastLogged
+        ? options.endDate
+        : lastLogged;
+    for (let d = first; d <= end && dates.length < 4000; d = nextDateKey(d)) dates.push(d);
+  }
+  const zero = { srpe: 0, pvl: 0, sel: 0, hssd90: 0 };
+  const srpeVals = dates.map((d) => (byDate.get(d) || zero).srpe);
+  const pvlVals = dates.map((d) => (byDate.get(d) || zero).pvl);
+  const selVals = dates.map((d) => (byDate.get(d) || zero).sel);
 
   return {
+    dates,
+    loggedDaysCount: loggedDates.length,
     daysCount: dates.length,
     srpe: calcEwmaTrack(srpeVals, { weeklyRampCapPct: 25, lowChronicFloor: 80, ...options.srpe }),
     pvl: calcEwmaTrack(pvlVals, { weeklyRampCapPct: 25, lowChronicFloor: 30, ...options.pvl }),
     sel: calcEwmaTrack(selVals, { weeklyRampCapPct: 25, lowChronicFloor: 40, ...options.sel }),
-    latestHssd90: dates.length > 0 ? byDate.get(dates[dates.length - 1]).hssd90 : 0,
+    latestHssd90: dates.length > 0 ? (byDate.get(dates[dates.length - 1]) || zero).hssd90 : 0,
   };
 }

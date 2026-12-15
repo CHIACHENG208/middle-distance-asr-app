@@ -176,6 +176,19 @@ export function stripDemoDataFromAthlete(raw) {
   };
 }
 
+const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+export function normalizeExamWeeks(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((w) => ({
+      start: String(w?.start || '').slice(0, 10),
+      end: String(w?.end || w?.start || '').slice(0, 10),
+      label: String(w?.label || '考試週').trim().slice(0, 20) || '考試週',
+    }))
+    .filter((w) => DATE_KEY.test(w.start) && DATE_KEY.test(w.end) && w.start <= w.end)
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .slice(0, 30);
+}
+
 export function normalizeAppConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const rawLayout = src.coach_ui_layout || {};
@@ -323,6 +336,13 @@ export function normalizeAppConfig(raw) {
         : migrateLegacyLabels(src.custom_labels),
     ui_mode: src.ui_mode === 'advanced' ? 'advanced' : 'simple',
     font_scale: normalizeFontScaleConfig(src.font_scale),
+    // D2：學業行事曆（段考／會考），考試週自動降低課表總量
+    exam_weeks: normalizeExamWeeks(src.exam_weeks),
+    // 試驗功能開關（預設全部關閉）
+    feature_flags:
+      src.feature_flags && typeof src.feature_flags === 'object'
+        ? Object.fromEntries(Object.entries(src.feature_flags).map(([k, v]) => [k, v === true]))
+        : {},
     chart_presets: {
       ...DEFAULT_APP_CONFIG.chart_presets,
       ...(src.chart_presets && typeof src.chart_presets === 'object' ? src.chart_presets : {}),
