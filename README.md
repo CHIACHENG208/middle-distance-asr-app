@@ -121,6 +121,9 @@ npm run preview
 | `ATHLETE_AUTH_PEPPER` | **Secret**，選手 PIN 驗證強化密鑰（64-hex） |
 | `SECRETS_ENCRYPTION_KEY_V1` | **Secret**，AES-256-GCM 穿戴金鑰加密主鑰（64-hex） |
 | `AUDIT_IP_SALT` | **Secret**，稽核日誌 IP 雜湊鹽值（64-hex） |
+| `VAPID_PUBLIC_KEY` | PWA Web Push 公鑰（由 `npx web-push generate-vapid-keys` 產生） |
+| `VAPID_PRIVATE_KEY` | **Secret**，PWA Web Push 私鑰 |
+| `VAPID_SUBJECT` | Web Push 聯絡識別（例如 `mailto:mdjh-track@chiachengtrainingplan.netlify.app`） |
 
 ---
 
@@ -137,7 +140,8 @@ npm run preview
 7. `supabase/migration_v4_07_baseline_nullable.sql` — `mas_value` / `mss_value` 允許 `NULL`（移除假預設）
 8. `supabase/migration_v4_08_staff_role_templates.sql` — `staff_role_templates` 自訂人員角色
 9. `supabase/migration_v4_09_athlete_self_wellness.sql` — `athlete_update_self_wellness` 選手自助更新 HRV／靜息心率／睡眠安全 RPC
-10. **手動核對腳本**（選用）：`supabase/manual/s6_review_default_baselines.sql` — 先備份與預覽，經教練確認名單後再清除歷史假基準。
+10. `supabase/migration_v4_10_web_push.sql` — `push_subscriptions` PWA 手機推播訂閱資料表（限 `service_role` 存取）
+11. **手動核對腳本**（選用）：`supabase/manual/s6_review_default_baselines.sql` — 先備份與預覽，經教練確認名單後再清除歷史假基準。
 
 ---
 

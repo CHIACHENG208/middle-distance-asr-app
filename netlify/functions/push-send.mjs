@@ -1,0 +1,155 @@
+import {
+  getAdminDb,
+  hasServiceRoleConfig,
+  jsonRes,
+  verifyCaller,
+} from './_lib/verifyCaller.mjs';
+import {
+  getVapidConfig,
+  sendPushToSubscriptions,
+  todayTaipeiServer,
+} from './_lib/webPushHelper.mjs';
+
+export async function handler(event) {
+  if (event.httpMethod !== 'POST') {
+    return jsonRes(405, { ok: false, error: 'Method Not Allowed' });
+  }
+
+  if (!hasServiceRoleConfig()) {
+    return jsonRes(503, { ok: false, error: '後端認證金鑰尚未設定' });
+  }
+
+  const auth = await verifyCaller(event);
+  if (!auth.ok) {
+    return jsonRes(auth.status || 401, { ok: false, error: auth.error || '未授權存取' });
+  }
+  if (auth.caller.kind !== 'staff') {
+    return jsonRes(403, { ok: false, error: '僅限教練或防護員發送團隊推播通知' });
+  }
+
+  const vapid = getVapidConfig();
+  if (!vapid.configured) {
+    return jsonRes(503, { ok: false, error: '後端尚未設定 VAPID 推播金鑰' });
+  }
+
+  let body;
+  try {
+    body = JSON.parse(event.body || '{}');
+  } catch {
+    return jsonRes(400, { ok: false, error: '無效的 JSON 請求格式' });
+  }
+
+  const action = String(body.action || 'remind_unchecked').trim();
+  const adminDb = getAdminDb();
+  const allowedGroups = Array.isArray(auth.caller.coach?.allowed_group_ids)
+    ? auth.caller.coach.allowed_group_ids
+    : null;
+
+  // 取得授權範圍內的在職選手名單
+  let athQuery = adminDb
+    .from('athletes')
+    .select('id, name, group_id')
+    .is('deleted_at', null);
+  if (body.groupId && body.groupId !== 'all') {
+    athQuery = athQuery.eq('group_id', String(body.groupId));
+  }
+  if (allowedGroups && allowedGroups.length > 0) {
+    athQuery = athQuery.in('group_id', allowedGroups);
+  }
+  const { data: scopedAthletes, error: athErr } = await athQuery;
+  if (athErr) {
+    return jsonRes(500, { ok: false, error: athErr.message });
+  }
+
+  const scopedIds = (scopedAthletes || []).map((a) => a.id);
+  if (scopedIds.length === 0) {
+    return jsonRes(200, { ok: true, sent: 0, targetCount: 0, message: '範圍內無選手' });
+  }
+
+  if (action === 'remind_unchecked') {
+    const todayIso = todayTaipeiServer();
+    const [{ data: todayLogs }, { data: subs, error: subErr }] = await Promise.all([
+      adminDb
+        .from('training_logs')
+        .select('athlete_id')
+        .eq('log_date', todayIso)
+        .in('athlete_id', scopedIds),
+      adminDb
+        .from('push_subscriptions')
+        .select('athlete_id, endpoint, p256dh, auth')
+        .eq('user_role', 'athlete')
+        .in('athlete_id', scopedIds),
+    ]);
+
+    if (subErr) {
+      return jsonRes(500, { ok: false, error: subErr.message });
+    }
+
+    const checkedIds = new Set((todayLogs || []).map((l) => l.athlete_id));
+    const targetSubs = (subs || []).filter((s) => !checkedIds.has(s.athlete_id));
+
+    if (targetSubs.length === 0) {
+      return jsonRes(200, {
+        ok: true,
+        sent: 0,
+        targetCount: 0,
+        message: '目前沒有需要提醒的已訂閱未回報選手',
+      });
+    }
+
+    const res = await sendPushToSubscriptions(adminDb, targetSubs, {
+      title: String(body.title || '明德田徑｜今日 20 秒回報提醒'),
+      body: String(body.body || '今天還沒填訓練與身體狀態回報喔，點我 20 秒完成！'),
+      url: '/athlete/checkin',
+      tag: `mdjh-checkin-${todayIso}`,
+    });
+
+    return jsonRes(200, {
+      ok: res.ok,
+      ...res,
+      targetCount: new Set(targetSubs.map((s) => s.athlete_id)).size,
+    });
+  }
+
+  if (action === 'broadcast') {
+    const title = String(body.title || '').trim();
+    const msgBody = String(body.body || '').trim();
+    if (!title || !msgBody) {
+      return jsonRes(400, { ok: false, error: '請填寫通知標題與內容' });
+    }
+
+    let targetIds = scopedIds;
+    if (Array.isArray(body.athleteIds) && body.athleteIds.length > 0) {
+      const requested = new Set(body.athleteIds);
+      targetIds = scopedIds.filter((id) => requested.has(id));
+    }
+
+    const { data: subs, error: subErr } = await adminDb
+      .from('push_subscriptions')
+      .select('athlete_id, endpoint, p256dh, auth')
+      .eq('user_role', 'athlete')
+      .in('athlete_id', targetIds);
+
+    if (subErr) {
+      return jsonRes(500, { ok: false, error: subErr.message });
+    }
+    if (!subs || subs.length === 0) {
+      return jsonRes(200, { ok: true, sent: 0, targetCount: 0, message: '尚無選手開啟手機推播通知' });
+    }
+
+    const res = await sendPushToSubscriptions(adminDb, subs, {
+      title,
+      body: msgBody,
+      url: String(body.url || '/athlete/today'),
+      tag: String(body.tag || 'mdjh-broadcast'),
+    });
+
+    return jsonRes(200, {
+      ok: res.ok,
+      ...res,
+      targetCount: new Set(subs.map((s) => s.athlete_id)).size,
+    });
+  }
+
+  return jsonRes(400, { ok: false, error: `不支援的操作：${action}` });
+}

@@ -13,6 +13,7 @@ import {
 import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
 import AthleteCompetitionCard from '../../components/athlete/AthleteCompetitionCard';
 import AthleteProfileDataCard from '../../components/athlete/AthleteProfileDataCard';
+import PushNotificationCard from '../../components/athlete/PushNotificationCard';
 import { useCopy } from '../../features/site-copy/useCopy';
 
 const VIEW_TABS = [
@@ -221,6 +222,8 @@ export default function AthleteRecordsPage() {
           </section>
         </>
       )}
+
+      {showProfile && <PushNotificationCard showToast={showToast} />}
 
       {showProfile && ui.allow_self_sync !== false && (
         <section className="field-sheet space-y-2.5 p-4 text-xs">
