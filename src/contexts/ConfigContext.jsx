@@ -200,6 +200,11 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
   return <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>;
 }
 
+/** 不在 ConfigProvider 內時回傳 null（給只讀文字設定的元件用，不會拋錯） */
+export function useOptionalConfig() {
+  return useContext(ConfigContext);
+}
+
 export function useConfig() {
   const ctx = useContext(ConfigContext);
   if (!ctx) throw new Error('useConfig 必須在 ConfigProvider 內呼叫');

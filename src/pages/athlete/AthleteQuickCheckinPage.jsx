@@ -40,7 +40,7 @@ export default function AthleteQuickCheckinPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
           <div>
-            <div className="text-[0.6875rem] font-bold text-muted">每日訓練紀錄</div>
+            <div className="text-[0.6875rem] font-bold text-muted">{t('athlete.checkin.dailyLabel')}</div>
             <h1 className="font-editorial-title mt-0.5 flex items-center gap-2 text-xl font-bold text-ink">
               <ClipboardCheck className="h-5 w-5 shrink-0 text-track" />
               {t('athlete.checkin.title')}
@@ -52,7 +52,7 @@ export default function AthleteQuickCheckinPage() {
             className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xs border border-line bg-paper px-3 text-xs font-bold text-ink hover:bg-subtle"
           >
             <Upload className="h-3.5 w-3.5" />
-            匯入 CSV
+            {t('athlete.checkin.importCsv')}
           </button>
           <input
             ref={csvRef}

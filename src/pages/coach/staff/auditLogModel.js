@@ -21,6 +21,11 @@ export const AUDIT_EVENT_LABELS = {
   COACH_PASSWORD_CHANGED: '修改自己的密碼',
   COACH_PWD_RESET: '重設教練／防護員密碼',
   COACH_UNLOCKED: '解除帳號鎖定',
+  COACH_UPDATED: '修改人員角色或權限',
+  COACH_DISABLED: '停用人員帳號',
+  ROLE_CREATED: '新增自訂角色',
+  ROLE_UPDATED: '修改自訂角色',
+  ROLE_DELETED: '刪除自訂角色',
 };
 
 export const AUDIT_ROLE_LABELS = {
@@ -96,7 +101,9 @@ export function targetText(log, athleteIndex) {
     return athleteText(targetId, athleteIndex);
   }
   const username = log?.detail?.targetUsername;
-  return username ? `帳號 ${username}` : '—';
+  if (username) return `帳號 ${username}`;
+  if (String(log?.event_type || '').startsWith('ROLE_') && log?.detail?.name) return `角色 ${log.detail.name}`;
+  return '—';
 }
 
 export function describeAuditRow(log, athleteIndex, staffByUsername) {

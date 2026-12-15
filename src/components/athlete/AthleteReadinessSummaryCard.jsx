@@ -8,6 +8,7 @@ import {
   ShieldAlert,
   Thermometer,
 } from 'lucide-react';
+import { useCopy } from '../../features/site-copy/useCopy';
 
 export default function AthleteReadinessSummaryCard({
   currentAthlete,
@@ -15,6 +16,7 @@ export default function AthleteReadinessSummaryCard({
   ui,
   thresholds,
 }) {
+  const t = useCopy();
   const { pmc, hrv, hooper, heat, readinessEval, orchestratedReadiness, hasWearableData } =
     fullPhysiology;
   const isHardOverride = Boolean(orchestratedReadiness?.isHardOverride || readinessEval?.isHardOverride);
@@ -111,10 +113,10 @@ export default function AthleteReadinessSummaryCard({
           <div className="p-3">
             <div className="text-muted font-medium flex items-center gap-1">
               <Moon className="w-3 h-3 text-turf" />
-              昨晚睡眠
+              {t('athlete.status.sleepTitle')}
             </div>
             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
-              {currentAthlete.sleep?.hours ? `${currentAthlete.sleep.hours} hr` : '尚未回報'}
+              {currentAthlete.sleep?.hours ? `${currentAthlete.sleep.hours} hr` : t('athlete.status.sleepEmpty')}
             </div>
             <div className="font-mono text-[0.625rem] text-muted">
               {currentAthlete.sleep?.score

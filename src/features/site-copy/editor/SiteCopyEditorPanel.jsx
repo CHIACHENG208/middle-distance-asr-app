@@ -5,7 +5,11 @@ import { hasOverLimitField } from '../copyModel';
 import { useCopyDraft } from './useCopyDraft';
 import CopyFieldRow from './CopyFieldRow';
 
-export default function SiteCopyEditorPanel() {
+export default function SiteCopyEditorPanel({
+  keyPrefix = '',
+  title = '介面文字自訂',
+  description = '留空或點「還原預設」會退回系統預設字。修改完按一次「儲存」。',
+}) {
   const { appConfig, updateAppConfig, cloudStatus } = useConfig();
   const { draft, dirty, saving, setField, resetField, resetAll, save } = useCopyDraft(
     appConfig?.site_copy,
@@ -18,6 +22,7 @@ export default function SiteCopyEditorPanel() {
     const q = query.trim().toLowerCase();
     const byGroup = {};
     for (const [key, entry] of Object.entries(COPY_REGISTRY)) {
+      if (keyPrefix && !key.startsWith(keyPrefix)) continue;
       const current = key in draft ? draft[key] : entry.default;
       if (q && ![key, entry.default, current].some((s) => s.toLowerCase().includes(q))) {
         continue;
@@ -26,11 +31,11 @@ export default function SiteCopyEditorPanel() {
       byGroup[entry.group].push({ key, entry, current });
     }
     return byGroup;
-  }, [draft, query]);
+  }, [draft, query, keyPrefix]);
 
   const tooLong = hasOverLimitField(draft);
   const isOffline = cloudStatus !== 'connected';
-  const hasAnyOverride = Object.keys(draft).length > 0;
+  const hasAnyOverride = Object.keys(draft).some((k) => !keyPrefix || k.startsWith(keyPrefix));
 
   const handleSave = async () => {
     setNotice(null);
@@ -49,16 +54,14 @@ export default function SiteCopyEditorPanel() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-ink">介面文字自訂</h2>
-          <p className="text-xs text-muted">
-            留空或點「還原預設」會退回系統預設字。修改完按一次「儲存」。
-          </p>
+          <h2 className="text-base font-bold text-ink">{title}</h2>
+          <p className="text-xs text-muted">{description}</p>
         </div>
         <div className="flex items-center gap-2">
           {hasAnyOverride && (
             <button
               type="button"
-              onClick={resetAll}
+              onClick={() => resetAll(keyPrefix)}
               className="h-9 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-muted hover:text-ink"
             >
               全部還原預設

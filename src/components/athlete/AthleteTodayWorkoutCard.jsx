@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckCircle2, ClipboardCheck, CloudRain } from 'lucide-react';
 import { getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import V2BlockCardList from '../../features/workouts/components/V2BlockCardList';
+import { useCopy } from '../../features/site-copy/useCopy';
 
 export default function AthleteTodayWorkoutCard({
   currentAthlete,
@@ -15,12 +16,13 @@ export default function AthleteTodayWorkoutCard({
   toggleSessionCompleted,
   onGoCheckin,
 }) {
+  const t = useCopy();
   return (
     <section className="field-sheet p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="font-editorial-title text-base font-bold text-ink">
-            今日指派課表（{todayMeta.label}）
+            {t('athlete.card.title', { day: todayMeta.label })}
           </h1>
           <p className="text-[0.6875rem] text-muted">
             {myWeeklyPlan
@@ -34,24 +36,24 @@ export default function AthleteTodayWorkoutCard({
           className="inline-flex items-center gap-1 px-3 h-8 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
         >
           <ClipboardCheck className="w-3.5 h-3.5" />
-          練後回報
+          {t('athlete.card.checkinButton')}
         </button>
       </div>
 
       {!myWeeklyPlan || !todayPlan ? (
         <div className="p-5 rounded-xs bg-paper border border-dashed border-line text-center space-y-1">
           <div className="text-sm font-bold text-ink">
-            本週課表尚未發布，請依教練現場指示訓練
+            {t('athlete.card.notPublished')}
           </div>
           <div className="text-xs text-muted">
-            教練於週課表勾選發布後，您的專屬課表將即時顯示於此。
+            {t('athlete.card.notPublishedHint')}
           </div>
         </div>
       ) : todayPlan.sessionCount === 0 || todayPlan.sessions.length === 0 ? (
         <div className="p-5 rounded-xs bg-paper border border-line text-center space-y-1">
-          <div className="text-sm font-bold text-ink">今日安排為休息恢復日</div>
+          <div className="text-sm font-bold text-ink">{t('athlete.card.restTitle')}</div>
           <div className="text-xs text-muted">
-            {todayPlan.restNote || '請注重睡眠、補水與伸展放鬆'}
+            {todayPlan.restNote || t('athlete.card.restNote')}
           </div>
         </div>
       ) : (
@@ -79,7 +81,7 @@ export default function AthleteTodayWorkoutCard({
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    {done ? '已完成' : '標記完成'}
+                    {done ? t('athlete.card.done') : t('athlete.card.markDone')}
                   </button>
                 </div>
 

@@ -6,17 +6,24 @@ import SiteCopyEditorPanel from '../../../features/site-copy/editor/SiteCopyEdit
 
 export default function CopyAndLegalTab() {
   const { coachProfile } = useAuth();
-  const canEdit =
-    coachProfile?.role === 'super_admin' || Boolean(coachProfile?.permissions?.can_edit_config);
+  // 2026-12-15 決定：介面文字只有總管能改
+  const canEdit = coachProfile?.role === 'super_admin';
 
   return (
     <div className="space-y-5">
       {canEdit ? (
-        <SiteCopyEditorPanel />
+        <>
+          <Link
+            to="/coach/athlete-copy"
+            className="field-sheet flex items-center justify-between gap-2 p-4 text-sm font-bold text-ink hover:bg-subtle"
+          >
+            <span>選手端文字（各頁標題、按鈕、說明）</span>
+            <ExternalLink className="h-4 w-4 text-track" />
+          </Link>
+          <SiteCopyEditorPanel keyPrefix="coach." title="教練端文字" />
+        </>
       ) : (
-        <div className="field-sheet p-5 text-xs text-muted">
-          僅總管或具備「修改系統設定」權限之帳號可修改全站介面文字。
-        </div>
+        <div className="field-sheet p-5 text-xs text-muted">只有總管可以修改介面文字。</div>
       )}
 
       <section className="field-sheet space-y-2.5 p-5 text-xs">

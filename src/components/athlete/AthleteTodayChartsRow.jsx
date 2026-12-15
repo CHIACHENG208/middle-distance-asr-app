@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, HeartPulse, TrendingUp } from 'lucide-react';
+import { useCopy } from '../../features/site-copy/useCopy';
 
 export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }) {
+  const t = useCopy();
   const { pmc, hrv, hooper, srpeDistribution, hasWearableData } = fullPhysiology;
 
   const chartLogs = pmc.history.slice(-14);
@@ -26,21 +28,21 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
           <div className="flex items-center gap-1.5">
             <TrendingUp className="w-4 h-4 text-track" />
             <h2 className="text-xs sm:text-sm font-bold text-ink">
-              近 14 日體能與疲勞趨勢 ({pmc.primaryLoadSource === 'HR' ? '心率 PMC' : 'sRPE-PMC'})
+              {t('athlete.status.trendTitle')} ({pmc.primaryLoadSource === 'HR' ? '心率 PMC' : 'sRPE-PMC'})
             </h2>
           </div>
           <Link
             to="/athlete/analytics"
             className="inline-flex items-center gap-0.5 text-[0.6875rem] font-bold text-track hover:underline"
           >
-            完整分析
+            {t('athlete.status.fullAnalysis')}
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
 
         {chartLogs.length === 0 ? (
           <div className="h-36 rounded-xs bg-paper border border-line flex items-center justify-center text-xs text-muted">
-            尚無歷史訓練紀錄，完成第一次練後回報後自動繪製趨勢
+            {t('athlete.status.noHistory')}
           </div>
         ) : (
           <div className="space-y-2">
@@ -195,10 +197,10 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-ink flex items-center gap-1">
                     <Activity className="w-3.5 h-3.5 text-track" />
-                    Hooper 身心恢復指標
+                    {t('athlete.status.hooperTitle')}
                   </span>
                   <span className="font-mono font-extrabold text-ink">
-                    {hooper.hasData ? `${hooper.total} / 20` : '待填寫微問卷'}
+                    {hooper.hasData ? `${hooper.total} / 20` : t('athlete.status.hooperEmpty')}
                   </span>
                 </div>
                 <div className="grid grid-cols-4 gap-1 text-center font-mono text-[0.625rem]">

@@ -2,27 +2,29 @@ import { useState } from 'react';
 import { FIELD_CLASS } from '../checkinConfig';
 import ShoeSelect from '../../gear/ShoeSelect';
 import { SectionHead } from './formAtoms';
+import { useCopy } from '../../site-copy/useCopy';
 
 // 補充資料預設收合；有手錶的選手預設展開
 export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, onAddShoe, hasWearable }) {
+  const t = useCopy();
   const [open, setOpen] = useState(Boolean(hasWearable));
 
   return (
     <section className="max-w-[540px] space-y-3">
-      <SectionHead step={step} title="補充資料" hint="不是每天都需要，要填再展開" />
+      <SectionHead step={step} title={t('athlete.checkin.extrasTitle')} hint={t('athlete.checkin.extrasHint')} />
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="text-xs font-bold text-muted hover:text-track"
       >
-        {open ? '▾ 收合' : '▸ 展開：鞋款、睡眠、手錶數值'}
+        {open ? t('athlete.checkin.extrasClose') : t('athlete.checkin.extrasOpen')}
       </button>
 
       {open && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block space-y-1">
-            <span className="text-xs font-bold text-ink">本堂穿著鞋款</span>
+            <span className="text-xs font-bold text-ink">{t('athlete.checkin.shoeLabel')}</span>
             <ShoeSelect
               value={draft.shoeName}
               onChange={(name) => patch({ shoeName: name })}
@@ -32,7 +34,7 @@ export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, o
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-xs font-bold text-ink">昨晚睡眠 (小時)</span>
+            <span className="text-xs font-bold text-ink">{t('athlete.checkin.sleepLabel')}</span>
             <input
               type="number"
               step="0.5"

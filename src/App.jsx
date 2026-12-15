@@ -24,6 +24,7 @@ const TeamOverviewPage = lazy(() => import('./pages/coach/TeamOverviewPage'));
 const WorkoutManagerPage = lazy(() => import('./pages/coach/WorkoutManagerPage'));
 const CoachWebSettingsPage = lazy(() => import('./pages/coach/CoachWebSettingsPage'));
 const SiteCopyEditorPage = lazy(() => import('./features/site-copy/editor/SiteCopyEditorPage'));
+const AthleteCopyEditorPage = lazy(() => import('./features/site-copy/editor/AthleteCopyEditorPage'));
 const AthleteRecordsPage = lazy(() => import('./pages/athlete/AthleteRecordsPage'));
 const BatchTestingPage = lazy(() => import('./pages/coach/BatchTestingPage'));
 const TechnicalTrainingPage = lazy(() => import('./pages/coach/TechnicalTrainingPage'));
@@ -390,6 +391,7 @@ function AppShell() {
             <Route path="glossary" element={<CoachGlossaryRoute />} />
             <Route path="settings" element={<CoachWebSettingsPage />} />
             <Route path="copy" element={<SiteCopyEditorPage />} />
+            <Route path="athlete-copy" element={<AthleteCopyEditorPage />} />
           </Route>
 
           {/* 選手端手機介面路由 (/athlete/*，5 大分頁，教練亦可使用預覽模式檢視) */}

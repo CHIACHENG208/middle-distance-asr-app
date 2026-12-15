@@ -2,16 +2,15 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { clearRateLimit, jsonRes, verifyCaller, writeAuditLog } from './_lib/verifyCaller.mjs';
-
-const permissionsSchema = z
-  .object({
-    can_edit_athletes: z.boolean().default(true),
-    can_edit_plans: z.boolean().default(true),
-    can_manage_consent: z.boolean().default(false),
-    can_edit_config: z.boolean().default(false),
-    can_export_data: z.boolean().default(false),
-  })
-  .partial();
+import {
+  ROLE_ACTIONS,
+  defaultPermsFor,
+  handleRoleAction,
+  listTemplates,
+  loadTemplate,
+  permissionsSchema,
+  templatePerms,
+} from './_lib/roleTemplates.mjs';
 
 const createSchema = z.object({
   action: z.literal('create'),
@@ -23,6 +22,7 @@ const createSchema = z.object({
     .regex(/^[a-zA-Z0-9_.-]+$/, '帳號僅限英數字、底線與連字號'),
   display_name: z.string().trim().min(1).max(40),
   role: z.enum(['coach', 'physio']),
+  role_template_id: z.string().uuid().nullable().optional(),
   allowed_group_ids: z.array(z.string().trim().min(1)).nullable().optional(),
   permissions: permissionsSchema.optional(),
 });
@@ -32,6 +32,7 @@ const updateSchema = z.object({
   coachId: z.string().uuid(),
   display_name: z.string().trim().min(1).max(40).optional(),
   role: z.enum(['super_admin', 'coach', 'physio']).optional(),
+  role_template_id: z.string().uuid().nullable().optional(),
   allowed_group_ids: z.array(z.string().trim().min(1)).nullable().optional(),
   permissions: permissionsSchema.optional(),
   is_active: z.boolean().optional(),
@@ -75,13 +76,21 @@ export async function handler(event) {
 
   // 1. 列出全體教練與防護員帳號（排除 password_hash）
   if (body.action === 'list') {
-    const [{ data: coaches, error }, { data: audits }] = await Promise.all([
-      adminDb
+    const baseCols =
+      'id, username, display_name, role, allowed_group_ids, permissions, is_active, must_change_password, last_login_at, created_at, updated_at';
+    const fetchCoaches = async () => {
+      const withRole = await adminDb
         .from('coach_accounts')
-        .select(
-          'id, username, display_name, role, allowed_group_ids, permissions, is_active, must_change_password, last_login_at, created_at, updated_at'
-        )
-        .order('created_at', { ascending: true }),
+        .select(`${baseCols}, role_template_id`)
+        .order('created_at', { ascending: true });
+      // 尚未執行 migration_v4_08 時沒有 role_template_id 欄位，改用舊欄位
+      if (withRole.error && String(withRole.error.code) === '42703') {
+        return adminDb.from('coach_accounts').select(baseCols).order('created_at', { ascending: true });
+      }
+      return withRole;
+    };
+    const [{ data: coaches, error }, { data: audits }, roleTemplates] = await Promise.all([
+      fetchCoaches(),
       adminDb
         .from('security_audit_logs')
         .select(
@@ -89,9 +98,10 @@ export async function handler(event) {
         )
         .order('occurred_at', { ascending: false })
         .limit(100),
+      listTemplates(adminDb),
     ]);
     if (error) return jsonRes(500, { error: '讀取人員清單失敗' });
-    return jsonRes(200, { coaches: coaches || [], auditLogs: audits || [] });
+    return jsonRes(200, { coaches: coaches || [], auditLogs: audits || [], roleTemplates });
   }
 
   // 2. 新增教練／防護員帳號
@@ -100,27 +110,18 @@ export async function handler(event) {
     if (!parsed.success) {
       return jsonRes(400, { error: parsed.error.issues[0]?.message || '輸入欄位格式錯誤' });
     }
-    const { username, display_name, role, allowed_group_ids, permissions } = parsed.data;
+    const { username, display_name, allowed_group_ids, permissions, role_template_id } = parsed.data;
+    let { role } = parsed.data;
+    let basePerms = defaultPermsFor(role);
+    if (role_template_id) {
+      const template = await loadTemplate(adminDb, role_template_id);
+      if (!template) return jsonRes(400, { error: '找不到指定的角色' });
+      role = template.base_role;
+      basePerms = templatePerms(template);
+    }
     const tempPassword = generateInitialPassword(10);
 
     const pwdHash = await bcrypt.hash(tempPassword, 12);
-
-    const defaultPerms =
-      role === 'physio'
-        ? {
-            can_edit_athletes: false,
-            can_edit_plans: false,
-            can_manage_consent: false,
-            can_edit_config: false,
-            can_export_data: false,
-          }
-        : {
-            can_edit_athletes: true,
-            can_edit_plans: true,
-            can_manage_consent: false,
-            can_edit_config: false,
-            can_export_data: false,
-          };
 
     const { data: created, error: insErr } = await adminDb
       .from('coach_accounts')
@@ -133,7 +134,8 @@ export async function handler(event) {
           Array.isArray(allowed_group_ids) && allowed_group_ids.length > 0
             ? allowed_group_ids
             : null,
-        permissions: { ...defaultPerms, ...(permissions || {}) },
+        permissions: { ...basePerms, ...(permissions || {}) },
+        ...(role_template_id ? { role_template_id } : {}),
         is_active: true,
         must_change_password: true,
         created_by: actor.id,
@@ -189,6 +191,20 @@ export async function handler(event) {
     }
     if (parsed.data.permissions !== undefined && !isMdjhRoot) {
       patch.permissions = { ...(target.permissions || {}), ...parsed.data.permissions };
+    }
+    if (parsed.data.role_template_id !== undefined && !isMdjhRoot) {
+      if (parsed.data.role_template_id) {
+        const template = await loadTemplate(adminDb, parsed.data.role_template_id);
+        if (!template) return jsonRes(400, { error: '找不到指定的角色' });
+        // 改用自訂角色：層級與權限都跟著角色
+        patch.role = template.base_role;
+        patch.permissions = templatePerms(template);
+        patch.role_template_id = template.id;
+      } else {
+        // 改回內建角色：保留目前權限，層級依傳入的 role
+        patch.role_template_id = null;
+        if (parsed.data.role) patch.permissions = defaultPermsFor(parsed.data.role);
+      }
     }
     if (parsed.data.is_active !== undefined && !isMdjhRoot) {
       patch.is_active = parsed.data.is_active;
@@ -273,6 +289,11 @@ export async function handler(event) {
       detail: { targetCoachId: target.id, targetUsername: target.username },
     });
     return jsonRes(200, { ok: true });
+  }
+
+  // 6. 自訂角色：新增、修改、刪除
+  if (ROLE_ACTIONS.includes(body.action)) {
+    return handleRoleAction(body, { adminDb, event, caller, actor });
   }
 
   return jsonRes(400, { error: '不支援的管理操作' });
