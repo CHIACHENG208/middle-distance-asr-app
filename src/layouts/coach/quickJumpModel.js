@@ -3,7 +3,7 @@ const PAGE_ENTRIES = [
   { to: '/coach/weekly', copyKey: 'coach.nav.weekly', fallback: '週課表', keywords: '排課 週表 weekly' },
   { to: '/coach/workouts', copyKey: 'coach.nav.workouts', fallback: '課表庫', keywords: '課表 菜單 workouts' },
   { to: '/coach/testing', copyKey: 'coach.nav.testing', fallback: '測驗登錄', keywords: '測驗 30m 身高 testing' },
-  { to: '/coach/technical', copyKey: 'coach.nav.technical', fallback: '步點計算', keywords: '欄架 跳高 跳遠 technical' },
+  { to: '/coach/technical', copyKey: 'coach.nav.technical', fallback: '技術分析', keywords: '欄架 跳高 跳遠 步點 全能 五項 七項 十項 計分 換算 technical' },
   { to: '/coach/results', copyKey: 'coach.nav.results', fallback: '比賽成績', keywords: 'pb 賽事 達標 results' },
   { to: '/coach/monitor', copyKey: 'coach.nav.monitor', fallback: '選手監控', keywords: '生理 負荷 pmc monitor' },
   { to: '/coach/analytics', copyKey: 'coach.nav.analytics', fallback: '訓練分析', keywords: '週量 合規 analytics' },

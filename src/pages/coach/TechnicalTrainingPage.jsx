@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Compass, Dumbbell, Footprints, Layers, Ruler, UserCheck } from 'lucide-react';
+import { Compass, Dumbbell, Footprints, Layers, Medal, Ruler, UserCheck } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import HurdleCalculatorPanel from '../../components/technical/HurdleCalculatorPanel';
@@ -8,6 +8,7 @@ import LongJumpCalculatorPanel from '../../components/technical/LongJumpCalculat
 import RmConversionTableTab from '../../features/technical/RmConversionTableTab';
 import { LIFT_DEFINITIONS } from '../../features/technical/rmTableModel';
 import { fmtSpeedWithUnit } from '../../engine/core/baselineStatus';
+import CombinedEventsPanel from '../../features/combined/CombinedEventsPanel';
 
 const TECH_TABS = [
   {
@@ -40,6 +41,14 @@ const TECH_TABS = [
     en: '1RM & LOAD TABLE',
     desc: 'Wathen 青少年安全估算 · 奧舉防呆 · 50–100% 槓片進位與單邊掛片查表',
     icon: Dumbbell,
+    mark: 'track',
+  },
+  {
+    id: 'combined',
+    label: '全能計分換算',
+    en: 'COMBINED EVENTS',
+    desc: '國男／國女五項 · 高女七項 · 高男十項 · 國際田總計分 · 目標反推與換算表',
+    icon: Medal,
     mark: 'track',
   },
 ];
@@ -135,9 +144,9 @@ export default function TechnicalTrainingPage() {
     <div className="space-y-4">
       {/* 賽事公報式標頭 + 選手快速綁定切換器 */}
       <TrackMasthead
-        kicker="技術訓練 · 欄架 · 跳高 · 跳遠"
-        title="專項技術訓練與場邊丈量計算區"
-        subtitle="整合欄架高度與速度欄間距、跳高弧線幾何與跳遠 18 步累積尺規；可直接連動選手 MSS 實測並儲存專屬場邊標記至選手手機首頁。"
+        kicker="技術分析 · 欄架 · 跳高 · 跳遠 · 全能"
+        title="技術分析"
+        subtitle="欄架高度與欄間距、跳高弧線、跳遠 18 步尺規、1RM 換算與全能計分；可連動選手 MSS 實測並把場邊標記同步到選手手機首頁。"
         mark={activeTabMeta.mark}
         metaRight={
           currentAthlete
@@ -209,7 +218,7 @@ export default function TechnicalTrainingPage() {
       )}
 
       {/* 四大專項技術與重訓分頁切換列（Track Editorial 1px 實線結構） */}
-      <div className="field-sheet grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line overflow-hidden">
+      <div className="field-sheet grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-line overflow-hidden">
         {TECH_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -278,6 +287,8 @@ export default function TechnicalTrainingPage() {
           showToast={showToast}
         />
       )}
+
+      {activeTab === 'combined' && <CombinedEventsPanel athlete={currentAthlete} showToast={showToast} />}
 
       {activeTab === 'rm_table' && (
         <RmConversionTableTab
