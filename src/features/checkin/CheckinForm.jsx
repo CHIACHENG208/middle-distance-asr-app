@@ -21,6 +21,7 @@ import HooperSection from './sections/HooperSection';
 import PainSection from './sections/PainSection';
 import ExternalLoadSection from './sections/ExternalLoadSection';
 import ExtrasSection from './sections/ExtrasSection';
+import { useCopy } from '../site-copy/useCopy';
 
 // 回報表單的容器：只負責狀態、必填檢查與送出，各區塊的畫面在 sections/
 // 痛點或回報寫入失敗時，給選手一句能理解、知道下一步的話
@@ -30,6 +31,7 @@ function describeSaveError(err) {
 }
 
 export default function CheckinForm({ athlete, locked, hasWearable }) {
+  const t = useCopy();
   const { appConfig, workouts, getAthleteWeeklySheet, submitAthleteCheckin } = useApp();
   const navigate = useNavigate();
   const groupId = athlete?.groupId || 'distance';
@@ -141,7 +143,7 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
 
       {showErrors && missingCount > 0 && (
         <p role="alert" className="max-w-[540px] rounded-xs border-l-4 border-track bg-track-tint p-3 text-sm font-bold text-track">
-          還有 {missingCount} 題必填沒有完成，請往上檢查標示「必填」的區塊。
+          {t('athlete.checkin.missingRequired', { count: missingCount })}
         </p>
       )}
 
@@ -152,7 +154,7 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           className="flex h-12 w-full items-center justify-center gap-2 rounded-xs bg-track text-base font-bold text-white transition hover:bg-track-dark disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Check className="h-5 w-5" />
-          {locked ? '待登錄家長同意書後開放回報' : saving ? '送出中…' : '送出今日回報'}
+          {locked ? '待登錄家長同意書後開放回報' : saving ? t('athlete.checkin.submitting') : t('athlete.checkin.submit')}
         </button>
         <p className="text-[0.6875rem] leading-relaxed text-muted">{NON_MEDICAL_NOTICE}</p>
       </div>

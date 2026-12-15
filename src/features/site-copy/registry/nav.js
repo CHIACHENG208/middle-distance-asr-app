@@ -10,6 +10,7 @@ export const NAV_COPY = {
   'coach.nav.monitor':   { default: '選手監控', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.glossary':  { default: '名詞說明', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.settings':  { default: '系統設定', max: 8, group: '教練端・側欄導覽' },
+  'coach.nav.athleteCopy': { default: '選手端文字', max: 8, group: '教練端・側欄導覽' },
 
   'athlete.nav.today':     { default: '今天',     max: 6, group: '選手端・分頁' },
   'athlete.nav.plan':      { default: '週課表',   max: 6, group: '選手端・分頁' },

@@ -3,9 +3,11 @@ import { Footprints } from 'lucide-react';
 import { useAthleteGear } from './useAthleteGear';
 import { mergeGearList, SHOE_KINDS, usagePct } from './gearModel';
 import ShoeAddForm from './ShoeAddForm';
+import { useCopy } from '../site-copy/useCopy';
 
 // 首頁的「我的鞋款」卡：看里程、直接新增鞋款，不必等教練
 export default function AthleteGearCard({ athlete, showToast }) {
+  const t = useCopy();
   const { rows, missing, loading, error, addShoe } = useAthleteGear(athlete?.id);
   const [adding, setAdding] = useState(false);
 
@@ -22,7 +24,7 @@ export default function AthleteGearCard({ athlete, showToast }) {
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
           <Footprints className="h-4 w-4 text-track" />
-          我的鞋款
+          {t('athlete.gear.title')}
         </h2>
         {!adding && (
           <button
@@ -31,7 +33,7 @@ export default function AthleteGearCard({ athlete, showToast }) {
             disabled={missing}
             className="h-8 rounded-xs border border-ink bg-paper px-3 text-xs font-bold text-ink disabled:opacity-40"
           >
-            ＋ 新增鞋款
+            {t('athlete.gear.addButton')}
           </button>
         )}
       </div>
@@ -40,7 +42,7 @@ export default function AthleteGearCard({ athlete, showToast }) {
       {error && <p className="text-xs font-bold text-track">{error}</p>}
 
       {!loading && merged.length === 0 && !adding && (
-        <p className="text-xs text-muted">還沒有鞋款。新增後，回報時就能直接選。</p>
+        <p className="text-xs text-muted">{t('athlete.gear.empty')}</p>
       )}
 
       <ul className="space-y-2">

@@ -94,7 +94,7 @@ export default function AthleteLayout() {
             className="inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-xs bg-surface text-ink font-bold hover:bg-paper"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            返回教練後台
+            {t('athlete.layout.backToCoach')}
           </button>
         </div>
       )}
@@ -159,7 +159,7 @@ export default function AthleteLayout() {
                 title="切換身分 / 登出"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span>切換</span>
+                <span>{t('athlete.layout.switchUser')}</span>
               </button>
             </div>
           </div>
@@ -221,7 +221,7 @@ export default function AthleteLayout() {
 
       {swUpdatePending && (
         <div className="bg-sand-tint border-b border-sand/40 px-4 py-2 text-xs text-ink flex items-center justify-between gap-2">
-          <span className="font-bold">新版已就緒（待回報送出後點此更新）</span>
+          <span className="font-bold">{t('athlete.layout.updateReady')}</span>
           <button
             type="button"
             onClick={() => {
@@ -230,7 +230,7 @@ export default function AthleteLayout() {
             }}
             className="px-2.5 h-7 rounded-xs bg-ink text-white font-bold shrink-0"
           >
-            套用更新
+            {t('athlete.layout.applyUpdate')}
           </button>
         </div>
       )}

@@ -36,8 +36,11 @@ export function useCopyDraft(saved, updateAppConfig) {
     });
   }, []);
 
-  const resetAll = useCallback(() => {
-    setDraft({});
+  // 只還原指定前綴（例如只還原選手端），不動其他頁面的自訂文字
+  const resetAll = useCallback((keyPrefix = '') => {
+    setDraft((d) =>
+      keyPrefix ? Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith(keyPrefix))) : {}
+    );
   }, []);
 
   const save = useCallback(async () => {

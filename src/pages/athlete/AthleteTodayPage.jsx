@@ -14,6 +14,7 @@ import {
   describePacingTone,
   summarizeAthleteStatus,
 } from '../../features/athlete-today/todayViewModel';
+import { useCopy } from '../../features/site-copy/useCopy';
 
 const TONE_CARD = {
   track: 'border-l-4 border-l-track bg-track-tint text-track',
@@ -23,6 +24,7 @@ const TONE_CARD = {
 };
 
 export default function AthleteTodayPage() {
+  const t = useCopy();
   const {
     currentAthlete,
     fullPhysiology,
@@ -81,11 +83,11 @@ export default function AthleteTodayPage() {
         <div className="field-sheet flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
           <span className="flex items-center gap-2 font-bold text-ink">
             <KeyRound className="h-4 w-4 shrink-0 text-track" />
-            設定個人 PIN 碼保護訓練紀錄
+            {t('athlete.today.pinBanner')}
           </span>
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => setPinModalOpen(true)} className="h-7 rounded bg-track px-2.5 font-bold text-white">
-              設定
+              {t('athlete.today.pinButton')}
             </button>
             <button type="button" onClick={() => setPinBannerDismissed(true)} aria-label="關閉" className="p-1 text-muted">
               <X className="h-3.5 w-3.5" />
@@ -116,7 +118,7 @@ export default function AthleteTodayPage() {
         <section className="field-sheet overflow-hidden text-xs num-precision">
           <div className="flex items-center gap-1.5 border-b border-line bg-paper px-3.5 py-2 font-bold text-ink">
             <Compass className="h-3.5 w-3.5 text-track" />
-            我的場邊丈量步點
+            {t('athlete.today.marksTitle')}
           </div>
           <div className="divide-y divide-line px-3.5">
             {spec.techMarks?.hurdle && (
@@ -167,7 +169,7 @@ export default function AthleteTodayPage() {
         <div className="field-sheet flex items-center justify-between gap-2 px-4 py-2.5 text-xs">
           <span className="flex items-center gap-1.5 font-bold text-ink">
             <Watch className="h-4 w-4 text-track" />
-            Garmin 手錶同步
+            {t('athlete.today.garminTitle')}
           </span>
           <button
             type="button"
@@ -176,7 +178,7 @@ export default function AthleteTodayPage() {
             className="inline-flex h-8 items-center gap-1 rounded border border-line bg-surface px-3 font-bold text-ink hover:bg-subtle disabled:opacity-45"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            {isSyncing ? '同步中…' : '立即同步'}
+            {isSyncing ? t('athlete.today.syncing') : t('athlete.today.syncNow')}
           </button>
         </div>
       )}

@@ -11,8 +11,10 @@ import {
   toggleAthleteWearableSyncSecure,
 } from '../../services/garminSecretService';
 import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
+import { useCopy } from '../../features/site-copy/useCopy';
 
 export default function AthleteRecordsPage() {
+  const t = useCopy();
   const {
     currentAthlete,
     fullPhysiology,
@@ -88,7 +90,7 @@ export default function AthleteRecordsPage() {
       {compliance.hasPlan && (
         <section className="field-sheet space-y-2 p-4 text-xs num-precision">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-ink">本週執行進度</span>
+            <span className="font-bold text-ink">{t('athlete.records.weekProgress')}</span>
             <span className="font-mono font-bold text-track">{compliance.compliancePct ?? 0}% · {compliance.label}</span>
           </div>
           <div className="h-2 overflow-hidden rounded bg-subtle">
@@ -122,11 +124,11 @@ export default function AthleteRecordsPage() {
 
       <section className="field-sheet overflow-hidden">
         <div className="flex items-center justify-between border-b border-line bg-paper px-4 py-2.5 text-xs">
-          <span className="font-bold text-ink">近期訓練紀錄</span>
-          <span className="font-mono text-muted">最近 {recentLogs.length} 筆</span>
+          <span className="font-bold text-ink">{t('athlete.records.recentTitle')}</span>
+          <span className="font-mono text-muted">{t('athlete.records.recentCount', { count: recentLogs.length })}</span>
         </div>
         {recentLogs.length === 0 ? (
-          <div className="p-6 text-center text-xs text-muted">尚無訓練紀錄，練完後點「填回報」開始累積。</div>
+          <div className="p-6 text-center text-xs text-muted">{t('athlete.records.empty')}</div>
         ) : (
           <ul className="divide-y divide-line text-xs num-precision">
             {recentLogs.map((row) => (
@@ -152,7 +154,7 @@ export default function AthleteRecordsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 font-bold text-ink">
               <Watch className="h-4 w-4 text-track" />
-              Garmin 手錶同步設定
+              {t('athlete.records.garminTitle')}
             </span>
             {isBound ? (
               <div className="flex flex-wrap gap-1.5">

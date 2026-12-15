@@ -8,6 +8,7 @@ import {
   HeartPulse,
   LayoutGrid,
   Settings,
+  Smartphone,
   Trophy,
   Users,
 } from 'lucide-react';
@@ -49,16 +50,26 @@ const SECTIONS = [
   {
     id: 'system',
     title: '系統',
-    items: [{ id: 'settings', to: '/coach/settings', fallback: '網頁與系統設定', icon: Settings }],
+    items: [
+      { id: 'settings', to: '/coach/settings', fallback: '網頁與系統設定', icon: Settings },
+      // 只有總管看得到（頁面本身也會擋）
+      { id: 'athleteCopy', to: '/coach/athlete-copy', fallback: '選手端文字', icon: Smartphone, superAdminOnly: true },
+    ],
   },
 ];
 
 /** 組出側欄資料：徽章只出現在「全隊需留意」與「目前選手警戒」兩處 */
-export function buildCoachNav({ t = null, labels = {}, teamAlertCount = 0, currentHasAlert = false }) {
+export function buildCoachNav({
+  t = null,
+  labels = {},
+  teamAlertCount = 0,
+  currentHasAlert = false,
+  isSuperAdmin = false,
+}) {
   return SECTIONS.map((section) => ({
     id: section.id,
     title: section.title,
-    items: section.items.map((item) => {
+    items: section.items.filter((item) => !item.superAdminOnly || isSuperAdmin).map((item) => {
       const label = t ? t(`coach.nav.${item.id}`) : labels[`nav_${item.id}`] || item.fallback;
       let badge = null;
       let badgeRed = false;

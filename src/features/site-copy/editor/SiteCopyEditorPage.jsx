@@ -4,8 +4,8 @@ import SiteCopyEditorPanel from './SiteCopyEditorPanel';
 
 export default function SiteCopyEditorPage() {
   const { coachProfile } = useAuth();
-  const canEdit =
-    coachProfile?.role === 'super_admin' || Boolean(coachProfile?.permissions?.can_edit_config);
+  // 2026-12-15 決定：介面文字只有總管能改
+  const canEdit = coachProfile?.role === 'super_admin';
 
   if (!canEdit) {
     return <Navigate to="/coach/settings" replace />;

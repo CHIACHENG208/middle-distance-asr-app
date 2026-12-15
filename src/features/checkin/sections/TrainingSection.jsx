@@ -3,17 +3,19 @@ import { NO_MEDICAL_RECORD_PLACEHOLDER } from '../../../constants/legalTexts';
 import { CR10_VALUES, FIELD_CLASS, cr10Tone } from '../checkinConfig';
 import { sessionSrpe } from '../checkinModel';
 import { SectionHead, FieldError } from './formAtoms';
+import { useCopy } from '../../site-copy/useCopy';
 
 export default function TrainingSection({ draft, patch, errors, showErrors }) {
+  const t = useCopy();
   const srpe = sessionSrpe(draft);
   const errorFor = (key) => (showErrors ? errors[key] : undefined);
 
   return (
     <section className="space-y-4">
-      <SectionHead step="1" title="今天練了多久、多累" required />
+      <SectionHead step="1" title={t('athlete.checkin.step1Title')} required />
 
       <div className="grid max-w-[540px] grid-cols-2 gap-4">
-        <GovAccessibleField id="chk-dur" label="訓練時間（分鐘）">
+        <GovAccessibleField id="chk-dur" label={t('athlete.checkin.durationLabel')}>
           <input
             id="chk-dur"
             type="number"
@@ -26,7 +28,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors }) {
           />
           <FieldError message={errorFor('durationMin')} />
         </GovAccessibleField>
-        <GovAccessibleField id="chk-date" label="訓練日期">
+        <GovAccessibleField id="chk-date" label={t('athlete.checkin.dateLabel')}>
           <input
             id="chk-date"
             type="date"
@@ -39,7 +41,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors }) {
 
       <div className="max-w-[540px] space-y-2">
         <div className="flex items-baseline justify-between">
-          <span className="text-sm font-bold text-ink">今天整堂有多累？(CR-10)</span>
+          <span className="text-sm font-bold text-ink">{t('athlete.checkin.cr10Label')}</span>
           <span className="font-mono text-sm font-bold text-track">
             {draft.cr10 === null ? '未選' : `${draft.cr10} / 10`}
             {srpe !== null && ` · sRPE ${srpe}`}
@@ -64,7 +66,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors }) {
       </div>
 
       <div className="max-w-[540px] space-y-4">
-        <GovAccessibleField id="chk-title" label="今天的主要課表（選填）" hint={NO_MEDICAL_RECORD_PLACEHOLDER}>
+        <GovAccessibleField id="chk-title" label={t('athlete.checkin.mainSessionLabel')} hint={NO_MEDICAL_RECORD_PLACEHOLDER}>
           <input
             id="chk-title"
             type="text"
@@ -75,7 +77,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors }) {
           />
         </GovAccessibleField>
         <div className="grid grid-cols-2 gap-4">
-          <GovAccessibleField id="chk-dist" label="跑量 (km，選填)" hint="沒有跑步就留空">
+          <GovAccessibleField id="chk-dist" label={t('athlete.checkin.distanceLabel')} hint={t('athlete.checkin.distanceHint')}>
             <input
               id="chk-dist"
               type="number"
@@ -86,7 +88,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors }) {
               className={FIELD_CLASS}
             />
           </GovAccessibleField>
-          <GovAccessibleField id="chk-hr" label="平均心率 (選填)" hint="沒有手錶就留空">
+          <GovAccessibleField id="chk-hr" label={t('athlete.checkin.hrLabel')} hint={t('athlete.checkin.hrHint')}>
             <input
               id="chk-hr"
               type="number"

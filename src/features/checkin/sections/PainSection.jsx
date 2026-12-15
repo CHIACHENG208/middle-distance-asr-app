@@ -7,9 +7,11 @@ import { addPainEntry } from '../../pain/painModel';
 import { MAX_PAIN_ENTRIES, findSiteLabel, findTimingLabel, findTypeLabel, nrsBand } from '../../pain/painCatalog';
 import PainEntryForm from './PainEntryForm';
 import { SectionHead, FieldError } from './formAtoms';
+import { useCopy } from '../../site-copy/useCopy';
 
 // 步驟 3：有沒有局部不適。有的話，可以逐一記錄部位、痛感、程度與時機
 export default function PainSection({ draft, patch, errors, showErrors }) {
+  const t = useCopy();
   const { hasPain, redflags, painEntries } = draft;
   const flagEval = evaluateLocalRedFlags(redflags);
   const [limitError, setLimitError] = useState('');
@@ -38,11 +40,11 @@ export default function PainSection({ draft, patch, errors, showErrors }) {
 
   return (
     <section className="space-y-4">
-      <SectionHead step="3" title="身體有沒有局部不適？" required hint="沒有就點左邊；有痠痛、壓痛或疼痛就點右邊，再逐一記錄" />
+      <SectionHead step="3" title={t('athlete.checkin.step3Title')} required hint={t('athlete.checkin.step3Hint')} />
 
       <div role="radiogroup" aria-label="局部不適" className="grid max-w-[540px] grid-cols-2 gap-3">
-        <AnswerButton active={hasPain === false} onClick={() => answer(false)}>沒有不適</AnswerButton>
-        <AnswerButton active={hasPain === true} tone="track" onClick={() => answer(true)}>有不適或疼痛</AnswerButton>
+        <AnswerButton active={hasPain === false} onClick={() => answer(false)}>{t('athlete.checkin.noPain')}</AnswerButton>
+        <AnswerButton active={hasPain === true} tone="track" onClick={() => answer(true)}>{t('athlete.checkin.hasPain')}</AnswerButton>
       </div>
       <FieldError message={showErrors ? errors.hasPain : undefined} />
 
@@ -62,7 +64,7 @@ export default function PainSection({ draft, patch, errors, showErrors }) {
                     </div>
                   </div>
                   <button type="button" onClick={() => removeEntry(e.uid)} className="shrink-0 font-bold text-muted hover:text-track">
-                    移除
+                    {t('athlete.pain.remove')}
                   </button>
                 </li>
               ))}

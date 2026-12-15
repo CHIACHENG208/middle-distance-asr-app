@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { SHOE_KINDS, SHOE_NAME_MAX, suggestedMaxKm, validateNewShoe } from './gearModel';
+import { useCopy } from '../site-copy/useCopy';
 
 // 新增鞋款的小表單：可在任何需要選鞋的地方直接打開，不必跳到教練端
 export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) {
+  const t = useCopy();
   const [name, setName] = useState('');
   const [kind, setKind] = useState('road');
   const [maxKm, setMaxKm] = useState(String(suggestedMaxKm('road')));
@@ -35,7 +37,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
   return (
     <form onSubmit={submit} className="space-y-3 rounded-xs border border-line bg-paper p-3">
       <label className="block space-y-1">
-        <span className="text-xs font-bold text-ink">鞋款名稱</span>
+        <span className="text-xs font-bold text-ink">{t('athlete.gear.nameLabel')}</span>
         <input
           type="text"
           maxLength={SHOE_NAME_MAX}
@@ -48,7 +50,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
       </label>
 
       <div className="space-y-1">
-        <span className="text-xs font-bold text-ink">種類</span>
+        <span className="text-xs font-bold text-ink">{t('athlete.gear.kindLabel')}</span>
         <div className="flex flex-wrap gap-1.5">
           {SHOE_KINDS.map((k) => (
             <button
@@ -67,7 +69,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
       </div>
 
       <label className="block space-y-1">
-        <span className="text-xs font-bold text-ink">建議壽命（公里）</span>
+        <span className="text-xs font-bold text-ink">{t('athlete.gear.lifeLabel')}</span>
         <input
           type="number"
           inputMode="numeric"
@@ -80,7 +82,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
           }}
           className="h-10 w-full rounded-xs border border-ink/70 bg-surface px-3 font-mono text-sm text-ink"
         />
-        <span className="block text-[0.6875rem] text-muted">依種類給建議值，可自行修改。里程會依訓練紀錄自動累加。</span>
+        <span className="block text-[0.6875rem] text-muted">{t('athlete.gear.lifeHint')}</span>
         {errors.maxKm && <p role="alert" className="text-[0.75rem] font-bold text-track">{errors.maxKm}</p>}
       </label>
 
@@ -88,14 +90,14 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
 
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className="h-9 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-muted">
-          取消
+          {t('athlete.gear.cancel')}
         </button>
         <button
           type="submit"
           disabled={saving}
           className="h-9 rounded-xs bg-track px-4 text-xs font-bold text-white disabled:opacity-50"
         >
-          {saving ? '新增中…' : '加入鞋款'}
+          {saving ? '新增中…' : t('athlete.gear.submit')}
         </button>
       </div>
     </form>

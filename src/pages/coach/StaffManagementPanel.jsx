@@ -8,18 +8,13 @@ import {
   RefreshCw,
   ShieldCheck,
   Unlock,
-  UserPlus,
 } from 'lucide-react';
 import { callProtectedApi } from '../../services/supabaseClient';
 import AuditLogTable from './staff/AuditLogTable';
+import CreateStaffForm from './staff/CreateStaffForm';
+import RoleTemplatesPanel from './staff/RoleTemplatesPanel';
+import { PERM_LABELS, parseRoleChoice, roleChoiceOf, roleNameOf, roleOptions } from './staff/roleModel';
 
-const PERM_LABELS = [
-  { key: 'can_edit_athletes', label: '編輯選手資料' },
-  { key: 'can_edit_plans', label: '編排課表／測驗' },
-  { key: 'can_manage_consent', label: '登錄家長同意書' },
-  { key: 'can_edit_config', label: '修改系統設定' },
-  { key: 'can_export_data', label: '匯出個人資料 JSON' },
-];
 
 /**
  * mdjh 總管專屬：教練／防護員分權帳號管理與 Append-Only 資安稽核日誌檢視面板 (v4.0)
@@ -29,13 +24,8 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
   const [cutoverPending, setCutoverPending] = useState(false);
   const [coaches, setCoaches] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
-  const [showAuditTab, setShowAuditTab] = useState(false);
-
-  const [newUsername, setNewUsername] = useState('');
-  const [newDisplayName, setNewDisplayName] = useState('');
-  const [newRole, setNewRole] = useState('coach');
-  const [newScopeAll, setNewScopeAll] = useState(false);
-  const [newGroupIds, setNewGroupIds] = useState(['distance']);
+  const [roleTemplates, setRoleTemplates] = useState([]);
+  const [tab, setTab] = useState('staff'); // 'staff' | 'roles' | 'audit'
   const [issuedCred, setIssuedCred] = useState(null); // { username, initialPassword }
 
   const fetchStaffList = useCallback(async () => {
@@ -55,6 +45,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
       setCutoverPending(false);
       setCoaches(Array.isArray(res.data?.coaches) ? res.data.coaches : []);
       setAuditLogs(Array.isArray(res.data?.auditLogs) ? res.data.auditLogs : []);
+      setRoleTemplates(Array.isArray(res.data?.roleTemplates) ? res.data.roleTemplates : []);
     } catch {
       setCutoverPending(true);
     } finally {
@@ -66,30 +57,38 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
     fetchStaffList();
   }, [fetchStaffList]);
 
-  const handleCreateStaff = async (e) => {
-    e.preventDefault();
-    if (!newUsername.trim() || !newDisplayName.trim()) return;
+  const handleCreateStaff = async (payload) => {
     setLoading(true);
     try {
-      const res = await callProtectedApi('/api/manage-coaches', {
-        action: 'create',
-        username: newUsername.trim().toLowerCase(),
-        display_name: newDisplayName.trim(),
-        role: newRole,
-        allowed_group_ids: newScopeAll ? null : newGroupIds,
-      });
+      const res = await callProtectedApi('/api/manage-coaches', { action: 'create', ...payload });
       if (!res.ok) {
         showToast?.(res.data?.error || '新增帳號失敗', 'error');
-        return;
+        return false;
       }
       setIssuedCred({
         username: res.data.coach.username,
         initialPassword: res.data.initialPassword,
       });
-      setNewUsername('');
-      setNewDisplayName('');
       await fetchStaffList();
       showToast?.(`已建立帳號 ${res.data.coach.username}（首次登入強制改密碼）`);
+      return true;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 角色設定：新增、修改、刪除自訂角色
+  const callRoleApi = async (body, successMsg) => {
+    setLoading(true);
+    try {
+      const res = await callProtectedApi('/api/manage-coaches', body);
+      if (!res.ok) {
+        showToast?.(res.data?.error || '角色設定失敗', 'error');
+        return false;
+      }
+      await fetchStaffList();
+      if (successMsg) showToast?.(successMsg);
+      return true;
     } finally {
       setLoading(false);
     }
@@ -163,29 +162,27 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
               教練／防護員分權管理與資安稽核日誌（mdjh 總管專區）
             </h2>
             <p className="text-xs text-muted">
-              依專項組別與 5 項細部權限控管教練及運動防護員存取邊界，並留存不可竄改之稽核軌跡
+              依組別、角色與 5 項功能權限控管人員存取範圍，並留存不可修改的稽核紀錄
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setShowAuditTab(false)}
-            className={`px-2.5 h-8 rounded-xs font-bold border ${
-              !showAuditTab ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line'
-            }`}
-          >
-            人員與權限 ({coaches.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowAuditTab(true)}
-            className={`px-2.5 h-8 rounded-xs font-bold border ${
-              showAuditTab ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line'
-            }`}
-          >
-            資安稽核日誌 ({auditLogs.length})
-          </button>
+          {[
+            { id: 'staff', label: `人員與權限 (${coaches.length})` },
+            { id: 'roles', label: `角色設定 (${roleTemplates.length})` },
+            { id: 'audit', label: `資安稽核日誌 (${auditLogs.length})` },
+          ].map((tb) => (
+            <button
+              key={tb.id}
+              type="button"
+              onClick={() => setTab(tb.id)}
+              className={`px-2.5 h-8 rounded-xs font-bold border ${
+                tab === tb.id ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line'
+              }`}
+            >
+              {tb.label}
+            </button>
+          ))}
           <button
             type="button"
             disabled={loading}
@@ -250,102 +247,14 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
         </div>
       )}
 
-      {!showAuditTab ? (
+      {tab === 'staff' && (
         <div className="space-y-4">
-          {/* 新增分組教練／運動防護員 */}
-          <div className="p-4 rounded-xs border border-line bg-paper space-y-3">
-            <div className="font-bold text-ink flex items-center gap-1.5">
-              <UserPlus className="w-4 h-4 text-track" />
-              <span>新增分組教練或運動防護員帳號</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-              <label className="space-y-1">
-                <span className="text-muted font-bold">登入帳號（英數）*</span>
-                <input
-                  type="text"
-                  value={newUsername}
-                  onChange={(e) => setNewUsername(e.target.value)}
-                  placeholder="如 coach_jumps"
-                  className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-mono font-bold text-ink"
-                />
-              </label>
-              <label className="space-y-1">
-                <span className="text-muted font-bold">顯示姓名／職稱 *</span>
-                <input
-                  type="text"
-                  value={newDisplayName}
-                  onChange={(e) => setNewDisplayName(e.target.value)}
-                  placeholder="如 李教練（跳部）"
-                  className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
-                />
-              </label>
-              <label className="space-y-1">
-                <span className="text-muted font-bold">系統角色</span>
-                <select
-                  value={newRole}
-                  onChange={(e) => setNewRole(e.target.value)}
-                  className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
-                >
-                  <option value="coach">分組教練 (coach)</option>
-                  <option value="physio">運動防護員 (physio 唯讀／紅旗)</option>
-                </select>
-              </label>
-              <div className="flex items-end">
-                <button
-                  type="button"
-                  disabled={loading || !newUsername.trim() || !newDisplayName.trim()}
-                  onClick={handleCreateStaff}
-                  className="w-full h-9 px-3 rounded-xs bg-track hover:bg-track-dark text-white font-bold disabled:opacity-45"
-                >
-                  建立並配發臨時密碼
-                </button>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="font-bold text-muted">授權可存取組別：</span>
-              <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-surface border border-line cursor-pointer font-bold">
-                <input
-                  type="checkbox"
-                  checked={newScopeAll}
-                  onChange={(e) => setNewScopeAll(e.target.checked)}
-                  className="accent-track"
-                />
-                <span>全隊所有組別</span>
-              </label>
-              {!newScopeAll &&
-                trainingGroups.map((g) => {
-                  const checked = newGroupIds.includes(g.id);
-                  return (
-                    <label
-                      key={g.id}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border cursor-pointer font-bold ${
-                        checked
-                          ? 'bg-ink text-white border-ink'
-                          : 'bg-surface text-muted border-line'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(e) => {
-                          setNewGroupIds((prev) =>
-                            e.target.checked
-                              ? [...prev, g.id]
-                              : prev.length > 1
-                                ? prev.filter((id) => id !== g.id)
-                                : prev
-                          );
-                        }}
-                        className="accent-track"
-                      />
-                      <span>{g.name}</span>
-                    </label>
-                  );
-                })}
-            </div>
-          </div>
+          <CreateStaffForm
+            trainingGroups={trainingGroups}
+            roleTemplates={roleTemplates}
+            loading={loading}
+            onCreate={handleCreateStaff}
+          />
 
           {/* 帳號清單 */}
           <div className="space-y-2">
@@ -374,7 +283,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                               : 'bg-ink text-white'
                         }`}
                       >
-                        {c.role}
+                        {roleNameOf(c, roleTemplates)}
                       </span>
                       <span className="font-mono text-[0.6875rem] text-muted">
                         範圍：
@@ -411,6 +320,27 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                         <KeyRound className="w-3 h-3 text-sand" />
                         重設密碼
                       </button>
+                      {!isRoot && (
+                        <select
+                          value={roleChoiceOf(c, roleTemplates)}
+                          disabled={loading}
+                          onChange={(e) =>
+                            handleUpdateCoach(
+                              c.id,
+                              parseRoleChoice(e.target.value),
+                              `已變更 ${c.username} 的角色`
+                            )
+                          }
+                          className="h-7 px-2 rounded-xs border border-line bg-paper font-bold text-ink"
+                          aria-label={`${c.username} 的角色`}
+                        >
+                          {roleOptions(roleTemplates).map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                       {!isRoot && (
                         <button
                           type="button"
@@ -474,7 +404,18 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
             })}
           </div>
         </div>
-      ) : (
+      )}
+
+      {tab === 'roles' && (
+        <RoleTemplatesPanel
+          templates={roleTemplates}
+          coaches={coaches}
+          loading={loading}
+          callRoleApi={callRoleApi}
+        />
+      )}
+
+      {tab === 'audit' && (
         /* Append-Only 資安稽核日誌（台北時間、選手顯示姓名） */
         <AuditLogTable
           auditLogs={auditLogs}

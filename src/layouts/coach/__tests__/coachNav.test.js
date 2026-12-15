@@ -25,6 +25,15 @@ describe('側欄導覽', () => {
   });
 });
 
+describe('總管專屬頁面', () => {
+  it('「選手端文字」只出現在總管的側欄', () => {
+    const normal = buildCoachNav({}).flatMap((s) => s.items).map((i) => i.to);
+    const admin = buildCoachNav({ isSuperAdmin: true }).flatMap((s) => s.items).map((i) => i.to);
+    expect(normal).not.toContain('/coach/athlete-copy');
+    expect(admin).toContain('/coach/athlete-copy');
+  });
+});
+
 describe('版面設定', () => {
   it('預設：展開側欄、顯示狀態條', () => {
     const ls = readLayoutSettings({});

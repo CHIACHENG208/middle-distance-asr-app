@@ -12,8 +12,10 @@ import {
   getWeekStartMonday,
 } from '../../utils/weeklySheetsEngine';
 import { useApp } from '../../contexts/AppContext';
+import { useCopy } from '../../features/site-copy/useCopy';
 
 export default function AthleteWeeklyPlanPage() {
+  const t = useCopy();
   const {
     currentAthlete,
     getAthleteWeeklySheet,
@@ -57,10 +59,10 @@ export default function AthleteWeeklyPlanPage() {
       <div className="field-sheet border-dashed p-8 text-center space-y-2">
         <CalendarDays className="w-8 h-8 text-muted mx-auto" />
         <h1 className="font-editorial-title text-base font-bold text-ink">
-          本週課表尚未發布，請依教練現場指示訓練
+          {t('athlete.plan.notPublished')}
         </h1>
         <p className="text-xs text-muted">
-          本週區間：{rangeText} · 教練指派您的個人或分組週課表後將自動同步顯示。
+          {t('athlete.plan.notPublishedHint', { range: rangeText })}
         </p>
       </div>
     );
@@ -118,18 +120,18 @@ export default function AthleteWeeklyPlanPage() {
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <span className="font-editorial-title text-sm font-bold text-ink">
-            {selectedMeta.label}訓練排程
+            {t('athlete.plan.dayTitle', { day: selectedMeta.label })}
           </span>
           <span className="font-mono text-xs text-muted">
-            {selectedDay.sessionCount === 0 ? '休息日' : `共 ${selectedDay.sessionCount} 場訓練`}
+            {selectedDay.sessionCount === 0 ? t('athlete.plan.restDay') : `共 ${selectedDay.sessionCount} 場訓練`}
           </span>
         </div>
 
         {selectedDay.sessionCount === 0 || selectedDay.sessions.length === 0 ? (
           <div className="p-6 field-sheet text-center space-y-1">
-            <div className="text-sm font-bold text-ink">本日休息恢復</div>
+            <div className="text-sm font-bold text-ink">{t('athlete.plan.restTitle')}</div>
             <div className="text-xs text-muted">
-              {selectedDay.restNote || '安排伸展放鬆、滾筒按摩與充足睡眠'}
+              {selectedDay.restNote || t('athlete.plan.restNote')}
             </div>
           </div>
         ) : (
@@ -158,7 +160,7 @@ export default function AthleteWeeklyPlanPage() {
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    {done ? '已完成' : '標記完成'}
+                    {done ? t('athlete.plan.done') : t('athlete.plan.markDone')}
                   </button>
                 </div>
 
@@ -274,7 +276,7 @@ export default function AthleteWeeklyPlanPage() {
                               </div>
                             )}
                             <div className="text-[0.6875rem] text-muted leading-relaxed pt-1 border-t border-line">
-                              <strong className="text-ink">注意事項：</strong>
+                              <strong className="text-ink">{t('athlete.plan.cautionLabel')}</strong>
                               {rx.coachTip}
                             </div>
                           </div>
@@ -287,7 +289,7 @@ export default function AthleteWeeklyPlanPage() {
 
                         {blk.note && (
                           <div className="text-xs text-sand bg-sand-tint border border-sand/40 px-2.5 py-1.5 rounded-xs font-semibold">
-                            教練備註：{blk.note}
+                            {t('athlete.plan.coachNoteLabel')}{blk.note}
                           </div>
                         )}
                       </div>
