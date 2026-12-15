@@ -13,6 +13,16 @@ import {
 } from '../services/supabaseClient';
 import { updateAthleteSelfWellnessRpc } from '../services/athleteSelfService';
 
+// #20：身體警訊未寫入雲端時的提示（依警訊等級與原因）
+export function describeRedflagSaveFailure(redflagEval, permissionDenied = false) {
+  const why = permissionDenied ? '（系統顯示尚未完成有效同意書）' : '（可能是網路不穩）';
+  if (redflagEval?.hasHardOverride) return `身體不適回報未能送到雲端${why}，請立刻當面告訴教練`;
+  if (redflagEval?.triageLevel === 'yellow') {
+    return `緊繃／不適回報未能送到雲端${why}，請當面告訴教練或防護員`;
+  }
+  return `訓練回報已送出，但今日身體檢核未能送到雲端${why}，請告訴教練`;
+}
+
 // 選手自填 HRV／睡眠寫入是否失敗（未填寫或尚未建表不算失敗）
 export function isWellnessWriteFailed(res) {
   if (!res) return false;
@@ -30,6 +40,7 @@ import {
   buildAthleteCheckinMutation,
   buildNewAthleteDraft,
 } from '../features/checkin/checkinPayloadBuilder';
+import { reportCloudWriteFailure } from '../services/cloudWriteMonitor';
 
 export function useAthleteCheckins({
   initialCompletedSessions = {},
@@ -144,6 +155,7 @@ export function useAthleteCheckins({
       setAthletes((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
 
       let redflagSaved = true;
+      let redflagDenied = false;
       let wellnessSaved = true;
       if (isSupabaseConfigured && isUuid(updated.id)) {
         try {
@@ -154,10 +166,14 @@ export function useAthleteCheckins({
               : upsertAthlete(updated),
             saveDailyRedFlagLog(updated.id, redflagPayload).catch((rfErr) => {
               if (isSchemaMissingError(rfErr)) return null;
-              return { __failed: true };
+              // 42501 = RLS 拒絕，最常見原因是尚未完成有效同意書
+              return { __failed: true, permissionDenied: rfErr?.code === '42501' };
             }),
           ]);
-          if (rfRes?.__failed) redflagSaved = false;
+          if (rfRes?.__failed) {
+            redflagSaved = false;
+            redflagDenied = Boolean(rfRes.permissionDenied);
+          }
           if (isAthleteSession && isWellnessWriteFailed(wellnessRes)) wellnessSaved = false;
         } catch (err) {
           if (!isSchemaMissingError(err)) {
@@ -180,8 +196,9 @@ export function useAthleteCheckins({
         }
       }
 
-      if (redflagEval.hasHardOverride && !redflagSaved) {
-        showToast('身體不適回報未能寫入雲端，請立刻當面告訴教練', 'error');
+      if (!redflagSaved) {
+        // #20：任何等級的身體警訊沒送到雲端都要明確告知，不只紅旗
+        showToast(describeRedflagSaveFailure(redflagEval, redflagDenied), 'error');
         return;
       }
 
@@ -216,7 +233,7 @@ export function useAthleteCheckins({
       setAthletes((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
 
       if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(updated.id)) {
-        Promise.all(parsed.map((row) => addTrainingLog(updated.id, row))).catch(() => {});
+        Promise.all(parsed.map((row) => addTrainingLog(updated.id, row))).catch(reportCloudWriteFailure('訓練紀錄'));
       }
       showToast(`已匯入 ${parsed.length} 筆 CSV 訓練紀錄`);
       return parsed.length;

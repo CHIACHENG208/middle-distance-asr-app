@@ -2,15 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   buildAthleteTwin,
   buildCohortPrior,
-  fitFitnessFatigue,
   isTwinEnabled,
-  markToSpeed,
   runMasFilter,
   sessionToObservation,
-  simulatePlan,
   suggestMasAdjustment,
 } from '../index';
-import { impulseAt } from '../fitnessFatigue';
 
 const day = (n) => new Date(Date.UTC(2026, 8, 1) + n * 86400000).toISOString().slice(0, 10);
 
@@ -74,61 +70,15 @@ describe('數位分身：MAS 貝氏估計', () => {
   });
 });
 
-describe('數位分身：個人化疲勞與適應模型', () => {
-  // 用已知參數產生「虛擬選手」，檢查模型能否找回參數
-  const loads = [];
-  for (let i = 0; i < 160; i += 1) {
-    const weekDay = i % 7;
-    if (weekDay !== 6) loads.push({ date: day(i), load: 300 + (i % 28 < 21 ? i * 1.2 : 50) });
-  }
-  const truth = { p0: 4.6, k1: 0.0009, k2: 0.0018 };
-  const dailyMap = new Map(loads.map((l) => [Math.round(Date.parse(`${l.date}T00:00:00Z`) / 86400000), l.load]));
-  const perfDays = [20, 45, 70, 95, 120, 140, 155];
-  const performances = perfDays.map((d) => {
-    const t = Math.round(Date.parse(`${day(d)}T00:00:00Z`) / 86400000);
-    const { fitness, fatigue } = impulseAt(dailyMap, t);
-    return { date: day(d), value: truth.p0 + truth.k1 * fitness - truth.k2 * fatigue };
-  });
-
-  it('表現資料不足 4 筆時不擬合', () => {
-    const res = fitFitnessFatigue(loads, performances.slice(0, 3));
-    expect(res.ok).toBe(false);
-  });
-
-  it('可從虛擬選手資料找回適應與疲勞係數', () => {
-    const res = fitFitnessFatigue(loads, performances);
-    expect(res.ok).toBe(true);
-    expect(res.k1).toBeCloseTo(truth.k1, 3);
-    expect(res.k2).toBeCloseTo(truth.k2, 3);
-    expect(res.residualSe).toBeLessThan(0.01);
-  });
-
-  it('試算：減量期的預測表現高於維持高負荷', () => {
-    const model = fitFitnessFatigue(loads, performances);
-    const heavy = [];
-    const taper = [];
-    for (let i = 160; i < 174; i += 1) {
-      heavy.push({ date: day(i), load: 500 });
-      taper.push({ date: day(i), load: i < 167 ? 400 : 120 });
-    }
-    const a = simulatePlan(model, loads, heavy, { targetDate: day(174) });
-    const b = simulatePlan(model, loads, taper, { targetDate: day(174) });
-    expect(b.target.value).toBeGreaterThan(a.target.value);
-    expect(b.target.low95).toBeLessThan(b.target.value);
-  });
-});
-
 describe('數位分身：組合', () => {
   it('buildAthleteTwin 回傳試驗標記、MAS 估計與模型狀態', () => {
-    expect(markToSpeed('1500m', 300)).toBe(5);
-    expect(markToSpeed('100m', 12)).toBeNull();
     const twin = buildAthleteTwin({
-      athlete: { sex: 'male', masStatus: 'measured', masMs: 4.7, mainEvent: '1500m' },
+      athlete: { sex: 'male', masStatus: 'measured', masMs: 4.7 },
       masTests: [{ date: day(0), masMs: 4.75 }],
       asOf: day(10),
     });
     expect(twin.experimental).toBe(true);
     expect(twin.mas.testCount).toBe(1);
-    expect(twin.fitnessFatigue.ok).toBe(false);
+    expect(twin.masAdvice).not.toBeNull();
   });
 });

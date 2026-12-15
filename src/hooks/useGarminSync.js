@@ -17,6 +17,7 @@ import {
   rawSyncRecordToAppLog,
   requestGarminSync,
 } from '../lib/garminSyncService';
+import { reportCloudWriteFailure } from '../services/cloudWriteMonitor';
 
 export function useGarminSync({
   athletes,
@@ -106,7 +107,7 @@ export function useGarminSync({
           isUuid(target.id)
         ) {
           if (Array.isArray(result.activities) && result.activities.length > 0) {
-            upsertTrainingLogsBatch(target.id, result.activities).catch(() => {});
+            upsertTrainingLogsBatch(target.id, result.activities).catch(reportCloudWriteFailure('訓練紀錄'));
           }
           insertSyncAuditLog({
             athlete_id: target.id,
@@ -116,7 +117,7 @@ export function useGarminSync({
             skipped_count: result.skippedCount ?? 0,
             warning_count: result.warningCount ?? 0,
             items: Array.isArray(result.auditItems) ? result.auditItems : [],
-          }).catch(() => {});
+          }).catch(reportCloudWriteFailure('同步稽核紀錄'));
         }
 
         const report = {
@@ -209,7 +210,7 @@ export function useGarminSync({
         if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(target.id)) {
           Promise.all(
             externalIds.map((extId) => softDeleteTrainingLogCloud(target.id, { externalId: extId }))
-          ).catch(() => {});
+          ).catch(reportCloudWriteFailure('刪除訓練紀錄'));
         }
       }
       setActiveSyncAuditReport((prev) =>
@@ -241,7 +242,7 @@ export function useGarminSync({
             trashEntries.forEach((e) => removeFromTrash?.(e.trashKey));
             if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(target.id)) {
               await Promise.all(
-                removedLogs.map((lg) => restoreTrainingLogCloud(target.id, lg).catch(() => {}))
+                removedLogs.map((lg) => restoreTrainingLogCloud(target.id, lg).catch(reportCloudWriteFailure('還原訓練紀錄')))
               );
             }
           },
@@ -273,7 +274,7 @@ export function useGarminSync({
         setAthletes((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
 
         if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(target.id)) {
-          updateTrainingLogByRef(target.id, { externalId }, patch).catch(() => {});
+          updateTrainingLogByRef(target.id, { externalId }, patch).catch(reportCloudWriteFailure('訓練紀錄'));
         }
       }
       setActiveSyncAuditReport((prev) =>
@@ -333,7 +334,7 @@ export function useGarminSync({
       setAthletes((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
 
       if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(target.id)) {
-        upsertTrainingLogsBatch(target.id, [rawRec]).catch(() => {});
+        upsertTrainingLogsBatch(target.id, [rawRec]).catch(reportCloudWriteFailure('訓練紀錄'));
       }
 
       setActiveSyncAuditReport((prev) =>

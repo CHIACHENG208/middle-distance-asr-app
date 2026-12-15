@@ -22,6 +22,7 @@ import AssessmentHistoryChart from '../../components/testing/AssessmentHistoryCh
 import SpecialtyAssessmentDrawer from '../../components/testing/SpecialtyAssessmentDrawer';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { todayTaipei } from '../../utils/taipeiDate';
+import { reportCloudWriteFailure } from '../../services/cloudWriteMonitor';
 
 const TEST_TYPES = [
   { id: 'fly30m', label: '30m 飛躍跑 (MSS)', unit: '秒 (s)', placeholder: '如 3.45', lowerIsBetter: true },
@@ -283,7 +284,7 @@ export default function BatchTestingPage() {
       for (const upd of nextSnapshots) {
         await handleInlineUpdateAthlete(upd);
       }
-      await saveAssessmentLogsCloud(cloudLogs).catch(() => {});
+      await saveAssessmentLogsCloud(cloudLogs).catch(reportCloudWriteFailure('測驗紀錄'));
 
       if (nextSnapshots.length > 0 && pushUndo) {
         pushUndo({

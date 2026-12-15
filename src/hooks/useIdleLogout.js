@@ -10,7 +10,7 @@ const IDLE_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
 export async function performSecureClientCleanup() {
   try {
     if (supabase) {
-      await supabase.auth.signOut().catch(() => {});
+      await supabase.auth.signOut().catch(() => {}); // 登出失敗不影響本機清除，刻意不提示
     }
   } catch {
     // ignore

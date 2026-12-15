@@ -21,6 +21,7 @@ import {
   restoreWeeklySheetCloud,
   softDeleteWeeklySheetCloud,
 } from '../services/trashService';
+import { reportCloudWriteFailure } from '../services/cloudWriteMonitor';
 
 /**
  * 任意多選對象週課表核心狀態與雙軌持久化 Hook
@@ -58,7 +59,7 @@ export function useWeeklySheets({
         weeklyHistory: historyOverride ?? weeklyHistory,
         sheets: nextSheets,
         assignments: nextAssignments,
-      }).catch(() => {});
+      }).catch(reportCloudWriteFailure('週課表'));
     },
     [cloudStatus, weeklyPlan, weeklyHistory]
   );
@@ -258,7 +259,7 @@ export function useWeeklySheets({
 
       if (isSupabaseConfigured && cloudStatus === 'connected') {
         if (hasWeeklySheetsSchema) {
-          softDeleteWeeklySheetCloud(sheetId).catch(() => {});
+          softDeleteWeeklySheetCloud(sheetId).catch(reportCloudWriteFailure('刪除週課表'));
         }
         setTimeout(() => mirrorToAppConfig(nextSheetsRef, nextAssignsRef), 0);
       }
@@ -280,12 +281,12 @@ export function useWeeklySheets({
             if (trashEntry) removeFromTrash?.(trashEntry.trashKey);
             if (isSupabaseConfigured && cloudStatus === 'connected') {
               if (hasWeeklySheetsSchema) {
-                await restoreWeeklySheetCloud(targetSheet).catch(() => {});
+                await restoreWeeklySheetCloud(targetSheet).catch(reportCloudWriteFailure('還原週課表'));
                 await syncSheetAssignmentsDb(
                   targetSheet.weekStart,
                   targetSheet.id,
                   removedAssigns.map((a) => a.athleteId)
-                ).catch(() => {});
+                ).catch(reportCloudWriteFailure('週課表指派'));
               }
               setTimeout(() => mirrorToAppConfig(restoredSheets, restoredAssigns), 0);
             }
@@ -294,7 +295,7 @@ export function useWeeklySheets({
             setWeeklySheets((prev) => prev.filter((s) => s.id !== targetSheet.id));
             setWeeklyAssignments((prev) => prev.filter((a) => a.sheetId !== targetSheet.id));
             if (isSupabaseConfigured && cloudStatus === 'connected' && hasWeeklySheetsSchema) {
-              await softDeleteWeeklySheetCloud(targetSheet.id).catch(() => {});
+              await softDeleteWeeklySheetCloud(targetSheet.id).catch(reportCloudWriteFailure('刪除週課表'));
             }
           },
         });

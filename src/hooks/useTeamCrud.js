@@ -29,6 +29,7 @@ import {
   softDeleteWorkoutCloud,
 } from '../services/trashService';
 import { saveAthleteGarminKeySecure } from '../services/garminSecretService';
+import { reportCloudWriteFailure } from '../services/cloudWriteMonitor';
 
 export function useTeamCrud({
   athletes,
@@ -119,13 +120,13 @@ export function useTeamCrud({
           undoFn: async () => {
             setAthletes((prev) => prev.map((a) => (a.id === prevAthlete.id ? prevAthlete : a)));
             if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(prevAthlete.id)) {
-              await upsertAthlete(prevAthlete).catch(() => {});
+              await upsertAthlete(prevAthlete).catch(reportCloudWriteFailure('選手資料'));
             }
           },
           redoFn: async () => {
             setAthletes((prev) => prev.map((a) => (a.id === finalAthlete.id ? finalAthlete : a)));
             if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(finalAthlete.id)) {
-              await upsertAthlete(finalAthlete).catch(() => {});
+              await upsertAthlete(finalAthlete).catch(reportCloudWriteFailure('選手資料'));
             }
           },
         });
@@ -142,7 +143,7 @@ export function useTeamCrud({
       setAthletes((prev) => prev.map((a) => (a.id === normalized.id ? normalized : a)));
       // 選手身分無權直接 UPDATE athletes 列（穿戴開關與金鑰由 athlete-secrets.mjs 透過 service_role 持久化）
       if (!isAthleteSession && isSupabaseConfigured && cloudStatus === 'connected' && isUuid(normalized.id)) {
-        upsertAthlete(normalized).catch(() => {});
+        upsertAthlete(normalized).catch(reportCloudWriteFailure('選手資料'));
       }
     },
     [cloudStatus, isAthleteSession, setAthletes]
@@ -167,7 +168,7 @@ export function useTeamCrud({
       });
 
       if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(id)) {
-        softDeleteAthleteCloud(id).catch(() => {});
+        softDeleteAthleteCloud(id).catch(reportCloudWriteFailure('刪除選手'));
       }
 
       if (pushUndo) {
@@ -177,13 +178,13 @@ export function useTeamCrud({
             setAthletes((prev) => (prev.some((a) => a.id === target.id) ? prev : [...prev, target]));
             if (trashEntry) removeFromTrash?.(trashEntry.trashKey);
             if (isSupabaseConfigured && cloudStatus === 'connected') {
-              await restoreAthleteCloud(target).catch(() => {});
+              await restoreAthleteCloud(target).catch(reportCloudWriteFailure('還原選手'));
             }
           },
           redoFn: async () => {
             setAthletes((prev) => prev.filter((a) => a.id !== target.id));
             if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(target.id)) {
-              await softDeleteAthleteCloud(target.id).catch(() => {});
+              await softDeleteAthleteCloud(target.id).catch(reportCloudWriteFailure('刪除選手'));
             }
           },
         });
@@ -213,17 +214,17 @@ export function useTeamCrud({
           : [...prev, saved]
       );
       setWorkoutEditorState({ open: false, workout: null });
-      if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(saved).catch(() => {});
+      if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(saved).catch(reportCloudWriteFailure('課表'));
       if (prevWorkout && pushUndo) {
         pushUndo({
           label: `已修改課表：${saved.name}`,
           undoFn: async () => {
             setWorkouts((prev) => prev.map((w) => (w.id === prevWorkout.id ? prevWorkout : w)));
-            if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(prevWorkout).catch(() => {});
+            if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(prevWorkout).catch(reportCloudWriteFailure('課表'));
           },
           redoFn: async () => {
             setWorkouts((prev) => prev.map((w) => (w.id === saved.id ? saved : w)));
-            if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(saved).catch(() => {});
+            if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(saved).catch(reportCloudWriteFailure('課表'));
           },
         });
       } else {
@@ -253,7 +254,7 @@ export function useTeamCrud({
       });
 
       if (isSupabaseConfigured && cloudStatus === 'connected') {
-        softDeleteWorkoutCloud(id).catch(() => {});
+        softDeleteWorkoutCloud(id).catch(reportCloudWriteFailure('刪除課表'));
       }
 
       if (pushUndo) {
@@ -263,13 +264,13 @@ export function useTeamCrud({
             setWorkouts((prev) => (prev.some((w) => w.id === target.id) ? prev : [...prev, target]));
             if (trashEntry) removeFromTrash?.(trashEntry.trashKey);
             if (isSupabaseConfigured && cloudStatus === 'connected') {
-              await restoreWorkoutCloud(target).catch(() => {});
+              await restoreWorkoutCloud(target).catch(reportCloudWriteFailure('還原課表'));
             }
           },
           redoFn: async () => {
             setWorkouts((prev) => prev.filter((w) => w.id !== target.id));
             if (isSupabaseConfigured && cloudStatus === 'connected') {
-              await softDeleteWorkoutCloud(target.id).catch(() => {});
+              await softDeleteWorkoutCloud(target.id).catch(reportCloudWriteFailure('刪除課表'));
             }
           },
         });
@@ -345,7 +346,7 @@ export function useTeamCrud({
         (hasGroupsSchema
           ? upsertTrainingGroup(norm)
           : updateCloudAppConfig('custom_groups', nextGroups)
-        ).catch(() => {});
+        ).catch(reportCloudWriteFailure('訓練組別'));
       }
       showToast(`已儲存訓練組別：${norm.name}`);
     },
@@ -364,7 +365,7 @@ export function useTeamCrud({
         (hasGroupsSchema
           ? deleteTrainingGroupDb(groupId)
           : updateCloudAppConfig('custom_groups', nextGroups)
-        ).catch(() => {});
+        ).catch(reportCloudWriteFailure('訓練組別'));
       }
       showToast('已移除自訂組別');
     },

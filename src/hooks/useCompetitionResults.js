@@ -49,7 +49,7 @@ export function useCompetitionResults({
         .then((rows) => {
           if (Array.isArray(rows) && rows.length > 0) setCompetitionResults(rows);
         })
-        .catch(() => {});
+        .catch(() => {}); // 讀取失敗時保留本機快取，刻意不提示
     }
   }, [sessionRole, setCompetitionResults]);
 

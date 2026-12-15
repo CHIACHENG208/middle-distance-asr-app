@@ -10,6 +10,7 @@ import {
 } from '../services/supabaseClient';
 import { usePwaInstall } from '../utils/usePwaInstall';
 import { mergeAppConfigPartial } from '../utils/appConfigMerge';
+import { setCloudWriteNotifier } from '../services/cloudWriteMonitor';
 
 const THEME_STORAGE_KEY = 'asr_theme_mode_v1';
 
@@ -44,11 +45,18 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
       clearTimeout(toastTimerRef.current);
     }
     setToast({ msg, type });
+    // 錯誤訊息停留較久，避免選手或教練沒看到「沒有存到雲端」
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
       toastTimerRef.current = null;
-    }, 3000);
+    }, type === 'error' ? 6000 : 3000);
   }, []);
+
+  // F2：讓各處雲端寫入失敗能彙整成一則提示
+  useEffect(() => {
+    setCloudWriteNotifier(showToast);
+    return () => setCloudWriteNotifier(null);
+  }, [showToast]);
 
   useEffect(() => () => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
