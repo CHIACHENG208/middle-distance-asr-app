@@ -485,9 +485,10 @@ export function dbAthleteToApp(row, logs = []) {
     birthDate: tel.birthDate || row.specialty_metrics?.birthDate || '',
     sex: row.sex || 'male',
     age: Number(row.age) || 14,
-    heightCm: Number(tel.heightCm) || (row.sex === 'female' ? 158 : 168),
-    weightKg: Number(tel.weightKg) || (row.sex === 'female' ? 46 : 54),
-    rhrBaseline: Number(tel.rhrBaseline) || 52,
+    // A3：未量測就是 null，不再以 158／168 cm、46／54 kg、52 bpm 假值填入
+    heightCm: Number(tel.heightCm) > 0 ? Number(tel.heightCm) : null,
+    weightKg: Number(tel.weightKg) > 0 ? Number(tel.weightKg) : null,
+    rhrBaseline: Number(tel.rhrBaseline) > 0 ? Number(tel.rhrBaseline) : null,
     hrMaxMeasured: Number(tel.hrMaxMeasured) > 100 ? Number(tel.hrMaxMeasured) : null,
     cpWatts: Number(tel.cpWatts) || 0,
     mainEvent: row.main_event || '1500m',

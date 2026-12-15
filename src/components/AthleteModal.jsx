@@ -55,12 +55,12 @@ export default function AthleteModal({
   const [grade, setGrade] = useState(base?.grade || '國二');
   const [sex, setSex] = useState(base?.sex || 'male');
   const [age, setAge] = useState(base?.age || 14);
-  const [heightCm, setHeightCm] = useState(base?.heightCm || 168);
-  const [weightKg, setWeightKg] = useState(base?.weightKg || 54);
-  const [rhrBaseline, setRhrBaseline] = useState(base?.rhrBaseline || 52);
+  const [heightCm, setHeightCm] = useState(base?.heightCm || '');
+  const [weightKg, setWeightKg] = useState(base?.weightKg || '');
+  const [rhrBaseline, setRhrBaseline] = useState(base?.rhrBaseline || '');
   const [hrMaxMeasured, setHrMaxMeasured] = useState(base?.hrMaxMeasured || '');
-  const [hrvMean60, setHrvMean60] = useState(base?.hrv?.mean60 || 76);
-  const [hrvSd60, setHrvSd60] = useState(base?.hrv?.sd60 || 10);
+  const [hrvMean60, setHrvMean60] = useState(base?.hrv?.mean60 || '');
+  const [hrvSd60, setHrvSd60] = useState(base?.hrv?.sd60 || '');
   const [cpWatts, setCpWatts] = useState(base?.cpWatts || 260);
 
   const discipline = useMemo(() => getDiscipline(groupId), [groupId]);
@@ -206,9 +206,10 @@ export default function AthleteModal({
       grade,
       sex,
       age: Number(age) || 14,
-      heightCm: Number(heightCm) || 168,
-      weightKg: Number(weightKg) || 54,
-      rhrBaseline: Number(rhrBaseline) || 52,
+      // A3：沒填就存 null（未量測），不再存假值
+      heightCm: Number(heightCm) > 0 ? Number(heightCm) : null,
+      weightKg: Number(weightKg) > 0 ? Number(weightKg) : null,
+      rhrBaseline: Number(rhrBaseline) > 0 ? Number(rhrBaseline) : null,
       hrMaxMeasured: Number(hrMaxMeasured) > 100 ? Number(hrMaxMeasured) : null,
       cpWatts: Number(cpWatts) || 260,
       mainEvent,
@@ -227,9 +228,9 @@ export default function AthleteModal({
       intervalsApiKey: intervalsApiKey.trim(),
       notes: notes.trim(),
       hrv: {
-        ...(base?.hrv || { todayRmssd: Number(hrvMean60) || 72, todayRhr: Number(rhrBaseline) || 46 }),
-        mean60: Number(hrvMean60) || 72,
-        sd60: Number(hrvSd60) || 10,
+        ...(base?.hrv || {}),
+        mean60: Number(hrvMean60) > 0 ? Number(hrvMean60) : null,
+        sd60: Number(hrvSd60) > 0 ? Number(hrvSd60) : null,
       },
     });
     setSaving(true);

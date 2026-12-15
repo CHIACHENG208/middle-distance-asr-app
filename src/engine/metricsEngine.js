@@ -40,6 +40,8 @@ export function normalizeAthleteTelemetry(athlete) {
     sex: athlete.sex || 'male',
     age: Number(athlete.age) > 0 ? Number(athlete.age) : defaultAge,
     heightCm: Number(athlete.heightCm) > 0 ? Number(athlete.heightCm) : 168,
+    // A3：身高是否為實測；成熟度（PHV）判斷只用實測身高，168 只供生物力學估算
+    heightMeasured: Number(athlete.heightCm) > 0,
     weightKg: Number(athlete.weightKg) > 0 ? Number(athlete.weightKg) : isEndurance ? 54 : 58,
     rhrBaseline: Number(athlete.rhrBaseline) > 0 ? Number(athlete.rhrBaseline) : defaultRhr,
     // A3：標示安靜心率是否為實測；未實測時 rhrBaseline 只是 TRIMP／心率區間的估計值，不用於晨間判讀
@@ -1085,7 +1087,7 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     baseReadinessScore: baseReadinessEval.readinessScore,
     redflags: athlete.redflags || athlete.specialtyMetrics?.redflags || {},
     maturity:
-      athlete.age && athlete.heightCm
+      athlete.age && athlete.heightMeasured
         ? { ageYears: athlete.age, heightCm: athlete.heightCm, sex: athlete.sex }
         : null,
     cmjDropPct: athlete.specialtyMetrics?.cmjDropPct ?? null,
