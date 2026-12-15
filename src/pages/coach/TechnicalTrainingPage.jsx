@@ -170,7 +170,7 @@ export default function TechnicalTrainingPage() {
       {/* 目前選手已儲存之場邊標記摘要條（有紀錄才顯示，方便教練一眼檢視） */}
       {currentAthlete && (savedMarks.hurdle || savedMarks.highJump || savedMarks.longJump) && (
         <section className="field-sheet px-4 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs num-precision">
-          <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-track">
+          <div className="inline-flex items-center gap-1.5 font-mono text-[0.625rem] font-bold uppercase tracking-widest text-track">
             <Ruler className="w-3.5 h-3.5" />
             <span>{currentAthlete.name} 已同步至手機的專屬標記</span>
           </div>
@@ -178,7 +178,7 @@ export default function TechnicalTrainingPage() {
             <button
               type="button"
               onClick={() => setActiveTab('hurdle')}
-              className="font-mono text-[11px] text-ink hover:text-track underline-offset-2 hover:underline"
+              className="font-mono text-[0.6875rem] text-ink hover:text-track underline-offset-2 hover:underline"
             >
               欄架：第 {savedMarks.hurdle.heightLevel} 格 ({savedMarks.hurdle.heightCm}cm) ·{' '}
               {savedMarks.hurdle.spacingMeters ? `${Number(savedMarks.hurdle.spacingMeters).toFixed(2)}m` : '待設定'}
@@ -188,7 +188,7 @@ export default function TechnicalTrainingPage() {
             <button
               type="button"
               onClick={() => setActiveTab('highJump')}
-              className="font-mono text-[11px] text-ink hover:text-track underline-offset-2 hover:underline"
+              className="font-mono text-[0.6875rem] text-ink hover:text-track underline-offset-2 hover:underline"
             >
               跳高：{savedMarks.highJump.steps}步 · R={savedMarks.highJump.radius}m / Out={savedMarks.highJump.out}m /
               Back={Number(savedMarks.highJump.back).toFixed(2)}m
@@ -198,7 +198,7 @@ export default function TechnicalTrainingPage() {
             <button
               type="button"
               onClick={() => setActiveTab('longJump')}
-              className="font-mono text-[11px] text-ink hover:text-track underline-offset-2 hover:underline"
+              className="font-mono text-[0.6875rem] text-ink hover:text-track underline-offset-2 hover:underline"
             >
               跳遠 18 步：全長 {Number(savedMarks.longJump.fullDistance).toFixed(2)}m · MARK{' '}
               {Number(savedMarks.longJump.markDistanceFromStart).toFixed(2)}m · CHECK{' '}
@@ -233,7 +233,7 @@ export default function TechnicalTrainingPage() {
               </div>
               <div className="min-w-0">
                 <div
-                  className={`font-mono text-[10px] font-bold tracking-widest uppercase ${
+                  className={`font-mono text-[0.625rem] font-bold tracking-widest uppercase ${
                     active ? 'text-split' : 'text-muted'
                   }`}
                 >
@@ -241,7 +241,7 @@ export default function TechnicalTrainingPage() {
                 </div>
                 <div className="text-sm font-bold leading-snug mt-0.5">{tab.label}</div>
                 <div
-                  className={`text-[11px] mt-0.5 leading-snug ${
+                  className={`text-[0.6875rem] mt-0.5 leading-snug ${
                     active ? 'text-white/70' : 'text-muted'
                   }`}
                 >

@@ -44,7 +44,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
           onChange={(e) => setName(e.target.value)}
           className="h-10 w-full rounded-xs border border-ink/70 bg-surface px-3 text-sm text-ink"
         />
-        {errors.name && <p role="alert" className="text-[12px] font-bold text-track">{errors.name}</p>}
+        {errors.name && <p role="alert" className="text-[0.75rem] font-bold text-track">{errors.name}</p>}
       </label>
 
       <div className="space-y-1">
@@ -80,11 +80,11 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
           }}
           className="h-10 w-full rounded-xs border border-ink/70 bg-surface px-3 font-mono text-sm text-ink"
         />
-        <span className="block text-[11px] text-muted">依種類給建議值，可自行修改。里程會依訓練紀錄自動累加。</span>
-        {errors.maxKm && <p role="alert" className="text-[12px] font-bold text-track">{errors.maxKm}</p>}
+        <span className="block text-[0.6875rem] text-muted">依種類給建議值，可自行修改。里程會依訓練紀錄自動累加。</span>
+        {errors.maxKm && <p role="alert" className="text-[0.75rem] font-bold text-track">{errors.maxKm}</p>}
       </label>
 
-      {saveError && <p role="alert" className="text-[12px] font-bold text-track">{saveError}</p>}
+      {saveError && <p role="alert" className="text-[0.75rem] font-bold text-track">{saveError}</p>}
 
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className="h-9 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-muted">

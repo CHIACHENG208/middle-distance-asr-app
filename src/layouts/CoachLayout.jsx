@@ -11,6 +11,7 @@ import CoachTopBar from './coach/topbar/CoachTopBar';
 import QuickJumpModal from './coach/QuickJumpModal';
 import ForcedPasswordModal from './coach/ForcedPasswordModal';
 import { readLayoutSettings } from './coach/layoutSettings';
+import { useFontScale } from '../theme/useFontScale';
 
 // 教練端外框：側欄、頂部狀態條、主內容與全域浮層。細節都在 coach/ 底下
 export default function CoachLayout() {
@@ -31,6 +32,7 @@ export default function CoachLayout() {
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [swUpdatePending, setSwUpdatePending] = useState(false);
   const { sidebarWidthCls, mainPadCls } = readLayoutSettings(appConfig);
+  useFontScale('coach', appConfig?.font_scale, { apply: true });
 
   useEffect(() => {
     const onKey = (e) => {
@@ -95,7 +97,7 @@ export default function CoachLayout() {
 
         <main className={`flex-1 overflow-y-auto ${mainPadCls} safe-main-pb`}>
           <Outlet />
-          <footer className="no-print mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[11px] text-muted">
+          <footer className="no-print mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[0.6875rem] text-muted">
             <span>{NON_MEDICAL_NOTICE}</span>
             <Link
               to="/legal"

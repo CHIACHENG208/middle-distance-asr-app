@@ -135,6 +135,9 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
           if (nextPartial.ui_mode !== undefined) {
             tasks.push(updateCloudAppConfig('ui_mode', merged.ui_mode));
           }
+          if (nextPartial.font_scale !== undefined) {
+            tasks.push(updateCloudAppConfig('font_scale', merged.font_scale));
+          }
           if (tasks.length > 0) await Promise.all(tasks);
         } catch (err) {
           if (isSchemaMissingError(err)) return true;

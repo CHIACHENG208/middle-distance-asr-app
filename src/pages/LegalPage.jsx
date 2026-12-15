@@ -58,11 +58,11 @@ export default function LegalPage() {
                 <h2 className="font-editorial-title text-base sm:text-lg font-bold text-ink">
                   明德國中田徑隊個人資料蒐集、處理及利用告知事項
                 </h2>
-                <p className="font-mono text-[11px] text-muted mt-0.5">
+                <p className="font-mono text-[0.6875rem] text-muted mt-0.5">
                   條款版本：{LEGAL_POLICY_VERSION} ｜ 適用範圍：明德田徑隊單隊專用系統
                 </p>
               </div>
-              <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-xs bg-turf-tint text-turf border border-turf/35">
+              <span className="font-mono text-[0.6875rem] font-bold px-2.5 py-1 rounded-xs bg-turf-tint text-turf border border-turf/35">
                 FORCE RLS 資料庫級隔離保護
               </span>
             </div>
@@ -74,7 +74,7 @@ export default function LegalPage() {
                   className="p-3.5 rounded-xs bg-paper border border-line space-y-1"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded-xs bg-ink text-white">
+                    <span className="font-mono text-[0.625rem] font-extrabold px-1.5 py-0.5 rounded-xs bg-ink text-white">
                       ART.{sec.code}
                     </span>
                     <h3 className="text-xs sm:text-sm font-extrabold text-ink">{sec.title}</h3>
@@ -95,7 +95,7 @@ export default function LegalPage() {
                 未成年選手法定代理人同意書（紙本簽署留存聯）
               </h2>
             </div>
-            <span className="font-mono text-[11px] font-bold text-muted">
+            <span className="font-mono text-[0.6875rem] font-bold text-muted">
               核對編號：MD-________
             </span>
           </div>

@@ -72,11 +72,11 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
             {est.valid ? (
               <>
                 <div>
-                  <div className="text-[11px] text-muted">推估 1RM（Wathen）</div>
+                  <div className="text-[0.6875rem] text-muted">推估 1RM（Wathen）</div>
                   <div className="font-scoreboard text-2xl font-extrabold text-track">
                     {est.wathen} <span className="text-xs font-bold text-ink">kg</span>
                   </div>
-                  <div className="text-[10px] text-muted">{est.note}（Epley {est.epley} kg）</div>
+                  <div className="text-[0.625rem] text-muted">{est.note}（Epley {est.epley} kg）</div>
                 </div>
                 <button
                   type="button"
@@ -121,7 +121,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                       setTarget1Rm(String(val));
                       setSaveLiftKey(lk.key);
                     }}
-                    className="h-7 rounded-xs border border-line bg-surface px-2 text-[11px] font-bold text-ink hover:border-track"
+                    className="h-7 rounded-xs border border-line bg-surface px-2 text-[0.6875rem] font-bold text-ink hover:border-track"
                   >
                     {currentAthlete.name} {lk.label} {val}kg
                   </button>
@@ -132,7 +132,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                 <select
                   value={saveLiftKey}
                   onChange={(e) => setSaveLiftKey(e.target.value)}
-                  className="h-7 rounded-xs border border-line bg-surface px-1.5 text-[11px] font-bold text-ink"
+                  className="h-7 rounded-xs border border-line bg-surface px-1.5 text-[0.6875rem] font-bold text-ink"
                 >
                   {LIFT_DEFINITIONS.map((lk) => (
                     <option key={lk.key} value={lk.key}>{lk.label}</option>
@@ -141,7 +141,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                 <button
                   type="button"
                   onClick={() => onSaveBenchmark(saveLiftKey, Number(target1Rm))}
-                  className="inline-flex h-7 items-center gap-1 rounded-xs bg-track px-2.5 text-[11px] font-bold text-white hover:bg-track-dark"
+                  className="inline-flex h-7 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
                 >
                   <Save className="h-3 w-3" />寫入選手建檔
                 </button>
@@ -185,7 +185,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-line bg-surface font-mono text-[10px] text-muted">
+              <tr className="border-b border-line bg-surface font-mono text-[0.625rem] text-muted">
                 <th className="px-4 py-2">強度 %1RM</th>
                 <th className="px-4 py-2">對應次數 (RM)</th>
                 <th className="px-4 py-2">訓練目標</th>
@@ -206,7 +206,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                   <td className="px-4 py-2 text-right font-mono text-sm font-extrabold text-track">
                     {row.plateKg !== null ? `${row.plateKg} kg` : '--'}
                   </td>
-                  <td className="px-4 py-2 text-right font-mono text-[11px] text-ink">
+                  <td className="px-4 py-2 text-right font-mono text-[0.6875rem] text-ink">
                     {row.perSideText}
                   </td>
                 </tr>

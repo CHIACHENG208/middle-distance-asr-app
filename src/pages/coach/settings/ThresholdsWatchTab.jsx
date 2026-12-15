@@ -72,7 +72,7 @@ export default function ThresholdsWatchTab() {
               onChange={(e) => setThresholds((prev) => ({ ...prev, [f.key]: e.target.value }))}
               className="h-10 w-full rounded border border-line bg-paper px-3 font-mono font-bold text-ink outline-none focus:border-track focus:bg-surface"
             />
-            <span className="block text-[11px] text-muted">{f.hint}</span>
+            <span className="block text-[0.6875rem] text-muted">{f.hint}</span>
           </label>
         ))}
       </div>

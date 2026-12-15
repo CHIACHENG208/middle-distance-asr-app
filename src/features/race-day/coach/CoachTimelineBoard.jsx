@@ -91,7 +91,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-muted">
+                    <div className="flex flex-wrap items-center gap-3 font-mono text-[0.6875rem] text-muted">
                       <span>熱身 {firstWarmup}</span>
                       <span>
                         檢錄 <strong className="text-ink">{item.times.checkinTime || '--:--'}</strong>
@@ -103,7 +103,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                       </span>
                     </div>
                     {item.plan?.coach_note && (
-                      <div className="text-[11px] text-turf font-bold">教練提醒：{item.plan.coach_note}</div>
+                      <div className="text-[0.6875rem] text-turf font-bold">教練提醒：{item.plan.coach_note}</div>
                     )}
                   </div>
 

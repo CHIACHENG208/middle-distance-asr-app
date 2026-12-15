@@ -204,7 +204,7 @@ export default function ConsentStatusModal({
         <div className="track-lane-bar shrink-0" />
         <div className="px-5 safe-top sm:pt-4 pb-3.5 bg-ink text-white flex items-center justify-between gap-2 shrink-0 border-b-2 border-track">
           <div>
-            <div className="text-[11px] font-bold text-split">
+            <div className="text-[0.6875rem] font-bold text-split">
               家長同意書與個資管理（{LEGAL_POLICY_VERSION}）
             </div>
             <h2 className="font-editorial-title text-base sm:text-lg font-bold mt-0.5">
@@ -244,7 +244,7 @@ export default function ConsentStatusModal({
 
             {activeConsent && (
               <div className="p-3 rounded-xs bg-surface border border-line flex flex-wrap items-center justify-between gap-2">
-                <div className="space-y-0.5 font-mono text-[11px] text-ink">
+                <div className="space-y-0.5 font-mono text-[0.6875rem] text-ink">
                   <div>
                     法定代理人：<strong>{activeConsent.guardian_name}</strong>（{activeConsent.guardian_relation}）
                     {activeConsent.paper_ref_no ? ` ｜ 紙本編號：${activeConsent.paper_ref_no}` : ''}
@@ -349,7 +349,7 @@ export default function ConsentStatusModal({
               <KeyRound className="w-4 h-4 text-track" />
               <span>選手 PIN 碼安全重設</span>
             </div>
-            <p className="text-[11px] text-muted">
+            <p className="text-[0.6875rem] text-muted">
               若選手忘記個人 PIN 碼或遺失手機，可由此清除舊 PIN 並登出所有裝置，之後選手於登入頁點選自己名字即可重新自訂新 PIN 碼。
             </p>
             <div className="flex flex-wrap items-center gap-2">

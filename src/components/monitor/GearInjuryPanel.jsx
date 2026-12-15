@@ -48,7 +48,7 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
           <h3 className="font-editorial-title text-base font-bold text-ink">
             訓練不適與負荷調整紀錄
           </h3>
-          <p className="text-[11px] text-muted mt-0.5">{NO_MEDICAL_RECORD_PLACEHOLDER}</p>
+          <p className="text-[0.6875rem] text-muted mt-0.5">{NO_MEDICAL_RECORD_PLACEHOLDER}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-xs p-3.5 rounded-xs bg-paper border border-line">
@@ -165,7 +165,7 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
             </div>
           ))}
 
-          <div className="p-2.5 rounded-xs bg-paper border border-line text-[11px] text-muted leading-relaxed">
+          <div className="p-2.5 rounded-xs bg-paper border border-line text-[0.6875rem] text-muted leading-relaxed">
             {NON_MEDICAL_NOTICE}
           </div>
 
@@ -202,7 +202,7 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <span className="text-xs sm:text-sm font-extrabold text-ink">{shoe.name}</span>
-                    <span className="ml-2 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-xs bg-surface border border-line text-muted">
+                    <span className="ml-2 font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-surface border border-line text-muted">
                       {shoe.type === 'spike' ? '田徑釘鞋' : shoe.type === 'tempo' ? '間歇／節奏鞋' : '日常慢跑鞋'}
                     </span>
                   </div>
@@ -230,7 +230,7 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
                         ),
                       })
                     }
-                    className="px-2 py-0.5 rounded-xs bg-surface border border-line text-[11px] font-bold text-ink hover:bg-subtle"
+                    className="px-2 py-0.5 rounded-xs bg-surface border border-line text-[0.6875rem] font-bold text-ink hover:bg-subtle"
                   >
                     +5km
                   </button>

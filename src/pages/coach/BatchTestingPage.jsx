@@ -510,7 +510,7 @@ export default function BatchTestingPage() {
 
           <div className="max-h-[520px] overflow-y-auto">
             <table className="w-full text-xs text-left">
-              <thead className="sticky top-0 bg-paper text-muted font-mono text-[10px] uppercase font-bold border-b border-line">
+              <thead className="sticky top-0 bg-paper text-muted font-mono text-[0.625rem] uppercase font-bold border-b border-line">
                 <tr>
                   <th className="px-3 py-2">座號 / 姓名</th>
                   <th className="px-3 py-2">組別</th>
@@ -532,12 +532,12 @@ export default function BatchTestingPage() {
                     >
                       <td className="px-3 py-2 font-bold text-ink whitespace-nowrap">
                         {ath.classSeat && (
-                          <span className="text-[10px] text-muted font-mono mr-1.5">
+                          <span className="text-[0.625rem] text-muted font-mono mr-1.5">
                             {ath.classSeat}
                           </span>
                         )}
                         {ath.name}
-                        <span className="ml-1 text-[10px] text-muted">{ath.grade}</span>
+                        <span className="ml-1 text-[0.625rem] text-muted">{ath.grade}</span>
                       </td>
                       <td className="px-3 py-2 text-muted whitespace-nowrap">
                         {groupMap.get(ath.groupId || 'distance') || '中長跑'}
@@ -555,14 +555,14 @@ export default function BatchTestingPage() {
                       </td>
                       <td className="px-3 py-2">
                         {!check ? (
-                          <span className="text-[11px] text-muted">點列看曲線</span>
+                          <span className="text-[0.6875rem] text-muted">點列看曲線</span>
                         ) : check.ok ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-turf">
+                          <span className="inline-flex items-center gap-1 font-mono text-[0.6875rem] font-bold text-turf">
                             <Check className="w-3.5 h-3.5 shrink-0" />
                             {check.displaySummary}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-track">
+                          <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-track">
                             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                             {check.error}
                           </span>

@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Moon, Smartphone, Sun, Trash2 } from 'lucide-react';
 import { useApp } from '../../../contexts/AppContext';
+import FontScalePicker from '../../../components/common/FontScalePicker';
 
-// 側欄底部工具：垃圾桶、預覽選手端、深淺色、安裝捷徑、登出
+// 側欄底部工具：垃圾桶、預覽選手端、文字大小、深淺色、安裝捷徑、登出
 export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate }) {
-  const { trashCount, setTrashDrawerOpen, darkMode, setDarkMode, handleInstallClick, logout } = useApp();
+  const { trashCount, setTrashDrawerOpen, darkMode, setDarkMode, handleInstallClick, logout, appConfig } = useApp();
   const navigate = useNavigate();
   return (
         <div
@@ -21,14 +22,14 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
             title="開啟垃圾桶（軟刪除 30 天還原）"
             className={`w-full h-8 ${
               collapsedView ? 'px-0 justify-center' : 'px-2.5 justify-between'
-            } rounded-xs bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-white/90 flex items-center gap-1.5 transition`}
+            } rounded-xs bg-white/10 hover:bg-white/15 border border-white/15 text-[0.6875rem] font-bold text-white/90 flex items-center gap-1.5 transition`}
           >
             <span className="inline-flex items-center gap-1.5 truncate">
               <Trash2 className="w-3.5 h-3.5 text-track shrink-0" />
               {!collapsedView && <span className="truncate">垃圾桶</span>}
             </span>
             {trashCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-xs bg-track text-white font-mono text-[10px] font-bold">
+              <span className="px-1.5 py-0.5 rounded-xs bg-track text-white font-mono text-[0.625rem] font-bold">
                 {trashCount}
               </span>
             )}
@@ -41,14 +42,15 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
                 onNavigate?.();
                 navigate('/athlete/today');
               }}
-              className="w-full h-8 px-2.5 rounded-xs bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-split flex items-center justify-center gap-1.5 transition"
+              className="w-full h-8 px-2.5 rounded-xs bg-white/10 hover:bg-white/15 border border-white/15 text-[0.6875rem] font-bold text-split flex items-center justify-center gap-1.5 transition"
             >
               <Smartphone className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">預覽選手端介面</span>
             </button>
           )}
 
-          <div className={`grid ${collapsedView ? 'grid-cols-1' : 'grid-cols-3'} gap-1`}>
+          <div className={`grid ${collapsedView ? 'grid-cols-1' : 'grid-cols-4'} gap-1`}>
+            <FontScalePicker side="coach" fontScaleConfig={appConfig?.font_scale} placement="up" align="left" className="h-8" />
             <button
               type="button"
               onClick={() => setDarkMode((v) => !v)}
@@ -65,7 +67,7 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="h-8 rounded-xs bg-white/10 hover:bg-white/20 text-white/85 flex items-center justify-center font-mono text-[11px] font-bold"
+                className="h-8 rounded-xs bg-white/10 hover:bg-white/20 text-white/85 flex items-center justify-center font-mono text-[0.6875rem] font-bold"
                 title="安裝離線捷徑"
               >
                 PWA

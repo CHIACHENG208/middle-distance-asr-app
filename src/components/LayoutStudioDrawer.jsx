@@ -240,7 +240,7 @@ export default function LayoutStudioDrawer({
                 教練工作區與排印設定
               </h2>
             </div>
-            <p className="font-mono text-[11px] text-white/65 mt-0.5">
+            <p className="font-mono text-[0.6875rem] text-white/65 mt-0.5">
               即時預覽生效 · 同步至 Supabase 與本機
             </p>
           </div>
@@ -248,7 +248,7 @@ export default function LayoutStudioDrawer({
             <button
               type="button"
               onClick={resetStudioDefaults}
-              className="inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-xs bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white/85"
+              className="inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-xs bg-white/10 hover:bg-white/20 text-[0.6875rem] font-bold text-white/85"
               title="還原預設版面與門檻"
             >
               <RotateCcw className="w-3 h-3" />
@@ -291,7 +291,7 @@ export default function LayoutStudioDrawer({
                   className="p-2.5 rounded-xs border border-line bg-surface hover:border-track hover:bg-track-tint text-left transition"
                 >
                   <div className="font-bold text-ink">{tpl.label}</div>
-                  <div className="text-[10px] text-muted mt-0.5 line-clamp-2">{tpl.desc}</div>
+                  <div className="text-[0.625rem] text-muted mt-0.5 line-clamp-2">{tpl.desc}</div>
                 </button>
               ))}
             </div>
@@ -304,7 +304,7 @@ export default function LayoutStudioDrawer({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-muted mb-1">
+              <label className="block text-[0.6875rem] font-bold text-muted mb-1">
                 左側導覽與選手選單寬度
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -330,7 +330,7 @@ export default function LayoutStudioDrawer({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-muted mb-1">
+              <label className="block text-[0.6875rem] font-bold text-muted mb-1">
                 頂部選手核心狀態條
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -356,7 +356,7 @@ export default function LayoutStudioDrawer({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-muted mb-1">
+              <label className="block text-[0.6875rem] font-bold text-muted mb-1">
                 主畫面與表格留白密度
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -519,7 +519,7 @@ export default function LayoutStudioDrawer({
                   }
                   className="w-full accent-[#C83E2B] mt-1"
                 />
-                <div className="flex justify-between text-[10px] text-muted">
+                <div className="flex justify-between text-[0.625rem] text-muted">
                   <span>40（寬鬆冬訓期）</span>
                   <span>預設 60 分</span>
                   <span>80（嚴格賽前調整）</span>
@@ -592,7 +592,7 @@ export default function LayoutStudioDrawer({
                       ) : (
                         <Square className="w-3.5 h-3.5 text-muted shrink-0" />
                       )}
-                      <span className="truncate text-[11px]">{opt.label}</span>
+                      <span className="truncate text-[0.6875rem]">{opt.label}</span>
                     </button>
                   );
                 })}

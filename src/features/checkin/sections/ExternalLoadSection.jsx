@@ -49,7 +49,7 @@ function JumpsLoad({ draft, patch, external, plannedRef }) {
           <div key={p.id} className="flex items-center justify-between gap-2 rounded-xs border border-line bg-paper p-2.5">
             <div className="min-w-0">
               <div className="font-bold text-ink">{p.label}</div>
-              <div className="font-mono text-[10px] text-muted">
+              <div className="font-mono text-[0.625rem] text-muted">
                 每組 {p.defaultContacts} 觸地 × WF {p.wf}
               </div>
             </div>
@@ -104,7 +104,7 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
       <div className="grid max-w-[540px] grid-cols-2 gap-2 text-xs sm:grid-cols-4">
         {SPRINT_FIELDS.map((f) => (
           <label key={f.key} className="space-y-1">
-            <span className="text-[11px] font-bold text-muted">{f.label}</span>
+            <span className="text-[0.6875rem] font-bold text-muted">{f.label}</span>
             <input
               type="number"
               min="0"

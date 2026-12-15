@@ -36,7 +36,7 @@ export default function HooperSection({ draft, patch, errors, showErrors }) {
                   </button>
                 ))}
               </div>
-              <div className="flex justify-between text-[11px] text-muted">
+              <div className="flex justify-between text-[0.6875rem] text-muted">
                 <span>{item.lowLabel}</span>
                 <span>{item.highLabel}</span>
               </div>

@@ -30,7 +30,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
     <aside className="rounded-xs border border-line bg-paper p-3.5 space-y-3 text-xs num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
         <span className="font-bold text-ink">即時處方換算與 LINE 預覽</span>
-        <label className="inline-flex items-center gap-1 text-[11px] font-bold text-sand cursor-pointer">
+        <label className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-sand cursor-pointer">
           <input
             type="checkbox"
             checked={simFatigued}
@@ -57,21 +57,21 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
 
       <div className="grid grid-cols-3 gap-1.5 text-center">
         <div className="rounded-xs border border-line bg-surface p-2">
-          <div className="text-[10px] text-muted">預估時間</div>
+          <div className="text-[0.625rem] text-muted">預估時間</div>
           <div className="font-scoreboard text-base font-bold text-ink">{summary.estMinutes} 分</div>
         </div>
         <div className="rounded-xs border border-line bg-surface p-2">
-          <div className="text-[10px] text-muted">計畫跑量</div>
+          <div className="text-[0.625rem] text-muted">計畫跑量</div>
           <div className="font-scoreboard text-base font-bold text-ink">{summary.plannedKm} km</div>
         </div>
         <div className="rounded-xs border border-line bg-surface p-2">
-          <div className="text-[10px] text-muted">預估負荷</div>
+          <div className="text-[0.625rem] text-muted">預估負荷</div>
           <div className="font-scoreboard text-base font-bold text-track">{summary.plannedSrpeAu} AU</div>
         </div>
       </div>
 
       {(summary.plannedHssd90 > 0 || summary.plannedPvl > 0) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-line bg-surface px-2.5 py-1.5 font-mono text-[0.6875rem]">
           {summary.plannedHssd90 > 0 && <span>HSSD_90：{summary.plannedHssd90} m</span>}
           {summary.plannedPvl > 0 && (
             <span className={summary.exceedsPhvCap ? 'font-bold text-track' : 'text-ink'}>
@@ -88,7 +88,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
         </div>
       )}
 
-      <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xs border border-line bg-surface p-2.5 font-mono text-[11px] leading-relaxed text-ink">
+      <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xs border border-line bg-surface p-2.5 font-mono text-[0.6875rem] leading-relaxed text-ink">
         {lineText}
       </pre>
 

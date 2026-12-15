@@ -5,7 +5,7 @@ export default function CopyFieldRow({ entry, value, onChange, onReset }) {
 
   return (
     <div className="space-y-1.5 border-b border-line py-2.5">
-      <div className="flex items-center justify-between text-[11px] text-muted">
+      <div className="flex items-center justify-between text-[0.6875rem] text-muted">
         <span>預設：{entry.default}</span>
         <span className={over ? 'font-bold text-track' : 'font-mono'}>
           {trimmedLen}/{entry.max}

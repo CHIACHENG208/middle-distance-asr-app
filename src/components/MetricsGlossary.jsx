@@ -98,7 +98,7 @@ export default function MetricsGlossary({ athlete, thresholds = {} }) {
 
         {/* 依項目分色篩選膠囊 */}
         <div className="space-y-1.5">
-          <div className="text-[11px] font-bold text-muted">依項目組別分色篩選</div>
+          <div className="text-[0.6875rem] font-bold text-muted">依項目組別分色篩選</div>
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
@@ -143,7 +143,7 @@ export default function MetricsGlossary({ athlete, thresholds = {} }) {
           <button
             type="button"
             onClick={() => setSelectedCat('all')}
-            className={`px-2.5 h-7 rounded-xs text-[11px] font-bold border transition ${
+            className={`px-2.5 h-7 rounded-xs text-[0.6875rem] font-bold border transition ${
               selectedCat === 'all'
                 ? 'bg-ink text-white border-ink'
                 : 'bg-paper text-muted border-line hover:text-ink'
@@ -156,7 +156,7 @@ export default function MetricsGlossary({ athlete, thresholds = {} }) {
               key={cat.id}
               type="button"
               onClick={() => setSelectedCat(cat.id)}
-              className={`px-2.5 h-7 rounded-xs text-[11px] font-bold border transition ${
+              className={`px-2.5 h-7 rounded-xs text-[0.6875rem] font-bold border transition ${
                 selectedCat === cat.id
                   ? 'bg-track text-white border-track'
                   : 'bg-surface text-muted border-line hover:text-ink'
@@ -185,16 +185,16 @@ export default function MetricsGlossary({ athlete, thresholds = {} }) {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="font-mono text-base font-extrabold text-ink">{metric.code}</span>
                       <span
-                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-xs border ${theme.badge}`}
+                        className={`text-[0.625rem] font-extrabold px-2 py-0.5 rounded-xs border ${theme.badge}`}
                       >
                         {theme.short}
                       </span>
-                      <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-xs bg-subtle text-muted">
+                      <span className="font-mono text-[0.6875rem] font-semibold px-2 py-0.5 rounded-xs bg-subtle text-muted">
                         {metric.unit}
                       </span>
                     </div>
                     <h3 className="text-xs font-bold text-ink mt-1">{metric.name}</h3>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted mt-0.5">
+                    <div className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-muted mt-0.5">
                       <span>{catMeta?.label}</span>
                       {metric.equipment && (
                         <span className="inline-flex items-center gap-1 text-muted font-semibold">
@@ -212,7 +212,7 @@ export default function MetricsGlossary({ athlete, thresholds = {} }) {
                   >
                     <div className="text-xs font-extrabold leading-tight">{live.value}</div>
                     {live.sub && (
-                      <div className="text-[10px] font-medium opacity-85 mt-0.5 max-w-[140px] truncate">
+                      <div className="text-[0.625rem] font-medium opacity-85 mt-0.5 max-w-[140px] truncate">
                         {live.sub}
                       </div>
                     )}
@@ -226,7 +226,7 @@ export default function MetricsGlossary({ athlete, thresholds = {} }) {
                   </div>
                   <div className="p-2.5 rounded-xs bg-paper border border-line">
                     <div className="font-bold text-ink">計算公式</div>
-                    <p className="text-ink font-mono text-[11px] mt-0.5 break-words">
+                    <p className="text-ink font-mono text-[0.6875rem] mt-0.5 break-words">
                       {metric.formula}
                     </p>
                   </div>

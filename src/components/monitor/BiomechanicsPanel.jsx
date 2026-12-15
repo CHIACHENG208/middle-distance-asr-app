@@ -25,7 +25,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
 
       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-xs">
         <div>
-          <label className="block text-[11px] text-muted font-bold mb-0.5">測試配速 (mm:ss)</label>
+          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">測試配速 (mm:ss)</label>
           <input
             key={bio.paceSecPerKm}
             type="text"
@@ -38,7 +38,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
           />
         </div>
         <div>
-          <label className="block text-[11px] text-muted font-bold mb-0.5">步頻 (spm)</label>
+          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">步頻 (spm)</label>
           <input
             type="number"
             value={bio.cadenceSpm}
@@ -47,7 +47,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
           />
         </div>
         <div>
-          <label className="block text-[11px] text-muted font-bold mb-0.5">觸地 GCT (ms)</label>
+          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">觸地 GCT (ms)</label>
           <input
             type="number"
             value={bio.gctMs}
@@ -56,7 +56,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
           />
         </div>
         <div>
-          <label className="block text-[11px] text-muted font-bold mb-0.5">左腳觸地 (%)</label>
+          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">左腳觸地 (%)</label>
           <input
             type="number"
             step="0.1"
@@ -66,7 +66,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
           />
         </div>
         <div>
-          <label className="block text-[11px] text-muted font-bold mb-0.5">垂直振幅 VO (cm)</label>
+          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">垂直振幅 VO (cm)</label>
           <input
             type="number"
             step="0.1"
@@ -76,7 +76,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
           />
         </div>
         <div>
-          <label className="block text-[11px] text-muted font-bold mb-0.5">跑步功率 (W)</label>
+          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">跑步功率 (W)</label>
           <input
             type="number"
             value={bio.powerW}
@@ -88,30 +88,30 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
         <div className="p-3 rounded-xs bg-paper border border-line">
-          <div className="text-[11px] text-muted font-bold">自動換算步幅 Stride</div>
+          <div className="text-[0.6875rem] text-muted font-bold">自動換算步幅 Stride</div>
           <div className="font-scoreboard text-xl font-extrabold text-ink">{biomechanics.strideM} m</div>
-          <div className="font-mono text-[11px] text-muted">步頻 {biomechanics.cadenceSpm} spm</div>
+          <div className="font-mono text-[0.6875rem] text-muted">步頻 {biomechanics.cadenceSpm} spm</div>
         </div>
         <div className={`p-3 rounded-xs border ${STATUS_PILL[biomechanics.vrStatus]}`}>
-          <div className="text-[11px] font-bold">VR % 垂直步幅比</div>
+          <div className="text-[0.6875rem] font-bold">VR % 垂直步幅比</div>
           <div className="font-scoreboard text-xl font-extrabold">{biomechanics.vrPct}%</div>
-          <div className="text-[11px] font-semibold">{biomechanics.vrLabel}</div>
+          <div className="text-[0.6875rem] font-semibold">{biomechanics.vrLabel}</div>
         </div>
         <div className="p-3 rounded-xs bg-ink text-white border border-ink">
-          <div className="text-[11px] font-bold text-white/75">LSS / k_leg 下肢剛度</div>
+          <div className="text-[0.6875rem] font-bold text-white/75">LSS / k_leg 下肢剛度</div>
           <div className="font-scoreboard text-xl font-extrabold text-split">
             {biomechanics.kLegKnM ? `${biomechanics.kLegKnM} kN/m` : '--'}
           </div>
-          <div className="font-mono text-[11px] text-white/75">
+          <div className="font-mono text-[0.6875rem] text-white/75">
             峰值力 {biomechanics.fMaxN ?? '--'} N｜滯空 {biomechanics.tfMs} ms
           </div>
         </div>
         <div className={`p-3 rounded-xs border ${STATUS_PILL[biomechanics.gctBalStatus]}`}>
-          <div className="text-[11px] font-bold">觸地平衡 & 相對功率</div>
+          <div className="text-[0.6875rem] font-bold">觸地平衡 & 相對功率</div>
           <div className="font-mono text-sm font-extrabold">
             {biomechanics.gctBalanceLeftPct}% / {biomechanics.gctBalanceRightPct}%
           </div>
-          <div className="font-mono text-[11px] font-semibold">
+          <div className="font-mono text-[0.6875rem] font-semibold">
             {biomechanics.wPerKg} W/kg{biomechanics.pctCp ? ` (${biomechanics.pctCp}% CP)` : ''}
           </div>
         </div>

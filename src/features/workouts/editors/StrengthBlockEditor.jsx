@@ -148,7 +148,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
                     <select
                       value={it.refLift || ''}
                       onChange={(e) => updateItem(idx, { refLift: e.target.value })}
-                      className="h-8 flex-1 rounded-xs border border-line bg-paper px-1 text-[11px] text-ink"
+                      className="h-8 flex-1 rounded-xs border border-line bg-paper px-1 text-[0.6875rem] text-ink"
                     >
                       <option value="">近似RM</option>
                       {LIFT_DEFINITIONS.map((l) => (
@@ -176,7 +176,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
               </div>
 
               {isOpen && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-t border-line pt-2 text-[11px]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-t border-line pt-2 text-[0.6875rem]">
                   <label className="inline-flex items-center gap-1.5 font-bold text-ink cursor-pointer">
                     <input
                       type="checkbox"

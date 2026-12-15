@@ -76,7 +76,7 @@ export default function SchemaHealthPanel() {
             >
               <div className="min-w-0">
                 <div className="font-bold truncate">{item.label}</div>
-                <div className="font-mono text-[10px] text-muted mt-0.5">
+                <div className="font-mono text-[0.625rem] text-muted mt-0.5">
                   {item.ready ? '雲端原生表運行中' : `請於 SQL Editor 執行 ${item.sqlHint}`}
                 </div>
               </div>

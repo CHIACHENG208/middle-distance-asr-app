@@ -22,7 +22,7 @@ export default function AthleteTodayWorkoutCard({
           <h1 className="font-editorial-title text-base font-bold text-ink">
             今日指派課表（{todayMeta.label}）
           </h1>
-          <p className="text-[11px] text-muted">
+          <p className="text-[0.6875rem] text-muted">
             {myWeeklyPlan
               ? `${myWeeklyPlan.title} · 已自動換算本人配速／配重／步點`
               : `本週（${currentWeekStart} 起）尚未發布個人專屬課表`}
@@ -93,11 +93,11 @@ export default function AthleteTodayWorkoutCard({
                     return (
                       <div key={blk.id} className="p-3 rounded-xs bg-surface border border-line space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-xs bg-track-tint text-track border border-track/30">
+                          <span className="text-[0.6875rem] font-bold px-1.5 py-0.5 rounded-xs bg-track-tint text-track border border-track/30">
                             {catLabel}
                           </span>
                           {workout?.code && (
-                            <span className="font-mono text-[11px] font-bold text-muted">
+                            <span className="font-mono text-[0.6875rem] font-bold text-muted">
                               #{workout.code}
                             </span>
                           )}
@@ -114,21 +114,21 @@ export default function AthleteTodayWorkoutCard({
                             checkStorageKey={`mdjh_blk_chk_${currentWeekStart}_${todayKey}_${currentAthlete?.id}_${blk.id}`}
                           />
                         ) : (
-                          <div className="font-mono text-[11px] text-muted num-precision">
+                          <div className="font-mono text-[0.6875rem] text-muted num-precision">
                             {blk.distanceM > 0 ? `${(blk.distanceM / 1000).toFixed(1)} km` : ''}
                             {blk.durationMin > 0 ? ` · 約 ${blk.durationMin} 分鐘` : ''}
                           </div>
                         )}
 
                         {rainBackup && (
-                          <div className="inline-flex items-center gap-1 rounded-xs border border-line bg-paper px-2 py-1 text-[11px] text-muted">
+                          <div className="inline-flex items-center gap-1 rounded-xs border border-line bg-paper px-2 py-1 text-[0.6875rem] text-muted">
                             <CloudRain className="h-3 w-3 text-track" />
                             <span>雨天備案：#{rainBackup.code} {rainBackup.name}</span>
                           </div>
                         )}
 
                         {blk.note && (
-                          <div className="text-[11px] text-sand bg-sand-tint border border-sand/35 px-2 py-1 rounded-xs">
+                          <div className="text-[0.6875rem] text-sand bg-sand-tint border border-sand/35 px-2 py-1 rounded-xs">
                             注意：{blk.note}
                           </div>
                         )}

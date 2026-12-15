@@ -72,7 +72,7 @@ export default function GroupPrescriptionMatrixView({ workout, athletes = [], de
       <div className="overflow-x-auto rounded-xs border border-line bg-surface">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-line bg-paper font-mono text-[10px] text-muted">
+            <tr className="border-b border-line bg-paper font-mono text-[0.625rem] text-muted">
               <th className="sticky left-0 bg-paper px-3 py-2 font-bold text-ink">選手</th>
               {matrix.columns.map((col) => (
                 <th key={col.id} className="px-3 py-2 whitespace-nowrap">

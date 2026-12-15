@@ -70,7 +70,7 @@ export default function PainSection({ draft, patch, errors, showErrors }) {
           )}
 
           <PainEntryForm disabled={painEntries.length >= MAX_PAIN_ENTRIES} onAdd={addEntry} />
-          {limitError && <p role="alert" className="text-[12px] font-bold text-track">{limitError}</p>}
+          {limitError && <p role="alert" className="text-[0.75rem] font-bold text-track">{limitError}</p>}
           <FieldError message={showErrors ? errors.painEntries : undefined} />
 
           <div className="space-y-2 border-l-4 border-track bg-track-tint p-3.5">

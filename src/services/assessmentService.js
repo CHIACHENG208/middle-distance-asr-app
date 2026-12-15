@@ -3,6 +3,7 @@
  * 優先寫入 Supabase assessment_logs，若尚未執行 v3.0 SQL 則同步鏡像於 athletes.telemetry.assessmentHistory
  */
 import { isSchemaMissingError, isUuid, supabase } from './supabaseClient';
+import { toTaipeiDateKey } from '../utils/taipeiDate';
 
 export async function saveAssessmentLogsCloud(records = []) {
   if (!supabase || !Array.isArray(records) || records.length === 0) {
@@ -47,7 +48,7 @@ export async function fetchAthleteAssessmentsCloud(athleteId, testType = null, l
   return (data || []).map((row) => ({
     id: row.id,
     athleteId: row.athlete_id,
-    date: String(row.assessed_at || '').slice(0, 10),
+    date: toTaipeiDateKey(row.assessed_at),
     testType: row.test_type,
     equipmentMeta: row.equipment_meta || {},
     rawPayload: row.raw_payload || {},

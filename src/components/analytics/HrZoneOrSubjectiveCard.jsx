@@ -62,7 +62,7 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
               <h3 className="font-editorial-title text-sm font-bold text-ink">
                 主觀強度 (sRPE) 四區負荷分佈
               </h3>
-              <p className="font-mono text-[11px] text-muted">
+              <p className="font-mono text-[0.6875rem] text-muted">
                 {currentAthlete.name} · CR-10 × 時間
               </p>
             </div>
@@ -89,10 +89,10 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
               >
                 <span className="font-bold text-ink">{z.label}</span>
                 <div className="flex items-center gap-2 font-mono">
-                  <span className="text-[11px] text-muted">
+                  <span className="text-[0.6875rem] text-muted">
                     {z.minutes} min / {z.au} AU
                   </span>
-                  <span className={`px-1.5 py-0.5 rounded-xs font-extrabold text-[11px] ${z.badge}`}>
+                  <span className={`px-1.5 py-0.5 rounded-xs font-extrabold text-[0.6875rem] ${z.badge}`}>
                     {z.pct}%
                   </span>
                 </div>
@@ -113,7 +113,7 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
             <h3 className="font-editorial-title text-sm font-bold text-ink">
               實測心率五區分佈與 80/20 極化檢視
             </h3>
-            <p className="text-[11px] text-muted">
+            <p className="text-[0.6875rem] text-muted">
               依據 {currentAthlete.name} 之 Karvonen 儲備心率區間（HRmax {fullPhysiology.hrMax}／RHR{' '}
               {fullPhysiology.karvonen.rhr} bpm）統計訓練日誌時數
             </p>
@@ -159,15 +159,15 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
                 <div className="flex items-center gap-2">
                   <span className={`w-2.5 h-2.5 rounded-xs ${z.style.dot}`} />
                   <span className="font-bold text-ink">{z.name}</span>
-                  <span className="font-mono text-[11px] text-muted">
+                  <span className="font-mono text-[0.6875rem] text-muted">
                     {z.low}–{z.high} bpm
                   </span>
                 </div>
                 <div className="flex items-center gap-2 font-mono">
-                  <span className="text-[11px] text-muted">
+                  <span className="text-[0.6875rem] text-muted">
                     {z.minutes} min / {z.distKm} km
                   </span>
-                  <span className={`px-1.5 py-0.5 rounded-xs font-extrabold text-[11px] ${z.style.badge}`}>
+                  <span className={`px-1.5 py-0.5 rounded-xs font-extrabold text-[0.6875rem] ${z.style.badge}`}>
                     {z.pct}%
                   </span>
                 </div>

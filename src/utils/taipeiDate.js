@@ -41,3 +41,45 @@ export function addDaysToDateKey(dateKey, days) {
   d.setUTCDate(d.getUTCDate() + (Number(days) || 0));
   return d.toISOString().slice(0, 10);
 }
+
+const dateTimeFormatter = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Taipei',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
+function toValidDate(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const d = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * 資料庫時間戳（UTC）轉成台北時間文字：YYYY-MM-DD HH:mm:ss
+ * withSeconds=false 時為 YYYY-MM-DD HH:mm；shortDate=true 時省略年份（MM-DD HH:mm）。
+ * 無效值回傳 fallback。
+ */
+export function formatTaipeiDateTime(value, { withSeconds = true, shortDate = false, fallback = '-' } = {}) {
+  const d = toValidDate(value);
+  if (!d) return fallback;
+  // sv-SE 輸出 "2026-12-15 08:05:09"
+  const full = dateTimeFormatter.format(d).replace('T', ' ');
+  const [datePart, timePart = ''] = full.split(' ');
+  const time = withSeconds ? timePart : timePart.slice(0, 5);
+  const date = shortDate ? datePart.slice(5) : datePart;
+  return `${date} ${time}`.trim();
+}
+
+/**
+ * 時間戳轉成台北日期（YYYY-MM-DD）。已經是純日期字串的值原樣回傳，避免被時區位移。
+ */
+export function toTaipeiDateKey(value, fallback = '') {
+  if (typeof value === 'string' && DATE_KEY_RE.test(value)) return value;
+  const d = toValidDate(value);
+  return d ? dateFormatter.format(d) : fallback;
+}

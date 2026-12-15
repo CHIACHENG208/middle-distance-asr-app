@@ -14,7 +14,7 @@ export default function NextWeekGuidanceCard({
           <Activity className="w-4 h-4 text-split" />
           <div>
             <h3 className="font-editorial-title text-sm sm:text-base font-bold">下次開立課表之量化調整依據</h3>
-            <p className="text-[11px] text-white/75">
+            <p className="text-[0.6875rem] text-white/75">
               依據 {currentAthlete.name} 之能力輪廓（{effectiveLabel}，主項 {currentAthlete.mainEvent}
               ）與本週訓練比重自動檢核
             </p>
@@ -51,7 +51,7 @@ export default function NextWeekGuidanceCard({
             <div key={idx} className={`p-3.5 rounded-xs border ${style} space-y-1`}>
               <div className="flex flex-wrap items-center gap-2">
                 <Icon className={`w-4 h-4 shrink-0 ${iconCls}`} />
-                <span className="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-xs bg-surface border border-line">
+                <span className="font-mono text-[0.6875rem] font-extrabold px-2 py-0.5 rounded-xs bg-surface border border-line">
                   {item.category}
                 </span>
                 <span className="text-xs sm:text-sm font-extrabold">{item.title}</span>

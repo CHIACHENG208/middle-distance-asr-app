@@ -51,7 +51,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
         <div className="text-xs font-bold text-ink">哪裡痛？</div>
         {INJURY_SITE_GROUPS.map((group) => (
           <div key={group.id} className="space-y-1">
-            <div className="text-[11px] font-bold text-muted">{group.label}</div>
+            <div className="text-[0.6875rem] font-bold text-muted">{group.label}</div>
             <div className="flex flex-wrap gap-1.5">
               {group.sites.map((s) => (
                 <Chip key={s.code} active={siteCode === s.code} disabled={disabled} onClick={() => setSiteCode(s.code)}>
@@ -144,7 +144,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
       >
         加入這個痛點
       </button>
-      {disabled && <p className="text-[11px] text-muted">已達一天上限 {MAX_PAIN_ENTRIES} 筆。</p>}
+      {disabled && <p className="text-[0.6875rem] text-muted">已達一天上限 {MAX_PAIN_ENTRIES} 筆。</p>}
     </div>
   );
 }
@@ -166,5 +166,5 @@ function Chip({ active, disabled, onClick, children }) {
 }
 
 function Err({ children }) {
-  return <p role="alert" className="text-[12px] font-bold text-track">{children}</p>;
+  return <p role="alert" className="text-[0.75rem] font-bold text-track">{children}</p>;
 }

@@ -20,7 +20,7 @@ export default function ReadinessHeaderCard({
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
             <ShieldAlert className="w-4 h-4 shrink-0" />
             <span>身體不適提醒：今天先暫停跑跳</span>
-            <span className="font-mono text-[10px] px-1.5 py-0.5 bg-ink/40 rounded-xs uppercase">
+            <span className="font-mono text-[0.625rem] px-1.5 py-0.5 bg-ink/40 rounded-xs uppercase">
               凌駕準備度分數
             </span>
           </div>
@@ -30,7 +30,7 @@ export default function ReadinessHeaderCard({
             </div>
           ))}
           {orchestratedReadiness?.localRedFlags?.medicalDisclaimer && (
-            <div className="text-[11px] text-white/90 font-medium pl-6 pt-0.5">
+            <div className="text-[0.6875rem] text-white/90 font-medium pl-6 pt-0.5">
               {orchestratedReadiness.localRedFlags.medicalDisclaimer}
             </div>
           )}
@@ -57,10 +57,10 @@ export default function ReadinessHeaderCard({
             }`}
           >
             <span className="text-2xl leading-none">{readinessEval.readinessScore}</span>
-            <span className="font-mono text-[10px] opacity-85 mt-0.5">/ 100</span>
+            <span className="font-mono text-[0.625rem] opacity-85 mt-0.5">/ 100</span>
           </div>
           <div>
-            <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
+            <div className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
               READINESS ASSESSMENT // {analytics.athlete.name} · 警示線 &lt;{' '}
               {readinessEval.alertLine ?? 60}
             </div>
@@ -110,7 +110,7 @@ export default function ReadinessHeaderCard({
               <div className="text-base font-extrabold text-ink mt-0.5">
                 {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
               </div>
-              <div className="text-[11px] text-muted">
+              <div className="text-[0.6875rem] text-muted">
                 個人平均 {hrv.mean60} ms ± {hrv.halfWidth} ms
                 {hrv.rolling7d ? `（7日均 ${hrv.rolling7d}）` : ''}
               </div>
@@ -121,7 +121,7 @@ export default function ReadinessHeaderCard({
               <div className="text-base font-extrabold text-ink mt-0.5">
                 {hooper?.hasData ? `${hooper.total} / 20` : '待填微問卷'}
               </div>
-              <div className="text-[11px] text-muted">{hooper?.label || '4 題身心恢復評估'}</div>
+              <div className="text-[0.6875rem] text-muted">{hooper?.label || '4 題身心恢復評估'}</div>
             </>
           )}
         </div>
@@ -131,14 +131,14 @@ export default function ReadinessHeaderCard({
             {pmc.tsb >= 0 ? '+' : ''}
             {pmc.tsb} AU
           </div>
-          <div className="text-[11px] text-muted">{pmc.tsbLabel}</div>
+          <div className="text-[0.6875rem] text-muted">{pmc.tsbLabel}</div>
         </div>
         <div className="p-3.5">
           <div className="text-muted font-semibold">ACWR 急慢負荷比</div>
           <div className="text-base font-extrabold text-ink mt-0.5">
             {pmc.acwr.toFixed(2)}
           </div>
-          <div className="text-[11px] text-muted">{pmc.acwrLabel}</div>
+          <div className="text-[0.6875rem] text-muted">{pmc.acwrLabel}</div>
         </div>
         <div className="p-3.5">
           <div className="text-muted font-semibold">睡眠與肌肉痠痛</div>
@@ -147,7 +147,7 @@ export default function ReadinessHeaderCard({
               ? `${analytics.athlete.sleep.score ? `${analytics.athlete.sleep.score} 分 · ` : ''}${analytics.athlete.sleep.hours}h`
               : '睡眠待同步'}
           </div>
-          <div className="text-[11px] text-muted">DOMS 痠痛 {subjective.doms} / 5</div>
+          <div className="text-[0.6875rem] text-muted">DOMS 痠痛 {subjective.doms} / 5</div>
         </div>
       </div>
 

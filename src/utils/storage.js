@@ -20,6 +20,7 @@ import {
 } from '../engine/seasonEngine';
 import { migrateLegacyLabels, sanitizeOverrides } from '../features/site-copy/copyModel';
 import { todayTaipei } from './taipeiDate';
+import { normalizeFontScaleConfig } from '../theme/fontScale';
 
 export const STORAGE_KEY = 'md_asr_coach_app_v1';
 export const SCHEMA_VERSION = 9;
@@ -105,6 +106,7 @@ export const DEFAULT_APP_CONFIG = {
   custom_labels: {},
   site_copy: {},
   ui_mode: 'simple',
+  font_scale: { coach: 'md', athlete: 'md' },
   chart_presets: {
     analyticsWindowWeeks: 6,
     analyticsOverlay: 'load', // 'load' | 'ef' | 'doms' | 'readiness'
@@ -320,6 +322,7 @@ export function normalizeAppConfig(raw) {
         ? sanitizeOverrides(src.site_copy)
         : migrateLegacyLabels(src.custom_labels),
     ui_mode: src.ui_mode === 'advanced' ? 'advanced' : 'simple',
+    font_scale: normalizeFontScaleConfig(src.font_scale),
     chart_presets: {
       ...DEFAULT_APP_CONFIG.chart_presets,
       ...(src.chart_presets && typeof src.chart_presets === 'object' ? src.chart_presets : {}),

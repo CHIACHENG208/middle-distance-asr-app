@@ -37,7 +37,7 @@ export default function WeeklyBlockEditorRow({
           <select
             value={blk.category}
             onChange={(e) => onChange({ category: e.target.value })}
-            className={`h-7 px-2 rounded-xs border font-bold text-[11px] ${
+            className={`h-7 px-2 rounded-xs border font-bold text-[0.6875rem] ${
               CATEGORY_BADGE_MAP[blk.category] || 'bg-subtle text-ink border-line'
             }`}
           >
@@ -47,7 +47,7 @@ export default function WeeklyBlockEditorRow({
               </option>
             ))}
           </select>
-          <div className="inline-flex rounded-xs border border-line bg-surface p-0.5 text-[11px] font-bold">
+          <div className="inline-flex rounded-xs border border-line bg-surface p-0.5 text-[0.6875rem] font-bold">
             <button
               type="button"
               onClick={() => onChange({ mode: 'workout' })}
@@ -134,7 +134,7 @@ export default function WeeklyBlockEditorRow({
             <select
               value={blk.intensityType || 'low'}
               onChange={(e) => onChange({ intensityType: e.target.value })}
-              className="sm:col-span-2 h-8 px-1.5 rounded-xs border border-line bg-surface text-ink font-semibold text-[11px]"
+              className="sm:col-span-2 h-8 px-1.5 rounded-xs border border-line bg-surface text-ink font-semibold text-[0.6875rem]"
             >
               {CUSTOM_INTENSITY_OPTIONS.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -157,7 +157,7 @@ export default function WeeklyBlockEditorRow({
                       intensityType: pr.intensityType,
                     })
                   }
-                  className="text-[10px] px-2 py-0.5 rounded-xs bg-surface border border-line hover:border-track text-muted hover:text-ink"
+                  className="text-[0.625rem] px-2 py-0.5 rounded-xs bg-surface border border-line hover:border-track text-muted hover:text-ink"
                 >
                   {pr.label}
                 </button>
@@ -172,7 +172,7 @@ export default function WeeklyBlockEditorRow({
         value={blk.note || ''}
         onChange={(e) => onChange({ note: e.target.value })}
         placeholder="執行注意事項（選填，將同步顯示於選手手機端）"
-        className="w-full h-7 px-2.5 rounded-xs border border-line bg-surface text-ink text-[11px] outline-none focus:border-track"
+        className="w-full h-7 px-2.5 rounded-xs border border-line bg-surface text-ink text-[0.6875rem] outline-none focus:border-track"
       />
     </div>
   );

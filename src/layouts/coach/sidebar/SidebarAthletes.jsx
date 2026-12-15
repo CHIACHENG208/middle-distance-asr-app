@@ -16,7 +16,7 @@ export default function SidebarAthletes({ collapsedView, onNavigate }) {
               if (members.length === 0) return null;
               return (
                 <div key={grp.id} className="space-y-1">
-                  <div className="font-mono text-[9px] font-bold text-white/55 text-center truncate px-0.5">
+                  <div className="font-mono text-[0.5625rem] font-bold text-white/55 text-center truncate px-0.5">
                     {grp.short_name}({members.length})
                   </div>
                   {members.map(({ athlete, phys }) => {
@@ -27,7 +27,7 @@ export default function SidebarAthletes({ collapsedView, onNavigate }) {
                         type="button"
                         onClick={() => setSelectedAthleteId(athlete.id)}
                         title={`${athlete.name}${athlete.classSeat ? ` (${athlete.classSeat})` : ''} · ${grp.short_name} · 準備度 ${phys.readinessEval.readinessScore}/100`}
-                        className={`relative w-full h-8 rounded-xs font-extrabold text-[11px] flex items-center justify-center transition ${
+                        className={`relative w-full h-8 rounded-xs font-extrabold text-[0.6875rem] flex items-center justify-center transition ${
                           selected
                             ? 'bg-track text-white'
                             : 'bg-white/10 text-white/80 hover:bg-white/20'

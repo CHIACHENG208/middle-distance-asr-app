@@ -28,12 +28,12 @@ export default function AthleteReadinessSummaryCard({
             <span>局部骨骼／生長板紅旗警戒：強制暫停高衝擊跑跳</span>
           </div>
           {(orchestratedReadiness?.localRedFlags?.hardTriggers || []).map((msg, i) => (
-            <div key={i} className="text-[11px] text-white/95 pl-5">
+            <div key={i} className="text-[0.6875rem] text-white/95 pl-5">
               • {msg}
             </div>
           ))}
           {orchestratedReadiness?.localRedFlags?.medicalDisclaimer && (
-            <div className="text-[11px] text-white/90 pl-5">
+            <div className="text-[0.6875rem] text-white/90 pl-5">
               {orchestratedReadiness.localRedFlags.medicalDisclaimer}
             </div>
           )}
@@ -58,10 +58,10 @@ export default function AthleteReadinessSummaryCard({
           }`}
         >
           <span className="text-2xl leading-none">{readinessEval.readinessScore}</span>
-          <span className="font-mono text-[10px] opacity-85 mt-0.5">/ 100</span>
+          <span className="font-mono text-[0.625rem] opacity-85 mt-0.5">/ 100</span>
         </div>
         <div className="min-w-0">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
+          <div className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
             READINESS INDEX // ALERT &lt; {readinessEval.alertLine ?? 60}
           </div>
           <div className="font-editorial-title text-base font-bold text-ink leading-snug mt-0.5">
@@ -79,7 +79,7 @@ export default function AthleteReadinessSummaryCard({
           <div className="p-3">
             <div className="text-muted font-medium">ACWR 負荷比</div>
             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">{pmc.acwr.toFixed(2)}</div>
-            <div className="font-mono text-[10px] text-muted">{pmc.acwrLabel}</div>
+            <div className="font-mono text-[0.625rem] text-muted">{pmc.acwrLabel}</div>
           </div>
         )}
 
@@ -92,7 +92,7 @@ export default function AthleteReadinessSummaryCard({
             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
               {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
             </div>
-            <div className="font-mono text-[10px] text-muted">通道 {hrv.swcLow}–{hrv.swcHigh} ms</div>
+            <div className="font-mono text-[0.625rem] text-muted">通道 {hrv.swcLow}–{hrv.swcHigh} ms</div>
           </div>
         ) : (
           <div className="p-3">
@@ -103,7 +103,7 @@ export default function AthleteReadinessSummaryCard({
             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
               {hooper.hasData ? `${hooper.total}/20` : '未填寫'}
             </div>
-            <div className="font-mono text-[10px] text-muted">{hooper.label}</div>
+            <div className="font-mono text-[0.625rem] text-muted">{hooper.label}</div>
           </div>
         )}
 
@@ -116,7 +116,7 @@ export default function AthleteReadinessSummaryCard({
             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
               {currentAthlete.sleep?.hours ? `${currentAthlete.sleep.hours} hr` : '尚未回報'}
             </div>
-            <div className="font-mono text-[10px] text-muted">
+            <div className="font-mono text-[0.625rem] text-muted">
               {currentAthlete.sleep?.score
                 ? `品質 ${currentAthlete.sleep.score} 分`
                 : hooper.hasData
@@ -135,7 +135,7 @@ export default function AthleteReadinessSummaryCard({
             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
               {pmc.primaryLoadSource === 'HR' ? `${pmc.latestTrimp} AU` : `${pmc.latestSrpeLoad} AU`}
             </div>
-            <div className="font-mono text-[10px] text-muted">
+            <div className="font-mono text-[0.625rem] text-muted">
               {pmc.primaryLoadSource === 'HR' ? '心率加權負荷' : '主觀時間負荷'}
             </div>
           </div>

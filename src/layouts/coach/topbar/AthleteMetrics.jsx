@@ -36,21 +36,21 @@ export default function AthleteMetrics({ onOpenMenu }) {
                 <span className="font-editorial-title text-sm font-bold tracking-tight shrink-0 whitespace-nowrap">
                   {currentAthlete.name}
                   {currentAthlete.grade && (
-                    <span className="ml-1 font-sans text-[11px] font-semibold text-white/60">
+                    <span className="ml-1 font-sans text-[0.6875rem] font-semibold text-white/60">
                       {currentAthlete.grade}
                     </span>
                   )}
                 </span>
 
                 <span
-                  className={`shrink-0 min-h-[28px] lg:min-h-0 inline-flex items-center px-2 py-0.5 rounded-xs text-[10px] font-bold border whitespace-nowrap ${groupBadgeCls}`}
+                  className={`shrink-0 min-h-[28px] lg:min-h-0 inline-flex items-center px-2 py-0.5 rounded-xs text-[0.625rem] font-bold border whitespace-nowrap ${groupBadgeCls}`}
                 >
                   {currentGroup?.name || '中長跑組'} · {currentAthlete.mainEvent}
                 </span>
 
                 {currentAthlete.mssStatus === 'estimated' && (
                   <span
-                    className="hidden xl:inline px-2 py-0.5 rounded-xs bg-split/20 text-split border border-split/35 text-[10px] font-bold"
+                    className="hidden xl:inline px-2 py-0.5 rounded-xs bg-split/20 text-split border border-split/35 text-[0.625rem] font-bold"
                     title="尚未完成 30m 飛躍跑實測，目前採用預設估計值"
                   >
                     MSS 待補測
@@ -110,7 +110,7 @@ export default function AthleteMetrics({ onOpenMenu }) {
                 {headerDensity === 'full' &&
                   Array.isArray(currentAthlete.personalBests) &&
                   currentAthlete.personalBests.length > 0 && (
-                    <span className="hidden lg:inline text-[11px] text-white/75 font-mono">
+                    <span className="hidden lg:inline text-[0.6875rem] text-white/75 font-mono">
                       PB：{currentAthlete.personalBests.map((p) => `${p.event} ${p.mark}`).join(' / ')}
                     </span>
                   )}

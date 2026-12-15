@@ -129,13 +129,13 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
           <Calendar className="w-4 h-4 text-track" />
           <div>
             <h3 className="font-editorial-title text-sm font-bold text-ink">近期 12 週訓練穩定度熱力圖</h3>
-            <p className="text-[11px] text-muted">
+            <p className="text-[0.6875rem] text-muted">
               點擊任一日期格可檢視當日實測跑量、心率與 TRIMP 負荷明細
             </p>
           </div>
         </div>
 
-        <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line text-[11px] font-bold">
+        <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line text-[0.6875rem] font-bold">
           {[
             { id: 'distanceKm', label: '跑量 km' },
             { id: 'durationMin', label: '時間 min' },
@@ -159,7 +159,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
 
       <div className="overflow-x-auto pb-1">
         <div className="inline-flex items-start gap-1.5 min-w-full">
-          <div className="flex flex-col gap-1 pt-5 pr-1 font-mono text-[10px] font-bold text-muted">
+          <div className="flex flex-col gap-1 pt-5 pr-1 font-mono text-[0.625rem] font-bold text-muted">
             {['一', '二', '三', '四', '五', '六', '日'].map((d) => (
               <div key={d} className="h-5 flex items-center">
                 {d}
@@ -170,7 +170,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
           <div className="flex-1 grid grid-cols-12 gap-1">
             {heatmapData.weeks.map((wk, wIdx) => (
               <div key={wk.weekIndex} className="flex flex-col gap-1">
-                <div className="h-4 font-mono text-[9px] font-semibold text-muted text-center truncate tabular-nums">
+                <div className="h-4 font-mono text-[0.5625rem] font-semibold text-muted text-center truncate tabular-nums">
                   {wIdx % 2 === 0 || wIdx === 11 ? wk.headerLabel : ''}
                 </div>
                 {wk.days.map((cell) => {
@@ -202,7 +202,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
             <div className="font-bold text-ink">
               {activeHeatmapRecord.date}：{activeHeatmapRecord.notes.join(' ＋ ')}
             </div>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold text-muted">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[0.6875rem] font-semibold text-muted">
               <span>{activeHeatmapRecord.distanceKm} km</span>
               <span>｜{activeHeatmapRecord.durationMin} min</span>
               {activeHeatmapRecord.avgHr > 0 && (
@@ -217,7 +217,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
           </div>
         )}
 
-        <div className="pt-2 border-t border-line grid grid-cols-3 gap-2 font-mono text-[11px]">
+        <div className="pt-2 border-t border-line grid grid-cols-3 gap-2 font-mono text-[0.6875rem]">
           <div>
             <span className="text-muted">紀錄天數：</span>
             <strong className="text-ink">{heatmapData.activeDays} 天</strong>

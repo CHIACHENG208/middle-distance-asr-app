@@ -53,7 +53,7 @@ export default function AssessmentHistoryChart({ title, unit = '', points = [], 
           </span>
           {valid.length >= 2 && (
             <span
-              className={`px-1.5 py-0.5 rounded-xs text-[10px] font-bold border ${
+              className={`px-1.5 py-0.5 rounded-xs text-[0.625rem] font-bold border ${
                 improved ? 'bg-turf-tint text-turf border-turf/30' : 'bg-sand-tint text-sand border-sand/30'
               }`}
             >
@@ -70,10 +70,10 @@ export default function AssessmentHistoryChart({ title, unit = '', points = [], 
         {coords.map((c, idx) => (
           <g key={`${c.date}-${idx}`}>
             <circle cx={c.x} cy={c.y} r="4" fill="#C83E2B" stroke="#FFFFFF" strokeWidth="1.5" />
-            <text x={c.x} y={c.y - 8} textAnchor="middle" className="fill-ink font-mono text-[9px] font-bold">
+            <text x={c.x} y={c.y - 8} textAnchor="middle" className="fill-ink font-mono text-[0.5625rem] font-bold">
               {c.value}
             </text>
-            <text x={c.x} y={H - 6} textAnchor="middle" className="fill-muted font-mono text-[9px]">
+            <text x={c.x} y={H - 6} textAnchor="middle" className="fill-muted font-mono text-[0.5625rem]">
               {String(c.date || '').slice(5)}
             </text>
           </g>

@@ -67,7 +67,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
 
           <div className="grid grid-cols-3 gap-2.5 text-xs">
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">氣溫 (°C)</label>
+              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">氣溫 (°C)</label>
               <input
                 type="number"
                 step="0.5"
@@ -81,7 +81,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">相對濕度 (%)</label>
+              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">相對濕度 (%)</label>
               <input
                 type="number"
                 min="10"
@@ -96,7 +96,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">原訂平地配速</label>
+              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">原訂平地配速</label>
               <input
                 type="text"
                 value={heatTestPaceRaw}
@@ -116,15 +116,15 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
             </div>
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
-                <div className="text-[11px] text-white/70">熱修正後等效配速</div>
+                <div className="text-[0.6875rem] text-white/70">熱修正後等效配速</div>
                 <div className="font-scoreboard text-2xl font-extrabold text-white">{heatCalc.adjustedPaceFormatted}</div>
               </div>
               <div>
-                <div className="text-[11px] text-white/70">對應每 400m 秒數</div>
+                <div className="text-[0.6875rem] text-white/70">對應每 400m 秒數</div>
                 <div className="font-scoreboard text-2xl font-extrabold text-split">{heatCalc.adjusted400Split}</div>
               </div>
             </div>
-            <div className="text-[11px] text-white/75 pt-1">{heatCalc.label}</div>
+            <div className="text-[0.6875rem] text-white/75 pt-1">{heatCalc.label}</div>
           </div>
         </section>
 
@@ -141,7 +141,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
 
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">
+              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">
                 坡道實跑配速 (mm:ss)
               </label>
               <input
@@ -159,7 +159,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
               />
             </div>
             <div>
-              <label className="flex justify-between text-[11px] font-semibold text-muted mb-1">
+              <label className="flex justify-between text-[0.6875rem] font-semibold text-muted mb-1">
                 <span>坡度設定</span>
                 <strong className="font-mono text-ink">
                   {analytics.athlete.aerobicTest.gapGradePct >= 0 ? '+' : ''}
@@ -188,7 +188,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
               <span>能量成本倍率 ×{gapCalc.costFactor}</span>
             </div>
             <div className="font-scoreboard text-3xl font-extrabold text-split">{gapCalc.gapFormatted}</div>
-            <div className="font-mono text-[11px] text-white/70">
+            <div className="font-mono text-[0.6875rem] text-white/70">
               代謝耗能 {gapCalc.costJ} J/kg/m（平地基準 3.60 J/kg/m）
             </div>
           </div>
@@ -225,7 +225,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
 
         <div className="p-3.5 rounded-xs bg-ink text-white flex flex-wrap items-center justify-between gap-3 tabular-nums">
           <div>
-            <div className="text-[11px] text-white/75">選定基準 VDOT</div>
+            <div className="text-[0.6875rem] text-white/75">選定基準 VDOT</div>
             <div className="font-scoreboard text-3xl font-extrabold text-split">{activeVdotData?.vdot ?? '--'}</div>
           </div>
           <div className="text-xs text-white/90 space-y-0.5 font-mono">
@@ -263,9 +263,9 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
                     isT ? 'bg-sand-tint border-sand/50' : 'bg-paper border-line'
                   }`}
                 >
-                  <div className="text-[11px] font-bold text-muted">{z.label}</div>
+                  <div className="text-[0.6875rem] font-bold text-muted">{z.label}</div>
                   <div className="font-mono text-sm font-extrabold text-ink mt-1">{z.paceText}</div>
-                  <div className="font-mono text-[11px] text-muted mt-0.5">400m: {z.split400}</div>
+                  <div className="font-mono text-[0.6875rem] text-muted mt-0.5">400m: {z.split400}</div>
                 </div>
               );
             })}

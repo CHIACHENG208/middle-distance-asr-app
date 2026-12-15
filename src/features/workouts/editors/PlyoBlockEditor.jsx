@@ -89,7 +89,7 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded-xs border border-line bg-paper p-0.5 font-mono text-[11px] font-bold">
+              <div className="inline-flex rounded-xs border border-line bg-paper p-0.5 font-mono text-[0.6875rem] font-bold">
                 {WF_CHOICES.map((c) => (
                   <button
                     key={c.wf}

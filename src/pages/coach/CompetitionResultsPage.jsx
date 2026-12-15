@@ -492,7 +492,7 @@ export default function CompetitionResultsPage() {
                 {/* 年度選擇 + 新增按鈕 */}
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[10px] font-bold uppercase text-muted">
+                    <span className="font-mono text-[0.625rem] font-bold uppercase text-muted">
                       年度：
                     </span>
                     <select
@@ -522,7 +522,7 @@ export default function CompetitionResultsPage() {
               {/* 訓練組別篩選（僅篩選卡片內選手，不隱藏無成績項目） */}
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-muted mr-1">
+                  <span className="font-mono text-[0.625rem] font-bold uppercase text-muted mr-1">
                     組別篩選:
                   </span>
                   <button
@@ -551,7 +551,7 @@ export default function CompetitionResultsPage() {
                     </button>
                   ))}
                 </div>
-                <span className="font-mono text-[11px] text-muted">
+                <span className="font-mono text-[0.6875rem] text-muted">
                   共顯示 {activeBoard.totalEvents} 項標準賽事（含尚無成績項目）
                 </span>
               </div>
@@ -575,18 +575,18 @@ export default function CompetitionResultsPage() {
                         {sec.event}
                       </h2>
                       {sec.label && sec.label !== sec.event && (
-                        <span className="text-[11px] text-white/70 truncate hidden sm:inline">
+                        <span className="text-[0.6875rem] text-white/70 truncate hidden sm:inline">
                           {sec.label}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {sec.standard?.mark && (
-                        <span className="px-2 py-0.5 rounded-xs bg-white/10 border border-white/20 font-mono text-[11px] font-bold text-split">
+                        <span className="px-2 py-0.5 rounded-xs bg-white/10 border border-white/20 font-mono text-[0.6875rem] font-bold text-split">
                           116全中運 {sec.standard.mark}
                         </span>
                       )}
-                      <span className="font-mono text-[10px] text-white/70 uppercase">
+                      <span className="font-mono text-[0.625rem] text-white/70 uppercase">
                         {sec.entries.length} 人
                       </span>
                     </div>
@@ -598,7 +598,7 @@ export default function CompetitionResultsPage() {
                     {!isEditingTr ? (
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2 min-w-0">
-                          <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono text-[10px] font-bold shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono text-[0.625rem] font-bold shrink-0">
                             田徑隊最高紀錄
                           </span>
                           {sec.teamRecord ? (
@@ -612,7 +612,7 @@ export default function CompetitionResultsPage() {
                                 </span>
                               )}
                               {(sec.teamRecord.year || sec.teamRecord.meetName) && (
-                                <span className="text-[11px] text-muted">
+                                <span className="text-[0.6875rem] text-muted">
                                   {[sec.teamRecord.year, sec.teamRecord.meetName]
                                     .filter(Boolean)
                                     .join(' · ')}
@@ -620,7 +620,7 @@ export default function CompetitionResultsPage() {
                               )}
                             </div>
                           ) : (
-                            <span className="font-mono text-[11px] text-muted">
+                            <span className="font-mono text-[0.6875rem] text-muted">
                               尚未登錄（預留欄位）
                             </span>
                           )}
@@ -628,7 +628,7 @@ export default function CompetitionResultsPage() {
                         <button
                           type="button"
                           onClick={() => openTeamRecordEditor(sec)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-surface text-[11px] font-bold text-ink hover:bg-subtle shrink-0"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-surface text-[0.6875rem] font-bold text-ink hover:bg-subtle shrink-0"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>{sec.teamRecord ? '編輯' : '登錄隊史紀錄'}</span>
@@ -640,7 +640,7 @@ export default function CompetitionResultsPage() {
                         className="space-y-2"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-[10px] font-bold uppercase text-track">
+                          <span className="font-mono text-[0.625rem] font-bold uppercase text-track">
                             編輯田徑隊最高紀錄（{sec.sex === 'female' ? '國女組' : '國男組'} {sec.event}）
                           </span>
                           <button
@@ -687,7 +687,7 @@ export default function CompetitionResultsPage() {
                             <button
                               type="button"
                               onClick={() => handleClearTeamRecord(sec)}
-                              className="text-[11px] font-bold text-track hover:underline"
+                              className="text-[0.6875rem] font-bold text-track hover:underline"
                             >
                               清除此筆隊史紀錄
                             </button>
@@ -725,7 +725,7 @@ export default function CompetitionResultsPage() {
                       <button
                         type="button"
                         onClick={() => handleQuickLogForEvent(sec.event)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-paper text-[11px] font-bold text-ink hover:bg-subtle shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-paper text-[0.6875rem] font-bold text-ink hover:bg-subtle shrink-0"
                       >
                         <Plus className="w-3 h-3" />
                         登錄成績
@@ -761,7 +761,7 @@ export default function CompetitionResultsPage() {
                                   {entry.athleteName}
                                 </span>
                                 {entry.grade && (
-                                  <span className="font-mono text-[10px] text-muted">
+                                  <span className="font-mono text-[0.625rem] text-muted">
                                     {entry.grade}
                                   </span>
                                 )}
@@ -772,11 +772,11 @@ export default function CompetitionResultsPage() {
                                   <WindGaugeBadge wind={entry.record.wind} />
                                 )}
                                 {selectedYear !== 'all' ? (
-                                  <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono text-[10px] font-bold">
+                                  <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono text-[0.625rem] font-bold">
                                     {selectedYear}
                                   </span>
                                 ) : (
-                                  <span className="px-1.5 py-0.5 rounded-xs bg-ink text-split font-mono text-[10px] font-bold">
+                                  <span className="px-1.5 py-0.5 rounded-xs bg-ink text-split font-mono text-[0.625rem] font-bold">
                                     PB
                                   </span>
                                 )}
@@ -786,7 +786,7 @@ export default function CompetitionResultsPage() {
                               </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[0.6875rem]">
                               <span className="text-muted truncate">
                                 {entry.record.meetName}
                                 {entry.record.meetDate ? ` · ${entry.record.meetDate}` : ''}
@@ -832,7 +832,7 @@ export default function CompetitionResultsPage() {
           <section className="field-sheet p-4 space-y-3.5 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
               <div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-track">
+                <div className="font-mono text-[0.625rem] font-bold uppercase tracking-widest text-track">
                   BATCH PASTE IMPORT
                 </div>
                 <h2 className="font-editorial-title text-base font-bold text-ink">
@@ -876,7 +876,7 @@ export default function CompetitionResultsPage() {
                     onClick={() =>
                       setBatchMeetName(batchMeetName === '北市中正盃' ? '北市青年盃' : '北市中正盃')
                     }
-                    className="px-2 h-8 rounded-xs border border-line bg-paper text-[11px] font-bold text-ink hover:bg-subtle shrink-0"
+                    className="px-2 h-8 rounded-xs border border-line bg-paper text-[0.6875rem] font-bold text-ink hover:bg-subtle shrink-0"
                     title="快速切換中正盃／青年盃"
                   >
                     切換名稱
@@ -914,13 +914,13 @@ export default function CompetitionResultsPage() {
               value={batchPasteText}
               onChange={(e) => setBatchPasteText(e.target.value)}
               placeholder="直接從大會成績表複製貼上（格式：組別 [Tab] 項目 [Tab] 賽別 [Tab] 學校 [Tab] 號碼姓名 [Tab] 成績，可含跨行風速與接力隊員）..."
-              className="w-full p-2.5 rounded-xs border border-line bg-surface font-mono text-[11px] text-ink"
+              className="w-full p-2.5 rounded-xs border border-line bg-surface font-mono text-[0.6875rem] text-ink"
             />
 
             {batchPreview && (
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xs bg-paper border border-line">
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-[0.6875rem]">
                     <span className="font-bold text-ink">
                       共解析 {batchPreview.rows.length} 筆
                     </span>
@@ -956,7 +956,7 @@ export default function CompetitionResultsPage() {
                 </div>
 
                 {batchPreview.missingAthletes.length > 0 && (
-                  <div className="p-2.5 rounded-xs bg-sand-tint border border-sand/40 text-[11px] text-ink">
+                  <div className="p-2.5 rounded-xs bg-sand-tint border border-sand/40 text-[0.6875rem] text-ink">
                     <span className="font-bold">名單內尚未建檔之選手：</span>
                     {batchPreview.missingAthletes
                       .map((m) => `${m.name}（${m.sex === 'female' ? '女' : '男'}・${m.mainEvent}）`)
@@ -965,9 +965,9 @@ export default function CompetitionResultsPage() {
                 )}
 
                 <div className="max-h-56 overflow-y-auto border border-line rounded-xs">
-                  <table className="w-full text-[11px] text-left border-collapse num-precision">
+                  <table className="w-full text-[0.6875rem] text-left border-collapse num-precision">
                     <thead>
-                      <tr className="bg-paper border-b border-line font-mono text-[10px] uppercase text-muted sticky top-0">
+                      <tr className="bg-paper border-b border-line font-mono text-[0.625rem] uppercase text-muted sticky top-0">
                         <th className="py-1.5 px-2.5">組別</th>
                         <th className="py-1.5 px-2.5">項目</th>
                         <th className="py-1.5 px-2.5">賽別</th>
@@ -1021,7 +1021,7 @@ export default function CompetitionResultsPage() {
           <form onSubmit={handleSubmitResult} className="field-sheet p-4 space-y-3.5 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
               <div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-track">
+                <div className="font-mono text-[0.625rem] font-bold uppercase tracking-widest text-track">
                   OFFICIAL RESULT ENTRY
                 </div>
                 <h2 className="font-editorial-title text-base font-bold text-ink">
@@ -1030,7 +1030,7 @@ export default function CompetitionResultsPage() {
               </div>
               {Array.isArray(appConfig?.competitions) && appConfig.competitions.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[11px] text-muted">帶入行事曆賽會：</span>
+                  <span className="text-[0.6875rem] text-muted">帶入行事曆賽會：</span>
                   {appConfig.competitions.slice(0, 4).map((c) => (
                     <button
                       key={c.id || c.name}
@@ -1173,7 +1173,7 @@ export default function CompetitionResultsPage() {
           <section className="field-sheet overflow-hidden">
             <div className="px-4 py-2.5 bg-ink text-white flex items-center justify-between text-xs">
               <span className="font-bold">歷場正式賽會成績總表</span>
-              <span className="font-mono text-[11px] text-white/70">
+              <span className="font-mono text-[0.6875rem] text-white/70">
                 共 {allEnrichedRecords.length} 筆紀錄
               </span>
             </div>
@@ -1185,7 +1185,7 @@ export default function CompetitionResultsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left border-collapse num-precision">
                   <thead>
-                    <tr className="bg-paper border-b border-line font-mono text-[10px] uppercase text-muted">
+                    <tr className="bg-paper border-b border-line font-mono text-[0.625rem] uppercase text-muted">
                       <th className="py-2 px-3">日期</th>
                       <th className="py-2 px-3">賽會／賽別</th>
                       <th className="py-2 px-3">選手</th>
@@ -1221,12 +1221,12 @@ export default function CompetitionResultsPage() {
                             </span>
                           )}
                           {rec.isPb && (
-                            <span className="px-1.5 py-0.5 rounded-xs bg-ink text-split font-mono text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded-xs bg-ink text-split font-mono text-[0.625rem] font-bold">
                               PB
                             </span>
                           )}
                           {rec.isSb && (
-                            <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono text-[0.625rem] font-bold">
                               SB
                             </span>
                           )}
@@ -1258,13 +1258,13 @@ export default function CompetitionResultsPage() {
           <section className="field-sheet p-4 space-y-3.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-track">
+                <div className="font-mono text-[0.625rem] font-bold uppercase tracking-widest text-track">
                   116 NYG QUALIFYING STANDARDS
                 </div>
                 <h2 className="font-editorial-title text-base font-bold text-ink">
                   {QUALIFYING_STANDARDS_116_META.source}
                 </h2>
-                <p className="text-[11px] text-muted mt-0.5">
+                <p className="text-[0.6875rem] text-muted mt-0.5">
                   系統會自動於「全隊戰情總覽」、「年度紀錄」與「選手手機首頁」計算每位選手距離此門檻還差幾秒、幾公分或幾分。
                 </p>
               </div>
@@ -1278,7 +1278,7 @@ export default function CompetitionResultsPage() {
               </button>
             </div>
 
-            <div className="p-2.5 rounded-xs bg-paper border border-line text-[11px] text-muted leading-relaxed">
+            <div className="p-2.5 rounded-xs bg-paper border border-line text-[0.6875rem] text-muted leading-relaxed">
               備註：{QUALIFYING_STANDARDS_116_META.timingNote}
             </div>
 
@@ -1364,7 +1364,7 @@ export default function CompetitionResultsPage() {
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold border shrink-0 ${
+                      className={`px-1.5 py-0.5 rounded-xs font-mono text-[0.625rem] font-bold border shrink-0 ${
                         s.sex === 'female'
                           ? 'bg-track-tint text-track border-track/35'
                           : 'bg-turf-tint text-turf border-turf/35'
@@ -1373,7 +1373,7 @@ export default function CompetitionResultsPage() {
                       {s.sex === 'female' ? '國女' : '國男'}
                     </span>
                     <span className="font-bold text-ink shrink-0">{s.event}</span>
-                    <span className="text-muted text-[11px] truncate">{s.label}</span>
+                    <span className="text-muted text-[0.6875rem] truncate">{s.label}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="font-scoreboard text-lg font-bold text-ink">{s.mark}</span>
@@ -1394,13 +1394,13 @@ export default function CompetitionResultsPage() {
           {/* 右欄：比賽日模式「教練 3 條賽中提示」編輯器 */}
           <section className="field-sheet p-4 space-y-3.5">
             <div>
-              <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-track">
+              <div className="font-mono text-[0.625rem] font-bold uppercase tracking-widest text-track">
                 RACE-DAY COACH CUES
               </div>
               <h2 className="font-editorial-title text-base font-bold text-ink">
                 選手手機「比賽日模式」教練 3 條賽中技術提示
               </h2>
-              <p className="text-[11px] text-muted mt-0.5">
+              <p className="text-[0.6875rem] text-muted mt-0.5">
                 選手於校外比賽開啟手機「檢錄倒推熱身時間軸」時，底部會直接顯示對應組別的 3 條簡短賽中技術重點。
               </p>
             </div>
@@ -1421,7 +1421,7 @@ export default function CompetitionResultsPage() {
                   </div>
                   {[0, 1, 2].map((idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] font-bold text-muted w-4">
+                      <span className="font-mono text-[0.6875rem] font-bold text-muted w-4">
                         {idx + 1}.
                       </span>
                       <input

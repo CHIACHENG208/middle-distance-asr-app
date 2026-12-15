@@ -67,7 +67,7 @@ export default function WorkoutDetailModal({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 px-5 safe-top sm:pt-4 pb-3.5 border-b border-white/15 bg-ink text-white shrink-0">
           <div>
-            <div className="flex flex-wrap items-center gap-1.5 mb-1 font-mono text-[11px]">
+            <div className="flex flex-wrap items-center gap-1.5 mb-1 font-mono text-[0.6875rem]">
               <span className="font-bold px-2 py-0.5 rounded-xs bg-track text-white">
                 #{workout.code} {goalMeta?.short}
               </span>
@@ -211,19 +211,19 @@ export default function WorkoutDetailModal({
                   {!seg.isNonPaceMode && seg.unitType !== 'hill' && (
                     <div className="grid grid-cols-3 gap-2.5 text-center num-precision">
                       <div className="p-2.5 rounded-xs bg-ink text-white">
-                        <div className="font-mono text-[11px] font-medium text-white/70">每 200m 秒數</div>
+                        <div className="font-mono text-[0.6875rem] font-medium text-white/70">每 200m 秒數</div>
                         <div className="font-scoreboard text-xl sm:text-2xl font-bold mt-0.5 leading-tight text-split">
                           {seg.t200Text}
                         </div>
                       </div>
                       <div className="p-2.5 rounded-xs bg-track text-white">
-                        <div className="font-mono text-[11px] font-medium text-white/85">每 400m 秒數</div>
+                        <div className="font-mono text-[0.6875rem] font-medium text-white/85">每 400m 秒數</div>
                         <div className="font-scoreboard text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight">
                           {seg.t400Text}
                         </div>
                       </div>
                       <div className="p-2.5 rounded-xs bg-paper text-ink border border-line">
-                        <div className="font-mono text-[11px] font-medium text-muted">每公里配速</div>
+                        <div className="font-mono text-[0.6875rem] font-medium text-muted">每公里配速</div>
                         <div className="font-scoreboard text-lg sm:text-xl font-bold mt-0.5 leading-tight">
                           {seg.kmText}
                         </div>
@@ -246,10 +246,10 @@ export default function WorkoutDetailModal({
                   )}
 
                   {!seg.isNonPaceMode && seg.isPendingBaseline && (
-                    <div className="font-mono text-[11px] text-muted pt-1">{seg.pendingReason}</div>
+                    <div className="font-mono text-[0.6875rem] text-muted pt-1">{seg.pendingReason}</div>
                   )}
                   {!seg.isNonPaceMode && !seg.isPendingBaseline && (
-                    <div className="flex flex-wrap items-center justify-between font-mono text-[11px] text-muted pt-1 num-precision">
+                    <div className="flex flex-wrap items-center justify-between font-mono text-[0.6875rem] text-muted pt-1 num-precision">
                       <span>目標速度：{seg.vLo.toFixed(2)}–{seg.vHi.toFixed(2)} m/s</span>
                       <span>
                         相對負荷：{seg.pctAsrText}
@@ -275,7 +275,7 @@ export default function WorkoutDetailModal({
                 建議恢復時間（{metrics.effectiveLabel}）
               </div>
               <p className="text-ink font-bold text-base">{recommendedRecovery}</p>
-              <p className="text-[11px] text-muted mt-1">
+              <p className="text-[0.6875rem] text-muted mt-1">
                 耐力型：{workout.recoveryHours.endurance}｜速度型：{workout.recoveryHours.speed}
               </p>
             </div>

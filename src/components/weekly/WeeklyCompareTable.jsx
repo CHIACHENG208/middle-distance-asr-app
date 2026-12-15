@@ -21,14 +21,14 @@ export default function WeeklyCompareTable({
     <div className="p-4 sm:p-5 overflow-x-auto">
       <table className="w-full text-left border-collapse text-xs tabular-nums min-w-[680px]">
         <thead>
-          <tr className="bg-subtle border-b border-line font-mono text-[11px] text-muted">
+          <tr className="bg-subtle border-b border-line font-mono text-[0.6875rem] text-muted">
             <th className="py-2.5 px-3 font-extrabold">星期 / 課表項目</th>
             {selectedAthletes.map((ath) => {
               const m = computeAthleteMetrics(ath);
               return (
                 <th key={ath.id} className="py-2.5 px-3 font-extrabold border-l border-line">
                   <div className="text-ink font-sans">{ath.name}</div>
-                  <div className="text-[10px] font-semibold text-muted">
+                  <div className="text-[0.625rem] font-semibold text-muted">
                     {ath.groupId === 'jumps'
                       ? `跳部 · ${ath.mainEvent}`
                       : `MAS ${fmtSpeedValue(m.mas, m.pendingLabel)} · MSS ${fmtSpeedValue(m.mss, m.pendingLabel)}`}
@@ -42,7 +42,7 @@ export default function WeeklyCompareTable({
           {scheduledWorkoutBlocks.map((item) => (
             <tr key={item.key} className="hover:bg-paper">
               <td className="py-2.5 px-3 align-top">
-                <div className="font-mono text-[10px] font-bold text-muted">
+                <div className="font-mono text-[0.625rem] font-bold text-muted">
                   {item.dayLabel} · {item.periodLabel}
                 </div>
                 <button
@@ -69,12 +69,12 @@ export default function WeeklyCompareTable({
                         <div className="font-extrabold text-track">{seg.formulaText}</div>
                         {rmTargets.length > 0 ? (
                           rmTargets.slice(0, 2).map((t) => (
-                            <div key={t.key} className="text-[11px] text-ink">
+                            <div key={t.key} className="text-[0.6875rem] text-ink">
                               {t.label}：<strong>{t.targetText}</strong>
                             </div>
                           ))
                         ) : (
-                          <div className="text-[11px] text-muted font-sans">
+                          <div className="text-[0.6875rem] text-muted font-sans">
                             {seg.repTarget}（選手資料填 1RM 可自動換 kg）
                           </div>
                         )}
@@ -82,7 +82,7 @@ export default function WeeklyCompareTable({
                     ) : (
                       <>
                         <div className="font-extrabold text-track">400m {seg.t400Text}</div>
-                        <div className="text-[11px] text-muted">
+                        <div className="text-[0.6875rem] text-muted">
                           200m {seg.t200Text} ｜ {seg.kmText}
                         </div>
                       </>

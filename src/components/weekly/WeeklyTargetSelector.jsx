@@ -144,12 +144,12 @@ export default function WeeklyTargetSelector({
                 選擇週次與排課對象
               </h2>
               {relativeTag && (
-                <span className="px-2 py-0.5 rounded-xs bg-white/15 border border-white/25 font-mono text-[11px] font-bold text-split">
+                <span className="px-2 py-0.5 rounded-xs bg-white/15 border border-white/25 font-mono text-[0.6875rem] font-bold text-split">
                   {relativeTag}
                 </span>
               )}
             </div>
-            <p className="font-mono text-[11px] text-white/70 num-precision mt-0.5">
+            <p className="font-mono text-[0.6875rem] text-white/70 num-precision mt-0.5">
               週期區間：{rangeText}（週一 {weekStart}）
             </p>
           </div>
@@ -231,7 +231,7 @@ export default function WeeklyTargetSelector({
 
         {/* 組別一鍵快選捷徑 */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-bold text-muted mr-0.5">快選對象：</span>
+          <span className="text-[0.6875rem] font-bold text-muted mr-0.5">快選對象：</span>
           {trainingGroups.map((g) => {
             const members = athletes.filter((a) => (a.groupId || 'distance') === g.id);
             if (members.length === 0) return null;
@@ -241,7 +241,7 @@ export default function WeeklyTargetSelector({
                 key={g.id}
                 type="button"
                 onClick={() => toggleGroupAll(g.id)}
-                className={`px-2.5 py-1 rounded-xs border text-[11px] font-bold transition ${
+                className={`px-2.5 py-1 rounded-xs border text-[0.6875rem] font-bold transition ${
                   allPicked
                     ? 'bg-track text-white border-track'
                     : 'bg-surface text-ink border-line hover:bg-subtle'
@@ -255,7 +255,7 @@ export default function WeeklyTargetSelector({
             <button
               type="button"
               onClick={selectUnassignedOnly}
-              className="px-2.5 py-1 rounded-xs border border-sand/45 bg-sand-tint hover:bg-sand-tint/80 text-sand text-[11px] font-bold"
+              className="px-2.5 py-1 rounded-xs border border-sand/45 bg-sand-tint hover:bg-sand-tint/80 text-sand text-[0.6875rem] font-bold"
             >
               僅勾未排 ({unassignedAthletes.length})
             </button>
@@ -264,7 +264,7 @@ export default function WeeklyTargetSelector({
             <button
               type="button"
               onClick={() => onChangeSelectedAthleteIds([])}
-              className="px-2 py-1 rounded-xs text-[11px] font-bold text-muted hover:text-track"
+              className="px-2 py-1 rounded-xs text-[0.6875rem] font-bold text-muted hover:text-track"
             >
               清空勾選
             </button>
@@ -288,7 +288,7 @@ export default function WeeklyTargetSelector({
               <button
                 type="button"
                 onClick={toggleFilteredAll}
-                className="px-2.5 py-1 rounded-xs bg-paper hover:bg-subtle border border-line text-ink text-[11px] font-bold"
+                className="px-2.5 py-1 rounded-xs bg-paper hover:bg-subtle border border-line text-ink text-[0.6875rem] font-bold"
               >
                 {filteredAthletes.every((a) => selectedSet.has(a.id))
                   ? `取消勾選篩選 (${filteredAthletes.length})`
@@ -299,7 +299,7 @@ export default function WeeklyTargetSelector({
               <button
                 type="button"
                 onClick={onOpenNewAthlete}
-                className="text-[11px] font-bold text-track hover:underline"
+                className="text-[0.6875rem] font-bold text-track hover:underline"
               >
                 + 新增選手
               </button>
@@ -324,7 +324,7 @@ export default function WeeklyTargetSelector({
             <button
               type="button"
               onClick={() => setGroupFilter('all')}
-              className={`px-2 py-1 rounded-xs text-[11px] font-bold border ${
+              className={`px-2 py-1 rounded-xs text-[0.6875rem] font-bold border ${
                 groupFilter === 'all' ? 'bg-ink text-white border-ink' : 'bg-surface text-muted border-line'
               }`}
             >
@@ -335,7 +335,7 @@ export default function WeeklyTargetSelector({
                 key={g.id}
                 type="button"
                 onClick={() => setGroupFilter(g.id)}
-                className={`px-2 py-1 rounded-xs text-[11px] font-bold border ${
+                className={`px-2 py-1 rounded-xs text-[0.6875rem] font-bold border ${
                   groupFilter === g.id ? 'bg-track text-white border-track' : 'bg-surface text-ink border-line'
                 }`}
               >
@@ -348,7 +348,7 @@ export default function WeeklyTargetSelector({
             <button
               type="button"
               onClick={() => setGradeFilter('all')}
-              className={`px-2 py-1 rounded-xs text-[11px] font-bold border ${
+              className={`px-2 py-1 rounded-xs text-[0.6875rem] font-bold border ${
                 gradeFilter === 'all' ? 'bg-ink text-white border-ink' : 'bg-surface text-muted border-line'
               }`}
             >
@@ -359,7 +359,7 @@ export default function WeeklyTargetSelector({
                 key={gr}
                 type="button"
                 onClick={() => setGradeFilter(gr)}
-                className={`px-2 py-1 rounded-xs text-[11px] font-bold border ${
+                className={`px-2 py-1 rounded-xs text-[0.6875rem] font-bold border ${
                   gradeFilter === gr ? 'bg-ink text-white border-ink' : 'bg-surface text-ink border-line'
                 }`}
               >
@@ -368,7 +368,7 @@ export default function WeeklyTargetSelector({
             ))}
           </div>
 
-          <div className="inline-flex rounded-xs bg-surface border border-line p-0.5 text-[11px] font-bold">
+          <div className="inline-flex rounded-xs bg-surface border border-line p-0.5 text-[0.6875rem] font-bold">
             {[
               { id: 'all', label: '男女' },
               { id: 'male', label: '男' },
@@ -425,9 +425,9 @@ export default function WeeklyTargetSelector({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-xs font-bold text-ink">{ath.name}</span>
                     {ath.grade && (
-                      <span className="text-[10px] font-semibold text-muted">{ath.grade}</span>
+                      <span className="text-[0.625rem] font-semibold text-muted">{ath.grade}</span>
                     )}
-                    <span className={`text-[10px] px-1.5 py-0 rounded-xs border font-bold ${grpBadgeCls}`}>
+                    <span className={`text-[0.625rem] px-1.5 py-0 rounded-xs border font-bold ${grpBadgeCls}`}>
                       {grp?.short_name || '中長跑'}
                     </span>
                   </div>
@@ -435,16 +435,16 @@ export default function WeeklyTargetSelector({
                   {/* 狀態標籤：未排課（沙坑赭金） vs 已排（草綠） */}
                   <div className="flex items-center gap-1 flex-wrap">
                     {!assignedSheetId ? (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/35 text-[10px] font-bold">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/35 text-[0.625rem] font-bold">
                         未排課
                       </span>
                     ) : isSameActiveSheet ? (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-xs bg-turf-tint text-turf border border-turf/35 text-[10px] font-bold truncate max-w-full">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-xs bg-turf-tint text-turf border border-turf/35 text-[0.625rem] font-bold truncate max-w-full">
                         已排：{assignedTitle}
                       </span>
                     ) : (
                       <span
-                        className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-xs border text-[10px] font-bold truncate max-w-full ${
+                        className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-xs border text-[0.625rem] font-bold truncate max-w-full ${
                           isOtherSheetConflict
                             ? 'bg-sand text-white border-sand'
                             : 'bg-turf-tint text-turf border-turf/35'

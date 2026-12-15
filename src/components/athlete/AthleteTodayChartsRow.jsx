@@ -31,7 +31,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
           </div>
           <Link
             to="/athlete/analytics"
-            className="inline-flex items-center gap-0.5 text-[11px] font-bold text-track hover:underline"
+            className="inline-flex items-center gap-0.5 text-[0.6875rem] font-bold text-track hover:underline"
           >
             完整分析
             <ArrowRight className="w-3 h-3" />
@@ -57,7 +57,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                       stroke="#DDD8CE"
                       strokeDasharray={idx === 0 ? undefined : '3 3'}
                     />
-                    <text x="24" y={y + 3} textAnchor="end" className="fill-[#5C5852] text-[9px] font-mono">
+                    <text x="24" y={y + 3} textAnchor="end" className="fill-[#5C5852] text-[0.5625rem] font-mono">
                       {Math.round(maxPmcAxis * r)}
                     </text>
                   </g>
@@ -81,7 +81,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                       fill="#DDD8CE"
                     />
                     {(idx === 0 || idx === chartLogs.length - 1 || idx % 3 === 0) && (
-                      <text x={cx} y="123" textAnchor="middle" className="fill-[#5C5852] text-[8px] font-mono">
+                      <text x={cx} y="123" textAnchor="middle" className="fill-[#5C5852] text-[0.5rem] font-mono">
                         {String(d.date || '').slice(5)}
                       </text>
                     )}
@@ -119,7 +119,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
               )}
             </svg>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold num-precision">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6875rem] font-bold num-precision">
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1 text-ink">
                   <span className="w-3 h-0.5 bg-ink" />
@@ -149,7 +149,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
           <h2 className="text-xs sm:text-sm font-bold text-ink">
             {hasWearableData ? '恢復通道與負荷平衡儀表' : '身心恢復與主觀負荷分佈'}
           </h2>
-          <span className="font-mono text-[11px] text-muted">
+          <span className="font-mono text-[0.6875rem] text-muted">
             {hasWearableData ? '即時常模對照' : 'Hooper / sRPE 平權視角'}
           </span>
         </div>
@@ -183,7 +183,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                   />
                 )}
               </div>
-              <div className="flex items-center justify-between font-mono text-[10px] text-muted">
+              <div className="flex items-center justify-between font-mono text-[0.625rem] text-muted">
                 <span>下限 ({hrv.swcLow})</span>
                 <span className="font-bold text-turf">常模 {hrv.swcLow}–{hrv.swcHigh} ms</span>
                 <span>上限 ({hrv.swcHigh})</span>
@@ -201,7 +201,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                     {hooper.hasData ? `${hooper.total} / 20` : '待填寫微問卷'}
                   </span>
                 </div>
-                <div className="grid grid-cols-4 gap-1 text-center font-mono text-[10px]">
+                <div className="grid grid-cols-4 gap-1 text-center font-mono text-[0.625rem]">
                   <div className="bg-surface rounded-xs py-1 border border-line">睡眠 {hooper.sleep}</div>
                   <div className="bg-surface rounded-xs py-1 border border-line">疲勞 {hooper.fatigue}</div>
                   <div className="bg-surface rounded-xs py-1 border border-line">痠痛 {hooper.doms}</div>
@@ -211,7 +211,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
 
               {srpeDistribution.totalAu > 0 && (
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-ink">
+                  <div className="flex items-center justify-between text-[0.6875rem] font-bold text-ink">
                     <span>近期 sRPE 主觀強度分佈</span>
                     <span className="font-mono text-muted">累計 {srpeDistribution.totalAu} AU</span>
                   </div>
@@ -223,7 +223,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                         )
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-2 font-mono text-[10px] text-muted">
+                  <div className="flex flex-wrap gap-2 font-mono text-[0.625rem] text-muted">
                     {srpeDistribution.zones
                       .filter((z) => z.pct > 0)
                       .map((z) => (
@@ -269,7 +269,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                   className="absolute top-0 bottom-0 w-1 -translate-x-1/2 bg-ink"
                 />
               </div>
-              <div className="flex items-center justify-between font-mono text-[10px] text-muted">
+              <div className="flex items-center justify-between font-mono text-[0.625rem] text-muted">
                 <span>0.80 安全</span>
                 <span>警戒 {thresholds.acwr_warning}</span>
                 <span>危險 {thresholds.acwr_danger}</span>

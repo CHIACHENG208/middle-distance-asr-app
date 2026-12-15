@@ -11,6 +11,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { callProtectedApi } from '../../services/supabaseClient';
+import AuditLogTable from './staff/AuditLogTable';
 
 const PERM_LABELS = [
   { key: 'can_edit_athletes', label: '編輯選手資料' },
@@ -23,7 +24,7 @@ const PERM_LABELS = [
 /**
  * mdjh 總管專屬：教練／防護員分權帳號管理與 Append-Only 資安稽核日誌檢視面板 (v4.0)
  */
-export default function StaffManagementPanel({ trainingGroups = [], showToast }) {
+export default function StaffManagementPanel({ trainingGroups = [], athletes = [], showToast }) {
   const [loading, setLoading] = useState(false);
   const [cutoverPending, setCutoverPending] = useState(false);
   const [coaches, setCoaches] = useState([]);
@@ -203,7 +204,7 @@ export default function StaffManagementPanel({ trainingGroups = [], showToast })
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>v4.0 後端鑑權待完成上線切換（Cutover Step 1–5）</span>
           </div>
-          <p className="text-[11px] leading-relaxed">
+          <p className="text-[0.6875rem] leading-relaxed">
             請於 Netlify 設定 <code className="font-mono font-bold">SUPABASE_SERVICE_ROLE_KEY</code>，並依序在 Supabase SQL Editor 執行{' '}
             <code className="font-mono font-bold">migration_v4_01_security_core.sql</code> 與{' '}
             <code className="font-mono font-bold">migration_v4_02_rls_lockdown.sql</code> 後重新登入，即可啟用完整人員分權與稽核日誌。
@@ -214,7 +215,7 @@ export default function StaffManagementPanel({ trainingGroups = [], showToast })
       {issuedCred && (
         <div className="p-3.5 rounded-xs bg-ink text-white flex flex-wrap items-center justify-between gap-3 font-mono">
           <div>
-            <div className="text-[11px] text-split font-sans font-bold">
+            <div className="text-[0.6875rem] text-split font-sans font-bold">
               臨時初始密碼（僅顯示本次，請複製交付當事人）
             </div>
             <div className="mt-1 text-sm">
@@ -365,7 +366,7 @@ export default function StaffManagementPanel({ trainingGroups = [], showToast })
                         @{c.username}
                       </span>
                       <span
-                        className={`font-mono text-[10px] px-2 py-0.5 rounded-xs font-extrabold uppercase ${
+                        className={`font-mono text-[0.625rem] px-2 py-0.5 rounded-xs font-extrabold uppercase ${
                           isRoot
                             ? 'bg-track text-white'
                             : c.role === 'physio'
@@ -375,7 +376,7 @@ export default function StaffManagementPanel({ trainingGroups = [], showToast })
                       >
                         {c.role}
                       </span>
-                      <span className="font-mono text-[11px] text-muted">
+                      <span className="font-mono text-[0.6875rem] text-muted">
                         範圍：
                         {!c.allowed_group_ids
                           ? '全隊'
@@ -384,7 +385,7 @@ export default function StaffManagementPanel({ trainingGroups = [], showToast })
                               .join('、')}
                       </span>
                       {!c.is_active && (
-                        <span className="px-2 py-0.5 rounded-xs bg-track text-white font-bold text-[10px]">
+                        <span className="px-2 py-0.5 rounded-xs bg-track text-white font-bold text-[0.625rem]">
                           已停權
                         </span>
                       )}
@@ -474,41 +475,13 @@ export default function StaffManagementPanel({ trainingGroups = [], showToast })
           </div>
         </div>
       ) : (
-        /* Append-Only 資安稽核日誌 */
-        <div className="overflow-x-auto border border-line rounded-xs">
-          <table className="w-full text-left border-collapse font-mono text-[11px]">
-            <thead>
-              <tr className="bg-ink text-white">
-                <th className="py-2 px-2.5">UTC 時間</th>
-                <th className="py-2 px-2.5">事件代碼</th>
-                <th className="py-2 px-2.5">角色／帳號</th>
-                <th className="py-2 px-2.5">來源 IP 雜湊</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line bg-surface">
-              {auditLogs.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="py-6 text-center text-muted font-sans">
-                    尚無資安稽核紀錄
-                  </td>
-                </tr>
-              ) : (
-                auditLogs.map((log) => (
-                  <tr key={log.id} className="spec-table-row">
-                    <td className="py-1.5 px-2.5 whitespace-nowrap">
-                      {String(log.occurred_at || '').slice(0, 19).replace('T', ' ')}
-                    </td>
-                    <td className="py-1.5 px-2.5 font-bold text-ink">{log.event_type}</td>
-                    <td className="py-1.5 px-2.5">
-                      {log.actor_role} {log.actor_label ? `(${log.actor_label})` : ''}
-                    </td>
-                    <td className="py-1.5 px-2.5 text-muted">{log.source_ip_hash || '-'}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        /* Append-Only 資安稽核日誌（台北時間、選手顯示姓名） */
+        <AuditLogTable
+          auditLogs={auditLogs}
+          athletes={athletes}
+          trainingGroups={trainingGroups}
+          staff={coaches}
+        />
       )}
     </section>
   );

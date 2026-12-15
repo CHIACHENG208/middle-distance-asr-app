@@ -51,7 +51,7 @@ export default function WeeklySheetList({
           <span>本週已建立課表清單（點擊切換同步編修，或將單人拆出獨立微調）</span>
         </div>
         {isCreatingNew && (
-          <span className="px-2 py-0.5 rounded-xs bg-turf-tint text-turf border border-turf/35 text-[11px] font-bold">
+          <span className="px-2 py-0.5 rounded-xs bg-turf-tint text-turf border border-turf/35 text-[0.6875rem] font-bold">
             正在編輯：新建未發布草稿
           </span>
         )}
@@ -77,14 +77,14 @@ export default function WeeklySheetList({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="px-1.5 py-0.5 rounded-xs bg-ink text-white font-mono text-[10px] font-bold">
+                    <span className="px-1.5 py-0.5 rounded-xs bg-ink text-white font-mono text-[0.625rem] font-bold">
                       {sheet.targetPhase || 'SPP'}
                     </span>
                     <span className="text-xs font-bold text-ink truncate">
                       {sheet.title}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-muted mt-1">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] text-muted mt-1">
                     <Users className="w-3 h-3" />
                     <span>
                       綁定 <strong className="text-ink">{members.length}</strong> 位選手
@@ -118,19 +118,19 @@ export default function WeeklySheetList({
                 onClick={(e) => e.stopPropagation()}
               >
                 {members.length === 0 ? (
-                  <span className="text-[11px] text-muted">尚未指派任何選手</span>
+                  <span className="text-[0.6875rem] text-muted">尚未指派任何選手</span>
                 ) : (
                   members.map((m) => (
                     <span
                       key={m.id}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-surface border border-line text-[11px] font-bold text-ink"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-surface border border-line text-[0.6875rem] font-bold text-ink"
                     >
                       <span>{m.name}</span>
                       {canSplit && (
                         <button
                           type="button"
                           onClick={() => onSplitAthlete(sheet.id, m.id)}
-                          className="inline-flex items-center gap-0.5 ml-0.5 pl-1 border-l border-line text-[10px] font-bold text-sand hover:text-track"
+                          className="inline-flex items-center gap-0.5 ml-0.5 pl-1 border-l border-line text-[0.625rem] font-bold text-sand hover:text-track"
                           title={`將 ${m.name} 拆出為個人獨立課表微調（不影響其餘 ${members.length - 1} 人）`}
                         >
                           <GitFork className="w-3 h-3" />
