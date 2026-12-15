@@ -33,7 +33,7 @@ const SECTIONS = [
     title: '選手與測驗',
     items: [
       { id: 'testing', to: '/coach/testing', fallback: '測驗日登錄', icon: ClipboardList },
-      { id: 'technical', to: '/coach/technical', fallback: '技術訓練', icon: Compass },
+      { id: 'technical', to: '/coach/technical', fallback: '技術分析', icon: Compass },
       { id: 'monitor', to: '/coach/monitor', fallback: '生理監控', icon: HeartPulse },
       { id: 'analytics', to: '/coach/analytics', fallback: '訓練分析', icon: BarChart3 },
     ],
