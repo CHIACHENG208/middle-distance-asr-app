@@ -33,7 +33,7 @@ export default function PwaInstallModal({
               <h2 className="font-editorial-title text-base sm:text-lg font-bold leading-tight">
                 安裝桌面與手機主畫面捷徑
               </h2>
-              <p className="text-[11px] text-white/70">
+              <p className="text-[0.6875rem] text-white/70">
                 支援離線開啟與本機資料儲存
               </p>
             </div>
@@ -109,7 +109,7 @@ export default function PwaInstallModal({
                 <Share className="w-4 h-4 text-track" />
                 iPhone / iPad（Safari）
                 {isIos && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-xs bg-track text-white">
+                  <span className="text-[0.625rem] px-1.5 py-0.5 rounded-xs bg-track text-white">
                     目前裝置
                   </span>
                 )}

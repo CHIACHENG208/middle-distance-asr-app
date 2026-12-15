@@ -109,7 +109,7 @@ export default function WeeklyDayEditor({
                 </span>
               )}
             </h2>
-            <p className="text-[11px] text-muted">
+            <p className="text-[0.6875rem] text-muted">
               支援從空白排、套用週期／跳部範本，或一鍵複製這批選手上週課表微調
             </p>
           </div>
@@ -221,7 +221,7 @@ export default function WeeklyDayEditor({
                   }`}
                 >
                   <div className="text-xs font-bold">{d.label}</div>
-                  <div className={`font-mono text-[10px] font-bold mt-0.5 ${active ? 'text-split' : 'text-muted'}`}>
+                  <div className={`font-mono text-[0.625rem] font-bold mt-0.5 ${active ? 'text-split' : 'text-muted'}`}>
                     {isRest ? '休息' : `${dayPlan.sessionCount} 練`}
                   </div>
                 </button>

@@ -18,6 +18,8 @@ import { NON_MEDICAL_NOTICE } from '../constants/legalTexts';
 import { useApp } from '../contexts/AppContext';
 import { useCopy } from '../features/site-copy/useCopy';
 import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
+import FontScalePicker from '../components/common/FontScalePicker';
+import { useFontScale } from '../theme/useFontScale';
 
 export default function AthleteLayout() {
   const {
@@ -46,6 +48,7 @@ export default function AthleteLayout() {
 
   const isCoachPreview = session?.role === 'coach';
   const announcement = appConfig?.athlete_ui?.announcement?.trim();
+  useFontScale('athlete', appConfig?.font_scale, { apply: true });
 
   // 頂部單行 4 等分主導覽（避開 iOS 底部 Home Indicator 與右下角浮水印遮蔽）
   const tabs = [
@@ -61,7 +64,7 @@ export default function AthleteLayout() {
       {isCoachPreview && (
         <div className="bg-track text-white px-4 safe-top pb-2 text-xs flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider">
+            <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-wider">
               COACH PREVIEW
             </span>
             <select
@@ -113,9 +116,9 @@ export default function AthleteLayout() {
                 <div className="font-editorial-title text-sm font-bold leading-tight truncate">
                   {siteTitle}
                 </div>
-                <div className="flex items-center gap-1.5 mt-0.5 font-mono text-[11px] text-white/75 truncate">
+                <div className="flex items-center gap-1.5 mt-0.5 font-mono text-[0.6875rem] text-white/75 truncate">
                   <span className="font-bold text-white">{currentAthlete?.name}</span>
-                  <span className="px-1.5 py-0 rounded-xs border border-white/25 text-[10px] font-bold text-split">
+                  <span className="px-1.5 py-0 rounded-xs border border-white/25 text-[0.625rem] font-bold text-split">
                     {currentGroup?.short_name || '中長跑'}
                   </span>
                   <span>{currentAthlete?.mainEvent}</span>
@@ -132,6 +135,7 @@ export default function AthleteLayout() {
               >
                 <HelpCircle className="w-4 h-4 text-white/85" />
               </Link>
+              <FontScalePicker side="athlete" fontScaleConfig={appConfig?.font_scale} className="w-9 h-9" />
               <button
                 type="button"
                 onClick={() => setDarkMode((v) => !v)}
@@ -174,7 +178,7 @@ export default function AthleteLayout() {
                   key={tab.to}
                   to={tab.to}
                   className={({ isActive }) =>
-                    `relative min-h-[46px] py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition ${
+                    `relative min-h-[46px] py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.6875rem] sm:text-xs font-bold whitespace-nowrap transition ${
                       isActive
                         ? 'text-track bg-track-tint/70 shadow-[inset_0_-2.5px_0_0_#C83E2B]'
                         : tab.featured
@@ -234,7 +238,7 @@ export default function AthleteLayout() {
       {/* 主內容捲動區（底部預留 safe-main-pb 避開 Home Indicator 與右下角浮水印） */}
       <main className="flex-1 w-full max-w-3xl mx-auto px-3.5 sm:px-5 pt-4 safe-main-pb">
         <Outlet />
-        <footer className="no-print mt-8 pt-3 border-t border-line space-y-1.5 text-[11px] text-muted">
+        <footer className="no-print mt-8 pt-3 border-t border-line space-y-1.5 text-[0.6875rem] text-muted">
           <p className="leading-relaxed">{NON_MEDICAL_NOTICE}</p>
           <Link
             to="/legal"

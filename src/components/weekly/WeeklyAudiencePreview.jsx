@@ -114,7 +114,7 @@ export default function WeeklyAudiencePreview({
             <h2 className="font-editorial-title text-sm font-bold text-ink">
               即時對照所選選手群（{selectedAthletes.length} 人）配速與配重
             </h2>
-            <p className="text-[11px] text-muted">
+            <p className="text-[0.6875rem] text-muted">
               僅列出本次勾選對象，快速確認同一課表換算到各人身上的秒數與 1RM 公斤數
             </p>
           </div>
@@ -252,20 +252,20 @@ export default function WeeklyAudiencePreview({
                   >
                     <div className="flex items-center justify-between border-b border-line pb-1.5">
                       <span className="text-xs font-bold text-ink">{dMeta.label}</span>
-                      <span className="font-mono text-[10px] font-bold text-muted">
+                      <span className="font-mono text-[0.625rem] font-bold text-muted">
                         {isRest ? '休息' : `${day.sessionCount} 練`}
                       </span>
                     </div>
 
                     {isRest ? (
-                      <div className="text-[11px] text-muted py-2">
+                      <div className="text-[0.6875rem] text-muted py-2">
                         {day?.restNote || '休息恢復'}
                       </div>
                     ) : (
                       <div className="space-y-2">
                         {day.sessions.map((slot) => (
                           <div key={slot.id} className="space-y-1.5">
-                            <span className="inline-block px-1.5 py-0.5 rounded-xs bg-ink text-white text-[10px] font-bold">
+                            <span className="inline-block px-1.5 py-0.5 rounded-xs bg-ink text-white text-[0.625rem] font-bold">
                               {slot.periodLabel}
                             </span>
                             {(slot.blocks || []).map((blk) => {
@@ -286,7 +286,7 @@ export default function WeeklyAudiencePreview({
                               return (
                                 <div
                                   key={blk.id}
-                                  className="p-2 rounded-xs bg-paper border border-line text-[11px] space-y-1"
+                                  className="p-2 rounded-xs bg-paper border border-line text-[0.6875rem] space-y-1"
                                 >
                                   <div className="flex items-center justify-between gap-1">
                                     <span className="font-bold text-track">
@@ -310,7 +310,7 @@ export default function WeeklyAudiencePreview({
                                   </div>
                                   {seg ? (
                                     seg.isNonPaceMode ? (
-                                      <div className="font-mono text-[10px] text-ink space-y-0.5">
+                                      <div className="font-mono text-[0.625rem] text-ink space-y-0.5">
                                         <div className="font-bold text-track">
                                           {seg.formulaText}
                                         </div>
@@ -321,7 +321,7 @@ export default function WeeklyAudiencePreview({
                                         ))}
                                       </div>
                                     ) : (
-                                      <div className="font-mono text-[10px] text-muted num-precision">
+                                      <div className="font-mono text-[0.625rem] text-muted num-precision">
                                         200m {seg.t200Text} ·{' '}
                                         <strong className="text-track">
                                           400m {seg.t400Text}
@@ -329,13 +329,13 @@ export default function WeeklyAudiencePreview({
                                       </div>
                                     )
                                   ) : (
-                                    <div className="font-mono text-[10px] text-muted">
+                                    <div className="font-mono text-[0.625rem] text-muted">
                                       {blk.distanceM > 0 ? `${(blk.distanceM / 1000).toFixed(1)}km ` : ''}
                                       {blk.durationMin > 0 ? `${blk.durationMin}min` : ''}
                                     </div>
                                   )}
                                   {blk.note && (
-                                    <div className="text-[10px] text-sand">注意：{blk.note}</div>
+                                    <div className="text-[0.625rem] text-sand">注意：{blk.note}</div>
                                   )}
                                 </div>
                               );

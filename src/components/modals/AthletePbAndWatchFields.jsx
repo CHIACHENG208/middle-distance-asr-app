@@ -23,7 +23,7 @@ export default function AthletePbAndWatchFields({
         <div className="flex items-center justify-between">
           <div>
             <span className="text-sm font-bold text-ink">項目最佳成績 (PB)</span>
-            <p className="text-[11px] text-muted">
+            <p className="text-[0.6875rem] text-muted">
               可設定標準距離或選取「自訂項目...」輸入任意距離名稱
             </p>
           </div>
@@ -81,7 +81,7 @@ export default function AthletePbAndWatchFields({
                   value={row.date || ''}
                   onChange={(e) => onUpdatePbRow(row.id, { date: e.target.value })}
                   title="創 PB 日期（選填）"
-                  className="w-32 h-10 px-2 rounded-xs border border-line bg-surface text-ink font-mono text-[11px] font-semibold outline-none focus:border-track"
+                  className="w-32 h-10 px-2 rounded-xs border border-line bg-surface text-ink font-mono text-[0.6875rem] font-semibold outline-none focus:border-track"
                 />
 
                 <input
@@ -114,7 +114,7 @@ export default function AthletePbAndWatchFields({
               Garmin / Intervals.icu 自動同步設定
             </span>
             <span
-              className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold ${
+              className={`px-1.5 py-0.5 rounded-xs font-mono text-[0.625rem] font-bold ${
                 hasGarminKey
                   ? 'bg-turf text-white'
                   : 'bg-surface border border-line text-muted'
@@ -123,13 +123,13 @@ export default function AthletePbAndWatchFields({
               {hasGarminKey ? '雲端已綁定（輸入新金鑰儲存即可覆寫更新）' : '尚未綁定'}
             </span>
           </div>
-          <span className="font-mono text-[11px] font-semibold text-turf">
+          <span className="font-mono text-[0.6875rem] font-semibold text-turf">
             Garmin Connect → Intervals.icu → 系統 API
           </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[11px] font-semibold text-muted mb-1">
+            <label className="block text-[0.6875rem] font-semibold text-muted mb-1">
               Intervals.icu Athlete ID（選填，留空將自動偵測）
             </label>
             <input
@@ -141,7 +141,7 @@ export default function AthletePbAndWatchFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-muted mb-1">
+            <label className="block text-[0.6875rem] font-semibold text-muted mb-1">
               {hasGarminKey ? '更換／重新輸入 Intervals.icu API Key' : 'Intervals.icu API Key'}
             </label>
             <div className="relative">
@@ -167,7 +167,7 @@ export default function AthletePbAndWatchFields({
             </div>
           </div>
         </div>
-        <p className="text-[11px] text-muted leading-relaxed">
+        <p className="text-[0.6875rem] text-muted leading-relaxed">
           {hasGarminKey
             ? '目前雲端已加密保存此選手的 API Key（基於資安規範不會回顯明文，下方金鑰欄留空即維持原金鑰；若要更換請輸入新金鑰後點「儲存資料」等待驗證完成）。'
             : '提示：請填寫 Intervals.icu 設定頁最下方「Developer Settings → API Key」產生之金鑰字串（勿填寫登入密碼或 Garmin 帳號密碼）；儲存時系統會即時向 Intervals.icu 驗證並自動帶入正確 Athlete ID。'}

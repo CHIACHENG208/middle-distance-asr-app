@@ -111,7 +111,7 @@ export default function AthleteRaceDayCard({ athlete, showToast }) {
           <Flag className="h-4 w-4 shrink-0" />
           <span className="text-sm">{meet.name}・個人比賽通知單</span>
           {isOffline && (
-            <span className="inline-flex items-center gap-0.5 rounded bg-surface px-1.5 py-0.5 text-[10px] text-muted">
+            <span className="inline-flex items-center gap-0.5 rounded bg-surface px-1.5 py-0.5 text-[0.625rem] text-muted">
               <WifiOff className="h-3 w-3" />離線快取
             </span>
           )}

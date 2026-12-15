@@ -102,7 +102,7 @@ export default function AthleteRosterMatrix({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-sm text-ink">{row.athlete.name}</span>
                     {row.athlete.classSeat && (
-                      <span className="rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                      <span className="rounded bg-paper px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted">
                         {row.athlete.classSeat}
                       </span>
                     )}
@@ -150,12 +150,12 @@ export default function AthleteRosterMatrix({
                 {row.hasRace && (
                   <div className="flex flex-wrap gap-1.5">
                     {row.assemblies.map((a) => (
-                      <span key={a.id} className="rounded border border-line bg-paper px-2 py-0.5 text-[11px] text-ink">
+                      <span key={a.id} className="rounded border border-line bg-paper px-2 py-0.5 text-[0.6875rem] text-ink">
                         集合 {a.dateLabel} {a.time} {a.location}
                       </span>
                     ))}
                     {row.entries.map(({ entry, times }) => (
-                      <span key={entry.id} className="rounded border border-track/30 bg-track-tint px-2 py-0.5 text-[11px] font-bold text-track">
+                      <span key={entry.id} className="rounded border border-track/30 bg-track-tint px-2 py-0.5 text-[0.6875rem] font-bold text-track">
                         {entry.date} {entry.eventName}({entry.round}) {times.raceTime}
                       </span>
                     ))}

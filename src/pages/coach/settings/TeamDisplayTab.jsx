@@ -3,6 +3,7 @@ import { Plus, Save, Trash2, Users } from 'lucide-react';
 import { GROUP_BADGE_LIGHT, GROUP_COLOR_OPTIONS } from '../../../data/defaultGroups';
 import { useApp } from '../../../contexts/AppContext';
 import { FontPresetSwitcher } from '../../../components/ui/TrackPrimitives';
+import FontScaleDefaultsCard from './FontScaleDefaultsCard';
 import { applyFontPreset, loadSavedFontPreset } from '../../../theme/fontPresets';
 import { createCustomGroupDraft } from './settingsModel';
 
@@ -112,7 +113,7 @@ export default function TeamDisplayTab() {
                   }`}
                 >
                   <div className="font-bold">{m.label}</div>
-                  <div className={`text-[10px] ${uiMode === m.id ? 'text-white/75' : 'text-muted'}`}>{m.desc}</div>
+                  <div className={`text-[0.625rem] ${uiMode === m.id ? 'text-white/75' : 'text-muted'}`}>{m.desc}</div>
                 </button>
               ))}
             </div>
@@ -138,7 +139,7 @@ export default function TeamDisplayTab() {
             >
               <div>
                 <div className="font-bold text-ink">{item.label}</div>
-                <div className="mt-0.5 text-[11px] text-muted">{item.desc}</div>
+                <div className="mt-0.5 text-[0.6875rem] text-muted">{item.desc}</div>
               </div>
               <input
                 type="checkbox"
@@ -172,7 +173,7 @@ export default function TeamDisplayTab() {
                     </button>
                   )}
                 </div>
-                <div className="text-[11px] text-muted">主項：{(g.default_events || []).join('、')}</div>
+                <div className="text-[0.6875rem] text-muted">主項：{(g.default_events || []).join('、')}</div>
               </div>
             );
           })}
@@ -220,6 +221,8 @@ export default function TeamDisplayTab() {
           </button>
         </div>
       </section>
+
+      <FontScaleDefaultsCard appConfig={appConfig} updateAppConfig={updateAppConfig} showToast={showToast} />
 
       <section className="field-sheet p-5">
         <FontPresetSwitcher

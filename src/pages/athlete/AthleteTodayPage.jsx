@@ -155,9 +155,9 @@ export default function AthleteTodayPage() {
         <div className="grid grid-cols-3 divide-x divide-line text-center text-xs num-precision">
           {statusItems.map((it) => (
             <div key={it.id} className="p-3">
-              <div className="text-[11px] text-muted">{it.label}</div>
+              <div className="text-[0.6875rem] text-muted">{it.label}</div>
               <div className="mt-1 font-scoreboard text-xl font-bold text-ink">{it.value}</div>
-              <div className="mt-0.5 truncate text-[10px] text-muted">{it.sub}</div>
+              <div className="mt-0.5 truncate text-[0.625rem] text-muted">{it.sub}</div>
             </div>
           ))}
         </div>

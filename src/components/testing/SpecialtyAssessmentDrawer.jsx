@@ -296,7 +296,7 @@ export default function SpecialtyAssessmentDrawer({
         <div className="track-lane-bar" />
         <div className="px-5 safe-top pb-3.5 bg-ink text-white flex items-center justify-between gap-2 shrink-0">
           <div>
-            <div className="font-mono text-[10px] tracking-[0.14em] uppercase text-split">
+            <div className="font-mono text-[0.625rem] tracking-[0.14em] uppercase text-split">
               MY JUMP 240FPS // BIOMECHANICAL DIAGNOSTICS
             </div>
             <h2 className="font-editorial-title text-lg font-bold mt-0.5 flex items-center gap-2">
@@ -410,7 +410,7 @@ export default function SpecialtyAssessmentDrawer({
                         <CheckCircle2 className="w-4 h-4 text-turf" />
                         檢測評估結果：{fvRes.label}（FV_%opt = {fvRes.fvPctOpt}%）
                       </div>
-                      <div className="font-mono text-[11px] text-muted">
+                      <div className="font-mono text-[0.6875rem] text-muted">
                         F0 {fvRes.f0} N/kg · V0 {fvRes.v0} m/s · Pmax {fvRes.pMax} W/kg · Sfv {fvRes.sfv} (最佳 {fvRes.sfvOpt})
                       </div>
                     </div>

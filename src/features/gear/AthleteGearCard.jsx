@@ -50,14 +50,14 @@ export default function AthleteGearCard({ athlete, showToast }) {
             <li key={`${g.source}-${g.id}`} className="space-y-1 rounded-xs border border-line bg-surface p-2.5">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="truncate font-bold text-ink">{g.name}</span>
-                <span className="shrink-0 text-[11px] text-muted">
+                <span className="shrink-0 text-[0.6875rem] text-muted">
                   {kindLabel(g.kind)} · {g.source === 'coach' ? '教練建立' : '我新增'}
                 </span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-xs bg-subtle">
                 <div className={`h-full ${pct >= 85 ? 'bg-track' : 'bg-turf'}`} style={{ width: `${pct}%` }} />
               </div>
-              <div className="font-mono text-[11px] text-muted">
+              <div className="font-mono text-[0.6875rem] text-muted">
                 {g.distanceKm.toFixed(1)} / {g.maxKm} km（{pct}%）
               </div>
             </li>

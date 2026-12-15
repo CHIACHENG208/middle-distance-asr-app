@@ -78,7 +78,7 @@ export default function WeeklyDaySessionCard({
                     ))}
                   </select>
                 </div>
-                <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                <div className="flex flex-wrap items-center gap-1 text-[0.6875rem]">
                   {ADD_BLOCK_BUTTONS.map((btn) => (
                     <button
                       key={btn.cat}

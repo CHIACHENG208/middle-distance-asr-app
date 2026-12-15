@@ -36,13 +36,13 @@ export default function SeasonMacrocycleBanner({
       {activePhase.isTaperWindow && activePhase.taperDirective && (
         <div className="bg-ink text-white px-4 py-2.5 border-b-2 border-track flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-track text-white font-mono text-[10px] font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-track text-white font-mono text-[0.625rem] font-bold uppercase tracking-wider">
               <Flame className="w-3 h-3 text-split" />
               TAPER PROTOCOL // 賽前減量導引
             </span>
             <span className="font-bold text-white leading-snug">{activePhase.taperDirective}</span>
           </div>
-          <div className="flex items-center gap-3 font-mono text-[11px] shrink-0">
+          <div className="flex items-center gap-3 font-mono text-[0.6875rem] shrink-0">
             <span>
               建議總量 <strong className="text-split">{activePhase.volumePct}</strong>
             </span>
@@ -56,7 +56,7 @@ export default function SeasonMacrocycleBanner({
       {/* 當週週期定位與建議訓練佔比列 */}
       <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-surface">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted">
+          <span className="font-mono text-[0.625rem] font-bold uppercase tracking-widest text-muted">
             MACROCYCLE
           </span>
           <span className={`px-2 py-0.5 rounded-xs border font-bold ${pillCls}`}>
@@ -64,7 +64,7 @@ export default function SeasonMacrocycleBanner({
           </span>
 
           {activePhase.targetCompetition ? (
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] text-ink">
               <Flag className="w-3.5 h-3.5 text-track shrink-0" />
               <strong>{activePhase.targetCompetition.name}</strong>
               <span className="text-muted">({activePhase.targetCompetition.date})</span>
@@ -98,7 +98,7 @@ export default function SeasonMacrocycleBanner({
             {(activePhase.mix || []).map((m) => (
               <span
                 key={m.label}
-                className="px-2 py-0.5 rounded-xs bg-paper border border-line font-mono text-[10px] text-ink"
+                className="px-2 py-0.5 rounded-xs bg-paper border border-line font-mono text-[0.625rem] text-ink"
               >
                 {m.label} <strong>{m.pct}%</strong>
               </span>
@@ -121,7 +121,7 @@ export default function SeasonMacrocycleBanner({
       {ganttOpen && (
         <div className="border-t border-line bg-paper p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-[11px] text-muted">
+            <div className="text-[0.6875rem] text-muted">
               <strong className="text-ink">本期訓練重點：</strong>
               {activePhase.summary}（點擊下方任一週次方格可直接切換至該週排課）
             </div>
@@ -129,7 +129,7 @@ export default function SeasonMacrocycleBanner({
               {(activePhase.mix || []).map((m) => (
                 <span
                   key={m.label}
-                  className="px-2 py-0.5 rounded-xs bg-surface border border-line font-mono text-[10px] text-ink"
+                  className="px-2 py-0.5 rounded-xs bg-surface border border-line font-mono text-[0.625rem] text-ink"
                 >
                   {m.label} <strong>{m.pct}%</strong>
                 </span>
@@ -155,16 +155,16 @@ export default function SeasonMacrocycleBanner({
                       wk.isCurrentActive ? 'ring-2 ring-ink ring-offset-1 ring-offset-paper' : ''
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-0.5 font-mono text-[10px]">
+                    <div className="flex items-center justify-between gap-0.5 font-mono text-[0.625rem]">
                       <span className="font-bold">{wk.shortDate}</span>
                       {hasMeet && <Flag className="w-2.5 h-2.5 shrink-0" />}
                     </div>
                     <div className="mt-1">
-                      <div className="text-[10px] font-extrabold leading-tight truncate">
+                      <div className="text-[0.625rem] font-extrabold leading-tight truncate">
                         {hasMeet ? wk.meets[0].name : wk.shortLabel}
                       </div>
                       {wk.weeksToMeet !== null && wk.weeksToMeet >= 0 && !hasMeet && (
-                        <div className="font-mono text-[9px] opacity-80">W-{wk.weeksToMeet}</div>
+                        <div className="font-mono text-[0.5625rem] opacity-80">W-{wk.weeksToMeet}</div>
                       )}
                     </div>
                   </button>

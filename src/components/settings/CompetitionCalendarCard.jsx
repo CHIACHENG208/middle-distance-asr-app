@@ -112,7 +112,7 @@ export default function CompetitionCalendarCard({ competitions = [], onSaveCompe
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <Calendar className="w-3.5 h-3.5 text-track shrink-0" />
                 <span
-                  className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold border ${
+                  className={`px-1.5 py-0.5 rounded-xs font-mono text-[0.625rem] font-bold border ${
                     (meet.priority || 'A') === 'A'
                       ? 'bg-track-tint text-track border-track/40'
                       : 'bg-paper text-muted border-line'

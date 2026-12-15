@@ -23,7 +23,7 @@ function HighJumpCurveCadSvg({ result }) {
   if (!result) return null;
   return (
     <div className="field-sheet p-3.5 space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-widest text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.625rem] uppercase tracking-widest text-muted">
         <span>HIGH JUMP J-CURVE GEOMETRY // CAD BLUEPRINT</span>
         <span className="text-ink font-bold">
           {result.steps} STEPS · R={result.radius}m · OUT={result.out}m · BACK={result.back.toFixed(2)}m
@@ -185,31 +185,31 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
           <div className="p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-5 sm:gap-6 num-precision">
               <div>
-                <div className="font-mono text-[10px] tracking-widest uppercase text-white/60">
+                <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
                   BACK 縱向距離
                 </div>
                 <div className="font-scoreboard text-3xl font-extrabold text-split">
                   {result.back.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
                 </div>
-                <div className="font-mono text-[11px] text-white/70">{result.steps} 步助跑</div>
+                <div className="font-mono text-[0.6875rem] text-white/70">{result.steps} 步助跑</div>
               </div>
               <div className="border-l border-white/15 pl-5">
-                <div className="font-mono text-[10px] tracking-widest uppercase text-white/60">
+                <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
                   OUT 橫向距離
                 </div>
                 <div className="font-scoreboard text-3xl font-extrabold text-white">
                   {result.out.toFixed(1)} <span className="text-sm font-mono text-white/75">m</span>
                 </div>
-                <div className="font-mono text-[11px] text-white/70">級距 {result.bracket}m</div>
+                <div className="font-mono text-[0.6875rem] text-white/70">級距 {result.bracket}m</div>
               </div>
               <div className="border-l border-white/15 pl-5">
-                <div className="font-mono text-[10px] tracking-widest uppercase text-white/60">
+                <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
                   RADIUS 弧線半徑
                 </div>
                 <div className="font-scoreboard text-3xl font-extrabold text-white">
                   {result.radius.toFixed(1)} <span className="text-sm font-mono text-white/75">m</span>
                 </div>
-                <div className="font-mono text-[11px] text-white/70">起跳中線偏移 {result.takeoffOffset}m</div>
+                <div className="font-mono text-[0.6875rem] text-white/70">起跳中線偏移 {result.takeoffOffset}m</div>
               </div>
             </div>
 
@@ -305,13 +305,13 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
         )}
 
         <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-line">
-          <span className="font-mono text-[11px] font-bold text-muted">建議高度分級：</span>
+          <span className="font-mono text-[0.6875rem] font-bold text-muted">建議高度分級：</span>
           {HIGH_JUMP_LEVEL_TIERS.map((t) => (
             <button
               key={t.label}
               type="button"
               onClick={() => setSteps(t.suggestedSteps)}
-              className="px-2.5 py-1 rounded-xs bg-paper border border-line text-[11px] font-bold text-ink hover:border-track"
+              className="px-2.5 py-1 rounded-xs bg-paper border border-line text-[0.6875rem] font-bold text-ink hover:border-track"
             >
               {t.label} {t.range}（建議 {t.suggestedSteps} 步）
             </button>
@@ -330,12 +330,12 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
               <h3 className="font-bold text-sm text-ink">
                 {steps} 步助跑全區間對照表（單位：公尺 · 點列直接選取）
               </h3>
-              <span className="font-mono text-[10px] text-muted">1.56m – 2.35m</span>
+              <span className="font-mono text-[0.625rem] text-muted">1.56m – 2.35m</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse border border-line num-precision">
                 <thead>
-                  <tr className="bg-ink text-white font-mono text-[11px]">
+                  <tr className="bg-ink text-white font-mono text-[0.6875rem]">
                     <th className="border border-line/40 px-2 py-1.5 text-left">目標高度 (m)</th>
                     <th className="border border-line/40 px-2 py-1.5 text-right">半徑 Radius</th>
                     <th className="border border-line/40 px-2 py-1.5 text-right">橫向 Out</th>
@@ -371,7 +371,7 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
 
         <div className="lg:col-span-2 space-y-4">
           <section className="field-sheet p-4 space-y-2.5 text-xs">
-            <div className="font-mono text-[10px] font-bold tracking-widest uppercase text-muted">
+            <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
               4 KEY APPROACH CHECKPOINTS
             </div>
             <h3 className="font-bold text-sm text-ink">路線四個關鍵標記點</h3>
@@ -379,19 +379,19 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
               {HIGH_JUMP_KEY_MARKS.map((m, idx) => (
                 <div key={m.id} className="p-2.5 rounded-xs bg-paper border border-line">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 bg-ink text-split rounded-xs">
+                    <span className="font-mono text-[0.625rem] font-bold px-1.5 py-0.5 bg-ink text-split rounded-xs">
                       {idx + 1}. {m.code}
                     </span>
                     <span className="font-bold text-ink">{m.label}</span>
                   </div>
-                  <p className="text-[11px] text-muted mt-1 leading-relaxed">{m.desc}</p>
+                  <p className="text-[0.6875rem] text-muted mt-1 leading-relaxed">{m.desc}</p>
                 </div>
               ))}
             </div>
           </section>
 
           <section className="field-sheet p-4 space-y-2.5 text-xs">
-            <div className="font-mono text-[10px] font-bold tracking-widest uppercase text-muted">
+            <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
               FIELD FAULT CHECKLIST
             </div>
             <h3 className="font-bold text-sm text-ink">常見技術錯誤檢核（可一併存入選手標記）</h3>

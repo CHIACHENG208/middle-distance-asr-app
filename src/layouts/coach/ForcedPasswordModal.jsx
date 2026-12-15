@@ -49,7 +49,7 @@ export default function ForcedPasswordModal() {
           <div className="w-full max-w-md bg-surface border-2 border-track rounded-xs overflow-hidden">
             <div className="track-lane-bar" />
             <div className="px-5 py-4 bg-ink text-white border-b-2 border-track">
-              <div className="text-[11px] font-bold text-split">
+              <div className="text-[0.6875rem] font-bold text-split">
                 帳號安全設定
               </div>
               <h2 className="font-editorial-title text-lg font-bold mt-0.5 flex items-center gap-2">

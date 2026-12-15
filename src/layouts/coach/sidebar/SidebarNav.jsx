@@ -19,7 +19,7 @@ export default function SidebarNav({ collapsedView, onNavigate }) {
       {sections.map((section) => (
         <div key={section.id} className="space-y-0.5">
           {!collapsedView && (
-            <div className="px-3 pb-0.5 pt-1 font-mono text-[10px] font-bold tracking-wider text-white/45">
+            <div className="px-3 pb-0.5 pt-1 font-mono text-[0.625rem] font-bold tracking-wider text-white/45">
               {section.title}
             </div>
           )}
@@ -45,7 +45,7 @@ export default function SidebarNav({ collapsedView, onNavigate }) {
                 </span>
                 {item.badge !== null && (
                   <span
-                    className={`rounded-xs font-mono text-[10px] font-bold leading-none ${
+                    className={`rounded-xs font-mono text-[0.625rem] font-bold leading-none ${
                       collapsedView ? 'absolute right-1 top-1 h-2 w-2 p-0' : 'px-1.5 py-0.5'
                     } ${item.badgeRed ? 'bg-split text-ink' : 'bg-white/20 text-white'}`}
                   >

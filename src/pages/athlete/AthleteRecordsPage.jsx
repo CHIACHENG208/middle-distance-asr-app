@@ -94,7 +94,7 @@ export default function AthleteRecordsPage() {
           <div className="h-2 overflow-hidden rounded bg-subtle">
             <div className="h-full bg-track" style={{ width: `${Math.min(100, compliance.compliancePct || 0)}%` }} />
           </div>
-          <div className="flex justify-between font-mono text-[11px] text-muted">
+          <div className="flex justify-between font-mono text-[0.6875rem] text-muted">
             <span>跑量 {compliance.actualKm}/{compliance.plannedKm} km</span>
             <span>負荷 {compliance.actualAu}/{compliance.plannedAu} AU</span>
           </div>
@@ -133,7 +133,7 @@ export default function AthleteRecordsPage() {
               <li key={row.id} className="flex items-center justify-between gap-2 px-4 py-2.5">
                 <div className="min-w-0">
                   <div className="truncate font-bold text-ink">{row.note || '訓練紀錄'}</div>
-                  <div className="font-mono text-[11px] text-muted">
+                  <div className="font-mono text-[0.6875rem] text-muted">
                     {row.date} · {row.durationMin} 分{row.distanceKm ? ` · ${row.distanceKm} km` : ''}
                     {row.avgHr > 0 ? ` · ${row.avgHr} bpm` : ''}
                   </div>

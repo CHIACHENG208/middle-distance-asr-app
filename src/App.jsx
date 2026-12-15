@@ -229,7 +229,7 @@ class AppErrorBoundary extends React.Component {
           <div className="w-full max-w-md field-sheet overflow-hidden">
             <div className="track-lane-bar" />
             <div className="p-6 space-y-4">
-              <div className="text-[11px] font-bold text-track">
+              <div className="text-[0.6875rem] font-bold text-track">
                 系統異常復原
               </div>
               <h1 className="font-editorial-title text-xl font-bold text-ink">

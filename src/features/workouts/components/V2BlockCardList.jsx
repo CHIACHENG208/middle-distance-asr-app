@@ -78,13 +78,13 @@ export default function V2BlockCardList({
                   {idx + 1}. {b.title}
                 </span>
               </button>
-              <span className="rounded-xs border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted">
+              <span className="rounded-xs border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.625rem] text-muted">
                 {typeLabel}
               </span>
             </div>
 
             {skipped ? (
-              <div className="text-[11px] font-bold text-sand">
+              <div className="text-[0.6875rem] font-bold text-sand">
                 疲勞日保護：略過此高衝擊區塊，改做低衝擊足踝活化。
               </div>
             ) : b.type === 'run' ? (
@@ -102,11 +102,11 @@ export default function V2BlockCardList({
                   )}
                 </div>
                 {runRx && (
-                  <div className="font-mono text-[11px] text-muted">
+                  <div className="font-mono text-[0.6875rem] text-muted">
                     200m {runRx.t200Text} ｜ 400m <strong className="text-track">{runRx.t400Text}</strong> ｜ km {runRx.kmText}
                   </div>
                 )}
-                <div className="text-[11px] text-muted">
+                <div className="text-[0.6875rem] text-muted">
                   趟休 {b.repRestSec}s{b.sets > 1 ? ` · 組休 ${b.setRestSec}s` : ''}
                   {b.isNonMotorized ? ' · 無動力跑步機' : ''}
                 </div>
@@ -126,7 +126,7 @@ export default function V2BlockCardList({
                           {sets}×{it.pyramidText || `${it.repsValue}${unit}`}
                         </span>
                       </span>
-                      <span className="rounded-xs bg-surface border border-line px-1.5 py-0.5 font-mono text-[11px] font-bold text-track">
+                      <span className="rounded-xs bg-surface border border-line px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold text-track">
                         {resolveStrengthLoadLabel(it, athlete)}
                       </span>
                     </li>
@@ -136,13 +136,13 @@ export default function V2BlockCardList({
             ) : b.type === 'circuit' ? (
               <div className="space-y-1">
                 {b.mode === 'timed' && (
-                  <div className="font-mono text-[11px] font-bold text-track">
+                  <div className="font-mono text-[0.6875rem] font-bold text-track">
                     每站 {b.workSec}s / 休 {b.stationRestSec}s × {b.rounds} 循環（組休 {b.roundRestSec}s）
                   </div>
                 )}
                 <div className="flex flex-wrap gap-1.5">
                   {(b.items || []).filter((it) => it.name).map((it, i) => (
-                    <span key={it.id || i} className="rounded-xs border border-line bg-surface px-2 py-0.5 text-[11px] text-ink">
+                    <span key={it.id || i} className="rounded-xs border border-line bg-surface px-2 py-0.5 text-[0.6875rem] text-ink">
                       {b.mode === 'timed'
                         ? `${i + 1}. ${it.name}${it.equip ? ` (${it.equip})` : ''}`
                         : `${it.name} ${it.sets}×${it.repsText}`}
@@ -153,7 +153,7 @@ export default function V2BlockCardList({
             ) : b.type === 'plyo' ? (
               <ul className="space-y-0.5">
                 {(b.items || []).filter((it) => it.name).map((it, i) => (
-                  <li key={it.id || i} className="flex items-center justify-between text-[11px]">
+                  <li key={it.id || i} className="flex items-center justify-between text-[0.6875rem]">
                     <span className="font-bold text-ink">{it.name}</span>
                     <span className="font-mono text-muted">
                       {it.sets}×{it.value}{it.unit} · 休 {it.restSec}s
@@ -164,14 +164,14 @@ export default function V2BlockCardList({
             ) : (
               <div className="space-y-1">
                 {techHint && (
-                  <div className="inline-flex items-center gap-1 rounded-xs bg-track-tint px-2 py-0.5 font-mono text-[11px] font-bold text-track">
+                  <div className="inline-flex items-center gap-1 rounded-xs bg-track-tint px-2 py-0.5 font-mono text-[0.6875rem] font-bold text-track">
                     <Compass className="h-3 w-3 shrink-0" />
                     {techHint}
                   </div>
                 )}
                 <ul className="space-y-0.5">
                   {(b.items || []).filter((it) => it.name).map((it, i) => (
-                    <li key={it.id || i} className="text-[11px] text-ink">
+                    <li key={it.id || i} className="text-[0.6875rem] text-ink">
                       • <strong>{it.name}</strong>{resolveGenderSpec(it, athlete?.sex)}：{it.sets}×{it.reps}{it.unit}
                       {it.cue ? <span className="text-muted">（{it.cue}）</span> : ''}
                     </li>
@@ -184,7 +184,7 @@ export default function V2BlockCardList({
       })}
 
       {(sum.plannedKm > 0 || sum.plannedPvl > 0) && (
-        <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-[10px] text-muted">
+        <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-[0.625rem] text-muted">
           <span>預估 {sum.estMinutes} 分鐘</span>
           {sum.plannedKm > 0 && <span>跑量 {sum.plannedKm} km</span>}
           {sum.plannedPvl > 0 && <span>觸地 {sum.totalContacts} 次 · PVL {sum.plannedPvl} WU</span>}

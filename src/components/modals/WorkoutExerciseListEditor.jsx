@@ -34,7 +34,7 @@ export default function WorkoutExerciseListEditor({ exercises = [], onChange }) 
           <Dumbbell className="w-4 h-4 text-sand" />
           <span>動作明細清單 (exercises[]) — 共 {exercises.length} 項</span>
         </div>
-        <span className="text-[10px] font-semibold text-sand">
+        <span className="text-[0.625rem] font-semibold text-sand">
           支援直接編輯、排序與匯出 LINE 條列課表
         </span>
       </div>
@@ -47,7 +47,7 @@ export default function WorkoutExerciseListEditor({ exercises = [], onChange }) 
         <div className="space-y-1.5">
           {exercises.map((ex, idx) => (
             <div key={idx} className="flex items-center gap-1.5">
-              <span className="w-5 font-mono text-[11px] font-extrabold text-sand text-center tabular-nums shrink-0">
+              <span className="w-5 font-mono text-[0.6875rem] font-extrabold text-sand text-center tabular-nums shrink-0">
                 {idx + 1}.
               </span>
               <input

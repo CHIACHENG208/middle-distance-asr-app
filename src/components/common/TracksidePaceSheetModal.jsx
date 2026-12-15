@@ -97,7 +97,7 @@ export default function TracksidePaceSheetModal({
             <h2 className="font-editorial-title text-base font-bold">
               場邊一頁式分組配速／配重總表（{rows.length} 人）
             </h2>
-            <p className="text-[11px] font-mono text-white/75 mt-0.5">
+            <p className="text-[0.6875rem] font-mono text-white/75 mt-0.5">
               {workout.code} {workout.name} · 組休：{recoveryText}
             </p>
           </div>
@@ -158,7 +158,7 @@ export default function TracksidePaceSheetModal({
 
           <table className="w-full text-xs border-collapse border border-line bg-surface">
             <thead>
-              <tr className="bg-ink text-white font-mono text-[11px] uppercase tracking-wider">
+              <tr className="bg-ink text-white font-mono text-[0.6875rem] uppercase tracking-wider">
                 <th className="border border-line/40 px-2.5 py-2 text-left">座號</th>
                 <th className="border border-line/40 px-2.5 py-2 text-left">姓名</th>
                 <th className="border border-line/40 px-2.5 py-2 text-left">結構</th>
@@ -185,7 +185,7 @@ export default function TracksidePaceSheetModal({
                   </td>
                   <td className="border border-line px-2.5 py-1.5 font-bold text-ink">
                     {r.name}
-                    {r.grade && <span className="ml-1 text-[10px] text-muted">{r.grade}</span>}
+                    {r.grade && <span className="ml-1 text-[0.625rem] text-muted">{r.grade}</span>}
                   </td>
                   <td className="border border-line px-2.5 py-1.5 font-medium text-ink">
                     {r.structure}

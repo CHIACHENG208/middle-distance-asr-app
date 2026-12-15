@@ -32,7 +32,7 @@ function LongJumpRunwayCadSvg({ plan }) {
 
   return (
     <div className="field-sheet p-3.5 space-y-2.5 num-precision">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-widest text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.625rem] uppercase tracking-widest text-muted">
         <span>18-STEP RUNWAY BLUEPRINT // START → MARK (14) → BOARD (18)</span>
         <span className="text-ink font-bold">
           TOTAL {plan.fullDistance.toFixed(2)}m · COACHES CHECK {plan.coachesCheckFromBoard.toFixed(2)}m
@@ -40,7 +40,7 @@ function LongJumpRunwayCadSvg({ plan }) {
       </div>
 
       {/* 三段助跑比例尺 */}
-      <div className="relative h-10 border border-ink bg-paper flex overflow-hidden font-mono text-[10px] font-bold">
+      <div className="relative h-10 border border-ink bg-paper flex overflow-hidden font-mono text-[0.625rem] font-bold">
         <div
           style={{ width: `${zone1Pct}%` }}
           className="bg-subtle text-ink flex items-center justify-center border-r border-ink/40"
@@ -67,7 +67,7 @@ function LongJumpRunwayCadSvg({ plan }) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between font-mono text-[11px] text-ink">
+      <div className="flex items-center justify-between font-mono text-[0.6875rem] text-ink">
         <span>0.00m 起跑點</span>
         <span className="text-sand font-bold">
           第 14 步 MARK：{plan.markDistanceFromStart.toFixed(2)} m
@@ -163,40 +163,40 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
         <div className="p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-5 sm:gap-6 num-precision">
             <div>
-              <div className="font-mono text-[10px] tracking-widest uppercase text-white/60">
+              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
                 18-STEP TOTAL 全程總距
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-split">
                 {plan.fullDistance.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
               </div>
-              <div className="font-mono text-[11px] text-white/70">級距 {plan.bracket}m (Grp {plan.group})</div>
+              <div className="font-mono text-[0.6875rem] text-white/70">級距 {plan.bracket}m (Grp {plan.group})</div>
             </div>
             <div className="border-l border-white/15 pl-5">
-              <div className="font-mono text-[10px] tracking-widest uppercase text-white/60">
+              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
                 STEP 14 MARK
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-white">
                 {plan.markDistanceFromStart.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
               </div>
-              <div className="font-mono text-[11px] text-white/70">起跑點量至第 14 步</div>
+              <div className="font-mono text-[0.6875rem] text-white/70">起跑點量至第 14 步</div>
             </div>
             <div className="border-l border-white/15 pl-5">
-              <div className="font-mono text-[10px] tracking-widest uppercase text-white/60">
+              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
                 COACHES CHECK (倒數4步)
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-track">
                 {plan.coachesCheckFromBoard.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
               </div>
-              <div className="font-mono text-[11px] text-white/70">起跳板回量（18步 − 14步）</div>
+              <div className="font-mono text-[0.6875rem] text-white/70">起跳板回量（18步 − 14步）</div>
             </div>
             <div className="border-l border-white/15 pl-5">
-              <div className="font-mono text-[10px] tracking-widest uppercase text-white/60">
+              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
                 TRIPLE JUMP REF (×2.25)
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-white">
                 {plan.tjRef} <span className="text-sm font-mono text-white/75">m</span>
               </div>
-              <div className="font-mono text-[11px] text-white/70">最大步長 {plan.maxStride.toFixed(2)}m</div>
+              <div className="font-mono text-[0.6875rem] text-white/70">最大步長 {plan.maxStride.toFixed(2)}m</div>
             </div>
           </div>
 
@@ -274,10 +274,10 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
             {LONG_JUMP_ZONES.map((z) => (
               <div key={z.id} className="p-2.5 rounded-xs bg-paper border border-line">
                 <div className="font-bold text-ink">{z.label}</div>
-                <div className="font-mono text-[10px] text-track font-bold mt-0.5">
+                <div className="font-mono text-[0.625rem] text-track font-bold mt-0.5">
                   表列 {z.sheetSteps} · GCT {z.gct}
                 </div>
-                <div className="text-[11px] text-muted mt-1">{z.desc}</div>
+                <div className="text-[0.6875rem] text-muted mt-1">{z.desc}</div>
               </div>
             ))}
           </div>
@@ -294,7 +294,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               <button
                 type="button"
                 onClick={() => setFly10Input((10 / athleteMss).toFixed(2))}
-                className="px-2 py-1 rounded-xs bg-ink text-split font-mono text-[10px] font-bold"
+                className="px-2 py-1 rounded-xs bg-ink text-split font-mono text-[0.625rem] font-bold"
               >
                 帶入 {athlete?.name} MSS ({athleteMss.toFixed(2)} m/s)
               </button>
@@ -315,11 +315,11 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               />
             </label>
             <div className="p-2 rounded-xs bg-paper border border-line num-precision">
-              <div className="font-mono text-[10px] text-muted">對應水平速度 / 理論潛力</div>
+              <div className="font-mono text-[0.625rem] text-muted">對應水平速度 / 理論潛力</div>
               <div className="font-mono font-bold text-ink mt-0.5">
                 {fly10Tier ? `${fly10Tier.inputVelocity} m/s → 跳遠 ${fly10Tier.ljMin.toFixed(2)}–${fly10Tier.ljMax.toFixed(2)}m` : '--'}
               </div>
-              <div className="font-mono text-[10px] text-track font-bold">
+              <div className="font-mono text-[0.625rem] text-track font-bold">
                 {fly10Tier ? `三級跳參考 ${fly10Tier.tjRef.toFixed(2)} m` : ''}
               </div>
             </div>
@@ -341,33 +341,33 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               <div className="font-bold text-ink">身高腿長 (L0 ≈ 52.7%) 與極速步態參考試算</div>
               <div className="grid grid-cols-3 gap-2">
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-muted">身高 (cm)</span>
+                  <span className="text-[0.625rem] text-muted">身高 (cm)</span>
                   <input type="number" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-muted">觸地時間 (s)</span>
+                  <span className="text-[0.625rem] text-muted">觸地時間 (s)</span>
                   <input type="number" step="0.005" value={contactSec} onChange={(e) => setContactSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-muted">騰空時間 (s)</span>
+                  <span className="text-[0.625rem] text-muted">騰空時間 (s)</span>
                   <input type="number" step="0.005" value={airSec} onChange={(e) => setAirSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px] num-precision">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[0.6875rem] num-precision">
                 <div className="p-2 bg-paper border border-line rounded-xs">
-                  <div className="text-[10px] text-muted">預估腿長 L0</div>
+                  <div className="text-[0.625rem] text-muted">預估腿長 L0</div>
                   <div className="font-bold text-ink">{gaitEst.legLengthM} m</div>
                 </div>
                 <div className="p-2 bg-paper border border-line rounded-xs">
-                  <div className="text-[10px] text-muted">最大步頻</div>
+                  <div className="text-[0.625rem] text-muted">最大步頻</div>
                   <div className="font-bold text-ink">{gaitEst.maxStepFreq} /s</div>
                 </div>
                 <div className="p-2 bg-paper border border-line rounded-xs">
-                  <div className="text-[10px] text-muted">推估最大步長</div>
+                  <div className="text-[0.625rem] text-muted">推估最大步長</div>
                   <div className="font-bold text-track">{gaitEst.maxStrideM} m</div>
                 </div>
                 <div className="p-2 bg-paper border border-line rounded-xs">
-                  <div className="text-[10px] text-muted">步長/腿長比</div>
+                  <div className="text-[0.625rem] text-muted">步長/腿長比</div>
                   <div className="font-bold text-ink">{gaitEst.strideToLegRatio}×</div>
                 </div>
               </div>
@@ -386,12 +386,12 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
             <h3 className="font-bold text-sm text-ink">
               第 1–18 步逐一步長與累計距離展開（級距 {plan.bracket} m）
             </h3>
-            <span className="font-mono text-[10px] text-muted">單步陣列精確加總</span>
+            <span className="font-mono text-[0.625rem] text-muted">單步陣列精確加總</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse border border-line num-precision">
               <thead>
-                <tr className="bg-ink text-white font-mono text-[11px]">
+                <tr className="bg-ink text-white font-mono text-[0.6875rem]">
                   <th className="border border-line/40 px-2 py-1.5 text-center">步數</th>
                   <th className="border border-line/40 px-2 py-1.5 text-left">助跑區段</th>
                   <th className="border border-line/40 px-2 py-1.5 text-right">單步步長 (m)</th>
@@ -414,14 +414,14 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                     <td className="border border-line px-2 py-1 text-center font-mono font-bold">
                       #{st.step}
                     </td>
-                    <td className="border border-line px-2 py-1 font-mono text-[11px]">{st.zone}</td>
+                    <td className="border border-line px-2 py-1 font-mono text-[0.6875rem]">{st.zone}</td>
                     <td className="border border-line px-2 py-1 text-right font-mono">
                       {st.strideLength.toFixed(2)}
                     </td>
                     <td className="border border-line px-2 py-1 text-right font-mono font-bold">
                       {st.totalDistance.toFixed(2)}
                     </td>
-                    <td className="border border-line px-2 py-1 font-mono text-[11px]">
+                    <td className="border border-line px-2 py-1 font-mono text-[0.6875rem]">
                       {st.isMark
                         ? '★ MARK（距板倒數 4 步起點）'
                         : st.isTakeOff
@@ -440,12 +440,12 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
         <section className="lg:col-span-2 field-sheet p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-bold text-sm text-ink">Fly 10m 飛躍跑速度對照表</h3>
-            <span className="font-mono text-[10px] text-muted">12 組級距 · 點列套用</span>
+            <span className="font-mono text-[0.625rem] text-muted">12 組級距 · 點列套用</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse border border-line num-precision">
               <thead>
-                <tr className="bg-paper text-muted font-mono text-[11px]">
+                <tr className="bg-paper text-muted font-mono text-[0.6875rem]">
                   <th className="border border-line px-2 py-1.5 text-left">跳遠 (m)</th>
                   <th className="border border-line px-2 py-1.5 text-right">三級跳</th>
                   <th className="border border-line px-2 py-1.5 text-right">Fly 10</th>

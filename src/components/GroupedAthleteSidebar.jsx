@@ -64,13 +64,13 @@ export default function GroupedAthleteSidebar({
     <div className="p-3 flex-1 flex flex-col min-h-[240px]">
       {/* 標題與新增選手鈕 */}
       <div className="flex items-center justify-between mb-2">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-white/55">
+        <span className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-white/55">
           ROSTER ({filteredSnapshots.length})
         </span>
         <button
           type="button"
           onClick={onAddAthlete}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-split hover:text-white"
+          className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-split hover:text-white"
         >
           <UserPlus className="w-3 h-3" />
           新增
@@ -95,7 +95,7 @@ export default function GroupedAthleteSidebar({
           <button
             type="button"
             onClick={() => setActiveGradeFilter('all')}
-            className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold transition ${
+            className={`px-1.5 py-0.5 rounded-xs font-mono text-[0.625rem] font-bold transition ${
               activeGradeFilter === 'all'
                 ? 'bg-track text-white'
                 : 'bg-white/10 text-white/65 hover:text-white'
@@ -108,7 +108,7 @@ export default function GroupedAthleteSidebar({
               key={gr}
               type="button"
               onClick={() => setActiveGradeFilter(gr)}
-              className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold transition ${
+              className={`px-1.5 py-0.5 rounded-xs font-mono text-[0.625rem] font-bold transition ${
                 activeGradeFilter === gr
                   ? 'bg-track text-white'
                   : 'bg-white/10 text-white/65 hover:text-white'
@@ -125,7 +125,7 @@ export default function GroupedAthleteSidebar({
         <button
           type="button"
           onClick={() => setActiveGroupFilter('all')}
-          className={`px-2 py-0.5 rounded-xs text-[11px] font-bold transition ${
+          className={`px-2 py-0.5 rounded-xs text-[0.6875rem] font-bold transition ${
             activeGroupFilter === 'all'
               ? 'bg-white text-ink'
               : 'bg-white/10 text-white/65 hover:text-white'
@@ -138,7 +138,7 @@ export default function GroupedAthleteSidebar({
             key={g.id}
             type="button"
             onClick={() => setActiveGroupFilter(g.id)}
-            className={`px-2 py-0.5 rounded-xs text-[11px] font-bold transition ${
+            className={`px-2 py-0.5 rounded-xs text-[0.6875rem] font-bold transition ${
               activeGroupFilter === g.id
                 ? 'bg-white text-ink'
                 : 'bg-white/10 text-white/65 hover:text-white'
@@ -160,7 +160,7 @@ export default function GroupedAthleteSidebar({
               <button
                 type="button"
                 onClick={() => toggleGroup(group.id)}
-                className="w-full flex items-center justify-between px-1.5 py-1 rounded-xs text-[11px] font-bold text-white/80 hover:text-white hover:bg-white/10 transition"
+                className="w-full flex items-center justify-between px-1.5 py-1 rounded-xs text-[0.6875rem] font-bold text-white/80 hover:text-white hover:bg-white/10 transition"
               >
                 <span className="flex items-center gap-1 min-w-0">
                   {isClosed ? (
@@ -176,7 +176,7 @@ export default function GroupedAthleteSidebar({
                     />
                   )}
                 </span>
-                <span className={`px-1.5 py-0 rounded-xs border font-mono text-[10px] num-precision ${badgeCls}`}>
+                <span className={`px-1.5 py-0 rounded-xs border font-mono text-[0.625rem] num-precision ${badgeCls}`}>
                   {group.members.length}
                 </span>
               </button>
@@ -184,7 +184,7 @@ export default function GroupedAthleteSidebar({
               {!isClosed && (
                 <div className="space-y-1 pl-1">
                   {group.members.length === 0 ? (
-                    <div className="px-2.5 py-1.5 text-[11px] text-white/45">
+                    <div className="px-2.5 py-1.5 text-[0.6875rem] text-white/45">
                       尚無此組選手
                     </div>
                   ) : (
@@ -211,16 +211,16 @@ export default function GroupedAthleteSidebar({
                             />
                             <span className="font-bold truncate">{athlete.name}</span>
                             {athlete.grade && (
-                              <span className="text-[10px] text-white/50 shrink-0">
+                              <span className="text-[0.625rem] text-white/50 shrink-0">
                                 {athlete.grade}
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-1 shrink-0 num-precision">
-                            <span className="font-mono text-[10px] text-white/60">
+                            <span className="font-mono text-[0.625rem] text-white/60">
                               {phys.readinessEval.readinessScore}
                             </span>
-                            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-xs bg-white/10 text-white/85 font-semibold">
+                            <span className="font-mono text-[0.625rem] px-1.5 py-0.5 rounded-xs bg-white/10 text-white/85 font-semibold">
                               {athlete.mainEvent}
                             </span>
                           </div>

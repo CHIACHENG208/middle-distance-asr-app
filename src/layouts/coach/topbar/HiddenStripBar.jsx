@@ -23,7 +23,7 @@ export default function HiddenStripBar({ onOpenMenu }) {
               <button
                 type="button"
                 onClick={() => openSyncAuditDrawer(currentAthlete?.id)}
-                className="min-h-[34px] lg:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-white/10 hover:bg-white/20 text-[11px] font-bold whitespace-nowrap"
+                className="min-h-[34px] lg:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-white/10 hover:bg-white/20 text-[0.6875rem] font-bold whitespace-nowrap"
               >
                 <FileCheck2 className="w-3 h-3 text-split" />
                 檢核報告
@@ -31,7 +31,7 @@ export default function HiddenStripBar({ onOpenMenu }) {
               <button
                 type="button"
                 onClick={() => setLayoutStudioOpen(true)}
-                className="min-h-[34px] lg:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-track hover:bg-track-dark text-white text-[11px] font-bold whitespace-nowrap"
+                className="min-h-[34px] lg:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-track hover:bg-track-dark text-white text-[0.6875rem] font-bold whitespace-nowrap"
               >
                 <LayoutDashboard className="w-3 h-3" />
                 自訂工作區

@@ -100,7 +100,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
             </p>
           </div>
         </div>
-        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-xs bg-ink text-split">
+        <span className="font-mono text-[0.6875rem] font-bold px-2 py-0.5 rounded-xs bg-ink text-split">
           {profile.profileLabel}
         </span>
       </div>
@@ -140,19 +140,19 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
       {/* 三維輪廓摘要 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs num-precision">
         <div className="p-2.5 rounded-xs bg-paper border border-line">
-          <div className="text-[10px] font-mono text-muted">MSS 極速</div>
+          <div className="text-[0.625rem] font-mono text-muted">MSS 極速</div>
           <div className="font-scoreboard text-xl font-bold text-ink">{profile.mss ?? '--'} m/s</div>
         </div>
         <div className="p-2.5 rounded-xs bg-paper border border-line">
-          <div className="text-[10px] font-mono text-muted">AI_30 加速指數</div>
+          <div className="text-[0.625rem] font-mono text-muted">AI_30 加速指數</div>
           <div className="font-scoreboard text-xl font-bold text-ink">{profile.ai30 ?? '--'}</div>
         </div>
         <div className="p-2.5 rounded-xs bg-paper border border-line">
-          <div className="text-[10px] font-mono text-muted">SER 200/100</div>
+          <div className="text-[0.625rem] font-mono text-muted">SER 200/100</div>
           <div className="font-scoreboard text-xl font-bold text-track">{profile.ser200_100 ?? '--'}</div>
         </div>
         <div className="p-2.5 rounded-xs bg-ink text-white">
-          <div className="text-[10px] font-mono text-white/70">400m 前 200m 目標</div>
+          <div className="text-[0.625rem] font-mono text-white/70">400m 前 200m 目標</div>
           <div className="font-scoreboard text-xl font-bold text-split">{first200?.rangeLabel || '--'}</div>
         </div>
       </div>
@@ -162,7 +162,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
       <div className="overflow-x-auto">
         <table className="w-full text-xs border-collapse border border-line">
           <thead>
-            <tr className="bg-ink text-white font-mono text-[11px]">
+            <tr className="bg-ink text-white font-mono text-[0.6875rem]">
               <th className="border border-line/40 px-2.5 py-1.5 text-left">短跑訓練區間</th>
               <th className="border border-line/40 px-2.5 py-1.5 text-right">強度 %</th>
               <th className="border border-line/40 px-2.5 py-1.5 text-right">30m / 100m / 200m 目標秒數</th>
@@ -210,7 +210,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
                 <button
                   type="button"
                   onClick={handleSaveVlToAthlete}
-                  className="inline-flex items-center gap-1 px-2.5 h-7 rounded-xs bg-track text-white text-[11px] font-bold"
+                  className="inline-flex items-center gap-1 px-2.5 h-7 rounded-xs bg-track text-white text-[0.6875rem] font-bold"
                 >
                   <Save className="w-3 h-3" />
                   寫入選手實測 VL
@@ -219,7 +219,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
               <button
                 type="button"
                 onClick={() => setReps([])}
-                className="inline-flex items-center gap-1 px-2 h-7 rounded-xs border border-line bg-surface text-[11px] font-bold text-ink"
+                className="inline-flex items-center gap-1 px-2 h-7 rounded-xs border border-line bg-surface text-[0.6875rem] font-bold text-ink"
               >
                 <RotateCcw className="w-3 h-3" />
                 清空

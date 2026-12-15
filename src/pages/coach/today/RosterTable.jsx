@@ -8,7 +8,7 @@ export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAt
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] border-collapse text-left text-xs num-precision">
         <thead>
-          <tr className="border-b border-line bg-surface font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
+          <tr className="border-b border-line bg-surface font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
             <th className="px-3 py-2.5">選手</th>
             <th className="px-3 py-2.5">準備度</th>
             <th className="px-3 py-2.5">今日回報</th>
@@ -58,7 +58,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
             aria-label={`調整 ${athlete.name} 所屬組別`}
             value={athlete.groupId || 'distance'}
             onChange={(e) => onAssignGroup(athlete, e.target.value)}
-            className={`cursor-pointer rounded-xs border px-1.5 py-0.5 text-[10px] font-bold outline-none ${
+            className={`cursor-pointer rounded-xs border px-1.5 py-0.5 text-[0.625rem] font-bold outline-none ${
               GROUP_BADGE_LIGHT[group?.color] || GROUP_BADGE_LIGHT.blue
             }`}
           >
@@ -69,7 +69,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
             ))}
           </select>
         </div>
-        <div className="mt-0.5 text-[11px] text-muted">
+        <div className="mt-0.5 text-[0.6875rem] text-muted">
           {athlete.mainEvent}
           {athlete.grade ? ` · ${athlete.grade}` : ''}
         </div>
@@ -84,7 +84,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
           {reason && <ShieldAlert className="h-3.5 w-3.5" />}
           {readiness.readinessScore}/100
         </span>
-        {reason && <div className="mt-0.5 text-[11px] font-bold text-track">{reason}</div>}
+        {reason && <div className="mt-0.5 text-[0.6875rem] font-bold text-track">{reason}</div>}
       </td>
 
       <td className="px-3 py-2.5">
@@ -97,7 +97,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
           <span className="font-bold text-muted">未回報</span>
         )}
         {row.painEntries?.length > 0 && (
-          <div className="mt-0.5 text-[11px] font-bold text-track">痛點 {row.painEntries.length} 處</div>
+          <div className="mt-0.5 text-[0.6875rem] font-bold text-track">痛點 {row.painEntries.length} 處</div>
         )}
       </td>
 
@@ -108,7 +108,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
           <div className="font-mono text-muted">未排表</div>
         )}
         <span
-          className={`mt-0.5 inline-block rounded-xs border px-1.5 py-0.5 font-mono text-[11px] font-extrabold ${acwrTone(
+          className={`mt-0.5 inline-block rounded-xs border px-1.5 py-0.5 font-mono text-[0.6875rem] font-extrabold ${acwrTone(
             phys.pmc.acwr,
             thresholds
           )}`}
@@ -121,7 +121,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
         {qualGap?.bestMarkValue ? (
           <>
             <div className="font-bold text-ink">{qualGap.bestFormatted}</div>
-            <div className={`text-[10px] font-bold ${qualGap.qualified ? 'text-turf' : 'text-track'}`}>
+            <div className={`text-[0.625rem] font-bold ${qualGap.qualified ? 'text-turf' : 'text-track'}`}>
               {qualGap.shortBadge}
             </div>
           </>
@@ -129,7 +129,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
           <button
             type="button"
             onClick={() => onOpenResults(athlete.id)}
-            className="text-[11px] text-muted underline underline-offset-2 hover:text-track"
+            className="text-[0.6875rem] text-muted underline underline-offset-2 hover:text-track"
           >
             登錄 PB
           </button>
@@ -140,7 +140,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
         <button
           type="button"
           onClick={() => onOpenAthlete(athlete.id)}
-          className="h-8 rounded-xs border border-line bg-surface px-3 text-[12px] font-bold text-ink hover:bg-ink hover:text-white"
+          className="h-8 rounded-xs border border-line bg-surface px-3 text-[0.75rem] font-bold text-ink hover:bg-ink hover:text-white"
         >
           查看
         </button>

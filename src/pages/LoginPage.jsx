@@ -210,11 +210,11 @@ export default function LoginPage() {
           <div className="flex justify-center">
             <TrackOvalCadMark className="w-16 h-8 text-track" />
           </div>
-          <div className="text-[11px] tracking-wider text-white/65">
+          <div className="text-[0.6875rem] tracking-wider text-white/65">
             明德田徑隊訓練系統
           </div>
           <h1 className="font-editorial-title text-xl font-bold tracking-tight">{siteTitle}</h1>
-          <div className="flex items-center justify-center gap-2 font-mono text-[11px]">
+          <div className="flex items-center justify-center gap-2 font-mono text-[0.6875rem]">
             {cloudStatus === 'connected' ? (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-turf/35 text-[#B6F0D1] border border-[#9FE3BE]/40 font-bold">
                 <Cloud className="w-3 h-3" />
@@ -356,7 +356,7 @@ export default function LoginPage() {
                             />
                             {grp && (
                               <span
-                                className={`text-[10px] px-1.5 py-0.5 rounded-xs border font-bold shrink-0 ${badgeCls}`}
+                                className={`text-[0.625rem] px-1.5 py-0.5 rounded-xs border font-bold shrink-0 ${badgeCls}`}
                               >
                                 {grp.short_name}
                               </span>
@@ -372,7 +372,7 @@ export default function LoginPage() {
                               <KeyRound className="w-3.5 h-3.5 text-sand shrink-0" title="首次登入設定 PIN" />
                             )}
                           </div>
-                          <div className="flex items-center justify-between font-mono text-[10px] text-muted">
+                          <div className="flex items-center justify-between font-mono text-[0.625rem] text-muted">
                             <span>{a.hasPin ? 'PIN 保護中' : '首次設定 PIN'}</span>
                             {a.hasConsent && (
                               <span className="inline-flex items-center gap-0.5 text-turf font-bold">
@@ -400,7 +400,7 @@ export default function LoginPage() {
                     我是新隊員，填寫資料註冊
                   </button>
                 ) : (
-                  <div className="p-2.5 rounded-xs bg-paper border border-line text-center text-[11px] text-muted">
+                  <div className="p-2.5 rounded-xs bg-paper border border-line text-center text-[0.6875rem] text-muted">
                     全隊名單已由教練建檔；首次點選名字直接設定個人 PIN 碼即可使用，若忘記 PIN 請通知教練重設。
                   </div>
                 )}
@@ -458,7 +458,7 @@ export default function LoginPage() {
         </div>
 
         {/* 頁尾法規與非醫療聲明入口 */}
-        <div className="px-5 py-3 bg-paper border-t border-line space-y-1.5 text-[11px] text-muted">
+        <div className="px-5 py-3 bg-paper border-t border-line space-y-1.5 text-[0.6875rem] text-muted">
           <p className="leading-relaxed">{NON_MEDICAL_NOTICE}</p>
           <div className="flex items-center justify-between pt-0.5">
             <Link
@@ -468,7 +468,7 @@ export default function LoginPage() {
               <FileText className="w-3.5 h-3.5 text-track" />
               個人資料告知事項與家長同意書範本
             </Link>
-            <span className="font-mono text-[10px]">PDPA 2026.12-v1</span>
+            <span className="font-mono text-[0.625rem]">PDPA 2026.12-v1</span>
           </div>
         </div>
       </div>
@@ -480,7 +480,7 @@ export default function LoginPage() {
             <div className="track-lane-bar" />
             <div className="px-4 py-3 bg-ink text-white flex items-center justify-between">
               <div>
-                <div className="text-[11px] text-split font-bold">
+                <div className="text-[0.6875rem] text-split font-bold">
                   {activeAthleteAuth.mode === 'claim' ? '首次登入設定個人 PIN' : '選手 PIN 驗證'}
                 </div>
                 <h2 className="font-editorial-title text-base font-bold">

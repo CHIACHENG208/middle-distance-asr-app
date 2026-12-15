@@ -53,18 +53,18 @@ export default function AthleteActions({ onOpenQuickJump }) {
       <button
         type="button"
         onClick={onOpenQuickJump}
-        className="inline-flex h-7 items-center gap-1.5 rounded bg-white/10 px-2.5 text-[11px] font-medium text-white/85 hover:bg-white/20"
+        className="inline-flex h-7 items-center gap-1.5 rounded bg-white/10 px-2.5 text-[0.6875rem] font-medium text-white/85 hover:bg-white/20"
         title="快速找選手或跳轉頁面 (⌘K / Ctrl+K)"
       >
         <Search className="h-3 w-3 text-split" />
         <span className="hidden sm:inline">找選手</span>
-        <kbd className="hidden rounded bg-white/15 px-1 font-mono text-[10px] text-white/75 md:inline">
+        <kbd className="hidden rounded bg-white/15 px-1 font-mono text-[0.625rem] text-white/75 md:inline">
           ⌘K
         </kbd>
       </button>
 
       <span
-        className={`inline-flex h-7 items-center whitespace-nowrap rounded px-2.5 font-mono text-[11px] font-bold ${
+        className={`inline-flex h-7 items-center whitespace-nowrap rounded px-2.5 font-mono text-[0.6875rem] font-bold ${
           fullPhysiology.readinessEval.isAlert
             ? 'border border-white/30 bg-track text-white'
             : fullPhysiology.readinessEval.verdictStatus === 'normal'
@@ -101,7 +101,7 @@ export default function AthleteActions({ onOpenQuickJump }) {
           type="button"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}
-          className="inline-flex h-7 items-center gap-1 rounded border border-white/25 bg-white/10 px-2.5 text-[11px] font-bold text-white hover:bg-white/20"
+          className="inline-flex h-7 items-center gap-1 rounded border border-white/25 bg-white/10 px-2.5 text-[0.6875rem] font-bold text-white hover:bg-white/20"
         >
           <span>選手工具</span>
           <ChevronDown className="h-3 w-3" />

@@ -25,6 +25,20 @@ html[data-font-preset='instant'] {
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* ==================== 字級（整體文字大小）：src/theme/fontScale.js ==================== */
+html[data-font-scale='sm'] {
+  font-size: 93.75%;
+}
+html[data-font-scale='md'] {
+  font-size: 100%;
+}
+html[data-font-scale='lg'] {
+  font-size: 112.5%;
+}
+html[data-font-scale='xl'] {
+  font-size: 125%;
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);

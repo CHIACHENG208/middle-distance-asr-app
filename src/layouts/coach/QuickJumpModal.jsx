@@ -108,9 +108,9 @@ export default function QuickJumpModal({ open, onClose }) {
                       <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted" />
                     )}
                     <span className="truncate font-bold text-ink">{item.title}</span>
-                    {item.sub && <span className="truncate text-[11px] text-muted">{item.sub}</span>}
+                    {item.sub && <span className="truncate text-[0.6875rem] text-muted">{item.sub}</span>}
                   </span>
-                  <span className="shrink-0 font-mono text-[10px] text-muted">
+                  <span className="shrink-0 font-mono text-[0.625rem] text-muted">
                     {item.kind === 'athlete' ? '個人監控' : '頁面'}
                   </span>
                 </button>

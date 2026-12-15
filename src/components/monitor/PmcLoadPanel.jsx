@@ -168,7 +168,7 @@ export default function PmcLoadPanel({
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             {onChangeLoadMode && (
-              <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line text-[11px] font-bold">
+              <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line text-[0.6875rem] font-bold">
                 <button
                   type="button"
                   onClick={() => onChangeLoadMode('auto')}
@@ -193,7 +193,7 @@ export default function PmcLoadPanel({
                 </button>
               </div>
             )}
-            <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-xs bg-paper border border-line text-muted">
+            <span className="font-mono text-[0.6875rem] font-bold px-2.5 py-1 rounded-xs bg-paper border border-line text-muted">
               {pmc.primaryLoadSource === 'HR' ? '⌚ 心率 TRIMP 主導' : '📝 sRPE 主觀負荷主導'}
             </span>
           </div>
@@ -201,39 +201,39 @@ export default function PmcLoadPanel({
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 tabular-nums">
           <div className="rounded-xs bg-paper border border-line p-3">
-            <div className="text-[11px] font-bold text-muted">CTL 長期體能 (42d)</div>
+            <div className="text-[0.6875rem] font-bold text-muted">CTL 長期體能 (42d)</div>
             <div className="font-scoreboard text-2xl font-extrabold text-ink mt-0.5">{pmc.ctl}</div>
-            <div className="font-mono text-[11px] text-muted">
+            <div className="font-mono text-[0.6875rem] text-muted">
               週變動 {pmc.weeklyCtlDelta >= 0 ? '+' : ''}
               {pmc.weeklyCtlDelta} AU
             </div>
           </div>
           <div className="rounded-xs bg-paper border border-line p-3">
-            <div className="text-[11px] font-bold text-muted">ATL 短期疲勞 (7d)</div>
+            <div className="text-[0.6875rem] font-bold text-muted">ATL 短期疲勞 (7d)</div>
             <div className="font-scoreboard text-2xl font-extrabold text-track mt-0.5">{pmc.atl}</div>
-            <div className="font-mono text-[11px] text-muted">急性負荷 AU</div>
+            <div className="font-mono text-[0.6875rem] text-muted">急性負荷 AU</div>
           </div>
           <div className={`rounded-xs border p-3 ${STATUS_PILL[pmc.tsbStatus]}`}>
-            <div className="text-[11px] font-bold opacity-85">TSB 壓力平衡</div>
+            <div className="text-[0.6875rem] font-bold opacity-85">TSB 壓力平衡</div>
             <div className="font-scoreboard text-2xl font-extrabold mt-0.5">
               {pmc.tsb >= 0 ? '+' : ''}
               {pmc.tsb}
             </div>
-            <div className="text-[11px] font-semibold truncate">{pmc.tsbLabel}</div>
+            <div className="text-[0.6875rem] font-semibold truncate">{pmc.tsbLabel}</div>
           </div>
           <div className={`rounded-xs border p-3 ${STATUS_PILL[pmc.acwrStatus]}`}>
-            <div className="text-[11px] font-bold opacity-85">ACWR 急慢負荷比</div>
+            <div className="text-[0.6875rem] font-bold opacity-85">ACWR 急慢負荷比</div>
             <div className="font-scoreboard text-2xl font-extrabold mt-0.5">{pmc.acwr.toFixed(2)}</div>
-            <div className="text-[11px] font-semibold truncate">{pmc.acwrLabel}</div>
+            <div className="text-[0.6875rem] font-semibold truncate">{pmc.acwrLabel}</div>
           </div>
           <div className="col-span-2 sm:col-span-1 rounded-xs bg-ink text-white p-3">
-            <div className="text-[11px] text-white/75">
+            <div className="text-[0.6875rem] text-white/75">
               {pmc.primaryLoadSource === 'HR' ? '最近單次 TRIMP' : '最近等效主觀負荷'}
             </div>
             <div className="font-scoreboard text-2xl font-extrabold text-split mt-0.5">
               {pmc.latestEffectiveLoad ?? pmc.latestTrimp}
             </div>
-            <div className="font-mono text-[11px] text-white/70">
+            <div className="font-mono text-[0.6875rem] text-white/70">
               {pmc.primaryLoadSource === 'HR' ? '心率訓練衝量 pts' : `sRPE ${pmc.latestSrpeLoad} / 4`}
             </div>
           </div>
@@ -241,13 +241,13 @@ export default function PmcLoadPanel({
 
         {chartLogs.length >= 2 && (
           <div className="rounded-sm bg-paper border border-line p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-[11px] font-medium text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-[0.6875rem] font-medium text-muted">
               <span className="flex items-center gap-1.5 font-bold text-ink">
                 <TrendingUp className="w-3.5 h-3.5 text-track" />
                 近 {chartLogs.length} 筆紀錄 PMC 走勢（炭黑實線 CTL / 磚紅虛線 ATL / 暖灰柱單日負荷）
               </span>
               <div className="flex items-center gap-2">
-                <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line font-mono text-[10px] font-bold">
+                <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line font-mono text-[0.625rem] font-bold">
                   {[7, 14, 30].map((d) => (
                     <button
                       key={d}
@@ -317,7 +317,7 @@ export default function PmcLoadPanel({
               <div className="font-bold text-ink">
                 三軌獨立 EWMA（7d / 28d）與青少年 PHV 負荷上限
               </div>
-              <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line font-bold text-[11px]">
+              <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line font-bold text-[0.6875rem]">
                 {[
                   { id: 'srpe', label: 'sRPE 內部負荷' },
                   { id: 'pvl', label: '跳部 PVL 觸地' },
@@ -339,15 +339,15 @@ export default function PmcLoadPanel({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 num-precision">
               <div className="p-2.5 rounded-xs bg-surface border border-line">
-                <div className="text-[10px] font-mono text-muted">急性 7d EWMA</div>
+                <div className="text-[0.625rem] font-mono text-muted">急性 7d EWMA</div>
                 <div className="font-scoreboard text-xl font-bold text-ink">{activeEwma?.acute ?? 0}</div>
               </div>
               <div className="p-2.5 rounded-xs bg-surface border border-line">
-                <div className="text-[10px] font-mono text-muted">慢性 28d EWMA</div>
+                <div className="text-[0.625rem] font-mono text-muted">慢性 28d EWMA</div>
                 <div className="font-scoreboard text-xl font-bold text-ink">{activeEwma?.chronic ?? 0}</div>
               </div>
               <div className="p-2.5 rounded-xs bg-surface border border-line">
-                <div className="text-[10px] font-mono text-muted">EWMA 比值 / 週增幅</div>
+                <div className="text-[0.625rem] font-mono text-muted">EWMA 比值 / 週增幅</div>
                 <div className={`font-scoreboard text-xl font-bold ${activeEwma?.status === 'red' ? 'text-track' : activeEwma?.status === 'amber' ? 'text-sand' : 'text-turf'}`}>
                   {activeEwma?.ratio ?? 1} ({activeEwma?.weeklyRampPct >= 0 ? '+' : ''}{activeEwma?.weeklyRampPct ?? 0}%)
                 </div>
@@ -355,27 +355,27 @@ export default function PmcLoadPanel({
               <div className="p-2.5 rounded-xs bg-ink text-white">
                 {ewmaTrack === 'pvl' ? (
                   <>
-                    <div className="text-[10px] font-mono text-white/70">
+                    <div className="text-[0.625rem] font-mono text-white/70">
                       PHV 單日安全上限 {plyoCapMult < 1 ? '(×0.75保護)' : ''}
                     </div>
                     <div className="font-scoreboard text-xl font-bold text-split">{pvlEffCap} WU</div>
-                    <div className="text-[10px] text-white/70">{maturity?.stageLabel || 'Circa-PHV'}</div>
+                    <div className="text-[0.625rem] text-white/70">{maturity?.stageLabel || 'Circa-PHV'}</div>
                   </>
                 ) : ewmaTrack === 'sel' ? (
                   <>
-                    <div className="text-[10px] font-mono text-white/70">距上次 ≥90% 高質衝刺</div>
+                    <div className="text-[0.625rem] font-mono text-white/70">距上次 ≥90% 高質衝刺</div>
                     <div className={`font-scoreboard text-xl font-bold ${daysSinceHighSprint >= 10 ? 'text-track' : 'text-split'}`}>
                       {daysSinceHighSprint != null ? `${daysSinceHighSprint} 天` : '待登錄'}
                     </div>
-                    <div className="text-[10px] text-white/70">10–14天無極速亮去適應黃燈</div>
+                    <div className="text-[0.625rem] text-white/70">10–14天無極速亮去適應黃燈</div>
                   </>
                 ) : (
                   <>
-                    <div className="text-[10px] font-mono text-white/70">7 天單調度 (Monotony)</div>
+                    <div className="text-[0.625rem] font-mono text-white/70">7 天單調度 (Monotony)</div>
                     <div className={`font-scoreboard text-xl font-bold ${activeEwma?.monotonyAlert ? 'text-track' : 'text-split'}`}>
                       {activeEwma?.monotony ?? 0}
                     </div>
-                    <div className="text-[10px] text-white/70">≥ 2.0 提醒高低交替</div>
+                    <div className="text-[0.625rem] text-white/70">≥ 2.0 提醒高低交替</div>
                   </>
                 )}
               </div>
@@ -412,27 +412,27 @@ export default function PmcLoadPanel({
 
           <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
             <div>
-              <label className="block text-[11px] text-muted font-bold mb-0.5">日期</label>
+              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">日期</label>
               <input type="date" value={logDate} onChange={(e) => setLogDate(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-semibold" />
             </div>
             <div>
-              <label className="block text-[11px] text-muted font-bold mb-0.5">距離 (km)</label>
+              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">距離 (km)</label>
               <input type="number" step="0.1" min="0" value={logDistKm} onChange={(e) => setLogDistKm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
-              <label className="block text-[11px] text-muted font-bold mb-0.5">時間 (分)</label>
+              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">時間 (分)</label>
               <input type="number" min="1" value={logDur} onChange={(e) => setLogDur(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
-              <label className="block text-[11px] text-muted font-bold mb-0.5">平均心率</label>
+              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">平均心率</label>
               <input type="number" min="60" max="220" value={logAvgHr} onChange={(e) => setLogAvgHr(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
-              <label className="block text-[11px] text-muted font-bold mb-0.5">CR-10 (0–10)</label>
+              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">CR-10 (0–10)</label>
               <input type="number" min="0" max="10" value={logCr10} onChange={(e) => setLogCr10(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
-              <label className="block text-[11px] text-muted font-bold mb-0.5">DOMS (1–5)</label>
+              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">DOMS (1–5)</label>
               <input type="number" min="1" max="5" value={logDoms} onChange={(e) => setLogDoms(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
           </div>

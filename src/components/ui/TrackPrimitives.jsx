@@ -111,11 +111,11 @@ export function TrackEightLanesStrip({ caption = '', dark = false }) {
       }`}
     >
       {caption && (
-        <div className="flex items-center justify-between gap-2 text-[11px] font-bold opacity-90 mb-1">
+        <div className="flex items-center justify-between gap-2 text-[0.6875rem] font-bold opacity-90 mb-1">
           <span>{caption}</span>
         </div>
       )}
-      <div className="grid grid-cols-8 border-t border-b border-white/45 divide-x divide-white/40 font-scoreboard text-[11px] font-bold">
+      <div className="grid grid-cols-8 border-t border-b border-white/45 divide-x divide-white/40 font-scoreboard text-[0.6875rem] font-bold">
         {lanes.map((ln) => (
           <div key={ln} className="relative h-4 flex items-center justify-between px-1.5">
             <span className="opacity-90">L{ln}</span>
@@ -144,7 +144,7 @@ export function AthleteBibBadge({ code = 'MD', number = '01', dark = false }) {
           : 'athlete-bib text-ink'
       }`}
     >
-      {code && <span className="font-mono text-[9px] text-track font-extrabold">{code}</span>}
+      {code && <span className="font-mono text-[0.5625rem] text-track font-extrabold">{code}</span>}
       <span>{cleanNum}</span>
     </span>
   );
@@ -161,7 +161,7 @@ export function WindGaugeBadge({ wind }) {
   const illegal = val > 2.0;
   return (
     <span
-      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold border num-precision ${
+      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs font-mono text-[0.625rem] font-bold border num-precision ${
         illegal
           ? 'bg-sand-tint text-sand border-sand/45'
           : 'bg-paper text-ink border-line'
@@ -203,7 +203,7 @@ export function TrackMasthead({
         <div className="flex items-center gap-3.5 min-w-0">
           {renderMark()}
           <div className="min-w-0">
-            <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-muted">
+            <div className="font-mono text-[0.625rem] font-bold tracking-[0.14em] uppercase text-muted">
               {eyebrowText}
             </div>
             <h1 className="font-editorial-title text-xl sm:text-2xl font-bold text-ink mt-0.5">
@@ -245,11 +245,11 @@ export function EditorialStatStrip({ items = [] }) {
         {items.map((item, idx) => (
           <div key={idx} className="px-4 py-3">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-medium tracking-wider uppercase text-muted">
+              <span className="text-[0.6875rem] font-medium tracking-wider uppercase text-muted">
                 {item.label}
               </span>
               {item.badge && (
-                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 border border-line bg-paper text-ink rounded-xs">
+                <span className="font-mono text-[0.625rem] font-bold px-1.5 py-0.5 border border-line bg-paper text-ink rounded-xs">
                   {item.badge}
                 </span>
               )}
@@ -269,7 +269,7 @@ export function EditorialStatStrip({ items = [] }) {
             </div>
 
             {item.sub && (
-              <div className="mt-1 font-mono text-[11px] text-muted truncate num-precision">
+              <div className="mt-1 font-mono text-[0.6875rem] text-muted truncate num-precision">
                 {item.sub}
               </div>
             )}
@@ -291,7 +291,7 @@ export function SplitScoreboardBar({ athleteName, groupLabel, event, splits = []
         <span className="font-editorial-title text-base sm:text-lg font-bold tracking-tight">
           {athleteName}
         </span>
-        <span className="font-mono text-[11px] px-1.5 py-0.5 border border-white/25 text-white/85 rounded-xs">
+        <span className="font-mono text-[0.6875rem] px-1.5 py-0.5 border border-white/25 text-white/85 rounded-xs">
           {groupLabel} · {event}
         </span>
       </div>
@@ -299,7 +299,7 @@ export function SplitScoreboardBar({ athleteName, groupLabel, event, splits = []
       <div className="flex flex-wrap items-center gap-4 sm:gap-6 num-precision">
         {splits.map((sp, i) => (
           <div key={i} className="flex items-baseline gap-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-white/60">
+            <span className="font-mono text-[0.625rem] uppercase tracking-wider text-white/60">
               {sp.label}
             </span>
             <span
@@ -328,7 +328,7 @@ export function GovAccessibleField({ id, label, hint, error, children }) {
     >
       <label
         htmlFor={id}
-        className="block text-base sm:text-[17px] font-bold text-ink leading-snug"
+        className="block text-base sm:text-[1.0625rem] font-bold text-ink leading-snug"
       >
         {label}
       </label>
@@ -368,10 +368,10 @@ export function FontPresetSwitcher({ value = 'editorial', onChange }) {
             >
               <div>
                 <div className="text-xs font-bold text-ink">{preset.name}</div>
-                <div className="text-[11px] text-muted mt-0.5">{preset.subtitle}</div>
+                <div className="text-[0.6875rem] text-muted mt-0.5">{preset.subtitle}</div>
               </div>
               <span
-                className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-xs border shrink-0 ${
+                className={`font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs border shrink-0 ${
                   active
                     ? 'bg-track text-white border-track'
                     : 'bg-paper text-muted border-line'
@@ -407,7 +407,7 @@ export function TripleJumpRatioRuler({ pHop = null, pStep = null, pJump = null, 
   const stepCollapse = Number(pStep) < 28;
   return (
     <div className="field-sheet p-3.5 space-y-2 num-precision">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] font-mono">
         <span className="font-bold text-ink uppercase tracking-wider">
           TRIPLE JUMP PHASE RULER // 黃金 35-30-35%{measuredAt ? ` (${measuredAt})` : ''}
         </span>
@@ -415,7 +415,7 @@ export function TripleJumpRatioRuler({ pHop = null, pStep = null, pJump = null, 
           {stepCollapse ? 'STEP < 28% 塌陷紅旗' : '三段結構正常'}
         </span>
       </div>
-      <div className="flex h-7 border border-ink overflow-hidden font-mono text-[11px] font-bold">
+      <div className="flex h-7 border border-ink overflow-hidden font-mono text-[0.6875rem] font-bold">
         <div
           style={{ width: `${Math.max(10, pHop)}%` }}
           className="bg-subtle text-ink flex items-center justify-center border-r border-ink/40"
@@ -459,7 +459,7 @@ export function SprintVelocityLossBar({
 
   return (
     <div className="bg-ink text-white border border-ink p-3.5 space-y-2 num-precision rounded-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6875rem]">
         <span className="text-white/70 uppercase tracking-wider">
           SPRINT VELOCITY LOSS GATE // 停課線 {stopLinePct.toFixed(1)}%
           {measuredAt ? ` (${measuredAt})` : ''}

@@ -290,7 +290,7 @@ export default function AnalyticsPage({
         <section className="field-sheet p-4 space-y-2.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
+              <div className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
                 PLANNED VS ACTUAL // WEEK OF {weeklyCompliance.weekStart}
               </div>
               <div className="font-bold text-ink text-sm">
@@ -311,7 +311,7 @@ export default function AnalyticsPage({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 num-precision">
             <div className="space-y-1">
-              <div className="flex justify-between font-mono text-[11px]">
+              <div className="flex justify-between font-mono text-[0.6875rem]">
                 <span className="text-muted">計畫 vs 實測跑量</span>
                 <span className="font-bold text-ink">
                   {weeklyCompliance.actualKm} / {weeklyCompliance.plannedKm} km
@@ -327,7 +327,7 @@ export default function AnalyticsPage({
               </div>
             </div>
             <div className="space-y-1">
-              <div className="flex justify-between font-mono text-[11px]">
+              <div className="flex justify-between font-mono text-[0.6875rem]">
                 <span className="text-muted">計畫 vs 實測負荷 (AU)</span>
                 <span className="font-bold text-track">
                   {weeklyCompliance.actualAu} / {weeklyCompliance.plannedAu} AU

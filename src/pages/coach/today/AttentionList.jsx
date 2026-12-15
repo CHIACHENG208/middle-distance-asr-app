@@ -23,12 +23,12 @@ export default function AttentionList({ rows, total, onOpen }) {
           <li key={row.athlete.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
             <div className="min-w-0">
               <div className="truncate font-bold text-ink">{row.athlete.name}</div>
-              <div className="text-[12px] font-bold text-track">{row.reason}</div>
+              <div className="text-[0.75rem] font-bold text-track">{row.reason}</div>
             </div>
             <button
               type="button"
               onClick={() => onOpen(row.athlete.id)}
-              className="h-8 shrink-0 rounded-xs border border-line bg-surface px-3 text-[12px] font-bold text-ink hover:bg-ink hover:text-white"
+              className="h-8 shrink-0 rounded-xs border border-line bg-surface px-3 text-[0.75rem] font-bold text-ink hover:bg-ink hover:text-white"
             >
               查看
             </button>
@@ -36,7 +36,7 @@ export default function AttentionList({ rows, total, onOpen }) {
         ))}
       </ul>
       {total > rows.length && (
-        <div className="border-t border-line px-4 py-2 text-[12px] text-muted">
+        <div className="border-t border-line px-4 py-2 text-[0.75rem] text-muted">
           還有 {total - rows.length} 人，請看下方名單
         </div>
       )}

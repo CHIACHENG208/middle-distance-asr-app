@@ -104,12 +104,12 @@ export default function RaceDayWarmupCard({
             比賽日模式：檢錄倒推熱身時間軸
           </span>
           {imminentMeet && (
-            <span className="px-1.5 py-0.5 rounded-xs bg-track text-white font-mono text-[10px] font-bold shrink-0">
+            <span className="px-1.5 py-0.5 rounded-xs bg-track text-white font-mono text-[0.625rem] font-bold shrink-0">
               {imminentMeet.name}
             </span>
           )}
         </div>
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-split shrink-0">
+        <span className="inline-flex items-center gap-1 font-mono text-[0.6875rem] text-split shrink-0">
           <span>檢錄 {timeline.callRoomClock}</span>
           {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </span>
@@ -120,7 +120,7 @@ export default function RaceDayWarmupCard({
           {/* 輸入起賽時間與檢錄提前分鐘 */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-2.5 bg-paper border border-line rounded-xs">
             <label className="space-y-1">
-              <span className="font-mono text-[10px] font-bold text-muted uppercase">
+              <span className="font-mono text-[0.625rem] font-bold text-muted uppercase">
                 參賽項目
               </span>
               <input
@@ -136,7 +136,7 @@ export default function RaceDayWarmupCard({
             </label>
 
             <label className="space-y-1">
-              <span className="font-mono text-[10px] font-bold text-muted uppercase">
+              <span className="font-mono text-[0.625rem] font-bold text-muted uppercase">
                 正式起賽時間
               </span>
               <input
@@ -151,7 +151,7 @@ export default function RaceDayWarmupCard({
             </label>
 
             <div className="space-y-1">
-              <span className="font-mono text-[10px] font-bold text-muted uppercase block">
+              <span className="font-mono text-[0.625rem] font-bold text-muted uppercase block">
                 賽前檢錄提前時間
               </span>
               <div className="grid grid-cols-4 gap-1">
@@ -209,7 +209,7 @@ export default function RaceDayWarmupCard({
                     >
                       {node.clock}
                     </div>
-                    <div className="font-mono text-[10px] text-muted mt-0.5">{node.tag}</div>
+                    <div className="font-mono text-[0.625rem] text-muted mt-0.5">{node.tag}</div>
                   </div>
 
                   <div className="min-w-0 flex-1">
@@ -220,7 +220,7 @@ export default function RaceDayWarmupCard({
                     >
                       {node.title}
                     </div>
-                    <div className="text-[11px] text-muted mt-0.5 leading-relaxed">
+                    <div className="text-[0.6875rem] text-muted mt-0.5 leading-relaxed">
                       {node.detail}
                     </div>
                   </div>
@@ -232,7 +232,7 @@ export default function RaceDayWarmupCard({
           {/* 教練 3 條賽中提示 */}
           <div className="p-3 bg-paper border-l-4 border-l-track border border-line rounded-xs space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-track">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[0.625rem] font-bold uppercase tracking-wider text-track">
                 <Flag className="w-3.5 h-3.5" />
                 COACH RACE CUES // 教練賽中技術提示
               </span>
@@ -243,7 +243,7 @@ export default function RaceDayWarmupCard({
                     setCheckedIds([]);
                     persistLocal({ checkedIds: [] });
                   }}
-                  className="text-[11px] font-bold text-muted hover:text-ink"
+                  className="text-[0.6875rem] font-bold text-muted hover:text-ink"
                 >
                   重置勾選
                 </button>

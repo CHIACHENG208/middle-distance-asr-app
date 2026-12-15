@@ -37,7 +37,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">今日 HRV (ms)</label>
+              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">今日 HRV (ms)</label>
               <input
                 type="number"
                 value={analytics.athlete.hrv.todayRmssd}
@@ -50,7 +50,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">今日 RHR (bpm)</label>
+              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">今日 RHR (bpm)</label>
               <input
                 type="number"
                 value={analytics.athlete.hrv.todayRhr}
@@ -63,7 +63,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">睡眠分數 (0–100)</label>
+              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">睡眠分數 (0–100)</label>
               <input
                 type="number"
                 min="0"
@@ -78,7 +78,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">睡眠時數 (h)</label>
+              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">睡眠時數 (h)</label>
               <input
                 type="number"
                 step="0.5"
@@ -98,7 +98,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
               <span className="font-bold text-ink font-mono">
                 SWC 常模通道：{hrv.swcLow} – {hrv.swcHigh} ms
               </span>
-              <span className="font-mono text-[11px] text-muted tabular-nums">Ln(rMSSD) = {hrv.lnRmssd}</span>
+              <span className="font-mono text-[0.6875rem] text-muted tabular-nums">Ln(rMSSD) = {hrv.lnRmssd}</span>
             </div>
             <div className="relative h-6 rounded-xs bg-subtle border border-line overflow-hidden">
               <div
@@ -143,7 +143,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
                 { label: '心理壓力', val: hooper.stress },
               ].map((it) => (
                 <div key={it.label} className="p-2.5 rounded-xs bg-paper border border-line">
-                  <div className="text-[11px] text-muted">{it.label}</div>
+                  <div className="text-[0.6875rem] text-muted">{it.label}</div>
                   <div className="font-scoreboard text-xl font-extrabold text-ink mt-0.5">{it.val} / 5</div>
                 </div>
               ))}
@@ -181,7 +181,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
               {karvonen.zones.map((z) => (
                 <div
                   key={z.id}
-                  className="flex items-center justify-between text-[11px] py-0.5 border-b border-line last:border-b-0"
+                  className="flex items-center justify-between text-[0.6875rem] py-0.5 border-b border-line last:border-b-0"
                 >
                   <span className="font-semibold text-muted">{z.name}</span>
                   <span className="font-mono font-bold text-ink">
@@ -195,7 +195,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
               <div className="font-bold text-ink">前後半段有氧解耦測試</div>
               <div className="grid grid-cols-2 gap-1.5">
                 <div>
-                  <label className="block text-[10px] text-muted">前半配速</label>
+                  <label className="block text-[0.625rem] text-muted">前半配速</label>
                   <input
                     type="text"
                     defaultValue={formatSecForInput(analytics.athlete.aerobicTest.half1PaceSec, 0)}
@@ -209,7 +209,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-muted">前半心率</label>
+                  <label className="block text-[0.625rem] text-muted">前半心率</label>
                   <input
                     type="number"
                     value={analytics.athlete.aerobicTest.half1Hr}
@@ -222,7 +222,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-muted">後半配速</label>
+                  <label className="block text-[0.625rem] text-muted">後半配速</label>
                   <input
                     type="text"
                     defaultValue={formatSecForInput(analytics.athlete.aerobicTest.half2PaceSec, 0)}
@@ -236,7 +236,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-muted">後半心率</label>
+                  <label className="block text-[0.625rem] text-muted">後半心率</label>
                   <input
                     type="number"
                     value={analytics.athlete.aerobicTest.half2Hr}
@@ -254,7 +254,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
                   <span>EF {ef.overallEf}</span>
                   <span>解耦 {ef.paHrPct}%</span>
                 </div>
-                <div className="text-[10px] mt-0.5">{ef.label}</div>
+                <div className="text-[0.625rem] mt-0.5">{ef.label}</div>
               </div>
             </div>
           </div>

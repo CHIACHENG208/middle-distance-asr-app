@@ -137,11 +137,11 @@ export default function WorkoutPickerModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-bold text-muted mr-1">週期：</span>
+            <span className="text-[0.6875rem] font-bold text-muted mr-1">週期：</span>
             <button
               type="button"
               onClick={() => setPhaseFilter('all')}
-              className={`px-2 py-1 rounded-xs text-[11px] font-bold border ${
+              className={`px-2 py-1 rounded-xs text-[0.6875rem] font-bold border ${
                 phaseFilter === 'all'
                   ? 'bg-ink text-white border-ink'
                   : 'bg-surface text-muted border-line'
@@ -154,7 +154,7 @@ export default function WorkoutPickerModal({
                 key={p.id}
                 type="button"
                 onClick={() => setPhaseFilter(p.id)}
-                className={`px-2 py-1 rounded-xs font-mono text-[11px] font-bold border ${
+                className={`px-2 py-1 rounded-xs font-mono text-[0.6875rem] font-bold border ${
                   phaseFilter === p.id
                     ? 'bg-ink text-white border-ink'
                     : 'bg-surface text-ink border-line'
@@ -189,22 +189,22 @@ export default function WorkoutPickerModal({
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-[11px] font-bold text-muted num-precision">
+                      <span className="font-mono text-[0.6875rem] font-bold text-muted num-precision">
                         #{w.code}
                       </span>
                       <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-xs border ${
+                        className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-xs border ${
                           GOAL_BADGE_MAP[w.goal] || 'bg-paper text-ink border-line'
                         }`}
                       >
                         {goalMeta?.short}
                       </span>
                       {w.isExtended && (
-                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/35">
+                        <span className="text-[0.6875rem] font-bold px-1.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/35">
                           進階
                         </span>
                       )}
-                      <span className="font-mono text-[11px] font-bold text-track bg-track-tint px-2 py-0.5 rounded-xs border border-track/30">
+                      <span className="font-mono text-[0.6875rem] font-bold text-track bg-track-tint px-2 py-0.5 rounded-xs border border-track/30">
                         {formula}
                       </span>
                     </div>

@@ -33,6 +33,7 @@ import CompactWorkoutTable from '../../components/CompactWorkoutTable';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
 import { WORKOUT_TYPE_FILTERS, matchesTypeFilter } from '../../features/workouts/workoutModel';
+import { formatTaipeiDateTime } from '../../utils/taipeiDate';
 
 const GRID_COL_CLASS = {
   2: 'grid-cols-1 md:grid-cols-2',
@@ -217,11 +218,11 @@ export default function WorkoutManagerPage() {
               <FileCheck2 className="w-3.5 h-3.5 text-track shrink-0" />
               <span>手錶匯入檢核狀態</span>
             </div>
-            <div className="text-[11px] text-muted mt-0.5 truncate">
+            <div className="text-[0.6875rem] text-muted mt-0.5 truncate">
               {reportForCurrent
                 ? `最近檢核 ${count} 筆檔案（${reportForCurrent.dateRange}）`
                 : currentAthlete?.lastGarminSyncAt
-                  ? `上次同步：${currentAthlete.lastGarminSyncAt.slice(5, 16).replace('T', ' ')}`
+                  ? `上次同步：${formatTaipeiDateTime(currentAthlete.lastGarminSyncAt, { withSeconds: false, shortDate: true })}`
                   : '尚未執行手錶同步檢核'}
             </div>
           </div>
@@ -262,7 +263,7 @@ export default function WorkoutManagerPage() {
               <Activity className="w-3.5 h-3.5 text-track" />
               <span>PMC 體能與疲勞負荷</span>
             </div>
-            <div className="font-mono text-[11px] text-muted mt-0.5">
+            <div className="font-mono text-[0.6875rem] text-muted mt-0.5">
               CTL <strong className="text-ink">{pmc.ctl}</strong> · ATL{' '}
               <strong className="text-ink">{pmc.atl}</strong> · TSB{' '}
               <strong className={pmc.tsb < -25 ? 'text-track' : 'text-ink'}>
@@ -294,7 +295,7 @@ export default function WorkoutManagerPage() {
               <HeartPulse className="w-3.5 h-3.5 text-track" />
               <span>HRV 個人平均通道</span>
             </div>
-            <div className="font-mono text-[11px] text-muted mt-0.5">
+            <div className="font-mono text-[0.6875rem] text-muted mt-0.5">
               今日{' '}
               <strong className="text-ink">
                 {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
@@ -306,7 +307,7 @@ export default function WorkoutManagerPage() {
               {hrv.rolling7d ? `｜7日均 ${hrv.rolling7d}` : ''}
             </div>
           </div>
-          <span className="font-mono text-[10px] px-2 py-0.5 rounded-xs bg-paper border border-line text-muted font-bold shrink-0">
+          <span className="font-mono text-[0.625rem] px-2 py-0.5 rounded-xs bg-paper border border-line text-muted font-bold shrink-0">
             {hrv.useAutoPersonal ? `近${hrv.sampleCount}筆` : '預設通道'}
           </span>
         </div>
@@ -324,7 +325,7 @@ export default function WorkoutManagerPage() {
               <Zap className="w-3.5 h-3.5 text-sand" />
               <span>分組專項指標（{currentGroup?.short_name || '中長跑'}）</span>
             </div>
-            <div className="font-mono text-[11px] text-muted mt-0.5">
+            <div className="font-mono text-[0.6875rem] text-muted mt-0.5">
               {activeGroupId === 'jumps' ? (
                 <>
                   助跑 MSS <strong className="text-ink">{spec.approachMss ? `${spec.approachMss} m/s` : fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}</strong> ·
@@ -514,7 +515,7 @@ export default function WorkoutManagerPage() {
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-xs text-[11px] font-bold ${
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-xs text-[0.6875rem] font-bold ${
                   viewMode === 'table'
                     ? 'bg-ink text-white'
                     : 'text-muted hover:text-ink'
@@ -527,7 +528,7 @@ export default function WorkoutManagerPage() {
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-xs text-[11px] font-bold ${
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-xs text-[0.6875rem] font-bold ${
                   viewMode === 'grid'
                     ? 'bg-ink text-white'
                     : 'text-muted hover:text-ink'
@@ -731,12 +732,12 @@ export default function WorkoutManagerPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[11px] font-bold text-muted">#{workout.code}</span>
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-xs bg-track-tint text-track border border-track/30">
+                      <span className="font-mono text-[0.6875rem] font-bold text-muted">#{workout.code}</span>
+                      <span className="text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-track-tint text-track border border-track/30">
                         {goalMeta?.short || workout.goal}
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] font-bold text-ink">{seg.formulaText}</span>
+                    <span className="font-mono text-[0.6875rem] font-bold text-ink">{seg.formulaText}</span>
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-ink">{workout.name}</h3>
@@ -745,14 +746,14 @@ export default function WorkoutManagerPage() {
                 </div>
 
                 {seg.isNonPaceMode ? (
-                  <div className="bg-paper p-2.5 rounded-xs border border-line text-[11px] text-ink space-y-0.5">
+                  <div className="bg-paper p-2.5 rounded-xs border border-line text-[0.6875rem] text-ink space-y-0.5">
                     {allEx.slice(0, 3).map((ex, i) => (
                       <div key={i} className="truncate">
                         • {ex}
                       </div>
                     ))}
                     {allEx.length > 3 && (
-                      <div className="text-[10px] text-track font-bold">
+                      <div className="text-[0.625rem] text-track font-bold">
                         + 其餘 {allEx.length - 3} 項動作明細
                       </div>
                     )}
@@ -760,15 +761,15 @@ export default function WorkoutManagerPage() {
                 ) : (
                   <div className="grid grid-cols-3 gap-1.5 text-center text-xs num-precision bg-paper p-2 rounded-xs border border-line">
                     <div>
-                      <div className="font-mono text-[10px] text-muted">200m</div>
+                      <div className="font-mono text-[0.625rem] text-muted">200m</div>
                       <div className="font-scoreboard text-base font-bold text-ink">{seg.t200Text}</div>
                     </div>
                     <div>
-                      <div className="font-mono text-[10px] text-track font-bold">400m</div>
+                      <div className="font-mono text-[0.625rem] text-track font-bold">400m</div>
                       <div className="font-scoreboard text-base font-extrabold text-track">{seg.t400Text}</div>
                     </div>
                     <div>
-                      <div className="font-mono text-[10px] text-muted">每公里</div>
+                      <div className="font-mono text-[0.625rem] text-muted">每公里</div>
                       <div className="font-scoreboard text-base font-bold text-ink">{seg.kmText}</div>
                     </div>
                   </div>

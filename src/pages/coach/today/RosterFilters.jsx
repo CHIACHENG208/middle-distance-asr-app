@@ -17,7 +17,7 @@ export default function RosterFilters({
             key={g.id}
             type="button"
             onClick={() => setGroupFilter(g.id)}
-            className={`h-7 rounded-xs border px-2.5 text-[11px] font-bold ${
+            className={`h-7 rounded-xs border px-2.5 text-[0.6875rem] font-bold ${
               groupFilter === g.id
                 ? 'border-ink bg-ink text-white'
                 : 'border-line bg-surface text-ink hover:bg-subtle'
@@ -29,12 +29,12 @@ export default function RosterFilters({
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <span className="font-mono text-[11px] text-muted">顯示 {shownCount} 人</span>
+        <span className="font-mono text-[0.6875rem] text-muted">顯示 {shownCount} 人</span>
         <select
           aria-label="年級"
           value={gradeFilter}
           onChange={(e) => setGradeFilter(e.target.value)}
-          className="h-7 rounded-xs border border-line bg-surface px-2 text-[11px] font-bold text-ink"
+          className="h-7 rounded-xs border border-line bg-surface px-2 text-[0.6875rem] font-bold text-ink"
         >
           <option value="all">全部年級</option>
           <option value="國一">七年級 / 國一</option>

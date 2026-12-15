@@ -154,7 +154,7 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           <Check className="h-5 w-5" />
           {locked ? '待登錄家長同意書後開放回報' : saving ? '送出中…' : '送出今日回報'}
         </button>
-        <p className="text-[11px] leading-relaxed text-muted">{NON_MEDICAL_NOTICE}</p>
+        <p className="text-[0.6875rem] leading-relaxed text-muted">{NON_MEDICAL_NOTICE}</p>
       </div>
     </form>
   );

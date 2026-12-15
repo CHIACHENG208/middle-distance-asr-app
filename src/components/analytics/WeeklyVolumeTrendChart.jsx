@@ -59,7 +59,7 @@ export default function WeeklyVolumeTrendChart({
     <section className="field-sheet p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div>
-          <div className="font-mono text-[10px] font-bold tracking-widest uppercase text-muted">
+          <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
             {isStrengthOrSpeed ? 'WEEKLY sRPE & HIGH-CNS TREND' : 'WEEKLY VOLUME & LOAD TREND'}
           </div>
           <h3 className="font-editorial-title text-base font-bold text-ink mt-0.5">
@@ -124,7 +124,7 @@ export default function WeeklyVolumeTrendChart({
       </div>
 
       {/* NYT 單一重點色圖例（灰階三層 ＋ 唯一跑道磚紅重點） */}
-      <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-bold text-muted">
+      <div className="flex flex-wrap items-center gap-3 font-mono text-[0.6875rem] font-bold text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 bg-[#DDD8CE] border border-[#C6C0B4]" />
           {isStrengthOrSpeed ? '恢復／活動度' : 'Z1–Z2 低強度'}
@@ -163,7 +163,7 @@ export default function WeeklyVolumeTrendChart({
                   strokeWidth={idx === 0 ? '1' : '0.75'}
                   strokeDasharray={idx === 0 ? undefined : '2 3'}
                 />
-                <text x="38" y={y + 4} textAnchor="end" className="fill-[#5C5852] text-[10px] font-mono">
+                <text x="38" y={y + 4} textAnchor="end" className="fill-[#5C5852] text-[0.625rem] font-mono">
                   {isStrengthOrSpeed ? axisVal : `${axisVal}k`}
                 </text>
               </g>
@@ -183,7 +183,7 @@ export default function WeeklyVolumeTrendChart({
             x={rightX - 4}
             y={Math.max(14, targetLineY - 4)}
             textAnchor="end"
-            className="fill-[#C83E2B] text-[10px] font-mono font-bold"
+            className="fill-[#C83E2B] text-[0.625rem] font-mono font-bold"
           >
             TARGET {safeTarget} {isStrengthOrSpeed ? 'AU' : 'km'}
           </text>
@@ -226,18 +226,18 @@ export default function WeeklyVolumeTrendChart({
                 <rect x={x} y={yLow} width={barW} height={Math.max(0, hLow)} fill="#DDD8CE" />
                 <rect x={x} y={yMod} width={barW} height={Math.max(0, hMod)} fill="#8C877E" />
                 <rect x={x} y={yHigh} width={barW} height={Math.max(0, hHigh)} fill="#111110" />
-                <text x={cx} y={Math.max(16, yHigh - 6)} textAnchor="middle" className="fill-[#111110] text-[11px] font-mono font-bold">
+                <text x={cx} y={Math.max(16, yHigh - 6)} textAnchor="middle" className="fill-[#111110] text-[0.6875rem] font-mono font-bold">
                   {isStrengthOrSpeed ? `${item.analytics.totalLoadAu} AU` : `${item.analytics.totalDistKm} km`}
                 </text>
                 <text
                   x={cx}
                   y="208"
                   textAnchor="middle"
-                  className={`text-[11px] ${isSelected ? 'fill-[#C83E2B] font-bold' : 'fill-[#5C5852] font-medium'}`}
+                  className={`text-[0.6875rem] ${isSelected ? 'fill-[#C83E2B] font-bold' : 'fill-[#5C5852] font-medium'}`}
                 >
                   {item.label}
                 </text>
-                <text x={cx} y="222" textAnchor="middle" className="text-[10px] font-mono font-bold fill-[#C83E2B]">
+                <text x={cx} y="222" textAnchor="middle" className="text-[0.625rem] font-mono font-bold fill-[#C83E2B]">
                   {isStrengthOrSpeed
                     ? `CNS ${item.analytics.highCnsDays || 0}d`
                     : chartLineMode === 'load'

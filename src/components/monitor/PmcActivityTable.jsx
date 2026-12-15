@@ -27,7 +27,7 @@ export default function PmcActivityTable({
       <div className="overflow-x-auto">
         <table className="w-full text-xs text-left tabular-nums">
           <thead>
-            <tr className="border-b border-line font-mono text-[11px] text-muted">
+            <tr className="border-b border-line font-mono text-[0.6875rem] text-muted">
               <th className="py-2 pr-2">日期</th>
               <th className="py-2 px-2">訓練內容 / 來源 · 鞋款</th>
               <th className="py-2 px-2">距離 / 時間</th>
@@ -59,7 +59,7 @@ export default function PmcActivityTable({
                     </td>
                     <td className="py-2.5 px-2">
                       <div className="font-bold text-ink">{row.note}</div>
-                      <div className="text-[11px] text-muted">
+                      <div className="text-[0.6875rem] text-muted">
                         {row.source || '手動登錄'}
                         {shoe ? ` · ${shoe.name}` : ''}
                         {row.tempC !== undefined ? ` · ${row.tempC}°C` : ''}
@@ -69,19 +69,19 @@ export default function PmcActivityTable({
                       <div className="font-bold text-ink">
                         {row.distanceKm ? `${row.distanceKm} km` : '--'} / {row.durationMin}m
                       </div>
-                      <div className="text-[11px] text-muted">{paceText}</div>
+                      <div className="text-[0.6875rem] text-muted">{paceText}</div>
                     </td>
                     <td className="py-2.5 px-2 whitespace-nowrap font-mono">
                       <div className="font-semibold text-ink">
                         {row.avgHr > 0 ? `${row.avgHr}${row.maxHr ? ` / ${row.maxHr}` : ''} bpm` : '--'}
                       </div>
                       {row.sessionEf && (
-                        <div className="text-[11px] text-turf font-bold">
+                        <div className="text-[0.6875rem] text-turf font-bold">
                           EF {row.sessionEf}
                         </div>
                       )}
                     </td>
-                    <td className="py-2.5 px-2 whitespace-nowrap font-mono text-[11px] text-muted">
+                    <td className="py-2.5 px-2 whitespace-nowrap font-mono text-[0.6875rem] text-muted">
                       {row.cadenceSpm ? `${row.cadenceSpm} spm` : '--'}
                       {row.gctMs ? ` · ${row.gctMs}ms` : ''}
                       {row.powerW ? ` · ${row.powerW}W` : ''}

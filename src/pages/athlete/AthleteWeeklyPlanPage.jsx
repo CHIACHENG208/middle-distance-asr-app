@@ -74,7 +74,7 @@ export default function AthleteWeeklyPlanPage() {
           <div>
             <h1 className="font-editorial-title text-base font-bold text-ink">{weeklyPlan.title}</h1>
             {weeklyPlan.phaseNote && (
-              <p className="text-[11px] text-muted">{weeklyPlan.phaseNote}</p>
+              <p className="text-[0.6875rem] text-muted">{weeklyPlan.phaseNote}</p>
             )}
           </div>
         </div>
@@ -102,7 +102,7 @@ export default function AthleteWeeklyPlanPage() {
               >
                 <span className="text-xs font-bold">{d.short}</span>
                 <span
-                  className={`font-mono text-[10px] font-semibold ${
+                  className={`font-mono text-[0.625rem] font-semibold ${
                     active ? 'text-white/85' : 'text-muted'
                   }`}
                 >
@@ -180,11 +180,11 @@ export default function AthleteWeeklyPlanPage() {
                         className="p-3 rounded-xs bg-paper border border-line space-y-2"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-xs bg-track-tint text-track border border-track/30">
+                          <span className="text-[0.6875rem] font-bold px-2 py-0.5 rounded-xs bg-track-tint text-track border border-track/30">
                             {catLabel}
                           </span>
                           {rx && (
-                            <span className="font-mono text-[11px] font-bold text-muted">
+                            <span className="font-mono text-[0.6875rem] font-bold text-muted">
                               {rx.primarySegment.formulaText}
                             </span>
                           )}
@@ -214,7 +214,7 @@ export default function AthleteWeeklyPlanPage() {
                                       {rmTargets.map((t) => (
                                         <span
                                           key={t.key}
-                                          className="px-2 py-0.5 rounded-xs bg-sand-tint border border-sand/40 text-sand font-mono font-bold text-[11px]"
+                                          className="px-2 py-0.5 rounded-xs bg-sand-tint border border-sand/40 text-sand font-mono font-bold text-[0.6875rem]"
                                         >
                                           {t.label}：{t.targetText}
                                         </span>
@@ -242,19 +242,19 @@ export default function AthleteWeeklyPlanPage() {
                               <div className="space-y-1.5">
                                 <div className="grid grid-cols-3 gap-1.5 text-center">
                                   <div className="bg-surface rounded-xs py-1.5 border border-line">
-                                    <div className="font-mono text-[10px] text-muted">200m</div>
+                                    <div className="font-mono text-[0.625rem] text-muted">200m</div>
                                     <div className="font-scoreboard text-base font-bold text-ink">
                                       {rx.primarySegment.t200Text}
                                     </div>
                                   </div>
                                   <div className="bg-surface rounded-xs py-1.5 border border-track/45">
-                                    <div className="font-mono text-[10px] text-track font-bold">400m</div>
+                                    <div className="font-mono text-[0.625rem] text-track font-bold">400m</div>
                                     <div className="font-scoreboard text-base font-extrabold text-track">
                                       {rx.primarySegment.t400Text}
                                     </div>
                                   </div>
                                   <div className="bg-surface rounded-xs py-1.5 border border-line">
-                                    <div className="font-mono text-[10px] text-muted">每公里</div>
+                                    <div className="font-mono text-[0.625rem] text-muted">每公里</div>
                                     <div className="font-scoreboard text-base font-bold text-ink">
                                       {rx.primarySegment.kmText}
                                     </div>
@@ -263,7 +263,7 @@ export default function AthleteWeeklyPlanPage() {
                                 {rx.segments.some(
                                   (s) => Array.isArray(s.exercises) && s.exercises.length > 0
                                 ) && (
-                                  <ul className="bg-surface rounded-xs p-2 border border-line space-y-0.5 text-[11px] text-ink">
+                                  <ul className="bg-surface rounded-xs p-2 border border-line space-y-0.5 text-[0.6875rem] text-ink">
                                     {rx.segments
                                       .flatMap((s) => s.exercises || [])
                                       .map((ex, eIdx) => (
@@ -273,7 +273,7 @@ export default function AthleteWeeklyPlanPage() {
                                 )}
                               </div>
                             )}
-                            <div className="text-[11px] text-muted leading-relaxed pt-1 border-t border-line">
+                            <div className="text-[0.6875rem] text-muted leading-relaxed pt-1 border-t border-line">
                               <strong className="text-ink">注意事項：</strong>
                               {rx.coachTip}
                             </div>

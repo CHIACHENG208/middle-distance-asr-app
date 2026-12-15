@@ -10,6 +10,7 @@ export default function SystemMaintenanceTab() {
   const {
     coachProfile,
     trainingGroups,
+    athletes,
     cloudStatus,
     cloudSyncing,
     refreshFromCloud,
@@ -52,7 +53,7 @@ export default function SystemMaintenanceTab() {
   return (
     <div className="space-y-5 text-xs">
       {coachProfile?.role === 'super_admin' && (
-        <StaffManagementPanel trainingGroups={trainingGroups} showToast={showToast} />
+        <StaffManagementPanel trainingGroups={trainingGroups} athletes={athletes} showToast={showToast} />
       )}
 
       <section className="field-sheet space-y-3 p-5">

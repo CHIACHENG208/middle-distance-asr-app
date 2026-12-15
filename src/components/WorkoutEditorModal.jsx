@@ -237,7 +237,7 @@ export default function WorkoutEditorModal({
                       key={pr.id}
                       type="button"
                       onClick={() => insertPreset(pr)}
-                      className="h-6 rounded-xs border border-track/35 bg-track-tint px-2 text-[11px] font-bold text-track hover:bg-track hover:text-white"
+                      className="h-6 rounded-xs border border-track/35 bg-track-tint px-2 text-[0.6875rem] font-bold text-track hover:bg-track hover:text-white"
                     >
                       + {pr.label}
                     </button>
@@ -250,7 +250,7 @@ export default function WorkoutEditorModal({
                   <div key={b.id || idx} className="rounded-xs border border-line border-l-4 border-l-ink bg-paper p-3 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
                       <div className="flex items-center gap-1.5 flex-1 min-w-[180px]">
-                        <span className="rounded-xs bg-ink px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                        <span className="rounded-xs bg-ink px-1.5 py-0.5 font-mono text-[0.625rem] font-bold text-white">
                           #{idx + 1} {BLOCK_TYPES.find((t) => t.id === b.type)?.label}
                         </span>
                         <input
@@ -268,7 +268,7 @@ export default function WorkoutEditorModal({
                           onChange={(e) =>
                             setBlocks((prev) => prev.map((x, i) => (i === idx ? { ...x, fatigueRule: e.target.value } : x)))
                           }
-                          className="h-7 rounded-xs border border-line bg-surface px-1.5 text-[11px] text-ink"
+                          className="h-7 rounded-xs border border-line bg-surface px-1.5 text-[0.6875rem] text-ink"
                         >
                           {FATIGUE_RULE_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                         </select>

@@ -59,7 +59,7 @@ export default function IntensityBreakdownCard({
               ? `單週每日 sRPE 負荷與神經交替（${selectedEntry.label}）`
               : `單週每日跑量與負荷分佈（${selectedEntry.label}）`}
           </h3>
-          <p className="text-[11px] text-muted">
+          <p className="text-[0.6875rem] text-muted">
             {isStrengthOrSpeed
               ? '檢視高神經日 (High CNS) 是否至少間隔 48 小時並與活動度／核心交替'
               : '檢視高低負荷日是否維持強弱交替（熱身／主課／輔助構成）'}
@@ -81,7 +81,7 @@ export default function IntensityBreakdownCard({
                       {d.isRest ? '（休息）' : `（${d.sessionCount} 練）`}
                     </span>
                     {isStrengthOrSpeed && d.isHighCns && (
-                      <span className="px-1.5 py-0.2 rounded-xs bg-track-tint text-track border border-track/30 font-mono text-[10px] font-extrabold">
+                      <span className="px-1.5 py-0.2 rounded-xs bg-track-tint text-track border border-track/30 font-mono text-[0.625rem] font-extrabold">
                         ⚡ High CNS
                       </span>
                     )}
@@ -124,7 +124,7 @@ export default function IntensityBreakdownCard({
               ? '高神經負荷結構與跳部／重訓型態佔比'
               : `課表強度比重檢核（對照：${phaseTarget.label}）`}
           </h3>
-          <p className="text-[11px] text-muted">
+          <p className="text-[0.6875rem] text-muted">
             {isStrengthOrSpeed
               ? '依肌力／爆發力／增強式／技術／活動度統計單週負荷配比 (AU)'
               : phaseTarget.desc}
@@ -167,9 +167,9 @@ export default function IntensityBreakdownCard({
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-ink">{row.label}</span>
                     <div className="flex items-center gap-2 font-mono">
-                      <span className="text-[11px] text-muted">建議 {row.range[0]}–{row.range[1]}%</span>
+                      <span className="text-[0.6875rem] text-muted">建議 {row.range[0]}–{row.range[1]}%</span>
                       <span className="font-extrabold text-ink">{row.pct}% ({row.km} km)</span>
-                      <span className={`px-1.5 py-0.5 rounded-xs text-[10px] font-bold ${status.cls}`}>{status.text}</span>
+                      <span className={`px-1.5 py-0.5 rounded-xs text-[0.625rem] font-bold ${status.cls}`}>{status.text}</span>
                     </div>
                   </div>
                   <div className="h-2 w-full rounded-xs bg-subtle overflow-hidden">
@@ -191,12 +191,12 @@ export default function IntensityBreakdownCard({
               const loadPct = a.totalLoadAu > 0 ? Math.round((st.loadAu / a.totalLoadAu) * 100) : 0;
               return (
                 <div key={g.id} className="p-2 rounded-xs border border-line bg-surface flex flex-col justify-between">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-ink">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-ink">
                     <span className={`w-2 h-2 rounded-xs ${SYSTEM_COLORS[g.id] || 'bg-sand'}`} />
                     <span className="truncate">{g.short}</span>
                   </div>
                   <div className="font-mono text-sm font-extrabold text-ink mt-1">
-                    {loadPct}% <span className="text-[11px] font-normal text-muted">({st.loadAu} AU)</span>
+                    {loadPct}% <span className="text-[0.6875rem] font-normal text-muted">({st.loadAu} AU)</span>
                   </div>
                 </div>
               );

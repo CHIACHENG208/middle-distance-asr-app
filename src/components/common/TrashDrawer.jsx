@@ -49,7 +49,7 @@ export default function TrashDrawer({
             </div>
             <div>
               <h2 className="font-editorial-title text-sm font-bold">垃圾桶（軟刪除保護）</h2>
-              <p className="font-mono text-[11px] text-white/65">
+              <p className="font-mono text-[0.6875rem] text-white/65">
                 所有刪除項目保留 {TRASH_RETENTION_DAYS} 天，可隨時無損還原
               </p>
             </div>
@@ -74,7 +74,7 @@ export default function TrashDrawer({
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`py-1.5 px-1.5 rounded-xs text-[11px] font-bold border transition flex items-center justify-center gap-1 ${
+                className={`py-1.5 px-1.5 rounded-xs text-[0.6875rem] font-bold border transition flex items-center justify-center gap-1 ${
                   active
                     ? 'bg-ink text-white border-ink'
                     : 'bg-surface text-muted border-line hover:text-ink'
@@ -83,7 +83,7 @@ export default function TrashDrawer({
                 <span className="truncate">{t.label}</span>
                 {count > 0 && (
                   <span
-                    className={`px-1 py-0 rounded-xs font-mono text-[10px] ${
+                    className={`px-1 py-0 rounded-xs font-mono text-[0.625rem] ${
                       active ? 'bg-track text-white' : 'bg-subtle text-ink'
                     }`}
                   >
@@ -120,6 +120,7 @@ export default function TrashDrawer({
             filtered.map((entry) => {
               const daysLeft = calcDaysRemaining(entry.deletedAt);
               const dateStr = new Date(entry.deletedAt).toLocaleString('zh-TW', {
+                timeZone: 'Asia/Taipei',
                 month: '2-digit',
                 day: '2-digit',
                 hour: '2-digit',
@@ -135,11 +136,11 @@ export default function TrashDrawer({
                       {entry.title}
                     </div>
                     {entry.subtitle && (
-                      <div className="text-[11px] text-muted truncate mt-0.5">
+                      <div className="text-[0.6875rem] text-muted truncate mt-0.5">
                         {entry.subtitle}
                       </div>
                     )}
-                    <div className="flex flex-wrap items-center gap-2 mt-1 font-mono text-[10px] font-semibold">
+                    <div className="flex flex-wrap items-center gap-2 mt-1 font-mono text-[0.625rem] font-semibold">
                       <span className="text-muted">刪除於 {dateStr}</span>
                       <span
                         className={`px-1.5 py-0.5 rounded-xs border ${

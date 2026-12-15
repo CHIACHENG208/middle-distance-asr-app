@@ -88,21 +88,21 @@ export default function TechBlockEditor({ block, onChange }) {
                 value={it.maleSpec || ''}
                 onChange={(e) => updateItem(idx, { maleSpec: e.target.value })}
                 placeholder="男規 (如 0.914m)"
-                className="h-7 rounded-xs border border-line bg-paper px-2 text-[11px] text-ink"
+                className="h-7 rounded-xs border border-line bg-paper px-2 text-[0.6875rem] text-ink"
               />
               <input
                 type="text"
                 value={it.femaleSpec || ''}
                 onChange={(e) => updateItem(idx, { femaleSpec: e.target.value })}
                 placeholder="女規 (如 0.762m)"
-                className="h-7 rounded-xs border border-line bg-paper px-2 text-[11px] text-ink"
+                className="h-7 rounded-xs border border-line bg-paper px-2 text-[0.6875rem] text-ink"
               />
               <input
                 type="text"
                 value={it.cue || ''}
                 onChange={(e) => updateItem(idx, { cue: e.target.value })}
                 placeholder="技術要點 Cue"
-                className="h-7 rounded-xs border border-line bg-paper px-2 text-[11px] text-ink"
+                className="h-7 rounded-xs border border-line bg-paper px-2 text-[0.6875rem] text-ink"
               />
             </div>
           </div>

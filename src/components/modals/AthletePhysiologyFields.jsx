@@ -50,7 +50,7 @@ export default function AthletePhysiologyFields({
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
           <div>
-            <label className="block text-[11px] text-muted mb-1">性別</label>
+            <label className="block text-[0.6875rem] text-muted mb-1">性別</label>
             <select
               value={sex}
               onChange={(e) => setSex(e.target.value)}
@@ -61,7 +61,7 @@ export default function AthletePhysiologyFields({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] text-muted mb-1">年齡 (歲)</label>
+            <label className="block text-[0.6875rem] text-muted mb-1">年齡 (歲)</label>
             <input
               type="number"
               value={age}
@@ -70,7 +70,7 @@ export default function AthletePhysiologyFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted mb-1">身高 (cm)</label>
+            <label className="block text-[0.6875rem] text-muted mb-1">身高 (cm)</label>
             <input
               type="number"
               value={heightCm}
@@ -79,7 +79,7 @@ export default function AthletePhysiologyFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted mb-1">體重 (kg)</label>
+            <label className="block text-[0.6875rem] text-muted mb-1">體重 (kg)</label>
             <input
               type="number"
               step="0.5"
@@ -89,7 +89,7 @@ export default function AthletePhysiologyFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted mb-1">基準 RHR (bpm)</label>
+            <label className="block text-[0.6875rem] text-muted mb-1">基準 RHR (bpm)</label>
             <input
               type="number"
               value={rhrBaseline}
@@ -98,7 +98,7 @@ export default function AthletePhysiologyFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted mb-1">
+            <label className="block text-[0.6875rem] text-muted mb-1">
               實測 HRmax (預設 {calcTanakaHrMax(age)})
             </label>
             <input
@@ -110,7 +110,7 @@ export default function AthletePhysiologyFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted mb-1">HRV 60天均值 (ms)</label>
+            <label className="block text-[0.6875rem] text-muted mb-1">HRV 60天均值 (ms)</label>
             <input
               type="number"
               value={hrvMean60}
@@ -119,7 +119,7 @@ export default function AthletePhysiologyFields({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted mb-1">HRV 標準差 (ms)</label>
+            <label className="block text-[0.6875rem] text-muted mb-1">HRV 標準差 (ms)</label>
             <input
               type="number"
               value={hrvSd60}
@@ -129,7 +129,7 @@ export default function AthletePhysiologyFields({
           </div>
         </div>
         <div className="w-1/2 sm:w-1/4 text-xs">
-          <label className="block text-[11px] text-muted mb-1">臨界功率 CP (W)</label>
+          <label className="block text-[0.6875rem] text-muted mb-1">臨界功率 CP (W)</label>
           <input
             type="number"
             value={cpWatts}
@@ -145,7 +145,7 @@ export default function AthletePhysiologyFields({
           <span className="text-sm font-bold text-ink">
             有氧基準測驗（MAS 換算{requiresDistanceTargets ? '' : '，非中長跑選填'}）
           </span>
-          <span className="text-[11px] font-semibold text-turf bg-turf-tint border border-turf/30 px-2 py-0.5 rounded-xs">
+          <span className="text-[0.6875rem] font-semibold text-turf bg-turf-tint border border-turf/30 px-2 py-0.5 rounded-xs">
             時長校準模型
           </span>
         </div>
@@ -182,7 +182,7 @@ export default function AthletePhysiologyFields({
             onChange={(e) => setMasRaw(e.target.value)}
             className="w-full h-11 px-3 rounded-xs border border-line bg-surface text-ink font-mono text-base font-bold tabular-nums outline-none focus:border-turf"
           />
-          <p className="text-[11px] text-muted mt-1.5">
+          <p className="text-[0.6875rem] text-muted mt-1.5">
             注意：長期追蹤同一選手時，建議固定採用相同測驗距離。
           </p>
         </div>
@@ -192,7 +192,7 @@ export default function AthletePhysiologyFields({
       <div className="p-4 rounded-xs bg-paper border border-line space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-bold text-ink">速度基準測驗（MSS 推算）</span>
-          <span className="text-[11px] font-semibold text-track bg-track-tint border border-track/30 px-2 py-0.5 rounded-xs">
+          <span className="text-[0.6875rem] font-semibold text-track bg-track-tint border border-track/30 px-2 py-0.5 rounded-xs">
             建議採 30m 飛躍跑
           </span>
         </div>
@@ -231,7 +231,7 @@ export default function AthletePhysiologyFields({
         <div className="space-y-2">
           {mssMethod === '30m_fly' && (
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-muted">計時來源（v3.0 實證校準）</div>
+              <div className="text-[0.6875rem] font-bold text-muted">計時來源（v3.0 實證校準）</div>
               <div className="grid grid-cols-3 gap-1.5">
                 {[
                   { id: 'FAT', label: '光電閘 FAT' },
@@ -242,7 +242,7 @@ export default function AthletePhysiologyFields({
                     key={src.id}
                     type="button"
                     onClick={() => setMssTimingSource?.(src.id)}
-                    className={`py-1.5 px-2 rounded-xs text-[11px] font-bold border transition ${
+                    className={`py-1.5 px-2 rounded-xs text-[0.6875rem] font-bold border transition ${
                       mssTimingSource === src.id
                         ? src.id === 'HAND_RAW'
                           ? 'bg-sand text-white border-sand'
@@ -255,14 +255,14 @@ export default function AthletePhysiologyFields({
                 ))}
               </div>
               {mssTimingSource === 'HAND_RAW' && (
-                <p className="text-[11px] text-sand bg-sand-tint border border-sand/35 rounded-xs px-2.5 py-1.5">
+                <p className="text-[0.6875rem] text-sand bg-sand-tint border border-sand/35 rounded-xs px-2.5 py-1.5">
                   30m 飛躍跑手持碼錶不加計 +0.20s（預判按錶反而略慢），但具 5.2% MDC95 誤差；10–20m 嚴禁使用碼錶。
                 </p>
               )}
             </div>
           )}
           <div className="flex justify-end">
-            <div className="inline-flex rounded-xs bg-surface border border-line p-0.5 text-[11px] font-bold">
+            <div className="inline-flex rounded-xs bg-surface border border-line p-0.5 text-[0.6875rem] font-bold">
               <button
                 type="button"
                 onClick={() => setMssStatus('measured')}
@@ -320,15 +320,15 @@ export default function AthletePhysiologyFields({
           </div>
           <div className="grid grid-cols-3 gap-2 text-center font-mono tabular-nums">
             <div className="bg-white/10 rounded-xs py-2">
-              <div className="text-[11px] text-white/70">MAS</div>
+              <div className="text-[0.6875rem] text-white/70">MAS</div>
               <div className="text-base font-extrabold">{fmtSpeedWithUnit(preview.metrics.mas, preview.metrics.pendingLabel)}</div>
             </div>
             <div className="bg-white/10 rounded-xs py-2">
-              <div className="text-[11px] text-white/70">MSS</div>
+              <div className="text-[0.6875rem] text-white/70">MSS</div>
               <div className="text-base font-extrabold">{fmtSpeedWithUnit(preview.metrics.mss, preview.metrics.pendingLabel)}</div>
             </div>
             <div className="bg-white/10 rounded-xs py-2">
-              <div className="text-[11px] text-white/70">ASR</div>
+              <div className="text-[0.6875rem] text-white/70">ASR</div>
               <div className="text-base font-extrabold text-split">
                 {fmtSpeedWithUnit(preview.metrics.asr, preview.metrics.pendingLabel)}
               </div>
