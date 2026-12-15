@@ -33,7 +33,7 @@ export default function MetricsDashboard({
   showToast,
 }) {
   const [subTab, setSubTab] = useState('pmc');
-  const [loadMode, setLoadMode] = useState('auto'); // 'auto' | 'srpe'
+  const [loadMode, setLoadMode] = useState('srpe'); // A4：預設 sRPE 主軌；'auto' 才混入心率
 
   const visibleTabs = useMemo(
     () => (uiMode === 'advanced' ? SUB_TABS : SUB_TABS.filter((t) => t.id !== 'toolbox')),

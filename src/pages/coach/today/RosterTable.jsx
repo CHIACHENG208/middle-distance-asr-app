@@ -1,6 +1,7 @@
-import { Check, ShieldAlert } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { GROUP_BADGE_LIGHT } from '../../../data/defaultGroups';
 import { AthleteBibBadge } from '../../../components/ui/TrackPrimitives';
+import DailyActionChip from '../../../components/common/DailyActionChip';
 
 // 全隊名單：6 欄。詳細指標（MAS、CTL/ATL、HRV、Garmin）在個人監控頁，不擠在這裡
 export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAthlete, onAssignGroup, onOpenResults }) {
@@ -10,7 +11,7 @@ export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAt
         <thead>
           <tr className="border-b border-line bg-surface font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
             <th className="px-3 py-2.5">選手</th>
-            <th className="px-3 py-2.5">準備度</th>
+            <th className="px-3 py-2.5">今日建議</th>
             <th className="px-3 py-2.5">今日回報</th>
             <th className="px-3 py-2.5">本週負荷</th>
             <th className="px-3 py-2.5">主項最佳</th>
@@ -76,15 +77,8 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
       </td>
 
       <td className="px-3 py-2.5">
-        <span
-          className={`inline-flex items-center gap-1 rounded-xs border px-2 py-1 font-mono font-extrabold ${
-            reason ? 'border-track/45 bg-track-tint text-track' : 'border-line bg-paper text-ink'
-          }`}
-        >
-          {reason && <ShieldAlert className="h-3.5 w-3.5" />}
-          {readiness.readinessScore}/100
-        </span>
-        {reason && <div className="mt-0.5 text-[0.6875rem] font-bold text-track">{reason}</div>}
+        <DailyActionChip action={phys.dailyAction} fallbackScore={readiness.readinessScore} />
+        {reason && !phys.dailyAction && <div className="mt-0.5 text-[0.6875rem] font-bold text-track">{reason}</div>}
       </td>
 
       <td className="px-3 py-2.5">

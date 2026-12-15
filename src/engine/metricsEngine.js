@@ -7,6 +7,8 @@ import {
   detectHasWearableData,
 } from './loadEngine';
 import { computeThreeTrackEwma } from './core/ewmaLoad';
+import { unifyLoadRatio } from './core/loadUnification';
+import { decideDailyAction } from './core/dailyAction';
 import { orchestrateReadiness } from './core/readinessOrchestrator';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
@@ -1006,20 +1008,25 @@ export function parseExternalCsvActivities(csvText) {
 export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
   const athlete = normalizeAthleteTelemetry(rawAthlete);
   const thresholds = options?.thresholds || {};
-  const loadMode = options?.loadMode === 'srpe' ? 'srpe' : 'auto';
+  // A4：內部負荷以 sRPE 為主軌；只有明確指定 'auto' 才混入心率 TRIMP
+  const loadMode = options?.loadMode === 'auto' ? 'auto' : 'srpe';
+  const endDate = options?.endDate || todayTaipei();
   const hrMax = athlete.hrMaxMeasured || calcTanakaHrMax(athlete.age);
   const hrMaxSource = athlete.hrMaxMeasured ? '實測最大值' : 'Tanaka 公式推估';
   const karvonen = calcKarvonenZones(hrMax, athlete.rhrBaseline);
 
-  const pmc = simulatePmc(
+  const rawPmc = simulatePmc(
     athlete.trainingLog,
     athlete.pmcInitial.ctl,
     athlete.pmcInitial.atl,
     athlete.rhrBaseline,
     hrMax,
     athlete.sex,
-    { loadMode, endDate: options?.endDate || todayTaipei() }
+    { loadMode, endDate }
   );
+  // A2：「近期負荷變化」統一採 EWMA 7/28 天 sRPE（日曆天），不再同時顯示兩個比值
+  const threeTrackEwma = computeThreeTrackEwma(athlete.trainingLog, { endDate });
+  const pmc = unifyLoadRatio(rawPmc, threeTrackEwma, thresholds);
 
   const ef = calcEfAndDecoupling(
     athlete.aerobicTest.half1PaceSec,
@@ -1074,7 +1081,6 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     thresholds,
   });
 
-  const threeTrackEwma = computeThreeTrackEwma(athlete.trainingLog);
   const orchestratedReadiness = orchestrateReadiness({
     baseReadinessScore: baseReadinessEval.readinessScore,
     redflags: athlete.redflags || athlete.specialtyMetrics?.redflags || {},
@@ -1132,7 +1138,7 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
         overrideAction: orchestratedReadiness.overrideAction,
       };
 
-  return {
+  const result = {
     athlete,
     hasWearableData,
     hooper,
@@ -1157,4 +1163,7 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     },
     readinessEval,
   };
+  // E1／B3：收斂成每天一個行動建議，並附資料可信度
+  result.dailyAction = decideDailyAction(result, { todayKey: endDate });
+  return result;
 }

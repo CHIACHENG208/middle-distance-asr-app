@@ -77,6 +77,7 @@ export default function AthleteTodayPage() {
       <div className={`field-sheet px-4 py-3 ${TONE_CARD[pacingTone.tone] || TONE_CARD.ink}`}>
         <div className="text-sm font-bold">{pacingTone.headline}</div>
         <div className="mt-0.5 text-xs text-ink/80">{pacingTone.detail}</div>
+        {pacingTone.note && <div className="mt-0.5 text-[0.6875rem] text-muted">{pacingTone.note}</div>}
       </div>
 
       {!currentAthlete?.hasPin && !pinBannerDismissed && (

@@ -1,6 +1,22 @@
 import { formatHrvBand } from '../../engine/core/hrvMonitor';
 
+// E1：選手端用語（同一個行動建議，換成選手看得懂、不帶懲罰感的說法）
+const ATHLETE_ACTION_COPY = {
+  refer: { tone: 'track', headline: '今天先暫停跑跳', detail: '你回報了需要注意的部位，請先休息並當面告訴教練或防護員。' },
+  modify: { tone: 'sand', headline: '今天換個練法', detail: '避開不舒服的部位，照教練給的替代課表練，一樣在進步。' },
+  reduce: { tone: 'sand', headline: '這幾天比較硬，今天練少一點', detail: '主課表減量，多補水、早點睡，讓身體把訓練吸收進去。' },
+  watch: { tone: 'ink', headline: '照課表練，注意身體感覺', detail: '有一點疲勞跡象，練的時候覺得不對就跟教練說。' },
+  checkin: { tone: 'ink', headline: '先花 20 秒回報', detail: '回報後教練才能幫你調整今天的課表。' },
+  normal: { tone: 'turf', headline: '狀態不錯，照課表練', detail: '按今天的目標配速或配重執行即可。' },
+};
+
 export function describePacingTone(fullPhysiology) {
+  const da = fullPhysiology?.dailyAction;
+  if (da && ATHLETE_ACTION_COPY[da.action]) {
+    const copy = ATHLETE_ACTION_COPY[da.action];
+    const why = da.reasons?.[0] ? `（${da.reasons[0]}）` : '';
+    return { ...copy, detail: `${copy.detail}${da.action === 'normal' ? '' : why}`, note: da.note || '' };
+  }
   const evalObj = fullPhysiology?.readinessEval || {};
   const score = Number(evalObj.readinessScore);
 
