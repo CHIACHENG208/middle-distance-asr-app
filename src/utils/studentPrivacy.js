@@ -20,11 +20,11 @@ export function sanitizeAthletesForStudent(athletes = [], selfAthleteId = null) 
       sex: ath.sex || 'male',
       mainEvent: ath.mainEvent || '',
       hasPin: Boolean(ath.hasPin),
-      // 保留安全計算所需最小預設避免其他頁面空值報錯，但清空全部個人隱私與日誌
+      // 隊友的生理基準不公開；生理引擎會把 null 視為待測（S6）
       masMethod: '3000m',
-      masValue: 720,
+      masValue: null,
       mssMethod: '30m_fly',
-      mssValue: 4.0,
+      mssValue: null,
       target800Sec: 150,
       target1500Sec: 300,
       intervalsAthleteId: '',

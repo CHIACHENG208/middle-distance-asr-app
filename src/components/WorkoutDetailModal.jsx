@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { GOAL_OPTIONS } from '../data/defaultWorkouts';
+import { fmtSpeedWithUnit } from '../engine/core/baselineStatus';
 import { copyTextToClipboard, formatWorkoutForLine } from '../utils/clipboardFormatter';
 import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
 import { formatV2WorkoutForLine } from '../features/workouts/workoutFormatter';
@@ -85,7 +86,7 @@ export default function WorkoutDetailModal({
               {workout.name}
             </h2>
             <p className="font-mono text-xs text-white/70 mt-0.5 num-precision">
-              套用選手：{athlete.name}（{metrics.effectiveLabel}｜MAS {metrics.mas.toFixed(2)} m/s｜MSS {metrics.mss.toFixed(2)} m/s）
+              套用選手：{athlete.name}（{metrics.effectiveLabel}｜MAS {fmtSpeedWithUnit(metrics.mas, metrics.pendingLabel)}｜MSS {fmtSpeedWithUnit(metrics.mss, metrics.pendingLabel)}）
             </p>
           </div>
           <button
@@ -244,10 +245,18 @@ export default function WorkoutDetailModal({
                     </div>
                   )}
 
-                  {!seg.isNonPaceMode && (
+                  {!seg.isNonPaceMode && seg.isPendingBaseline && (
+                    <div className="font-mono text-[11px] text-muted pt-1">{seg.pendingReason}</div>
+                  )}
+                  {!seg.isNonPaceMode && !seg.isPendingBaseline && (
                     <div className="flex flex-wrap items-center justify-between font-mono text-[11px] text-muted pt-1 num-precision">
                       <span>目標速度：{seg.vLo.toFixed(2)}–{seg.vHi.toFixed(2)} m/s</span>
-                      <span>相對負荷：{seg.pctAsrText}｜{seg.pctMssLo}–{seg.pctMssHi}% MSS</span>
+                      <span>
+                        相對負荷：{seg.pctAsrText}
+                        {seg.pctMssLo !== null && seg.pctMssHi !== null
+                          ? `｜${seg.pctMssLo}–${seg.pctMssHi}% MSS`
+                          : ''}
+                      </span>
                     </div>
                   )}
                 </div>

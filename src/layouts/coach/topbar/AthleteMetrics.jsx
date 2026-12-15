@@ -3,6 +3,7 @@ import { GROUP_BADGE_DARK } from '../../../data/defaultGroups';
 import { AthleteBibBadge } from '../../../components/ui/TrackPrimitives';
 import { useApp } from '../../../contexts/AppContext';
 import { readLayoutSettings } from '../layoutSettings';
+import { fmtSpeedWithUnit } from '../../../engine/core/baselineStatus';
 
 // 頂部狀態條左半：選手號碼布、姓名、組別，以及依組別變動的核心指標
 export default function AthleteMetrics({ onOpenMenu }) {
@@ -60,10 +61,10 @@ export default function AthleteMetrics({ onOpenMenu }) {
                 {groupId === 'sprint' ? (
                   <>
                     <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-split font-mono font-semibold">
-                      MSS {currentMetrics.mss.toFixed(2)} m/s
+                      MSS {fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}
                     </span>
                     <span className="hidden md:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/90 font-mono font-semibold">
-                      30m飛躍 {spec.fly30m || currentAthlete.mssValue}s
+                      30m飛躍 {spec.fly30m || currentAthlete.mssValue ? `${spec.fly30m || currentAthlete.mssValue}s` : '待測'}
                     </span>
                     {fullPhysiology.biomechanics.gctMs > 0 && (
                       <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/85 font-mono font-semibold">
@@ -77,7 +78,7 @@ export default function AthleteMetrics({ onOpenMenu }) {
                 ) : groupId === 'jumps' ? (
                   <>
                     <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-split font-mono font-semibold">
-                      助跑 MSS {spec.approachMss || currentMetrics.mss.toFixed(2)} m/s
+                      助跑 MSS {spec.approachMss ? `${spec.approachMss} m/s` : fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}
                     </span>
                     <span className="hidden md:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/90 font-mono font-semibold">
                       LSS {fullPhysiology.biomechanics.effectiveLss ?? '--'} kN/m
@@ -94,13 +95,14 @@ export default function AthleteMetrics({ onOpenMenu }) {
                 ) : (
                   <>
                     <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-[#9FE3BE] font-mono font-semibold">
-                      MAS {currentMetrics.mas.toFixed(2)} m/s ({currentMetrics.masPaceKm})
+                      MAS {fmtSpeedWithUnit(currentMetrics.mas, currentMetrics.pendingLabel)}
+                      {Number.isFinite(currentMetrics.mas) ? ` (${currentMetrics.masPaceKm})` : ''}
                     </span>
                     <span className="hidden md:inline px-2 py-0.5 rounded-xs bg-white/10 text-split font-mono font-semibold">
-                      MSS {currentMetrics.mss.toFixed(2)} m/s
+                      MSS {fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}
                     </span>
                     <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/85 font-mono font-semibold">
-                      ASR {currentMetrics.asr.toFixed(2)} m/s
+                      ASR {fmtSpeedWithUnit(currentMetrics.asr, currentMetrics.pendingLabel)}
                     </span>
                   </>
                 )}

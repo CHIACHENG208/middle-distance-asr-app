@@ -28,6 +28,7 @@ import {
   filterWorkouts,
 } from '../../engine/paceCalculator';
 import { useApp } from '../../contexts/AppContext';
+import { fmtSpeedWithUnit } from '../../engine/core/baselineStatus';
 import CompactWorkoutTable from '../../components/CompactWorkoutTable';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
@@ -326,21 +327,21 @@ export default function WorkoutManagerPage() {
             <div className="font-mono text-[11px] text-muted mt-0.5">
               {activeGroupId === 'jumps' ? (
                 <>
-                  助跑 MSS <strong className="text-ink">{spec.approachMss || currentMetrics.mss.toFixed(2)} m/s</strong> ·
+                  助跑 MSS <strong className="text-ink">{spec.approachMss ? `${spec.approachMss} m/s` : fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}</strong> ·
                   LSS <strong className="text-ink">{biomechanics.effectiveLss ?? '--'} kN/m</strong> · DOMS{' '}
                   <strong className="text-ink">{subjective.doms}/5</strong>
                 </>
               ) : activeGroupId === 'sprint' ? (
                 <>
-                  MSS <strong className="text-ink">{currentMetrics.mss.toFixed(2)} m/s</strong> · 30m飛躍{' '}
-                  <strong className="text-ink">{spec.fly30m || currentAthlete.mssValue}s</strong> · GCT{' '}
+                  MSS <strong className="text-ink">{fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}</strong> · 30m飛躍{' '}
+                  <strong className="text-ink">{spec.fly30m || currentAthlete.mssValue ? `${spec.fly30m || currentAthlete.mssValue}s` : '待測'}</strong> · GCT{' '}
                   <strong className="text-ink">{biomechanics.gctMs || '--'} ms</strong>
                 </>
               ) : (
                 <>
-                  MAS <strong className="text-ink">{currentMetrics.mas.toFixed(2)} m/s</strong> · MSS{' '}
-                  <strong className="text-ink">{currentMetrics.mss.toFixed(2)} m/s</strong> · ASR{' '}
-                  <strong className="text-ink">{currentMetrics.asr.toFixed(2)} m/s</strong>
+                  MAS <strong className="text-ink">{fmtSpeedWithUnit(currentMetrics.mas, currentMetrics.pendingLabel)}</strong> · MSS{' '}
+                  <strong className="text-ink">{fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}</strong> · ASR{' '}
+                  <strong className="text-ink">{fmtSpeedWithUnit(currentMetrics.asr, currentMetrics.pendingLabel)}</strong>
                 </>
               )}
             </div>

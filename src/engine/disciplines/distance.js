@@ -1,4 +1,5 @@
 import { fmtPaceKm, fmtTime } from '../physiology';
+import { BASELINE_NAMES, PENDING_LABEL, isUsableSpeed } from '../core/baselineStatus';
 
 const DISTANCE_MODE_LABELS = {
   MAS: '% MAS',
@@ -8,7 +9,74 @@ const DISTANCE_MODE_LABELS = {
   RP1500: '% 1500m 目標配速',
 };
 
+// S6：每種配速模式需要的基準；缺任何一項就不產生配速
+const MODE_REQUIREMENTS = {
+  MAS: ['mas'],
+  ASR: ['mas', 'mss'],
+  MSS: ['mss'],
+  RP800: ['v800'],
+  RP1500: ['v1500'],
+};
+
+export function missingBaselinesFor(metrics, mode) {
+  const needs = MODE_REQUIREMENTS[mode] || ['mas'];
+  return needs.filter((key) => !isUsableSpeed(metrics?.[key]));
+}
+
+function formulaTextOf(mode, lowPct, highPct) {
+  return lowPct === highPct
+    ? `${Math.round(lowPct * 100)}${DISTANCE_MODE_LABELS[mode] || ''}`
+    : `${Math.round(lowPct * 100)}–${Math.round(highPct * 100)}${DISTANCE_MODE_LABELS[mode] || ''}`;
+}
+
+/** 基準未測或需重測時的區段：所有配速欄位顯示待測，數值為 null */
+function buildPendingPaceSegment(metrics, segment, missing) {
+  const { mode, lowPct = 0.8, highPct = 0.85, unitType, unitVal, label, note, exercises } = segment;
+  const status = metrics?.baselineConflict ? metrics.pendingLabel : PENDING_LABEL;
+  const reason = metrics?.baselineConflict
+    ? `${status}：MSS 低於或等於 MAS`
+    : `${status}：${missing.map((k) => BASELINE_NAMES[k] || k).join('、')}`;
+  return {
+    label,
+    note: note || '',
+    mode,
+    isNonPaceMode: false,
+    isPendingBaseline: true,
+    pendingReason: reason,
+    exercises: Array.isArray(exercises) ? exercises : [],
+    formulaText: formulaTextOf(mode, lowPct, highPct),
+    vLo: null,
+    vHi: null,
+    t200Fast: status,
+    t200Slow: status,
+    t200Text: status,
+    t400Fast: status,
+    t400Slow: status,
+    t400Text: status,
+    kmFast: status,
+    kmSlow: status,
+    kmText: status,
+    repTargetLabel: '配速',
+    repTarget: reason,
+    pctMasLo: null,
+    pctMasHi: null,
+    pctMasText: status,
+    pctAsrLo: null,
+    pctAsrHi: null,
+    pctAsrText: status,
+    pctMssLo: null,
+    pctMssHi: null,
+    unitType,
+    unitVal,
+  };
+}
+
+const pctOrNull = (v) => (Number.isFinite(v) ? Number(v.toFixed(1)) : null);
+
 export function computeDistanceSegmentTarget(metrics, segment) {
+  const missing = missingBaselinesFor(metrics, segment?.mode);
+  if (missing.length > 0) return buildPendingPaceSegment(metrics, segment, missing);
+
   const { mas, mss, asr, v800, v1500 } = metrics;
   const { mode, lowPct = 0.8, highPct = 0.85, unitType, unitVal, label, note, exercises } = segment;
   const exerciseList = Array.isArray(exercises) ? exercises : [];
@@ -30,9 +98,10 @@ export function computeDistanceSegmentTarget(metrics, segment) {
     }
   };
 
-  // 強制裁切不超過 100% MSS，避免不合理超極速目標秒數
-  let vLo = Math.min(resolveSpeed(lowPct), mss);
-  let vHi = Math.min(resolveSpeed(highPct), mss);
+  // 強制裁切不超過 100% MSS，避免不合理超極速目標秒數（MSS 未測時不裁切）
+  const speedCap = isUsableSpeed(mss) ? mss : Infinity;
+  let vLo = Math.min(resolveSpeed(lowPct), speedCap);
+  let vHi = Math.min(resolveSpeed(highPct), speedCap);
   if (vLo > vHi) {
     [vLo, vHi] = [vHi, vLo];
   }
@@ -44,12 +113,13 @@ export function computeDistanceSegmentTarget(metrics, segment) {
   const kmFast = fmtPaceKm(vHi);
   const kmSlow = fmtPaceKm(vLo);
 
-  const pctMasLo = Number(((vLo / mas) * 100).toFixed(1));
-  const pctMasHi = Number(((vHi / mas) * 100).toFixed(1));
-  const pctAsrLo = Number((((vLo - mas) / asr) * 100).toFixed(1));
-  const pctAsrHi = Number((((vHi - mas) / asr) * 100).toFixed(1));
-  const pctMssLo = Number(((vLo / mss) * 100).toFixed(1));
-  const pctMssHi = Number(((vHi / mss) * 100).toFixed(1));
+  // 只測了其中一項基準時，另一項的百分比為 null
+  const pctMasLo = pctOrNull((vLo / mas) * 100);
+  const pctMasHi = pctOrNull((vHi / mas) * 100);
+  const pctAsrLo = pctOrNull(((vLo - mas) / asr) * 100);
+  const pctAsrHi = pctOrNull(((vHi - mas) / asr) * 100);
+  const pctMssLo = pctOrNull((vLo / mss) * 100);
+  const pctMssHi = pctOrNull((vHi / mss) * 100);
 
   let repTargetLabel = '單趟目標';
   let repTarget = '依體感穩定執行';
@@ -96,15 +166,22 @@ export function computeDistanceSegmentTarget(metrics, segment) {
     repTarget,
     pctMasLo,
     pctMasHi,
-    pctMasText: pctMasLo === pctMasHi ? `${pctMasLo}% MAS` : `${pctMasLo}–${pctMasHi}% MAS`,
+    pctMasText:
+      pctMasLo === null || pctMasHi === null
+        ? `MAS ${PENDING_LABEL}`
+        : pctMasLo === pctMasHi
+          ? `${pctMasLo}% MAS`
+          : `${pctMasLo}–${pctMasHi}% MAS`,
     pctAsrLo,
     pctAsrHi,
     pctAsrText:
-      pctAsrHi < 0
-        ? '有氧域（低於 MAS）'
-        : pctAsrLo === pctAsrHi
-          ? `${pctAsrLo}% ASR`
-          : `${Math.max(0, pctAsrLo)}–${pctAsrHi}% ASR`,
+      pctAsrLo === null || pctAsrHi === null
+        ? `ASR ${PENDING_LABEL}`
+        : pctAsrHi < 0
+          ? '有氧域（低於 MAS）'
+          : pctAsrLo === pctAsrHi
+            ? `${pctAsrLo}% ASR`
+            : `${Math.max(0, pctAsrLo)}–${pctAsrHi}% ASR`,
     pctMssLo,
     pctMssHi,
     unitType,

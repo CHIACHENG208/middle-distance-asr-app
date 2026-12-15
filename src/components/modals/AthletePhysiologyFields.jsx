@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { calcTanakaHrMax } from '../../engine/metricsEngine';
+import { fmtRatio, fmtSpeedWithUnit } from '../../engine/core/baselineStatus';
 
 export default function AthletePhysiologyFields({
   requiresDistanceTargets,
@@ -314,22 +315,22 @@ export default function AthletePhysiologyFields({
           <div className="flex items-center justify-between text-xs">
             <span className="text-white/75">生理參數計算結果</span>
             <span className="font-mono font-bold px-2.5 py-0.5 rounded-xs bg-white/10 text-split">
-              SRR {preview.metrics.srr.toFixed(2)}（{preview.metrics.autoLabel}）
+              SRR {fmtRatio(preview.metrics.srr, preview.metrics.pendingLabel)}（{preview.metrics.autoLabel}）
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center font-mono tabular-nums">
             <div className="bg-white/10 rounded-xs py-2">
               <div className="text-[11px] text-white/70">MAS</div>
-              <div className="text-base font-extrabold">{preview.metrics.mas.toFixed(2)} m/s</div>
+              <div className="text-base font-extrabold">{fmtSpeedWithUnit(preview.metrics.mas, preview.metrics.pendingLabel)}</div>
             </div>
             <div className="bg-white/10 rounded-xs py-2">
               <div className="text-[11px] text-white/70">MSS</div>
-              <div className="text-base font-extrabold">{preview.metrics.mss.toFixed(2)} m/s</div>
+              <div className="text-base font-extrabold">{fmtSpeedWithUnit(preview.metrics.mss, preview.metrics.pendingLabel)}</div>
             </div>
             <div className="bg-white/10 rounded-xs py-2">
               <div className="text-[11px] text-white/70">ASR</div>
               <div className="text-base font-extrabold text-split">
-                {preview.metrics.asr.toFixed(2)} m/s
+                {fmtSpeedWithUnit(preview.metrics.asr, preview.metrics.pendingLabel)}
               </div>
             </div>
           </div>

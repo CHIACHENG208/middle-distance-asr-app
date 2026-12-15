@@ -116,9 +116,9 @@ export default function AthleteModal({
   const parsed1500 = parseTimeToSec(target1500Raw);
 
   const safeMasValue =
-    Number.isFinite(parsedMasValue) && parsedMasValue > 0 ? parsedMasValue : base?.masValue || 720;
+    Number.isFinite(parsedMasValue) && parsedMasValue > 0 ? parsedMasValue : base?.masValue ?? null;
   const safeMssValue =
-    Number.isFinite(parsedMssValue) && parsedMssValue > 0 ? parsedMssValue : base?.mssValue || 3.8;
+    Number.isFinite(parsedMssValue) && parsedMssValue > 0 ? parsedMssValue : base?.mssValue ?? null;
   const safe800 = Number.isFinite(parsed800) && parsed800 > 0 ? parsed800 : base?.target800Sec || 150;
   const safe1500 = Number.isFinite(parsed1500) && parsed1500 > 0 ? parsed1500 : base?.target1500Sec || 300;
 

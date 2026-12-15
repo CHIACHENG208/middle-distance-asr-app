@@ -3,7 +3,7 @@ import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroup
 import { JUMP_WORKOUTS } from '../data/jumpWorkouts';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import { parseTimeToSec } from '../engine/physiology';
-import { todayTaipei } from '../utils/taipeiDate';
+import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
 /**
  * 自動清理 Supabase Project URL 尾端誤填的 /rest/v1/ 或斜線，防止雙重路徑 404
@@ -483,9 +483,10 @@ export function dbAthleteToApp(row, logs = []) {
     mainEvent: row.main_event || '1500m',
     profileOverride: tel.profileOverride || 'auto',
     masMethod: row.mas_method || '3000m',
-    masValue: Number(row.mas_value) || 720,
+    // S6：未測（NULL）就保留為 null，不再補 720 秒與 3.8／4.2 秒
+    masValue: Number(row.mas_value) > 0 ? Number(row.mas_value) : null,
     mssMethod: row.mss_method || '30m_fly',
-    mssValue: Number(row.mss_value) || (row.sex === 'female' ? 4.2 : 3.8),
+    mssValue: Number(row.mss_value) > 0 ? Number(row.mss_value) : null,
     mssStatus: row.mss_status || 'estimated',
     mssTimingSource: tel.mssTimingSource || (tel.handTimedAdjust ? 'HAND_RAW' : 'FAT'),
     handTimedAdjust: Boolean(tel.handTimedAdjust),
@@ -541,9 +542,11 @@ export function appAthleteToDb(athlete, { includeV21Columns = true } = {}) {
     age: Number(norm.age) || 14,
     main_event: norm.mainEvent || '1500m',
     mas_method: norm.masMethod || '3000m',
-    mas_value: Number(norm.masValue) || 720,
+    // S6：未測時不送出欄位（更新時保留原值；新增時由資料庫決定，
+    // 套用 migration_v4_07 後為 NULL）。這樣程式與 SQL 不論誰先上線都不會存檔失敗。
+    ...(Number(norm.masValue) > 0 ? { mas_value: Number(norm.masValue) } : {}),
     mss_method: norm.mssMethod || '30m_fly',
-    mss_value: Number(norm.mssValue) || (norm.sex === 'female' ? 4.2 : 3.8),
+    ...(Number(norm.mssValue) > 0 ? { mss_value: Number(norm.mssValue) } : {}),
     mss_status: norm.mssStatus || 'estimated',
     pb_800m: pb800,
     pb_1500m: pb1500,
@@ -638,9 +641,7 @@ export const DEFAULT_TEAM_LOG_LOOKBACK_DAYS = 30;
 
 export function getLookbackCutoffDate(days = DEFAULT_TEAM_LOG_LOOKBACK_DAYS) {
   const safeDays = Math.max(1, Number(days) || DEFAULT_TEAM_LOG_LOOKBACK_DAYS);
-  const d = new Date();
-  d.setDate(d.getDate() - safeDays);
-  return d.toISOString().slice(0, 10);
+  return addDaysToDateKey(todayTaipei(), -safeDays);
 }
 
 /**
@@ -681,12 +682,12 @@ export async function fetchAthletes({
         classSeat: tel.classSeat || '',
         hasPin: Boolean(row.has_pin),
         masMethod: '3000m',
-        masValue: 720,
+        masValue: null,
         mssMethod: '30m_fly',
-        mssValue: sex === 'female' ? 4.2 : 3.8,
+        mssValue: null,
         mssStatus: 'estimated',
-        target800Sec: 150,
-        target1500Sec: 300,
+        target800Sec: null,
+        target1500Sec: null,
         trainingLog: [],
       });
     });

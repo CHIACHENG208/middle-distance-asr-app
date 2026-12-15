@@ -12,9 +12,9 @@ CREATE TABLE IF NOT EXISTS athletes (
   age INTEGER DEFAULT 14,
   main_event TEXT DEFAULT '1500m',
   mas_method TEXT DEFAULT '3000m',
-  mas_value NUMERIC(7,2) NOT NULL DEFAULT 720,
+  mas_value NUMERIC(7,2), -- NULL = 未測（S6）
   mss_method TEXT DEFAULT '30m_fly',
-  mss_value NUMERIC(5,2) NOT NULL DEFAULT 3.80,
+  mss_value NUMERIC(5,2), -- NULL = 未測（S6）
   mss_status TEXT DEFAULT 'estimated', -- 'measured' | 'estimated'
   pb_800m TEXT DEFAULT '-',
   pb_1500m TEXT DEFAULT '-',

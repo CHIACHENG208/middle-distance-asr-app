@@ -1,6 +1,7 @@
 import React from 'react';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
 import { computeAthleteMetrics } from '../../engine/physiology';
+import { fmtSpeedValue } from '../../engine/core/baselineStatus';
 import { compute1RmTargetsForAthlete } from '../../utils/weeklySheetsEngine';
 
 export default function WeeklyCompareTable({
@@ -30,7 +31,7 @@ export default function WeeklyCompareTable({
                   <div className="text-[10px] font-semibold text-muted">
                     {ath.groupId === 'jumps'
                       ? `跳部 · ${ath.mainEvent}`
-                      : `MAS ${m.mas.toFixed(2)} · MSS ${m.mss.toFixed(2)}`}
+                      : `MAS ${fmtSpeedValue(m.mas, m.pendingLabel)} · MSS ${fmtSpeedValue(m.mss, m.pendingLabel)}`}
                   </div>
                 </th>
               );

@@ -23,6 +23,11 @@ import {
 import { getWeekStartMonday } from '../utils/weeklySheetsEngine';
 import { enqueueOfflineMutation } from '../utils/offlineQueue';
 import { todayTaipei } from '../utils/taipeiDate';
+import {
+  computeCheckinTriage,
+  nextStoredHooper,
+  readHooperFromPayload,
+} from '../features/checkin/checkinTriage';
 
 export function useAthleteCheckins({
   initialCompletedSessions = {},
@@ -124,9 +129,10 @@ export function useAthleteCheckins({
 
       const parsed3000 = parseTimeToSec(pb3000m);
       const parsed1500 = parseTimeToSec(pb1500m);
-      const masValue = parsed3000 > 300 ? parsed3000 : 720;
-      const target1500Sec = parsed1500 > 180 ? parsed1500 : 300;
-      const target800Sec = Math.round(target1500Sec * 0.52);
+      // S6：沒填 PB 就是未測，不補 3000m 12:00 或 1500m 5:00
+      const masValue = parsed3000 > 300 ? parsed3000 : null;
+      const target1500Sec = parsed1500 > 180 ? parsed1500 : null;
+      const target800Sec = target1500Sec ? Math.round(target1500Sec * 0.52) : null;
 
       const personalBests = [];
       if (groupId === 'distance') {
@@ -165,7 +171,7 @@ export function useAthleteCheckins({
         masMethod: '3000m',
         masValue,
         mssMethod: '30m_fly',
-        mssValue: sex === 'female' ? 4.2 : 3.8,
+        mssValue: null,
         mssStatus: 'estimated',
         target800Sec,
         target1500Sec,
@@ -249,17 +255,9 @@ export function useAthleteCheckins({
           : g;
       });
 
-      const nextHooper =
-        hooperSleep || hooperFatigue || hooperStress
-          ? {
-              ...(target.hooper || {}),
-              sleep: hooperSleep ?? target.hooper?.sleep ?? 2,
-              fatigue: hooperFatigue ?? target.hooper?.fatigue ?? 2,
-              doms,
-              stress: hooperStress ?? target.hooper?.stress ?? 2,
-              updatedAt: new Date().toISOString(),
-            }
-          : target.hooper || {};
+      // S6：Hooper 只採用這次回報完整填寫的四題，不用舊資料或預設值補
+      const submittedHooper = readHooperFromPayload(payload);
+      const nextHooper = nextStoredHooper(target.hooper, submittedHooper);
 
       // BUG-P0-3：單次原子合併 specialtyMetrics.redflags，避免雙重呼叫舊閉包互蓋
       const hasRedflagsPayload = payload.redflags && typeof payload.redflags === 'object';
@@ -267,16 +265,10 @@ export function useAthleteCheckins({
         ? { ...payload.redflags }
         : target.specialtyMetrics?.redflags || {};
       const redflagEval = evaluateLocalRedFlags(nextRedflags);
-      const hooperTotal =
-        (nextHooper.sleep || 2) +
-        (nextHooper.fatigue || 2) +
-        (nextHooper.doms || doms || 2) +
-        (nextHooper.stress || 2);
-      const triageLevel = redflagEval.hasHardOverride
-        ? 'red'
-        : hooperTotal >= 14
-          ? 'yellow'
-          : 'green';
+      const { triageLevel, hooperTotal } = computeCheckinTriage({
+        hasHardOverride: redflagEval.hasHardOverride,
+        hooper: submittedHooper,
+      });
 
       const updated = normalizeAthleteTelemetry({
         ...target,
@@ -305,10 +297,10 @@ export function useAthleteCheckins({
       const redflagPayload = {
         logDate: newLog.date,
         hooperRaw: {
-          sleep: nextHooper.sleep,
-          fatigue: nextHooper.fatigue,
-          doms: nextHooper.doms,
-          stress: nextHooper.stress,
+          sleep: submittedHooper.sleep,
+          fatigue: submittedHooper.fatigue,
+          doms: submittedHooper.doms,
+          stress: submittedHooper.stress,
         },
         hooperTotal,
         redflags: nextRedflags,

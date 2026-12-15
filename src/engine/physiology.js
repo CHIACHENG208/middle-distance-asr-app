@@ -3,6 +3,16 @@
  * 採雙錨點模型：MAS（最大有氧速度）與 MSS（最大衝刺速度）推算 ASR 與 SRR
  */
 
+import {
+  RETEST_LABEL,
+  PENDING_LABEL,
+  baselineStatusOf,
+  buildPendingDiag,
+  describeBaseline,
+  isUsableSpeed,
+  safeSpeed,
+} from './core/baselineStatus';
+
 /**
  * 有氧維持率隨運動時間（分鐘）衰減曲線
  * 用於將 2000m / 3000m 測驗速度校準至 6 分鐘（Tlim_vVO2max 基準）
@@ -150,22 +160,32 @@ export function computeAthleteMetrics(athlete) {
   const timingSource =
     safeAth.mssTimingSource || (safeAth.handTimedAdjust ? 'HAND_RAW' : 'FAT');
   const safeMasMethod = safeAth.masMethod || '3000m';
-  const safeMasValue = Number(safeAth.masValue) > 0 ? Number(safeAth.masValue) : 720;
   const safeMssMethod = safeAth.mssMethod || '30m_fly';
-  const safeMssValue =
-    Number(safeAth.mssValue) > 0
-      ? Number(safeAth.mssValue)
-      : safeAth.sex === 'female'
-        ? 4.2
-        : 3.8;
 
-  const mas = calcMas(safeMasMethod, safeMasValue);
-  const rawMss = calcMss(safeMssMethod, safeMssValue, timingSource);
-  const mss = rawMss > mas ? rawMss : Number((mas + 0.5).toFixed(2));
-  const diag = diagnoseProfile(mas, mss, safeAth.mainEvent || '1500m', safeMssMethod, timingSource);
+  // S6：未測就是未測，不再以 3000m 12:00、30m 飛躍 3.8/4.2 秒補假基準
+  const rawMas = safeSpeed(() => calcMas(safeMasMethod, safeAth.masValue));
+  const rawMss = safeSpeed(() => calcMss(safeMssMethod, safeAth.mssValue, timingSource));
+  // S6：MSS ≤ MAS 時不再靜默改寫為 MAS+0.5，兩者都標記為需重測
+  const conflict = isUsableSpeed(rawMas) && isUsableSpeed(rawMss) && rawMss <= rawMas;
+  const mas = conflict ? NaN : rawMas;
+  const mss = conflict ? NaN : rawMss;
+  const masStatus = baselineStatusOf(mas, conflict);
+  const mssStatus = baselineStatusOf(mss, conflict);
+  const profileReady = masStatus === 'measured' && mssStatus === 'measured';
+  const diag = profileReady
+    ? diagnoseProfile(mas, mss, safeAth.mainEvent || '1500m', safeMssMethod, timingSource)
+    : buildPendingDiag({ conflict });
 
-  const v800 = Number(safeAth.target800Sec) > 0 ? 800.0 / Number(safeAth.target800Sec) : mas * 1.2;
-  const v1500 = Number(safeAth.target1500Sec) > 0 ? 1500.0 / Number(safeAth.target1500Sec) : mas * 1.08;
+  // 有目標成績用目標；否則以 MAS 推估（標示為估計）；兩者都沒有則待測
+  const resolveRaceSpeed = (distM, targetSec, masFactor) => {
+    if (Number(targetSec) > 0) return { v: distM / Number(targetSec), source: 'target' };
+    if (isUsableSpeed(mas)) return { v: mas * masFactor, source: 'estimated' };
+    return { v: NaN, source: 'missing' };
+  };
+  const rp800 = resolveRaceSpeed(800.0, safeAth.target800Sec, 1.2);
+  const rp1500 = resolveRaceSpeed(1500.0, safeAth.target1500Sec, 1.08);
+  const v800 = rp800.v;
+  const v1500 = rp1500.v;
 
   const effectiveProfile =
     safeAth.profileOverride && safeAth.profileOverride !== 'auto'
@@ -180,6 +200,11 @@ export function computeAthleteMetrics(athlete) {
 
   return {
     ...diag,
+    // 單項已測時仍保留該項數值（例如只測了 MAS）
+    mas,
+    masKmh: mas * 3.6,
+    mss,
+    mssKmh: mss * 3.6,
     effectiveProfile,
     effectiveLabel: profileLabels[effectiveProfile] || diag.autoLabel,
     isOverridden:
@@ -188,9 +213,17 @@ export function computeAthleteMetrics(athlete) {
       safeAth.profileOverride !== diag.autoProfile,
     v800,
     v1500,
+    v800Source: rp800.source,
+    v1500Source: rp1500.source,
     pctAsr800: ((v800 - mas) / diag.asr) * 100,
     pctAsr1500: ((v1500 - mas) / diag.asr) * 100,
     masPaceKm: fmtPaceKm(mas),
+    masStatus,
+    mssStatus,
+    profileReady,
+    baselineConflict: conflict,
+    pendingLabel: conflict ? RETEST_LABEL : PENDING_LABEL,
+    baselineNote: describeBaseline({ masStatus, mssStatus }),
   };
 }
 
