@@ -245,7 +245,9 @@ export default function CompactWorkoutTable({
                 const isSelected = activeWorkoutId === workout.id;
                 const isNonPace = Boolean(seg.isNonPaceMode);
                 const setsRepsLabel =
-                  workout.structure?.sets && workout.structure?.reps
+                  workout.schemaVersion === 2 && rx.stepTargets.length > 0
+                    ? workout.structure?.standardText
+                    : workout.structure?.sets && workout.structure?.reps
                     ? `${workout.structure.sets}×${workout.structure.reps}`
                     : seg.repTarget;
                 const allExercises = rx.segments.flatMap((s) => s.exercises || []);

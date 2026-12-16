@@ -45,6 +45,9 @@ export default function WorkoutEditorModal({
     initialV2?.blocks?.length > 0 ? initialV2.blocks : [{ ...createEmptyBlock('run'), pristine: true }]
   );
   const [standardText, setStandardText] = useState(initialV2?.structure?.standardText || '');
+  // 內容改過、摘要沒改時，舊摘要已經不對，改用自動產生的
+  const contentEdited = Boolean(initialV2) && rawBlocks !== initialV2.blocks;
+  const summaryText = contentEdited && standardText === initialV2.structure?.standardText ? '' : standardText;
   const [rainBackupWorkoutId, setRainBackupWorkoutId] = useState(
     initialV2?.rainBackupWorkoutId || ''
   );
@@ -91,11 +94,11 @@ export default function WorkoutEditorModal({
         blocks: blocks.map(({ pristine: _pristine, ...b }) => b),
         expectedRpe,
         nextHardHours,
-        typeLabel: insight?.primary?.label || '',
+        typeLabel: insight?.label || '',
         manualPlan: manual,
         restPlanned: true,
         rainBackupWorkoutId,
-        structure: { ...(initialV2?.structure || {}), standardText },
+        structure: { ...(initialV2?.structure || {}), standardText: summaryText },
         benefits: benefits.trim() || '提升專項體能與目標控制能力。',
         cues: cues.trim() || '維持技術穩定與動作品質。',
         mistakes: mistakes.trim() || '避免過度疲勞下動作代償變形。',
@@ -115,7 +118,7 @@ export default function WorkoutEditorModal({
       fatigueRisk,
       blocks,
       rainBackupWorkoutId,
-      standardText,
+      summaryText,
       benefits,
       cues,
       mistakes,
@@ -327,7 +330,7 @@ export default function WorkoutEditorModal({
                 ))}
               </div>
 
-              <SessionPlanFields insight={insight} plan={plan} manual={manual} onChange={setManualField} />
+              <SessionPlanFields insight={insight} plan={plan} manual={manual} onChange={setManualField} athletes={context.athletes} />
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                 <div>
@@ -357,7 +360,7 @@ export default function WorkoutEditorModal({
                 </div>
                 <div>
                   <label className="block font-bold text-muted mb-1">自訂結構摘要（留空自動生成）</label>
-                  <input type="text" value={standardText} onChange={(e) => setStandardText(e.target.value)} placeholder="自動依積木生成" className="w-full h-8 px-2.5 rounded-xs border border-line bg-paper text-ink" />
+                  <input type="text" value={summaryText} onChange={(e) => setStandardText(e.target.value)} placeholder="自動依積木生成" className="w-full h-8 px-2.5 rounded-xs border border-line bg-paper text-ink" />
                 </div>
               </div>
 

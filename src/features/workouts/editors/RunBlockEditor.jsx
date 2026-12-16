@@ -1,15 +1,13 @@
 import RunInsight from '../../session-plan/RunInsight';
 import { analyzeBlock } from '../../../engine/core/sessionInsight';
-import {
-  PB_DEFAULT_RANGE,
-  PB_MODE_OPTIONS,
-  isPbMode,
-} from '../../../engine/core/pbIntensity';
+import { PB_DEFAULT_RANGE, isPbMode } from '../../../engine/core/pbIntensity';
+import RunStepFields, { IntensitySelect, SizeInput, newStep } from './RunStepFields';
 
 export default function RunBlockEditor({ block, onChange, context = {} }) {
   const patch = (partial) => onChange({ ...block, pristine: false, ...partial });
   // 教練改了休息時間，就不再自動更新
-  const patchRest = (partial) => patch({ ...partial, restAuto: false });
+  const patchRest = (partial) => patch({ ...partial, restAuto: false, restUnknown: false });
+  const stepped = block.runMode !== 'standard';
   const pbMode = isPbMode(block.intensityMode);
   const insight = analyzeBlock(block, context);
 
@@ -21,21 +19,32 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
     patch({ intensityMode: mode, ...(reset ? PB_DEFAULT_RANGE : {}) });
   };
 
+  // 切換時把目前的內容帶過去，不用重填
+  const changeRunMode = (runMode) => {
+    if (runMode === 'standard') {
+      const first = (block.steps || []).find((s) => s.kind !== 'float');
+      const { unit, distanceM, durationSec, reps, restSec, mode, lowPct, highPct } = first || {};
+      patch({ runMode, ...(first ? { unit, distanceM: distanceM || block.distanceM, durationSec, reps, repRestSec: restSec, intensityMode: mode, lowPct, highPct } : {}) });
+    } else if (!block.steps?.length && !block.compoundText) {
+      const { unit, distanceM, durationSec, reps, repRestSec } = block;
+      patch({ runMode, steps: [newStep(block, { unit, distanceM, durationSec, reps, restSec: repRestSec })] });
+    } else patch({ runMode });
+  };
+
   return (
     <div className="space-y-3 text-xs num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-xs border border-line bg-paper p-0.5 font-bold">
           {[
-            { id: 'standard', label: '標準定距間歇' },
-            { id: 'compound', label: '複合／變速分段' },
-            { id: 'pyramid', label: '金字塔／遞增組' },
+            { id: 'standard', label: '標準間歇' },
+            { id: 'compound', label: '複合／變速／金字塔' },
           ].map((m) => (
             <button
               key={m.id}
               type="button"
-              onClick={() => patch({ runMode: m.id })}
+              onClick={() => changeRunMode(m.id)}
               className={`px-2.5 py-1 rounded-xs ${
-                block.runMode === m.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'
+                (m.id === 'standard') !== stepped ? 'bg-ink text-white' : 'text-muted hover:text-ink'
               }`}
             >
               {m.label}
@@ -54,25 +63,10 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
         </label>
       </div>
 
-      {block.runMode !== 'standard' && (
-        <label className="block space-y-1">
-          <span className="font-bold text-ink">
-            {block.runMode === 'compound' ? '複合分段描述' : '金字塔／遞增趟次描述'}
-          </span>
-          <input
-            type="text"
-            value={block.compoundText || ''}
-            onChange={(e) => patch({ compoundText: e.target.value })}
-            placeholder={
-              block.runMode === 'compound'
-                ? '例：(200m 快 + 100m 浮動 + 200m 衝) × 4 組'
-                : '例：200m - 300m - 400m - 300m - 200m'
-            }
-            className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 text-ink"
-          />
-        </label>
-      )}
-
+      {stepped ? (
+        <RunStepFields block={block} patch={patch} patchRest={patchRest} />
+      ) : (
+        <>
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
         <label className="space-y-1">
           <span className="text-muted">組數 (Sets)</span>
@@ -94,17 +88,7 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
             className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink"
           />
         </label>
-        <label className="space-y-1">
-          <span className="text-muted">基準距離 (m)</span>
-          <input
-            type="number"
-            min="10"
-            step="10"
-            value={block.distanceM}
-            onChange={(e) => patch({ distanceM: Math.max(0, Number(e.target.value) || 0) })}
-            className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink"
-          />
-        </label>
+        <SizeInput value={block} onChange={patch} />
         <label className="space-y-1">
           <span className="text-muted">趟休 (秒)</span>
           <input
@@ -132,26 +116,7 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         <label className="col-span-2 sm:col-span-1 space-y-1">
           <span className="text-muted">強度基準</span>
-          <select
-            value={block.intensityMode}
-            onChange={(e) => changeMode(e.target.value)}
-            className="h-9 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink"
-          >
-            <optgroup label="個人最佳成績（PB）">
-              {PB_MODE_OPTIONS.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="測驗與目標配速">
-              <option value="MAS">% MAS（有氧速度）</option>
-              <option value="ASR">% ASR（無氧儲備）</option>
-              <option value="MSS">% MSS（極速衝刺）</option>
-              <option value="RP800">% 800m 目標配速</option>
-              <option value="RP1500">% 1500m 目標配速</option>
-            </optgroup>
-          </select>
+          <IntensitySelect value={block.intensityMode} onChange={changeMode} />
         </label>
         <label className="space-y-1">
           <span className="text-muted">下限 (%)</span>
@@ -179,7 +144,10 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
         </p>
       )}
 
-      <RunInsight insight={insight} block={block} onUseSuggestion={() => patch({ restAuto: true })} />
+        </>
+      )}
+
+      <RunInsight insight={insight} block={block} onUseSuggestion={() => patch({ restAuto: true, restUnknown: false })} />
 
       <input
         type="text"

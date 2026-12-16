@@ -5,6 +5,7 @@ import { copyTextToClipboard } from '../../../utils/clipboardFormatter';
 import { formatV2WorkoutForLine, listMissingPb } from '../workoutFormatter';
 import { listImpossibleTargets } from '../../../engine/core/sessionInsight';
 import { summarizeWorkoutPlan } from '../workoutModel';
+import EventIndicators from '../../session-plan/EventIndicators';
 
 export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], defaultAthlete }) {
   const [previewAthId, setPreviewAthId] = useState(defaultAthlete?.id || athletes[0]?.id || '');
@@ -115,6 +116,8 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
           <div className="mt-0.5">{impossible.map((m) => `${m.name}（${m.distanceM}m）`).join('、')}</div>
         </div>
       )}
+
+      <EventIndicators athlete={previewAthlete} />
 
       <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xs border border-line bg-surface p-2.5 font-mono text-[0.6875rem] leading-relaxed text-ink">
         {lineText}

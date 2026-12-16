@@ -11,7 +11,7 @@ import {
   formatWeekRangeLabel,
   getWeekStartMonday,
 } from '../../utils/weeklySheetsEngine';
-import PaceSummary from '../../features/workouts/components/PaceSummary';
+import PaceSummary, { StepTargets } from '../../features/workouts/components/PaceSummary';
 import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { useApp } from '../../contexts/AppContext';
@@ -238,6 +238,11 @@ export default function AthleteWeeklyPlanPage() {
                                       ))}
                                   </ul>
                                 )}
+                              </div>
+                            ) : rx.stepTargets.length > 0 ? (
+                              <div className="space-y-1">
+                                <StepTargets items={rx.stepTargets} large />
+                                {rx.structureInfo.restText && <div className="text-xs text-muted">休息：{rx.structureInfo.restText}</div>}
                               </div>
                             ) : rx.primarySegment.unitType === 'hill' ? (
                               <div className="font-mono text-xs font-bold text-track">

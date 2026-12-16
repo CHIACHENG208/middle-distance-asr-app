@@ -99,6 +99,21 @@ function applyTissueToStructure(workout, structureInfo, tissue) {
   };
 }
 
+const isPace = (seg) => seg && !seg.isNonPaceMode;
+
+/** 只能顯示一段時用哪一段：積木課表取最快的一段，避免拿暖身慢跑當主課 */
+function leadSegmentOf(workout, segments) {
+  if (workout.schemaVersion !== 2 || !isPace(segments[0])) return segments[0];
+  return segments.filter(isPace).reduce((a, b) => ((b.vHi || 0) > (a.vHi || 0) ? b : a));
+}
+
+/** 兩段以上的跑步內容，逐段列出目標；只有一段時回傳空陣列 */
+function stepTargetsOf(segments) {
+  const pace = segments.filter(isPace);
+  if (pace.length < 2) return [];
+  return pace.map((s) => ({ label: s.label, formula: s.formulaText, target: s.repTarget, pending: Boolean(s.isPendingBaseline) }));
+}
+
 /**
  * context（選填）：{ examWeeks, todayKey, painSites }
  * 選手的 injuryStatus 與 RTP 階段（specialtyMetrics.rtp.stage）直接由 athlete 讀取。
@@ -172,7 +187,8 @@ export function calculateWorkoutPrescription(athlete, workout, readiness = 'norm
     workout,
     readiness,
     segments,
-    primarySegment: segments[0],
+    primarySegment: leadSegmentOf(workout, segments),
+    stepTargets: stepTargetsOf(segments),
     structureInfo,
     tissue,
     isHighRiskWhenFatigued,
