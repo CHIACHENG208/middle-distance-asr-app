@@ -7,6 +7,7 @@ import {
 } from '../data/metricsCatalog';
 import { computeFullAthleteAnalytics } from '../engine/metricsEngine';
 import { TrackMasthead } from './ui/TrackPrimitives';
+import StatusScoreStandard from '../features/status-score/StatusScoreStandard';
 
 const STATUS_BADGE = {
   green: 'bg-turf-tint text-turf border-turf/35',
@@ -17,7 +18,8 @@ const STATUS_BADGE = {
 
 const DISCIPLINE_ORDER = ['distance', 'sprint', 'jumps', 'strength', 'common', 'safety'];
 
-export default function MetricsGlossary({ athlete, thresholds = {} }) {
+// showScoreStandard：評分標準只給教練端；選手看不到分數，也不公開配分，避免為了分數改答案
+export default function MetricsGlossary({ athlete, thresholds = {}, showScoreStandard = false }) {
   const [selectedDiscipline, setSelectedDiscipline] = useState('all');
   const [selectedCat, setSelectedCat] = useState('all');
   const [query, setQuery] = useState('');
@@ -84,6 +86,8 @@ export default function MetricsGlossary({ athlete, thresholds = {} }) {
           </div>
         }
       />
+
+      {showScoreStandard && <StatusScoreStandard />}
 
       <div className="field-sheet p-4 space-y-3">
         <div className="relative">

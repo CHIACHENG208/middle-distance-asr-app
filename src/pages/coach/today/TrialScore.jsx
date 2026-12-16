@@ -1,4 +1,5 @@
-import { DOMAIN_LABELS } from '../../../engine/core/statusScore';
+import { Link } from 'react-router-dom';
+import { CONFIDENCE_LEVELS, DOMAIN_LABELS } from '../../../engine/core/statusScore';
 
 const BAND_TONE = {
   A: 'border-turf/35 bg-turf-tint text-turf',
@@ -8,7 +9,7 @@ const BAND_TONE = {
   PAIN: 'border-track/45 bg-track-tint text-track',
   STOP: 'border-track bg-track text-white',
 };
-const CONFIDENCE = { high: '高', medium: '中', low: '低' };
+const CONFIDENCE = Object.fromEntries(CONFIDENCE_LEVELS.map((c) => [c.id, c.label]));
 const ANSWER_KEYS = ['fatigue', 'soreness', 'sleep', 'stress'];
 
 // 今日狀態分（試行）：只給教練參考，不影響課表，也不顯示給選手
@@ -75,6 +76,9 @@ export default function TrialScore({ result, missing, input }) {
             .join('、') || '無'}
           。個人基線 {input?.baseline?.days ?? 0} 天。{result.version}
         </div>
+        <Link to="/coach/glossary#status-score" className="inline-block font-bold text-ink underline underline-offset-2">
+          看完整評分標準
+        </Link>
       </div>
     </details>
   );
