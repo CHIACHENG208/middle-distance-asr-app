@@ -92,7 +92,7 @@ const GROUP_LAYOUT_TEMPLATES = {
   },
   sprint: {
     label: '短跑速度範本',
-    desc: 'CNS / GCT / 30m 飛躍指標置頂，保留 200m 與動作明細雙軌欄位',
+    desc: '把 30m 飛躍、觸地時間放最上面，保留 200m 和動作欄位',
     visibleWorkoutColumns: [
       'code',
       'name',
@@ -241,7 +241,7 @@ export default function LayoutStudioDrawer({
               </h2>
             </div>
             <p className="font-mono text-[0.6875rem] text-white/65 mt-0.5">
-              即時預覽生效 · 同步至 Supabase 與本機
+              改了馬上看到 · 自動儲存
             </p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -280,7 +280,7 @@ export default function LayoutStudioDrawer({
           <section className="space-y-2 pt-3 border-t border-line">
             <div className="flex items-center gap-1.5 font-bold text-ink">
               <Sliders className="w-3.5 h-3.5 text-track" />
-              <span>一鍵套用專項組別工作區範本</span>
+              <span>套用組別版面</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {Object.entries(GROUP_LAYOUT_TEMPLATES).map(([key, tpl]) => (
@@ -335,7 +335,7 @@ export default function LayoutStudioDrawer({
               </label>
               <div className="grid grid-cols-3 gap-1.5">
                 {[
-                  { id: 'full', label: '完整儀表' },
+                  { id: 'full', label: '完整版面' },
                   { id: 'compact', label: '單行精簡' },
                   { id: 'hidden', label: '隱藏釋放空間' },
                 ].map((opt) => (
@@ -385,7 +385,7 @@ export default function LayoutStudioDrawer({
           {/* 2. 儀表板元件積木化 */}
           <section className="space-y-2.5 pt-3 border-t border-line">
             <div className="font-bold text-ink">
-              2. 工作區儀表板元件（勾選顯示 ＋ 上下排序）
+              2. 要顯示哪些區塊（可調整順序）
             </div>
             <div className="space-y-1.5">
               {widgets.map((w, idx) => (
@@ -497,7 +497,7 @@ export default function LayoutStudioDrawer({
           <section className="space-y-3.5 pt-3 border-t border-line">
             <div className="flex items-center gap-1.5 font-bold text-ink">
               <Sliders className="w-3.5 h-3.5 text-track" />
-              <span>4. 準備度警示門檻、HRV 常模與手錶同步規則</span>
+              <span>4. 準備度警示線、HRV 範圍與手錶同步設定</span>
             </div>
 
             <div className="p-3 rounded-xs bg-surface border border-line space-y-2.5">
@@ -548,7 +548,7 @@ export default function LayoutStudioDrawer({
                 </div>
                 <div>
                   <div className="flex items-center justify-between font-bold text-ink">
-                    <span>最小保底通道寬度</span>
+                    <span>範圍至少保留</span>
                     <span className="font-mono text-turf">
                       ±{Math.round((thresholds.hrv_min_pct_band ?? 0.1) * 100)}%
                     </span>

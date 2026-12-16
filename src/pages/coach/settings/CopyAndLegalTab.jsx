@@ -41,7 +41,7 @@ export default function CopyAndLegalTab() {
           </Link>
         </div>
         <p className="leading-relaxed text-muted">
-          為確保未成年個資留痕與版本一致，法規條文獨立存放於系統常數，不受上方介面文字覆寫影響。個別學生的同意書登錄與撤回請由該生「選手工具 → 同意書與個資管理」操作。
+          法規文字固定，不會被上面的文字設定改到。個別學生的同意書登錄與撤回請由該生「選手工具 → 同意書與個資管理」操作。
         </p>
       </section>
     </div>

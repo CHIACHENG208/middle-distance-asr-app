@@ -1,3 +1,4 @@
+import { plainWording } from '../../data/workoutWording';
 /**
  * 內建 22 份跑步課表的正確分段。
  * 舊格式只存一段強度與文字說明，轉成積木時分鐘制會變成 400m、休息會變成預設 90 秒，
@@ -57,6 +58,7 @@ const signature = (w) =>
 export function libraryBlocksOf(workout, defaults) {
   const blocks = LIBRARY_BLOCKS[workout?.id];
   const original = blocks && defaults.find((w) => w.id === workout.id);
-  if (!original || signature(original) !== signature(workout)) return null;
+  // 出廠文字與白話版文字都算沒改過
+  if (!original || ![original, plainWording(original)].some((w) => signature(w) === signature(workout))) return null;
   return blocks.map((b, i) => ({ ...b, id: `${workout.id}-b${i + 1}` }));
 }

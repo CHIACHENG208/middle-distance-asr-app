@@ -140,7 +140,7 @@ export default function V2BlockCardList({
 
             {skipped ? (
               <div className="text-[0.6875rem] font-bold text-sand">
-                疲勞日保護：略過此高衝擊區塊，改做低衝擊足踝活化。
+                今天比較累，這段跳躍先不做，改做輕的腳踝動作。
               </div>
             ) : b.type === 'run' ? (
               <RunBlockBody block={fatigued && b.fatigueRule === 'reduce' ? reduceRunBlock(b) : b} athlete={athlete} />

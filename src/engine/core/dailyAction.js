@@ -124,7 +124,7 @@ export function decideDailyAction(analytics = {}, { todayKey } = {}) {
   if (hrv.hrvStatus === 'red') signals.push({ w: 3, text: `HRV 7 日平均明顯低於個人範圍` });
   if (pmc.acwrStatus === 'red') signals.push({ w: 2, text: pmc.acwrLabel });
   if (Number(analytics.subjective?.doms) >= 4) signals.push({ w: 2, text: `肌肉痠痛 ${analytics.subjective.doms}/5` });
-  if (hrv.rhrStatus === 'red') signals.push({ w: 2, text: `晨間心率高於個人基線 +${hrv.rhrDelta} bpm` });
+  if (hrv.rhrStatus === 'red') signals.push({ w: 2, text: `早上心率比平常高 ${hrv.rhrDelta} bpm` });
   const mild = [];
   if (hooper.status === 'amber') mild.push(`晨間問卷輕中度疲勞（${hooper.total}/20）`);
   if (hrv.hrvStatus === 'amber') mild.push('HRV 7 日平均略低');

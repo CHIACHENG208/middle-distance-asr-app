@@ -23,10 +23,10 @@ export function validateMyJumpEquipment({ fps = 240, surface = 'hard', mode = 'm
     reasons.push(`影格率不足（${Number.isFinite(numFps) ? numFps : 0} fps < 240 fps），易高估跳躍高度 1.4–6.9 cm。`);
   }
   if (normSurface !== 'hard') {
-    reasons.push(`非硬地測試面（${surface || '未標記'}），沙地或軟墊會嚴重扭曲騰空與觸地時間。`);
+    reasons.push(`測試場地不是硬地（${surface || '未標記'}），沙地或軟墊測出來會不準。`);
   }
   if (normMode === 'ai_60hz' || normMode === '60hz_ai') {
-    reasons.push('My Jump 60Hz AI 模式具系統性高估誤差，禁止納入個人 60 天基線。');
+    reasons.push('My Jump 60Hz AI 模式算出來會偏高，不列入個人資料。');
   }
 
   const valid = reasons.length === 0;
@@ -222,7 +222,7 @@ export function computeCmj3Avg(trials = [], equipment = { fps: 240, surface: 'ha
       best: validTrials.length > 0 ? Math.max(...validTrials) : null,
       cvPct: null,
       equipCheck,
-      warning: 'CMJ 疲勞監控強制採 3 跳平均，請至少輸入 3 次有效試跳。',
+      warning: '請輸入至少 3 次跳躍，取平均。',
     };
   }
 
@@ -240,7 +240,7 @@ export function computeCmj3Avg(trials = [], equipment = { fps: 240, surface: 'ha
     warning: !equipCheck.valid
       ? equipCheck.reasons[0]
       : highVariance
-      ? `3 跳變異係數偏高（CV = ${stats.cvPct}% > 5%），建議確認起跳動作一致性。`
+      ? `3 跳變異係數偏高（CV = ${stats.cvPct}% > 5%），請確認每次起跳動作一樣。`
       : null,
   };
 }

@@ -44,7 +44,7 @@ function Body({ planner, activeDay, onSelectDay }) {
       <div>
         <div className="mb-2 flex items-baseline justify-between">
           <h3 className="font-bold text-ink">本週進度</h3>
-          <span className="text-muted">硬課 <strong className="font-mono text-ink">{review.key}</strong>/{env.keyCap}</span>
+          <span className="text-muted">高強度課 <strong className="font-mono text-ink">{review.key}</strong>/{env.keyCap}</span>
         </div>
         <Progress target={env.target} got={review.got} />
         <p className="mt-1.5 text-[0.6875rem] text-muted">黑線是目標。1 份約等於一堂標準量的課。</p>
@@ -60,7 +60,7 @@ function Body({ planner, activeDay, onSelectDay }) {
               </li>
             ))}
           </ul>
-        ) : <p className="text-turf">間隔、硬課數與比重都在範圍內。</p>}
+        ) : <p className="text-turf">間隔、高強度課數與比重都在範圍內。</p>}
         {notes.length > MAX_NOTES && <button type="button" onClick={() => setAll((v) => !v)} className="min-h-9 font-bold text-muted">{all ? '收合' : `還有 ${notes.length - MAX_NOTES} 項`}</button>}
         {phase === 'COMP' && weeksToMeet === 3 && <p className="mt-1.5 leading-relaxed text-sand">剛進比賽期。短跑的腿後傷多發生在準備期轉比賽期，速度請分幾週加上去。</p>}
       </div>
@@ -111,7 +111,7 @@ export default function AdvisorPanel({ planner, activeDay, onSelectDay }) {
       </aside>
       <div className="no-print sticky top-0 z-20 lg:hidden">
         <button type="button" onClick={() => setOpen(true)} className="flex min-h-12 w-full items-center justify-between rounded-xs border border-ink bg-ink px-4 text-xs font-bold text-white">
-          <span>排課建議 · 硬課 {planner.review.key}/{planner.env.keyCap}</span>
+          <span>排課建議 · 高強度課 {planner.review.key}/{planner.env.keyCap}</span>
           <span className="flex items-center gap-1.5">{urgent ? <span className="rounded-xs bg-track px-1.5 py-0.5">{urgent} 項要處理</span> : '沒有衝突'}<ChevronUp className="h-4 w-4" /></span>
         </button>
         {open && (

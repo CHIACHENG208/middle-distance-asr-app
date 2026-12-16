@@ -115,7 +115,7 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         <label className="col-span-2 sm:col-span-1 space-y-1">
-          <span className="text-muted">強度基準</span>
+          <span className="text-muted">用什麼算強度</span>
           <IntensitySelect value={block.intensityMode} onChange={changeMode} />
         </label>
         <label className="space-y-1">

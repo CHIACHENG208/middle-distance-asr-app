@@ -68,7 +68,7 @@ export function formatWorkoutForLine(prescription) {
     }
   });
 
-  if (workout.cues) lines.push(`執行要點：${workout.cues}`);
+  if (workout.cues) lines.push(`怎麼做：${workout.cues}`);
   if (workout.mistakes) lines.push(`注意事項：${workout.mistakes}`);
   lines.push(`建議恢復：${recommendedRecovery}`);
 

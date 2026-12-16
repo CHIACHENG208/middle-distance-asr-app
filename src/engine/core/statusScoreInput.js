@@ -108,7 +108,7 @@ export function buildStatusInput({ athlete, painEntries = [], painLoaded = true,
   const painAnswered = painLoaded && (painEntries.length > 0 || check?.hasPain === false);
 
   let missing = '';
-  if (athlete.todayCheck === undefined) missing = '今日身體檢核讀取失敗';
+  if (athlete.todayCheck === undefined) missing = '今日身體問卷讀取失敗';
   else if (!check) missing = todays ? '只有練後回報，不能用來決定今天的課表' : '今天還沒填練前問卷';
   else if (!painLoaded) missing = '痛點資料讀取失敗';
   else if (detailMissing) missing = '回報有不適，但痛點明細沒有送到';

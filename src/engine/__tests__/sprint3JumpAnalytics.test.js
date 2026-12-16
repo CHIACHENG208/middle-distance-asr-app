@@ -44,6 +44,6 @@ describe('Sprint 3：跳部與短跑組別視角分析引擎 (sRPE / High CNS / 
 
     expect(guidance.length).toBeGreaterThan(0);
     expect(guidance.some((g) => g.title.includes('尚無有效跑量'))).toBe(false);
-    expect(guidance.some((g) => g.category.includes('High CNS') || g.category.includes('爆發力'))).toBe(true);
+    expect(guidance.some((g) => g.category.includes('高強度天數') || g.category.includes('爆發力'))).toBe(true);
   });
 });

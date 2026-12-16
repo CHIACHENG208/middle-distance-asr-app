@@ -75,7 +75,7 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
       label: '昨日睡眠',
       value: athlete?.sleep?.hours ? `${athlete.sleep.hours} hr` : '尚未填寫',
       sub: athlete?.sleep?.score
-        ? `品質 ${athlete.sleep.score} 分`
+        ? `${athlete.sleep.score} 分`
         : hooper.hasData
           ? `自評 ${hooper.sleep ?? "—"}/5`
           : '於填回報更新',
@@ -87,7 +87,7 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
       id: 'recovery',
       label: '晨間 HRV',
       value: `${hrv.todayRmssd} ms`,
-      sub: hrv.baselineReady ? `正常 ${formatHrvBand(hrv)}` : `基線${formatHrvBand(hrv)}`,
+      sub: hrv.baselineReady ? `正常 ${formatHrvBand(hrv)}` : `平常值${formatHrvBand(hrv)}`,
     });
   } else {
     items.push({

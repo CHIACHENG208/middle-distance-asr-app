@@ -49,7 +49,7 @@ export default function AthletePainHistoryCard({ athleteId }) {
             選手自報痛點紀錄（近 14 天）
           </div>
           <p className="text-[0.6875rem] text-muted">
-            來自選手快速回報之逐筆部位紀錄，僅供訓練負荷調整參考
+            來自選手快速回報之逐筆部位紀錄，只用來調整訓練量
           </p>
         </div>
         <button

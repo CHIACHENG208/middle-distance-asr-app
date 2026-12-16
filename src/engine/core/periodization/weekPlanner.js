@@ -14,7 +14,7 @@ const JUMP_TECH = /^(lj|hj)-/;
 export const hoursOfStart = (day, start) => day * 24 + Number(start.slice(0, 2)) + Number(start.slice(3, 5)) / 60;
 const usable = (slot) => Math.max(0, slot.lenMin - LIMITS.warmupMin - LIMITS.cooldownMin);
 
-/** 接近全程助跑的跳遠、跳高衝擊大，和硬課一樣看待 */
+/** 接近全程助跑的跳遠、跳高衝擊大，和高強度課一樣看待 */
 export const isHardTech = (o) => o.type === 'tech' && (o.blocks || []).some((b) => (b.items || []).some((it) => TECH_HARD.test(it.exerciseId || '')));
 const isJumpTech = (o) => o.type === 'tech' && (o.blocks || []).some((b) => (b.items || []).some((it) => JUMP_TECH.test(it.exerciseId || '')));
 const isHardRun = (o) => o.hard ?? Boolean(QUALITIES[qualityOf(o.type)]?.hard);

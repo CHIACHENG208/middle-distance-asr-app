@@ -95,7 +95,7 @@ export default function AthletePinModal({
     try {
       const ok = await onSubmitPin(pinValue);
       if (!ok) {
-        setErrorMsg(mode === 'verify' ? '4 碼密碼不正確，若忘記可請教練於後台一鍵重設' : '設定失敗，請重試');
+        setErrorMsg(mode === 'verify' ? '4 碼密碼不正確，忘記的話請教練重設' : '設定失敗，請重試');
         setDigits(['', '', '', '']);
         firstInputRef.current?.focus();
       }
@@ -175,7 +175,7 @@ export default function AthletePinModal({
               {submitting
                 ? '驗證中...'
                 : mode === 'verify'
-                  ? '解鎖進入'
+                  ? '進入'
                   : step === 'first'
                     ? '下一步'
                     : '確認啟用密碼'}

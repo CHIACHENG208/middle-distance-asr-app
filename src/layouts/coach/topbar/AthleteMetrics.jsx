@@ -13,7 +13,7 @@ export default function AthleteMetrics({ onOpenMenu }) {
   const groupBadgeCls = GROUP_BADGE_DARK[currentGroup?.color] || GROUP_BADGE_DARK.blue;
   const spec = currentAthlete?.specialtyMetrics || {};
   const cnsStatusText =
-    fullPhysiology.subjective.doms >= 3 || fullPhysiology.hrv.hrvStatus === 'red' ? 'CNS 疲勞注意' : 'CNS 正常';
+    fullPhysiology.subjective.doms >= 3 || fullPhysiology.hrv.hrvStatus === 'red' ? '疲勞，要留意' : '正常';
   return (
               <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar lg:flex-wrap lg:overflow-visible">
                 <button

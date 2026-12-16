@@ -49,7 +49,7 @@ describe('v3.1 Debug 全項回歸與新功能閉環驗算 (BUG-P0/P1 + Module C/
     expect(rows[0].recovery).not.toBe('--');
   });
 
-  it('BUG-P1-1：五大局部紅旗硬覆寫直接覆蓋 readinessEval 讓全站儀表板強制亮紅燈', () => {
+  it('BUG-P1-1：五大疼痛警示直接覆蓋 readinessEval 讓全站儀表板強制亮紅燈', () => {
     const base = normalizeAthleteTelemetry({
       ...DEFAULT_ATHLETES[0],
       specialtyMetrics: {
@@ -61,7 +61,7 @@ describe('v3.1 Debug 全項回歸與新功能閉環驗算 (BUG-P0/P1 + Module C/
     expect(full.readinessEval.isAlert).toBe(true);
     expect(full.readinessEval.verdictStatus).toBe('red');
     expect(full.readinessEval.suggestedReadiness).toBe('fatigued');
-    expect(full.readinessEval.alerts[0].source).toBe('局部紅旗硬覆寫');
+    expect(full.readinessEval.alerts[0].source).toBe('疼痛警示');
   });
 
   it('BUG-P1-2：Hooper 1–5 分制正確於 >=14 觸發高疲勞與 <=9 觸發背離矩陣，且向下相容 1–7 分制', () => {

@@ -1057,7 +1057,7 @@ export async function saveDailyRedFlagLog(
 }
 
 /**
- * 讀取近 60 天的每日身體檢核（四題、疼痛題、身體警訊）；練前問卷的個人平常值需要 28 天以上。
+ * 讀取近 60 天的每日身體問卷（四題、疼痛題、身體警訊）；練前問卷的個人平常值需要 28 天以上。
  * 選手帳號不能改 athletes 列，警訊只寫在這張表；教練端一定要讀這裡才看得到。
  */
 export async function fetchRecentDailyChecks(days = DEFAULT_TEAM_LOG_LOOKBACK_DAYS) {

@@ -12,7 +12,7 @@ export const HOOPER_ITEMS = [
   {
     key: 'sleep',
     logKey: 'hooperSleep',
-    label: '睡眠品質',
+    label: '睡得好不好',
     lowLabel: '1 熟睡飽滿',
     highLabel: '5 嚴重失眠',
   },
@@ -174,7 +174,7 @@ export function computeHooperIndex(hooperInput = {}, trainingLog = []) {
     label = '身心恢復良好';
     if (total >= 14) {
       status = 'red';
-      label = '身心疲勞偏高（建議減量調整）';
+      label = '身心疲勞偏高（建議減量）';
     } else if (total >= 10) {
       status = 'amber';
       label = '輕中度疲勞累積（維持監控）';
@@ -201,7 +201,7 @@ export function computeHooperIndex(hooperInput = {}, trainingLog = []) {
 }
 
 /**
- * 當選手無手錶 HRV 實測值時，改由 Hooper Index（睡眠品質／全身疲勞／心理壓力）平滑補足準備度評分
+ * 當選手無手錶 HRV 實測值時，改由 Hooper Index（睡得好不好／全身疲勞／心理壓力）平滑補足準備度評分
  */
 export function computeHooperReadinessPenalty(hooper) {
   if (!hooper || !hooper.hasData) return { penalty: 0, note: '' };

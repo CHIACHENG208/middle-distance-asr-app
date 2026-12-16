@@ -193,7 +193,7 @@ export default function WeeklyBlockEditorRow({
         type="text"
         value={blk.note || ''}
         onChange={(e) => onChange({ note: e.target.value })}
-        placeholder="執行注意事項（選填，將同步顯示於選手手機端）"
+        placeholder="給選手的提醒（選填）"
         className="w-full h-7 px-2.5 rounded-xs border border-line bg-surface text-ink text-[0.6875rem] outline-none focus:border-track"
       />
     </div>

@@ -93,10 +93,10 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
           <Zap className="w-4 h-4 text-track" />
           <div>
             <h3 className="text-sm sm:text-base font-bold text-ink">
-              短跑三維輪廓、6 大訓練區間配速與場邊 VL_rep 停課計算器
+              短跑能力、訓練配速與場邊停課判斷
             </h3>
             <p className="text-xs text-muted">
-              輸入 30m 飛躍／靜止與 100/200/400m PB，即時算出 6 區間目標秒數與 3% / 5% 停課紅線
+              輸入 30m 和 100/200/400m 最佳，算出各種訓練的目標秒數，以及慢多少該停
             </p>
           </div>
         </div>
@@ -203,7 +203,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
       {/* 3. 場邊 VL_rep 逐趟停課檢查器 */}
       <div className="p-3.5 rounded-xs bg-paper border border-line space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-bold text-ink text-xs">場邊逐趟 VL_rep 停課判定器（輸入每趟秒數自動鎖定最快趟並判讀衰退）</div>
+          <div className="font-bold text-ink text-xs">每趟輸入秒數，自動和最快一趟比，告訴你該不該停</div>
           {reps.length > 0 && (
             <div className="flex items-center gap-1.5">
               {onUpdateField && (

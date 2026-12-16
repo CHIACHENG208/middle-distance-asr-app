@@ -141,7 +141,7 @@ export default function WeeklyTargetSelector({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="font-editorial-title text-sm sm:text-base font-bold">
-                選擇週次與排課對象
+                選週次和選手
               </h2>
               {relativeTag && (
                 <span className="px-2 py-0.5 rounded-xs bg-white/15 border border-white/25 font-mono text-[0.6875rem] font-bold text-split">
@@ -210,7 +210,7 @@ export default function WeeklyTargetSelector({
         <div className="flex flex-wrap items-center gap-2 num-precision">
           <span className="inline-flex items-center gap-1.5 font-bold text-ink">
             <Calendar className="w-3.5 h-3.5 text-track" />
-            本週總覽：
+            本週：
           </span>
           <span className="px-2 py-0.5 rounded-xs bg-surface border border-line font-mono font-bold text-ink">
             已建立 {weekSheets.length} 份課表
@@ -278,7 +278,7 @@ export default function WeeklyTargetSelector({
           <div className="flex items-center gap-1.5 font-bold text-ink">
             <Users className="w-3.5 h-3.5 text-track" />
             <span>
-              勾選本次要編排的對象（已勾選{' '}
+              勾選要排課的選手（已勾選{' '}
               <strong className="text-track">{selectedAthleteIds.length}</strong> /{' '}
               {athletes.length} 人，顯示 {filteredAthletes.length} 人）
             </span>

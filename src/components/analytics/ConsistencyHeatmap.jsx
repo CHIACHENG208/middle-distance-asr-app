@@ -130,7 +130,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
           <div>
             <h3 className="font-editorial-title text-sm font-bold text-ink">近期 12 週訓練穩定度熱力圖</h3>
             <p className="text-[0.6875rem] text-muted">
-              點擊任一日期格可檢視當日實測跑量、心率與 TRIMP 負荷明細
+              點一個日期看當天的跑量、心率和負荷
             </p>
           </div>
         </div>

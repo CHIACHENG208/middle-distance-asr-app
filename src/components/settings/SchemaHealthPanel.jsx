@@ -35,7 +35,7 @@ export default function SchemaHealthPanel() {
               雲端資料庫 Schema 健檢燈號
             </h2>
             <p className="text-xs text-muted">
-              即時檢測 Supabase 資料表、軟刪除與安全欄位是否完成遷移（未執行前系統皆會自動安全降級）
+              檢查資料庫有沒有更新到最新（沒更新也能正常使用）
             </p>
           </div>
         </div>

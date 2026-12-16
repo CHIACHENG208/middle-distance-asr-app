@@ -149,7 +149,7 @@ describe('週課表自訂文字與預定趟數', () => {
   });
 
   it('依每堂建議時數檢查間隔，不只看連續兩天', () => {
-    const workouts = [{ id: 'h', name: '硬課', fatigueRisk: 'high_lactate', nextHardHours: 72, goal: 'specific', segments: [], structure: {} }];
+    const workouts = [{ id: 'h', name: '高強度課', fatigueRisk: 'high_lactate', nextHardHours: 72, goal: 'specific', segments: [], structure: {} }];
     const wk = makeTrainingBlock({ category: 'main', mode: 'workout', workoutId: 'h' });
     expect(analyzeWeeklyPlan(plan([wk, null, wk]), workouts).warnings[0]).toContain('72 小時');
     expect(analyzeWeeklyPlan(plan([wk, null, null, wk]), workouts).warnings).toEqual([]);

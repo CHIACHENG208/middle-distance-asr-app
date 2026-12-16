@@ -31,39 +31,39 @@ const MIN = 60;
  */
 export const SESSION_TYPES = {
   acceleration: {
-    label: '起跑加速', trains: '起跑與加速能力', goal: 'speed', risk: 'high_cns',
+    label: '起跑加速', trains: '練起跑和加速', goal: 'speed', risk: 'high_cns',
     rest: [2 * MIN, 7 * MIN], setRest: [4 * MIN, 8 * MIN], volume: { unit: 'm', range: [100, 300] }, hours: [48, 48], rpe: 5,
     restRule: '每跑 10m 休 1 分鐘', restOf: ({ distanceM }) => distanceM * 6, source: 'haugen2019',
   },
   max_velocity: {
-    label: '最高速度', trains: '極速與跑姿', goal: 'speed', risk: 'high_cns',
+    label: '最高速度', trains: '最高速度與跑姿', goal: 'speed', risk: 'high_cns',
     rest: [4 * MIN, 15 * MIN], setRest: [6 * MIN, 10 * MIN], volume: { unit: 'm', range: [50, 150] }, hours: [48, 72], rpe: 5,
     restRule: '10m 休 4 分鐘，每多 10m 加 1.5 分鐘', restOf: ({ distanceM }) => 240 + (distanceM - 10) * 9, source: 'haugen2019',
   },
   sprint_endurance: {
-    label: '短跑專項耐力', trains: '維持高速的能力', goal: 'speed', risk: 'high_cns',
+    label: '短跑專項耐力', trains: '練把速度撐住', goal: 'speed', risk: 'high_cns',
     rest: [8 * MIN, 30 * MIN], setRest: [10 * MIN, 15 * MIN], volume: { unit: 'm', range: [300, 900] }, hours: [48, 72], rpe: 7,
     restRule: '每跑 1 秒休約 50 秒（文獻成人 1–2 分鐘）', restOf: ({ workSec }) => workSec * 50, source: 'haugen2019',
   },
   speed_endurance: {
-    label: '速度耐力', trains: '重複高速的能力', goal: 'speed', risk: 'high_cns',
+    label: '速度耐力', trains: '連續多趟都跑得快', goal: 'speed', risk: 'high_cns',
     rest: [2 * MIN, 4 * MIN], setRest: [8 * MIN, 15 * MIN], volume: { unit: 'm', range: [600, 2000] }, hours: [48, 72], rpe: 7,
     restRule: '60m 休 2 分鐘、80m 休 3 分鐘，最多 4 分鐘', restOf: ({ distanceM }) => 120 + (distanceM - 60) * 3, source: 'haugen2019',
   },
   lactate_production: {
-    label: '乳酸生成', trains: '無氧速度，400–800m 的衝刺能力', goal: 'specific', risk: 'high_lactate',
+    label: '乳酸生成', trains: '400–800m 的速度', goal: 'specific', risk: 'high_lactate',
     rest: [3 * MIN, 15 * MIN], setRest: [8 * MIN, 15 * MIN], volume: { unit: 'm', range: [800, 2500] }, hours: [48, 72], rpe: 8,
     restRule: '運動時間的 5–11 倍，越接近全力越久',
     restOf: ({ workSec, rel }) => workSec * Math.min(11, Math.max(5, 5 + (rel - 0.85) * 42)), source: 'haugen2021',
   },
   lactate_tolerance: {
-    label: '乳酸耐受', trains: '在高乳酸下維持 800–1500m 配速', goal: 'specific', risk: 'high_lactate',
+    label: '乳酸耐受', trains: '腿很痠時維持 800–1500m 配速', goal: 'specific', risk: 'high_lactate',
     rest: [1 * MIN, 3 * MIN], setRest: [3 * MIN, 5 * MIN], volume: { unit: 'm', range: [1500, 5000] }, hours: [48, 72], rpe: 8,
     restRule: '1500m 配速休 1 倍時間，800m 配速休 2 倍',
     restOf: ({ workSec, raceM }) => workSec * Math.min(2, Math.max(1, 1 + (1500 - raceM) / 700)), source: 'haugen2021',
   },
   vo2max: {
-    label: '最大攝氧量', trains: '有氧上限，3000–5000m 配速', goal: 'vo2max', risk: 'high_metabolic',
+    label: '最大攝氧量', trains: '提升有氧上限，3000–5000m 配速', goal: 'vo2max', risk: 'high_metabolic',
     rest: [30, 3 * MIN], setRest: [2 * MIN, 3 * MIN], volume: { unit: 'min', range: [15, 25] }, hours: [48, 48], rpe: 8,
     restRule: '3000m 配速休 1 倍時間，7000m 配速休一半',
     restOf: ({ workSec, raceM }) => workSec * Math.min(1, Math.max(0.5, 1 - (0.5 * (raceM - 3000)) / 4000)), source: 'haugen2021',
@@ -74,7 +74,7 @@ export const SESSION_TYPES = {
     restRule: '每跑 5 分鐘休約 1 分鐘', restOf: ({ workSec }) => workSec / 5, source: 'haugen2021',
   },
   intensive_tempo: {
-    label: '強節奏跑', trains: '速度與耐力之間的過渡', goal: 'specific', risk: 'moderate',
+    label: '強節奏跑', trains: '介於速度和耐力之間', goal: 'specific', risk: 'moderate',
     rest: [90, 4 * MIN], setRest: [4 * MIN, 6 * MIN], volume: { unit: 'm', range: [800, 2000] }, hours: [24, 48], rpe: 7,
     restRule: '運動時間的 3 倍', restOf: ({ workSec }) => workSec * 3, source: 'set2022',
   },
@@ -84,7 +84,7 @@ export const SESSION_TYPES = {
     restRule: '每跑 100m 休 1 分鐘', restOf: ({ distanceM }) => distanceM * 0.6, source: 'haugen2019',
   },
   strides: {
-    label: '漸速跑', trains: '放鬆跑快、喚醒神經', goal: 'recovery', risk: 'recovery',
+    label: '漸速跑', trains: '放鬆跑快，讓腿醒過來', goal: 'recovery', risk: 'recovery',
     rest: [1 * MIN, 2 * MIN], setRest: [2 * MIN, 3 * MIN], volume: null, hours: [24, 24], rpe: 3,
     restRule: '走回起點，約 1–1.5 分鐘', restOf: () => 75, source: 'haugen2021',
   },

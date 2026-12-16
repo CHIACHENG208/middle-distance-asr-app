@@ -1,5 +1,5 @@
 /**
- * 規則版閉環處方（v4.2 試驗版，審查 #11、G2、D2，以及外部審查二「閉環自適應處方」的規則版）
+ * 規則版閉環配速（v4.2 試驗版，審查 #11、G2、D2，以及外部審查二「閉環自適應配速」的規則版）
  *
  * 原本疲勞時一律把組數打 7.5 折，不分部位。這裡改為依「哪個組織不舒服」調整：
  * - 只卸載受影響的組織，保留其他系統的訓練（例如腿後肌緊繃仍可做有氧與技術）。
@@ -119,7 +119,7 @@ export const RTP_STAGES = [
   { stage: 1, label: '等長與核心（不跑）', allows: [] },
   { stage: 2, label: '慢跑與墊步', allows: ['running'] },
   { stage: 3, label: '80% 節奏跑', allows: ['running', 'hills'] },
-  { stage: 4, label: '90% 速度、單腳檢核', allows: ['running', 'hills', 'speed_endurance', 'spikes', 'downhill'] },
+  { stage: 4, label: '90% 速度、單腳測試', allows: ['running', 'hills', 'speed_endurance', 'spikes', 'downhill'] },
   { stage: 5, label: '全速回歸', allows: null }, // null = 全部允許
 ];
 
@@ -178,7 +178,7 @@ export function planTissueAdjustments(workout = {}, context = {}) {
     volumeMultiplier = Math.min(volumeMultiplier, 0.7);
     adjustments.push({
       id: 'exam',
-      label: `${exam.label || '考試週'}：總量下修 30%，保留 1–2 趟高品質刺激，提早結束讓選手讀書與睡眠`,
+      label: `${exam.label || '考試週'}：量減 30%，保留 1–2 趟快的，早點結束讓選手讀書和睡覺`,
     });
   }
 

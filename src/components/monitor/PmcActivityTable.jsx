@@ -15,7 +15,7 @@ export default function PmcActivityTable({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-editorial-title text-sm sm:text-base font-bold text-ink">
-            多源訓練活動明細（點擊任一列可載入跑姿動態剖析）
+            訓練活動（點一列看跑姿數據）
           </h3>
           <p className="text-xs text-muted">
             支援 Garmin / COROS / Strava / Apple Watch 匯入紀錄與單次效率因子 (EF) 對照

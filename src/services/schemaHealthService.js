@@ -7,7 +7,7 @@ import { isSchemaMissingError, isSupabaseConfigured, supabase } from './supabase
 const PROBES = [
   {
     id: 'training_groups',
-    label: '多分組架構 (training_groups)',
+    label: '訓練分組',
     sqlHint: 'migration_v2.1.sql / migration_v3_all_in_one.sql',
     run: () => supabase.from('training_groups').select('id').limit(1),
   },

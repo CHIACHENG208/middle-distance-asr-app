@@ -62,7 +62,7 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
       <TrackMasthead
         kicker={`運動科學指標說明（共 ${METRICS_CATALOG.length} 項）`}
         title="田徑運動科學指標手冊"
-        subtitle={`目前即時換算選手：${athlete.name} · 依 6 大專項組別色帶分類，支援代碼、器材與安全紅旗檢索`}
+        subtitle={`目前顯示 ${athlete.name} 的數字 · 可搜尋名稱、代碼或器材`}
         mark={athleteGroupId === 'jumps' ? 'jump' : 'track'}
         rightSlot={
           <div className="flex items-center gap-2">
@@ -240,11 +240,11 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
                     </p>
                   </div>
                   <div>
-                    <div className="font-bold text-turf">參考基準</div>
+                    <div className="font-bold text-turf">參考值</div>
                     <p className="text-muted mt-0.5">{metric.benchmark}</p>
                   </div>
                   <div className="p-2.5 rounded-xs bg-paper border border-line">
-                    <div className="font-bold text-ink">訓練應用與注意事項</div>
+                    <div className="font-bold text-ink">怎麼用</div>
                     <p className="text-muted mt-0.5">{metric.tip}</p>
                   </div>
                 </div>

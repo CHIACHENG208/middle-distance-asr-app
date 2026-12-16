@@ -155,7 +155,7 @@ describe('v3.2 技術訓練計算引擎 (technicalEngine)', () => {
       expect(pot.estFly10).toBe(1.1);
       expect(pot.tier.ljMin).toBe(6.1);
       expect(pot.gapMeters).toBeGreaterThan(0.5);
-      expect(pot.diagnosticNote).toContain('落後');
+      expect(pot.diagnosticNote).toContain('還差');
     });
 
     it('身高腿長 L0 = 0.527 × H 與極速步頻步長模型對齊 186cm 基準', () => {

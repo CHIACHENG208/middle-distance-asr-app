@@ -80,7 +80,7 @@ export default function AthleteBasicFields({
 
       <div className="space-y-3">
         <div className="w-full sm:w-1/2">
-          <label className="block text-xs font-semibold text-muted mb-1">能力輪廓分類</label>
+          <label className="block text-xs font-semibold text-muted mb-1">選手類型</label>
           <select
             value={profileOverride}
             onChange={(e) => setProfileOverride(e.target.value)}

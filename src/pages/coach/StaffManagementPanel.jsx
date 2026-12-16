@@ -70,7 +70,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
         initialPassword: res.data.initialPassword,
       });
       await fetchStaffList();
-      showToast?.(`已建立帳號 ${res.data.coach.username}（首次登入強制改密碼）`);
+      showToast?.(`已建立帳號 ${res.data.coach.username}（第一次登入要改密碼）`);
       return true;
     } finally {
       setLoading(false);
@@ -159,10 +159,10 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
           <ShieldCheck className="w-4 h-4 text-track" />
           <div>
             <h2 className="font-editorial-title text-sm font-bold text-ink">
-              教練／防護員分權管理與資安稽核日誌（mdjh 總管專區）
+              教練與防護員帳號、權限和操作紀錄
             </h2>
             <p className="text-xs text-muted">
-              依組別、角色與 5 項功能權限控管人員存取範圍，並留存不可修改的稽核紀錄
+              設定每個人看得到哪些組別、能做哪些事；所有操作都有紀錄，不能修改
             </p>
           </div>
         </div>

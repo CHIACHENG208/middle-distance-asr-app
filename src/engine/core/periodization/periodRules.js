@@ -47,7 +47,7 @@ export const SPRINT_PROFILES = new Set(['s100', 's200', 's400', 'h100', 'h400', 
 export const LIMITS = {
   keySoft: 3, // 超過 3 堂先提醒，到教練設定的上限才視為過多
   keyCapDefault: 4,
-  keyDose: 0.6, // 高強度不到 0.6 份視為喚醒，不算硬課
+  keyDose: 0.6, // 高強度不到 0.6 份視為喚醒，不算高強度課
   restDays: 1,
   warmupMin: 15,
   cooldownMin: 5,
@@ -60,7 +60,7 @@ export const LIMITS = {
   exam: 0.7, // 段考週
   weeklyRise: 1.1,
   carryMax: 1,
-  raceClear: { speed: 48, other: 72 }, // 比賽前多久不排速度課、其他硬課與肌力
+  raceClear: { speed: 48, other: 72 }, // 比賽前多久不排速度課、其他高強度課與肌力
   minReps: { acceleration: 4, max_velocity: 3, sprint_endurance: 2, speed_endurance: 4, lactate_production: 3, lactate_tolerance: 4 },
   // 文獻總量多來自成人；國中生這幾類以較少的量當 1 份
   youthUnit: { speed_endurance: 0.6, sprint_endurance: 0.7, lactate_production: 0.8 },

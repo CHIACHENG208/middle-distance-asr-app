@@ -173,7 +173,7 @@ describe('疲勞自動調節、篩選、LINE 輸出與 JSON 備份驗證', () =>
     const w08 = DEFAULT_WORKOUTS.find((w) => w.id === 'w08');
     const rxFatiguedSprint = calculateWorkoutPrescription(DEFAULT_ATHLETES[0], w08, 'fatigued');
     expect(rxFatiguedSprint.isHighRiskWhenFatigued).toBe(true);
-    expect(rxFatiguedSprint.fatigueWarning).toContain('CNS');
+    expect(rxFatiguedSprint.fatigueWarning).toContain('拉傷');
   });
 
   it('情境篩選與 LINE 文字輸出格式正確', () => {

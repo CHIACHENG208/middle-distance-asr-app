@@ -219,25 +219,25 @@ export function calcHooperAndDivergence({
   const objGood = cmjDrop != null && cmjDrop < 3 && !objRed;
 
   let matrixCode = 'concordant_ready';
-  let matrixLabel = '主客觀同步良好';
-  let guidance = '身心與神經肌肉狀態一致，按原定課表執行。';
+  let matrixLabel = '感覺和測驗都正常';
+  let guidance = '狀況正常，照課表練。';
 
   if (hooperHigh && objRed) {
     matrixCode = 'concordant_fatigue';
-    matrixLabel = '主客觀同步疲勞（紅燈）';
-    guidance = '主觀疲勞與客觀跳躍衰退同步亮紅，建議改為低神經恢復日或主動恢復。';
+    matrixLabel = '感覺和測驗都顯示很累（紅燈）';
+    guidance = '覺得很累，跳躍也變差，今天改成恢復課。';
   } else if (hooperLow && objRed) {
     matrixCode = 'masked_cns_fatigue';
-    matrixLabel = '主客觀背離：潛在神經疲勞';
-    guidance = '選手自覺狀態尚可，但 CMJ／10-5 RJT 出現真實神經衰退，強制切換至 Low-CNS 課表。';
+    matrixLabel = '感覺還好，但跳躍變差';
+    guidance = '自己覺得還好，但跳躍明顯變差，今天改成輕的課。';
   } else if (hooperHigh && objGood) {
     matrixCode = 'psych_or_sleep_stress';
-    matrixLabel = '主客觀背離：睡眠／心理壓力主導';
-    guidance = '爆發輸出維持正常但主觀壓力偏高，建議排查睡眠或課業壓力，縮短課時但保留短品質技術。';
+    matrixLabel = '跳躍正常但感覺差：先看睡眠和壓力';
+    guidance = '跳躍正常，但覺得壓力大。先問睡眠和功課，時間縮短，保留少量技術練習。';
   } else if (objYellow || total >= mildThreshold) {
     matrixCode = 'mild_fatigue';
     matrixLabel = '輕度疲勞警戒';
-    guidance = '建議將主課表總量調降 20–30%，維持品質不硬撐。';
+    guidance = '主課減 20–30%，不要硬撐。';
   }
 
   return {

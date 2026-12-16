@@ -22,7 +22,7 @@ describe('數位分身：MAS 貝氏估計', () => {
   it('同組實測不足 5 人時使用寬鬆先驗並標示來源', () => {
     const prior = buildCohortPrior([{ masStatus: 'measured', masMs: 4.8 }]);
     expect(prior.sd).toBeGreaterThanOrEqual(0.5);
-    expect(prior.source).toMatch(/寬鬆先驗/);
+    expect(prior.source).toMatch(/暫時估計/);
   });
 
   it('正式測驗讓估計快速收斂，區間變窄', () => {

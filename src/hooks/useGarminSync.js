@@ -347,7 +347,7 @@ export function useGarminSync({
             }
           : prev
       );
-      showToast(`已強制匯入：${auditItem.title}`);
+      showToast(`已匯入：${auditItem.title}`);
     },
     [activeSyncAuditReport, athletes, setAthletes, cloudStatus, showToast]
   );

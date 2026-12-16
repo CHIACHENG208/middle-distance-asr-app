@@ -141,10 +141,10 @@ export function calculateWorkoutPrescription(athlete, workout, readiness = 'norm
   if (isHighRiskWhenFatigued) {
     fatigueWarning =
       workout.fatigueRisk === 'high_cns'
-        ? '高 CNS 神經與拉傷風險：疲勞日執行最大速度、高強度重訓或增強式跳躍易導致代償拉傷，建議改為減量版或動態調整課表。'
-        : '高乳酸酸化負荷警示：疲勞日進行重度無氧專項課表難以達標且將大幅拉長恢復期，建議改為次閾值減量或有氧恢復跑。';
+        ? '今天比較累，做全速跑、大重量或跳躍容易拉傷，建議改減量版或輕鬆課。'
+        : '今天比較累，跑很痠的課達不到目標，恢復也會更久，建議改閾值減量或恢復跑。';
   } else if (readiness === 'fatigued' && workout.fatigueRisk !== 'recovery') {
-    fatigueWarning = `已自動啟動疲勞調節（${structureInfo.reductionLabel}）：請維持動作品質，不要因疲勞降質硬撐完原組數。`;
+    fatigueWarning = `已改成減量版（${structureInfo.reductionLabel}）：動作做好就好，不要硬做完原本的組數。`;
   }
   if (tissue.hasAdjustment) {
     const extra = [
@@ -165,17 +165,17 @@ export function calculateWorkoutPrescription(athlete, workout, readiness = 'norm
     profileTips.push('速度型選手執行 4×1200m 負荷較重，可視狀況先由 3×1200m 起步。');
   }
   if (metrics.effectiveProfile === 'speed' && workout.fatigueRisk === 'high_cns') {
-    profileTips.push('速度型選手 CNS 恢復週期較長，建議同類極速／高神經課表至少間隔 48–72 小時。');
+    profileTips.push('速度型選手恢復比較慢，全速跑的課至少隔 48–72 小時。');
   }
   if (metrics.effectiveProfile === 'endurance' && workout.goal === 'speed') {
-    profileTips.push('耐力型選手全年規律維持本課表，可有效拉抬 MSS 與末段加速空間。');
+    profileTips.push('耐力型選手整年固定做這份課表，可以提高最高速度和最後衝刺。');
   }
   if ((workout.segments || []).some((s) => s.mode === 'ASR')) {
-    profileTips.push('本課表採 %ASR 精準演算法，已自動依選手無氧儲備等比例校準，避免耐力型過載或速度型不足。');
+    profileTips.push('這份課表依每個人的 MAS 和最高速度換算，速度型和耐力型的目標不一樣。');
   }
 
   const coachTip = [
-    workout.cues ? `執行要點：${workout.cues}` : '',
+    workout.cues ? `怎麼做：${workout.cues}` : '',
     workout.mistakes ? `注意事項：${workout.mistakes}` : '',
   ]
     .filter(Boolean)

@@ -1,4 +1,4 @@
-/** 教練可以長期調整的設定：比重表、預設時段、硬課上限、自訂動作。存在 app_config.period_settings */
+/** 教練可以長期調整的設定：比重表、預設時段、高強度課上限、自訂動作。存在 app_config.period_settings */
 import { LIMITS, PHASES, PROFILE_IDS, QUALITY_IDS, REFERENCE_WEEKS } from './periodRules';
 
 export const DEFAULT_SLOTS = [

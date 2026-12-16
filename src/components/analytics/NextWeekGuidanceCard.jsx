@@ -13,10 +13,10 @@ export default function NextWeekGuidanceCard({
         <div className="flex items-center gap-2">
           <Activity className="w-4 h-4 text-split" />
           <div>
-            <h3 className="font-editorial-title text-sm sm:text-base font-bold">下次開立課表之量化調整依據</h3>
+            <h3 className="font-editorial-title text-sm sm:text-base font-bold">下週課表怎麼調</h3>
             <p className="text-[0.6875rem] text-white/75">
-              依據 {currentAthlete.name} 之能力輪廓（{effectiveLabel}，主項 {currentAthlete.mainEvent}
-              ）與本週訓練比重自動檢核
+              依據 {currentAthlete.name} 的類型（{effectiveLabel}，主項 {currentAthlete.mainEvent}
+              ）與本週訓練比重
             </p>
           </div>
         </div>

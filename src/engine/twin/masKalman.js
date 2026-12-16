@@ -17,7 +17,7 @@ export const TWIN_DEFAULTS = {
   testSd: 0.08, // m/s，正式測驗觀測誤差
   sessionSd: 0.3, // m/s，間歇課推估觀測誤差
   driftVarPerDay: 0.0004, // (m/s)^2／天，約 30 天累積 0.11 m/s 標準差
-  weakPrior: { mean: 4.4, sd: 0.6, source: '寬鬆先驗（同組實測人數不足，僅供建立期使用）' },
+  weakPrior: { mean: 4.4, sd: 0.6, source: '暫時估計（同組實測人數不足，僅供建立期使用）' },
   minCohort: 5,
 };
 
@@ -144,7 +144,7 @@ export function suggestMasAdjustment(estimate, registeredMas) {
     diffPct: Number(pct.toFixed(1)),
     direction: diff > 0 ? 'up' : 'down',
     reason: significant
-      ? `近期表現推估 MAS ${pct > 0 ? '高' : '低'}於登錄值 ${Math.abs(pct).toFixed(1)}%，建議安排重測或調整處方`
+      ? `近期表現推估 MAS ${pct > 0 ? '高' : '低'}於登錄值 ${Math.abs(pct).toFixed(1)}%，建議重測`
       : '差距在估計誤差內，維持現有 MAS',
   };
 }

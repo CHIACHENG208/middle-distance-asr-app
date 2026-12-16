@@ -65,7 +65,7 @@ export default function AthleteLayout() {
         <div className="bg-track text-white px-4 safe-top pb-2 text-xs flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-wider">
-              COACH PREVIEW
+              教練預覽
             </span>
             <select
               value={currentAthlete?.id || ''}

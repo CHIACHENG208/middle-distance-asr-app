@@ -154,7 +154,7 @@ export default function PushNotificationCard({ showToast }) {
       ) : (
         <p className="text-[0.6875rem] text-muted leading-relaxed">
           {hasBrowserSub
-            ? '此裝置已開啟推播通知：晚上 20:00 若尚未填寫今日 20 秒回報，或教練發布重要賽務提醒時將即時通知。'
+            ? '此裝置已開啟推播通知：晚上 20:00 若尚未填寫今日 20 秒回報，或教練發布比賽提醒時會通知你。'
             : '開啟後，手機可直接收到每日 20 秒回報提醒與教練發送的課表／比賽日通知（完全免費，免下載商店 App）。'}
         </p>
       )}

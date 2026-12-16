@@ -77,10 +77,10 @@ export default function MetricsDashboard({
   return (
     <div className="space-y-4">
       <TrackMasthead
-        eyebrow="生理與負荷監控"
-        title={`${athlete?.name || '選手'} 生理與負荷監控`}
+        eyebrow="身體狀況與負荷"
+        title={`${athlete?.name || '選手'} 身體狀況與負荷`}
         mark={athlete?.groupId === 'jumps' ? 'jump' : 'track'}
-        metaRight={`READY ${analytics.readinessEval.scoreText}/100 · ACWR ${formatLoadRatio(analytics.pmc)}`}
+        metaRight={`狀態分 ${analytics.readinessEval.scoreText}/100 · ACWR ${formatLoadRatio(analytics.pmc)}`}
       />
 
       <ReadinessHeaderCard
