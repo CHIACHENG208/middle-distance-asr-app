@@ -6,6 +6,7 @@ import {
   METRICS_CATALOG,
 } from '../data/metricsCatalog';
 import { computeFullAthleteAnalytics } from '../engine/metricsEngine';
+import SessionRulesStandard from '../features/session-plan/SessionRulesStandard';
 import { TrackMasthead } from './ui/TrackPrimitives';
 import StatusScoreStandard from '../features/status-score/StatusScoreStandard';
 
@@ -18,8 +19,8 @@ const STATUS_BADGE = {
 
 const DISCIPLINE_ORDER = ['distance', 'sprint', 'jumps', 'strength', 'common', 'safety'];
 
-// showScoreStandard：評分標準只給教練端；選手看不到分數，也不公開配分，避免為了分數改答案
-export default function MetricsGlossary({ athlete, thresholds = {}, showScoreStandard = false }) {
+// showScoreStandard、showSessionRules 只給教練端；選手看不到分數，也不公開配分，避免為了分數改答案
+export default function MetricsGlossary({ athlete, thresholds = {}, showScoreStandard = false, showSessionRules = false }) {
   const [selectedDiscipline, setSelectedDiscipline] = useState('all');
   const [selectedCat, setSelectedCat] = useState('all');
   const [query, setQuery] = useState('');
@@ -86,6 +87,7 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
           </div>
         }
       />
+      {showSessionRules && <SessionRulesStandard />}
 
       {showScoreStandard && <StatusScoreStandard />}
 

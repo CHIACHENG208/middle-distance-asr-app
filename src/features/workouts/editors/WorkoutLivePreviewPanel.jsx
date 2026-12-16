@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Copy } from 'lucide-react';
 import { getWorkoutGroupIds } from '../../../data/defaultGroups';
 import { copyTextToClipboard } from '../../../utils/clipboardFormatter';
 import { formatV2WorkoutForLine, listMissingPb } from '../workoutFormatter';
+import { listImpossibleTargets } from '../../../engine/core/sessionInsight';
 import { summarizeWorkoutPlan } from '../workoutModel';
 
 export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], defaultAthlete }) {
@@ -22,10 +23,13 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
   );
 
   // 只檢查這份課表適用組別的選手
-  const missingPb = useMemo(() => {
+  const { missingPb, impossible } = useMemo(() => {
     const groupIds = getWorkoutGroupIds(draftWorkout);
     const targets = athletes.filter((a) => groupIds.includes(a.groupId || 'distance'));
-    return listMissingPb(draftWorkout, targets);
+    return {
+      missingPb: listMissingPb(draftWorkout, targets),
+      impossible: listImpossibleTargets(draftWorkout.blocks, targets),
+    };
   }, [draftWorkout, athletes]);
 
   const handleCopy = async () => {
@@ -102,6 +106,13 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
           <div className="mt-0.5 max-h-20 overflow-y-auto">
             {missingPb.map((m) => `${m.name}（${m.reason}）`).join('、')}
           </div>
+        </div>
+      )}
+
+      {impossible.length > 0 && (
+        <div className="rounded-xs border border-track/40 bg-track-tint p-2 text-ink">
+          <div className="font-bold text-track">{impossible.length} 人的目標比自己的最佳還快</div>
+          <div className="mt-0.5">{impossible.map((m) => `${m.name}（${m.distanceM}m）`).join('、')}</div>
         </div>
       )}
 

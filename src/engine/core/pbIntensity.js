@@ -77,7 +77,7 @@ export function resolvePbSpeed(mode, athlete) {
 
 /** 單趟不是 200m／400m／1000m，或缺 PB 時，週課表要另外列出單趟目標（或缺少的原因） */
 export function needsRepTarget(seg) {
-  if (!seg || seg.unitType !== 'dist') return false;
+  if (!seg || seg.unitType !== 'dist' || seg.sprintView) return false;
   if (isPbMode(seg.mode) && seg.isPendingBaseline) return true;
   return !seg.isPendingBaseline && ![200, 400, 1000].includes(Number(seg.unitVal));
 }

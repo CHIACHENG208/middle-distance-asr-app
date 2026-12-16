@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { DAYS_OF_WEEK, getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
+import PaceSummary from '../../features/workouts/components/PaceSummary';
+import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { computeWeeklyAnalytics } from '../../engine/analyticsEngine';
 import {
@@ -54,12 +56,13 @@ export default function WeeklyAudiencePreview({
       if (day.sessionCount === 0) return;
       (day.sessions || []).forEach((slot) => {
         (slot.blocks || []).forEach((blk) => {
-          if (blk.mode === 'workout' && blk.workoutId && workoutMap.has(blk.workoutId)) {
+          const workout = resolvePlanWorkout(blk, workoutMap);
+          if (workout) {
             out.push({
               key: `${day.dayKey}-${slot.id}-${blk.id}`,
               dayLabel: DAYS_OF_WEEK[dIdx]?.label,
               periodLabel: slot.periodLabel,
-              workout: workoutMap.get(blk.workoutId),
+              workout,
               readiness: blk.readiness || 'normal',
             });
           }
@@ -270,8 +273,7 @@ export default function WeeklyAudiencePreview({
                               {slot.periodLabel}
                             </span>
                             {(slot.blocks || []).map((blk) => {
-                              const wk =
-                                blk.mode === 'workout' ? workoutMap.get(blk.workoutId) : null;
+                              const wk = resolvePlanWorkout(blk, workoutMap);
                               const rx = wk
                                 ? calculateWorkoutPrescription(
                                     activeAthlete,
@@ -293,7 +295,7 @@ export default function WeeklyAudiencePreview({
                                     <span className="font-bold text-track">
                                       {getBlockCategoryLabel(blk)}
                                     </span>
-                                    {wk && (
+                                    {blk.mode === 'workout' && wk && (
                                       <button
                                         type="button"
                                         onClick={() =>
@@ -321,6 +323,8 @@ export default function WeeklyAudiencePreview({
                                           </div>
                                         ))}
                                       </div>
+                                    ) : seg.sprintView ? (
+                                      <PaceSummary seg={seg} />
                                     ) : (
                                       <div className="font-mono text-[0.625rem] text-muted num-precision">
                                         {needsRepTarget(seg) && (

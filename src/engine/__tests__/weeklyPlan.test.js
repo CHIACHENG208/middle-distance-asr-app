@@ -80,7 +80,7 @@ describe('週課表多區塊編排、訓練分析與文字匯出驗證', () => {
 
     const stats = analyzeWeeklyPlan(normalized, DEFAULT_WORKOUTS);
     expect(stats.warnings.length).toBeGreaterThan(0);
-    expect(stats.warnings[0]).toContain('週一與週二');
+    expect(stats.warnings[0]).toContain('建議間隔 48 小時，但週二');
   });
 
   it('訓練分析引擎正確計算總跑量、sRPE 負荷量、強度比重與下週調整依據', () => {

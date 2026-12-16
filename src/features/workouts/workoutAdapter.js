@@ -1,3 +1,4 @@
+import { formatRest } from '../../engine/core/sessionInsight';
 import { parseStrengthLines } from './workoutTextParser';
 
 const LEGACY_MODE_MAP = {
@@ -225,7 +226,7 @@ export function compileV2WorkoutPayload(v2Workout) {
       unitDesc: firstRun ? `${firstRun.distanceM}m` : v2Workout.structure?.unitDesc || '多區塊',
       standardText: v2Workout.structure?.standardText?.trim() || autoStandardText,
       restText: firstRun
-        ? `趟休 ${firstRun.repRestSec}s${firstRun.sets > 1 ? ` / 組休 ${firstRun.setRestSec}s` : ''}`
+        ? `趟休 ${formatRest(firstRun.repRestSec)}${firstRun.sets > 1 ? ` / 組休 ${formatRest(firstRun.setRestSec)}` : ''}`
         : v2Workout.structure?.restText || '依各區塊休息秒數執行',
     },
   };

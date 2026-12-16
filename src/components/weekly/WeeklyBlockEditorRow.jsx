@@ -1,5 +1,7 @@
 import React from 'react';
 import { FilePlus2, Trash2 } from 'lucide-react';
+import { workoutPlanOf } from '../../features/workouts/planBlocks';
+import { CustomRunFields, SessionTargetFields } from './WeeklyRunFields';
 import {
   BLOCK_CATEGORIES,
   BLOCK_CUSTOM_PRESETS,
@@ -18,6 +20,7 @@ const CATEGORY_BADGE_MAP = {
 export default function WeeklyBlockEditorRow({
   blk,
   selectedWk,
+  athletes = [],
   canRemove,
   onChange,
   onRemove,
@@ -164,7 +167,12 @@ export default function WeeklyBlockEditorRow({
               ))}
             </div>
           )}
+          <CustomRunFields blk={blk} athletes={athletes} onChange={onChange} />
         </div>
+      )}
+
+      {selectedWk && blk.category === 'main' && (
+        <SessionTargetFields blk={blk} base={workoutPlanOf(selectedWk, athletes)} onChange={onChange} />
       )}
 
       <input

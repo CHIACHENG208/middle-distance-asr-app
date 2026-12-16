@@ -1,6 +1,7 @@
 import { computeAthleteMetrics } from '../../engine/physiology';
 import { calculateSegment } from '../../engine/paceCalculator';
 import { intensityUnit, isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
+import { formatRest } from '../../engine/core/sessionInsight';
 import { resolveStrengthLoadLabel } from '../technical/rmTableModel';
 import { summarizeWorkoutPlan } from './workoutModel';
 
@@ -90,8 +91,8 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = 
           ? b.compoundText
           : `${sets}×${reps}×${b.distanceM}m @ ${b.lowPct}–${b.highPct}${intensityUnit(b.intensityMode, athlete)}`;
       const rx = resolveRunBlockTarget(b, athlete);
-      const paceSuffix = !rx ? '' : rx.isPendingBaseline ? ` → ${rx.repTarget}` : ` → 目標 ${rx.repTarget}（400m ${rx.t400Text}）`;
-      lines.push(`• ${desc}${paceSuffix}（趟休 ${b.repRestSec}s${b.sets > 1 ? ` / 組休 ${b.setRestSec}s` : ''}）`);
+      const paceSuffix = !rx ? '' : rx.isPendingBaseline ? ` → ${rx.repTarget}` : ` → 目標 ${rx.repTarget}（${rx.sprintView ? rx.speedMsText : `400m ${rx.t400Text}`}）`;
+      lines.push(`• ${desc}${paceSuffix}（趟休 ${formatRest(b.repRestSec)}${b.sets > 1 ? ` / 組休 ${formatRest(b.setRestSec)}` : ''}）`);
     } else if (b.type === 'strength') {
       for (const it of b.items || []) {
         if (!it.name) continue;

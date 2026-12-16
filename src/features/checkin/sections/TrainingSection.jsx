@@ -49,7 +49,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
             id="chk-date"
             type="date"
             value={draft.date}
-            onChange={(e) => patch({ date: e.target.value })}
+            onChange={(e) => patch({ date: e.target.value, sessionPlanKey: '', completedReps: null, incompleteReason: null })}
             className={FIELD_CLASS}
           />
         </GovAccessibleField>

@@ -271,7 +271,8 @@ CREATE TABLE IF NOT EXISTS public.training_logs (
   plyo_pvl numeric(6,1),
   sprint_hssd_90 numeric(6,1),
   sprint_sel numeric(6,1),
-  deleted_at timestamp with time zone
+  deleted_at timestamp with time zone,
+  session_result jsonb
 );
 CREATE TABLE IF NOT EXISTS public.weekly_plan_assignments (
   athlete_id uuid NOT NULL,

@@ -1,3 +1,6 @@
+import { toNumberOrNull } from '../utils/nullableNumber';
+import { resolvePlanWorkout, workoutPlanOf } from '../features/workouts/planBlocks';
+
 export const DAYS_OF_WEEK = [
   { key: 'mon', label: '週一', short: '一' },
   { key: 'tue', label: '週二', short: '二' },
@@ -107,6 +110,9 @@ export function makeTrainingBlock(partial = {}) {
     durationMin: Number.isFinite(Number(partial.durationMin)) ? Number(partial.durationMin) : 15,
     intensityType: partial.intensityType || (category === 'strength' ? 'strength' : 'low'),
     note: partial.note || '',
+    run: partial.run && typeof partial.run === 'object' ? partial.run : null, // 自訂文字另外設定的跑步內容
+    plannedReps: toNumberOrNull(partial.plannedReps), // null = 用課表的趟數
+    expectedRpe: toNumberOrNull(partial.expectedRpe), // null = 用課表的預期強度
   };
 }
 
@@ -998,6 +1004,7 @@ export function updateDaySessionCount(dayPlan, nextCount) {
   };
 }
 
+const DAY_HOURS = 24;
 const HIGH_LOAD_RISKS = new Set(['high_cns', 'high_lactate', 'high_metabolic']);
 
 /**
@@ -1021,46 +1028,49 @@ export function analyzeWeeklyPlan(rawWeeklyPlan, workouts) {
     recovery: 0,
   };
 
-  const dayHasHighLoad = [];
+  const hardDays = []; // { idx, hours, name }：當天最需要恢復的那一堂
 
   weeklyPlan.days.forEach((d, idx) => {
     if (d.sessionCount === 0) {
       restDays += 1;
-      dayHasHighLoad[idx] = false;
       return;
     }
     trainingDays += 1;
     totalSessions += d.sessionCount;
 
-    let highToday = false;
+    let hardest = null;
+    const markHard = (hours, name) => {
+      if (!hardest || hours > hardest.hours) hardest = { idx, hours, name };
+    };
     d.sessions.forEach((s) => {
       (s.blocks || []).forEach((blk) => {
         totalBlocks += 1;
-        if (blk.mode === 'workout' && blk.workoutId) {
-          const w = workoutMap.get(blk.workoutId);
+        const w = resolvePlanWorkout(blk, workoutMap);
+        if (w || blk.mode === 'workout') {
           if (w) {
             assignedWorkoutBlocks += 1;
             goalCounts[w.goal] = (goalCounts[w.goal] || 0) + 1;
-            if (HIGH_LOAD_RISKS.has(w.fatigueRisk)) {
-              highToday = true;
-            }
+            const hours = workoutPlanOf(w)?.nextHardHours ?? 48;
+            if (HIGH_LOAD_RISKS.has(w.fatigueRisk)) markHard(Math.max(48, hours), w.name);
           }
         } else if (blk.mode === 'custom' && blk.intensityType === 'high') {
-          highToday = true;
+          markHard(48, blk.customTitle?.trim() || '高強度項目');
         }
       });
     });
-    dayHasHighLoad[idx] = highToday;
+    if (hardest) hardDays.push(hardest);
   });
 
   const warnings = [];
-  for (let i = 0; i < DAYS_OF_WEEK.length - 1; i++) {
-    if (dayHasHighLoad[i] && dayHasHighLoad[i + 1]) {
+  hardDays.slice(1).forEach((next, i) => {
+    const prev = hardDays[i];
+    const gap = (next.idx - prev.idx) * DAY_HOURS;
+    if (gap < prev.hours) {
       warnings.push(
-        `${DAYS_OF_WEEK[i].label}與${DAYS_OF_WEEK[i + 1].label}連續安排高負荷課表，建議間隔至少 48 小時或穿插恢復課表。`
+        `${DAYS_OF_WEEK[prev.idx].label}「${prev.name}」建議間隔 ${prev.hours} 小時，但${DAYS_OF_WEEK[next.idx].label}（約 ${gap} 小時後）又排高強度課表，建議間隔至少 ${prev.hours} 小時或穿插恢復課表。`
       );
     }
-  }
+  });
 
   return {
     trainingDays,

@@ -1,12 +1,14 @@
 /**
  * 把 App 現有資料整理成今日狀態分的輸入。找不到就留空，不補值。
- * 目前沒有「預定趟數／預期強度」，所以上一堂反應（B）不會計分，
+ * 上一堂反應（B）取最近 4 天內、有對應課表的練後回報；沒有就不計分，
  * 而且 C、D 等級只會請教練先問選手，不會直接建議減量。
  */
 import { addDaysToDateKey } from '../../utils/taipeiDate';
 import { toNumberOrNull as num } from '../../utils/nullableNumber';
 import { collectMorningReadings } from './hrvMonitor';
 import { readWatch } from './watchSignals';
+import { completionPctOf } from '../../features/checkin/sessionResult';
+import { REQUIREMENTS } from './statusScore';
 import { boneCheckEntries } from '../../features/pain/painModel';
 
 function median(values) {
@@ -65,6 +67,22 @@ function buildDevice(athlete, sessions, today) {
   };
 }
 
+/** 上一堂：今天以前、期限內最近一筆有「預定與實際」的回報；同一天多堂取較晚送出的 */
+function buildSession(logs, today) {
+  const from = addDaysToDateKey(today, -REQUIREMENTS.sessionMaxAgeDays);
+  const last = logs
+    .filter((l) => l.sessionResult && l.date < today && l.date >= from)
+    .reduce((best, l) => (!best || l.date >= best.date ? l : best), null);
+  if (!last) return {};
+  return {
+    ageDays: Math.round((Date.parse(today) - Date.parse(last.date)) / 86400000),
+    completionPct: completionPctOf(last.sessionResult),
+    incompleteReason: last.sessionResult.incompleteReason,
+    rpe: num(last.cr10),
+    expectedRpe: num(last.sessionResult.expectedRpe),
+  };
+}
+
 /** 今天往回連續 7 個日曆天都有回報，而且疲勞都是 4 分以上 */
 function isChronicFatigue(answers, todayFatigue, today) {
   if (!(num(todayFatigue) >= 4)) return false;
@@ -112,6 +130,7 @@ export function buildStatusInput({ athlete, painEntries = [], painLoaded = true,
           }
         : { isToday: false },
       baseline: buildBaseline(answers, today),
+      session: buildSession(logs, today),
       pain: severity !== null ? { severity } : null,
       painAnswered,
       bonePain: boneCheckEntries(painEntries).length > 0,
