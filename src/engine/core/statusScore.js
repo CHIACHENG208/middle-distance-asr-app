@@ -1,6 +1,12 @@
 /**
- * 今日狀態分 readiness-1.0（純函式）
- * 規範：專案文件 claude/readiness_score_spec_v1.md。
+ * 今日狀態分 readiness-1.1（純函式）
+ * 規範：專案文件 claude/readiness_score_spec_v1.md；文獻查核：readiness_score_evidence_audit_2026-12-16.md。
+ *
+ * 1.1（2026-12-16，依文獻查核修正）
+ * - 四題只採練前問卷；練後才答的不計分。
+ * - 近 7 天負荷不再計分，只在名單顯示（等同急慢性負荷比，沒有證據支持拿來量化調整）。
+ * - 骨骼相關部位疼痛不論幾分都不給分，先由人確認。
+ * - 只有問卷、沒有上一堂資料時，不直接建議減量；某一題差 1 級就會換等級時標示臨界。
  *
  * - 分數 = 已取得 ÷ 可得 × 100，再套用最低的上限。
  * - 缺值一律 null，不納入，也不補值。
@@ -9,7 +15,7 @@
  */
 import { toNumberOrNull as num } from '../../utils/nullableNumber';
 
-export const STATUS_SCORE_VERSION = 'readiness-1.0';
+export const STATUS_SCORE_VERSION = 'readiness-1.1';
 
 export const ITEMS = {
   fatigue: { domain: 'A', points: 15, label: '疲勞' },
@@ -19,13 +25,12 @@ export const ITEMS = {
   completion: { domain: 'B', points: 15, label: '上一堂完成率' },
   rpeGap: { domain: 'B', points: 20, label: '上一堂強度落差' },
   fade: { domain: 'B', points: 5, label: '上一堂後段變慢' },
-  load: { domain: 'C', points: 10, label: '近 7 天負荷' },
   hrv: { domain: 'D', points: 14, label: 'HRV' },
   rhr: { domain: 'D', points: 6, label: '安靜心率' },
 };
 
-export const DOMAIN_LABELS = { A: '晨間恢復', B: '上一堂反應', C: '負荷趨勢', D: '手錶加項' };
-export const MORNING_KEYS = ['fatigue', 'soreness', 'sleep', 'stress'];
+export const DOMAIN_LABELS = { A: '練前狀態', B: '上一堂反應', D: '手錶加項' };
+export const PRE_KEYS = ['fatigue', 'soreness', 'sleep', 'stress'];
 
 // 每條線由小到大列出 [數值, 得分比例%]，兩點之間按比例計算，超出範圍取端點
 export const CURVES = {
@@ -35,7 +40,6 @@ export const CURVES = {
   completion: [[50, 0], [80, 60], [95, 100]],
   rpeGap: [[0, 100], [1, 80], [2, 50], [3, 20], [4, 0]],
   fade: [[2, 100], [5, 50], [8, 0]],
-  load: [[1.1, 100], [1.3, 60], [1.5, 30], [1.8, 0]],
   hrvZ: [[-1.5, 0], [-1, 50], [-0.5, 100]],
   rhrDelta: [[2, 100], [5, 50], [10, 0]],
 };
@@ -55,7 +59,7 @@ export const CAPS = {
   oneFive: { limit: 59, reason: '疲勞或痠痛是 5 分' },
   twoDomainsLow: { limit: 59, reason: '兩個以上領域低於一半' },
   oneDomainLow: { limit: 79, reason: '一個領域低於一半' },
-  muchWorse: { limit: 79, reason: '晨間題目明顯變差' },
+  muchWorse: { limit: 79, reason: '練前題目明顯變差' },
   chronicFatigue: { limit: 79, reason: '連續 7 天疲勞 4 分以上，需約談' },
 };
 
@@ -76,13 +80,13 @@ export const CONFIDENCE_LEVELS = [
 export const REQUIREMENTS = {
   sessionMaxAgeDays: 4,
   fadeMinReps: 4,
-  loadMinDays: 28,
-  loadMinCoverage: 0.7,
   hrvMinWeek: 3,
   hrvMinBaseline: 14,
   rhrMinBaseline: 7,
 };
 export const ALTERNATIVE_ACTION = '替代課表（避開疼痛部位）';
+export const BONE_ACTION = '先暫停跑跳，請教練或防護員確認骨痛';
+export const ASK_FIRST_ACTION = '先和選手確認，再決定是否減量';
 
 export function readCurve(points, value) {
   const x = num(value);
@@ -96,8 +100,8 @@ export function readCurve(points, value) {
   return points[points.length - 1][1];
 }
 
-/** 晨間單題：固定標準與個人平常（中位數）混合；滿 14 天才開始看個人 */
-export function scoreMorningItem(today, median, baselineDays) {
+/** 練前單題：固定標準與個人平常（中位數）混合；滿 14 天才開始看個人 */
+export function scorePreItem(today, median, baselineDays) {
   const answer = num(today);
   if (answer === null || answer < 1 || answer > 5) return null;
   const absolute = readCurve(CURVES.absolute, answer);
@@ -107,13 +111,13 @@ export function scoreMorningItem(today, median, baselineDays) {
   return absolute * (1 - personalShare) + readCurve(CURVES.relative, answer - usual) * personalShare;
 }
 
-function itemPercents({ morning, baseline, days, session, load, device }) {
+function itemPercents({ pre, baseline, days, session, device }) {
   const pct = {};
-  for (const key of MORNING_KEYS) {
-    pct[key] = morning.isToday ? scoreMorningItem(morning[key], baseline[key], days) : null;
+  for (const key of PRE_KEYS) {
+    pct[key] = pre.isToday ? scorePreItem(pre[key], baseline[key], days) : null;
   }
   // 睡眠品質與時數是同一件事，只算一次，取較低者
-  const hours = morning.isToday ? readCurve(CURVES.sleepHours, morning.sleepHours) : null;
+  const hours = pre.isToday ? readCurve(CURVES.sleepHours, pre.sleepHours) : null;
   if (hours !== null && pct.sleep !== null) pct.sleep = Math.min(pct.sleep, hours);
 
   const age = num(session.ageDays);
@@ -124,10 +128,6 @@ function itemPercents({ morning, baseline, days, session, load, device }) {
   pct.completion = sessionFresh && ownChoice ? readCurve(CURVES.completion, session.completionPct) : null;
   pct.rpeGap = sessionFresh && rpe !== null && expected !== null ? readCurve(CURVES.rpeGap, rpe - expected) : null;
   pct.fade = sessionFresh && num(session.sameReps) >= REQUIREMENTS.fadeMinReps ? readCurve(CURVES.fade, session.fadePct) : null;
-  pct.load =
-    num(load.days) >= REQUIREMENTS.loadMinDays && num(load.coverage) >= REQUIREMENTS.loadMinCoverage
-      ? readCurve(CURVES.load, load.weekRatio)
-      : null;
   pct.hrv =
     num(device.hrvIn7d) >= REQUIREMENTS.hrvMinWeek && num(device.hrvBaseN) >= REQUIREMENTS.hrvMinBaseline
       ? readCurve(CURVES.hrvZ, device.hrvZ)
@@ -136,22 +136,22 @@ function itemPercents({ morning, baseline, days, session, load, device }) {
   return pct;
 }
 
-function collectCaps({ morning, baseline, days, painSeverity, painMajor, lowDomains, chronicFatigue }) {
+function collectCaps({ pre, baseline, days, painSeverity, painMajor, lowDomains, chronicFatigue }) {
   const caps = [];
   const add = (rule, reason = rule.reason) => caps.push({ limit: rule.limit, reason });
   if (painMajor) add(CAPS.painMajor);
   else if (painSeverity > 0) add(CAPS.painMinor);
 
-  const fives = [morning.fatigue, morning.soreness].filter((v) => num(v) === 5).length;
+  const fives = [pre.fatigue, pre.soreness].filter((v) => num(v) === 5).length;
   if (fives === 2) add(CAPS.bothFive);
   else if (fives === 1) add(CAPS.oneFive);
 
   if (lowDomains.length >= 2) add(CAPS.twoDomainsLow);
   else if (lowDomains.length === 1) add(CAPS.oneDomainLow, `${DOMAIN_LABELS[lowDomains[0]]}低於一半`);
 
-  const muchWorse = MORNING_KEYS.filter((key) => {
+  const muchWorse = PRE_KEYS.filter((key) => {
     const usual = num(baseline[key]);
-    return days >= 14 && usual !== null ? morning[key] - usual >= 2 : morning[key] >= 4;
+    return days >= 14 && usual !== null ? pre[key] - usual >= 2 : pre[key] >= 4;
   });
   if (muchWorse.length) add(CAPS.muchWorse, `${muchWorse.map((k) => ITEMS[k].label).join('、')}明顯變差`);
   if (chronicFatigue) add(CAPS.chronicFatigue);
@@ -160,16 +160,38 @@ function collectCaps({ morning, baseline, days, painSeverity, painMajor, lowDoma
 
 const bandOf = (score) => BANDS.find((b) => score >= b.min);
 
-export function scoreStatus(input = {}, points = null) {
-  const morning = input.morning || {};
+/** 計分。臨界檢查會再算幾次鄰近答案，所以和單次計算分開 */
+export function scoreStatus(input = {}) {
+  const result = scoreOnce(input);
+  return { ...result, borderline: result.score === null ? [] : findBorderline(input, result.band) };
+}
+
+/**
+ * 1–5 分的單題問卷本來就會有誤差。任一題只要差 1 級，建議就會在「照課表」與「減量／恢復」之間改變時，列為臨界。
+ */
+function findBorderline(input, band) {
+  const cut = (b) => b === 'C' || b === 'D';
+  const out = [];
+  for (const key of PRE_KEYS) {
+    for (const step of [-1, 1]) {
+      const value = num(input.pre[key]) + step;
+      if (value < 1 || value > 5) continue;
+      const other = scoreOnce({ ...input, pre: { ...input.pre, [key]: value } });
+      if (cut(other.band) !== cut(band)) out.push({ key, label: ITEMS[key].label, value, band: other.band });
+    }
+  }
+  return out;
+}
+
+function scoreOnce(input) {
+  const pre = input.pre || {};
   const baseline = input.baseline || {};
   const days = num(baseline.days) ?? 0;
   const pct = itemPercents({
-    morning,
+    pre,
     baseline,
     days,
     session: input.session || {},
-    load: input.load || {},
     device: input.device || {},
   });
 
@@ -177,7 +199,7 @@ export function scoreStatus(input = {}, points = null) {
   const domains = {};
   for (const [key, def] of Object.entries(ITEMS)) {
     if (pct[key] === null || pct[key] === undefined) continue;
-    const max = points?.[key] ?? def.points;
+    const max = def.points;
     const got = (max * pct[key]) / 100;
     items.push({ key, label: def.label, domain: def.domain, got: Number(got.toFixed(1)), max, pct: Math.round(pct[key]) });
     domains[def.domain] = domains[def.domain] || { got: 0, max: 0 };
@@ -187,25 +209,26 @@ export function scoreStatus(input = {}, points = null) {
   const total = (key, skip) =>
     Object.entries(domains).reduce((sum, [d, v]) => (d === skip ? sum : sum + v[key]), 0);
   const available = total('max');
-  // 負荷趨勢的證據較弱：只計分，不觸發上限
-  const lowDomains = Object.keys(domains).filter((d) => d !== 'C' && domains[d].got / domains[d].max < 0.5);
+  const lowDomains = Object.keys(domains).filter((d) => domains[d].got / domains[d].max < 0.5);
   const base = { version: STATUS_SCORE_VERSION, items, domains, lowDomains, available, caps: [], confidence: null, score: null };
 
   if (input.redFlag) return { ...base, band: 'STOP', action: '停止跑跳，轉介防護員' };
+  // 青少年的痛感高低看不出骨骼傷勢輕重，所以不看分數，一律先確認
+  if (input.bonePain) return { ...base, band: 'BONE', action: BONE_ACTION };
 
   const painSeverity = num(input.pain?.severity) ?? 0;
   const painMajor = painSeverity >= 4 || input.pain?.affectsMovement === true;
   const hasPain = painSeverity > 0 || painMajor;
-  const complete = MORNING_KEYS.every((key) => pct[key] !== null) && input.painAnswered === true;
+  const complete = PRE_KEYS.every((key) => pct[key] !== null) && input.painAnswered === true;
   if (!complete) {
     return hasPain
       ? { ...base, band: 'PAIN', action: ALTERNATIVE_ACTION }
-      : { ...base, band: 'UNKNOWN', action: '請先完成今日回報；高強度課由教練確認' };
+      : { ...base, band: 'UNKNOWN', action: '請先填練前問卷；高強度課由教練確認' };
   }
 
   const raw = (total('got') / available) * 100;
   const caps = collectCaps({
-    morning,
+    pre,
     baseline,
     days,
     painSeverity,
@@ -222,6 +245,7 @@ export function scoreStatus(input = {}, points = null) {
   let action = bandAction;
   if (hasPain) action = ALTERNATIVE_ACTION;
   else if (stage >= 1 && stage <= 4) action = `依傷後回歸第 ${stage} 階段`;
+  else if ((band === 'C' || band === 'D') && !domains.B) action = ASK_FIRST_ACTION;
   else if (confidence === 'low' && (band === 'C' || band === 'D')) action += '（資料少，由教練確認）';
 
   return { ...base, raw: Number(raw.toFixed(1)), score, band, action, confidence, caps };

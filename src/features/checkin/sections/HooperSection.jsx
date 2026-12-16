@@ -4,14 +4,14 @@ import { hooperTotalOf } from '../checkinModel';
 import { SectionHead, FieldError } from './formAtoms';
 import { useCopy } from '../../site-copy/useCopy';
 
-export default function HooperSection({ draft, patch, errors, showErrors }) {
+export default function HooperSection({ draft, patch, errors, showErrors, step = '2', title }) {
   const t = useCopy();
   const total = hooperTotalOf(draft);
   const setScore = (key, value) => patch({ hooper: { ...draft.hooper, [key]: value } });
 
   return (
     <section className="space-y-4">
-      <SectionHead step="2" title={t('athlete.checkin.step2Title')} required hint={t('athlete.checkin.step2Hint')} />
+      <SectionHead step={step} title={title || t('athlete.checkin.step2Title')} required hint={t('athlete.checkin.step2Hint')} />
 
       <div className="grid max-w-[540px] grid-cols-1 gap-3 sm:grid-cols-2">
         {HOOPER_ITEMS.map((item) => {

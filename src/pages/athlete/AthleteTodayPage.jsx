@@ -7,6 +7,7 @@ import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
 import { useApp } from '../../contexts/AppContext';
 import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkoutCard';
 import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
+import PreCheckCard from '../../components/athlete/PreCheckCard';
 import CheckinFeedbackCard from '../../components/athlete/CheckinFeedbackCard';
 import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
 import AthleteGearCard from '../../features/gear/AthleteGearCard';
@@ -85,6 +86,8 @@ export default function AthleteTodayPage() {
           onClose={() => setFeedbackOpen(false)}
         />
       )}
+
+      <PreCheckCard athlete={currentAthlete} today={todayIso} />
 
       <div className={`field-sheet px-4 py-3 ${TONE_CARD[pacingTone.tone] || TONE_CARD.ink}`}>
         <div className="text-sm font-bold">{pacingTone.headline}</div>

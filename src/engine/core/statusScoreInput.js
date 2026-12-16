@@ -1,13 +1,12 @@
 /**
  * 把 App 現有資料整理成今日狀態分的輸入。找不到就留空，不補值。
- * 目前沒有「預定趟數／預期強度」，所以上一堂反應（B）不會計分，信心會停在「低」。
+ * 目前沒有「預定趟數／預期強度」，所以上一堂反應（B）不會計分，信心會停在「低」，
+ * 而且 C、D 等級只會請教練先問選手，不會直接建議減量。
  */
 import { addDaysToDateKey } from '../../utils/taipeiDate';
 import { toNumberOrNull as num } from '../../utils/nullableNumber';
 import { collectMorningReadings } from './hrvMonitor';
-import { hasSessionRpe, mergeTrainingSessions, summarizeRpeCoverage } from './sessionMerge';
-
-const dateOf = (log) => String(log?.date || '').slice(0, 10);
+import { boneCheckEntries } from '../../features/pain/painModel';
 
 function median(values) {
   if (!values.length) return null;
@@ -17,17 +16,12 @@ function median(values) {
 }
 const mean = (values) => values.reduce((s, v) => s + v, 0) / values.length;
 
-/** 每個日期一筆完整四題；同一天回報兩次取最後一筆 */
-function answersByDate(logs) {
+/** 今天以前的練前問卷，每天一筆；四題不全的不採用。練後才答的四題不能混進來當「平常」 */
+function answersByDate(preChecks) {
   const map = new Map();
-  for (const l of logs) {
-    const answers = {
-      fatigue: num(l.hooperFatigue),
-      soreness: num(l.doms),
-      sleep: num(l.hooperSleep),
-      stress: num(l.hooperStress),
-    };
-    if (Object.values(answers).every((v) => v !== null)) map.set(dateOf(l), answers);
+  for (const c of preChecks) {
+    const answers = { fatigue: num(c.fatigue), soreness: num(c.doms), sleep: num(c.sleep), stress: num(c.stress) };
+    if (Object.values(answers).every((v) => v !== null)) map.set(c.date, answers);
   }
   return map;
 }
@@ -42,24 +36,6 @@ function buildBaseline(answers, today) {
     soreness: pick('soreness'),
     sleep: pick('sleep'),
     stress: pick('stress'),
-  };
-}
-
-function buildLoad(sessions, today) {
-  const dated = sessions.filter((l) => dateOf(l) && dateOf(l) <= today);
-  if (!dated.length) return {};
-  const first = dated.reduce((min, l) => (dateOf(l) < min ? dateOf(l) : min), today);
-  const weekFrom = addDaysToDateKey(today, -6);
-  const from = addDaysToDateKey(today, -27);
-  const sum = (a, b) =>
-    dated
-      .filter((l) => dateOf(l) >= a && dateOf(l) <= b && hasSessionRpe(l))
-      .reduce((s, l) => s + num(l.cr10) * (num(l.durationMin) || 0), 0);
-  const prior = sum(from, addDaysToDateKey(weekFrom, -1)) / 3;
-  return {
-    days: first <= from ? 28 : 0,
-    coverage: summarizeRpeCoverage(dated, { fromKey: from, toKey: today }).ratio,
-    weekRatio: prior > 0 ? sum(weekFrom, today) / prior : null,
   };
 }
 
@@ -101,11 +77,11 @@ function isChronicFatigue(answers, todayFatigue, today) {
  * painEntries：今天的痛點；painLoaded：痛點資料有沒有成功讀到。
  * 回傳 { input, missing }；missing 是給教練看的「為什麼沒有分數」。
  */
-export function buildStatusInput({ athlete, sessions = null, painEntries = [], painLoaded = true, redFlag = false, today }) {
-  const rows = sessions || mergeTrainingSessions(athlete.trainingLog);
+export function buildStatusInput({ athlete, painEntries = [], painLoaded = true, redFlag = false, today }) {
   const logs = Array.isArray(athlete.trainingLog) ? athlete.trainingLog : [];
-  const answers = answersByDate(logs);
-  const check = athlete.todayCheck?.date === today ? athlete.todayCheck : null;
+  const answers = answersByDate(athlete.preChecks || []);
+  const todays = athlete.todayCheck?.date === today ? athlete.todayCheck : null;
+  const check = todays?.timing === 'pre' ? todays : null;
   const severity = painEntries.length ? Math.max(...painEntries.map((e) => num(e.nrs) ?? 0)) : null;
 
   // 說有不適卻沒有痛點明細，代表明細沒送到，不能當成不痛
@@ -114,35 +90,30 @@ export function buildStatusInput({ athlete, sessions = null, painEntries = [], p
 
   let missing = '';
   if (athlete.todayCheck === undefined) missing = '今日身體檢核讀取失敗';
-  else if (!check) missing = '今天還沒回報';
+  else if (!check) missing = todays ? '只有練後回報，不能用來決定今天的課表' : '今天還沒填練前問卷';
   else if (!painLoaded) missing = '痛點資料讀取失敗';
   else if (detailMissing) missing = '回報有不適，但痛點明細沒有送到';
   else if (!painAnswered) missing = '沒有回答疼痛題';
   else if (['fatigue', 'doms', 'sleep', 'stress'].some((k) => num(check[k]) === null)) missing = '四題沒有填完';
 
-  const sleepHours = logs
-    .filter((l) => dateOf(l) === today && num(l.sleepHours) > 0)
-    .map((l) => num(l.sleepHours))
-    .pop();
-
   return {
     missing,
     input: {
-      morning: check
+      pre: check
         ? {
             isToday: true,
             fatigue: num(check.fatigue),
             soreness: num(check.doms),
             sleep: num(check.sleep),
             stress: num(check.stress),
-            sleepHours: sleepHours ?? null,
+            sleepHours: num(check.sleepHours),
           }
         : { isToday: false },
       baseline: buildBaseline(answers, today),
-      load: buildLoad(rows, today),
       device: buildDevice(athlete, logs, today),
       pain: severity !== null ? { severity } : null,
       painAnswered,
+      bonePain: boneCheckEntries(painEntries).length > 0,
       redFlag,
       rtpStage: athlete.specialtyMetrics?.rtp?.stage ?? null,
       chronicFatigue: isChronicFatigue(answers, check?.fatigue, today),

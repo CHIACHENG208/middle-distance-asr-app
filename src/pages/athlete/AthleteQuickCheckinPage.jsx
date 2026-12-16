@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { ClipboardCheck, FileText, Lock, Upload } from 'lucide-react';
+import { ClipboardCheck, Upload } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { detectHasWearableData } from '../../engine/loadEngine';
 import CheckinForm from '../../features/checkin/CheckinForm';
+import ConsentLockNotice from '../../features/checkin/ConsentLockNotice';
 import { useCopy } from '../../features/site-copy/useCopy';
 
 // 選手回報頁：標題、同意書狀態與 CSV 匯入在這裡，表單本體在 features/checkin
@@ -19,24 +19,7 @@ export default function AthleteQuickCheckinPage() {
     <div className="field-sheet overflow-hidden">
       <div className="track-lane-bar" />
       <div className="space-y-6 p-4 sm:p-6">
-        {isConsentLocked && (
-          <div className="p-3.5 rounded-xs bg-sand-tint border-l-4 border-track text-xs space-y-1.5">
-            <div className="font-bold text-track flex items-center gap-1.5">
-              <Lock className="w-4 h-4 shrink-0" />
-              <span>尚未完成「法定代理人同意書」登錄，生理與訓練不適回報暫時鎖定</span>
-            </div>
-            <p className="text-ink leading-relaxed">
-              依《個人資料保護法》與《民法》未成年保護規定，您仍可正常查閱今日課表與本週排程；繳回紙本家長同意書並由教練登錄後，即可開啟每日回報功能。
-            </p>
-            <Link
-              to="/legal"
-              className="inline-flex items-center gap-1 font-bold text-ink underline hover:text-track"
-            >
-              <FileText className="w-3.5 h-3.5 text-track" />
-              檢視與列印法定代理人同意書範本
-            </Link>
-          </div>
-        )}
+        {isConsentLocked && <ConsentLockNotice />}
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
           <div>

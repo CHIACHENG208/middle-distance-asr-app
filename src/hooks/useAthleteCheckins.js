@@ -41,6 +41,9 @@ import {
   buildNewAthleteDraft,
 } from '../features/checkin/checkinPayloadBuilder';
 import { reportCloudWriteFailure } from '../services/cloudWriteMonitor';
+import { evaluateLocalRedFlags } from '../engine/core/youthSafety';
+import { computeCheckinTriage } from '../features/checkin/checkinTriage';
+import { applyCheckToAthlete, buildPreCheckRow } from '../features/checkin/dailyChecks';
 
 export function useAthleteCheckins({
   initialCompletedSessions = {},
@@ -216,6 +219,43 @@ export function useAthleteCheckins({
     [athletes, setAthletes, onQueueChanged, showToast, isAthleteSession]
   );
 
+  /** 練前問卷：只寫每日身體檢核，不建立訓練紀錄 */
+  const submitPreCheck = useCallback(
+    async (athleteId, draft) => {
+      const target = athletes.find((a) => a.id === athleteId);
+      if (!target) return;
+      const flagEval = evaluateLocalRedFlags(draft.hasPain ? draft.redflags : {});
+      const triage = computeCheckinTriage({ hasHardOverride: flagEval.hasHardOverride, hooper: draft.hooper });
+      const row = buildPreCheckRow(draft, { ...triage, overrideAction: flagEval.overrideAction });
+      setAthletes((prev) => prev.map((a) => (a.id === athleteId ? applyCheckToAthlete(a, row) : a)));
+
+      if (isSupabaseConfigured && isUuid(athleteId)) {
+        try {
+          await saveDailyRedFlagLog(athleteId, row);
+        } catch (err) {
+          if (err?.code === '42501') {
+            // 缺少有效同意書，重送也不會成功
+            showToast(describeRedflagSaveFailure(flagEval, true), 'error');
+            return;
+          }
+          enqueueOfflineMutation({ type: 'precheck', athleteId, row });
+          onQueueChanged?.();
+          showToast(
+            flagEval.hasHardOverride
+              ? '訊號不穩，不適回報尚未送到雲端，請直接當面告訴教練'
+              : '目前訊號不穩，練前問卷已暫存，恢復網路會自動補送',
+            flagEval.hasHardOverride ? 'error' : 'info'
+          );
+          return;
+        }
+      }
+      showToast(
+        flagEval.hasHardOverride ? '已記錄身體不適，今天先不要跑跳，並請當面告訴教練' : '練前問卷已送出，教練會看到'
+      );
+    },
+    [athletes, setAthletes, onQueueChanged, showToast]
+  );
+
   const importAthleteCsvLogs = useCallback(
     async (athleteId, csvText) => {
       const target = athletes.find((a) => a.id === athleteId);
@@ -248,6 +288,7 @@ export function useAthleteCheckins({
     isSessionCompleted,
     registerNewAthlete,
     submitAthleteCheckin,
+    submitPreCheck,
     importAthleteCsvLogs,
   };
 }

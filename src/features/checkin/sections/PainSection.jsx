@@ -10,7 +10,7 @@ import { SectionHead, FieldError } from './formAtoms';
 import { useCopy } from '../../site-copy/useCopy';
 
 // 步驟 3：有沒有局部不適。有的話，可以逐一記錄部位、痛感、程度與時機
-export default function PainSection({ draft, patch, errors, showErrors }) {
+export default function PainSection({ draft, patch, errors, showErrors, step = '3' }) {
   const t = useCopy();
   const { hasPain, redflags, painEntries } = draft;
   const flagEval = evaluateLocalRedFlags(redflags);
@@ -40,7 +40,7 @@ export default function PainSection({ draft, patch, errors, showErrors }) {
 
   return (
     <section className="space-y-4">
-      <SectionHead step="3" title={t('athlete.checkin.step3Title')} required hint={t('athlete.checkin.step3Hint')} />
+      <SectionHead step={step} title={t('athlete.checkin.step3Title')} required hint={t('athlete.checkin.step3Hint')} />
 
       <div role="radiogroup" aria-label="局部不適" className="grid max-w-[540px] grid-cols-2 gap-3">
         <AnswerButton active={hasPain === false} onClick={() => answer(false)}>{t('athlete.checkin.noPain')}</AnswerButton>

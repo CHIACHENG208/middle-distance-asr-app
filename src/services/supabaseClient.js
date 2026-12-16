@@ -3,6 +3,7 @@ import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroup
 import { JUMP_WORKOUTS } from '../data/jumpWorkouts';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import { parseTimeToSec } from '../engine/physiology';
+import { mergeDailyCheck, toDbFields } from '../features/checkin/dailyChecks';
 import { toNumberOrNull } from '../utils/nullableNumber';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
@@ -1016,15 +1017,26 @@ export async function saveDailyRedFlagLog(
   } = {}
 ) {
   if (!supabase || !isUuid(athleteId)) return null;
-  const row = {
-    athlete_id: athleteId,
-    log_date: logDate,
-    hooper_raw: hooperRaw || {},
-    hooper_total: toNumberOrNull(hooperTotal),
-    redflags: redflags || {},
-    triage_level: ['green', 'yellow', 'red'].includes(triageLevel) ? triageLevel : 'green',
-    override_action: overrideAction || null,
-  };
+  // 每天只有一列，練前與練後會各寫一次：先讀再合併，避免練後蓋掉練前的答案或警訊
+  const { data: existing, error: readError } = await supabase
+    .from('daily_redflag_logs')
+    .select('hooper_raw, hooper_total, redflags, triage_level, override_action')
+    .eq('athlete_id', athleteId)
+    .eq('log_date', logDate)
+    .is('deleted_at', null)
+    .maybeSingle();
+  if (readError) {
+    if (isSchemaMissingError(readError)) return null;
+    throw readError;
+  }
+  const incoming = toDbFields({
+    hooperRaw,
+    hooperTotal: toNumberOrNull(hooperTotal),
+    redflags,
+    triageLevel,
+    overrideAction,
+  });
+  const row = { athlete_id: athleteId, log_date: logDate, ...mergeDailyCheck(existing, incoming) };
   const { data, error } = await supabase
     .from('daily_redflag_logs')
     .upsert(row, { onConflict: 'athlete_id,log_date' })
@@ -1038,22 +1050,30 @@ export async function saveDailyRedFlagLog(
 }
 
 /**
- * 讀取近 7 天的每日身體檢核（四題、疼痛題、身體警訊）。
+ * 讀取近 60 天的每日身體檢核（四題、疼痛題、身體警訊）；練前問卷的個人平常值需要 28 天以上。
  * 選手帳號不能改 athletes 列，警訊只寫在這張表；教練端一定要讀這裡才看得到。
  */
-export async function fetchRecentDailyChecks(days = 7) {
+export async function fetchRecentDailyChecks(days = DEFAULT_TEAM_LOG_LOOKBACK_DAYS) {
   if (!supabase) return [];
-  const { data, error } = await supabase
-    .from('daily_redflag_logs')
-    .select('athlete_id, log_date, hooper_raw, redflags, triage_level')
-    .gte('log_date', addDaysToDateKey(todayTaipei(), -(days - 1)))
-    .is('deleted_at', null)
-    .order('log_date', { ascending: true });
-  if (error) {
-    if (isSchemaMissingError(error)) return [];
-    throw error;
+  const from = addDaysToDateKey(todayTaipei(), -(days - 1));
+  const PAGE = 900; // Supabase 單次最多 1000 列；49 人 × 60 天會超過，必須分頁
+  const rows = [];
+  for (let page = 0; ; page += 1) {
+    const { data, error } = await supabase
+      .from('daily_redflag_logs')
+      .select('athlete_id, log_date, hooper_raw, redflags, triage_level')
+      .gte('log_date', from)
+      .is('deleted_at', null)
+      .order('log_date', { ascending: false })
+      .order('athlete_id', { ascending: true })
+      .range(page * PAGE, (page + 1) * PAGE - 1);
+    if (error) {
+      if (isSchemaMissingError(error)) return [];
+      throw error;
+    }
+    rows.push(...(data || []));
+    if (!data || data.length < PAGE) return rows;
   }
-  return data || [];
 }
 
 export async function fetchSyncAuditLogs(athleteId = null, limit = 10) {

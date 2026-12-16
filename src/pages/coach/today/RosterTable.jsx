@@ -91,14 +91,8 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
       </td>
 
       <td className="px-3 py-2.5">
-        {checkedIn ? (
-          <span className="inline-flex items-center gap-1 font-bold text-turf">
-            <Check className="h-3.5 w-3.5" />
-            已回報
-          </span>
-        ) : (
-          <span className="font-bold text-muted">未回報</span>
-        )}
+        <ReportStatus label="練前" done={row.preChecked} />
+        <ReportStatus label="練後" done={checkedIn} />
         {row.painEntries?.length > 0 && (
           <div className="mt-0.5 text-[0.6875rem] font-bold text-track">痛點 {row.painEntries.length} 處</div>
         )}
@@ -153,6 +147,16 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
         </button>
       </td>
     </tr>
+  );
+}
+
+function ReportStatus({ label, done }) {
+  return (
+    <div className={`flex items-center gap-1 whitespace-nowrap font-bold ${done ? 'text-turf' : 'text-muted'}`}>
+      {done && <Check className="h-3.5 w-3.5" />}
+      {label}
+      {done ? '已填' : '未填'}
+    </div>
   );
 }
 

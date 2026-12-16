@@ -4,6 +4,8 @@
  * 並在恢復連線 (online) 或重新開啟 App 時自動補送，且防止 refreshFromCloud 覆蓋未同步回報。
  */
 
+import { applyCheckToAthlete } from '../features/checkin/dailyChecks';
+
 const QUEUE_KEY = 'mdjh_offline_mutation_queue_v1';
 
 export function readOfflineQueue() {
@@ -48,8 +50,14 @@ export function enqueueOfflineMutation(mutation) {
 /**
  * 將尚未補送成功的本機回報紀錄合併回雲端選手列表，避免 refreshFromCloud 洗掉離線資料
  */
-export function mergePendingCheckinsIntoAthletes(athletes = [], queue = readOfflineQueue()) {
-  if (!Array.isArray(queue) || queue.length === 0) return athletes;
+export function mergePendingCheckinsIntoAthletes(cloudAthletes = [], queue = readOfflineQueue()) {
+  if (!Array.isArray(queue) || queue.length === 0) return cloudAthletes;
+  // 尚未送出的練前問卷先套回本機，重新整理後才不會又叫選手重填
+  const athletes = cloudAthletes.map((ath) =>
+    queue
+      .filter((item) => item.type === 'precheck' && item.athleteId === ath.id)
+      .reduce((acc, item) => applyCheckToAthlete(acc, item.row), ath)
+  );
   const checkinsByAth = new Map();
   const redflagsByAth = new Map();
   for (const item of queue) {

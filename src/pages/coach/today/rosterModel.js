@@ -4,7 +4,7 @@ import { computeWeeklyCompliance } from '../../../engine/analyticsEngine';
 import { evaluateQualifyingGap } from '../../../engine/seasonEngine';
 import { scoreStatus } from '../../../engine/core/statusScore';
 import { buildStatusInput } from '../../../engine/core/statusScoreInput';
-import { coachAttentionReasons } from '../../../features/pain/painModel';
+import { applyPainToAction, coachAttentionReasons } from '../../../features/pain/painModel';
 
 // E1：以「每天一個行動建議」為準；轉介、改課表、減量才列入需要留意（「留意狀況」不列，避免警示疲勞）
 const ATTENTION_ACTIONS = new Set(['refer', 'confirm', 'modify', 'reduce']);
@@ -94,7 +94,6 @@ export function buildRosterRows(snapshots, options) {
       const painEntries = painByAthlete.get(athlete.id) || [];
       const status = buildStatusInput({
         athlete,
-        sessions: snap.phys.sessions,
         painEntries,
         painLoaded,
         redFlag: Boolean(snap.phys.orchestratedReadiness?.isHardOverride),
@@ -107,6 +106,7 @@ export function buildRosterRows(snapshots, options) {
         painEntries,
         attention: isAttentionRow(snap, painEntries),
         reason: attentionReason(snap, painEntries),
+        preChecked: athlete.todayCheck?.date === today && athlete.todayCheck.timing === 'pre',
         checkedIn: hasCheckedInToday(athlete, today),
         compliance: computeWeeklyCompliance(sheet, athlete.trainingLog, athlete, workouts, weekStart),
         qualGap: evaluateQualifyingGap({

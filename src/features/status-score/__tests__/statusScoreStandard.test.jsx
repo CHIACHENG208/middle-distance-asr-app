@@ -19,8 +19,8 @@ describe('名詞說明：今日狀態分評分標準', () => {
     Object.values(ITEMS).forEach((i) => expect(html).toContain(i.label));
     BANDS.forEach((b) => expect(html).toContain(b.action));
     Object.values(CAPS).forEach((c) => expect(html).toContain(c.reason));
-    expect(html).toContain('基本 100 分，手錶另加 20 分');
-    expect(html).toContain('結果是 51 分');
+    expect(html).toContain('基本 90 分，手錶另加 20 分');
+    expect(html).toContain('結果是 46 分');
     expect(html).not.toMatch(/undefined|NaN/);
   });
 

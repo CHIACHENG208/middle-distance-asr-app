@@ -6,6 +6,7 @@ import {
   normalizeAthleteTelemetry,
 } from '../../engine/metricsEngine';
 import { evaluateLocalRedFlags } from '../../engine/core/youthSafety';
+import { applyCheckToAthlete } from './dailyChecks';
 import { toNumberOrNull } from '../../utils/nullableNumber';
 import { todayTaipei } from '../../utils/taipeiDate';
 import {
@@ -147,16 +148,8 @@ export function buildAthleteCheckinMutation(target, payload) {
     hooper: submittedHooper,
   });
 
-  const logDate = payload.date || todayTaipei();
-  const updated = normalizeAthleteTelemetry({
+  const normalized = normalizeAthleteTelemetry({
     ...target,
-    ...(hasRedflagsPayload ? { redflags: nextRedflags } : {}),
-    todayCheck: {
-      date: logDate,
-      ...submittedHooper,
-      hasPain: typeof payload.hasPain === 'boolean' ? payload.hasPain : null,
-      redflags: nextRedflags,
-    },
     trainingLog: [...(target.trainingLog || []), newLog],
     gear: nextGear,
     hooper: nextHooper,
@@ -180,6 +173,7 @@ export function buildAthleteCheckinMutation(target, payload) {
   const redflagPayload = {
     logDate: newLog.date,
     hooperRaw: {
+      timing: 'post',
       sleep: submittedHooper.sleep,
       fatigue: submittedHooper.fatigue,
       doms: submittedHooper.doms,
@@ -192,6 +186,8 @@ export function buildAthleteCheckinMutation(target, payload) {
     triageLevel,
     overrideAction: redflagEval.overrideAction || null,
   };
+
+  const updated = applyCheckToAthlete(normalized, redflagPayload);
 
   const wellnessSnapshot = {
     hrvMs: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : null,

@@ -15,9 +15,11 @@ import {
   computeExternalLoad,
   createDraft,
   validateDraft,
+  withPreAnswers,
 } from './checkinModel';
 import TrainingSection from './sections/TrainingSection';
 import HooperSection from './sections/HooperSection';
+import PreAnsweredSection from './sections/PreAnsweredSection';
 import PainSection from './sections/PainSection';
 import ExternalLoadSection from './sections/ExternalLoadSection';
 import ExtrasSection from './sections/ExtrasSection';
@@ -39,7 +41,9 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
   const shoeOptions = appConfig.shoe_options || [];
   const { rows: athleteGear, addShoe } = useAthleteGear(athlete?.id);
 
-  const [draft, setDraft] = useState(() => createDraft({ athlete, today: todayTaipei() }));
+  const [rawDraft, setDraft] = useState(() => createDraft({ athlete, today: todayTaipei() }));
+  const draft = useMemo(() => withPreAnswers(rawDraft, athlete?.todayCheck), [rawDraft, athlete?.todayCheck]);
+  const preAnswered = draft !== rawDraft;
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -128,7 +132,11 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           showErrors={showErrors}
           plannedMinutes={plannedExternalRef?.plannedMinutes || 0}
         />
-        <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
+        {preAnswered ? (
+          <PreAnsweredSection hooper={draft.hooper} />
+        ) : (
+          <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
+        )}
         <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
         <ExternalLoadSection
           draft={draft}
