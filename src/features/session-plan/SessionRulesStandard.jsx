@@ -1,5 +1,6 @@
+import { EVENT_PROFILES, INDICATORS } from '../../engine/core/eventIndicators';
 import { formatRest } from '../../engine/core/sessionInsight';
-import { PACE_LIMITS, SESSION_RULES_VERSION, SESSION_TYPES, SOURCES, SUPPORT_RULES } from '../../engine/core/sessionRules';
+import { CONTRAST_REST_MIN, PACE_LIMITS, REST_LIMITS, SECONDARY_SHARE, SESSION_RULES_VERSION, SESSION_TYPES, SOURCES, SUPPORT_RULES } from '../../engine/core/sessionRules';
 
 const CONDITIONS = {
   acceleration: '60m 以內，該距離最佳的 95% 以上',
@@ -12,8 +13,10 @@ const CONDITIONS = {
   threshold: '約 MAS 的 78–88%',
   intensive_tempo: '短跑組，最佳的 75–88%',
   tempo: '短跑組，最佳的 60–75%',
+  strides: '教練標記為漸速跑的段落',
   easy: '比上面都慢',
 };
+const typeNames = (ids) => ids.map((id) => SESSION_TYPES[id]?.label || SUPPORT_RULES[id]?.shortLabel).filter(Boolean).join('、');
 const range = ([a, b], fmt = (x) => x) => (a === b ? fmt(a) : `${fmt(a)}–${fmt(b)}`);
 
 /** 名詞說明：課表怎麼判讀、休息怎麼算、哪些有依據 */
@@ -58,9 +61,44 @@ export default function SessionRulesStandard() {
             同一堂有重訓或跳躍時，取需要較久的：
             {Object.values(SUPPORT_RULES).map((r) => `${r.label} ${r.hours} 小時`).join('、')}。
           </li>
+          <li>高強度內容不到建議量下限的一半、又沒接近全力時，視為少量喚醒，24 小時後可再排。</li>
           <li>80m 以內用 100m 或 200m PB 設定時，起跑加速佔比大，不換算秒數，改看「比當天最快慢 3% 就停」。</li>
           <li>15 歲左右男生的趟間恢復和成人相近，所以不因年紀小縮短休息。</li>
         </ul>
+        <div>
+          <h4 className="font-bold">複合、變速、金字塔怎麼判讀</h4>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>每一段各自判讀，再算各類的總量。總量相對於建議量最高的是主要內容，達到下限 {SECONDARY_SHARE * 100}% 的列為次要。</li>
+            <li>段間休息 {REST_LIMITS.linkedSec} 秒以內或只是慢跑，視為連續一趟，另外看連起來是全力的幾 %。30 秒衝刺後，肌肉的快速能量約 1 分鐘才恢復一半。</li>
+            <li>平均每趟 {REST_LIMITS.shortWorkSec} 秒以內、休息和運動時間相近、{REST_LIMITS.shortMinReps} 趟以上，且比有氧速度快，歸為最大攝氧量的短間歇。</li>
+            <li>教練自己設定休息時，也看實際休息：600m 以內、1000m 以內比賽配速，休息達 {REST_LIMITS.longRestRatio} 倍以上偏乳酸生成；不到 {REST_LIMITS.productionMinRatio} 倍偏乳酸耐受。</li>
+            <li>同一堂有多個區塊時，列出全部內容，恢復時間取最長。大重量肌力或跳躍後接衝刺，建議隔 {CONTRAST_REST_MIN.join('–')} 分鐘；同堂練肌力與耐力，肌力先做對力量較有利。</li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-bold">各項目的參考指標</h4>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left">
+              <thead>
+                <tr className="border-b border-line text-muted">
+                  {['項目', '有氧供能', '重點課', '輔助課', '看哪些數據'].map((h) => <th key={h} className="py-1.5 pr-3 font-bold">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {EVENT_PROFILES.map((p) => (
+                  <tr key={p.id} className="border-b border-line align-top">
+                    <td className="py-1.5 pr-3 font-bold">{p.label}</td>
+                    <td className="whitespace-nowrap py-1.5 pr-3">{p.aerobic || '—'}</td>
+                    <td className="py-1.5 pr-3">{typeNames(p.core)}</td>
+                    <td className="py-1.5 pr-3">{typeNames(p.support)}</td>
+                    <td className="py-1.5 pr-3">{p.indicators.map((id) => INDICATORS[id].label).join('、')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-muted">有氧供能與速度儲備比的分界來自成人研究。重點課與輔助課的分法是依訓練回顧整理的設計值，跨欄與跳高沒有直接對應的文獻。</p>
+        </div>
         <div>
           <h4 className="font-bold">哪些有依據，哪些是設計值</h4>
           <ul className="list-disc space-y-1 pl-5">
@@ -68,7 +106,7 @@ export default function SessionRulesStandard() {
               取自文獻：多數趟休、單次總量與時數的範圍。對象多為成人菁英，國中生請從範圍前半開始。
             </li>
             <li>
-              設計值：在範圍內取哪個值、類型的分界、強節奏跑與輕鬆跑的範圍、無氧與最大攝氧量課的 48 小時、預期強度，以及 1500m 以上的速度衰退。
+              設計值：在範圍內取哪個值、類型的分界、複合課的合併與主次門檻、少量喚醒的 24 小時、上坡速度、強節奏跑與輕鬆跑的範圍、無氧與最大攝氧量課的 48 小時、預期強度，以及 1500m 以上的速度衰退。
             </li>
             <li>選手沒有兩項以上 PB 時，「是最佳的幾 %」只是估計。</li>
           </ul>

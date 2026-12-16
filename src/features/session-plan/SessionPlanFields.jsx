@@ -1,6 +1,9 @@
+import { eventFitOf } from '../../engine/core/eventIndicators';
 import { GOAL_OPTIONS } from '../../data/defaultWorkouts';
 
 const FIELD = 'h-9 w-full rounded-xs border border-line bg-surface px-2 font-mono font-bold text-ink';
+
+const FIT_TEXT = { core: '這些項目的重點課', support: '這些項目的輔助課', other: '這些項目用得較少' };
 
 function AutoTag({ manual, onReset }) {
   return manual ? (
@@ -13,7 +16,8 @@ function AutoTag({ manual, onReset }) {
 }
 
 /** 整堂課的預定趟數、預期強度與恢復時數；自動算好，教練可以改 */
-export default function SessionPlanFields({ insight, plan, manual, onChange }) {
+export default function SessionPlanFields({ insight, plan, manual, onChange, athletes = [] }) {
+  const fits = insight ? eventFitOf(insight.types, athletes) : [];
   const isManual = (key) => manual[key] !== undefined;
   const autoGoal = GOAL_OPTIONS.find((g) => g.id === insight?.goal);
   const mainManual = isManual('goal') || isManual('fatigueRisk');
@@ -21,8 +25,8 @@ export default function SessionPlanFields({ insight, plan, manual, onChange }) {
     <div className="space-y-2 rounded-xs border border-line bg-paper p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-bold text-ink">
-          整堂判讀：{insight?.primary?.label || '尚無法判讀'}
-          {insight?.plannedReps ? `，預定 ${insight.plannedReps} 趟` : ''}
+          整堂判讀：{insight?.label || '尚無法判讀'}
+          {insight?.plannedReps ? `，預定 ${insight.plannedReps} ${insight.plannedUnit}` : ''}
         </span>
         {mainManual && autoGoal && (
           <button
@@ -37,6 +41,15 @@ export default function SessionPlanFields({ insight, plan, manual, onChange }) {
           </button>
         )}
       </div>
+      {insight?.notes?.map((note) => <p key={note} className="text-[0.6875rem] font-bold text-sand">{note}</p>)}
+      {fits.length > 0 && (
+        <div className="space-y-0.5 text-[0.6875rem] text-ink">
+          {Object.entries(FIT_TEXT).map(([fit, text]) => {
+            const rows = fits.filter((f) => f.fit === fit);
+            return rows.length > 0 && <div key={fit}><strong>{text}</strong>：{rows.map((r) => `${r.label}（${r.count} 人）`).join('、')}</div>;
+          })}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-2.5">
         <label className="space-y-1">
           <span className="flex flex-wrap justify-between gap-1 text-[0.6875rem] text-muted">

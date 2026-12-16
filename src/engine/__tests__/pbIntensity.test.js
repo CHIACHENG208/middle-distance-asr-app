@@ -73,7 +73,7 @@ describe('PB 百分比強度', () => {
     expect(calculateWorkoutPrescription(ath(), saved).segments[0].repTarget).toBe('1:17.8');
 
     const noPb = ath({ id: 'b', name: '沒有成績', personalBests: [] });
-    expect(formatV2WorkoutForLine(saved, ath())).toContain('@ 90–90% 800m PB → 目標 1:17.8');
+    expect(formatV2WorkoutForLine(saved, ath())).toContain('@ 90% 800m PB → 目標 1:17.8');
     expect(formatV2WorkoutForLine(saved, noPb)).toContain('→ 缺 800m PB');
     expect(buildGroupPrescriptionMatrix(saved, [ath(), noPb]).rows.map((r) => r.values[0])).toEqual(['1:17.8', '缺 800m PB']);
     expect(listMissingPb(saved, [ath(), noPb])).toEqual([{ id: 'b', name: '沒有成績', reason: '缺 800m PB' }]);

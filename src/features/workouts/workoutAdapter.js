@@ -1,4 +1,6 @@
-import { formatRest } from '../../engine/core/sessionInsight';
+import { formatSeconds as formatRest, isStepped, reduceRunBlock, runText, setsOf, stepText, stepsOf } from '../../engine/core/runSteps';
+import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
+import { libraryBlocksOf } from './libraryBlocks';
 import { parseStrengthLines } from './workoutTextParser';
 
 const LEGACY_MODE_MAP = {
@@ -13,6 +15,9 @@ export function normalizeWorkoutToV2(workout) {
   if (!workout) return workout;
   if (workout.schemaVersion === 2 && Array.isArray(workout.blocks)) return workout;
 
+  const library = libraryBlocksOf(workout, DEFAULT_WORKOUTS);
+  if (library) return { ...workout, schemaVersion: 2, blocks: library, rainBackupWorkoutId: workout.rainBackupWorkoutId || '' };
+
   const segments = Array.isArray(workout.segments) ? workout.segments : [];
   const blocks = segments.map((seg, idx) => {
     const mappedType = LEGACY_MODE_MAP[seg.mode] || 'run';
@@ -25,7 +30,10 @@ export function normalizeWorkoutToV2(workout) {
         title: seg.label || '跑步處方',
         fatigueRule: 'reduce',
         runMode: 'standard',
+        unit: seg.unitType === 'time' ? 'time' : 'dist',
+        durationSec: seg.unitType === 'time' ? Number(seg.unitVal) || 0 : undefined,
         distanceM: seg.unitType === 'dist' ? Number(seg.unitVal) || 400 : 400,
+        restUnknown: true, // 舊格式只有文字說明，下面的秒數是預設值，不能拿來判讀
         sets: Number(workout.structure?.sets) || 1,
         reps: Number(workout.structure?.reps) || 4,
         repRestSec: 90,
@@ -121,21 +129,64 @@ export function normalizeWorkoutToV2(workout) {
   };
 }
 
+/** 休息說明；複合課逐段列出 */
+export function restTextOf(block) {
+  const setRest = setsOf(block) > 1 ? `組休 ${formatRest(block.setRestSec)}` : '';
+  if (!isStepped(block)) {
+    if (!(Number(block.reps) > 1)) return setRest || '連續跑';
+    return [`趟休 ${formatRest(block.repRestSec)}`, setRest].filter(Boolean).join(' / ');
+  }
+  const steps = stepsOf(block);
+  const rests = steps
+    .filter((s, i) => s.kind !== 'float' && s.restSec > 0 && (s.reps > 1 || i < steps.length - 1))
+    .map((s) => `${stepText(s)} 後${s.restFloat ? '慢跑' : '休'} ${formatRest(s.restSec)}`);
+  return [...rests, setRest].filter(Boolean).join(' / ') || '段間連續';
+}
+
 /** 儲存 v2 課表時同步反編譯出相容 segments[] 與 structure，確保週課表／備份檔／舊配速引擎零斷裂 */
+/** 整堂只有一段計時連續跑時的分鐘數 */
+function continuousMinsOf(blocks) {
+  const [b] = blocks;
+  if (blocks.length !== 1 || b.type !== 'run' || b.unit !== 'time' || isStepped(b)) return undefined;
+  return setsOf(b) * (Number(b.reps) || 1) === 1 ? Math.round(Number(b.durationSec) / 60) || undefined : undefined;
+}
+
+/** 疲勞日的課表文字：單一標準間歇由配速引擎處理，多區塊或分段課在這裡先算好 */
+function fatiguedTextOf(blocks) {
+  if (!blocks.some((b) => b.type === 'run')) return undefined;
+  if (blocks.length === 1 && !isStepped(blocks[0])) return undefined;
+  return blocks
+    .filter((b) => b.fatigueRule !== 'skip_on_red')
+    .map((b) => (b.type === 'run' ? runText(b.fatigueRule === 'keep' ? b : reduceRunBlock(b)) : b.title))
+    .join(' ＋ ') || undefined;
+}
+
 export function compileV2WorkoutPayload(v2Workout) {
   const blocks = Array.isArray(v2Workout?.blocks) ? v2Workout.blocks : [];
-  const segments = blocks.map((b, idx) => {
+  const segments = blocks.flatMap((b, idx) => {
     if (b.type === 'run') {
       const ex = [];
-      if (b.runMode === 'compound' && b.compoundText) ex.push(b.compoundText);
+      if (!isStepped(b) && b.runMode !== 'standard' && b.compoundText) ex.push(b.compoundText);
       if (b.isNonMotorized) ex.push('無動力跑步機執行');
+      // 複合課每一段各自換算目標
+      if (isStepped(b)) {
+        return stepsOf(b).map((s, i) => ({
+          label: `${b.title || '跑步'} 第 ${i + 1} 段 ${stepText(s)}`,
+          mode: s.mode,
+          lowPct: s.lowPct / 100,
+          highPct: s.highPct / 100,
+          unitType: s.unit,
+          unitVal: s.unit === 'time' ? s.durationSec : s.distanceM,
+          exercises: ex,
+        }));
+      }
       return {
         label: b.title || `跑步區段 ${idx + 1}`,
         mode: b.intensityMode || 'MAS',
         lowPct: (Number(b.lowPct) || 95) / 100,
         highPct: (Number(b.highPct) || Number(b.lowPct) || 100) / 100,
-        unitType: 'dist',
-        unitVal: Number(b.distanceM) || 400,
+        unitType: b.hill ? 'hill' : b.unit === 'time' ? 'time' : 'dist',
+        unitVal: b.unit === 'time' ? Number(b.durationSec) || 60 : Number(b.distanceM) || 400,
         exercises: ex,
       };
     }
@@ -206,9 +257,7 @@ export function compileV2WorkoutPayload(v2Workout) {
     blocks
       .map((b) => {
         if (b.type === 'run') {
-          return b.runMode === 'compound' && b.compoundText
-            ? b.compoundText
-            : `${b.sets > 1 ? `${b.sets}×` : ''}${b.reps}×${b.distanceM}m`;
+          return runText(b);
         }
         return `${b.title} (${(b.items || []).length}項)`;
       })
@@ -221,12 +270,17 @@ export function compileV2WorkoutPayload(v2Workout) {
     segments: safeSegments,
     structure: {
       ...(v2Workout.structure || {}),
+      // 依目前的區塊重算，避免改過內容後仍沿用舊課表的值
+      fatiguedTemplate: fatiguedTextOf(blocks),
+      continuousMins: continuousMinsOf(blocks),
       sets: Number(firstRun?.sets) || Number(v2Workout.structure?.sets) || 1,
-      reps: Number(firstRun?.reps) || Number(v2Workout.structure?.reps) || 4,
-      unitDesc: firstRun ? `${firstRun.distanceM}m` : v2Workout.structure?.unitDesc || '多區塊',
+      reps: isStepped(firstRun) ? 1 : Number(firstRun?.reps) || Number(v2Workout.structure?.reps) || 4,
+      unitDesc: isStepped(firstRun)
+        ? stepsOf(firstRun).map(stepText).join(' ＋ ')
+        : firstRun ? stepText({ ...stepsOf(firstRun)[0], reps: 1 }) : v2Workout.structure?.unitDesc || '多區塊',
       standardText: v2Workout.structure?.standardText?.trim() || autoStandardText,
       restText: firstRun
-        ? `趟休 ${formatRest(firstRun.repRestSec)}${firstRun.sets > 1 ? ` / 組休 ${formatRest(firstRun.setRestSec)}` : ''}`
+        ? restTextOf(firstRun)
         : v2Workout.structure?.restText || '依各區塊休息秒數執行',
     },
   };

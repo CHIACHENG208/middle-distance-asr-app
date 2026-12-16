@@ -10,6 +10,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
   const withReps = plans.filter((p) => p.plannedReps);
   if (!withReps.length) return null;
   const plan = withReps.length === 1 ? withReps[0] : withReps.find((p) => p.key === draft.sessionPlanKey);
+  const unit = plan?.plannedUnit || '趟';
   const done = draft.completedReps;
   const pick = (completedReps) =>
     patch({ completedReps, sessionPlanKey: plan.key, incompleteReason: completedReps < plan.plannedReps ? draft.incompleteReason : null });
@@ -17,8 +18,8 @@ export default function SessionResultSection({ plans, draft, patch }) {
   return (
     <section className="max-w-[540px] space-y-3 rounded-xs border border-line bg-surface p-3">
       <div>
-        <h3 className="text-sm font-bold text-ink">主課完成幾趟？（選填）</h3>
-        {plan && <p className="text-xs text-muted">{plan.label}，預定 {plan.plannedReps} 趟</p>}
+        <h3 className="text-sm font-bold text-ink">主課完成幾{unit}？（選填）</h3>
+        {plan && <p className="text-xs text-muted">{plan.label}，預定 {plan.plannedReps} {unit}</p>}
       </div>
       {withReps.length > 1 && (
         <div className="flex flex-wrap gap-1.5">
@@ -42,7 +43,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
               ))}
             </div>
           ) : (
-            <input type="number" inputMode="numeric" min="0" max={plan.plannedReps} aria-label="完成趟數"
+            <input type="number" inputMode="numeric" min="0" max={plan.plannedReps} aria-label={`完成${unit}數`}
               placeholder={`0–${plan.plannedReps}`} value={done ?? ''}
               onChange={(e) => (e.target.value === ''
                 ? patch({ completedReps: null, incompleteReason: null })

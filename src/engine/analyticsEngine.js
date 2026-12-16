@@ -8,12 +8,58 @@ import {
   normalizeWeeklyPlan,
 } from '../data/defaultWeeklyPlan';
 import { resolvePlanWorkout } from '../features/workouts/planBlocks';
+import { isStepped, reduceRunBlock, setsOf, stepsOf } from './core/runSteps';
+import { typeOfStep } from './core/sessionInsight';
+import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
 import { mergeTrainingSessions } from './core/sessionMerge';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
 /**
  * 依據課表屬性與選手配速，精準估算單一課表之跑量 (公尺)、持續時間 (分鐘)、訓練負荷 (sRPE AU) 與強度分區
  */
+const EASY_TYPES = new Set(['easy', 'strides']);
+const MODERATE_TYPES = new Set(['threshold', 'tempo']);
+
+/** 積木課表（多區塊、分段、分鐘制）逐段累計跑量與時間；單一標準間歇回傳 null，沿用下方算法 */
+function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
+  const blocks = workout.schemaVersion === 2 && workout.restPlanned ? workout.blocks || [] : [];
+  const runs = blocks.filter((b) => b.type === 'run');
+  if (!runs.length || (blocks.length === 1 && !isStepped(runs[0]) && runs[0].unit !== 'time')) return null;
+
+  const { sets = 1, reps = 1 } = workout.structure || {};
+  const cut = readiness === 'fatigued' ? 1 : ((structureInfo.adjustedSets || 1) * (structureInfo.adjustedReps || 1)) / (sets * reps || 1);
+  const out = { easyDistM: 0, moderateDistM: 0, highDistM: 0, workSec: 0 };
+  let cursor = 0;
+  for (const block of blocks) {
+    if (block.type !== 'run') {
+      cursor += 1;
+      if (readiness === 'fatigued' && block.fatigueRule === 'skip_on_red') continue;
+      out.workSec += summarizeWorkoutPlan({ blocks: [block] }).estMinutes * 60 * cut;
+      continue;
+    }
+    const mine = segments.slice(cursor, cursor + (isStepped(block) ? stepsOf(block).length : 1));
+    cursor += mine.length;
+    if (readiness === 'fatigued' && block.fatigueRule === 'skip_on_red') continue;
+    const run = readiness === 'fatigued' && block.fatigueRule !== 'keep' ? reduceRunBlock(block) : block;
+    const steps = stepsOf(run);
+    const groups = setsOf(run);
+    steps.forEach((step, i) => {
+      const seg = mine[i];
+      const speed = (((seg?.vLo ?? NaN) + (seg?.vHi ?? NaN)) / 2) * (step.hill ? 0.72 : 1);
+      const total = groups * step.reps;
+      const meters = step.unit === 'time' ? speed * step.durationSec : step.distanceM;
+      const type = step.kind === 'float' ? 'easy' : typeOfStep(step, athlete);
+      const key = EASY_TYPES.has(type) ? 'easyDistM' : MODERATE_TYPES.has(type) ? 'moderateDistM' : 'highDistM';
+      out[key] += total * meters * cut;
+      // 每組最後一趟之後用組休，不算趟休
+      const rests = groups * (step.reps - (i === steps.length - 1 ? 1 : 0));
+      out.workSec += (total * (step.unit === 'time' ? step.durationSec : step.distanceM / speed) + Math.max(0, rests) * step.restSec) * cut;
+    });
+    out.workSec += (groups - 1) * (Number(run.setRestSec) || 0) * cut;
+  }
+  return out;
+}
+
 export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'normal') {
   const rx = calculateWorkoutPrescription(athlete, workout, readiness);
   const { metrics, segments, structureInfo } = rx;
@@ -26,8 +72,12 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
   let highDistM = 0;
   let workSec = 0;
 
+  // 多區塊或分段課：逐段用這位選手的配速計算，不只算第一段
+  const byBlocks = blockVolumeOf(workout, segments, athlete, readiness, structureInfo);
   // 針對複合特殊課表進行精確拆算
-  if (workout.id === 'w14') {
+  if (byBlocks) {
+    ({ easyDistM, moderateDistM, highDistM, workSec } = byBlocks);
+  } else if (workout.id === 'w14') {
     // 25–30 分鐘恢復跑 + 6×100m 漸速
     const easySeg = segments[1] || segments[0];
     const vEasy = (easySeg.vLo + easySeg.vHi) / 2;

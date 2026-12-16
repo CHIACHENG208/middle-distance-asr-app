@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { CheckSquare, Compass, Link2, Square } from 'lucide-react';
 import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
-import { formatRest } from '../../../engine/core/sessionInsight';
+import { isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
 import { intensityUnit } from '../../../engine/core/pbIntensity';
-import { normalizeWorkoutToV2 } from '../workoutAdapter';
+import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
 import {
   resolveGenderSpec,
-  resolveRunBlockTarget,
+  pctText,
+  resolveRunTargets,
   resolveTechMarkHint,
 } from '../workoutFormatter';
 import { BLOCK_TYPES, summarizeWorkoutPlan } from '../workoutModel';
@@ -18,6 +19,59 @@ function readBlockChecks(storageKey) {
   } catch {
     return {};
   }
+}
+
+function RunTarget({ rx, small = false }) {
+  if (!rx) return null;
+  const size = small ? 'text-sm' : 'text-base';
+  return (
+    <span className={rx.isPendingBaseline ? 'font-bold text-sand' : `font-scoreboard ${size} font-extrabold text-track`}>
+      {rx.repTarget}
+    </span>
+  );
+}
+
+/** 跑步區塊：標準間歇一個目標，分段課每段各自的目標 */
+function RunBlockBody({ block, athlete }) {
+  const targets = resolveRunTargets(block, athlete);
+  const stepped = isStepped(block);
+  const [first] = targets;
+  const unitOf = (step) => `${pctText(step)}${intensityUnit(step.mode, athlete)}`;
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-1">
+        <span className="font-bold text-ink">
+          {runText(block)}{!stepped && first ? ` @ ${unitOf(first.step)}` : ''}
+        </span>
+        {!stepped && <RunTarget rx={first?.rx} />}
+      </div>
+      {stepped && (
+        <ul className="space-y-0.5">
+          {targets.map(({ step, rx }, i) => (
+            <li key={i} className="flex flex-wrap items-baseline justify-between gap-1 border-b border-line/50 pb-0.5 last:border-b-0">
+              <span className="text-ink">
+                {i + 1}. {stepText(step)} <span className="text-muted">{unitOf(step)}</span>
+              </span>
+              <RunTarget rx={rx} small />
+            </li>
+          ))}
+        </ul>
+      )}
+      {!stepped && first?.rx && !first.rx.isPendingBaseline && (
+        <div className="font-mono text-[0.6875rem] text-muted">
+          {first.rx.sprintView ? (
+            <strong className="text-track">{first.rx.speedMsText}</strong>
+          ) : (
+            <>200m {first.rx.t200Text} ｜ 400m <strong className="text-track">{first.rx.t400Text}</strong> ｜ km {first.rx.kmText}</>
+          )}
+        </div>
+      )}
+      <div className="text-[0.6875rem] text-muted">
+        {restTextOf(block)}
+        {block.isNonMotorized ? ' · 無動力跑步機' : ''}
+      </div>
+    </div>
+  );
 }
 
 export default function V2BlockCardList({
@@ -51,7 +105,6 @@ export default function V2BlockCardList({
         const skipped = fatigued && b.fatigueRule === 'skip_on_red';
         const done = Boolean(checkedMap[b.id || idx]);
         const typeLabel = BLOCK_TYPES.find((t) => t.id === b.type)?.label || b.type;
-        const runRx = b.type === 'run' ? resolveRunBlockTarget(b, athlete) : null;
         const techHint = b.type === 'tech' ? resolveTechMarkHint(b, athlete) : '';
 
         return (
@@ -90,33 +143,7 @@ export default function V2BlockCardList({
                 疲勞日保護：略過此高衝擊區塊，改做低衝擊足踝活化。
               </div>
             ) : b.type === 'run' ? (
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-1">
-                  <span className="font-bold text-ink">
-                    {b.runMode !== 'standard' && b.compoundText
-                      ? b.compoundText
-                      : `${b.sets > 1 ? `${b.sets}組×` : ''}${b.reps}×${b.distanceM}m @ ${b.lowPct}–${b.highPct}${intensityUnit(b.intensityMode, athlete)}`}
-                  </span>
-                  {runRx && (
-                    <span className={runRx.isPendingBaseline ? 'font-bold text-sand' : 'font-scoreboard text-base font-extrabold text-track'}>
-                      {runRx.repTarget}
-                    </span>
-                  )}
-                </div>
-                {runRx && !runRx.isPendingBaseline && (
-                  <div className="font-mono text-[0.6875rem] text-muted">
-                    {runRx.sprintView ? (
-                      <strong className="text-track">{runRx.speedMsText}</strong>
-                    ) : (
-                      <>200m {runRx.t200Text} ｜ 400m <strong className="text-track">{runRx.t400Text}</strong> ｜ km {runRx.kmText}</>
-                    )}
-                  </div>
-                )}
-                <div className="text-[0.6875rem] text-muted">
-                  趟休 {formatRest(b.repRestSec)}{b.sets > 1 ? ` · 組休 ${formatRest(b.setRestSec)}` : ''}
-                  {b.isNonMotorized ? ' · 無動力跑步機' : ''}
-                </div>
-              </div>
+              <RunBlockBody block={fatigued && b.fatigueRule === 'reduce' ? reduceRunBlock(b) : b} athlete={athlete} />
             ) : b.type === 'strength' ? (
               <ul className="space-y-1">
                 {(b.items || []).filter((it) => it.name).map((it, i) => {
