@@ -33,6 +33,20 @@ export function createDraft({ athlete, today }) {
   };
 }
 
+/** 今天已填練前問卷時，練後回報直接沿用那四題，不再重問；回報其他日期時不沿用 */
+export function withPreAnswers(draft, todayCheck) {
+  if (todayCheck?.timing !== 'pre' || todayCheck.date !== draft.date) return draft;
+  return { ...draft, hooper: Object.fromEntries(HOOPER_KEYS.map((key) => [key, todayCheck[key]])) };
+}
+
+/** 練前問卷的必填檢查：四題與疼痛題 */
+export function validatePreCheck(draft) {
+  const errors = validateDraft(draft);
+  delete errors.durationMin;
+  delete errors.cr10;
+  return errors;
+}
+
 /** 必填檢查，回傳 { 欄位: 訊息 }；空物件代表可以送出 */
 export function validateDraft(draft) {
   const errors = {};

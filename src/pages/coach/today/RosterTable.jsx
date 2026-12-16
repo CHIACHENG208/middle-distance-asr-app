@@ -2,16 +2,21 @@ import { Check } from 'lucide-react';
 import { GROUP_BADGE_LIGHT } from '../../../data/defaultGroups';
 import { AthleteBibBadge } from '../../../components/ui/TrackPrimitives';
 import DailyActionChip from '../../../components/common/DailyActionChip';
+import TrialScore from './TrialScore';
 
-// 全隊名單：6 欄。詳細指標（MAS、CTL/ATL、HRV、Garmin）在個人監控頁，不擠在這裡
+// 全隊名單：7 欄。狀態分為試行，只給教練對照。詳細指標（MAS、CTL/ATL、HRV、Garmin）在個人監控頁，不擠在這裡
 export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAthlete, onAssignGroup, onOpenResults }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-left text-xs num-precision">
+      <table className="w-full min-w-[860px] border-collapse text-left text-xs num-precision">
         <thead>
           <tr className="border-b border-line bg-surface font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
             <th className="px-3 py-2.5">選手</th>
             <th className="px-3 py-2.5">今日建議</th>
+            <th className="px-3 py-2.5">
+              狀態分（試行）
+              <div className="font-normal normal-case tracking-normal">對照用，不影響課表</div>
+            </th>
             <th className="px-3 py-2.5">今日回報</th>
             <th className="px-3 py-2.5">本週負荷</th>
             <th className="px-3 py-2.5">主項最佳</th>
@@ -21,7 +26,7 @@ export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAt
         <tbody className="divide-y divide-line">
           {rows.length === 0 && (
             <tr>
-              <td colSpan={6} className="py-10 text-center text-muted">
+              <td colSpan={7} className="py-10 text-center text-muted">
                 沒有符合篩選條件的選手
               </td>
             </tr>
@@ -81,15 +86,13 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
         {reason && !phys.dailyAction && <div className="mt-0.5 text-[0.6875rem] font-bold text-track">{reason}</div>}
       </td>
 
+      <td className="px-3 py-2.5 align-top">
+        <TrialScore {...row.trial} />
+      </td>
+
       <td className="px-3 py-2.5">
-        {checkedIn ? (
-          <span className="inline-flex items-center gap-1 font-bold text-turf">
-            <Check className="h-3.5 w-3.5" />
-            已回報
-          </span>
-        ) : (
-          <span className="font-bold text-muted">未回報</span>
-        )}
+        <ReportStatus label="練前" done={row.preChecked} />
+        <ReportStatus label="練後" done={checkedIn} />
         {row.painEntries?.length > 0 && (
           <div className="mt-0.5 text-[0.6875rem] font-bold text-track">痛點 {row.painEntries.length} 處</div>
         )}
@@ -144,6 +147,16 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
         </button>
       </td>
     </tr>
+  );
+}
+
+function ReportStatus({ label, done }) {
+  return (
+    <div className={`flex items-center gap-1 whitespace-nowrap font-bold ${done ? 'text-turf' : 'text-muted'}`}>
+      {done && <Check className="h-3.5 w-3.5" />}
+      {label}
+      {done ? '已填' : '未填'}
+    </div>
   );
 }
 

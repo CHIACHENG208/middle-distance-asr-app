@@ -291,6 +291,14 @@ export function TeamDataProvider({ initialState, children }) {
           }
         }
       },
+      precheck: async (item) => {
+        try {
+          await saveDailyRedFlagLog(item.athleteId, item.row);
+        } catch (err) {
+          if (err?.code !== '42501') throw err;
+          reportCloudWriteFailure('練前問卷')(err);
+        }
+      },
       completion: async (item) => {
         await saveCloudSessionCompletion({
           athleteId: item.athleteId,

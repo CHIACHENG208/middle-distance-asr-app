@@ -14,6 +14,7 @@ import AthleteLayout from './layouts/AthleteLayout';
 import LoginPage from './pages/LoginPage';
 import AthleteTodayPage from './pages/athlete/AthleteTodayPage';
 import AthleteQuickCheckinPage from './pages/athlete/AthleteQuickCheckinPage';
+import AthletePreCheckPage from './pages/athlete/AthletePreCheckPage';
 import AthleteWeeklyPlanPage from './pages/athlete/AthleteWeeklyPlanPage';
 import PwaInstallModal from './components/PwaInstallModal';
 import WorkoutDetailModal from './components/WorkoutDetailModal';
@@ -200,7 +201,7 @@ function CoachMonitorRoute() {
 
 function CoachGlossaryRoute() {
   const { currentAthlete, appConfig } = useApp();
-  return <MetricsGlossary athlete={currentAthlete} thresholds={appConfig.thresholds} showSessionRules />;
+  return <MetricsGlossary athlete={currentAthlete} thresholds={appConfig.thresholds} showScoreStandard showSessionRules />;
 }
 
 function AthleteAnalyticsRoute() {
@@ -403,6 +404,7 @@ function AppShell() {
             <Route path="today" element={<AthleteTodayPage />} />
             <Route path="plan" element={<AthleteWeeklyPlanPage />} />
             <Route path="checkin" element={<AthleteQuickCheckinPage />} />
+            <Route path="precheck" element={<AthletePreCheckPage />} />
             <Route path="analytics" element={<AthleteAnalyticsRoute />} />
             <Route path="glossary" element={<AthleteGlossaryRoute />} />
           </Route>

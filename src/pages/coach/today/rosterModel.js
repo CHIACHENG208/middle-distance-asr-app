@@ -2,6 +2,8 @@
 // 「需要留意」只定義一次，全隊 KPI、留意名單、表格篩選都用這一個函式。
 import { computeWeeklyCompliance } from '../../../engine/analyticsEngine';
 import { evaluateQualifyingGap } from '../../../engine/seasonEngine';
+import { scoreStatus } from '../../../engine/core/statusScore';
+import { buildStatusInput } from '../../../engine/core/statusScoreInput';
 import { applyPainToAction, coachAttentionReasons } from '../../../features/pain/painModel';
 
 // E1：以「每天一個行動建議」為準；轉介、改課表、減量才列入需要留意（「留意狀況」不列，避免警示疲勞）
@@ -72,7 +74,7 @@ function compareRows(a, b) {
  * 組出名單列。options: { today, weekStart, workouts, getSheet, competitionResults, standards }
  */
 export function buildRosterRows(snapshots, options) {
-  const { today, weekStart, workouts, getSheet, competitionResults, standards, painByAthlete = new Map() } = options;
+  const { today, weekStart, workouts, getSheet, competitionResults, standards, painByAthlete = new Map(), painLoaded = true } = options;
 
   const resultsByAthlete = new Map();
   for (const r of competitionResults || []) {
@@ -90,11 +92,21 @@ export function buildRosterRows(snapshots, options) {
         ...(athlete.specialtyMetrics?.competitionResults || []),
       ];
       const painEntries = painByAthlete.get(athlete.id) || [];
+      const status = buildStatusInput({
+        athlete,
+        painEntries,
+        painLoaded,
+        redFlag: Boolean(snap.phys.orchestratedReadiness?.isHardOverride),
+        today,
+      });
       return {
         ...snap,
+        // 試行分數：只顯示給教練，不影響 attention、排序或課表
+        trial: { ...status, result: scoreStatus(status.input) },
         painEntries,
         attention: isAttentionRow(snap, painEntries),
         reason: attentionReason(snap, painEntries),
+        preChecked: athlete.todayCheck?.date === today && athlete.todayCheck.timing === 'pre',
         checkedIn: hasCheckedInToday(athlete, today),
         compliance: computeWeeklyCompliance(sheet, athlete.trainingLog, athlete, workouts, weekStart),
         qualGap: evaluateQualifyingGap({

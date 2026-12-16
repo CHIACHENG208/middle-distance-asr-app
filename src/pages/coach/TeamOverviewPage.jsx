@@ -73,8 +73,9 @@ export default function TeamOverviewPage() {
         competitionResults,
         standards,
         painByAthlete: pain.byAthlete,
+        painLoaded: pain.loaded,
       }),
-    [groupSnapshots, today, weekStart, workouts, getAthleteWeeklySheet, competitionResults, standards, pain.byAthlete]
+    [groupSnapshots, today, weekStart, workouts, getAthleteWeeklySheet, competitionResults, standards, pain.byAthlete, pain.loaded]
   );
 
   const attentionRows = useMemo(() => allRows.filter((r) => r.attention), [allRows]);
