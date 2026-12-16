@@ -13,7 +13,7 @@ import { formatWeeklyPlanForLine } from '../../utils/clipboardFormatter';
 
 const run = (distanceM, reps, mode, low, high = low, over = {}) => ({
   id: 'r', type: 'run', title: '主課', runMode: 'standard', distanceM, sets: 1, reps, intensityMode: mode,
-  lowPct: low, highPct: high, repRestSec: 90, setRestSec: 180, ...over,
+  lowPct: low, highPct: high, repRestSec: 90, setRestSec: 180, restAuto: true, ...over,
 });
 const athlete = (over = {}) => ({
   id: 'a', name: '虛構', groupId: 'distance', mainEvent: '400m',

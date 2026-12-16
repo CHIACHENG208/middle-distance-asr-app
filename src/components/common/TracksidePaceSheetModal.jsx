@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Copy, Printer, X } from 'lucide-react';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
+import { StepTargets } from '../../features/workouts/components/PaceSummary';
 import { summarizeAthleteTechMarks } from '../../features/workouts/workoutFormatter';
 
 /**
@@ -31,6 +32,7 @@ export function buildTracksidePaceRows(athletes = [], workout, readiness = 'norm
       t400: seg?.t400Text || '--',
       kmPace: seg?.kmText || '--',
       repTarget: seg?.repTarget || '--',
+      steps: seg?.isNonPaceMode ? [] : rx.stepTargets,
       sprintView: Boolean(seg?.sprintView),
       speedMs: seg?.speedMsText || '',
       techMarks: summarizeAthleteTechMarks(ath),
@@ -52,7 +54,9 @@ export function formatTracksideSheetForLine(workout, rows = []) {
       const who = `${r.classSeat ? `[${r.classSeat}] ` : ''}${r.name}`;
       const body = r.isNonPace
         ? `${r.structure}｜目標：${r.repTarget}`
-        : r.sprintView
+        : r.steps?.length
+          ? r.steps.map((s) => `${s.label} ${s.target}`).join('、')
+          : r.sprintView
           ? `單趟 ${r.repTarget}｜${r.speedMs}`
           : `200m ${r.t200}｜400m ${r.t400}｜配速 ${r.kmPace}`;
       return `${who}｜${body}${r.techMarks ? `｜步點：${r.techMarks}` : ''}`;
@@ -204,6 +208,8 @@ export default function TracksidePaceSheetModal({
                     <td className="border border-line px-2.5 py-1.5 font-mono font-bold text-sand">
                       {r.repTarget}
                     </td>
+                  ) : r.steps.length > 0 ? (
+                    <td colSpan={4} className="border border-line px-2.5 py-1.5"><StepTargets items={r.steps} /></td>
                   ) : (
                     <>
                       <td className="border border-line px-2.5 py-1.5 text-right font-mono font-bold text-track">

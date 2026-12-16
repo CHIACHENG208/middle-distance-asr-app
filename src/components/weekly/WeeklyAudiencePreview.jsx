@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { DAYS_OF_WEEK, getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
-import PaceSummary from '../../features/workouts/components/PaceSummary';
+import PaceSummary, { StepTargets } from '../../features/workouts/components/PaceSummary';
 import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { computeWeeklyAnalytics } from '../../engine/analyticsEngine';
@@ -323,6 +323,8 @@ export default function WeeklyAudiencePreview({
                                           </div>
                                         ))}
                                       </div>
+                                    ) : rx.stepTargets.length > 0 ? (
+                                      <StepTargets items={rx.stepTargets} />
                                     ) : seg.sprintView ? (
                                       <PaceSummary seg={seg} />
                                     ) : (

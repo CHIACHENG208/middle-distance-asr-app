@@ -17,6 +17,7 @@ export function buildSessionResult(plans = [], draft = {}) {
   return {
     title: plan.label,
     plannedReps: plan.plannedReps,
+    unit: plan.plannedUnit || '趟',
     completedReps,
     expectedRpe: plan.expectedRpe,
     incompleteReason: completedReps !== null && completedReps < plan.plannedReps ? draft.incompleteReason || null : null,

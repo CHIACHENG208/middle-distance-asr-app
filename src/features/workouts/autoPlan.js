@@ -6,7 +6,18 @@ export function withAutoRest(block, context) {
   if (block?.type !== 'run' || !block.restAuto) return block;
   const insight = analyzeBlock(block, context);
   if (!insight) return block;
-  return { ...block, repRestSec: insight.restSec, setRestSec: insight.setRestSec || block.setRestSec };
+  const setRestSec = insight.continuous ? 0 : insight.setRestSec || block.setRestSec;
+  if (insight.multi) {
+    // 分段課：每段帶入各自的建議休息。stepRests 只含有填距離或時間的分段
+    let i = -1;
+    const steps = block.steps.map((s) => {
+      if (!(Number(s.unit === 'time' ? s.durationSec : s.distanceM) > 0)) return s;
+      i += 1;
+      return { ...s, restSec: insight.stepRests[i] ?? s.restSec };
+    });
+    return { ...block, steps, setRestSec };
+  }
+  return { ...block, repRestSec: insight.restSec, setRestSec };
 }
 
 const AUTO_FIELDS = ['goal', 'fatigueRisk', 'expectedRpe', 'nextHardHours'];

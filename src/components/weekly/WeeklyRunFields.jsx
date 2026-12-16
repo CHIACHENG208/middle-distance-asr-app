@@ -17,7 +17,7 @@ export function prepareRun(raw, athletes) {
   return {
     ...run,
     insight: session && {
-      label: session.primary?.label || '',
+      label: session.label,
       goal: session.goal,
       fatigueRisk: session.fatigueRisk,
       expectedRpe: session.expectedRpe,
@@ -62,11 +62,11 @@ export function SessionTargetFields({ blk, base, onChange }) {
     <div className="space-y-1">
       <div className="grid grid-cols-2 gap-2 text-[0.6875rem] text-muted">
         <label className="space-y-1">
-          預定趟數
+          預定{base.plannedUnit || '趟'}數
           <input
             type="number" min="1" max="60"
             value={blk.plannedReps ?? ''}
-            placeholder={base.plannedReps ? `自動：${base.plannedReps} 趟` : '連續跑，免填'}
+            placeholder={base.plannedReps ? `自動：${base.plannedReps} ${base.plannedUnit || '趟'}` : '連續跑，免填'}
             onChange={(e) => onChange({ plannedReps: toValue(e.target.value) })}
             className={FIELD}
           />

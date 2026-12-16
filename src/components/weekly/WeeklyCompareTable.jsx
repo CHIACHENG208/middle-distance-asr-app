@@ -1,5 +1,5 @@
 import React from 'react';
-import PaceSummary from '../../features/workouts/components/PaceSummary';
+import PaceSummary, { StepTargets } from '../../features/workouts/components/PaceSummary';
 import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
 import { computeAthleteMetrics } from '../../engine/physiology';
@@ -81,6 +81,8 @@ export default function WeeklyCompareTable({
                           </div>
                         )}
                       </>
+                    ) : rx.stepTargets.length > 0 ? (
+                      <StepTargets items={rx.stepTargets} />
                     ) : seg.sprintView ? (
                       <PaceSummary seg={seg} />
                     ) : (

@@ -2,7 +2,8 @@
  * 週課表項目的共用讀法。自訂文字可以另外設定跑步內容（run），
  * 設定後視同一份小課表，配速、場邊總表、LINE 與選手端都走同一條路。
  */
-import { analyzeSession, plannedRepsOf } from '../../engine/core/sessionInsight';
+import { analyzeSession, plannedOf } from '../../engine/core/sessionInsight';
+import { isStepped, reduceRunBlock } from '../../engine/core/runSteps';
 import { fatigueAdjustReps } from '../../engine/physiology';
 import { toNumberOrNull } from '../../utils/nullableNumber';
 import { getWorkoutGroupIds } from '../../data/defaultGroups';
@@ -45,15 +46,18 @@ function hoursFromText(workout) {
 export function workoutPlanOf(workout, athletes = []) {
   if (!workout) return null;
   const v2 = normalizeWorkoutToV2(workout);
-  // 內建課表的分鐘制段落轉成積木後距離不準，只取原本就有的欄位
-  const insight = workout.schemaVersion === 2
+  // 舊格式的自訂課表只有文字說明休息，只取原本就有的欄位
+  const reliable = workout.schemaVersion === 2 || v2.blocks.every((b) => !b.restUnknown);
+  const planned = reliable ? plannedOf(v2.blocks) : null;
+  const insight = reliable
     ? analyzeSession(v2.blocks, { groupIds: getWorkoutGroupIds(workout), athletes })
     : null;
   return {
-    plannedReps: workout.schemaVersion === 2 ? plannedRepsOf(v2.blocks) : legacyReps(workout),
+    plannedReps: reliable ? planned?.count ?? null : legacyReps(workout),
+    plannedUnit: planned?.unit || '趟',
     expectedRpe: toNumberOrNull(workout.expectedRpe) ?? insight?.expectedRpe ?? null,
     nextHardHours: toNumberOrNull(workout.nextHardHours) ?? hoursFromText(workout) ?? insight?.nextHardHours ?? null,
-    typeLabel: workout.typeLabel || insight?.primary?.label || '',
+    typeLabel: workout.typeLabel || insight?.label || '',
   };
 }
 
@@ -67,6 +71,10 @@ function legacyReps(workout) {
 /** 教練選「偏疲勞減量」時，預定趟數跟著減，才不會把照做的選手算成沒完成 */
 function fatiguedReps(workout, planned) {
   if (planned === null || workout.fatigueRisk === 'recovery') return planned;
+  const blocks = (normalizeWorkoutToV2(workout).blocks || []).filter((b) => b.type === 'run' && b.fatigueRule !== 'skip_on_red');
+  if (blocks.length > 1 || isStepped(blocks[0])) {
+    return plannedOf(blocks.map((b) => (b.fatigueRule === 'keep' ? b : reduceRunBlock(b))))?.count ?? planned;
+  }
   const { sets = 1, reps = 1 } = workout.structure || {};
   if (sets * reps !== planned) return Math.max(1, Math.round(planned * 0.75));
   const adjusted = fatigueAdjustReps(sets, reps);
@@ -88,6 +96,7 @@ export function sessionPlanOf(slot, workoutMap, athlete = null) {
     key: `${slot.id}:${main.blk.id}`,
     label: `${slot.periodLabel || ''} ${main.workout.name}`.trim(),
     plannedReps,
+    plannedUnit: base.plannedUnit,
     expectedRpe,
   };
 }
