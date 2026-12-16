@@ -1,0 +1,170 @@
+/**
+ * 動作庫：每個動作都是獨立的一項訓練，可以單獨使用，也可以自由組合。
+ * 劑量是起始值，教練可在課表裡改。主要由隊上原有的 J01–J16 課表拆出，跳高、跳遠與足踝動作依訓練文獻補齊。
+ * 百分比依青少年阻力訓練建議從中等負荷開始（Lesinski 2016、ACSM 初學者建議）。
+ */
+export const EXERCISE_PATTERNS = [
+  { id: 'power', label: '爆發', type: 'strength' },
+  { id: 'squat', label: '蹲', type: 'strength' },
+  { id: 'hinge', label: '髖主導', type: 'strength' },
+  { id: 'single', label: '單腳', type: 'strength' },
+  { id: 'posterior', label: '腿後', type: 'strength' },
+  { id: 'calf', label: '小腿', type: 'strength' },
+  { id: 'push', label: '上肢推', type: 'strength' },
+  { id: 'pull', label: '上肢拉', type: 'strength' },
+  { id: 'core', label: '核心', type: 'circuit' },
+  { id: 'ankle', label: '足踝彈性', type: 'plyo' },
+  { id: 'jump', label: '跳躍', type: 'plyo' },
+  { id: 'drill', label: '跑姿與欄架', type: 'tech' },
+  { id: 'longjump', label: '跳遠技術', type: 'tech' },
+  { id: 'highjump', label: '跳高技術', type: 'tech' },
+];
+const TYPE_OF = Object.fromEntries(EXERCISE_PATTERNS.map((p) => [p.id, p.type]));
+
+// [id, 名稱, 類別, 組, 次, 單位, 負荷, 休息秒, 提示]；負荷：數字＝%1RM（搭配 1RM 項目）、文字＝說明、null＝自重
+const S = (id, name, pattern, sets, reps, measure, pct, ref, restSec, cue = '', level = 1) =>
+  ({ id, name, pattern, sets, reps, measure, pct, ref, restSec, cue, level });
+// 跳躍：wf 為衝擊加權（1 低、2 中、3 高）
+const P = (id, name, pattern, sets, value, unit, wf, restSec, cue = '', level = 1) =>
+  ({ id, name, pattern, sets, reps: value, unit, wf, restSec, cue, level });
+const C = (id, name, sets, reps, equip = '地墊', cue = '') => ({ id, name, pattern: 'core', sets, reps, equip, cue, level: 1 });
+const T = (id, name, pattern, sets, reps, unit, cue = '', approach = '') => ({ id, name, pattern, sets, reps, unit, cue, approach, level: 1 });
+
+const RAW = [
+  S('hang-clean', '懸垂上搏', 'power', 3, 5, 'reps', 60, 'powerClean', 150, '先學會接槓，再加重量'),
+  S('power-clean', '上搏', 'power', 3, 4, 'reps', 75, 'powerClean', 180, '槓鈴貼身，三關節伸展完再接槓', 2),
+  S('high-pull', '高拉', 'power', 3, 4, 'reps', 75, 'powerClean', 180, '追求向心速度', 2),
+  S('split-clean', '分腿上搏', 'power', 3, 4, 'per_side', 60, 'powerClean', 150, '', 2),
+  S('kb-swing', '壺鈴擺盪', 'power', 3, 10, 'reps', null, '', 90, '用髖發力，不是用手抬'),
+  S('push-press', '借力推舉', 'power', 3, 5, 'reps', 65, 'benchPress', 150, '下肢發力帶動上肢'),
+  S('split-push-press', '分腿借力推舉', 'power', 3, 5, 'per_side', 60, 'benchPress', 120),
+  S('kneeling-snatch', '跪姿送髖加抓舉', 'power', 3, 5, 'per_side', null, '', 120),
+  S('quarter-squat', '1/4 蹲', 'squat', 3, 6, 'reps', 75, 'quarterSquat', 180, '急停後立即爆發', 2),
+  S('half-squat', '半蹲', 'squat', 3, 8, 'reps', 67, 'squat', 150, '坐椅子控制深度'),
+  S('full-squat', '全蹲', 'squat', 3, 6, 'reps', 67, 'squat', 150, '膝蓋對準腳尖'),
+  S('goblet-squat', '高腳杯深蹲', 'squat', 3, 10, 'reps', null, '', 90, '新手先從這個開始'),
+  S('kbox-squat', 'Kbox 離心半蹲', 'squat', 3, 8, 'reps', null, '', 180, '下降主動煞車', 2),
+  S('foot-press', '仰臥推蹬（腳踝滾動）', 'squat', 3, 12, 'reps', null, '', 90),
+  S('trap-deadlift', '六角槓硬舉', 'hinge', 3, 6, 'reps', 67, 'deadlift', 150, '腰椎保持中立'),
+  S('deadlift', '硬舉', 'hinge', 3, 5, 'reps', 75, 'deadlift', 180, '腰椎保持中立', 2),
+  S('rdl', '羅馬尼亞硬舉 (RDL)', 'hinge', 3, 8, 'reps', 60, 'deadlift', 120, '髖往後推，感覺腿後拉長'),
+  S('landmine-rdl', '地雷管 RDL', 'hinge', 3, 6, 'per_side', null, '', 90),
+  S('hip-thrust', '臀推', 'hinge', 3, 8, 'reps', null, '', 120, '頂端停 1 秒'),
+  S('glute-bridge', '負重髖橋', 'hinge', 3, 12, 'reps', null, '', 90),
+  S('iso-kbox', '等長 Kbox 硬舉', 'hinge', 3, 5, 'seconds', null, '', 150, '全力撐住', 2),
+  S('split-squat', '分腿蹲', 'single', 3, 8, 'per_side', null, '', 90, '後腳可放高台'),
+  S('kbox-split', 'Kbox 分腿 1/4 蹲', 'single', 3, 5, 'per_side', null, '', 150, '', 2),
+  S('step-up', '登階', 'single', 3, 6, 'per_side', null, '', 90, '不要用後腳蹬'),
+  S('split-deadlift', '分腿硬舉', 'single', 3, 6, 'per_side', null, '', 90),
+  S('walking-lunge', '弓步走', 'single', 3, 8, 'per_side', null, '', 90),
+  S('kb-abduction', '壺鈴單腳側抬腿', 'single', 3, 8, 'per_side', null, '', 60),
+  S('nordic', 'Nordic 腿後離心', 'posterior', 3, 5, 'reps', null, '', 120, '慢慢放，撐不住再用手'),
+  S('slow-curl', '慢速腿後收', 'posterior', 3, 4, 'reps', null, '', 120, '放 8 秒、收 8 秒'),
+  S('single-curl', '單腳腿後收', 'posterior', 3, 6, 'per_side', null, '', 90),
+  S('hang-kick', '懸垂躬身擺腿', 'posterior', 3, 6, 'per_side', null, '', 90),
+  S('calf-raise', '單腳舉踵', 'calf', 3, 10, 'per_side', null, '', 60, '到頂停 1 秒'),
+  S('iso-calf', '等長舉踵', 'calf', 4, 8, 'seconds', null, '', 60),
+  S('wall-iso', '踮腳半蹲推牆等長', 'calf', 4, 20, 'seconds', null, '', 60),
+  S('bench', '臥推', 'push', 3, 8, 'reps', 65, 'benchPress', 120),
+  S('single-bench', '單手啞鈴臥推', 'push', 3, 8, 'per_side', null, '', 90),
+  S('shoulder-press', '肩推', 'push', 3, 8, 'reps', null, '', 90),
+  S('fly', '飛鳥', 'push', 3, 10, 'reps', null, '', 60),
+  S('lateral-raise', '側平舉', 'push', 3, 10, 'reps', null, '', 60),
+  S('triceps', '三頭肌伸展', 'push', 3, 10, 'reps', null, '', 60),
+  S('row', '划船', 'pull', 3, 8, 'reps', null, '', 90, '下背穩定'),
+  S('back-ext', '背肌', 'pull', 3, 12, 'reps', null, '', 60),
+  S('roman-iso', '羅馬椅等長', 'pull', 3, 30, 'seconds', null, '', 60),
+
+  C('plank', '棒式', 3, '30 秒'), C('side-plank', '側棒', 3, '20 秒/邊'), C('copenhagen', '哥本哈根內收', 3, '15 秒/邊'),
+  C('deadbug', '瑜伽球死蟲', 3, '8/邊', '瑜伽球'), C('v-up', 'V 字捲腹', 3, '10 下'), C('reverse-crunch', '反向捲腹', 3, '12 下'),
+  C('saw-plank', '鋸式棒式', 3, '10 下'), C('anti-rotation', '拉力帶抗旋轉', 3, '8/邊', '拉力帶'), C('hip-rotation', '彈力繩支撐轉髖', 3, '10/邊', '彈力繩'),
+  C('medball-slam', '仰臥起坐砸藥球', 3, '8 下', '藥球'), C('medball-side', '藥球側拋', 3, '6/邊', '藥球'), C('medball-back', '藥球大弓背', 3, '6 下', '藥球'),
+  C('kb-side', '仰臥壺鈴側擺', 3, '4/邊', '壺鈴'), C('kneel-hip', '跪姿提髖', 3, '12 下'),
+
+  P('toe-walk', '踮腳走', 'ankle', 3, 15, 'm', 1, 45), P('rope', '跳繩', 'ankle', 3, 30, 'reps', 1, 60, '腳踝彈，膝蓋少彎'),
+  P('pogo', 'Pogo 跳', 'ankle', 3, 10, 'reps', 1.5, 60, '觸地短、腳踝硬'), P('single-pogo', '單腳 Pogo 跳', 'ankle', 2, 10, 'reps', 2, 90, '左右各做', 2),
+  P('wall-run', '推牆快速抬腿', 'ankle', 3, 20, 'reps', 1, 60),
+  P('box-jump', '跳箱（跳上、走下）', 'jump', 3, 5, 'reps', 1.5, 90, '落地輕'), P('broad-jump', '立定跳遠', 'jump', 3, 5, 'reps', 2, 120),
+  P('double-broad', '立定兩次跳', 'jump', 3, 6, 'reps', 2, 120), P('split-jump', '分腿蹲跳', 'jump', 3, 8, 'reps', 2, 120),
+  P('tuck-jump', '抱膝跳', 'jump', 3, 6, 'reps', 2, 120), P('seated-jump', '坐姿立定跳', 'jump', 3, 5, 'reps', 2, 120),
+  P('kneel-jump', '跪姿提髖跳', 'jump', 3, 5, 'reps', 2, 120), P('hurdle-hop', '連續跳欄架', 'jump', 4, 6, 'reps', 2.5, 150, '欄高以觸地短為準', 2),
+  P('single-hurdle', '單腳跳小欄架', 'jump', 3, 6, 'reps', 2.5, 150, '', 2), P('bound', '跨步跳', 'jump', 4, 8, 'reps', 2.5, 150, '主動扒地', 2),
+  P('skip-jump', '墊步跳', 'jump', 4, 8, 'reps', 1.5, 90), P('five-bound', '立定五步跳', 'jump', 4, 5, 'reps', 2.5, 180, '', 2),
+  P('drop-jump', '下落跳（20–30cm）', 'jump', 3, 5, 'reps', 3, 180, '基礎跳躍穩定後才做', 3),
+
+  T('hurdle-walk', '走欄', 'drill', 4, 8, '欄', '骨盆正對前方'), T('hurdle-under', '穿欄', 'drill', 4, 8, '欄'), T('hurdle-side', '側欄', 'drill', 4, 8, '欄'),
+  T('a-skip', 'A Skip', 'drill', 3, 20, 'm', '腳掌在身體下方落地'), T('b-skip', 'B Skip', 'drill', 3, 20, 'm'), T('straight-bound', '直膝跑', 'drill', 3, 20, 'm'),
+  T('disc-run', '圓盤跑', 'drill', 6, 30, 'm', '慢節奏支撐接快節奏'), T('three-step-hurdle', '三步過欄', 'drill', 5, 3, '欄', '先求節奏，再拉開欄距'), T('lead-trail', '領腿與跟腿分解', 'drill', 4, 5, '欄'),
+
+  T('lj-drill', '推拉踏分解起跳', 'longjump', 4, 4, '次', '倒數第二步不跨大步'), T('lj-four', '4 步助跑起跳', 'longjump', 1, 8, '次', '起跳腿快速扒地', '4'),
+  T('lj-short', '6–8 步助跑跳遠', 'longjump', 1, 8, '次', '維持速度起跳', '6–8'), T('lj-mid', '8–12 步助跑跳遠', 'longjump', 1, 6, '次', '完全恢復再跳', '8–12'),
+  T('lj-run', '全程助跑步點', 'longjump', 1, 6, '趟', '只跑步點不落坑', '全程'), T('lj-full', '全程助跑跳遠', 'longjump', 1, 5, '次', '每次完全恢復', '全程'),
+  T('lj-land', '落地動作分解', 'longjump', 3, 6, '次', '腳跟先到，臀部跟上'), T('lj-cont', '連續起跳', 'longjump', 4, 6, '次', '節奏 1-2-跳'),
+
+  T('hj-curve', '弧線跑', 'highjump', 1, 6, '趟', '身體往圓心傾，不低頭'), T('hj-runby', '全程助跑不起跳', 'highjump', 1, 6, '趟', '確認步點與最後三步節奏', '全程'),
+  T('hj-scissor', '剪式跳', 'highjump', 1, 8, '次', '垂直起跳，擺動腿抬高', '3–5'), T('hj-back', '立定背向跳', 'highjump', 1, 8, '次', '肩膀先過、髖往上頂'),
+  T('hj-touch', '5 步助跑起跳摸高', 'highjump', 1, 8, '次', '起跳快，不蹲深', '5'), T('hj-short', '短助跑過桿', 'highjump', 1, 8, '次', '桿高低於最佳 15cm 以上', '5'),
+  T('hj-full', '全助跑過桿', 'highjump', 1, 10, '次', '桿高低於最佳 15cm，最多 15 次', '全程'),
+];
+
+export const EXERCISES = RAW.map((x) => ({ ...x, type: TYPE_OF[x.pattern] }));
+export const EXERCISE_MAP = new Map(EXERCISES.map((x) => [x.id, x]));
+
+/** 教練自己加的動作和內建動作用同一份清單 */
+export function allExercises(custom = []) {
+  return [...EXERCISES, ...custom.filter((c) => c?.name && TYPE_OF[c.pattern]).map((c) => ({ sets: 3, reps: 8, level: 1, restSec: 90, cue: '', measure: 'reps', unit: 'reps', wf: 2, ...c, type: TYPE_OF[c.pattern], custom: true }))];
+}
+
+let seq = 0;
+const uid = (p) => `${p}-${Date.now().toString(36)}-${(seq += 1)}`;
+
+/** 動作 → 課表積木裡的一列 */
+export function toItem(ex, over = {}) {
+  const x = { ...ex, ...over };
+  if (x.type === 'strength') {
+    return {
+      id: uid('ex'), exerciseId: x.id, name: x.name, sets: x.sets, measureMode: x.measure || 'reps', repsValue: x.reps,
+      loadMode: x.pct ? 'pct_1rm' : 'bodyweight', loadValue: x.pct || '', refLift: x.ref || '', restSec: x.restSec,
+      pairedWithPrev: false, tempo: '', pyramidText: '', maleSpec: '', femaleSpec: '', cue: x.cue || '',
+    };
+  }
+  if (x.type === 'circuit') return { id: uid('ci'), exerciseId: x.id, name: x.name, sets: x.sets, repsText: String(x.reps), equip: x.equip || '' };
+  if (x.type === 'plyo') return { id: uid('pl'), exerciseId: x.id, name: x.name, sets: x.sets, value: x.reps, unit: x.unit, wf: x.wf, restSec: x.restSec, equip: '', cue: x.cue || '' };
+  return { id: uid('tc'), exerciseId: x.id, name: x.name, sets: x.sets, reps: x.reps, unit: x.unit, approachSteps: x.approach || '', maleSpec: '', femaleSpec: '', cue: x.cue || '' };
+}
+
+const TITLES = { strength: '肌力', circuit: '核心', plyo: '跳躍', tech: '專項技術' };
+const ORDER = ['tech', 'plyo', 'strength', 'circuit'];
+const disciplineOf = (x) => (x.pattern === 'highjump' ? 'highJump' : x.pattern === 'drill' ? 'hurdle' : 'longJump');
+
+/** 把選好的動作組成積木；同類放一起，已有同類積木就接在後面 */
+export function addExercises(blocks = [], picks = []) {
+  const next = blocks.map((b) => ({ ...b }));
+  const types = [...new Set(picks.map((p) => p.type))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+  for (const type of types) {
+    const items = picks.filter((p) => p.type === type).map((p) => toItem(p));
+    const at = next.findIndex((b) => b.type === type && (type !== 'circuit' || b.mode === 'list'));
+    if (at >= 0) {
+      next[at] = { ...next[at], items: [...(next[at].items || []).filter((it) => String(it.name || '').trim()), ...items] };
+      continue;
+    }
+    const first = picks.find((p) => p.type === type);
+    next.push({
+      id: uid('blk'), type, title: TITLES[type], items,
+      fatigueRule: type === 'plyo' ? 'skip_on_red' : type === 'circuit' ? 'keep' : 'reduce',
+      ...(type === 'circuit' ? { mode: 'list', workSec: 30, stationRestSec: 15, rounds: 3, roundRestSec: 120 } : {}),
+      ...(type === 'tech' ? { discipline: disciplineOf(first), autoInjectTechMarks: first.pattern !== 'drill' || first.id === 'three-step-hurdle' } : {}),
+    });
+  }
+  return next;
+}
+
+/** 以 id 取動作並覆寫劑量：'half-squat:4x6@72' */
+export function pick(spec) {
+  const [id, dose] = spec.split(':');
+  const ex = EXERCISE_MAP.get(id);
+  if (!ex) throw new Error(`動作庫沒有 ${id}`);
+  const m = /^(\d+)x([^@]+)(?:@(\d+))?$/.exec(dose || '');
+  if (!m) return ex;
+  return { ...ex, sets: Number(m[1]), reps: ex.type === 'circuit' ? m[2] : Number(m[2]), ...(m[3] ? { pct: Number(m[3]) } : {}) };
+}

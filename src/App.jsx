@@ -66,6 +66,8 @@ function CoachWeeklyRoute() {
     setDetailState,
     setWorkoutEditorState,
     appConfig,
+    updateAppConfig,
+    handleSaveWorkout,
     showToast,
   } = useApp();
   const navigate = useNavigate();
@@ -91,6 +93,9 @@ function CoachWeeklyRoute() {
       onOpenCreateCustomWorkout={() => setWorkoutEditorState({ open: true, workout: null })}
       onGoAnalytics={() => navigate('/coach/analytics')}
       onGoSettings={() => navigate('/coach/settings')}
+      appConfig={appConfig}
+      onUpdateConfig={updateAppConfig}
+      onSaveWorkout={handleSaveWorkout}
       showToast={showToast}
     />
   );

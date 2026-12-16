@@ -6,10 +6,10 @@ import {
 } from '../data/defaultGroups';
 import { ALL_DEFAULT_WORKOUTS } from '../data/defaultWorkouts';
 import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
+import { mergeBuiltinWorkouts } from '../features/workouts/builtinWorkouts';
 import { computeAthleteMetrics } from '../engine/physiology';
 import { computeFullAthleteAnalytics, normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import {
-  mergeJumpWorkoutsIntoList,
   normalizeAppConfig,
   saveAppState,
   stripDemoDataFromAthlete,
@@ -395,7 +395,7 @@ export function TeamDataProvider({ initialState, children }) {
 
         if (Array.isArray(cloudWorkouts) && cloudWorkouts.length > 0) {
           setWorkouts(
-            mergeJumpWorkoutsIntoList(cloudWorkouts).map((w) => ({
+            mergeBuiltinWorkouts(cloudWorkouts).map((w) => ({
               ...w,
               groupIds: getWorkoutGroupIds(w),
             }))

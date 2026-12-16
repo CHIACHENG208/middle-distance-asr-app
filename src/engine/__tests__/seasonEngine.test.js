@@ -14,21 +14,24 @@ import {
 } from '../seasonEngine';
 
 describe('v3.3 賽季大週期、比賽日檢錄熱身倒推與官方賽事成績庫引擎 (Modules 5–7)', () => {
-  it('模組 5：自動依目標賽事日期推算 GPP / SPP / 賽前 4 週減量 (T-4..T-1) 與 16 週甘特圖', () => {
+  it('模組 5：自動依目標賽事日期推算 GPP / SPP / 賽前 2 週減量 與 16 週甘特圖', () => {
     const comps = [{ id: 'comp-1', name: '全中運田徑錦標賽', date: '2026-04-20' }];
 
-    // T-2 週 (距賽事 14 天)：應判定為 TAPER_2 小量大強度減量
-    const t2 = getCurrentWeekMacroPhase('2026-04-06', comps);
+    // 比賽前 2 週：還在比賽期，尚未減量
+    expect(getCurrentWeekMacroPhase('2026-04-06', comps).code).toBe('COMP');
+
+    // 比賽前一週：開始減量
+    const t2 = getCurrentWeekMacroPhase('2026-04-13', comps);
     expect(t2.code).toBe('TAPER_2');
     expect(t2.isTaperWindow).toBe(true);
-    expect(t2.volumePct).toContain('60–65%');
+    expect(t2.volumePct).toContain('70%');
     expect(t2.taperDirective).toContain('小量大強度');
 
-    // T-1 賽事週前夕 (距賽事 7 天)：應判定為 TAPER_1 小量中上強度
-    const t1 = getCurrentWeekMacroPhase('2026-04-13', comps);
+    // 比賽週
+    const t1 = getCurrentWeekMacroPhase('2026-04-20', comps);
     expect(t1.code).toBe('TAPER_1');
     expect(t1.isTaperWindow).toBe(true);
-    expect(t1.volumePct).toContain('40–50%');
+    expect(t1.volumePct).toContain('45%');
 
     // 賽前 8 週 (56 天)：應判定為 SPP 專項準備期
     const spp = getCurrentWeekMacroPhase('2026-02-23', comps);

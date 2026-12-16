@@ -19,6 +19,8 @@ import PlyoBlockEditor from '../features/workouts/editors/PlyoBlockEditor';
 import TechBlockEditor from '../features/workouts/editors/TechBlockEditor';
 import SessionPlanFields from '../features/session-plan/SessionPlanFields';
 import { initialManual, resolveAutoPlan, withAutoRest } from '../features/workouts/autoPlan';
+import ExercisePicker from '../features/periodization/ExercisePicker';
+import { addExercises } from '../data/exerciseLibrary';
 import WorkoutLivePreviewPanel from '../features/workouts/editors/WorkoutLivePreviewPanel';
 
 export default function WorkoutEditorModal({
@@ -28,6 +30,7 @@ export default function WorkoutEditorModal({
   currentAthlete = null,
   trainingGroups = DEFAULT_TRAINING_GROUPS,
   nextCode,
+  title = '',
   onSave,
   onClose,
 }) {
@@ -78,6 +81,7 @@ export default function WorkoutEditorModal({
     const sprint = resolved.every((g) => g === 'sprint' || g === 'jumps');
     setBlocks((prev) => prev.map((b) => (b.pristine ? { ...createEmptyBlock('run', { sprint }), id: b.id, pristine: true } : b)));
   };
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState('edit'); // edit | preview
 
   const draftWorkout = useMemo(
@@ -169,7 +173,7 @@ export default function WorkoutEditorModal({
         <div className="track-lane-bar" />
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 bg-ink text-white border-b border-white/15">
           <h2 className="font-editorial-title text-base sm:text-lg font-bold">
-            {isEdit ? `編輯積木課表：${workout.name}` : '新增積木式多區塊課表（跑步 × 重訓 × 核心 × 技術）'}
+            {title || (isEdit ? `編輯積木課表：${workout.name}` : '新增積木式多區塊課表（跑步 × 重訓 × 核心 × 技術）')}
           </h2>
           <button type="button" onClick={onClose} className="p-2 rounded-xs text-white/70 hover:bg-white/10">
             <X className="w-5 h-5" />
@@ -263,6 +267,9 @@ export default function WorkoutEditorModal({
                     </button>
                   ))}
                 </div>
+                <button type="button" onClick={() => setPickerOpen(true)} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xs border border-track/40 bg-track-tint font-bold text-track">
+                  <Plus className="h-4 w-4" />從動作庫挑單一動作（肌力、核心、跳躍、技術）
+                </button>
                 <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-line">
                   <span className="text-muted mr-1">插入常用積木：</span>
                   {BUILTIN_BLOCK_PRESETS.map((pr) => (
@@ -390,6 +397,16 @@ export default function WorkoutEditorModal({
             </button>
           </div>
         </form>
+        {pickerOpen && (
+          <ExercisePicker
+            onClose={() => setPickerOpen(false)}
+            onAdd={(picks) => {
+              // 還沒動過的預設跑步區塊不算內容，直接換掉
+              setBlocks((prev) => addExercises(prev.filter((b) => !b.pristine), picks));
+              setPickerOpen(false);
+            }}
+          />
+        )}
       </div>
     </div>
   );

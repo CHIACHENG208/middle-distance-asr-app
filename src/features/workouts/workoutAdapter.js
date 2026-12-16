@@ -1,5 +1,5 @@
 import { formatSeconds as formatRest, isStepped, reduceRunBlock, runText, setsOf, stepText, stepsOf } from '../../engine/core/runSteps';
-import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
+import { ALL_DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { libraryBlocksOf } from './libraryBlocks';
 import { parseStrengthLines } from './workoutTextParser';
 
@@ -15,7 +15,7 @@ export function normalizeWorkoutToV2(workout) {
   if (!workout) return workout;
   if (workout.schemaVersion === 2 && Array.isArray(workout.blocks)) return workout;
 
-  const library = libraryBlocksOf(workout, DEFAULT_WORKOUTS);
+  const library = libraryBlocksOf(workout, ALL_DEFAULT_WORKOUTS);
   if (library) return { ...workout, schemaVersion: 2, blocks: library, rainBackupWorkoutId: workout.rainBackupWorkoutId || '' };
 
   const segments = Array.isArray(workout.segments) ? workout.segments : [];

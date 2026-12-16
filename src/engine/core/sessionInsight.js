@@ -82,7 +82,8 @@ function viewStep(step, { scheme, athlete, curve }) {
   const rel = startDominated ? pct : speed / ceiling;
   const relHigh = startDominated ? step.highPct / 100 : speedOf(mode, step.highPct / 100, curve) / ceiling;
   const hillSprint = step.hill && step.unit === 'time' && step.durationSec <= 15 && step.highPct >= 88;
-  const type = step.kind === 'strides' ? 'strides' : hillSprint ? 'acceleration' : classify({ distanceM, rel, speed, pct, mode, scheme, curve });
+  const flying = step.fly && mode === 'MSS' && pct >= EFFORT_LIMITS.maximal && distanceM <= 60;
+  const type = step.kind === 'strides' ? 'strides' : flying ? 'max_velocity' : hillSprint ? 'acceleration' : classify({ distanceM, rel, speed, pct, mode, scheme, curve });
   return {
     step, type, rel, relHigh, speed, distanceM, startDominated,
     workSec: step.unit === 'time' ? step.durationSec : distanceM / Math.min(speed, ceiling),
@@ -99,6 +100,8 @@ export function typeOfStep(step, athlete = null) {
 
 const suggestRest = (view, type = view.type) => {
   const rule = SESSION_TYPES[type];
+  // 上坡衝刺速度慢、距離短，用時間算：約 16 倍，最少 2 分鐘
+  if (view.step.hill && type === 'acceleration') return Math.max(120, roundRest(view.workSec * 16));
   return roundRest(clamp(rule.restOf(view), rule.rest));
 };
 

@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroups';
 import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
-import { mergeJumpWorkoutsIntoList } from '../utils/storage';
+import { mergeBuiltinWorkouts } from '../features/workouts/builtinWorkouts';
 import { todayTaipei } from '../utils/taipeiDate';
 import { assignWorkoutToWeeklyPlan } from '../utils/weeklyAssigner';
 import {
@@ -374,7 +374,7 @@ export function useTeamCrud({
 
   const handleSyncJumpWorkouts = useCallback(async () => {
     setWorkouts((prev) =>
-      mergeJumpWorkoutsIntoList(prev).map((w) => ({ ...w, groupIds: getWorkoutGroupIds(w) }))
+      mergeBuiltinWorkouts(prev).map((w) => ({ ...w, groupIds: getWorkoutGroupIds(w) }))
     );
     if (isSupabaseConfigured && cloudStatus === 'connected') {
       try {

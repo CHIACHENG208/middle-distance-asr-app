@@ -1,6 +1,8 @@
 import { DEFAULT_ATHLETES } from '../data/defaultAthletes';
 import { DEFAULT_TRAINING_GROUPS, normalizeTrainingGroup } from '../data/defaultGroups';
-import { ALL_DEFAULT_WORKOUTS, JUMP_WORKOUTS } from '../data/defaultWorkouts';
+import { ALL_DEFAULT_WORKOUTS } from '../data/defaultWorkouts';
+import { mergeBuiltinWorkouts } from '../features/workouts/builtinWorkouts';
+import { normalizePeriodSettings } from '../engine/core/periodization/periodSettings';
 import {
   buildDefaultWeeklyHistory,
   buildWeeklyTemplate,
@@ -339,6 +341,8 @@ export function normalizeAppConfig(raw) {
     font_scale: normalizeFontScaleConfig(src.font_scale),
     // D2：學業行事曆（段考／會考），考試週自動降低課表總量
     exam_weeks: normalizeExamWeeks(src.exam_weeks),
+    // 週期化排課：比重表、預設時段、每週硬課上限、自訂動作
+    period_settings: normalizePeriodSettings(src.period_settings),
     // 試驗功能開關（預設全部關閉）
     feature_flags:
       src.feature_flags && typeof src.feature_flags === 'object'
@@ -351,18 +355,12 @@ export function normalizeAppConfig(raw) {
   };
 }
 
-export function mergeJumpWorkoutsIntoList(workoutsList = []) {
-  const existingIds = new Set(workoutsList.map((w) => w.id));
-  const missingJumps = JUMP_WORKOUTS.filter((jw) => !existingIds.has(jw.id));
-  return missingJumps.length > 0 ? [...workoutsList, ...missingJumps] : workoutsList;
-}
-
 export function loadAppState() {
   const buildDefaults = () => ({
     schemaVersion: SCHEMA_VERSION,
     trainingGroups: DEFAULT_TRAINING_GROUPS.map((g, idx) => normalizeTrainingGroup(g, idx + 1)),
     athletes: DEFAULT_ATHLETES.map(normalizeAthleteTelemetry),
-    workouts: ALL_DEFAULT_WORKOUTS,
+    workouts: mergeBuiltinWorkouts(ALL_DEFAULT_WORKOUTS),
     selectedAthleteId: DEFAULT_ATHLETES[0].id,
     weeklyPlan: buildWeeklyTemplate('clean_empty'),
     weeklyHistory: buildDefaultWeeklyHistory(),
@@ -398,7 +396,7 @@ export function loadAppState() {
       Array.isArray(parsed.workouts) && parsed.workouts.length > 0
         ? parsed.workouts
         : ALL_DEFAULT_WORKOUTS;
-    const workouts = prevSchema < 8 ? mergeJumpWorkoutsIntoList(baseWorkouts) : baseWorkouts;
+    const workouts = mergeBuiltinWorkouts(baseWorkouts);
 
     const selectedAthleteId = athletes.some((a) => a.id === parsed.selectedAthleteId)
       ? parsed.selectedAthleteId

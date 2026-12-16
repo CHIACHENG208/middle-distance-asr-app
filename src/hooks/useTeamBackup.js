@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { DEFAULT_ATHLETES } from '../data/defaultAthletes';
 import { getWorkoutGroupIds } from '../data/defaultGroups';
 import { ALL_DEFAULT_WORKOUTS } from '../data/defaultWorkouts';
+import { mergeBuiltinWorkouts } from '../features/workouts/builtinWorkouts';
 import {
   buildDefaultWeeklyHistory,
   buildWeeklyTemplate,
@@ -89,11 +90,11 @@ export function useTeamBackup({
   );
 
   const handleResetDefaults = useCallback(() => {
-    if (!window.confirm('確定要還原明德國中選手名單與 38 組標準課表（不含任何示範假紀錄）嗎？')) {
+    if (!window.confirm('確定要還原明德國中選手名單與內建標準課表（不含任何示範假紀錄）嗎？')) {
       return;
     }
     setAthletes(DEFAULT_ATHLETES.map(normalizeAthleteTelemetry));
-    setWorkouts(ALL_DEFAULT_WORKOUTS.map((w) => ({ ...w, groupIds: getWorkoutGroupIds(w) })));
+    setWorkouts(mergeBuiltinWorkouts(ALL_DEFAULT_WORKOUTS).map((w) => ({ ...w, groupIds: getWorkoutGroupIds(w) })));
     setSelectedAthleteId(DEFAULT_ATHLETES[0].id);
     setWeeklyPlanState(buildWeeklyTemplate('clean_empty'));
     setWeeklyHistory(buildDefaultWeeklyHistory());

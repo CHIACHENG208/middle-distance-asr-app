@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Copy, Send, Sliders } from 'lucide-react';
+import { Copy, Send, Sliders } from 'lucide-react';
 import { PHASE_OPTIONS } from '../../data/defaultWorkouts';
 import {
   DAYS_OF_WEEK,
@@ -29,8 +29,10 @@ export default function WeeklyDayEditor({
   onCopyPreviousWeek,
   onPublish,
   onOpenCreateCustomWorkout,
+  onSaveWorkout,
+  activeDayIdx,
+  onChangeActiveDay: setActiveDayIdx,
 }) {
-  const [activeDayIdx, setActiveDayIdx] = useState(0);
   const [showAllDays, setShowAllDays] = useState(false);
   const [pickerTarget, setPickerTarget] = useState(null);
 
@@ -49,7 +51,7 @@ export default function WeeklyDayEditor({
       sessions: d.sessions.map((s, si) =>
         si !== sessionIndex
           ? s
-          : { ...s, blocks: s.blocks.map((b, bi) => (bi === blockIndex ? { ...b, ...patch } : b)) }
+          : { ...s, auto: false, blocks: s.blocks.map((b, bi) => (bi === blockIndex ? { ...b, ...patch } : b)) }
       ),
     }));
   };
@@ -75,7 +77,7 @@ export default function WeeklyDayEditor({
     mutateDay(dayIndex, (d) => ({
       ...d,
       sessions: d.sessions.map((s, si) =>
-        si === sessionIndex ? { ...s, blocks: [...s.blocks, newBlock] } : s
+        si === sessionIndex ? { ...s, auto: false, blocks: [...s.blocks, newBlock] } : s
       ),
     }));
   };
@@ -85,7 +87,7 @@ export default function WeeklyDayEditor({
       ...d,
       sessions: d.sessions.map((s, si) =>
         si === sessionIndex && s.blocks.length > 1
-          ? { ...s, blocks: s.blocks.filter((_, bi) => bi !== blockIndex) }
+          ? { ...s, auto: false, blocks: s.blocks.filter((_, bi) => bi !== blockIndex) }
           : s
       ),
     }));
@@ -110,7 +112,7 @@ export default function WeeklyDayEditor({
               )}
             </h2>
             <p className="text-[0.6875rem] text-muted">
-              支援從空白排、套用週期／跳部範本，或一鍵複製這批選手上週課表微調
+              改過的時段會自動固定，重排時不會被換掉
             </p>
           </div>
         </div>
@@ -190,17 +192,6 @@ export default function WeeklyDayEditor({
           </div>
         </div>
 
-        {planStats.warnings.length > 0 && (
-          <div className="p-3 rounded-xs bg-sand-tint border-l-4 border-l-sand border border-sand/40 text-xs text-sand space-y-1">
-            {planStats.warnings.map((w, i) => (
-              <div key={i} className="flex items-start gap-1.5 font-semibold">
-                <AlertTriangle className="w-4 h-4 text-sand shrink-0 mt-0.5" />
-                <span>{w}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
         {!showAllDays && (
           <div className="grid grid-cols-7 gap-1.5">
             {DAYS_OF_WEEK.map((d, idx) => {
@@ -245,6 +236,8 @@ export default function WeeklyDayEditor({
               onBlockChange={handleBlockChange}
               onRemoveBlock={handleRemoveBlock}
               onOpenPicker={setPickerTarget}
+              workouts={workouts}
+              onSaveWorkout={onSaveWorkout}
             />
           ))}
         </div>
@@ -297,7 +290,7 @@ export default function WeeklyDayEditor({
               pickerTarget.dayIndex,
               pickerTarget.sessionIndex,
               pickerTarget.blockIndex,
-              { mode: 'workout', workoutId }
+              { mode: 'workout', workoutId, content: null, insight: null, plan: null }
             );
             setPickerTarget(null);
           }}
