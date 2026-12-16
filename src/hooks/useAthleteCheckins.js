@@ -20,7 +20,7 @@ export function describeRedflagSaveFailure(redflagEval, permissionDenied = false
   if (redflagEval?.triageLevel === 'yellow') {
     return `緊繃／不適回報未能送到雲端${why}，請當面告訴教練或防護員`;
   }
-  return `訓練回報已送出，但今日身體檢核未能送到雲端${why}，請告訴教練`;
+  return `訓練回報已送出，但今日身體問卷未能送到雲端${why}，請告訴教練`;
 }
 
 // 選手自填 HRV／睡眠寫入是否失敗（未填寫或尚未建表不算失敗）
@@ -219,7 +219,7 @@ export function useAthleteCheckins({
     [athletes, setAthletes, onQueueChanged, showToast, isAthleteSession]
   );
 
-  /** 練前問卷：只寫每日身體檢核，不建立訓練紀錄 */
+  /** 練前問卷：只寫每日身體問卷，不建立訓練紀錄 */
   const submitPreCheck = useCallback(
     async (athleteId, draft) => {
       const target = athletes.find((a) => a.id === athleteId);

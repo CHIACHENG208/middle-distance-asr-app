@@ -426,7 +426,7 @@ export default function LoginPage() {
             <form onSubmit={handleCoachLogin} className="space-y-3.5 text-sm">
               <div className="flex items-center gap-2 text-xs text-muted">
                 <ShieldCheck className="w-4 h-4 text-track shrink-0" />
-                <span>支援總管 (mdjh)、分組教練與運動防護員獨立帳號及原生 JWT 鑑權</span>
+                <span>總管、教練、防護員各用自己的帳號登入</span>
               </div>
               <div>
                 <label className="block text-xs font-bold text-ink mb-1">帳號</label>

@@ -18,7 +18,7 @@ const SECTIONS = [
   {
     id: 'today',
     title: '今天',
-    items: [{ id: 'overview', to: '/coach/overview', fallback: '全隊戰情總覽', icon: Users }],
+    items: [{ id: 'overview', to: '/coach/overview', fallback: '全隊概況', icon: Users }],
   },
   {
     id: 'plan',

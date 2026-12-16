@@ -1,13 +1,13 @@
 export const RM_PERCENT_ROWS = [
   { pct: 100, rmLabel: '1 RM',     goal: '最大肌力極限' },
-  { pct: 95,  rmLabel: '2 RM',     goal: '最大肌力／神經徵召' },
+  { pct: 95,  rmLabel: '2 RM',     goal: '最大肌力' },
   { pct: 90,  rmLabel: '3–4 RM',   goal: '最大肌力養成' },
   { pct: 87,  rmLabel: '4–5 RM',   goal: '高強度爆發力（高拉／硬舉）' },
   { pct: 85,  rmLabel: '5–6 RM',   goal: '力量—速度轉換' },
   { pct: 80,  rmLabel: '7–8 RM',   goal: '上搏／1/4 蹲主訓練區' },
   { pct: 75,  rmLabel: '9–10 RM',  goal: '基礎肌力與結構適應' },
   { pct: 70,  rmLabel: '11–12 RM', goal: '肌肥大與循環肌力' },
-  { pct: 67,  rmLabel: '12–14 RM', goal: '複合活化 (PAP)／離心控制' },
+  { pct: 67,  rmLabel: '12–14 RM', goal: '重量接跳躍／慢放' },
   { pct: 60,  rmLabel: '15–18 RM', goal: '快速力量活化／輕負荷補強' },
   { pct: 50,  rmLabel: '20+ RM',   goal: '熱身組／單邊穩定' },
 ];
@@ -60,7 +60,7 @@ export function estimateOneRm({ weightKg, reps, isOlympicLift = false }) {
     return {
       valid: false,
       blockedOlympic: true,
-      reason: '上搏／抓舉等爆發舉重超過 3 下易受技術疲勞干擾，不建議用公式反推，請直接輸入技術完美 1–3RM 實重。',
+      reason: '上搏／抓舉等爆發舉重超過 3 下公式不準，請直接輸入動作標準的 1–3 下重量。',
     };
   }
   if (r > 10) {

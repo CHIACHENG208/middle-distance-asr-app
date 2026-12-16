@@ -29,7 +29,7 @@ export default function AthleteReadinessSummaryCard({
         <div className="bg-track text-white px-4 py-3 border-b border-track-dark space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-bold">
             <ShieldAlert className="w-4 h-4 shrink-0" />
-            <span>局部骨骼／生長板紅旗警戒：強制暫停高衝擊跑跳</span>
+            <span>骨頭或生長板有警訊：今天先不要跑跳</span>
           </div>
           {(orchestratedReadiness?.localRedFlags?.hardTriggers || []).map((msg, i) => (
             <div key={i} className="text-[0.6875rem] text-white/95 pl-5">
@@ -66,7 +66,7 @@ export default function AthleteReadinessSummaryCard({
         </div>
         <div className="min-w-0">
           <div className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
-            READINESS INDEX // ALERT &lt; {readinessEval.alertLine ?? 60}
+            準備度 · 警示線 {readinessEval.alertLine ?? 60}
           </div>
           <div className="font-editorial-title text-base font-bold text-ink leading-snug mt-0.5">
             {readinessEval.verdictLabel}
@@ -122,7 +122,7 @@ export default function AthleteReadinessSummaryCard({
             </div>
             <div className="font-mono text-[0.625rem] text-muted">
               {currentAthlete.sleep?.score
-                ? `品質 ${currentAthlete.sleep.score} 分`
+                ? `${currentAthlete.sleep.score} 分`
                 : hooper.hasData
                   ? `自評睡眠 ${hooper.sleep ?? "—"}/5`
                   : '可於快速回報填寫'}

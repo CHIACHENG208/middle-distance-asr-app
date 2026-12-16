@@ -249,9 +249,9 @@ export default function WeeklyPlannerPage({
   return (
     <div className="space-y-4">
       <TrackMasthead
-        kicker={`WEEKLY DISPATCH // WEEK OF ${weekStart}`}
-        title="週課表編排與多選指派"
-        subtitle="四步動線：選週次與對象 → 編排 7 天課表 → 對照個人配速／配重 → 發布與週中同步／拆出微調"
+        kicker={`${weekStart} 這一週`}
+        title="排週課表"
+        subtitle="選週次和選手 → 排 7 天 → 看每個人的配速和重量 → 發布"
         mark="track"
       />
 
@@ -311,7 +311,7 @@ export default function WeeklyPlannerPage({
 
       <div className={planner.read.slots.length ? 'grid grid-cols-1 items-start gap-4 lg:grid-cols-[18.5rem_minmax(0,1fr)]' : ''}>
       <AdvisorPanel planner={planner} activeDay={activeDayIdx} onSelectDay={setActiveDayIdx} />
-      {/* 步驟 2 + 步驟 4：為已勾選對象編排 7 天課表與發布 */}
+      {/* 步驟 2 + 步驟 4：排 7 天課表與發布 */}
       <WeeklyDayEditor
         draftPlan={draftPlan}
         onChangeDraftPlan={handleDraftChange}
@@ -330,7 +330,7 @@ export default function WeeklyPlannerPage({
       />
       </div>
 
-      {/* 步驟 3：即時對照所選選手群個人配速／1RM 配重 */}
+      {/* 步驟 3：看每個人的配速與重量 */}
       <WeeklyAudiencePreview
         draftPlan={draftPlan}
         selectedAthletes={selectedAthletes}

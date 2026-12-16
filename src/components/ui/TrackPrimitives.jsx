@@ -187,7 +187,7 @@ export function TrackMasthead({
   rightSlot,
   mark = 'track',
 }) {
-  const eyebrowText = eyebrow || kicker || 'MINGDE TRACK & FIELD // 2026';
+  const eyebrowText = eyebrow || kicker || '明德田徑隊';
   const actionContent = actions || rightSlot;
   const renderMark = () => {
     if (mark === 'jump') return <JumpPitCadMark className="hidden sm:block w-14 h-7 text-sand shrink-0" />;
@@ -350,7 +350,7 @@ export function FontPresetSwitcher({ value = 'editorial', onChange }) {
   return (
     <div className="space-y-1.5">
       <div className="text-xs font-bold text-ink tracking-wide">
-        介面字體排印方案（即時生效）
+        字體（馬上生效）
       </div>
       <div className="divide-y divide-line border border-line bg-surface rounded-xs">
         {FONT_PRESETS.map((preset) => {
@@ -396,7 +396,7 @@ export function TripleJumpRatioRuler({ pHop = null, pStep = null, pJump = null, 
     return (
       <div className="field-sheet p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-mono font-bold text-ink uppercase tracking-wider">
-          TRIPLE JUMP PHASE RULER // 黃金 35-30-35%
+          三級跳三跳比例（參考 35-30-35%）
         </span>
         <span className="text-muted">
           尚未登錄實測（請至「測驗日批次登錄 → 跳部專項評估」輸入三段距離）
@@ -409,7 +409,7 @@ export function TripleJumpRatioRuler({ pHop = null, pStep = null, pJump = null, 
     <div className="field-sheet p-3.5 space-y-2 num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] font-mono">
         <span className="font-bold text-ink uppercase tracking-wider">
-          TRIPLE JUMP PHASE RULER // 黃金 35-30-35%{measuredAt ? ` (${measuredAt})` : ''}
+          三級跳三跳比例（參考 35-30-35%）{measuredAt ? ` (${measuredAt})` : ''}
         </span>
         <span className={stepCollapse ? 'text-track font-bold' : 'text-turf font-bold'}>
           {stepCollapse ? 'STEP < 28% 塌陷紅旗' : '三段結構正常'}
@@ -461,7 +461,7 @@ export function SprintVelocityLossBar({
     <div className="bg-ink text-white border border-ink p-3.5 space-y-2 num-precision rounded-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6875rem]">
         <span className="text-white/70 uppercase tracking-wider">
-          SPRINT VELOCITY LOSS GATE // 停課線 {stopLinePct.toFixed(1)}%
+          速度掉多少就停 · 停課線 {stopLinePct.toFixed(1)}%
           {measuredAt ? ` (${measuredAt})` : ''}
         </span>
         <div className="flex items-center gap-3">

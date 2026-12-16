@@ -7,7 +7,7 @@ export const FONT_PRESETS = [
   },
   {
     id: 'precision',
-    name: '精密儀表黑體',
+    name: '清楚黑體',
     subtitle: '昭源黑體 · Barlow 計時數字 · JetBrains 讀秒',
     tag: '高密度專注',
   },

@@ -31,9 +31,9 @@ export const SCHEMA_VERSION = 9;
 export const DEFAULT_DASHBOARD_WIDGETS = [
   { id: 'athlete_strip', label: '選手核心狀態條', enabled: true, order: 1 },
   { id: 'readiness_banner', label: '準備度 (<60警示)', enabled: true, order: 2 },
-  { id: 'watch_sync_audit', label: '手錶匯入檢核卡', enabled: true, order: 3 },
+  { id: 'watch_sync_audit', label: '手錶匯入檢查', enabled: true, order: 3 },
   { id: 'pmc_chart', label: 'PMC 體能疲勞走勢', enabled: true, order: 4 },
-  { id: 'hrv_personal_band', label: 'HRV 個人平均通道', enabled: true, order: 5 },
+  { id: 'hrv_personal_band', label: 'HRV 個人範圍', enabled: true, order: 5 },
   { id: 'specialty_metrics', label: '分組專項指標 (LSS/GCT/1RM)', enabled: true, order: 6 },
   { id: 'quick_assign', label: '課表快速指派區', enabled: true, order: 7 },
 ];
@@ -341,7 +341,7 @@ export function normalizeAppConfig(raw) {
     font_scale: normalizeFontScaleConfig(src.font_scale),
     // D2：學業行事曆（段考／會考），考試週自動降低課表總量
     exam_weeks: normalizeExamWeeks(src.exam_weeks),
-    // 週期化排課：比重表、預設時段、每週硬課上限、自訂動作
+    // 週期化排課：比重表、預設時段、每週高強度課上限、自訂動作
     period_settings: normalizePeriodSettings(src.period_settings),
     // 試驗功能開關（預設全部關閉）
     feature_flags:
@@ -407,7 +407,7 @@ export function loadAppState() {
       prevSchema < 8 &&
       parsed.weeklyPlan?.title === '專項準備期 (SPP) 標準週課表' &&
       parsed.weeklyPlan?.phaseNote ===
-        '主課間隔 48 小時安排，兼顧最大攝氧功率與專項速度耐力';
+        '主課隔 48 小時，有氧上限和速度耐力都練到';
 
     const weeklyPlan = isDefaultDemoPlan
       ? buildWeeklyTemplate('clean_empty')

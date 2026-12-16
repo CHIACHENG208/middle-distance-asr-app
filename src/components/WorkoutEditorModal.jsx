@@ -103,9 +103,9 @@ export default function WorkoutEditorModal({
         restPlanned: true,
         rainBackupWorkoutId,
         structure: { ...(initialV2?.structure || {}), standardText: summaryText },
-        benefits: benefits.trim() || '提升專項體能與目標控制能力。',
-        cues: cues.trim() || '維持技術穩定與動作品質。',
-        mistakes: mistakes.trim() || '避免過度疲勞下動作代償變形。',
+        benefits: benefits.trim(),
+        cues: cues.trim(),
+        mistakes: mistakes.trim(),
         recoveryHours: {
           endurance: nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.endurance || '36–48 小時',
           speed: nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.speed || '48–60 小時',
@@ -173,7 +173,7 @@ export default function WorkoutEditorModal({
         <div className="track-lane-bar" />
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 bg-ink text-white border-b border-white/15">
           <h2 className="font-editorial-title text-base sm:text-lg font-bold">
-            {title || (isEdit ? `編輯積木課表：${workout.name}` : '新增積木式多區塊課表（跑步 × 重訓 × 核心 × 技術）')}
+            {title || (isEdit ? `編輯課表：${workout.name}` : '新增課表')}
           </h2>
           <button type="button" onClick={onClose} className="p-2 rounded-xs text-white/70 hover:bg-white/10">
             <X className="w-5 h-5" />
@@ -186,14 +186,14 @@ export default function WorkoutEditorModal({
             onClick={() => setMobileTab('edit')}
             className={`px-3 py-1.5 border-b-2 ${mobileTab === 'edit' ? 'border-track text-track' : 'border-transparent text-muted'}`}
           >
-            積木編輯
+            編輯內容
           </button>
           <button
             type="button"
             onClick={() => setMobileTab('preview')}
             className={`px-3 py-1.5 border-b-2 ${mobileTab === 'preview' ? 'border-track text-track' : 'border-transparent text-muted'}`}
           >
-            即時換算預覽
+            換算預覽
           </button>
         </div>
 
@@ -271,7 +271,7 @@ export default function WorkoutEditorModal({
                   <Plus className="h-4 w-4" />從動作庫挑單一動作（肌力、核心、跳躍、技術）
                 </button>
                 <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-line">
-                  <span className="text-muted mr-1">插入常用積木：</span>
+                  <span className="text-muted mr-1">常用內容：</span>
                   {BUILTIN_BLOCK_PRESETS.map((pr) => (
                     <button
                       key={pr.id}
@@ -348,7 +348,7 @@ export default function WorkoutEditorModal({
                     <option value="moderate">中負荷</option>
                     <option value="high_metabolic">高有氧負荷</option>
                     <option value="high_lactate">高無氧酸化</option>
-                    <option value="high_cns">高神經負荷 (CNS)</option>
+                    <option value="high_cns">衝刺、跳躍、大重量</option>
                     <option value="taper">賽前減量</option>
                   </select>
                 </div>
@@ -366,14 +366,14 @@ export default function WorkoutEditorModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-muted mb-1">自訂結構摘要（留空自動生成）</label>
-                  <input type="text" value={summaryText} onChange={(e) => setStandardText(e.target.value)} placeholder="自動依積木生成" className="w-full h-8 px-2.5 rounded-xs border border-line bg-paper text-ink" />
+                  <label className="block font-bold text-muted mb-1">課表摘要（留空自動產生）</label>
+                  <input type="text" value={summaryText} onChange={(e) => setStandardText(e.target.value)} placeholder="自動產生" className="w-full h-8 px-2.5 rounded-xs border border-line bg-paper text-ink" />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input type="text" value={benefits} onChange={(e) => setBenefits(e.target.value)} placeholder="訓練效益" className="h-8 rounded-xs border border-line bg-paper px-2.5 text-ink" />
-                <input type="text" value={cues} onChange={(e) => setCues(e.target.value)} placeholder="執行要點" className="h-8 rounded-xs border border-line bg-paper px-2.5 text-ink" />
+                <input type="text" value={benefits} onChange={(e) => setBenefits(e.target.value)} placeholder="練什麼" className="h-8 rounded-xs border border-line bg-paper px-2.5 text-ink" />
+                <input type="text" value={cues} onChange={(e) => setCues(e.target.value)} placeholder="怎麼做" className="h-8 rounded-xs border border-line bg-paper px-2.5 text-ink" />
                 <input type="text" value={mistakes} onChange={(e) => setMistakes(e.target.value)} placeholder="注意事項" className="h-8 rounded-xs border border-line bg-paper px-2.5 text-ink" />
               </div>
             </div>
@@ -393,7 +393,7 @@ export default function WorkoutEditorModal({
             </button>
             <button type="submit" className="inline-flex items-center gap-1.5 px-5 h-10 rounded-xs bg-track text-white font-bold hover:bg-track-dark">
               <Check className="w-4 h-4" />
-              儲存積木課表
+              儲存課表
             </button>
           </div>
         </form>

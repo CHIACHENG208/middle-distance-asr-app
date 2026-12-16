@@ -76,7 +76,7 @@ export const BLOCK_CUSTOM_PRESETS = {
       intensityType: 'strength',
     },
     {
-      label: '下肢最大肌力訓練 35min',
+      label: '下肢重訓 35min',
       customTitle: '六角槓硬舉／分腿蹲 4×5 + 小腿離心肌力',
       distanceM: 0,
       durationMin: 35,
@@ -278,7 +278,7 @@ export function buildWeeklyTemplate(templateId = 'clean_empty') {
     return {
       title: '一般準備期 (GPP) 有氧基礎週課表',
       targetPhase: 'GPP',
-      phaseNote: '以有氧閾值與基礎跑量為主，穿插短距離陡坡維持神經徵召',
+      phaseNote: '以閾值和基礎跑量為主，加一點短坡衝刺',
       days: [
         {
           dayKey: 'mon',
@@ -424,7 +424,7 @@ export function buildWeeklyTemplate(templateId = 'clean_empty') {
                   makeTrainingBlock({
                     category: 'strength',
                     mode: 'custom',
-                    customTitle: '下肢最大肌力訓練 35min',
+                    customTitle: '下肢重訓 35min',
                     distanceM: 0,
                     durationMin: 35,
                     intensityType: 'strength',
@@ -527,9 +527,9 @@ export function buildWeeklyTemplate(templateId = 'clean_empty') {
 
   if (templateId === 'comp_taper') {
     return {
-      title: '比賽期 (Comp) 賽前減量調整週',
+      title: '比賽期 (Comp) 賽前減量週',
       targetPhase: 'COMP',
-      phaseNote: '下修總跑量 40–50%，維持專項配速節奏與神經敏感度（週日為賽事日）',
+      phaseNote: '總跑量減 40–50%，保留比賽配速（週日比賽）',
       days: [
         {
           dayKey: 'mon',
@@ -652,7 +652,7 @@ export function buildWeeklyTemplate(templateId = 'clean_empty') {
                     category: 'main',
                     mode: 'workout',
                     workoutId: 'w22',
-                    note: '賽前 24h 神經啟動，不累積乳酸',
+                    note: '賽前一天輕快跑，不要跑到痠',
                   }),
                 ],
               },
@@ -705,7 +705,7 @@ export function buildWeeklyTemplate(templateId = 'clean_empty') {
   return {
     title: '專項準備期 (SPP) 標準週課表',
     targetPhase: 'SPP',
-    phaseNote: '主課間隔 48 小時安排，兼顧最大攝氧功率與專項速度耐力',
+    phaseNote: '主課隔 48 小時，有氧上限和速度耐力都練到',
     days: [
       {
         dayKey: 'mon',

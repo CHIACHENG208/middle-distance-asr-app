@@ -117,7 +117,7 @@ export default function PeriodSetupCard({ planner, athleteCount, hasSessions, on
                       <button type="button" onClick={() => setPeriod({ slots: undefined })} className="min-h-10 px-2 font-bold text-muted">還原</button>
                     </>
                   )}
-                  <label className="ml-auto flex items-center gap-2 font-bold text-muted">硬課最多
+                  <label className="ml-auto flex items-center gap-2 font-bold text-muted">高強度課最多
                     <select value={env.keyCap} onChange={(e) => { setPeriod({ keyCap: undefined }); onSaveSettings({ ...settings, keyCap: Number(e.target.value) }); }} className="h-10 rounded-xs border border-line bg-surface px-2 font-bold text-ink">
                       {[2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} 堂</option>)}
                     </select>

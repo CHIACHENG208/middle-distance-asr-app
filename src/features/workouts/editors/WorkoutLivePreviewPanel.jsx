@@ -42,7 +42,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
   return (
     <aside className="rounded-xs border border-line bg-paper p-3.5 space-y-3 text-xs num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
-        <span className="font-bold text-ink">即時處方換算與 LINE 預覽</span>
+        <span className="font-bold text-ink">換算結果與 LINE 預覽</span>
         <label className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-sand cursor-pointer">
           <input
             type="checkbox"

@@ -166,7 +166,7 @@ export default function RunStepFields({ block, patch, patchRest }) {
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               <div className="col-span-2 space-y-1 sm:col-span-1">
-                <span className="block text-muted">強度基準</span>
+                <span className="block text-muted">用什麼算強度</span>
                 <IntensitySelect value={s.mode || block.intensityMode} onChange={(mode) => setStep(i, { mode })} />
               </div>
               {[['lowPct', '強度下限 (%)'], ['highPct', '強度上限 (%)']].map(([key, text]) => (

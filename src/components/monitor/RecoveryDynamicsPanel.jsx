@@ -123,7 +123,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
               {hrv.hrvLabel}
             </div>
             <div className={`text-xs font-bold px-2.5 py-1.5 rounded-xs border ${STATUS_PILL[hrv.rhrStatus]}`}>
-              靜息心率：{hrv.todayRhr ?? '—'} bpm（基線 {hrv.rhrBaseline ?? '建立中'}｜{hrv.rhrLabel}）
+              靜息心率：{hrv.todayRhr ?? '—'} bpm（平常 {hrv.rhrBaseline ?? '累積中'}｜{hrv.rhrLabel}）
             </div>
           </div>
         </section>
@@ -143,7 +143,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
 
             <div className="grid grid-cols-4 gap-2 text-center text-xs tabular-nums">
               {[
-                { label: '睡眠品質', val: hooper.sleep },
+                { label: '睡得好不好', val: hooper.sleep },
                 { label: '全身疲勞', val: hooper.fatigue },
                 { label: '肌肉痠痛', val: hooper.doms },
                 { label: '心理壓力', val: hooper.stress },

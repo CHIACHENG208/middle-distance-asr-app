@@ -194,10 +194,10 @@ export default function CompactWorkoutTable({
       <div className="field-sheet overflow-hidden">
         <div className="px-3 py-1.5 bg-paper border-b border-line flex items-center justify-between text-[0.6875rem] font-mono text-muted num-precision">
           <span>
-            WORKOUT SPEC SHEET // {athlete?.name || '—'} ({athlete?.mainEvent || '—'})
+            課表 · {athlete?.name || '—'} ({athlete?.mainEvent || '—'})
           </span>
           <span>
-            COUNT: <strong className="text-ink">{rows.length}</strong> · CLICK ROW FOR SPLIT DETAIL
+            共 <strong className="text-ink">{rows.length}</strong> 份 · 點一列看內容
           </span>
         </div>
 
@@ -490,7 +490,7 @@ export default function CompactWorkoutTable({
                   onClick={() => setDrawerTab('single')}
                   className={`px-3 py-1 rounded-xs ${drawerTab === 'single' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
                 >
-                  單人處方
+                  個人配速
                 </button>
                 <button
                   type="button"
@@ -644,7 +644,7 @@ export default function CompactWorkoutTable({
 
               <div className="bg-surface border border-line rounded-xs divide-y divide-line text-xs">
                 <div className="px-3.5 py-2.5 flex items-center justify-between bg-subtle/40">
-                  <span className="font-bold text-ink">執行要點與負荷參考</span>
+                  <span className="font-bold text-ink">怎麼做與強度參考</span>
                   <span className="font-mono text-[0.6875rem] font-bold text-ink">
                     恢復：{activeRow.rx.recommendedRecovery}
                   </span>
@@ -653,19 +653,19 @@ export default function CompactWorkoutTable({
                 <div className="p-3.5 space-y-2.5 leading-relaxed">
                   {activeRow.workout.lactateRef && (
                     <div className="text-muted">
-                      <span className="font-bold text-ink">負荷基準：</span>
+                      <span className="font-bold text-ink">強度參考：</span>
                       {activeRow.workout.lactateRef}
                     </div>
                   )}
                   {activeRow.workout.cues && (
                     <div className="text-ink">
-                      <span className="font-bold text-turf">動作要點：</span>
+                      <span className="font-bold text-turf">怎麼做：</span>
                       {activeRow.workout.cues}
                     </div>
                   )}
                   {activeRow.workout.mistakes && (
                     <div className="border-l-4 border-track bg-track-tint px-3 py-2 text-ink">
-                      <span className="font-bold text-track">常見失誤：</span>
+                      <span className="font-bold text-track">容易犯的錯：</span>
                       {activeRow.workout.mistakes}
                     </div>
                   )}

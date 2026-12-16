@@ -56,13 +56,13 @@ export default function IntensityBreakdownCard({
         <div>
           <h3 className="font-editorial-title text-sm font-bold text-ink">
             {isStrengthOrSpeed
-              ? `單週每日 sRPE 負荷與神經交替（${selectedEntry.label}）`
+              ? `這週每天的負荷（${selectedEntry.label}）`
               : `單週每日跑量與負荷分佈（${selectedEntry.label}）`}
           </h3>
           <p className="text-[0.6875rem] text-muted">
             {isStrengthOrSpeed
-              ? '檢視高神經日 (High CNS) 是否至少間隔 48 小時並與活動度／核心交替'
-              : '檢視高低負荷日是否維持強弱交替（熱身／主課／輔助構成）'}
+              ? '看高強度的日子有沒有隔 48 小時'
+              : '看重的日子和輕的日子有沒有錯開'}
           </p>
         </div>
 
@@ -82,7 +82,7 @@ export default function IntensityBreakdownCard({
                     </span>
                     {isStrengthOrSpeed && d.isHighCns && (
                       <span className="px-1.5 py-0.2 rounded-xs bg-track-tint text-track border border-track/30 font-mono text-[0.625rem] font-extrabold">
-                        ⚡ High CNS
+                        高強度
                       </span>
                     )}
                   </span>
@@ -121,12 +121,12 @@ export default function IntensityBreakdownCard({
         <div>
           <h3 className="font-editorial-title text-sm font-bold text-ink">
             {isStrengthOrSpeed
-              ? '高神經負荷結構與跳部／重訓型態佔比'
-              : `課表強度比重檢核（對照：${phaseTarget.label}）`}
+              ? '高強度與各類訓練比例'
+              : `課表強度比重（對照：${phaseTarget.label}）`}
           </h3>
           <p className="text-[0.6875rem] text-muted">
             {isStrengthOrSpeed
-              ? '依肌力／爆發力／增強式／技術／活動度統計單週負荷配比 (AU)'
+              ? '這週肌力、爆發、跳躍、技術、活動度各佔多少'
               : phaseTarget.desc}
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function IntensityBreakdownCard({
         {isStrengthOrSpeed ? (
           <div className="space-y-2.5 tabular-nums">
             {[
-              { label: '高神經爆發／重訓／衝刺 (High CNS)', au: cnsB.highCnsAu, barCls: 'bg-track' },
+              { label: '爆發力／重訓／衝刺', au: cnsB.highCnsAu, barCls: 'bg-track' },
               { label: '專項技術／離心／循環肌力', au: cnsB.techCircuitAu, barCls: 'bg-turf' },
               { label: '熱身／欄架活動度／恢復', au: cnsB.recoveryAu, barCls: 'bg-muted/70' },
             ].map((row) => {

@@ -80,7 +80,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <Clock className="h-4 w-4 text-track" />
-              <span className="font-bold text-ink">大會延誤一鍵順延：</span>
+              <span className="font-bold text-ink">大會延誤，全部順延：</span>
               <select
                 value={delayDate}
                 onChange={(e) => setDelayDate(e.target.value)}
@@ -231,7 +231,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                   disabled={!canEditRace}
                   value={entry.coachWarmupNote || ''}
                   onChange={(e) => updateEntry(entry.id, { coachWarmupNote: e.target.value })}
-                  placeholder="教練準備／熱身建議（選手端同步顯示，例如：賽前 50 分慢跑 12 分＋4x80m 漸速）"
+                  placeholder="教練準備／熱身建議（選手看得到，例如：賽前 50 分慢跑 12 分＋4x80m 漸速）"
                   className="w-full h-8 rounded border border-line bg-paper px-2.5 text-ink disabled:opacity-75"
                 />
 
@@ -248,7 +248,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                           onClick={() => handleSelectAllPrelims(entry.id, prelimIds)}
                           className="rounded bg-track px-2.5 py-0.5 font-bold text-white"
                         >
-                          一鍵全部帶入決賽
+                          全部帶入決賽
                         </button>
                       </div>
                     )}

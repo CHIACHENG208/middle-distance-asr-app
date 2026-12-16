@@ -45,7 +45,7 @@ const LayoutStudioDrawer = lazy(() => import('./components/LayoutStudioDrawer'))
 function RouteLoadingFallback() {
   return (
     <div className="min-h-[40vh] flex items-center justify-center text-xs font-bold text-muted">
-      頁面模組載入中...
+      頁面載入中...
     </div>
   );
 }
@@ -195,7 +195,7 @@ function CoachMonitorRoute() {
       onApplyFatigued={() => {
         setReadiness('fatigued');
         navigate('/coach/workouts');
-        showToast('已連動切換課表管理為「偏疲勞」減量模式');
+        showToast('已改成減量課表');
       }}
       onSyncGarmin={() => syncAthleteGarmin(currentAthlete.id, 14)}
       isSyncing={syncingAthleteId === currentAthlete?.id}

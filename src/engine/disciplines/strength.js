@@ -43,7 +43,7 @@ export function calcWathenE1rm({
       e1rmKg: null,
       rEff: null,
       warning:
-        '上搏／抓舉／高拉屬高速技術爆發動作，全面封鎖力竭反推 e1RM 公式；請直接記錄技術完美之 1–3RM 實重。',
+        '上搏／抓舉／高拉動作快、技術重，不用公式估算；請直接記錄動作標準的 1–3 下重量。',
     };
   }
 
@@ -66,7 +66,7 @@ export function calcWathenE1rm({
       blockReason: 'reff_exceeds_10',
       e1rmKg: null,
       rEff,
-      warning: `有效次數 r_eff = ${rEff}（reps ${r} + RIR ${reserve}）超過 10 下可靠上限，已封鎖 Wathen 估算以避免嚴重失真。`,
+      warning: `有效次數 r_eff = ${rEff}（reps ${r} + RIR ${reserve}）超過 10 下，估出來不準，所以不計算。`,
     };
   }
 
@@ -104,7 +104,7 @@ export function evaluateYouthRelativeStrength({
       tier: 'unknown',
       tierLabel: '待補測',
       canUnlockHighDropJump: false,
-      note: '請先登錄有效體重與深蹲基準。',
+      note: '請先填體重和深蹲 1RM。',
     };
   }
 
@@ -118,7 +118,7 @@ export function evaluateYouthRelativeStrength({
     tierLabel = '高階爆發肌力';
   } else if (sRel >= 1.5) {
     tier = 'high_impact_ready';
-    tierLabel = '可解鎖高箱下落跳 (≥40cm)';
+    tierLabel = '可以做 40cm 以上下落跳';
   } else if (sRel >= 1.15) {
     tier = 'developing';
     tierLabel = '進階發展期';
@@ -128,8 +128,8 @@ export function evaluateYouthRelativeStrength({
     Number(age) < 15
       ? '未滿 15 歲優先注重動作控制與無痛全幅深蹲，不強求最大重量。'
       : canUnlockHighDropJump
-      ? '相對肌力已達 ≥1.5×BW，可安全解鎖 ≥40cm 高衝擊下落跳（DJ）。'
-      : '相對肌力未達 1.5×BW：可正常執行衝刺與中低衝擊增強式跳躍，暫緩 ≥40cm 高箱下落跳。';
+      ? '深蹲到體重 1.5 倍，可以做 40cm 以上的下落跳。'
+      : '深蹲還沒到體重 1.5 倍：衝刺和一般跳躍照常，先不做 40cm 以上的下落跳。';
 
   return {
     sRel,

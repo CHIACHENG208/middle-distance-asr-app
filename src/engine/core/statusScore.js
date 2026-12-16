@@ -112,7 +112,7 @@ function itemPercents({ pre, baseline, days, session }) {
   for (const key of PRE_KEYS) {
     pct[key] = pre.isToday ? scorePreItem(pre[key], baseline[key], days) : null;
   }
-  // 睡眠品質與時數是同一件事，只算一次，取較低者
+  // 睡得好不好與時數是同一件事，只算一次，取較低者
   const hours = pre.isToday ? readCurve(CURVES.sleepHours, pre.sleepHours) : null;
   if (hours !== null && pct.sleep !== null) pct.sleep = Math.min(pct.sleep, hours);
 

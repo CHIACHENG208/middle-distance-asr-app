@@ -169,7 +169,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
             </div>
 
             <label className="block space-y-1">
-              <span className="font-bold text-ink">教練個別提醒（同步顯示於選手手機）</span>
+              <span className="font-bold text-ink">給這位選手的提醒</span>
               <textarea
                 rows={2}
                 disabled={!canEditRace}

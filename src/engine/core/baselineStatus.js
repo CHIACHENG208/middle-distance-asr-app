@@ -47,8 +47,8 @@ export function buildPendingDiag({ conflict = false } = {}) {
     autoProfile: 'unknown',
     autoLabel: conflict ? RETEST_LABEL : PENDING_LABEL,
     shortCue: conflict
-      ? 'MSS 低於或等於 MAS，兩者至少一項可能有誤，請重測後再判定輪廓與配速。'
-      : '完成 MAS 與 MSS 測驗後，才會判定速度輪廓並產生對應配速。',
+      ? 'MSS 低於或等於 MAS，兩者至少一項可能有誤，請重測。'
+      : '測完 MAS 和 MSS，才會有個人類型和配速。',
     warnings: conflict
       ? ['MSS 低於或等於 MAS：請檢查單位或重測（系統不再自動改寫 MSS）。']
       : [],

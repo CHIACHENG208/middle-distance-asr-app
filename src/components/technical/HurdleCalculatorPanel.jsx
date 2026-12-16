@@ -91,7 +91,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
           <div className="flex flex-wrap items-center gap-6 num-precision">
             <div>
               <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                HURDLE HEIGHT (LV.{selectedHeight.level})
+                欄架高度（第 {selectedHeight.level} 格）
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-split">
                 {selectedHeight.cm} <span className="text-sm font-mono text-white/75">cm</span>
@@ -101,7 +101,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
 
             <div className="border-l border-white/15 pl-6">
               <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                PRACTICE SPACING ({speedPct}% · {stridePattern}步→{practiceSteps}步)
+                練習欄間距（{speedPct}% · {stridePattern}步→{practiceSteps}步）
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-white">
                 {spacingRes.available ? `${spacingRes.meters.toFixed(2)}` : '--'}{' '}
@@ -118,13 +118,13 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
 
             <div className="border-l border-white/15 pl-6">
               <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                110M STANDARD (10 YD)
+                110m 欄標準間距
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-white">
                 {HURDLE_110M_STANDARD.meters}{' '}
                 <span className="text-sm font-mono text-white/75">m</span>
               </div>
-              <div className="font-mono text-[0.6875rem] text-white/70">914 cm 精確換算</div>
+              <div className="font-mono text-[0.6875rem] text-white/70">914 cm</div>
             </div>
           </div>
 
@@ -237,10 +237,10 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
-              INTER-HURDLE PRACTICE MATRIX // O(1) TABLE
+              欄間練習距離表
             </div>
             <h3 className="font-editorial-title text-base font-bold text-ink">
-              {speedPct}% 比賽速度練習欄間距總表（單位：公尺 · 點擊任一格直接套用）
+              {speedPct}% 比賽速度練習欄間距總表（單位：公尺，點一格就套用）
             </h3>
           </div>
           <span className="font-mono text-[0.6875rem] text-muted">
@@ -299,7 +299,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
         ) : (
           <div className="p-6 text-center bg-paper border border-dashed border-line text-xs text-muted space-y-1">
             <div className="font-bold text-ink">98% 比賽速度欄間距表尚待補齊</div>
-            <p>原始筆記本此頁僅擷取到空白表格底圖；資料常數檔已預留 `HURDLE_SPACING_METERS[98]` 鍵值，補齊後即可即時啟用。</p>
+            <p>這一頁的原始表格是空白的，補上資料後就能使用。</p>
           </div>
         )}
       </section>
@@ -308,7 +308,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className="field-sheet p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-bold text-sm text-ink">欄架 1–5 格精確高度換算表（修正第 2、4 格）</h3>
+            <h3 className="font-bold text-sm text-ink">欄架 1–5 格高度換算表（修正第 2、4 格）</h3>
             <span className="font-mono text-[0.625rem] text-muted">1 in = 2.54 cm</span>
           </div>
           <table className="w-full text-xs border-collapse border border-line num-precision">

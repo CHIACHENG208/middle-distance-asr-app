@@ -15,7 +15,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
     <section className="field-sheet p-4 sm:p-5 space-y-4">
       <div>
         <h3 className="font-editorial-title text-base font-bold text-ink">
-          進階跑步動態剖析（Morin 2005 正弦波下肢彈簧剛度 k_leg）
+          跑姿數據
         </h3>
         <p className="text-xs text-muted font-mono">
           身高 {analytics.athlete.heightCm} cm｜體重 {analytics.athlete.weightKg} kg｜臨界功率{' '}

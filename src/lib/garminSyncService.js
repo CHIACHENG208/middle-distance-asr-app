@@ -1,6 +1,6 @@
 /**
  * Garmin / Intervals.icu 自動同步客戶端服務
- * 呼叫 Netlify Function (/api/sync-garmin)，支援依運動類型篩選、正確性檢核報告與 externalId 去重合併
+ * 呼叫 Netlify Function (/api/sync-garmin)，支援依運動類型篩選、檢查結果報告與 externalId 去重合併
  */
 
 import { callProtectedApi } from '../services/supabaseClient';

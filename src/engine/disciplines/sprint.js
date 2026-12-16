@@ -62,25 +62,25 @@ export function calcSprintProfile({
 
   let profileCode = 'balanced';
   let profileLabel = '均衡型短跑';
-  let cue = '加速、極速與速耐比例均衡，依賽季週期推進專項能力。';
+  let cue = '加速、極速、速度耐力很平均，照計畫練。';
 
   if (ser200_100 != null && ser200_100 < 1.97) {
     profileCode = 'speed_endurance';
     profileLabel = '速耐維持優勢型';
-    cue = 'SER < 1.97 顯示後段速耐佳，若 100m 瓶頸明顯應強化極速飛躍跑與最大爆發。';
+    cue = '後段撐得住。100m 卡住的話，多練飛躍跑和爆發力。';
   } else if (ser200_100 != null && ser200_100 > 2.05) {
     profileCode = 'pure_speed';
     profileLabel = '純速／前段爆發型';
-    cue = 'SER > 2.05 顯示後段掉速較快，200/400m 需補強化學速耐與步頻維持。';
+    cue = '後段掉得比較快，跑 200/400m 要補速度耐力。';
   } else if (zMss != null && zAi30 != null) {
     if (zMss - zAi30 >= 0.5) {
       profileCode = 'max_velocity';
       profileLabel = '極速優勢型';
-      cue = '中後段極速相對突出，建議加強 0–20m 水平推蹬與起跑加速力學。';
+      cue = '後面的速度比較好，多練起跑和前 20m。';
     } else if (zAi30 - zMss >= 0.5) {
       profileCode = 'acceleration';
       profileLabel = '起跑加速優勢型';
-      cue = '前段起跑啟動快，建議加入 Wicket 節奏跑與 30m 飛躍跑提升直立極速。';
+      cue = '起跑快，多練標誌盤步頻跑和 30m 飛躍跑，提高最高速度。';
     }
   }
 
@@ -123,7 +123,7 @@ export function calc400mFirst200Target(pb200Sec) {
     fastSec: calcSprintTargetTime(pb, 0.945),
     conservativeSec: calcSprintTargetTime(pb, 0.93),
     rangeLabel: `${calcSprintTargetTime(pb, 0.945).toFixed(2)}–${calcSprintTargetTime(pb, 0.93).toFixed(2)}s`,
-    note: '青少年 400m 前 200m 建議鎖定 200m PB 之 93.0%–94.5%，避免前段超速導致最後 100m 嚴重酸化。',
+    note: '青少年 400m 前 200m 建議鎖定 200m PB 之 93.0%–94.5%，前面太快，最後 100m 會跑不動。',
   };
 }
 
@@ -174,7 +174,7 @@ export function evaluateRepVelocityLoss({
         dualConfirmMode: true,
         reason: twoConsecutiveHigh
           ? `手計 ≤30m 連續兩趟速度衰退 ≥3.5%（${prevVlPct}% → ${vlPct}%），達停課紅線。`
-          : `組間 CMJ 下降 ${cmjDrop}%（門檻 ≥${cmjStopGate}%），雙重確認神經肌肉疲勞，立即停止主課表。`,
+          : `組間 CMJ 下降 ${cmjDrop}%（門檻 ≥${cmjStopGate}%），確定累了，主課先停。`,
       };
     }
 
@@ -202,7 +202,7 @@ export function evaluateRepVelocityLoss({
       status: 'red',
       shouldStop: true,
       dualConfirmMode: false,
-      reason: `趟間速度衰退 ${vlPct}% 已達${isSpeedEndurance ? '速耐 (>5.0%)' : '加速／極速 (≥3.0%)'}停課紅線，為維持神經品質與防傷請即刻停課。`,
+      reason: `這趟慢了 ${vlPct}%，已到${isSpeedEndurance ? '速耐 (>5.0%)' : '加速／極速 (≥3.0%)'}該停的標準，今天到這裡就好。`,
     };
   }
   if (vlPct >= warnThreshold) {
@@ -214,7 +214,7 @@ export function evaluateRepVelocityLoss({
       reason: `速度開始下滑（${vlPct}%），建議延長組休 1–2 分鐘並觀察下一趟。`,
     };
   }
-  return { vlPct, status: 'green', shouldStop: false, dualConfirmMode: false, reason: '速度輸出穩定。' };
+  return { vlPct, status: 'green', shouldStop: false, dualConfirmMode: false, reason: '速度穩定。' };
 }
 
 export function computeSprintSegmentTarget(metrics, segment, athlete = null) {

@@ -10,16 +10,16 @@ import { formatHrvBand } from '../engine/core/hrvMonitor';
 export { DISCIPLINE_THEMES };
 
 export const METRIC_CATEGORIES = [
-  { id: 'pmc', label: '體能與疲勞模型 (PMC)', short: 'PMC 模型', count: 5 },
-  { id: 'aerobic', label: '有氧耐力與心血管效率', short: '有氧與心率', count: 5 },
-  { id: 'hrv', label: '自律神經與晨間恢復 (HRV)', short: 'HRV 恢復', count: 3 },
-  { id: 'biomech', label: '生物力學與跑步動態', short: '生物力學', count: 8 },
-  { id: 'subjective', label: '自覺強度與主觀負荷 (sRPE)', short: '主觀負荷', count: 4 },
-  { id: 'vdot', label: 'VDOT 跑力與配速參照', short: 'VDOT 參照', count: 3 },
-  { id: 'jumps_eval', label: '跳部與 My Jump 爆發力', short: '跳部爆發', count: 11 },
-  { id: 'sprint_eval', label: '短跑計時、輪廓與外部負荷', short: '短跑專項', count: 5 },
+  { id: 'pmc', label: '體能與疲勞 (PMC)', short: 'PMC 模型', count: 5 },
+  { id: 'aerobic', label: '有氧耐力與心率', short: '有氧與心率', count: 5 },
+  { id: 'hrv', label: '早上的恢復狀況 (HRV)', short: 'HRV 恢復', count: 3 },
+  { id: 'biomech', label: '跑姿數據', short: '跑姿', count: 8 },
+  { id: 'subjective', label: '自己覺得多累 (sRPE)', short: '主觀負荷', count: 4 },
+  { id: 'vdot', label: 'VDOT 跑力與配速', short: 'VDOT', count: 3 },
+  { id: 'jumps_eval', label: '跳躍與爆發力', short: '跳部爆發', count: 11 },
+  { id: 'sprint_eval', label: '短跑計時與衝刺量', short: '短跑', count: 5 },
   { id: 'strength_eval', label: '肌力、1RM 與無氧功率', short: '肌力重訓', count: 3 },
-  { id: 'youth_safety', label: '青少年生長、Hooper 與紅旗', short: '青少年安全', count: 3 },
+  { id: 'youth_safety', label: '青少年生長與疼痛警示', short: '青少年安全', count: 3 },
 ];
 
 /**
@@ -34,11 +34,11 @@ const CORE_METRICS_CATALOG = [
     category: 'pmc',
     unit: 'AU (42天指數加權平均)',
     definition:
-      '反映過去 6 週（42 天時間常數）累積之整體有氧耐力與訓練承受容量。數值越高代表身體可穩定吸收之日常訓練負荷越大。',
+      '過去 6 週平均每天練多少。數字越大，代表身體越習慣這個訓練量。',
     formula: 'CTL_today = CTL_yesterday + (TRIMP_today - CTL_yesterday) × (1 - e^(-1/42))',
     benchmark:
-      '準備期每週建議增幅 +3 ~ +5 AU；800m/1500m 中距離選手常落於 45 ~ 75 AU，長距離全馬選手約 65 ~ 95 AU。',
-    tip: '單週增幅若持續超過 +8 AU，易出現恢復滯後或免疫力下降，建議每 3–4 週安排一次減量調整週。',
+      '準備期每週加 3–5 就好。800m／1500m 選手多在 45–75，全馬選手約 65–95。',
+    tip: '一週增加超過 8，容易恢復不過來或感冒。每 3–4 週安排一週減量。',
     getLive: (an) => ({
       value: `${an.pmc.ctl} AU`,
       sub: `週變動 ${an.pmc.weeklyCtlDelta >= 0 ? '+' : ''}${an.pmc.weeklyCtlDelta} AU`,
@@ -52,10 +52,10 @@ const CORE_METRICS_CATALOG = [
     category: 'pmc',
     unit: 'AU (7天指數加權平均)',
     definition:
-      '反映過去 7 天內承受之急性訓練壓力與近期疲勞累積，於高強度間歇或長距離課表後顯著上升，隨恢復日逐步回落。',
+      '過去 7 天練了多少。跑完間歇或長跑會明顯上升，休息幾天就會降下來。',
     formula: 'ATL_today = ATL_yesterday + (TRIMP_today - ATL_yesterday) × (1 - e^(-1/7))',
-    benchmark: '主課表當日高於 CTL 屬正常刺激反應；若連續多日大幅高於 CTL 需留意神經肌肉疲勞累積。',
-    tip: '當 ATL 顯著升高且晨間 HRV 連續跌破個人 SWC 下限時，應將高強度課表調整為恢復跑或休息。',
+    benchmark: '跑重的課那天高於 CTL 很正常；連續好幾天都高很多，就要留意疲勞。',
+    tip: 'ATL 明顯升高，早上的 HRV 又連續偏低時，把重的課改成恢復跑或休息。',
     getLive: (an) => ({
       value: `${an.pmc.atl} AU`,
       sub: an.pmc.atl > an.pmc.ctl ? '高於長期基準' : '低於長期基準',
@@ -69,10 +69,10 @@ const CORE_METRICS_CATALOG = [
     category: 'pmc',
     unit: 'AU (淨差值)',
     definition:
-      '長期體能減去短期疲勞之淨值。正值代表疲勞消退、身體新鮮度高；負值代表處於訓練負荷累積與適應階段。',
+      '長期體能減掉近期疲勞。正的代表比較有精神，負的代表正在累積訓練、比較累。',
     formula: 'TSB = CTL - ATL',
-    benchmark: '一般訓練推進期：-12 ~ +5 AU；重要賽事減量巔峰期：+5 ~ +20 AU；超負荷警戒：< -25 AU。',
-    tip: '賽前 10–14 天透過減量使 ATL 快速下降，讓 TSB 回升至 +5 ~ +15，有利於比賽日展現超補償狀態。',
+    benchmark: '平常訓練：-12 到 +5；重要比賽前：+5 到 +20；低於 -25 代表太累了。',
+    tip: '賽前 10–14 天開始減量，讓 TSB 回到 +5 到 +15，比賽當天比較有精神。',
     getLive: (an) => ({
       value: `${an.pmc.tsb >= 0 ? '+' : ''}${an.pmc.tsb} AU`,
       sub: an.pmc.tsbLabel,
@@ -86,10 +86,10 @@ const CORE_METRICS_CATALOG = [
     category: 'pmc',
     unit: '比值 (Ratio)',
     definition:
-      '描述近 7 天負荷相對於長期負荷的變化幅度。只代表「負荷變化快慢」，不是受傷機率；其預測受傷的能力在學界仍有爭議（Impellizzeri 2020；Lolli 2019）。',
+      '近 7 天和平常比起來，量增加得多快。只看增加的速度，不代表會不會受傷；能不能預測受傷，研究還沒有定論（Impellizzeri 2020；Lolli 2019）。',
     formula: 'ACWR = ATL (7天急性負荷) / CTL (42天慢性負荷)',
     benchmark: '平穩：0.80 ~ 1.30；增加中：1.30 ~ 1.50；大幅增加：> 1.50（門檻可在後台調整）。',
-    tip: '優先看「單週增幅 %」與絕對週量；本比值僅作輔助。數值偏高時檢視本週安排，並搭配痠痛、疼痛回報與 HRV 綜合判讀。',
+    tip: '先看每週增加幾 % 和總量，這個數字只當參考。偏高時，再看痠痛、疼痛回報和 HRV。',
     getLive: (an) => ({
       value: formatLoadRatio(an.pmc),
       sub: an.pmc.acwrLabel,
@@ -103,10 +103,10 @@ const CORE_METRICS_CATALOG = [
     category: 'pmc',
     unit: 'pts',
     definition:
-      '結合運動持續時間與儲備心率百分比之指數加權模型，依男女不同血乳酸斜率客觀量化單次課表之心肺代謝負荷。',
+      '用運動時間和心率算出這堂課對心肺有多累，男女的算法不同。',
     formula: '男：t × ΔHR × 0.64e^(1.92×ΔHR)；女：t × ΔHR × 0.86e^(1.67×ΔHR)',
-    benchmark: '恢復慢跑：40 ~ 80 pts；中長距離有氧／節奏：110 ~ 200 pts；間歇課表：120 ~ 180 pts。',
-    tip: '濕熱環境下心率上升會自動反映於 TRIMP；針對極短距離無氧衝刺因心率反應延遲，建議搭配 sRPE Load 共同監控。',
+    benchmark: '恢復慢跑 40–80；中長距離有氧或節奏跑 110–200；間歇 120–180。',
+    tip: '天氣熱，心率會變高，數字也會跟著高。短距離衝刺心率來不及上升，會算得太低，請一起看 sRPE。',
     getLive: (an) => ({
       value: `${an.pmc.latestTrimp} pts`,
       sub: `${an.athlete.sex === 'female' ? '女性係數' : '男性係數'}（最近單次）`,
@@ -122,10 +122,10 @@ const CORE_METRICS_CATALOG = [
     category: 'aerobic',
     unit: 'm/min/bpm',
     definition:
-      '計算單位心率所能產出之前進速度（每分鐘公尺數 ÷ 平均心率），反映心搏輸出量與有氧跑步經濟性之綜合效率。',
+      '每跳一下心臟能跑多遠。同樣的心率跑得越快，數字越高。',
     formula: 'EF = 速度 (m/min) / 平均心率 (bpm)',
     benchmark: '進階跑者約 1.35 ~ 1.65；專項中長跑選手常達 1.65 ~ 1.85+。',
-    tip: '在相同有氧心率區間下追蹤長期 EF 趨勢，若穩定上升代表有氧基礎與跑步經濟性獲得實質提升。',
+    tip: '在差不多的心率下比較，數字慢慢上升，代表有氧進步了。',
     getLive: (an) => ({
       value: `${an.ef.overallEf}`,
       sub: 'm/min/bpm',
@@ -139,10 +139,10 @@ const CORE_METRICS_CATALOG = [
     category: 'aerobic',
     unit: '%',
     definition:
-      '比較穩定有氧跑前半段與後半段之效率因子（EF）衰退幅度，評估長時間維持配速時的心血管穩定度。',
+      '比較一趟長跑前半和後半的心率效率。後半掉很多，代表有氧耐力還不夠。',
     formula: 'Pa:Hr % = ((EF_前半 - EF_後半) / EF_前半) × 100%',
-    benchmark: '< 3.5%：有氧穩定度優良；3.5% ~ 5.0%：臨界範圍；> 5.0%：後段心率漂移明顯。',
-    tip: '解耦率大於 5% 常見於有氧耐力尚未支撐該時長，或受高溫脫水導致每搏輸出下降影響。',
+    benchmark: '低於 3.5%：很穩；3.5–5%：還可以；高於 5%：後半心率明顯飆高。',
+    tip: '超過 5%，通常是這個距離對他還太長，或天氣熱、水喝不夠。',
     getLive: (an) => ({
       value: `${an.ef.paHrPct}%`,
       sub: an.ef.label,
@@ -156,10 +156,10 @@ const CORE_METRICS_CATALOG = [
     category: 'aerobic',
     unit: '分:秒 / km',
     definition:
-      '依據坡度代謝能量成本將上下坡實跑配速換算為平地等效配速，便於準確評估山路或起伏路段之真實做功強度。',
+      '把上坡、下坡的配速換算成平地配速，跑山路時比較好判斷實際有多累。',
     formula: 'Minetti (2002)：Cr(i) = 155.4i⁵ - 30.4i⁴ - 43.3i³ + 46.3i² + 19.5i + 3.6；GAP = 實跑配速 / (Cr(i)/3.6)',
-    benchmark: '山坡或越野起伏路段應以 GAP 與心率控制輸出，避免於上坡段過度消耗無氧儲備。',
-    tip: '上坡維持穩定 GAP 有助避免前段過早酸化；陡下坡雖代謝耗能較低，仍須留意股四頭肌離心衝擊負荷。',
+    benchmark: '跑山路或起伏路段，看 GAP 和心率，不要看錶上的配速。',
+    tip: '上坡照 GAP 跑，前段比較不會爆掉。下坡雖然不喘，大腿前側的負擔很大。',
     getLive: (an) => ({
       value: an.gap.gapFormatted,
       sub: `${an.gap.gradePct >= 0 ? '+' : ''}${an.gap.gradePct}% 坡（×${an.gap.costFactor}）`,
@@ -173,10 +173,10 @@ const CORE_METRICS_CATALOG = [
     category: 'aerobic',
     unit: 'bpm',
     definition:
-      '極限運動負荷下每分鐘最高心跳次數，為設定個人化心率區間與計算 TRIMP 之核心基準點。',
+      '用盡全力時心臟每分鐘最多跳幾下。心率區間和 TRIMP 都用它來算。',
     formula: '優先採用實測力竭最大值；未實測時採 Tanaka 公式：208 - (0.7 × 年齡)',
-    benchmark: '個體遺傳差異顯著，建議透過遞增負荷或專項測驗取得個人實測值。',
-    tip: '若設定之 HRmax 高於真實值，將使日常有氧跑配速偏快，長期易累積非必要疲勞。',
+    benchmark: '每個人差很多，最好用測驗測出來，不要只靠公式。',
+    tip: '設太高的話，平常的有氧跑會跑太快，越練越累。',
     getLive: (an) => ({
       value: `${an.hrMax} bpm`,
       sub: an.hrMaxSource,
@@ -190,10 +190,10 @@ const CORE_METRICS_CATALOG = [
     category: 'aerobic',
     unit: 'bpm',
     definition:
-      '扣除晨間靜息心率後之可用心率儲備空間，相較單純 %HRmax 更能準確對應不同體能水準跑者之攝氧百分比。',
+      '最大心率減掉早上的安靜心率。用它算心率區間，比只看最大心率的百分比準。',
     formula: 'HRR = HRmax - RHR；目標心率 = RHR + (HRR × 目標強度%)',
     benchmark: '有氧耐力 Z2：59% ~ 74% HRR；乳酸閾值 Z4：84% ~ 88% HRR。',
-    tip: '當選手因有氧進步使靜息心率下降時，應同步更新基準 RHR 以維持心率區間準確度。',
+    tip: '體能進步後安靜心率會下降，記得更新，心率區間才會準。',
     getLive: (an) => ({
       value: `${an.karvonen.hrr} bpm`,
       sub: `Z2 ${an.karvonen.zones[1].low}–${an.karvonen.zones[1].high}｜Z4 ${an.karvonen.zones[3].low}–${an.karvonen.zones[3].high}`,
@@ -209,10 +209,10 @@ const CORE_METRICS_CATALOG = [
     category: 'hrv',
     unit: 'ms',
     definition:
-      '量測相鄰正常心跳間期差值之均方根，反映副交感神經調控活性與全身自律神經恢復狀態。',
+      '心跳與心跳之間的時間差。和自己平常差不多最好，突然變低常常是累了、沒睡好或快生病。',
     formula: 'rMSSD (ms) 與自然對數轉換 Ln(rMSSD)',
-    benchmark: '個體差異大（常見範圍 45 ~ 100+ ms），須與個人 60 天基線比較而非跨人比較。',
-    tip: '單日數值偶有波動，實務判讀應觀察連續 2–3 天或 7 天均值相對個人常模通道之位置。',
+    benchmark: '每個人差很多（常見 45–100 以上），只和自己過去 60 天比，不要和別人比。',
+    tip: '一天的高低不用緊張，看連續 2–3 天或 7 天平均有沒有離開自己的正常範圍。',
     getLive: (an) => ({
       value: an.hrv.hasMeasuredHrv !== false ? `${an.hrv.todayRmssd} ms` : '待實測',
       sub:
@@ -224,18 +224,18 @@ const CORE_METRICS_CATALOG = [
   },
   {
     id: 'swc',
-    code: 'SWC 個人通道',
-    name: '個人化 HRV 恢復常模通道 (Personal HRV Band)',
+    code: 'SWC 個人範圍',
+    name: 'HRV 個人正常範圍 (Personal HRV Band)',
     category: 'hrv',
     unit: 'ms 區間',
     definition:
-      '累積滿 7 筆晨間紀錄後自動依該選手近 60 天實測均值與標準差計算，並保留最小 ±10% 保底寬度，避免單日微幅波動誤判。',
-    formula: '個人常模通道 = 個人平均 ± max(1.0 × 個人標準差, 個人平均 × 10%)',
-    benchmark: '落於區間內屬正常適應；跌破個人下限代表交感壓力偏高或恢復未完全。',
-    tip: '同時對照 7 日滑動平均觀察長期恢復趨勢；若異常大幅高於上限伴隨倦怠感，留意副交感代償。',
+      '記錄滿 7 天早上的 HRV 後，用他近 60 天的資料算出正常範圍。範圍至少保留上下 10%，避免一點波動就誤判。',
+    formula: '個人正常範圍 = 個人平均 ± max(1.0 × 個人標準差, 個人平均 × 10%)',
+    benchmark: '在範圍內就是正常；低於下限，代表壓力大或還沒恢復。',
+    tip: '一起看 7 天平均。如果比上限高很多又覺得累，也要留意，可能是太疲勞了。',
     getLive: (an) => ({
       value: formatHrvBand(an.hrv),
-      sub: `${an.hrv.baselineSource || '個人通道'}${an.hrv.rolling7d ? `｜7日均 ${an.hrv.rolling7d} ms` : ''}`,
+      sub: `${an.hrv.baselineSource || '個人範圍'}${an.hrv.rolling7d ? `｜7日均 ${an.hrv.rolling7d} ms` : ''}`,
       status: an.hrv.hrvStatus,
     }),
   },
@@ -246,10 +246,10 @@ const CORE_METRICS_CATALOG = [
     category: 'hrv',
     unit: 'bpm',
     definition:
-      '清晨醒後尚未活動前之最低穩定心率，直接反映基礎代謝壓力、睡眠品質與心肺適應水準。',
-    formula: '晨起平躺或靜坐穩定量測值，對照個人長期基準值',
-    benchmark: '中長跑選手常見範圍為 40 ~ 55 bpm。',
-    tip: '若當日 RHR 較個人基準升高達 5 bpm 以上，常與脫水、晚睡、感冒前兆或未恢復疲勞相關，宜調降課表強度。',
+      '早上醒來還沒下床時的心率，可以看出恢復和睡眠好不好。',
+    formula: '早上平躺或坐著量，和自己平常的數字比',
+    benchmark: '中長跑選手常見 40–55 bpm。',
+    tip: '比平常高 5 以上，常見原因是水喝不夠、晚睡、快感冒或還沒恢復，當天課表減量。',
     getLive: (an) => ({
       value: an.hrv.hasMeasuredRhr ? `${an.hrv.todayRhr} bpm` : '待實測',
       sub: an.hrv.rhrDelta == null ? an.hrv.rhrLabel : `基準 ${an.hrv.rhrBaseline}（${an.hrv.rhrDelta >= 0 ? '+' : ''}${an.hrv.rhrDelta}）`,
@@ -265,10 +265,10 @@ const CORE_METRICS_CATALOG = [
     category: 'biomech',
     unit: 'spm (步/分)',
     definition:
-      '每分鐘雙腳著地總步數。適當步頻有助著地點靠近身體質心下方，減少水平制動煞車力與關節剪力。',
+      '每分鐘兩隻腳總共踩幾步。步頻適當，腳會落在身體下方，比較不會煞車。',
     formula: '60 秒內雙腳觸地總次數',
-    benchmark: '有氧巡航約 175 ~ 188 spm；800m/1500m 比賽配速常達 190 ~ 215 spm。',
-    tip: '改善步頻應著重主動抬腿與縮短地面停留時間，避免刻意碎步破壞推進步幅。',
+    benchmark: '有氧跑約 175–188；800m／1500m 比賽配速常到 190–215。',
+    tip: '要提高步頻，專心抬腿、縮短觸地，不要刻意踩小碎步。',
     getLive: (an) => ({
       value: `${an.biomechanics.cadenceSpm} spm`,
       sub: `測試配速 ${an.biomechanics.paceFormatted}`,
@@ -282,10 +282,10 @@ const CORE_METRICS_CATALOG = [
     category: 'biomech',
     unit: 'm',
     definition:
-      '單步前進之水平距離（跑速 = 步頻 × 步幅）。中高速推進主要仰賴髖伸肌群發力與地面反作用力增加步幅。',
+      '一步跨多遠。速度 = 步頻 × 步幅。跑快時，主要靠臀部和腿後用力推才會變大。',
     formula: '步幅 (m) = 速度 (m/s) ÷ (步頻 / 60)',
-    benchmark: '輕鬆跑約 1.05 ~ 1.30 m；中距離專項配速可達 1.50 ~ 2.05 m。',
-    tip: '切勿以小腿前伸跨步（Overstriding）換取步幅，應由骨盆穩定前送與臀腿後鏈推蹬自然延伸。',
+    benchmark: '輕鬆跑約 1.05–1.30m；中距離比賽配速可到 1.50–2.05m。',
+    tip: '不要用小腿往前伸來加大步幅，要靠臀腿往後推。',
     getLive: (an) => ({
       value: `${an.biomechanics.strideM} m`,
       sub: `速度 ${an.biomechanics.speedMs} m/s`,
@@ -299,10 +299,10 @@ const CORE_METRICS_CATALOG = [
     category: 'biomech',
     unit: 'ms',
     definition:
-      '單腳著地至離地之時間，反映下肢伸展收縮循環（SSC）與阿基里斯腱彈性回彈效率。',
+      '一隻腳從碰地到離地的時間。越短代表腳踝彈性越好。',
     formula: '足部觸地瞬間至完全離地之毫秒數',
-    benchmark: '長距離優秀表現：< 205 ms；中距離高速間歇常縮短至 150 ~ 190 ms。',
-    tip: '規律進行標誌盤步頻跑（Wickets）與低量增強式跳躍，可強化腳踝剛度並縮短觸地時間。',
+    benchmark: '長距離好的選手低於 205 ms；中距離快跑時常到 150–190 ms。',
+    tip: '固定練標誌盤步頻跑和少量跳躍，腳踝會比較有彈性，觸地就會變短。',
     getLive: (an) => ({
       value: `${an.biomechanics.gctMs} ms`,
       sub: `滯空 ${an.biomechanics.tfMs} ms`,
@@ -316,10 +316,10 @@ const CORE_METRICS_CATALOG = [
     category: 'biomech',
     unit: '% (左 / 右)',
     definition:
-      '比較左右腳觸地時間佔比，用於監測雙下肢發力對稱性、單側疲勞代償或舊傷保護步態。',
+      '左右腳觸地時間的比例，看兩邊用力平不平均，有沒有一邊特別累或在保護舊傷。',
     formula: '左腳 GCT 佔比 / 右腳 GCT 佔比（總和 100%）',
     benchmark: '理想對稱範圍：49.5% / 50.5% 以內。',
-    tip: '田徑場長期逆時針繞圈易產生微幅不對稱；若偏差持續大於 1.5%，應檢視單側臀中肌穩定度與舊傷部位。',
+    tip: '田徑場都往左繞，有一點不平均很正常；一直超過 1.5%，檢查臀部力量和舊傷。',
     getLive: (an) => ({
       value: `${an.biomechanics.gctBalanceLeftPct}% / ${an.biomechanics.gctBalanceRightPct}%`,
       sub: an.biomechanics.gctBalLabel,
@@ -333,10 +333,10 @@ const CORE_METRICS_CATALOG = [
     category: 'biomech',
     unit: 'cm',
     definition:
-      '跑步過程中身體質心在垂直方向起伏之高度，過高的垂直位移會增加無效克服重力做功與落地衝擊。',
+      '跑步時身體上下晃動的高度。晃太高就是把力氣用在往上跳，落地衝擊也比較大。',
     formula: '單步週期內軀幹質心垂直高度差',
-    benchmark: '常見高效率範圍：6.0 ~ 8.5 cm；超過 10 cm 代表上下彈跳耗損偏高。',
-    tip: '應搭配步幅一併觀察「垂直步幅比（VR%）」，因高速奔跑時步幅拉大，VO 略微上升屬正常力學現象。',
+    benchmark: '6–8.5cm 比較省力；超過 10cm 代表跳太高。',
+    tip: '請和 VR% 一起看。跑快時步幅變大，數字稍微變高是正常的。',
     getLive: (an) => ({
       value: `${an.biomechanics.voCm} cm`,
       sub: an.biomechanics.voCm <= 8.5 ? '振幅穩定' : '振幅偏高',
@@ -350,10 +350,10 @@ const CORE_METRICS_CATALOG = [
     category: 'biomech',
     unit: '%',
     definition:
-      '垂直振幅除以水平步幅之百分比，標準化呈現推進效率與跑步經濟性，數值越低代表向前推進比例越高。',
+      '上下晃動除以步幅。數字越低，代表力氣越多用在往前。',
     formula: 'VR % = (垂直振幅 VO / 步幅 Stride) × 100%',
-    benchmark: '< 6.5%：高效率；6.5% ~ 8.0%：良好範圍；> 8.5%：垂直耗損偏高。',
-    tip: '課表後段若 VR% 明顯攀升，通常反映核心與臀腿疲勞導致推進步幅縮水、觸地塌陷。',
+    benchmark: '低於 6.5%：很省力；6.5–8%：還不錯；高於 8.5%：上下晃太多。',
+    tip: '課表後段 VR% 明顯上升，通常是核心和臀腿累了，步幅變小、觸地時往下沉。',
     getLive: (an) => ({
       value: `${an.biomechanics.vrPct}%`,
       sub: an.biomechanics.vrLabel,
@@ -367,10 +367,10 @@ const CORE_METRICS_CATALOG = [
     category: 'biomech',
     unit: 'kN/m',
     definition:
-      '以彈簧質量模型量化下肢承受峰值地面反作用力時之抗壓縮剛度，與高跑速跑步經濟性及末段維持力密切相關。',
+      '腿像彈簧一樣有多硬。跑快時數字高比較省力，後段也比較撐得住。',
     formula: 'Morin (2005) 正弦波模型：k_leg = F_max / ΔL（下肢長 L ≈ 0.53 × 身高）',
-    benchmark: '依體重而異，常見範圍約 8.0 ~ 13.5 kN/m（建議以體重標準化追蹤個人縱向變化）。',
-    tip: '長間歇末段若 k_leg 顯著下滑，代表比目魚肌與足踝肌腱剛度疲勞衰退，可加強小腿等長與離心肌力。',
+    benchmark: '和體重有關，常見 8.0–13.5 kN/m，看自己的變化就好。',
+    tip: '長間歇後段掉很多，代表小腿和腳踝累了，可以多練舉踵。',
     getLive: (an) => ({
       value: an.biomechanics.effectiveLss ? `${an.biomechanics.effectiveLss} kN/m` : '--',
       sub: an.biomechanics.lssSource,
@@ -384,10 +384,10 @@ const CORE_METRICS_CATALOG = [
     category: 'biomech',
     unit: 'W / (W/kg)',
     definition:
-      '即時反映水平推進、垂直抗重力與坡度做功之機械輸出功率，不受心率延遲與地形起伏干擾。',
+      '跑步時輸出多少力。坡度一變就會馬上反應，不像心率會慢半拍。',
     formula: '相對功率 = 平均功率 (W) ÷ 體重 (kg)；強度比 = Power ÷ 臨界功率 (CP)',
-    benchmark: '有氧閾值約 88% ~ 96% CP；VO2max 與中距離間歇大於 100% ~ 115% CP。',
-    tip: '逆風或起伏路段可搭配相對功率（W/kg）輔助控制配速穩定度。',
+    benchmark: '有氧閾值約 88–96% CP；最大攝氧量和中距離間歇在 100–115% CP 以上。',
+    tip: '逆風或有坡度時，看每公斤功率比看配速準。',
     getLive: (an) => ({
       value: `${an.biomechanics.powerW} W`,
       sub: `${an.biomechanics.wPerKg} W/kg${an.biomechanics.pctCp ? ` (${an.biomechanics.pctCp}% CP)` : ''}`,
@@ -399,14 +399,14 @@ const CORE_METRICS_CATALOG = [
   {
     id: 'borg',
     code: 'Borg 6-20',
-    name: 'Borg 6–20 主觀運動強度量表',
+    name: 'Borg 6–20 主觀用力程度',
     category: 'subjective',
     unit: '級數 (6~20)',
     definition:
-      '經典 6 至 20 級主觀用力感受量表，對應中樞神經徵召與呼吸換氣壓力感受。',
-    formula: '6（完全安靜）至 20（極限力竭）；評分 × 10 可作為年輕成人心率粗略對照',
-    benchmark: '輕鬆恢復：11 ~ 12；乳酸閾值：15 ~ 16；最大攝氧與無氧間歇：18 ~ 19。',
-    tip: '當選手回報高 Borg 分數但實測心率偏低上不去時，常為肝醣耗竭或過度訓練初期徵兆。',
+      '最早的用力程度量表，從 6 分到 20 分。',
+    formula: '6（完全安靜）到 20（用盡全力）；乘以 10 大約等於年輕人的心率',
+    benchmark: '輕鬆恢復 11–12；乳酸閾值 15–16；最大攝氧量與無氧間歇 18–19。',
+    tip: '覺得很累，但心率上不去，常常是沒吃飽，或練過頭的初期。',
     getLive: (an) => ({
       value: `${an.subjective.borg ?? '—'} / 20`,
       sub: an.subjective.hrBorgMismatch ? '主客觀心率落差注意' : an.subjective.borgEstHr === null ? '未回報' : `參考值 ≈${an.subjective.borgEstHr} bpm`,
@@ -416,14 +416,14 @@ const CORE_METRICS_CATALOG = [
   {
     id: 'srpe',
     code: 'sRPE Load',
-    name: '課表自覺訓練負荷 (Session-RPE Load)',
+    name: '整堂課的訓練負荷 (Session-RPE Load)',
     category: 'subjective',
     unit: 'AU',
     definition:
-      '將整堂訓練（含熱身、主課表、輔助訓練）之整體吃力程度乘以總持續時間，適用於有氧、無氧衝刺與肌力課表之統一負荷量化。',
+      '整堂課有多累（0–10）乘以總時間（包含熱身）。跑步、衝刺、重訓都能用同一個方式比較。',
     formula: 'sRPE Load = Foster CR-10 (0~10) × 訓練總時間 (分鐘)',
-    benchmark: '恢復課：120 ~ 250 AU；中等閾值：300 ~ 500 AU；高強度主課或長跑：550 ~ 900+ AU。',
-    tip: '中距離含大量無氧間歇與肌力課表，單看心率 TRIMP 易低估真實壓力，合併 sRPE Load 追蹤更為完整。',
+    benchmark: '恢復課 120–250；中等強度 300–500；重的課或長跑 550–900 以上。',
+    tip: '無氧間歇和重訓只看心率會低估，所以要看這個數字。',
     getLive: (an) => ({
       value: `${an.subjective.srpeLoad ?? '—'} AU`,
       sub: an.subjective.cr10 === null ? '未回報強度' : `${an.subjective.cr10} × ${an.subjective.durationMin} min`,
@@ -433,14 +433,14 @@ const CORE_METRICS_CATALOG = [
   {
     id: 'cr10',
     code: 'CR-10',
-    name: 'Foster CR-10 課後自覺強度',
+    name: 'Foster CR-10 課後用力程度',
     category: 'subjective',
     unit: '級數 (0~10)',
     definition:
-      '改良式 0 至 10 級非線性強度量表，用於課後統整評估全堂訓練之綜合生理與心理負荷。',
-    formula: '0（完全休息）至 10（最大極限努力）',
-    benchmark: '輕鬆跑：2 ~ 3；閾值巡航：5 ~ 6；VO2max 間歇：7 ~ 8；專項耐乳酸：8.5 ~ 9.5。',
-    tip: '建議於收操結束後 20–30 分鐘記錄，避免被最後一趟衝刺的瞬間喘息主導整堂課評分。',
+      '0–10 分，練完後給整堂課打分數。',
+    formula: '0（完全休息）到 10（用盡全力）',
+    benchmark: '輕鬆跑 2–3；閾值跑 5–6；最大攝氧量間歇 7–8；乳酸耐受 8.5–9.5。',
+    tip: '收操後 20–30 分鐘再填，不要因為最後一趟很喘就打很高。',
     getLive: (an) => ({
       value: `${an.subjective.cr10 ?? '—'} / 10`,
       sub: an.subjective.cr10 === null ? '未回報' : an.subjective.cr10 >= 8 ? '高強度負荷' : an.subjective.cr10 >= 5 ? '中高強度' : '低強度有氧',
@@ -450,14 +450,14 @@ const CORE_METRICS_CATALOG = [
   {
     id: 'doms',
     code: 'DOMS',
-    name: '延遲性肌肉痠痛指數 (DOMS Score)',
+    name: '肌肉痠痛程度 (DOMS Score)',
     category: 'subjective',
     unit: '分數 (1~5)',
     definition:
-      '評估離心收縮或高強度課表後 24–48 小時之肌纖維微損傷與僵硬程度，對局部下肢負荷比 HRV 更具敏感度。',
+      '重的課或離心訓練後 24–48 小時的痠痛和緊繃程度。看腿的狀況，比 HRV 更直接。',
     formula: '1（無痠痛）至 5（嚴重壓痛且影響正常步態）',
-    benchmark: '1 ~ 2 分：正常訓練反應；3 分：中度痠痛需限制衝刺；4 ~ 5 分：高拉傷風險警戒。',
-    tip: 'DOMS ≥ 3 分時下肢緩衝剛度下降，不宜執行最大速度飛躍跑、欄架增強式或重度耐乳酸課表。',
+    benchmark: '1–2 分：正常；3 分：有點痠，不要衝刺；4–5 分：容易拉傷，要小心。',
+    tip: '3 分以上，不要排飛躍跑、跳欄架或很重的無氧課。',
     getLive: (an) => ({
       value: `${an.subjective.doms ?? '—'} / 5`,
       sub: an.subjective.domsLabel,
@@ -469,14 +469,14 @@ const CORE_METRICS_CATALOG = [
   {
     id: 'vdot',
     code: 'VDOT',
-    name: 'Daniels VDOT 有氧跑力指數',
+    name: 'Daniels VDOT 跑力指數',
     category: 'vdot',
     unit: '指數',
     definition:
-      'Jack Daniels 整合攝氧量與跑步經濟性推導之跑力指標。於中長跑系統中除提供長距離參照外，亦可藉由 800m 與 1500m VDOT 落差檢視有氧與無氧發展平衡。',
+      '用比賽成績換算出來的跑步能力。比較 800m 和 1500m 的 VDOT，可以看出偏速度還是偏耐力。',
     formula: 'VO2 = -4.60 + 0.182258v + 0.000104v²；VDOT = VO2 / %VO2max(t)',
-    benchmark: '市民進階：45 ~ 58；大專公開組／菁英中長跑常達 65 ~ 80+。',
-    tip: '速度型 800m 選手以 800m 換算之 VDOT 會顯著高估有氧能力，開立閾值與 VO2max 課表仍應以實測 MAS / ASR 為準。',
+    benchmark: '一般進階跑者 45–58；大專公開組與頂尖中長跑選手常到 65–80 以上。',
+    tip: '速度型的 800m 選手，用 800m 換算會把有氧能力算得太高。開閾值和最大攝氧量課表時，還是用實測的 MAS／ASR。',
     getLive: (an) => ({
       value: `${an.vdot.vdot1500?.vdot ?? '--'}`,
       sub: `1500m VDOT（800m 為 ${an.vdot.vdot800?.vdot ?? '--'}）`,
@@ -486,14 +486,14 @@ const CORE_METRICS_CATALOG = [
   {
     id: 'emtir',
     code: 'E / M / T / I / R',
-    name: 'Daniels 五大訓練配速區間',
+    name: 'Daniels 五種訓練配速',
     category: 'vdot',
     unit: '分:秒 / km',
     definition:
-      '對應輕鬆有氧 (E)、馬拉松配速 (M)、乳酸閾值 (T)、最大攝氧間歇 (I) 與高步頻經濟性反覆跑 (R) 之五段配速參照。',
+      '輕鬆跑 (E)、馬拉松配速 (M)、閾值 (T)、間歇 (I)、反覆跑 (R) 五種配速。',
     formula: 'E(59–74%) · M(75–84%) · T(83–88%) · I(95–100%) · R(105–110% VDOT)',
-    benchmark: '5000m 以上長距離建議 E 區佔總跑量 75–80%，避免中強度灰色區間過高。',
-    tip: '1500m 兼項 5000m 選手可對照 E/T 區配速；超最大有氧速度之短間歇則優先採用本系統 %ASR 配速換算。',
+    benchmark: '5000m 以上的選手，輕鬆跑建議佔總跑量 75–80%，不要大部分都跑中等強度。',
+    tip: '1500m 兼 5000m 的選手可以看 E、T 配速；比最大有氧速度更快的短間歇，用系統的 %ASR。',
     getLive: (an) => ({
       value: an.vdot.vdot1500 ? `I ${an.vdot.vdot1500.I.fastKm}` : '--',
       sub: an.vdot.vdot1500 ? `E ${an.vdot.vdot1500.E.paceText}` : '',
@@ -503,14 +503,14 @@ const CORE_METRICS_CATALOG = [
   {
     id: 'tpace',
     code: 'T-Pace / LT',
-    name: '乳酸閾值配速參照 (Threshold Pace)',
+    name: '乳酸閾值配速 (Threshold Pace)',
     category: 'vdot',
     unit: '分:秒 / km',
     definition:
-      '血乳酸產生與清除接近最大穩態（約 3.5–4.0 mmol/L）之臨界巡航配速，可與本系統 82–88% MAS 閾值區間交叉核對。',
+      '大約能維持一小時的配速，再快就會越來越痠。可以和 MAS 的 82–88% 互相對照。',
     formula: '約 83–88% VDOT（約對應 50–60 分鐘連續維持配速）',
-    benchmark: '依個人有氧基準而定，執行時主觀感受應為穩定可控（CR-10 約 5–6 分）。',
-    tip: '巡航閾值切忌當成比賽競速，若濕熱天露點超過 20°C，應搭配溫濕度折減下調配速以維持相同內在生理強度。',
+    benchmark: '每個人不同；跑的時候應該覺得穩定、控制得住（CR-10 約 5–6 分）。',
+    tip: '不要跑成比賽。天氣濕熱（露點超過 20°C）時，配速放慢一點。',
     getLive: (an) => ({
       value: an.vdot.vdot1500?.tPaceText || '--',
       sub: '依 1500m 換算之 T 配速',

@@ -24,7 +24,7 @@ function HighJumpCurveCadSvg({ result }) {
   return (
     <div className="field-sheet p-3.5 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.625rem] uppercase tracking-widest text-muted">
-        <span>HIGH JUMP J-CURVE GEOMETRY // CAD BLUEPRINT</span>
+        <span>跳高弧線助跑圖</span>
         <span className="text-ink font-bold">
           {result.steps} STEPS · R={result.radius}m · OUT={result.out}m · BACK={result.back.toFixed(2)}m
         </span>
@@ -37,7 +37,7 @@ function HighJumpCurveCadSvg({ result }) {
         {/* 跳高海綿墊 */}
         <rect x="440" y="24" width="160" height="72" fill="#EFECE4" stroke="#111110" strokeWidth="1.5" />
         <text x="520" y="56" textAnchor="middle" fontSize="11" fontWeight="700" fill="#111110" fontFamily="JetBrains Mono, monospace">
-          HIGH JUMP MAT
+          跳高墊
         </text>
         {/* 墊中心線 */}
         <line x1="520" y1="24" x2="520" y2="128" stroke="#5C5852" strokeWidth="1" strokeDasharray="3 2" />
@@ -68,12 +68,12 @@ function HighJumpCurveCadSvg({ result }) {
           R = {result.radius}m
         </text>
 
-        {/* Back (縱向距離) 標尺 */}
+        {/* Back (前後距離) 標尺 */}
         <line x1="110" y1="226" x2="485" y2="226" stroke="#111110" strokeWidth="1" />
         <line x1="110" y1="220" x2="110" y2="232" stroke="#111110" strokeWidth="1" />
         <line x1="485" y1="220" x2="485" y2="232" stroke="#111110" strokeWidth="1" />
         <text x="298" y="222" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#111110" fontFamily="JetBrains Mono, monospace">
-          BACK（縱向距離）= {result.back.toFixed(2)} m
+          BACK（前後距離）= {result.back.toFixed(2)} m
         </text>
 
         {/* Out (橫向距離) 標尺 */}
@@ -150,8 +150,8 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
         `起跳點中線偏移 (Midline Offset)：${result.takeoffOffset.toFixed(2)} m`,
         `弧線半徑 (Radius)：${result.radius.toFixed(1)} m`,
         `橫向距離 (Out)：${result.out.toFixed(1)} m`,
-        `縱向距離 (Back)：${result.back.toFixed(2)} m`,
-        ...(errLabels.length > 0 ? [`重點修正檢核：${errLabels.join('、')}`] : []),
+        `前後距離 (Back)：${result.back.toFixed(2)} m`,
+        ...(errLabels.length > 0 ? [`要修正：${errLabels.join('、')}`] : []),
       ],
     });
     await copyTextToClipboard(text);
@@ -186,7 +186,7 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
             <div className="flex flex-wrap items-center gap-5 sm:gap-6 num-precision">
               <div>
                 <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                  BACK 縱向距離
+                  BACK 前後距離
                 </div>
                 <div className="font-scoreboard text-3xl font-extrabold text-split">
                   {result.back.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
@@ -339,7 +339,7 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
                     <th className="border border-line/40 px-2 py-1.5 text-left">目標高度 (m)</th>
                     <th className="border border-line/40 px-2 py-1.5 text-right">半徑 Radius</th>
                     <th className="border border-line/40 px-2 py-1.5 text-right">橫向 Out</th>
-                    <th className="border border-line/40 px-2 py-1.5 text-right">縱向 Back</th>
+                    <th className="border border-line/40 px-2 py-1.5 text-right">前後 Back</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -394,7 +394,7 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
             <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
               FIELD FAULT CHECKLIST
             </div>
-            <h3 className="font-bold text-sm text-ink">常見技術錯誤檢核（可一併存入選手標記）</h3>
+            <h3 className="font-bold text-sm text-ink">常見技術錯誤（可一併存入選手標記）</h3>
             <div className="space-y-1.5">
               {HIGH_JUMP_ERROR_CHECKS.map((err) => {
                 const active = checkedErrors.includes(err.id);

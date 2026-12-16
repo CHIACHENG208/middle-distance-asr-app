@@ -26,7 +26,7 @@ export default function HiddenStripBar({ onOpenMenu }) {
                 className="min-h-[34px] lg:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-white/10 hover:bg-white/20 text-[0.6875rem] font-bold whitespace-nowrap"
               >
                 <FileCheck2 className="w-3 h-3 text-split" />
-                檢核報告
+                檢查結果
               </button>
               <button
                 type="button"

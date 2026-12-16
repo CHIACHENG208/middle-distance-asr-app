@@ -48,7 +48,7 @@ export default function WeeklySheetList({
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
           <FileText className="w-3.5 h-3.5 text-track" />
-          <span>本週已建立課表清單（點擊切換同步編修，或將單人拆出獨立微調）</span>
+          <span>本週的課表（點一下切換，也可以把一個人拆出來另外改）</span>
         </div>
         {isCreatingNew && (
           <span className="px-2 py-0.5 rounded-xs bg-turf-tint text-turf border border-turf/35 text-[0.6875rem] font-bold">
@@ -88,7 +88,7 @@ export default function WeeklySheetList({
                     <Users className="w-3 h-3" />
                     <span>
                       綁定 <strong className="text-ink">{members.length}</strong> 位選手
-                      {members.length > 1 ? '（修改本表將同步更新所有人）' : '（個人獨立課表）'}
+                      {members.length > 1 ? '（改這份，大家都會跟著改）' : '（個人獨立課表）'}
                     </span>
                   </div>
                 </div>
@@ -131,7 +131,7 @@ export default function WeeklySheetList({
                           type="button"
                           onClick={() => onSplitAthlete(sheet.id, m.id)}
                           className="inline-flex items-center gap-0.5 ml-0.5 pl-1 border-l border-line text-[0.625rem] font-bold text-sand hover:text-track"
-                          title={`將 ${m.name} 拆出為個人獨立課表微調（不影響其餘 ${members.length - 1} 人）`}
+                          title={`把 ${m.name} 拆出來單獨改（不影響其他 ${members.length - 1} 人）`}
                         >
                           <GitFork className="w-3 h-3" />
                           拆出微調

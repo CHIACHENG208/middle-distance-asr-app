@@ -5,7 +5,7 @@ import { WATCH_ACTIVITY_TYPES, buildThresholdsPayload } from './settingsModel';
 
 const THRESHOLD_FIELDS = [
   { key: 'readiness_alert', label: '狀態警示線 (0–100)', step: '1', min: '40', max: '80', hint: '低於此分數才亮紅燈（預設 60）' },
-  { key: 'hrv_sd_multiplier', label: 'HRV 通道倍率 (×SD)', step: '0.1', min: '0.5', max: '1.5', hint: '滿 7 筆自動改用個人平均（預設 1.0）' },
+  { key: 'hrv_sd_multiplier', label: 'HRV 範圍寬度 (×SD)', step: '0.1', min: '0.5', max: '1.5', hint: '滿 7 筆自動改用個人平均（預設 1.0）' },
   { key: 'hrv_min_pct_band', label: 'HRV 保底寬度 (0.05–0.20)', step: '0.01', min: '0.05', max: '0.20', hint: '預設 0.10（±10%）避免過窄誤報' },
   { key: 'acwr_warning', label: '近期負荷變化：增加中門檻', step: '0.05', min: '1.0', max: '2.0', hint: '預設 1.30' },
   { key: 'acwr_danger', label: '近期負荷變化：大幅增加門檻', step: '0.05', min: '1.1', max: '2.5', hint: '預設 1.50' },
@@ -48,7 +48,7 @@ export default function ThresholdsWatchTab() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <div className="flex items-center gap-2">
           <Sliders className="h-4 w-4 text-track" />
-          <h2 className="text-sm font-bold text-ink">負荷警戒門檻與手錶同步規則</h2>
+          <h2 className="text-sm font-bold text-ink">負荷警示線與手錶同步設定</h2>
         </div>
         <button
           type="submit"

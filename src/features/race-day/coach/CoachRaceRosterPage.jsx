@@ -148,7 +148,7 @@ export default function CoachRaceRosterPage() {
           <div>
             <h1 className="font-editorial-title text-lg font-bold text-ink">出賽名單與比賽日中心</h1>
             <p className="text-xs text-muted">
-              整合 Excel 賽程匯入、全隊派項總覽、彈性檢錄熱身與現場延誤順延
+              匯入賽程、安排項目、算檢錄和熱身時間，延誤時可以順延
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -281,7 +281,7 @@ export default function CoachRaceRosterPage() {
 
           <div className="flex gap-2 text-xs">
             {[
-              { id: 'roster', label: '1. 出賽名單總覽' },
+              { id: 'roster', label: '1. 出賽名單' },
               { id: 'entries', label: '2. 賽程與熱身設定' },
               { id: 'timeline', label: '3. 比賽日時間軸' },
             ].map((t) => (

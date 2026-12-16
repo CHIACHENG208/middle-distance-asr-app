@@ -22,7 +22,7 @@ export const MACRO_PHASE_SPECS = {
       { label: '速度與基本技術', pct: 20 },
       { label: '專項耐力', pct: 15 },
     ],
-    summary: '累積有氧底盤、肌腱剛性與動作技術穩定度，控制高強度神經消耗。',
+    summary: '把有氧、肌力和基本動作打好，強度不要太高。',
   },
   SPP: {
     code: 'SPP',
@@ -35,7 +35,7 @@ export const MACRO_PHASE_SPECS = {
       { label: '專項體能', pct: 30 },
       { label: '恢復與輔助', pct: 20 },
     ],
-    summary: '拉高專項配速與全程助跑強度，強化速度耐力與技術轉換效率。',
+    summary: '開始跑比賽配速和全程助跑，練速度耐力。',
   },
   COMP: {
     code: 'COMP',
@@ -60,8 +60,8 @@ export const MACRO_PHASE_SPECS = {
     taperDirective: '比賽前一週（小量大強度）：總量降到約 70%，保留短趟比賽配速或全助跑的強度，次數不減。',
     mix: [
       { label: '比賽配速／爆發', pct: 35 },
-      { label: '起跑／步點精修', pct: 25 },
-      { label: '神經激活', pct: 10 },
+      { label: '起跑／步點', pct: 25 },
+      { label: '短距離加速', pct: 10 },
       { label: '恢復伸展', pct: 30 },
     ],
     summary: '減量不減強度，重點在動作流暢與完全恢復。',
@@ -73,18 +73,18 @@ export const MACRO_PHASE_SPECS = {
     tone: 'track',
     volumePct: '45%',
     intensityPct: '85–95%',
-    taperDirective: '比賽週（小量中上強度）：總量降到約 45%，以短距離神經喚醒、步點丈量與檢錄節奏為主，禁止力竭重訓與新動作。',
+    taperDirective: '比賽週（小量中上強度）：總量降到約 45%，跑一點短距離、量步點、熟悉檢錄流程，不做重的重訓，也不練新動作。',
     mix: [
-      { label: '神經喚醒漸速', pct: 25 },
+      { label: '漸速跑', pct: 25 },
       { label: '起跑／步點確認', pct: 25 },
       { label: '動態活動度', pct: 15 },
-      { label: '完全恢復儲能', pct: 35 },
+      { label: '休息', pct: 35 },
     ],
-    summary: '確保中樞神經與肌糖原滿載上場，專注睡眠與比賽日熱身節奏。',
+    summary: '睡飽、吃夠，熟悉比賽當天的熱身流程。',
   },
   TRANS: {
     code: 'TRANS',
-    name: '過渡期（賽後積極恢復）',
+    name: '過渡期（賽後恢復）',
     shortLabel: '過渡期',
     tone: 'turf',
     mix: [
@@ -92,7 +92,7 @@ export const MACRO_PHASE_SPECS = {
       { label: '交叉活動度／遊戲', pct: 35 },
       { label: '傷病篩檢與檢討', pct: 20 },
     ],
-    summary: '大賽後身心卸載與組織修復，重新檢測基準以銜接下一週期。',
+    summary: '比完賽先休息，再重新測驗，準備下一階段。',
   },
 };
 
@@ -270,7 +270,7 @@ export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
 }
 
 /**
- * 模組 5：展開整學期／賽季 16 週大週期甘特圖時間軸
+ * 模組 5：展開整學期／賽季 16 週時間軸
  */
 export function buildSeasonMacrocycle(activeWeekStartIso, competitions = [], totalWeeks = 16) {
   // 未指定週次時以台北「今天」為基準，避免週一 00:00–08:00 取到上週
@@ -352,7 +352,7 @@ export function computeRaceDayTimeline({
       ? `換穿跳部釘鞋 ＋ ${hasTechMarks ? '對照手機專屬場邊標記拉尺丈量步點' : '拉皮尺確認全助跑步點'} ＋ 短助跑起跳 1–2 次`
       : resolvedGroup === 'sprint'
         ? '換穿短跑釘鞋 ＋ 漸速跑 40–60m × 2–3 趟 ＋ 起跑器／過欄前 2 欄反應確認'
-        : '換穿比賽鞋 ＋ 目標比賽配速漸速跑 80–100m × 2–3 趟（開肺喚醒不堆積乳酸）';
+        : '換穿比賽鞋 ＋ 目標比賽配速漸速跑 80–100m × 2–3 趟（跑開就好，不要跑到痠）';
 
   const nodes = [
     {
@@ -370,7 +370,7 @@ export function computeRaceDayTimeline({
       clock: formatMinutesToClock(gunMinutes - (callLead + 30)),
       tag: `T-${callLead + 30}m`,
       title: '慢跑熱身 10 分鐘 ＋ 田徑馬克操',
-      detail: '慢跑至身體微出汗後執行 A-Skip、B-Skip、高抬腿與動態擺腿，拉升神經肌肉溫度。',
+      detail: '慢跑至身體微出汗後執行 A-Skip、B-Skip、高抬腿與動態擺腿，把身體熱起來。',
       critical: false,
     },
     {
@@ -396,7 +396,7 @@ export function computeRaceDayTimeline({
       offsetMin: -5,
       clock: formatMinutesToClock(gunMinutes - 5),
       tag: 'T-5m',
-      title: '進場最後專注與深呼吸定錨',
+      title: '最後準備，深呼吸',
       detail: '脫除外衣、踩穩起跑器或確認助跑起點標記，默念下方 3 條賽中技術提示。',
       critical: false,
     },
@@ -406,7 +406,7 @@ export function computeRaceDayTimeline({
       clock: formatMinutesToClock(gunMinutes),
       tag: 'T-0 起賽',
       title: `${eventName || '專項'} 正式起賽／第一跳`,
-      detail: '相信平日訓練節奏，全神貫注執行技術動作！',
+      detail: '照平常練的做，專心跑、專心跳！',
       critical: true,
     },
   ];

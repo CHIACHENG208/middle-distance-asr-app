@@ -10,7 +10,7 @@ import { createCustomGroupDraft } from './settingsModel';
 
 const ATHLETE_UI_SWITCHES = [
   { key: 'show_acwr', label: '顯示近期負荷變化 (ACWR)', desc: '在選手今日摘要顯示負荷比' },
-  { key: 'show_hrv', label: '顯示晨間 HRV', desc: '顯示手錶 rMSSD 與個人通道' },
+  { key: 'show_hrv', label: '顯示晨間 HRV', desc: '顯示 HRV 和個人範圍' },
   { key: 'show_trimp', label: '顯示單次負荷分數', desc: '顯示最近訓練的負荷值' },
   { key: 'show_sleep', label: '顯示睡眠時數', desc: '呈現手錶同步或回報的睡眠' },
   { key: 'allow_self_sync', label: '開放選手手動同步手錶', desc: '允許已綁錶選手自己點同步' },

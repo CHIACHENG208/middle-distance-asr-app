@@ -33,7 +33,7 @@ function LongJumpRunwayCadSvg({ plan }) {
   return (
     <div className="field-sheet p-3.5 space-y-2.5 num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.625rem] uppercase tracking-widest text-muted">
-        <span>18-STEP RUNWAY BLUEPRINT // START → MARK (14) → BOARD (18)</span>
+        <span>18 步助跑圖：起點 → 第 14 步標記 → 起跳板</span>
         <span className="text-ink font-bold">
           TOTAL {plan.fullDistance.toFixed(2)}m · COACHES CHECK {plan.coachesCheckFromBoard.toFixed(2)}m
         </span>
@@ -288,7 +288,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-bold text-ink text-sm">
               <Zap className="w-4 h-4 text-track" />
-              <span>Fly 10m 飛躍跑潛力反查（連動系統 30m 飛躍 MSS）</span>
+              <span>用 10m 飛躍跑估跳遠距離</span>
             </div>
             {athleteMss > 4 && (
               <button
@@ -328,7 +328,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           {mssPotential && (
             <div className="p-2.5 rounded-xs bg-paper border-l-4 border-ink text-xs space-y-1">
               <div className="font-mono font-bold text-ink">
-                系統既有基準連動：{athlete?.name} MSS {mssPotential.mss} m/s ≈ Fly 10 {mssPotential.estFly10}s
+                依現有測驗：{athlete?.name} MSS {mssPotential.mss} m/s ≈ Fly 10 {mssPotential.estFly10}s
                 {mssPotential.actualLjMeters ? ` · 對比跳遠 ${mssPotential.actualLjMeters}m` : ''}
               </div>
               <div className="text-muted">{mssPotential.diagnosticNote}</div>
@@ -386,7 +386,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
             <h3 className="font-bold text-sm text-ink">
               第 1–18 步逐一步長與累計距離展開（級距 {plan.bracket} m）
             </h3>
-            <span className="font-mono text-[0.625rem] text-muted">單步陣列精確加總</span>
+            <span className="font-mono text-[0.625rem] text-muted">逐步加總</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse border border-line num-precision">

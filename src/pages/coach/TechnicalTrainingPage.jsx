@@ -14,23 +14,20 @@ const TECH_TABS = [
   {
     id: 'hurdle',
     label: '欄架高度與欄間距',
-    en: 'HURDLES',
-    desc: '5 格精確高度換算 · 110m 欄 9.14m · 96% / 94% 速度步幅查表',
+    desc: '5 格高度換算 · 110m 欄 9.14m · 96% / 94% 速度步幅查表',
     icon: Layers,
     mark: 'track',
   },
   {
     id: 'highJump',
     label: '跳高弧線助跑',
-    en: 'HIGH JUMP',
-    desc: '4/6/8/10 步 J 型弧線 · Radius / Out / Back · 起跳偏移與失誤檢核',
+    desc: '4/6/8/10 步 J 型弧線 · Radius / Out / Back · 起跳偏移與常見錯誤',
     icon: Compass,
     mark: 'jump',
   },
   {
     id: 'longJump',
     label: '跳遠／三級跳 18 步',
-    en: 'LONG / TRIPLE JUMP',
     desc: '10 組 18 步累積尺規 · MARK / COACHES CHECK · Fly 10m 速度潛力與步頻推估',
     icon: Footprints,
     mark: 'jump',
@@ -38,15 +35,13 @@ const TECH_TABS = [
   {
     id: 'rm_table',
     label: '1RM 與次數換算',
-    en: '1RM & LOAD TABLE',
-    desc: 'Wathen 青少年安全估算 · 奧舉防呆 · 50–100% 槓片進位與單邊掛片查表',
+    desc: '估算 1RM、查每個百分比要掛多少槓片',
     icon: Dumbbell,
     mark: 'track',
   },
   {
     id: 'combined',
     label: '全能計分換算',
-    en: 'COMBINED EVENTS',
     desc: '國男／國女五項 · 高女七項 · 高男十項 · 國際田總計分 · 目標反推與換算表',
     icon: Medal,
     mark: 'track',
@@ -146,7 +141,7 @@ export default function TechnicalTrainingPage() {
       <TrackMasthead
         kicker="技術分析 · 欄架 · 跳高 · 跳遠 · 全能"
         title="技術分析"
-        subtitle="欄架高度與欄間距、跳高弧線、跳遠 18 步尺規、1RM 換算與全能計分；可連動選手 MSS 實測並把場邊標記同步到選手手機首頁。"
+        subtitle="查欄高和欄間距、跳高弧線、跳遠步點、1RM 和全能分數；量好的步點可以傳到選手手機。"
         mark={activeTabMeta.mark}
         metaRight={
           currentAthlete
@@ -241,13 +236,6 @@ export default function TechnicalTrainingPage() {
                 <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div
-                  className={`font-mono text-[0.625rem] font-bold tracking-widest uppercase ${
-                    active ? 'text-split' : 'text-muted'
-                  }`}
-                >
-                  {tab.en}
-                </div>
                 <div className="text-sm font-bold leading-snug mt-0.5">{tab.label}</div>
                 <div
                   className={`text-[0.6875rem] mt-0.5 leading-snug ${

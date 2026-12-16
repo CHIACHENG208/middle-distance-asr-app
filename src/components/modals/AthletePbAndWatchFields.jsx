@@ -120,7 +120,7 @@ export default function AthletePbAndWatchFields({
                   : 'bg-surface border border-line text-muted'
               }`}
             >
-              {hasGarminKey ? '雲端已綁定（輸入新金鑰儲存即可覆寫更新）' : '尚未綁定'}
+              {hasGarminKey ? '雲端已綁定（輸入新金鑰後儲存就會更新）' : '尚未綁定'}
             </span>
           </div>
           <span className="font-mono text-[0.6875rem] font-semibold text-turf">
@@ -170,7 +170,7 @@ export default function AthletePbAndWatchFields({
         <p className="text-[0.6875rem] text-muted leading-relaxed">
           {hasGarminKey
             ? '目前雲端已加密保存此選手的 API Key（基於資安規範不會回顯明文，下方金鑰欄留空即維持原金鑰；若要更換請輸入新金鑰後點「儲存資料」等待驗證完成）。'
-            : '提示：請填寫 Intervals.icu 設定頁最下方「Developer Settings → API Key」產生之金鑰字串（勿填寫登入密碼或 Garmin 帳號密碼）；儲存時系統會即時向 Intervals.icu 驗證並自動帶入正確 Athlete ID。'}
+            : '提示：請填寫 Intervals.icu 設定頁最下方「Developer Settings → API Key」產生之金鑰字串（勿填寫登入密碼或 Garmin 帳號密碼）；儲存時會檢查金鑰對不對，並自動填入 Athlete ID。'}
         </p>
       </div>
 

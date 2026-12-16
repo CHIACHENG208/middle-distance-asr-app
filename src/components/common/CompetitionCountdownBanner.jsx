@@ -62,7 +62,7 @@ export default function CompetitionCountdownBanner({ competitions = [], compact 
         </span>
         {isTaper && !isRaceDay && (
           <span className="hidden sm:inline text-[0.6875rem] font-bold text-sand">
-            進入賽前減量期（控制總量、維持速度銳利度）
+            賽前減量期（量減少，速度保留）
           </span>
         )}
       </div>

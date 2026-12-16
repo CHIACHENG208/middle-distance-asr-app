@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { plainWording } from '../../../../data/workoutWording';
+import { ALL_DEFAULT_WORKOUTS } from '../../../../data/defaultWorkouts';
 import { EXERCISES, addExercises, pick } from '../../../../data/exerciseLibrary';
 import { JUMP_WORKOUT_MOVES } from '../../../../data/jumpWorkoutMoves';
 import { JUMP_WORKOUTS } from '../../../../data/jumpWorkouts';
@@ -34,7 +36,10 @@ describe('動作庫', () => {
   it('原課表不動，單一動作版另外新增', () => {
     const list = mergeBuiltinWorkouts(JUMP_WORKOUTS);
     for (const w of JUMP_WORKOUTS) {
-      expect(list.find((x) => x.id === w.id)).toBe(w);
+      const shown = list.find((x) => x.id === w.id);
+      // 只換說明文字；組數、次數、動作與強度一律不變
+      expect(shown.segments.map(({ label: _label, ...s }) => s)).toEqual(w.segments.map(({ label: _label, ...s }) => s));
+      expect(shown.structure.standardText).toBe(w.structure.standardText);
       expect(normalizeWorkoutToV2(w).blocks.flatMap((b) => b.items || []).some((it) => it.exerciseId)).toBe(false);
     }
     for (const id of Object.keys(JUMP_WORKOUT_MOVES)) {
@@ -69,6 +74,22 @@ describe('短跑、跳遠、跳高課表', () => {
   });
 });
 
+// 堆疊名詞、看不懂的說法；新增課表時不要再出現
+const JARGON = /神經徵召|傳導效率|剛性|代償|輸出品質|最大化|高質|無縫|固化|雕塑|鞏固|拉升|誘發|預載|閉環|賦能|力矩|經濟性|粒線體|幫浦|MCT|SEP|SEM|PAP|RSI|TUT|CNS/;
+describe('課表說明用白話', () => {
+  it('所有內建課表的名稱與說明沒有術語堆疊', () => {
+    for (const w of mergeBuiltinWorkouts(ALL_DEFAULT_WORKOUTS)) {
+      const text = [w.benefits, w.cues, w.mistakes, w.lactateRef, w.name, w.structure?.restText].join(' ');
+      expect(text, w.code).not.toMatch(JARGON);
+    }
+  });
+  it('教練自己寫的說明照原樣；系統以前自動塞的句子不顯示', () => {
+    const mine = { ...JUMP_WORKOUTS[0], cues: '我自己寫的提醒', name: '我改的名字' };
+    expect(plainWording(mine)).toMatchObject({ cues: '我自己寫的提醒', name: '我改的名字' });
+    expect(plainWording({ id: 'custom-1', benefits: '提升專項體能與目標控制能力。', cues: '膝蓋抬高' })).toMatchObject({ benefits: '', cues: '膝蓋抬高' });
+  });
+});
+
 describe('比重設定', () => {
   it('預設值合計都是 100', () => {
     for (const p of PROFILE_IDS) for (const { id } of PHASES) expect(sumOf(defaultWeights(p, id))).toBe(100);
@@ -98,7 +119,7 @@ describe('比重設定', () => {
 });
 
 describe('整週排課', () => {
-  it('隨機項目、階段、時段：沒有間隔衝突，硬課不超過上限，時間放得下', () => {
+  it('隨機項目、階段、時段：沒有間隔衝突，高強度課不超過上限，時間放得下', () => {
     for (let n = 0; n < 400; n += 1) {
       const slots = DEFAULT_SLOTS.filter(() => rnd() > 0.3).map((s) => ({ ...s, lenMin: [45, 60, 90, 120][Math.floor(rnd() * 4)] }));
       if (!slots.length) continue;
@@ -142,14 +163,14 @@ describe('整週排課', () => {
     expect(r.plan[2]).toBe(locked[2]);
     expect(r.issues).toEqual([]);
   });
-  it('上週六的硬課會擋住這週一早上的硬課', () => {
+  it('上週六的高強度課會擋住這週一早上的高強度課', () => {
     const fixed = [{ o: { type: 'sprint_endurance', dose: 1, minutes: 25, hours: 72 }, at: hoursOfStart(5, '14:00') - 168 }];
     const s = setup({ history: { fixed, recent: new Set() } });
     expect(draftWeek(s).issues).toEqual([]);
     const speed = [{ type: 'acceleration', dose: 1, minutes: 12, hours: 48 }];
     expect(evaluate([speed], s.slots.slice(0, 1), s.env.target, contextOf(s.env)).issues).toHaveLength(1);
   });
-  it('比賽週：量降、沒有肌力與跳躍、賽前 48 小時沒有硬課', () => {
+  it('比賽週：量降、沒有肌力與跳躍、賽前 48 小時沒有高強度課', () => {
     for (const profile of PROFILE_IDS) {
       const raceAt = 5 * 24 + 8;
       const s = setup({ profile, phase: 'COMP', weekInPhase: 4, weeksToMeet: 0, raceAt, slots: DEFAULT_SLOTS.filter((x) => x.day < 5) });

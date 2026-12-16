@@ -2,6 +2,7 @@
 import { EVENT_SOURCES, EVENT_WORKOUT_SPECS } from '../../data/eventWorkouts';
 import { addExercises, pick } from '../../data/exerciseLibrary';
 import { JUMP_WORKOUTS } from '../../data/jumpWorkouts';
+import { plainWording, wordingOf } from '../../data/workoutWording';
 import { JUMP_WORKOUT_MOVES } from '../../data/jumpWorkoutMoves';
 import { analyzeSession } from '../../engine/core/sessionInsight';
 import { compileV2WorkoutPayload } from './workoutAdapter';
@@ -28,13 +29,13 @@ function buildEventWorkout({ ref, ...spec }) {
     manualPlan: {},
     sourceRef: { label, url },
     lactateRef: `參考：${label}`,
-    benefits: insight?.primary ? insight.primary.trains : insight?.label || '',
+    benefits: TRAINS[spec.id],
     recoveryHours: { endurance: `${hours} 小時`, speed: `${hours} 小時` },
     structure: {},
   });
 }
 
-// 接近全程助跑的跳躍衝擊大，比照硬課；賽前喚醒量很少，不加長
+// 接近全程助跑的跳躍衝擊大，比照高強度課；賽前喚醒量很少，不加長
 const HOURS = { l04: 48, l06: 48, h04: 48, h05: 48, h06: 48, s10: 48 };
 
 /** J01–J13 的單一動作版：另外新增，原課表一個字都不動 */
@@ -44,10 +45,20 @@ export function splitJumpWorkouts() {
     const blocks = addExercises([], JUMP_WORKOUT_MOVES[w.id].map(pick)).map((b, i) => ({
       ...b, id: `${id}-b${i + 1}`, items: b.items.map((it, j) => ({ ...it, id: `${id}-b${i + 1}-${j + 1}` })),
     }));
-    const { segments: _segments, structure: _structure, ...rest } = w;
-    return compileV2WorkoutPayload({ ...rest, id, code: `${w.code}-1`, name: `${w.name}（單一動作版）`, schemaVersion: 2, builtin: true, restPlanned: true, manualPlan: {}, blocks, structure: {} });
+    const { segments: _segments, structure: _structure, ...rest } = plainWording(w);
+    const { name } = wordingOf(w.id);
+    return compileV2WorkoutPayload({ ...rest, id, code: `${w.code}-1`, name: `${name}（單一動作版）`, schemaVersion: 2, builtin: true, restPlanned: true, manualPlan: {}, blocks, structure: {} });
   });
 }
+
+const TRAINS = {
+  s01: '練起跑和前 30m 加速', s02: '練推蹬力量，落地衝擊比平地小', s03: '練最高速度', s09: '第一次練最高速度，從短距離開始', s10: '賽前保持速度感，不累積疲勞',
+  s04: '練 100m 後段撐住速度', s05: '練連續多趟都跑得快', s06: '恢復，順便練跑姿和基礎體能', s07: '恢復，順便練基礎體能', s08: '練起跑和腿的彈性',
+  s21: '練彎道速度', s22: '練 200m 後段撐住速度', s41: '練 400m 比賽速度', s42: '練 400m 的體能和節奏', s43: '練 400m 最後 100m 撐住', s44: '練 400m 的基礎體能',
+  l01: '練助跑加速和短助跑起跳', l02: '練基本跳躍和落地', l03: '練助跑速度接起跳', l04: '練中距離助跑的完整跳遠', l05: '練助跑速度，把步點量準', l06: '練全程助跑，熟悉比賽流程',
+  h01: '練弧線跑和剪式起跳', h02: '練起跳速度和腳踝彈性', h03: '練弧線助跑的速度', h04: '練短助跑過桿動作', h05: '練全助跑過桿', h06: '熟悉比賽升桿流程',
+  p01: '練大腿、腿後、小腿和核心', p02: '練臀部、單腳力量和核心', p03: '第一次練跳躍，從低衝擊開始', p04: '練單腳彈跳和跨步跳',
+};
 
 let cache = null;
 export function eventWorkouts() {
@@ -62,5 +73,5 @@ const splitCache = () => (split ||= splitJumpWorkouts());
 export function mergeBuiltinWorkouts(list = []) {
   const have = new Set(list.map((w) => w.id));
   const missing = [...JUMP_WORKOUTS, ...eventWorkouts(), ...splitCache()].filter((w) => !have.has(w.id));
-  return missing.length ? [...list, ...missing] : list;
+  return [...list, ...missing].map(plainWording);
 }

@@ -60,10 +60,10 @@ export default function WeeklyVolumeTrendChart({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div>
           <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
-            {isStrengthOrSpeed ? 'WEEKLY sRPE & HIGH-CNS TREND' : 'WEEKLY VOLUME & LOAD TREND'}
+            每週走勢
           </div>
           <h3 className="font-editorial-title text-base font-bold text-ink mt-0.5">
-            {isStrengthOrSpeed ? '每週 sRPE 負荷與高神經日數' : '每週跑量結構與負荷趨勢'}
+            {isStrengthOrSpeed ? '每週負荷與高強度天數' : '每週跑量結構與負荷趨勢'}
           </h3>
         </div>
 
@@ -135,11 +135,11 @@ export default function WeeklyVolumeTrendChart({
         </span>
         <span className="inline-flex items-center gap-1.5 text-ink">
           <span className="w-2.5 h-2.5 bg-[#111110]" />
-          {isStrengthOrSpeed ? '高神經肌力／增強式' : 'Z4+ 專項／極速'}
+          {isStrengthOrSpeed ? '肌力／跳躍' : 'Z4+ 專項／極速'}
         </span>
         <span className="inline-flex items-center gap-1.5 text-track">
           <span className="w-3.5 h-0.5 bg-track" />
-          {isStrengthOrSpeed ? 'High CNS 天數' : chartLineMode === 'load' ? '總負荷折線' : '實測 EF（無數據不偽造）'}
+          {isStrengthOrSpeed ? '高強度天數' : chartLineMode === 'load' ? '總負荷折線' : '實測 EF（沒有資料就不畫）'}
         </span>
         <span className="inline-flex items-center gap-1.5 text-track">
           <span className="w-3.5 border-t-2 border-dashed border-track" />
@@ -239,7 +239,7 @@ export default function WeeklyVolumeTrendChart({
                 </text>
                 <text x={cx} y="222" textAnchor="middle" className="text-[0.625rem] font-mono font-bold fill-[#C83E2B]">
                   {isStrengthOrSpeed
-                    ? `CNS ${item.analytics.highCnsDays || 0}d`
+                    ? `高強度 ${item.analytics.highCnsDays || 0} 天`
                     : chartLineMode === 'load'
                       ? `${item.analytics.totalLoadAu} AU`
                       : Number.isFinite(item.efValue)

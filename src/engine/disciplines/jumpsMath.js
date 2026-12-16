@@ -42,7 +42,7 @@ export function calcVerticalFV({
     return {
       valid: false,
       blocked: true,
-      reason: '垂直力-速曲線強制鎖定 Squat Jump (SJ) 協議，禁用 CMJ 騰空時間模式。',
+      reason: '這項測驗只能用蹲跳 (SJ)，不能用反向跳。',
     };
   }
   if (mixedBarTypes) {
@@ -195,7 +195,7 @@ export function calcDropJumpRsi(trials = []) {
     eccentricOverloadAlert,
     overloadAtCm,
     warning: eccentricOverloadAlert
-      ? `升箱至 ${overloadAtCm} cm 後 RSI 下跌或觸地逾 0.250s，觸發離心超載紅燈，請停止繼續升箱。`
+      ? `升箱至 ${overloadAtCm} cm 後 RSI 下跌或觸地逾 0.250s，不要再加高。`
       : null,
   };
 }
@@ -316,7 +316,7 @@ export function calcLsiAndDirectionalAsym({
       valid: false,
       lsiPct: null,
       asymDirPct: null,
-      warning: '單腳對稱性檢測每腳強制要求 3 跳平均，避免單跳雜訊誤判。',
+      warning: '每腳要跳 3 次取平均。',
     };
   }
 
@@ -332,7 +332,7 @@ export function calcLsiAndDirectionalAsym({
   let note = '雙側對稱度於可接受區間內。';
 
   if (isGct) {
-    note = '單腳 GCT 不對稱僅作輔助觀察，依實證規範禁用單腳 GCT 紅燈警示。';
+    note = '單腳 GCT 不對稱僅作輔助觀察，依規定禁用單腳 GCT 紅燈警示。';
   } else if (exceedsBishopGate) {
     if (Math.abs(asymDirPct) > 15) {
       status = 'red';
@@ -368,7 +368,7 @@ export function calcLongJumpEfficiency({
   fps = 240,
 } = {}) {
   if (Number(fps) < 240) {
-    return { valid: false, warning: '跳遠助跑最後 10m (V10) 強制要求 ≥240fps 高速攝影。' };
+    return { valid: false, warning: '跳遠助跑最後 10m 要用 240fps 拍。' };
   }
   const d = Number(distanceM);
   const t10 = Number(t11_1Sec);
@@ -396,10 +396,10 @@ export function calcLongJumpEfficiency({
     boardLossM: Number(boardLossM) || 0,
     boardLossAlert,
     note: !isMale
-      ? '女子跳遠不套用男子線性回歸式，採轉換效率比 E_LJ 與助跑利用率 U_app 縱向追蹤。'
+      ? '女子跳遠不用男子的公式，看 E_LJ 和 U_app 和自己比。'
       : techRedFlag
-      ? `TES_LJ = ${tesLj} (<0.95)，助跑速度未能有效轉換為遠度，起跳技術亮紅燈。`
-      : '助跑速度與起跳轉換效率正常。',
+      ? `TES_LJ = ${tesLj} (<0.95)，助跑速度沒有變成距離，起跳技術要加強。`
+      : '助跑速度和起跳都正常。',
   };
 }
 
@@ -427,7 +427,7 @@ export function calcTripleJumpEfficiency({ hopM, stepM, jumpM, v10 = null } = {}
     predM,
     status: stepCollapseRedFlag ? 'red' : 'green',
     warning: stepCollapseRedFlag
-      ? `第二跳 (Step) 僅佔 ${pStep}%（<28% 紅線），顯示單腳支撐剛性或起跳角度不足，易發生塌陷與膝踝過載。`
+      ? `第二跳 (Step) 僅佔 ${pStep}%（<28% 紅線），代表單腳撐不住或起跳角度太低，膝蓋和腳踝負擔會變大。`
       : null,
   };
 }
@@ -451,7 +451,7 @@ export function calcHighJumpEfficiency({ barHeightM, bodyHeightM, cmjM, approach
     brakingRedFlag,
     status: brakingRedFlag ? 'red' : 'green',
     warning: brakingRedFlag
-      ? `助跑跳躍增益 ${approachGainPct}%（≤0%），代表最後一步水平轉垂直制動失誤。`
+      ? `助跑跳躍增益 ${approachGainPct}%（≤0%），代表最後一步煞車了。`
       : null,
   };
 }

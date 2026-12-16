@@ -600,48 +600,48 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
     if (highCnsDays >= 4) {
       items.push({
         level: 'warn',
-        category: '高神經負荷管控 (High CNS)',
-        title: `本週高神經刺激達 ${highCnsDays} 天（建議每週 2–3 天並間隔 48 小時）`,
-        detail: '連續安排爆發力重訓、箱上跳深或最大速度衝刺易造成神經疲勞與肌腱代償；建議穿插 1–2 天欄架活動度或核心恢復日。',
+        category: '高強度天數',
+        title: `本週高強度 ${highCnsDays} 天（建議每週 2–3 天並間隔 48 小時）`,
+        detail: '爆發力重訓、跳深和全速衝刺連著排，腿會恢復不過來；中間穿插 1–2 天欄架活動度或核心。',
       });
     } else if (highCnsDays >= 2) {
       items.push({
         level: 'good',
-        category: '高神經負荷節奏 (High CNS)',
-        title: `本週高神經刺激日 ${highCnsDays} 天，符合爆發力與跳部超補償節奏`,
-        detail: '高強度肌力／增強式日與低神經技術恢復日維持強弱交替，有助於提升肌腱剛性與助跑輸出品質。',
+        category: '高強度天數',
+        title: `本週高強度 ${highCnsDays} 天，剛好`,
+        detail: '重的日子和輕的日子有錯開，這樣安排很好。',
       });
     } else {
       items.push({
         level: 'info',
         category: '爆發力刺激密度',
-        title: `本週高神經刺激僅 ${highCnsDays} 天`,
-        detail: '若非賽前減量週，下週可安排 2 天最大肌力／複合活化（J01 / J03）或足踝增強式（J08 / J09）以維持力量與彈性。',
+        title: `本週高強度只有 ${highCnsDays} 天`,
+        detail: '如果不是賽前減量週，下週可以排 2 天重訓（J01 / J03）或腳踝彈跳（J12）。',
       });
     }
     if (previousAnalytics && previousAnalytics.totalLoadAu > 0) {
       const loadDeltaPct = ((totalLoadAu - previousAnalytics.totalLoadAu) / previousAnalytics.totalLoadAu) * 100;
       items.push({
         level: loadDeltaPct > 18 ? 'warn' : 'good',
-        category: 'sRPE 總負荷銜接',
+        category: '和上週負荷比',
         title: `本週總負荷 ${totalLoadAu} AU（較前週 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%）`,
         detail: loadDeltaPct > 18
-          ? '週總負荷增幅超過 18%，下週建議維持或微降 10% 確保肌腱與關節適應。'
-          : '週總負荷銜接平穩，下週可依專項週期推進重量或技術難度。',
+          ? '總負荷比上週多 18% 以上，下週維持或減 10%，讓肌腱和關節適應。'
+          : '負荷增加得平穩，下週可以照計畫加重量或技術難度。',
       });
     }
     if (monotony > 2.0) {
       items.push({
         level: 'warn',
-        category: '高低起伏檢核',
+        category: '輕重安排',
         title: `負荷單調性偏高（${monotony} > 2.0）`,
-        detail: '建議拉開高神經訓練日與活動度恢復日之負荷落差，落實高低交替原則。',
+        detail: '重的日子要夠重，輕的日子要夠輕，差距再拉開一點。',
       });
     }
     return items;
   }
 
-  // 1. 週跑量遞增率檢核（與前一週比對）
+  // 1. 週跑量增加幅度檢核（與前一週比對）
   if (previousAnalytics && previousAnalytics.totalDistKm > 0) {
     const volDeltaPct =
       ((totalDistKm - previousAnalytics.totalDistKm) / previousAnalytics.totalDistKm) * 100;
@@ -653,10 +653,10 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
     if (targetPhase !== 'COMP' && volDeltaPct > 15) {
       items.push({
         level: 'warn',
-        category: '跑量遞增率',
+        category: '跑量增加幅度',
         title: `週跑量較前週增加 +${volDeltaPct.toFixed(1)}%（負荷 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%）`,
         detail:
-          '單週增量超過 15% 上限。下週開立課表建議維持相同總跑量鞏固適應，或下修 10–15% 安排恢復週，避免連續大幅加量。',
+          '這週多了 15% 以上。下週跑量維持不變，或減 10–15% 當恢復週，不要連續加量。',
       });
     } else if (targetPhase === 'COMP' && volDeltaPct > -15) {
       items.push({
@@ -664,14 +664,14 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
         category: '賽前減量幅度',
         title: `比賽期週跑量變化為 ${volDeltaPct >= 0 ? '+' : ''}${volDeltaPct.toFixed(1)}%`,
         detail:
-          '進入重要賽事週前，建議將總跑量較專項期高點削減 35–50%，但保留短趟比賽配速強度，確保肌糖原超補償。',
+          '重要比賽前，總跑量比最高的時候減 35–50%，但保留幾趟短的比賽配速。',
       });
     } else {
       items.push({
         level: 'good',
-        category: '週期負荷銜接',
+        category: '和前幾週比',
         title: `週跑量變化 ${volDeltaPct >= 0 ? '+' : ''}${volDeltaPct.toFixed(1)}%｜總負荷變化 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%`,
-        detail: '週際跑量與負荷推進幅度處於穩定可控區間，下週可依週期計畫正常推進（建議增量 ≤10%）。',
+        detail: '跑量增加得穩定，下週照計畫走（最多加 10%）。',
       });
     }
   }
@@ -682,7 +682,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       level: 'warn',
       category: '有氧基礎比重',
       title: `Z1–Z2 低強度跑量僅佔 ${tidPct.low}%（建議區間 ${target.lowRange[0]}–${target.lowRange[1]}%）`,
-      detail: `目前高品質課表密度偏高（熱身跑量 ${partDistKm.warmup} km、恢復與緩和跑量偏少）。下週開課建議補足每次主課前後 1.6–2.4 km 熱身／緩和慢跑，或將 1 堂中高強度改為有氧恢復跑（#07）。`,
+      detail: `重的課排得比較密（熱身跑量 ${partDistKm.warmup} km、恢復與緩和跑量偏少）。下週主課前後補足 1.6–2.4 km 熱身／緩和慢跑，或將 1 堂中高強度改為有氧恢復跑（#07）。`,
     });
   } else if (tidPct.low > target.lowRange[1] && targetPhase !== 'COMP') {
     items.push({
@@ -691,7 +691,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       title: `Z1–Z2 低強度佔比達 ${tidPct.low}%（高於 ${target.lowRange[1]}%）`,
       detail:
         targetPhase === 'GPP'
-          ? '基礎有氧充裕；下週可適度增加 1 堂巡航閾值（#05）或次閾值間歇（#16）拉升有氧巡航速度。'
+          ? '有氧夠了；下週可以加 1 堂閾值跑（#05 或 #16）。'
           : '專項準備期低強度比例偏高；下週可增加 1 堂 VO2max 間歇（#01 / #02）或專項配速課表（#11 / #12）。',
     });
   } else {
@@ -699,7 +699,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       level: 'good',
       category: '強度分佈平衡',
       title: `Z1–Z2 低強度佔 ${tidPct.low}%，符合${target.label}標準`,
-      detail: '高低強度配比均衡，能在維持主課表配速品質的同時保護恢復效率。',
+      detail: '輕重比例剛好，照這樣排。',
     });
   }
 
@@ -727,7 +727,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       category: '無氧負荷管控',
       title: `Z4+ 高強度跑量佔比達 ${tidPct.high}%（超過建議上限 ${target.highRange[1]}%）`,
       detail:
-        '無氧與高攝氧課表比重偏高，連續兩週維持此比例易引發過度負荷；下週建議減少 1 堂重度酸化課表，改以次閾值或有氧恢復替代。',
+        '無氧和有氧上限的課偏多，連續兩週會太累；下週少 1 堂很痠的課，改成閾值或恢復跑。',
     });
   }
 
@@ -735,23 +735,23 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
   if (systemStats.speed.count === 0) {
     items.push({
       level: 'info',
-      category: '神經肌肉與極速維持',
+      category: '速度維持',
       title: '本週未安排最高速度／步頻技術項目',
       detail:
         metrics.effectiveProfile === 'endurance'
-          ? `${athlete.name}（耐力型輪廓，SRR ${fmtRatio(metrics.srr, metrics.pendingLabel)}）全年皆須維持極速刺激；下週建議加入 4×40m 飛躍跑（#08）或陡坡衝刺（#10）以拓寬 ASR 儲備。`
-          : '下週建議於新鮮日或主課前穿插 1 次短距離飛躍跑（#08）或標誌盤步頻跑（#09），維持神經徵召效率。',
+          ? `${athlete.name}（耐力型，SRR ${fmtRatio(metrics.srr, metrics.pendingLabel)}）整年都要練一點全速跑；下週加 4×40m 飛躍跑（#08）或陡坡衝刺（#10）。`
+          : '下週找腿輕鬆的一天，加 1 次飛躍跑（#08）或標誌盤步頻跑（#09）。',
     });
   }
 
-  // 5. 負荷單調性（Hard-Easy 高低起伏檢核）
+  // 5. 負荷單調性（Hard-Easy 輕重安排）
   if (monotony > 2.0) {
     items.push({
       level: 'warn',
       category: '單週高低起伏 (Monotony)',
       title: `負荷單調性指標偏高（${monotony} > 2.0）`,
       detail:
-        '每日訓練負荷過於平均缺乏明確恢復谷底。下週建議拉開「主課日」與「恢復／休息日」的量差，落實強弱交替原則。',
+        '每天的量太平均，沒有真的休息到。下週主課日練重一點，恢復日練輕一點。',
     });
   }
 
@@ -824,7 +824,7 @@ export function computeWeeklyCompliance(
   const compliancePct = denom > 0 ? Math.round((numer / denom) * 100) : null;
 
   let status = 'no_plan';
-  let label = '尚無基準';
+  let label = '還沒有資料';
   if (compliancePct !== null) {
     if (compliancePct < 75) {
       status = 'under';

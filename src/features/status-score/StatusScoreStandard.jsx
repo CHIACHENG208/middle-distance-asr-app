@@ -202,10 +202,10 @@ function StandardBody() {
         <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-ink">
           <li>
             HRV：近 7 天平均和自己 60 天平均比，差超過 {WATCH.hrvBandSd} 個標準差，顯示「低於平常」或「高於平常」。近 7 天至少{' '}
-            {WATCH.hrvMinWeek} 筆，基線至少 {WATCH.hrvMinBaseline} 筆。
+            {WATCH.hrvMinWeek} 筆，平常值至少要 {WATCH.hrvMinBaseline} 筆。
           </li>
           <li>
-            安靜心率：今天比平常高 {WATCH.rhrHighBpm} 下以上就標示。基線至少 {WATCH.rhrMinBaseline} 筆。
+            安靜心率：今天比平常高 {WATCH.rhrHighBpm} 下以上就標示。平常值至少要 {WATCH.rhrMinBaseline} 筆。
           </li>
           <li>顯示在分數下方供參考，不影響分數、等級與建議。沒有手錶的選手不會出現這一欄。</li>
         </ul>

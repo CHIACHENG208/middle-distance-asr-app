@@ -115,8 +115,8 @@ function notesOf(review, env) {
     if (i.to.race) out.push({ level: 3, text: `${from}離比賽只有 ${Math.round(i.gap)} 小時，建議至少 ${i.need} 小時。` });
     else out.push({ level: 3, text: `${from}到${when({ day: Math.floor(i.to.at / 24), start: clock(i.to.at) })}「${typeLabel(i.to.o)}」只隔 ${Math.round(i.gap)} 小時，建議 ${i.need} 小時。` });
   }
-  if (review.key > env.keyCap) out.push({ level: 3, text: `硬課 ${review.key} 堂，超過你設定的 ${env.keyCap} 堂。` });
-  else if (review.key > LIMITS.keySoft) out.push({ level: 1, text: `硬課 ${review.key} 堂，在上限內；這週請多留意疲勞與痠痛回報。` });
+  if (review.key > env.keyCap) out.push({ level: 3, text: `高強度課 ${review.key} 堂，超過你設定的 ${env.keyCap} 堂。` });
+  else if (review.key > LIMITS.keySoft) out.push({ level: 1, text: `高強度課 ${review.key} 堂，在上限內；這週請多留意疲勞與痠痛回報。` });
   if (review.days > 7 - LIMITS.restDays) out.push({ level: 2, text: '這週沒有完整休息日。' });
   const diff = Object.keys({ ...env.target, ...review.got }).map((q) => ({ q, d: (env.target[q] || 0) - (review.got[q] || 0) }));
   for (const { q, d } of diff.filter((x) => x.d > 0.4).sort((a, b) => b.d - a.d)) out.push({ level: 1, text: `${QUALITIES[q].label}還差約 ${round(d)} 份。` });

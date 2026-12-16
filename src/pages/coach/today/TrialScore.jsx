@@ -102,7 +102,7 @@ export default function TrialScore({ result, missing, input, watch }) {
               .filter(([d]) => !result.domains[d])
               .map(([, label]) => label)
               .join('、') || '無'}
-            。個人基線 {input?.baseline?.days ?? 0} 天。{result.version}
+            。個人資料 {input?.baseline?.days ?? 0} 天。{result.version}
           </div>
           <Link
             to="/coach/glossary#status-score"

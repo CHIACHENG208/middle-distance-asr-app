@@ -86,7 +86,7 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
   };
   return (
     <section className="space-y-3">
-      <SectionHead step="4" title="今日短跑高質衝刺距離 (m)" hint="沒有做短跑衝刺就留空" />
+      <SectionHead step="4" title="今日短跑全速衝刺距離 (m)" hint="沒有做短跑衝刺就留空" />
       <div className="flex flex-wrap items-center gap-2 max-w-[540px]">
         <span className="inline-block rounded-xs bg-ink px-2 py-0.5 font-mono text-xs font-bold text-split">
           HSSD_90 {sprintLoadEval.hssd90} m · SEL {sprintLoadEval.sel}

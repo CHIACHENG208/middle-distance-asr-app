@@ -104,7 +104,7 @@ export default function WeeklyDayEditor({
           </span>
           <div>
             <h2 className="font-editorial-title text-sm font-bold text-ink">
-              為已勾選對象編排 7 天課表
+              排 7 天課表
               {selectedAthletes.length > 0 && (
                 <span className="ml-2 font-sans text-xs font-bold text-track">
                   （{selectedAthletes.map((a) => a.name).join('、')}）
@@ -121,7 +121,7 @@ export default function WeeklyDayEditor({
           onClick={() => setShowAllDays((v) => !v)}
           className="px-2.5 h-8 rounded-xs border border-line bg-surface hover:bg-subtle text-xs font-bold text-ink"
         >
-          {showAllDays ? '切換為單日分頁檢視' : '展開全部 7 天同時編輯'}
+          {showAllDays ? '一次看一天' : '展開 7 天'}
         </button>
       </div>
 
@@ -257,7 +257,7 @@ export default function WeeklyDayEditor({
             ) : hasUnsavedChanges ? (
               <div className="text-track font-semibold">尚有未發布的編輯變更，請按右側發布儲存。</div>
             ) : (
-              <div className="text-turf font-semibold">所有對象與課表內容已準備就緒。</div>
+              <div className="text-turf font-semibold">都排好了，可以發布。</div>
             )}
           </div>
 
