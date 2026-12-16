@@ -221,7 +221,7 @@ export function computeSprintSegmentTarget(metrics, segment, athlete = null) {
   if (NON_PACE.has(segment?.mode)) {
     return computeNonPaceSegmentTarget(metrics, segment, athlete);
   }
-  const base = computeDistanceSegmentTarget(metrics, segment);
+  const base = computeDistanceSegmentTarget(metrics, segment, athlete);
   return toSprintView(base, segment);
 }
 

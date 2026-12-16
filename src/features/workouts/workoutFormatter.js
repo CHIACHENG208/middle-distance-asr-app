@@ -1,5 +1,6 @@
 import { computeAthleteMetrics } from '../../engine/physiology';
 import { calculateSegment } from '../../engine/paceCalculator';
+import { intensityUnit, isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
 import { resolveStrengthLoadLabel } from '../technical/rmTableModel';
 import { summarizeWorkoutPlan } from './workoutModel';
 
@@ -13,9 +14,9 @@ export function resolveGenderSpec(item, sex) {
 
 /** 換算跑步積木在特定選手身上的單趟秒數與 200m/400m 配速 */
 export function resolveRunBlockTarget(block, athlete) {
-  if (!block || block.type !== 'run' || !athlete || !(Number(athlete.masValue) > 0)) {
-    return null;
-  }
+  if (!block || block.type !== 'run' || !athlete) return null;
+  // PB 強度不需要 MAS 測驗
+  if (!isPbMode(block.intensityMode) && !(Number(athlete.masValue) > 0)) return null;
   const metrics = computeAthleteMetrics(athlete);
   const seg = calculateSegment(
     metrics,
@@ -30,6 +31,15 @@ export function resolveRunBlockTarget(block, athlete) {
     athlete
   );
   return seg;
+}
+
+/** 這份課表用到 PB 強度時，列出缺少或格式有誤的選手 */
+export function listMissingPb(workout, athletes = []) {
+  const blocks = (workout?.blocks || []).filter((b) => b.type === 'run' && isPbMode(b.intensityMode));
+  return athletes.flatMap((ath) => {
+    const reasons = blocks.map((b) => resolvePbSpeed(b.intensityMode, ath).reason).filter(Boolean);
+    return reasons.length > 0 ? [{ id: ath.id, name: ath.name, reason: [...new Set(reasons)].join('；') }] : [];
+  });
 }
 
 /** 自動擷取選手已儲存之專項技術步點 (techMarks) */
@@ -78,9 +88,9 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = 
       const desc =
         b.runMode === 'compound' && b.compoundText
           ? b.compoundText
-          : `${sets}×${reps}×${b.distanceM}m @ ${b.lowPct}–${b.highPct}% ${b.intensityMode}`;
+          : `${sets}×${reps}×${b.distanceM}m @ ${b.lowPct}–${b.highPct}${intensityUnit(b.intensityMode, athlete)}`;
       const rx = resolveRunBlockTarget(b, athlete);
-      const paceSuffix = rx ? ` → 目標 ${rx.repTarget}（400m ${rx.t400Text}）` : '';
+      const paceSuffix = !rx ? '' : rx.isPendingBaseline ? ` → ${rx.repTarget}` : ` → 目標 ${rx.repTarget}（400m ${rx.t400Text}）`;
       lines.push(`• ${desc}${paceSuffix}（趟休 ${b.repRestSec}s${b.sets > 1 ? ` / 組休 ${b.setRestSec}s` : ''}）`);
     } else if (b.type === 'strength') {
       for (const it of b.items || []) {
@@ -146,7 +156,7 @@ export function buildGroupPrescriptionMatrix(workout, athletes = []) {
       cols.push({
         id: b.id,
         kind: 'run',
-        label: `${b.title} (${b.distanceM}m @ ${b.lowPct}–${b.highPct}% ${b.intensityMode})`,
+        label: `${b.title} (${b.distanceM}m @ ${b.lowPct}–${b.highPct}${intensityUnit(b.intensityMode)})`,
         resolve: (ath) => resolveRunBlockTarget(b, ath)?.repTarget || '--',
       });
     } else if (b.type === 'strength') {

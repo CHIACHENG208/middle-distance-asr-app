@@ -11,6 +11,7 @@ import {
   formatWeekRangeLabel,
   getWeekStartMonday,
 } from '../../utils/weeklySheetsEngine';
+import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { useApp } from '../../contexts/AppContext';
 import { useCopy } from '../../features/site-copy/useCopy';
 
@@ -242,6 +243,14 @@ export default function AthleteWeeklyPlanPage() {
                               </div>
                             ) : (
                               <div className="space-y-1.5">
+                                {needsRepTarget(rx.primarySegment) && (
+                                  <div className="flex items-baseline justify-between gap-2 font-mono text-xs text-muted">
+                                    單趟 {rx.primarySegment.unitVal}m
+                                    <strong className="font-scoreboard text-base font-extrabold text-track">
+                                      {rx.primarySegment.repTarget}
+                                    </strong>
+                                  </div>
+                                )}
                                 <div className="grid grid-cols-3 gap-1.5 text-center">
                                   <div className="bg-surface rounded-xs py-1.5 border border-line">
                                     <div className="font-mono text-[0.625rem] text-muted">200m</div>
