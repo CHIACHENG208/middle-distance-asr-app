@@ -3,9 +3,6 @@
  * 舊格式只存一段強度與文字說明，轉成積木時分鐘制會變成 400m、休息會變成預設 90 秒，
  * 選手端與判讀都會錯，所以在這裡逐份寫清楚。只在課表內容沒被改過時使用。
  */
-import { addExercises, pick } from '../../data/exerciseLibrary';
-import { JUMP_WORKOUT_MOVES } from '../../data/jumpWorkoutMoves';
-
 const run = (over) => ({
   type: 'run', title: '主課', fatigueRule: 'reduce', runMode: 'standard', unit: 'dist', sets: 1, reps: 1,
   repRestSec: 0, setRestSec: 0, restAuto: false, fixedSec: '', compoundText: '', isNonMotorized: false, cue: '', ...over,
@@ -53,18 +50,13 @@ export const LIBRARY_BLOCKS = {
 const signature = (w) =>
   JSON.stringify([
     w?.structure?.standardText || '',
-    (w?.segments || []).map((s) => [s.mode, Number(s.lowPct), Number(s.highPct), s.unitType, Number(s.unitVal), s.exercises || []]),
+    (w?.segments || []).map((s) => [s.mode, Number(s.lowPct), Number(s.highPct), s.unitType, Number(s.unitVal)]),
   ]);
 
 /** 內容和內建版本一致才回傳，教練改過的課表不套用 */
 export function libraryBlocksOf(workout, defaults) {
-  const moves = JUMP_WORKOUT_MOVES[workout?.id];
-  const blocks = LIBRARY_BLOCKS[workout?.id] || (moves && addExercises([], moves.map(pick)));
+  const blocks = LIBRARY_BLOCKS[workout?.id];
   const original = blocks && defaults.find((w) => w.id === workout.id);
   if (!original || signature(original) !== signature(workout)) return null;
-  return blocks.map((b, i) => ({
-    ...b,
-    id: `${workout.id}-b${i + 1}`,
-    ...(b.items ? { items: b.items.map((it, j) => ({ ...it, id: `${workout.id}-b${i + 1}-${j + 1}` })) } : {}),
-  }));
+  return blocks.map((b, i) => ({ ...b, id: `${workout.id}-b${i + 1}` }));
 }

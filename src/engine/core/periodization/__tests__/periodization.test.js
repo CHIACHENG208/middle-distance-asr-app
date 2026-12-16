@@ -10,7 +10,7 @@ import { analyzeSession } from '../../sessionInsight';
 import { LIMITS, PHASES, PROFILE_IDS, REFERENCE_WEEKS } from '../periodRules';
 import { DEFAULT_SLOTS, defaultWeights, normalizePeriodSettings, rebalance, sumOf } from '../periodSettings';
 import { draftWeek, evaluate, hoursOfStart, suggestFor, weekTarget, contextOf } from '../weekPlanner';
-import { readWeek, writeDraft } from '../planReader';
+import { isCoachSession, mergeSlots, readWeek, writeDraft } from '../planReader';
 import { fracOf, groupIdsFor, historyOf, phaseForWeek, previousSheets, weekInPhaseOf } from '../periodContext';
 
 const timed = (slots) => slots.map((s) => ({ ...s, at: hoursOfStart(s.day, s.start) })).sort((a, b) => a.at - b.at);
@@ -31,18 +31,17 @@ describe('動作庫', () => {
       expect(e.name).not.toMatch(/[：;；×]/);
     }
   });
-  it('原本成組的課表拆成獨立動作，名稱不含組數次數', () => {
-    for (const w of JUMP_WORKOUTS.filter((x) => JUMP_WORKOUT_MOVES[x.id])) {
-      const items = normalizeWorkoutToV2(w).blocks.flatMap((b) => b.items || []);
-      expect(items).toHaveLength(JUMP_WORKOUT_MOVES[w.id].length);
+  it('原課表不動，單一動作版另外新增', () => {
+    const list = mergeBuiltinWorkouts(JUMP_WORKOUTS);
+    for (const w of JUMP_WORKOUTS) {
+      expect(list.find((x) => x.id === w.id)).toBe(w);
+      expect(normalizeWorkoutToV2(w).blocks.flatMap((b) => b.items || []).some((it) => it.exerciseId)).toBe(false);
+    }
+    for (const id of Object.keys(JUMP_WORKOUT_MOVES)) {
+      const items = normalizeWorkoutToV2(list.find((x) => x.id === `${id}-split`)).blocks.flatMap((b) => b.items);
+      expect(items).toHaveLength(JUMP_WORKOUT_MOVES[id].length);
       expect(items.every((it) => it.exerciseId && !/×/.test(it.name))).toBe(true);
     }
-  });
-  it('教練改過的同一份課表不套用拆解版', () => {
-    const edited = { ...JUMP_WORKOUTS[0], segments: [{ ...JUMP_WORKOUTS[0].segments[0], exercises: ['只做深蹲 5×5'] }] };
-    const names = normalizeWorkoutToV2(edited).blocks.flatMap((b) => b.items || []).map((it) => it.name);
-    expect(names.join()).toContain('深蹲');
-    expect(names).not.toContain('上搏');
   });
   it('加入動作時，同類接在同一個區塊', () => {
     const first = addExercises([], [pick('half-squat'), pick('box-jump')]);
@@ -176,6 +175,27 @@ describe('整週排課', () => {
         expect(next.key).toBeLessThanOrEqual(4);
       }
     });
+  });
+});
+
+describe('重排不動教練的內容', () => {
+  const blk = (o) => ({ id: 'b', category: 'warmup', mode: 'custom', customTitle: '', ...o });
+  it('只有熱身、輔助或備註也算教練排的；預填文字不算', () => {
+    expect(isCoachSession({ blocks: [blk({ customTitle: '自己寫的熱身' })] })).toBe(true);
+    expect(isCoachSession({ blocks: [blk({ category: 'aux', customTitle: '核心 20 分' })] })).toBe(true);
+    expect(isCoachSession({ blocks: [blk({ category: 'main', mode: 'workout', note: '看天氣' })] })).toBe(true);
+    expect(isCoachSession({ blocks: [blk({ customTitle: '慢跑 2000m + 馬克操 + 4×60m 漸速跑' }), blk({ category: 'main', mode: 'workout', workoutId: null })] })).toBe(false);
+  });
+  it('舊課表按重排，每一堂原封不動', () => {
+    for (const id of ['gpp_pyramidal', 'spp_standard', 'comp_taper', 'jumps_spp']) {
+      const plan = normalizeWeeklyPlan(buildWeeklyTemplate(id));
+      const s = setup();
+      const slots = mergeSlots(DEFAULT_SLOTS, plan);
+      const locked = Object.fromEntries(slots.map((x, i) => [i, x.session ? [] : null]).filter(([, v]) => v));
+      const r = draftWeek({ slots, env: s.env, locked });
+      const next = writeDraft(plan, slots, r.plan, locked, { profile: 's100', groupIds: ['sprint'] });
+      plan.days.forEach((d, i) => d.sessions.filter(isCoachSession).forEach((x) => expect(next.days[i].sessions).toContainEqual(x)));
+    }
   });
 });
 

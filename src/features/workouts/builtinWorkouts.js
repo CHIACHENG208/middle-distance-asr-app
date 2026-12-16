@@ -1,6 +1,8 @@
 /** 內建課表總表：中長跑與跳部（原有）＋短跑、跳遠、跳高、基礎肌力（由 eventWorkouts 判讀後補上相容欄位） */
 import { EVENT_SOURCES, EVENT_WORKOUT_SPECS } from '../../data/eventWorkouts';
+import { addExercises, pick } from '../../data/exerciseLibrary';
 import { JUMP_WORKOUTS } from '../../data/jumpWorkouts';
+import { JUMP_WORKOUT_MOVES } from '../../data/jumpWorkoutMoves';
 import { analyzeSession } from '../../engine/core/sessionInsight';
 import { compileV2WorkoutPayload } from './workoutAdapter';
 
@@ -35,15 +37,30 @@ function buildEventWorkout({ ref, ...spec }) {
 // 接近全程助跑的跳躍衝擊大，比照硬課；賽前喚醒量很少，不加長
 const HOURS = { l04: 48, l06: 48, h04: 48, h05: 48, h06: 48, s10: 48 };
 
+/** J01–J13 的單一動作版：另外新增，原課表一個字都不動 */
+export function splitJumpWorkouts() {
+  return JUMP_WORKOUTS.filter((w) => JUMP_WORKOUT_MOVES[w.id]).map((w) => {
+    const id = `${w.id}-split`;
+    const blocks = addExercises([], JUMP_WORKOUT_MOVES[w.id].map(pick)).map((b, i) => ({
+      ...b, id: `${id}-b${i + 1}`, items: b.items.map((it, j) => ({ ...it, id: `${id}-b${i + 1}-${j + 1}` })),
+    }));
+    const { segments: _segments, structure: _structure, ...rest } = w;
+    return compileV2WorkoutPayload({ ...rest, id, code: `${w.code}-1`, name: `${w.name}（單一動作版）`, schemaVersion: 2, builtin: true, restPlanned: true, manualPlan: {}, blocks, structure: {} });
+  });
+}
+
 let cache = null;
 export function eventWorkouts() {
   cache ||= EVENT_WORKOUT_SPECS.map(buildEventWorkout);
   return cache;
 }
 
+let split = null;
+const splitCache = () => (split ||= splitJumpWorkouts());
+
 /** 補上清單裡沒有的內建課表；教練改過的版本（同 id）優先 */
 export function mergeBuiltinWorkouts(list = []) {
   const have = new Set(list.map((w) => w.id));
-  const missing = [...JUMP_WORKOUTS, ...eventWorkouts()].filter((w) => !have.has(w.id));
+  const missing = [...JUMP_WORKOUTS, ...eventWorkouts(), ...splitCache()].filter((w) => !have.has(w.id));
   return missing.length ? [...list, ...missing] : list;
 }
