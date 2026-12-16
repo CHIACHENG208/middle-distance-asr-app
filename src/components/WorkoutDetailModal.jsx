@@ -179,7 +179,9 @@ export default function WorkoutDetailModal({
               <span>組間休息：{structureInfo.restText}</span>
             </div>
             {workout.lactateRef && (
-              <div className="text-xs text-muted pt-0.5">強度指標參考：{workout.lactateRef}</div>
+              <div className="text-xs text-muted pt-0.5">
+                {workout.sourceRef?.url ? <a href={workout.sourceRef.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{workout.lactateRef}</a> : <>強度指標參考：{workout.lactateRef}</>}
+              </div>
             )}
           </div>
 

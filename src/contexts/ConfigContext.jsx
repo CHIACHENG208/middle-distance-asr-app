@@ -146,6 +146,9 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
           if (nextPartial.exam_weeks !== undefined) {
             tasks.push(updateCloudAppConfig('exam_weeks', merged.exam_weeks));
           }
+          if (nextPartial.period_settings !== undefined) {
+            tasks.push(updateCloudAppConfig('period_settings', merged.period_settings));
+          }
           if (nextPartial.feature_flags !== undefined) {
             tasks.push(updateCloudAppConfig('feature_flags', merged.feature_flags));
           }

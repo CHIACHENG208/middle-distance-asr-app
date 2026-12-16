@@ -1132,10 +1132,11 @@ export async function syncJumpWorkoutsToSupabase() {
     updated_at: new Date().toISOString(),
   }));
 
-  let { error } = await supabase.from('workouts').upsert(rowsWithGroups, { onConflict: 'id' });
+  // 只補缺少的課表；雲端已有的（可能是教練改過的）不覆蓋
+  let { error } = await supabase.from('workouts').upsert(rowsWithGroups, { onConflict: 'id', ignoreDuplicates: true });
   if (error && isSchemaMissingError(error)) {
     const fallbackRows = rowsWithGroups.map(({ group_ids: _ignored, ...rest }) => rest);
-    ({ error } = await supabase.from('workouts').upsert(fallbackRows, { onConflict: 'id' }));
+    ({ error } = await supabase.from('workouts').upsert(fallbackRows, { onConflict: 'id', ignoreDuplicates: true }));
   }
   if (error) throw error;
   return rowsWithGroups.length;

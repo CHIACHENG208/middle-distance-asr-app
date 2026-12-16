@@ -346,6 +346,9 @@ export default function WeeklyAudiencePreview({
                                       {blk.durationMin > 0 ? `${blk.durationMin}min` : ''}
                                     </div>
                                   )}
+                                  {blk.content && rx?.segments.flatMap((x) => (x.isNonPaceMode ? x.exercises || [] : [])).map((ex) => (
+                                    <div key={ex} className="text-[0.625rem] text-ink">{ex}</div>
+                                  ))}
                                   {blk.note && (
                                     <div className="text-[0.625rem] text-sand">注意：{blk.note}</div>
                                   )}

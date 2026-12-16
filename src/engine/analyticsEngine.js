@@ -254,7 +254,7 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
 export function evaluateTrainingBlock(block, athlete, workoutMap) {
   const categoryLabel = getBlockCategoryLabel(block);
 
-  if (block.mode === 'workout' || block.run) {
+  if (block.mode === 'workout' || block.run || block.content) {
     const workout = resolvePlanWorkout(block, workoutMap);
     if (workout) {
       const est = estimateWorkoutVolumeAndLoad(athlete, workout, block.readiness || 'normal');

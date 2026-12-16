@@ -46,7 +46,7 @@ export default function CompetitionCalendarCard({ competitions = [], onSaveCompe
               賽季目標行事曆與大週期倒數基準
             </h2>
             <p className="text-xs text-muted">
-              設定全中運、市中運、青年盃等關鍵賽事；系統將自動展開週課表 16 週大週期甘特圖與賽前 4 週減量導引
+              設定全中運、市中運、青年盃等關鍵賽事；系統將自動展開週課表 16 週大週期甘特圖與賽前 2 週減量導引
             </p>
           </div>
         </div>

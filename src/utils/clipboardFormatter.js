@@ -137,7 +137,7 @@ export function formatWeeklyPlanForLine(rawWeeklyPlan, athlete, workouts) {
 
       (slot.blocks || []).forEach((blk) => {
         const catLabel = getBlockCategoryLabel(blk);
-        if ((blk.mode === 'workout' && blk.workoutId) || blk.run) {
+        if ((blk.mode === 'workout' && blk.workoutId) || blk.run || blk.content) {
           const workout = resolvePlanWorkout(blk, workoutMap);
           if (!workout) {
             lines.push(`    ・${catLabel}：未指定課表`);

@@ -12,6 +12,7 @@ import {
   getWeekStartMonday,
 } from '../../utils/weeklySheetsEngine';
 import PaceSummary, { StepTargets } from '../../features/workouts/components/PaceSummary';
+import V2BlockCardList from '../../features/workouts/components/V2BlockCardList';
 import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { useApp } from '../../contexts/AppContext';
@@ -199,7 +200,9 @@ export default function AthleteWeeklyPlanPage() {
                           {workout ? workout.name : blk.customTitle || '自訂項目'}
                         </div>
 
-                        {rx ? (
+                        {blk.content && workout ? (
+                          <V2BlockCardList workout={workout} athlete={currentAthlete} readiness={blk.readiness || 'normal'} />
+                        ) : rx ? (
                           <div className="space-y-2 num-precision">
                             <div className="text-xs font-semibold text-muted">
                               {rx.structureInfo.display}

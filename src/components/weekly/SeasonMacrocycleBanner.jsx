@@ -32,7 +32,7 @@ export default function SeasonMacrocycleBanner({
 
   return (
     <section className="field-sheet overflow-hidden text-xs num-precision">
-      {/* 賽前 4 週自動浮現之高顯眼「量與強度減量導引條」 */}
+      {/* 賽前 2 週自動浮現之高顯眼「量與強度減量導引條」 */}
       {activePhase.isTaperWindow && activePhase.taperDirective && (
         <div className="bg-ink text-white px-4 py-2.5 border-b-2 border-track flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -59,9 +59,9 @@ export default function SeasonMacrocycleBanner({
           <span className="font-mono text-[0.625rem] font-bold uppercase tracking-widest text-muted">
             MACROCYCLE
           </span>
-          <span className={`px-2 py-0.5 rounded-xs border font-bold ${pillCls}`}>
-            {activePhase.name}
-          </span>
+          {activePhase.targetCompetition && (
+            <span className={`px-2 py-0.5 rounded-xs border font-bold ${pillCls}`}>{activePhase.name}</span>
+          )}
 
           {activePhase.targetCompetition ? (
             <span className="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] text-ink">
@@ -93,18 +93,6 @@ export default function SeasonMacrocycleBanner({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* 建議訓練比例微標籤 */}
-          <div className="hidden xl:flex items-center gap-1.5">
-            {(activePhase.mix || []).map((m) => (
-              <span
-                key={m.label}
-                className="px-2 py-0.5 rounded-xs bg-paper border border-line font-mono text-[0.625rem] text-ink"
-              >
-                {m.label} <strong>{m.pct}%</strong>
-              </span>
-            ))}
-          </div>
-
           <button
             type="button"
             onClick={() => setGanttOpen((v) => !v)}
@@ -124,16 +112,6 @@ export default function SeasonMacrocycleBanner({
             <div className="text-[0.6875rem] text-muted">
               <strong className="text-ink">本期訓練重點：</strong>
               {activePhase.summary}（點擊下方任一週次方格可直接切換至該週排課）
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 xl:hidden">
-              {(activePhase.mix || []).map((m) => (
-                <span
-                  key={m.label}
-                  className="px-2 py-0.5 rounded-xs bg-surface border border-line font-mono text-[0.625rem] text-ink"
-                >
-                  {m.label} <strong>{m.pct}%</strong>
-                </span>
-              ))}
             </div>
           </div>
 
