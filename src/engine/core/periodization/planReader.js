@@ -111,6 +111,28 @@ export function blocksFromItems(items, { profile, groupIds }) {
   ];
 }
 
+// 新增一練時系統預填的文字；只有這些代表教練還沒寫東西
+const PREFILLED = new Set(['', '動態關節活動', '慢跑 2000m + 馬克操 + 4×60m 漸速跑', '緩和慢跑 1600m + 伸展放鬆']);
+
+/** 教練寫過任何內容的時段一律保留，包含只有熱身、輔助或備註的時段 */
+export const isCoachSession = (s) =>
+  !s.auto && (s.blocks || []).some((b) => b.workoutId || b.run || b.content || b.note?.trim() || (b.mode === 'custom' && !PREFILLED.has((b.customTitle || '').trim())));
+
+/** 教練排好的課放進選定的時段；時間差 2 小時以上就另外算一堂 */
+export function mergeSlots(chosen, plan) {
+  const slots = chosen.map((s) => ({ ...s }));
+  plan.days.forEach((d, day) => (d.sessions || []).forEach((session) => {
+    if (!isCoachSession(session)) return;
+    const start = startOf(session);
+    const at = hoursOfStart(day, start);
+    const lenMin = Number(session.lenMin) || 60;
+    const match = slots.find((s) => s.day === day && !s.session && Math.abs(hoursOfStart(day, s.start) - at) < 2);
+    if (match) Object.assign(match, { start, lenMin, session });
+    else slots.push({ day, start, lenMin, session });
+  }));
+  return slots.map((s) => ({ ...s, at: hoursOfStart(s.day, s.start) })).sort((a, b) => a.at - b.at);
+}
+
 /** 把初版寫回週課表：鎖定的時段照舊，其餘換新；沒排到內容的時段不留空課 */
 export function writeDraft(plan, slots, draft, locked, { profile, groupIds }) {
   const byDay = Array.from({ length: 7 }, () => []);

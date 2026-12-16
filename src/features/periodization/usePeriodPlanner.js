@@ -2,29 +2,12 @@ import { useDeferredValue, useMemo } from 'react';
 import { LIMITS, QUALITIES } from '../../engine/core/periodization/periodRules';
 import { normalizePeriodSettings, weightsOf } from '../../engine/core/periodization/periodSettings';
 import { contextOf, draftWeek, evaluate, hoursOfStart, suggestFor, weekTarget } from '../../engine/core/periodization/weekPlanner';
-import { blocksFromItems, nameOf, readWeek, typeLabel, writeDraft } from '../../engine/core/periodization/planReader';
+import { blocksFromItems, mergeSlots, nameOf, readWeek, typeLabel, writeDraft } from '../../engine/core/periodization/planReader';
 import { examIn, fracOf, groupIdsFor, historyOf, phaseForWeek, previousSheets, profileFromAthletes, weekInPhaseOf } from '../../engine/core/periodization/periodContext';
 
 const DAY = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
 const when = (s) => `${DAY[s.day]} ${s.start}`;
 const round = (n) => Math.round(n * 10) / 10;
-
-/** 有內容、而且不是系統排的時段，就是教練的決定 */
-const isCoachSession = (s) => !s.auto && (s.blocks || []).some((b) => b.workoutId || b.run || b.content || (b.mode === 'custom' && !['warmup', 'cooldown', 'aux'].includes(b.category) && b.customTitle?.trim()));
-
-/** 教練排好的課放進選定的時段；時間差 2 小時以上就另外算一堂 */
-function mergeSlots(chosen, plan) {
-  const slots = chosen.map((s) => ({ ...s }));
-  plan.days.forEach((d, day) => d.sessions.forEach((session, k) => {
-    if (!isCoachSession(session)) return;
-    const { start, lenMin } = readWeek({ days: [{ sessions: [session] }] }, new Map()).slots[0];
-    const at = hoursOfStart(day, start);
-    const match = slots.find((s) => s.day === day && !s.session && Math.abs(hoursOfStart(day, s.start) - at) < 2);
-    if (match) Object.assign(match, { start, lenMin, session, ref: [day, k] });
-    else slots.push({ day, start, lenMin, session, ref: [day, k] });
-  }));
-  return slots.map((s) => ({ ...s, at: hoursOfStart(s.day, s.start) })).sort((a, b) => a.at - b.at);
-}
 
 export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, assignments, competitions, appConfig, onChangePlan }) {
   const settings = useMemo(() => normalizePeriodSettings(appConfig?.period_settings), [appConfig?.period_settings]);
