@@ -1,6 +1,7 @@
 // 痛點紀錄的資料邏輯（純函式）。
 // 注意：下面的門檻是「訓練調整提醒」用的經驗值，不是醫療判斷，需由教練與專業人員審核後才能定案。
-import { MAX_PAIN_ENTRIES, PAIN_SIDES, PAIN_TIMINGS, PAIN_TYPES, findSiteLabel } from './painCatalog';
+import { DAILY_ACTIONS } from '../../engine/core/dailyAction';
+import { BONE_CHECK_SITES, MAX_PAIN_ENTRIES, PAIN_SIDES, PAIN_TIMINGS, PAIN_TYPES, findSiteLabel } from './painCatalog';
 
 const SIDE_IDS = PAIN_SIDES.map((s) => s.id);
 const TIMING_IDS = PAIN_TIMINGS.map((t) => t.id);
@@ -67,6 +68,31 @@ export function coachAttentionReasons(entries = []) {
     if (e.nrs >= 4 && e.timing === 'morning') reasons.add('隔天早上仍痛（中等以上）');
   }
   return [...reasons];
+}
+
+/** 痛在骨骼壓力傷害可能發生的部位（1 分以上就算） */
+export function boneCheckEntries(entries = []) {
+  return entries.filter((e) => e.nrs >= 1 && BONE_CHECK_SITES.has(e.siteCode));
+}
+
+/**
+ * 把今天的痛點併進「今日建議」，只會變得更保守，不會放寬。
+ * - 骨骼相關部位，任何分數 → 先暫停跑跳，由教練或防護員確認
+ * - 其他部位 4 分以上 → 改替代課表
+ * - 其他部位 1–3 分 → 照課表，留意狀況
+ */
+export function applyPainToAction(action, entries = []) {
+  const hurting = entries.filter((e) => e.nrs >= 1);
+  if (!action || hurting.length === 0) return action;
+  const bone = boneCheckEntries(hurting);
+  const worst = [...(bone.length ? bone : hurting)].sort((a, b) => b.nrs - a.nrs)[0];
+  const key = bone.length ? 'confirm' : worst.nrs >= 4 ? 'modify' : 'watch';
+  const reason = `${worst.siteLabel}痛 ${worst.nrs} 分`;
+  const next = DAILY_ACTIONS[key];
+  if ((DAILY_ACTIONS[action.action]?.rank ?? 0) >= next.rank) {
+    return { ...action, reasons: [...new Set([...action.reasons, reason])] };
+  }
+  return { ...action, action: key, label: next.label, tone: next.tone, reasons: [reason], note: '' };
 }
 
 /**

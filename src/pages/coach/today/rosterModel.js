@@ -2,10 +2,20 @@
 // 「需要留意」只定義一次，全隊 KPI、留意名單、表格篩選都用這一個函式。
 import { computeWeeklyCompliance } from '../../../engine/analyticsEngine';
 import { evaluateQualifyingGap } from '../../../engine/seasonEngine';
-import { coachAttentionReasons } from '../../../features/pain/painModel';
+import { applyPainToAction, coachAttentionReasons } from '../../../features/pain/painModel';
 
 // E1：以「每天一個行動建議」為準；轉介、改課表、減量才列入需要留意（「留意狀況」不列，避免警示疲勞）
-const ATTENTION_ACTIONS = new Set(['refer', 'modify', 'reduce']);
+const ATTENTION_ACTIONS = new Set(['refer', 'confirm', 'modify', 'reduce']);
+
+/** 痛點存在獨立的表，引擎算建議時看不到；在這裡併進今日建議，避免有痛的選手仍顯示「照課表」 */
+function withPain(snapshots, painByAthlete) {
+  return snapshots.map((snap) => {
+    const entries = painByAthlete.get(snap.athlete.id);
+    if (!entries?.length || !snap.phys.dailyAction) return snap;
+    const dailyAction = applyPainToAction(snap.phys.dailyAction, entries);
+    return { ...snap, phys: { ...snap.phys, dailyAction } };
+  });
+}
 
 export function needsAttention(snap) {
   const da = snap.phys.dailyAction;
@@ -33,13 +43,17 @@ export function hasCheckedInToday(athlete, today) {
   return (athlete.trainingLog || []).some((log) => log.date === today && log.source === 'Manual');
 }
 
-export function summarizeRoster(snapshots, today, painByAthlete = new Map()) {
+export function summarizeRoster(rawSnapshots, today, painByAthlete = new Map()) {
+  const snapshots = withPain(rawSnapshots, painByAthlete);
   const total = snapshots.length;
-  const sumReadiness = snapshots.reduce((sum, s) => sum + s.phys.readinessEval.readinessScore, 0);
+  // 沒有近期回報的人不列入平均，否則沒資料會以 100 分拉高全隊
+  const scored = snapshots.filter((s) => s.phys.readinessEval.hasEvidence !== false);
+  const sumReadiness = scored.reduce((sum, s) => sum + s.phys.readinessEval.readinessScore, 0);
   return {
     total,
     alertCount: snapshots.filter((s) => isAttentionRow(s, painByAthlete.get(s.athlete.id) || [])).length,
-    avgReadiness: total ? Math.round(sumReadiness / total) : 0,
+    avgReadiness: scored.length ? Math.round(sumReadiness / scored.length) : null,
+    scoredCount: scored.length,
     boundGarmin: snapshots.filter((s) => Boolean(s.athlete.hasGarminKey || s.athlete.intervalsApiKey)).length,
     checkedInCount: snapshots.filter((s) => hasCheckedInToday(s.athlete, today)).length,
   };
@@ -67,7 +81,7 @@ export function buildRosterRows(snapshots, options) {
     resultsByAthlete.set(aid, [...(resultsByAthlete.get(aid) || []), r]);
   }
 
-  return snapshots
+  return withPain(snapshots, painByAthlete)
     .map((snap) => {
       const { athlete } = snap;
       const sheet = getSheet?.(athlete.id, weekStart) || null;

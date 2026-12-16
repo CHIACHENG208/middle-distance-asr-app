@@ -77,7 +77,7 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
       </td>
 
       <td className="px-3 py-2.5">
-        <DailyActionChip action={phys.dailyAction} fallbackScore={readiness.readinessScore} />
+        <DailyActionChip action={phys.dailyAction} fallbackScore={readiness.scoreText ?? readiness.readinessScore} />
         {reason && !phys.dailyAction && <div className="mt-0.5 text-[0.6875rem] font-bold text-track">{reason}</div>}
       </td>
 
@@ -103,11 +103,15 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
         )}
         <span
           className={`mt-0.5 inline-block rounded-xs border px-1.5 py-0.5 font-mono text-[0.6875rem] font-extrabold ${acwrTone(
-            phys.pmc.acwr,
+            phys.pmc,
             thresholds
           )}`}
         >
-          {phys.pmc.buildingPhase ? '負荷建立期' : `負荷變化 ${phys.pmc.acwr.toFixed(2)}`}
+          {phys.pmc.buildingPhase
+            ? '負荷建立期'
+            : phys.pmc.loadUnreadable
+              ? '強度資料不足'
+              : `負荷變化 ${phys.pmc.acwr.toFixed(2)}`}
         </span>
       </td>
 
@@ -143,7 +147,9 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
   );
 }
 
-function acwrTone(value, thresholds) {
+function acwrTone(pmc, thresholds) {
+  if (pmc.buildingPhase || pmc.loadUnreadable) return 'border-line bg-paper text-muted';
+  const value = pmc.acwr;
   if (value > thresholds.acwr_danger) return 'border-track/45 bg-track-tint text-track';
   if (value > thresholds.acwr_warning) return 'border-sand/45 bg-sand-tint text-sand';
   return 'border-turf/35 bg-turf-tint text-turf';

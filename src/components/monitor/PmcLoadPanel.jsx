@@ -1,3 +1,5 @@
+import { toNumberOrNull } from '../../utils/nullableNumber';
+import { formatLoadRatio } from '../../engine/core/loadUnification';
 import React, { useRef, useState } from 'react';
 import { Plus, ShieldAlert, TrendingUp, Upload } from 'lucide-react';
 import { parseExternalCsvActivities } from '../../engine/metricsEngine';
@@ -34,9 +36,9 @@ export default function PmcLoadPanel({
   const [logNote, setLogNote] = useState('專項間歇 / 有氧訓練');
   const [logDistKm, setLogDistKm] = useState(8.5);
   const [logDur, setLogDur] = useState(45);
-  const [logAvgHr, setLogAvgHr] = useState(analytics.hasWearableData ? '156' : '');
-  const [logCr10, setLogCr10] = useState(6);
-  const [logDoms, setLogDoms] = useState(subjective.doms);
+  const [logAvgHr, setLogAvgHr] = useState('');
+  const [logCr10, setLogCr10] = useState('');
+  const [logDoms, setLogDoms] = useState('');
   const [ewmaTrack, setEwmaTrack] = useState(() =>
     analytics.athlete.groupId === 'jumps'
       ? 'pvl'
@@ -79,7 +81,7 @@ export default function PmcLoadPanel({
     e.preventDefault();
     const distNum = Number(logDistKm) || 0;
     const durNum = Number(logDur) || 0;
-    const cr10Num = Number(logCr10) || 0;
+    const cr10Num = toNumberOrNull(logCr10); // 沒填就是沒有資料
     const matchedShoe = (analytics.athlete.gear || []).find((g) => g.id === logShoeId);
     const newEntry = {
       id: `log-${Date.now()}`,
@@ -92,9 +94,9 @@ export default function PmcLoadPanel({
       durationMin: durNum,
       avgHr: Number(logAvgHr) || 0,
       cr10: cr10Num,
-      srpeLoad: Number((cr10Num * durNum).toFixed(1)),
-      borg: Math.min(20, Math.max(6, Math.round(6 + cr10Num * 1.4))),
-      doms: Number(logDoms) || 1,
+      srpeLoad: cr10Num === null ? null : Number((cr10Num * durNum).toFixed(1)),
+      borg: cr10Num === null ? null : Math.min(20, Math.max(6, Math.round(6 + cr10Num * 1.4))),
+      doms: toNumberOrNull(logDoms),
     };
 
     const updatedGear = (analytics.athlete.gear || []).map((g) =>
@@ -224,7 +226,7 @@ export default function PmcLoadPanel({
           </div>
           <div className={`rounded-xs border p-3 ${STATUS_PILL[pmc.acwrStatus]}`}>
             <div className="text-[0.6875rem] font-bold opacity-85">近期負荷變化 (ACWR)</div>
-            <div className="font-scoreboard text-2xl font-extrabold mt-0.5">{pmc.acwr.toFixed(2)}</div>
+            <div className="font-scoreboard text-2xl font-extrabold mt-0.5">{formatLoadRatio(pmc)}</div>
             <div className="text-[0.6875rem] font-semibold truncate">{pmc.acwrLabel}</div>
           </div>
           <div className="col-span-2 sm:col-span-1 rounded-xs bg-ink text-white p-3">
@@ -232,10 +234,10 @@ export default function PmcLoadPanel({
               {pmc.primaryLoadSource === 'HR' ? '最近單次 TRIMP' : '最近等效主觀負荷'}
             </div>
             <div className="font-scoreboard text-2xl font-extrabold text-split mt-0.5">
-              {pmc.latestEffectiveLoad ?? pmc.latestTrimp}
+              {pmc.latestEffectiveLoad ?? '—'}
             </div>
             <div className="font-mono text-[0.6875rem] text-white/70">
-              {pmc.primaryLoadSource === 'HR' ? '心率訓練衝量 pts' : `sRPE ${pmc.latestSrpeLoad} / 4`}
+              {pmc.primaryLoadSource === 'HR' ? '心率訓練衝量 pts' : `sRPE ${pmc.latestSrpeLoad ?? '—'} / 4`}
             </div>
           </div>
         </div>

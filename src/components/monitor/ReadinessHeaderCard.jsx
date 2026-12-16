@@ -1,3 +1,4 @@
+import { formatLoadRatio } from '../../engine/core/loadUnification';
 import React from 'react';
 import { AlertTriangle, RefreshCw, ShieldAlert } from 'lucide-react';
 import { formatHrvBand } from '../../engine/core/hrvMonitor';
@@ -57,7 +58,7 @@ export default function ReadinessHeaderCard({
                   : 'bg-turf'
             }`}
           >
-            <span className="text-2xl leading-none">{readinessEval.readinessScore}</span>
+            <span className="text-2xl leading-none">{readinessEval.scoreText}</span>
             <span className="font-mono text-[0.625rem] opacity-85 mt-0.5">/ 100</span>
           </div>
           <div>
@@ -70,10 +71,10 @@ export default function ReadinessHeaderCard({
             </div>
             <p className="font-mono text-xs text-muted mt-0.5 num-precision">
               {hasWearableData
-                ? `晨間 HRV ${hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}（個人通道 ${hrv.swcLow}–${hrv.swcHigh}）`
+                ? `晨間 HRV ${hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}（個人範圍 ${formatHrvBand(hrv)}）`
                 : `Hooper 恢復 ${hooper?.hasData ? `${hooper.total}/20` : '未填寫'}`}
               ｜TSB {pmc.tsb >= 0 ? '+' : ''}
-              {pmc.tsb}｜ACWR {pmc.acwr.toFixed(2)}（{pmc.primaryLoadSource === 'HR' ? '心率' : '主觀'}）｜露點 {heat.dewPointC}°C
+              {pmc.tsb}｜ACWR {formatLoadRatio(pmc)}（{pmc.primaryLoadSource === 'HR' ? '心率' : '主觀'}）｜露點 {heat.dewPointC}°C
             </p>
           </div>
         </div>
@@ -137,7 +138,7 @@ export default function ReadinessHeaderCard({
         <div className="p-3.5">
           <div className="text-muted font-semibold">近期負荷變化 (ACWR)</div>
           <div className="text-base font-extrabold text-ink mt-0.5">
-            {pmc.acwr.toFixed(2)}
+            {formatLoadRatio(pmc)}
           </div>
           <div className="text-[0.6875rem] text-muted">{pmc.acwrLabel}</div>
         </div>
@@ -148,7 +149,7 @@ export default function ReadinessHeaderCard({
               ? `${analytics.athlete.sleep.score ? `${analytics.athlete.sleep.score} 分 · ` : ''}${analytics.athlete.sleep.hours}h`
               : '睡眠待同步'}
           </div>
-          <div className="text-[0.6875rem] text-muted">DOMS 痠痛 {subjective.doms} / 5</div>
+          <div className="text-[0.6875rem] text-muted">DOMS 痠痛 {subjective.doms ?? '—'} / 5</div>
         </div>
       </div>
 

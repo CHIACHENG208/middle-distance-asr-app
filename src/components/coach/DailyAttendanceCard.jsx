@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
+import { hasCheckedInToday } from '../../pages/coach/today/rosterModel';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
@@ -32,20 +33,18 @@ export function buildDailyAttendanceSummary(
   for (const snap of teamSnapshots) {
     const ath = snap.athlete;
     const logs = Array.isArray(ath.trainingLog) ? ath.trainingLog : [];
-    const hasTodayLog = logs.some((l) => String(l.date || '').slice(0, 10) === todayStr);
+    // 手錶自動同步的紀錄不算回報，與名單表的「今日回報」同一定義
+    const hasTodayLog = hasCheckedInToday(ath, todayStr);
     if (hasTodayLog) {
       checkedIn.push(ath);
     } else {
       missingCheckin.push(ath);
     }
 
-    const prefix = `${ath.id}:${todayDayKey}:`;
+    const prefix = `${ath.id}:${curWeek}:${todayDayKey}:`;
     const hasCompletedToday = Object.entries(completedSessions || {}).some(([k, v]) => {
       if (!k.startsWith(prefix)) return false;
-      if (typeof v === 'object') {
-        return Boolean(v?.completed) && (!v.weekStart || v.weekStart === curWeek);
-      }
-      return Boolean(v);
+      return typeof v === 'object' ? Boolean(v?.completed) : Boolean(v);
     });
     if (hasCompletedToday) completedWorkout.push(ath);
 

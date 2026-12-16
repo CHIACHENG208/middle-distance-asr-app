@@ -322,7 +322,7 @@ export function useGarminSync({
         hrv_ms: auditItem.summary?.hrv_ms ?? null,
       };
 
-      const appLog = rawSyncRecordToAppLog(rawRec, target.subjective?.doms || 1);
+      const appLog = rawSyncRecordToAppLog(rawRec);
       const exists = (target.trainingLog || []).some((l) => l.externalId === auditItem.external_id);
       const nextLogs = exists
         ? target.trainingLog

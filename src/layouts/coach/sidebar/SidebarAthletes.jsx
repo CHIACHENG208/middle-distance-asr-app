@@ -26,7 +26,7 @@ export default function SidebarAthletes({ collapsedView, onNavigate }) {
                         key={athlete.id}
                         type="button"
                         onClick={() => setSelectedAthleteId(athlete.id)}
-                        title={`${athlete.name}${athlete.classSeat ? ` (${athlete.classSeat})` : ''} · ${grp.short_name} · 準備度 ${phys.readinessEval.readinessScore}/100`}
+                        title={`${athlete.name}${athlete.classSeat ? ` (${athlete.classSeat})` : ''} · ${grp.short_name} · 準備度 ${phys.readinessEval.scoreText}/100`}
                         className={`relative w-full h-8 rounded-xs font-extrabold text-[0.6875rem] flex items-center justify-center transition ${
                           selected
                             ? 'bg-track text-white'

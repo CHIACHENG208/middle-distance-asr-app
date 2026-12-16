@@ -4,6 +4,8 @@
  * 即可獲得與心率手錶選手完全同量級之 PMC (CTL/ATL/TSB/ACWR) 與 0–100 準備度評分。
  */
 
+import { toNumberOrNull } from '../utils/nullableNumber';
+
 export const SRPE_NORMALIZATION_DIVISOR = 4.0;
 
 export const HOOPER_ITEMS = [
@@ -59,7 +61,9 @@ export function detectHasWearableData(athlete) {
  */
 export function computeSessionLoad(entry, calcTrimpFn, { rhr, hrMax, sex, loadMode = 'auto' }) {
   const durationMin = Math.max(0, Number(entry?.durationMin) || 0);
-  const cr10 = Math.max(0, Math.min(10, Number(entry?.cr10) || 0));
+  const rpe = toNumberOrNull(entry?.cr10);
+  const rpeMissing = rpe === null;
+  const cr10 = Math.max(0, Math.min(10, rpe ?? 0));
   const avgHr = Number(entry?.avgHr) || 0;
   const srpeLoad = Number((cr10 * durationMin).toFixed(1));
   const normalizedSrpe = Number((srpeLoad / SRPE_NORMALIZATION_DIVISOR).toFixed(1));
@@ -78,21 +82,23 @@ export function computeSessionLoad(entry, calcTrimpFn, { rhr, hrMax, sex, loadMo
 
   const trimp = Number(Math.max(0, computedTrimp).toFixed(1));
 
+  // 有訓練但沒回報強度：負荷是「未知」，不是 0（U2）
+  const knownSrpe = rpeMissing ? null : Math.round(srpeLoad);
   if (loadMode === 'srpe') {
     return {
       trimp,
-      srpeLoad: Math.round(srpeLoad),
-      normalizedSrpe,
-      effectiveLoad: normalizedSrpe,
-      loadSource: 'sRPE',
+      srpeLoad: knownSrpe,
+      normalizedSrpe: rpeMissing ? null : normalizedSrpe,
+      effectiveLoad: rpeMissing ? null : normalizedSrpe,
+      loadSource: rpeMissing ? 'missing' : 'sRPE',
     };
   }
 
   if (trimp > 0) {
     return {
       trimp,
-      srpeLoad: Math.round(srpeLoad),
-      normalizedSrpe,
+      srpeLoad: knownSrpe,
+      normalizedSrpe: rpeMissing ? null : normalizedSrpe,
       effectiveLoad: trimp,
       loadSource: 'HR',
     };
@@ -100,10 +106,10 @@ export function computeSessionLoad(entry, calcTrimpFn, { rhr, hrMax, sex, loadMo
 
   return {
     trimp: 0,
-    srpeLoad: Math.round(srpeLoad),
-    normalizedSrpe,
-    effectiveLoad: normalizedSrpe,
-    loadSource: 'sRPE',
+    srpeLoad: knownSrpe,
+    normalizedSrpe: rpeMissing ? null : normalizedSrpe,
+    effectiveLoad: rpeMissing ? null : normalizedSrpe,
+    loadSource: rpeMissing ? 'missing' : 'sRPE',
   };
 }
 
@@ -227,7 +233,8 @@ export function computeSrpeDistribution(history = []) {
   ];
 
   for (const log of Array.isArray(history) ? history : []) {
-    const cr = Number(log.cr10) || 0;
+    const cr = toNumberOrNull(log.cr10);
+    if (cr === null) continue; // 沒回報強度的課不歸入「輕鬆」
     const dur = Number(log.durationMin) || 0;
     const au = Number(log.srpeLoad) || Math.round(cr * dur);
     if (dur <= 0 && au <= 0) continue;

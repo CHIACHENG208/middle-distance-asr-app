@@ -3,11 +3,10 @@
  * 優先讀寫 session_completions 表，若尚未執行 SQL 遷移則無痛降級寫入 app_config.session_completions_map
  */
 import { isSchemaMissingError, isUuid, supabase, updateAppConfig } from './supabaseClient';
+import { buildCompletionKey, upgradeCompletionMap } from '../utils/completionKey';
 import { getWeekStartMonday } from '../utils/weeklySheetsEngine';
 
-export function buildCompletionKey(athleteId, dayKey, sessionId) {
-  return `${athleteId}:${dayKey}:${sessionId}`;
-}
+export { buildCompletionKey, upgradeCompletionMap };
 
 export async function fetchCloudSessionCompletions(weekStart = getWeekStartMonday(), fallbackConfig = null) {
   if (!supabase) return { map: {}, schemaReady: false };
@@ -25,13 +24,12 @@ export async function fetchCloudSessionCompletions(weekStart = getWeekStartMonda
   if (!error && Array.isArray(data)) {
     const map = {};
     for (const row of data) {
-      if (row.completed) {
-        map[buildCompletionKey(row.athlete_id, row.day_key, row.session_id)] = {
-          completed: true,
-          weekStart: row.week_start,
-          completedAt: row.completed_at,
-        };
-      }
+      // 取消完成的也要帶回來，否則在別台裝置取消後，這台仍顯示已完成
+      map[buildCompletionKey(row.athlete_id, row.week_start, row.day_key, row.session_id)] = {
+        completed: Boolean(row.completed),
+        weekStart: row.week_start,
+        completedAt: row.completed_at,
+      };
     }
     return { map, schemaReady: true };
   }
@@ -42,7 +40,7 @@ export async function fetchCloudSessionCompletions(weekStart = getWeekStartMonda
 
   const mirror = fallbackConfig?.session_completions_map;
   return {
-    map: mirror && typeof mirror === 'object' ? mirror : {},
+    map: upgradeCompletionMap(mirror),
     schemaReady: false,
   };
 }
