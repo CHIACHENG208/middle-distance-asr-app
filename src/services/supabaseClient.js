@@ -3,6 +3,7 @@ import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroup
 import { JUMP_WORKOUTS } from '../data/jumpWorkouts';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import { parseTimeToSec } from '../engine/physiology';
+import { toNumberOrNull } from '../utils/nullableNumber';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
 /**
@@ -386,8 +387,9 @@ export function dbLogToApp(row) {
     maxHr: row.max_hr !== null && row.max_hr !== undefined ? Number(row.max_hr) : undefined,
     cadenceSpm: row.cadence_spm !== null && row.cadence_spm !== undefined ? Number(row.cadence_spm) : undefined,
     powerW: row.power_w !== null && row.power_w !== undefined ? Number(row.power_w) : undefined,
-    cr10: row.cr10 !== null && row.cr10 !== undefined ? Number(row.cr10) : 4,
-    doms: row.doms !== null && row.doms !== undefined ? Number(row.doms) : 1,
+    // 沒有回報就是 null；不再補 4 分強度與 1 分痠痛（U1）
+    cr10: toNumberOrNull(row.cr10),
+    doms: toNumberOrNull(row.doms),
     shoeName: row.shoe_name || undefined,
     hrvMs: row.hrv_ms !== null && row.hrv_ms !== undefined ? Number(row.hrv_ms) : undefined,
     rhrBpm: row.rhr_bpm !== null && row.rhr_bpm !== undefined ? Number(row.rhr_bpm) : undefined,
@@ -402,10 +404,11 @@ export function dbLogToApp(row) {
     plyoPvl: row.plyo_pvl !== null && row.plyo_pvl !== undefined ? Number(row.plyo_pvl) : undefined,
     sprintHssd90: row.sprint_hssd_90 !== null && row.sprint_hssd_90 !== undefined ? Number(row.sprint_hssd_90) : undefined,
     sprintSel: row.sprint_sel !== null && row.sprint_sel !== undefined ? Number(row.sprint_sel) : undefined,
+    sessionResult: row.session_result || undefined,
   };
 }
 
-export function appLogToDb(athleteId, log, { includeV3Columns = true } = {}) {
+export function appLogToDb(athleteId, log, { includeV3Columns = true, includeSessionResult = true } = {}) {
   const payload = {
     athlete_id: athleteId,
     log_date: log.date || todayTaipei(),
@@ -414,12 +417,12 @@ export function appLogToDb(athleteId, log, { includeV3Columns = true } = {}) {
     distance_km: Number(log.distanceKm) > 0 ? Number(log.distanceKm) : null,
     duration_min: Number(log.durationMin) > 0 ? Number(log.durationMin) : null,
     avg_hr: Number(log.avgHr) > 0 ? Math.round(Number(log.avgHr)) : null,
-    cr10: Number.isFinite(Number(log.cr10)) ? Math.max(0, Math.min(10, Math.round(Number(log.cr10)))) : null,
-    doms: Number.isFinite(Number(log.doms)) ? Math.max(1, Math.min(5, Math.round(Number(log.doms)))) : null,
+    cr10: toNumberOrNull(log.cr10) !== null ? Math.max(0, Math.min(10, Math.round(Number(log.cr10)))) : null,
+    doms: Number(log.doms) >= 1 ? Math.min(5, Math.round(Number(log.doms))) : null,
     shoe_name: log.shoeName || null,
     hrv_ms: Number(log.hrvMs) > 10 ? Math.round(Number(log.hrvMs)) : null,
     sleep_hours: Number(log.sleepHours) > 0 ? Number(log.sleepHours) : null,
-    trimp: Number.isFinite(Number(log.trimp)) ? Number(log.trimp) : null,
+    trimp: toNumberOrNull(log.trimp),
   };
   if (includeV3Columns) {
     if (log.activityType) payload.activity_type = log.activityType;
@@ -427,8 +430,8 @@ export function appLogToDb(athleteId, log, { includeV3Columns = true } = {}) {
     if (Number(log.cadenceSpm) > 40) payload.cadence_spm = Math.round(Number(log.cadenceSpm));
     if (Number(log.powerW) > 30) payload.power_w = Math.round(Number(log.powerW));
     if (Number(log.rhrBpm) > 25) payload.rhr_bpm = Math.round(Number(log.rhrBpm));
-    if (Number.isFinite(Number(log.srpeLoad))) payload.srpe_load = Number(log.srpeLoad);
-    if (Number.isFinite(Number(log.effectiveLoad))) payload.effective_load = Number(log.effectiveLoad);
+    if (toNumberOrNull(log.srpeLoad) !== null) payload.srpe_load = Number(log.srpeLoad);
+    if (toNumberOrNull(log.effectiveLoad) !== null) payload.effective_load = Number(log.effectiveLoad);
     if (log.loadSource) payload.load_source = log.loadSource;
     if (Number(log.hooperSleep) >= 1) payload.hooper_sleep = Math.round(Number(log.hooperSleep));
     if (Number(log.hooperFatigue) >= 1) payload.hooper_fatigue = Math.round(Number(log.hooperFatigue));
@@ -437,8 +440,27 @@ export function appLogToDb(athleteId, log, { includeV3Columns = true } = {}) {
     if (Number(log.sprintHssd90) > 0) payload.sprint_hssd_90 = Number(log.sprintHssd90);
     if (Number(log.sprintSel) > 0) payload.sprint_sel = Number(log.sprintSel);
   }
+  if (includeSessionResult && log.sessionResult) payload.session_result = log.sessionResult;
   if (log.externalId) payload.external_id = log.externalId;
   return payload;
+}
+
+/**
+ * 最近一次「有回報」的強度與痠痛。手錶紀錄沒有這兩項，不能拿它蓋掉選手的回答。
+ * 痠痛超過 2 天就不代表現在的狀態，視為未回報。
+ */
+function latestSubjective(mappedLogs) {
+  const lastWith = (key) => [...mappedLogs].reverse().find((l) => l[key] !== null && l[key] !== undefined);
+  const rpeLog = lastWith('cr10');
+  const domsLog = lastWith('doms');
+  const domsFresh = domsLog && String(domsLog.date) >= addDaysToDateKey(todayTaipei(), -2);
+  return {
+    borg: rpeLog ? Math.min(20, Math.max(6, Math.round(6 + rpeLog.cr10 * 1.4))) : null,
+    cr10: rpeLog?.cr10 ?? null,
+    durationMin: rpeLog?.durationMin ?? null,
+    avgHr: rpeLog?.avgHr ?? null,
+    doms: domsFresh ? domsLog.doms : null,
+  };
 }
 
 export function dbAthleteToApp(row, logs = []) {
@@ -524,10 +546,7 @@ export function dbAthleteToApp(row, logs = []) {
     biomechanics: tel.biomechanics,
     subjective: {
       ...baseSubj,
-      cr10: latestLog?.cr10 ?? baseSubj.cr10,
-      doms: latestLog?.doms ?? baseSubj.doms,
-      durationMin: latestLog?.durationMin ?? baseSubj.durationMin,
-      avgHr: latestLog?.avgHr ?? baseSubj.avgHr,
+      ...latestSubjective(mappedLogs),
     },
     hooper: tel.hooper && typeof tel.hooper === 'object' ? tel.hooper : {},
     hasPin: Boolean(row.has_pin),
@@ -648,7 +667,8 @@ export async function deleteTrainingGroupDb(groupId) {
   if (error) throw error;
 }
 
-export const DEFAULT_TEAM_LOG_LOOKBACK_DAYS = 30;
+// 60 天：個人基線需要 28 個有回報的日子，只抓 30 天的話有休息日就永遠湊不滿
+export const DEFAULT_TEAM_LOG_LOOKBACK_DAYS = 60;
 
 export function getLookbackCutoffDate(days = DEFAULT_TEAM_LOG_LOOKBACK_DAYS) {
   const safeDays = Math.max(1, Number(days) || DEFAULT_TEAM_LOG_LOOKBACK_DAYS);
@@ -838,8 +858,13 @@ export async function addTrainingLog(athleteId, logPayload) {
     .insert(dbRow)
     .select()
     .single();
+  // 資料庫還沒有 session_result 欄位時，先存其餘內容，不讓整筆回報失敗
+  if (error && isSchemaMissingError(error) && logPayload.log_date === undefined && dbRow.session_result) {
+    const row = appLogToDb(athleteId, logPayload, { includeSessionResult: false });
+    ({ data, error } = await supabase.from('training_logs').insert(row).select().single());
+  }
   if (error && isSchemaMissingError(error) && logPayload.log_date === undefined) {
-    const fallbackRow = appLogToDb(athleteId, logPayload, { includeV3Columns: false });
+    const fallbackRow = appLogToDb(athleteId, logPayload, { includeV3Columns: false, includeSessionResult: false });
     ({ data, error } = await supabase.from('training_logs').insert(fallbackRow).select().single());
   }
   if (error) throw error;
@@ -1002,7 +1027,7 @@ export async function saveDailyRedFlagLog(
     athlete_id: athleteId,
     log_date: logDate,
     hooper_raw: hooperRaw || {},
-    hooper_total: Number.isFinite(Number(hooperTotal)) ? Number(hooperTotal) : null,
+    hooper_total: toNumberOrNull(hooperTotal),
     redflags: redflags || {},
     triage_level: ['green', 'yellow', 'red'].includes(triageLevel) ? triageLevel : 'green',
     override_action: overrideAction || null,
@@ -1017,6 +1042,25 @@ export async function saveDailyRedFlagLog(
     throw error;
   }
   return data;
+}
+
+/**
+ * 讀取近 7 天的每日身體檢核（四題、疼痛題、身體警訊）。
+ * 選手帳號不能改 athletes 列，警訊只寫在這張表；教練端一定要讀這裡才看得到。
+ */
+export async function fetchRecentDailyChecks(days = 7) {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('daily_redflag_logs')
+    .select('athlete_id, log_date, hooper_raw, redflags, triage_level')
+    .gte('log_date', addDaysToDateKey(todayTaipei(), -(days - 1)))
+    .is('deleted_at', null)
+    .order('log_date', { ascending: true });
+  if (error) {
+    if (isSchemaMissingError(error)) return [];
+    throw error;
+  }
+  return data || [];
 }
 
 export async function fetchSyncAuditLogs(athleteId = null, limit = 10) {

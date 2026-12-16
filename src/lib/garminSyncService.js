@@ -22,7 +22,7 @@ export async function requestGarminSync(
   return res.data;
 }
 
-export function rawSyncRecordToAppLog(act, fallbackDoms = 1) {
+export function rawSyncRecordToAppLog(act) {
   const avgHr = Number(act.avg_hr) > 0 ? Math.round(Number(act.avg_hr)) : 0;
   return {
     id: act.id || act.external_id || `garmin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -40,9 +40,9 @@ export function rawSyncRecordToAppLog(act, fallbackDoms = 1) {
     trimp: act.trimp ?? undefined,
     hrvMs: Number(act.hrv_ms) > 10 ? Number(act.hrv_ms) : undefined,
     sleepHours: Number(act.sleep_hours) > 0 ? Number(act.sleep_hours) : undefined,
-    cr10: avgHr >= 170 ? 8 : avgHr >= 158 ? 6 : avgHr >= 145 ? 4 : 3,
-    borg: avgHr > 0 ? Math.min(19, Math.max(10, Math.round(avgHr / 10))) : 12,
-    doms: fallbackDoms || 1,
+    // 手錶量不到自覺強度與痠痛，留空等選手回報；不用心率推估（U1）
+    cr10: null,
+    doms: null,
   };
 }
 
@@ -62,13 +62,14 @@ export function mergeSyncedGarminData(athlete, syncResult) {
   let updatedCount = 0;
 
   for (const act of incoming) {
-    const mapped = rawSyncRecordToAppLog(act, athlete.subjective?.doms || 1);
+    const mapped = rawSyncRecordToAppLog(act);
     if (act.external_id && byExternalId.has(act.external_id)) {
       const idx = byExternalId.get(act.external_id);
       const prev = nextLogsList[idx];
       nextLogsList[idx] = {
         ...prev,
-        ...mapped,
+        // 重新同步只更新手錶量得到的數值，不把選手已回報的強度、痠痛蓋成空白
+        ...Object.fromEntries(Object.entries(mapped).filter(([, v]) => v !== null && v !== undefined)),
         id: prev.id || mapped.id,
         // 保留既有手動備註若標題相同
         note: prev.source === 'Manual' ? prev.note : mapped.note,

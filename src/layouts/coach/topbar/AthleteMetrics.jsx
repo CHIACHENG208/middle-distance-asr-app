@@ -89,7 +89,7 @@ export default function AthleteMetrics({ onOpenMenu }) {
                       </span>
                     )}
                     <span className="hidden lg:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/85 font-semibold">
-                      {cnsStatusText} · DOMS {fullPhysiology.subjective.doms}/5
+                      {cnsStatusText} · DOMS {fullPhysiology.subjective.doms ?? '—'}/5
                     </span>
                   </>
                 ) : (

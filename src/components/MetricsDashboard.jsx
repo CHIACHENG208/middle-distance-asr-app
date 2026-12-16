@@ -1,3 +1,4 @@
+import { formatLoadRatio } from '../engine/core/loadUnification';
 import React, { useMemo, useState } from 'react';
 import { Activity, Calculator, Footprints, ShieldAlert } from 'lucide-react';
 import { computeFullAthleteAnalytics } from '../engine/metricsEngine';
@@ -79,7 +80,7 @@ export default function MetricsDashboard({
         eyebrow="生理與負荷監控"
         title={`${athlete?.name || '選手'} 生理與負荷監控`}
         mark={athlete?.groupId === 'jumps' ? 'jump' : 'track'}
-        metaRight={`READY ${analytics.readinessEval.readinessScore}/100 · ACWR ${analytics.pmc.acwr.toFixed(2)}`}
+        metaRight={`READY ${analytics.readinessEval.scoreText}/100 · ACWR ${formatLoadRatio(analytics.pmc)}`}
       />
 
       <ReadinessHeaderCard

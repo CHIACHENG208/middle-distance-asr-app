@@ -6,6 +6,7 @@ import {
   normalizeAthleteTelemetry,
 } from '../../engine/metricsEngine';
 import { evaluateLocalRedFlags } from '../../engine/core/youthSafety';
+import { toNumberOrNull } from '../../utils/nullableNumber';
 import { todayTaipei } from '../../utils/taipeiDate';
 import {
   computeCheckinTriage,
@@ -83,9 +84,9 @@ export function buildAthleteCheckinMutation(target, payload) {
   const distKm = Number(payload.distanceKm) || 0;
   const durationMin = Number(payload.durationMin) || 0;
   const avgHr = Number(payload.avgHr) > 50 ? Math.round(Number(payload.avgHr)) : 0;
-  const cr10 = Number(payload.cr10) || 0;
-  const doms = Number(payload.doms) || 1;
-  const borg = Math.min(20, Math.max(6, Math.round(6 + cr10 * 1.4)));
+  const cr10 = toNumberOrNull(payload.cr10);
+  const doms = Number(payload.doms) >= 1 ? Number(payload.doms) : null;
+  const borg = cr10 === null ? null : Math.min(20, Math.max(6, Math.round(6 + cr10 * 1.4)));
   const hooperSleep = Number(payload.hooperSleep) >= 1 ? Number(payload.hooperSleep) : undefined;
   const hooperFatigue = Number(payload.hooperFatigue) >= 1 ? Number(payload.hooperFatigue) : undefined;
   const hooperStress = Number(payload.hooperStress) >= 1 ? Number(payload.hooperStress) : undefined;
@@ -117,6 +118,7 @@ export function buildAthleteCheckinMutation(target, payload) {
     hooperSleep,
     hooperFatigue,
     hooperStress,
+    sessionResult: payload.sessionResult || undefined,
     plyoPvl: Number(payload.plyoPvl) > 0 ? Number(payload.plyoPvl) : undefined,
     sprintHssd90: Number(payload.sprintHssd90) > 0 ? Number(payload.sprintHssd90) : undefined,
     sprintSel: Number(payload.sprintSel) > 0 ? Number(payload.sprintSel) : undefined,
@@ -146,8 +148,16 @@ export function buildAthleteCheckinMutation(target, payload) {
     hooper: submittedHooper,
   });
 
+  const logDate = payload.date || todayTaipei();
   const updated = normalizeAthleteTelemetry({
     ...target,
+    ...(hasRedflagsPayload ? { redflags: nextRedflags } : {}),
+    todayCheck: {
+      date: logDate,
+      ...submittedHooper,
+      hasPain: typeof payload.hasPain === 'boolean' ? payload.hasPain : null,
+      redflags: nextRedflags,
+    },
     trainingLog: [...(target.trainingLog || []), newLog],
     gear: nextGear,
     hooper: nextHooper,
@@ -175,6 +185,8 @@ export function buildAthleteCheckinMutation(target, payload) {
       fatigue: submittedHooper.fatigue,
       doms: submittedHooper.doms,
       stress: submittedHooper.stress,
+      // 有沒有回答疼痛題要明確存下來；「沒答」和「不痛」是兩回事
+      hasPain: typeof payload.hasPain === 'boolean' ? payload.hasPain : null,
     },
     hooperTotal,
     redflags: nextRedflags,

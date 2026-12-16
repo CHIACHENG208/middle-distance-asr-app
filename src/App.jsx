@@ -200,7 +200,7 @@ function CoachMonitorRoute() {
 
 function CoachGlossaryRoute() {
   const { currentAthlete, appConfig } = useApp();
-  return <MetricsGlossary athlete={currentAthlete} thresholds={appConfig.thresholds} />;
+  return <MetricsGlossary athlete={currentAthlete} thresholds={appConfig.thresholds} showSessionRules />;
 }
 
 function AthleteAnalyticsRoute() {

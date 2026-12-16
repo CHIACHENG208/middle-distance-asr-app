@@ -1,3 +1,5 @@
+import { setsOf, stepsOf } from '../../engine/core/runSteps';
+
 export const BLOCK_TYPES = [
   { id: 'run', label: '跑步／配速' },
   { id: 'strength', label: '重量訓練' },
@@ -20,7 +22,7 @@ export const FATIGUE_RULE_OPTIONS = [
   { id: 'skip_on_red', label: '紅燈疲勞日略過此區塊' },
 ];
 
-export function createEmptyBlock(type) {
+export function createEmptyBlock(type, { sprint = false } = {}) {
   const id = `blk-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
   if (type === 'run') {
     return {
@@ -28,15 +30,19 @@ export function createEmptyBlock(type) {
       type: 'run',
       title: '跑步主課表',
       fatigueRule: 'reduce',
-      runMode: 'standard', // standard | compound | pyramid
-      distanceM: 400,
+      runMode: 'standard', // standard | compound（複合、變速、金字塔；舊資料可能是 pyramid）
+      unit: 'dist', // dist 用 distanceM；time 用 durationSec
+      durationSec: 60,
+      steps: [],
+      distanceM: sprint ? 60 : 400,
       sets: 1,
-      reps: 6,
+      reps: sprint ? 5 : 6,
+      restAuto: true, // 趟休、組休依強度自動建議；教練改過就變 false
       repRestSec: 90,
       setRestSec: 180,
-      intensityMode: 'MAS',
-      lowPct: 100,
-      highPct: 105,
+      intensityMode: sprint ? 'PB_100m' : 'MAS',
+      lowPct: sprint ? 95 : 100,
+      highPct: sprint ? 100 : 105,
       fixedSec: '',
       compoundText: '',
       isNonMotorized: false,
@@ -139,16 +145,20 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
 
   for (const b of blocks) {
     if (b.type === 'run') {
-      const totalReps = (Number(b.sets) || 1) * (Number(b.reps) || 1);
-      const distM = Number(b.distanceM) || 0;
-      plannedKm += (totalReps * distM) / 1000;
-      if (b.intensityMode === 'MSS' && Number(b.highPct || b.lowPct) >= 90) {
-        plannedHssd90 += totalReps * distM;
-      }
-      estMinutes += Math.max(
-        5,
-        Math.round((totalReps * (distM / 4 + (Number(b.repRestSec) || 60))) / 60)
-      );
+      const steps = stepsOf(b);
+      const sets = setsOf(b);
+      let sec = 0;
+      steps.forEach((s, i) => {
+        // 沒有選手時以每秒 4 公尺粗估
+        const meters = s.unit === 'time' ? s.durationSec * 4 : s.distanceM;
+        plannedKm += (sets * s.reps * meters) / 1000;
+        if (s.mode === 'MSS' && s.kind === 'fast' && s.highPct >= 90) plannedHssd90 += sets * s.reps * meters;
+        // 每組最後一趟之後是組休，不算趟休
+        const rests = s.reps - (i === steps.length - 1 ? 1 : 0);
+        sec += sets * (s.reps * (s.unit === 'time' ? s.durationSec : s.distanceM / 4) + rests * s.restSec);
+      });
+      sec += (sets - 1) * (Number(b.setRestSec) || 0);
+      estMinutes += Math.max(5, Math.round(sec / 60));
     } else if (b.type === 'strength') {
       const setsSum = (b.items || []).reduce((s, it) => s + (Number(it.sets) || 0), 0);
       estMinutes += Math.round(setsSum * 2.5);

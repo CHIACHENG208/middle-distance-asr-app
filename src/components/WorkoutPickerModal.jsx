@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
 import { GOAL_OPTIONS, PHASE_OPTIONS } from '../data/defaultWorkouts';
+import { intensityUnit, isPbMode } from '../engine/core/pbIntensity';
 
 const GOAL_BADGE_MAP = {
   vo2max: 'bg-turf-tint text-turf border-turf/35',
@@ -33,7 +34,7 @@ function formatFormulaPreview(seg) {
   if (!seg) return '';
   const lo = Math.round(seg.lowPct * 100);
   const hi = Math.round(seg.highPct * 100);
-  const unit = MODE_SHORT[seg.mode] || '';
+  const unit = isPbMode(seg.mode) ? intensityUnit(seg.mode) : MODE_SHORT[seg.mode] || '';
   return lo === hi ? `${lo}${unit}` : `${lo}–${hi}${unit}`;
 }
 

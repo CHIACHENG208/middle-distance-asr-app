@@ -245,7 +245,9 @@ export default function CompactWorkoutTable({
                 const isSelected = activeWorkoutId === workout.id;
                 const isNonPace = Boolean(seg.isNonPaceMode);
                 const setsRepsLabel =
-                  workout.structure?.sets && workout.structure?.reps
+                  workout.schemaVersion === 2 && rx.stepTargets.length > 0
+                    ? workout.structure?.standardText
+                    : workout.structure?.sets && workout.structure?.reps
                     ? `${workout.structure.sets}×${workout.structure.reps}`
                     : seg.repTarget;
                 const allExercises = rx.segments.flatMap((s) => s.exercises || []);
@@ -338,7 +340,9 @@ export default function CompactWorkoutTable({
                             ? seg.formulaText
                             : seg.unitType === 'hill'
                               ? seg.repTarget
-                              : seg.t400Text}
+                              : seg.sprintView
+                                ? `${seg.unitVal}m ${seg.repTarget}`
+                                : seg.t400Text}
                       </td>
                     )}
 
@@ -348,7 +352,9 @@ export default function CompactWorkoutTable({
                           ? seg.pctMasText
                           : seg.unitType === 'hill'
                             ? '陡坡出力'
-                            : seg.kmText}
+                            : seg.sprintView
+                              ? seg.speedMsText
+                              : seg.kmText}
                       </td>
                     )}
 

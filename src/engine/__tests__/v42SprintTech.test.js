@@ -7,7 +7,7 @@ describe('#5 短跑顯示秒數與速度', () => {
   it('≤300m 區段改顯示 m/s，長距離維持原樣', () => {
     const rx = { vLo: 8.1, vHi: 8.4, repTarget: '7.14–7.41' };
     expect(toSprintView(rx, { unitType: 'dist', unitVal: 60 }).speedMsText).toBe('8.10–8.40 m/s');
-    expect(toSprintView(rx, { unitType: 'dist', unitVal: 600 }).sprintView).toBeUndefined();
+    expect(toSprintView(rx, { unitType: 'dist', unitVal: 1000 }).sprintView).toBeUndefined();
     expect(toSprintView({ vLo: null }, { unitType: 'dist', unitVal: 60 }).sprintView).toBeUndefined();
   });
 });

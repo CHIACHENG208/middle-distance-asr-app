@@ -8,6 +8,7 @@ import {
   normalizeWeeklyPlan,
 } from '../data/defaultWeeklyPlan';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
+import { upgradeCompletionMap } from '../utils/completionKey';
 import {
   DEFAULT_APP_CONFIG,
   exportBackupJson,
@@ -63,7 +64,7 @@ export function useTeamBackup({
           );
         }
         if (parsed.appConfig) setAppConfig(normalizeAppConfig(parsed.appConfig));
-        if (parsed.completedSessions) setCompletedSessions(parsed.completedSessions);
+        if (parsed.completedSessions) setCompletedSessions(upgradeCompletionMap(parsed.completedSessions));
         const nextAth = check.data.athletes.some((a) => a.id === parsed.selectedAthleteId)
           ? parsed.selectedAthleteId
           : check.data.athletes[0].id;

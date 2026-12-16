@@ -7,6 +7,7 @@ import {
 import { computeAthleteMetrics, fmtTime } from '../engine/physiology';
 import { fmtSpeedWithUnit } from '../engine/core/baselineStatus';
 import { calculateWorkoutPrescription } from '../engine/paceCalculator';
+import { resolvePlanWorkout } from '../features/workouts/planBlocks';
 import { computeWeeklyAnalytics } from '../engine/analyticsEngine';
 
 /**
@@ -57,7 +58,9 @@ export function formatWorkoutForLine(prescription) {
       });
     } else {
       lines.push(`  - ${seg.repTargetLabel}：${seg.repTarget}`);
-      if (seg.unitType !== 'hill' && !seg.isNonPaceMode) {
+      if (seg.sprintView) {
+        lines.push(`  - ${seg.speedMsText}`);
+      } else if (seg.unitType !== 'hill' && !seg.isNonPaceMode) {
         lines.push(`  - 每 200m 秒數：${seg.t200Text}`);
         lines.push(`  - 每 400m 秒數：${seg.t400Text}`);
         lines.push(`  - 每公里配速：${seg.kmText}`);
@@ -134,8 +137,8 @@ export function formatWeeklyPlanForLine(rawWeeklyPlan, athlete, workouts) {
 
       (slot.blocks || []).forEach((blk) => {
         const catLabel = getBlockCategoryLabel(blk);
-        if (blk.mode === 'workout' && blk.workoutId) {
-          const workout = workoutMap.get(blk.workoutId);
+        if ((blk.mode === 'workout' && blk.workoutId) || blk.run) {
+          const workout = resolvePlanWorkout(blk, workoutMap);
           if (!workout) {
             lines.push(`    ・${catLabel}：未指定課表`);
             return;
@@ -149,6 +152,8 @@ export function formatWeeklyPlanForLine(rawWeeklyPlan, athlete, workouts) {
               lines.push(`      - ${seg.label}（${seg.formulaText}）：${seg.exercises.join('；')}`);
             } else if (seg.unitType === 'hill' || seg.isNonPaceMode) {
               lines.push(`      - ${seg.label}：${seg.repTarget}`);
+            } else if (seg.sprintView) {
+              lines.push(`      - ${seg.label}（${seg.formulaText}）：${seg.repTarget}｜${seg.speedMsText}`);
             } else {
               lines.push(
                 `      - ${seg.label}（${seg.formulaText}）：${seg.repTarget}｜200m ${seg.t200Text}｜400m ${seg.t400Text}`

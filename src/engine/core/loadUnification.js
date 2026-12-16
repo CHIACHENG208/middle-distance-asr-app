@@ -9,7 +9,14 @@
  * - 建立期（< 28 天）不判讀。
  */
 
-export function unifyLoadRatio(pmc, threeTrackEwma, thresholds = {}) {
+import { MIN_RPE_COVERAGE } from './sessionMerge';
+
+export function formatLoadRatio(pmc) {
+  if (!pmc || pmc.buildingPhase || pmc.loadUnreadable || !Number.isFinite(pmc.acwr)) return '—';
+  return pmc.acwr.toFixed(2);
+}
+
+export function unifyLoadRatio(pmc, threeTrackEwma, thresholds = {}, rpeCoverage = null) {
   const srpe = threeTrackEwma?.srpe;
   if (!pmc || !srpe) return pmc;
 
@@ -19,11 +26,19 @@ export function unifyLoadRatio(pmc, threeTrackEwma, thresholds = {}) {
   const buildingPhase = Boolean(pmc.buildingPhase) || daysOfData < 28;
   const ratio = Number(srpe.ratio) || 0;
 
+  // U2：缺強度的課次太多時，加總出來的負荷偏低，不能拿來判斷增減
+  const loadUnreadable = Boolean(rpeCoverage) && (rpeCoverage.ratio === null || rpeCoverage.ratio < MIN_RPE_COVERAGE);
+
   let acwrStatus = 'green';
   let acwrLabel = `負荷變化平穩（週增幅 ${srpe.weeklyRampPct}%）`;
   if (buildingPhase) {
     acwrStatus = 'pending';
     acwrLabel = `建立期（已累積 ${daysOfData}/28 天），負荷變化暫不判讀`;
+  } else if (loadUnreadable) {
+    acwrStatus = 'pending';
+    acwrLabel = rpeCoverage.sessions
+      ? `近 28 天 ${rpeCoverage.sessions} 堂課只有 ${rpeCoverage.withRpe} 堂回報強度，負荷變化暫不判讀`
+      : '近 28 天沒有訓練紀錄，負荷變化暫不判讀';
   } else if (ratio > danger || srpe.weeklyRampAlert) {
     acwrStatus = 'red';
     acwrLabel = `近期負荷大幅增加（比值 ${ratio.toFixed(2)}，週增幅 ${srpe.weeklyRampPct}%）`;
@@ -48,6 +63,8 @@ export function unifyLoadRatio(pmc, threeTrackEwma, thresholds = {}) {
     monotony: srpe.monotony,
     daysOfData,
     buildingPhase,
+    loadUnreadable,
+    rpeCoverage,
     acwrStatus,
     acwrLabel,
   };

@@ -249,7 +249,8 @@ export function computeThreeTrackEwma(trainingLogs = [], options = {}) {
     if (!d) continue;
     const prev = byDate.get(d) || { srpe: 0, pvl: 0, sel: 0, hssd90: 0 };
     const srpeVal =
-      Number(log.srpeLoad ?? log.srpe_load) ||
+      // 沒回報強度的課不計入主觀負荷；舊紀錄留下的推估負荷也不採用
+      (log.cr10 === null ? 0 : Number(log.srpeLoad ?? log.srpe_load)) ||
       (Number(log.cr10) > 0 && Number(log.durationMin) > 0 ? Number(log.cr10) * Number(log.durationMin) : 0);
     prev.srpe += srpeVal;
     prev.pvl += Number(log.plyoPvl ?? log.plyo_pvl) || 0;

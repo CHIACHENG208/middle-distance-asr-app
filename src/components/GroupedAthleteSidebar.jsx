@@ -207,7 +207,7 @@ export default function GroupedAthleteSidebar({
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span
                               className={`w-2 h-2 rounded-xs shrink-0 ${dotCls}`}
-                              title={`準備度 ${phys.readinessEval.readinessScore}/100`}
+                              title={`準備度 ${phys.readinessEval.scoreText}/100`}
                             />
                             <span className="font-bold truncate">{athlete.name}</span>
                             {athlete.grade && (
@@ -218,7 +218,7 @@ export default function GroupedAthleteSidebar({
                           </div>
                           <div className="flex items-center gap-1 shrink-0 num-precision">
                             <span className="font-mono text-[0.625rem] text-white/60">
-                              {phys.readinessEval.readinessScore}
+                              {phys.readinessEval.scoreText}
                             </span>
                             <span className="font-mono text-[0.625rem] px-1.5 py-0.5 rounded-xs bg-white/10 text-white/85 font-semibold">
                               {athlete.mainEvent}

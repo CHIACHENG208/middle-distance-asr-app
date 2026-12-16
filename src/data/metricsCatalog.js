@@ -1,3 +1,4 @@
+import { formatLoadRatio } from '../engine/core/loadUnification';
 import {
   CORE_DISCIPLINE_MAP,
   CORE_EQUIPMENT_MAP,
@@ -90,7 +91,7 @@ const CORE_METRICS_CATALOG = [
     benchmark: '平穩：0.80 ~ 1.30；增加中：1.30 ~ 1.50；大幅增加：> 1.50（門檻可在後台調整）。',
     tip: '優先看「單週增幅 %」與絕對週量；本比值僅作輔助。數值偏高時檢視本週安排，並搭配痠痛、疼痛回報與 HRV 綜合判讀。',
     getLive: (an) => ({
-      value: an.pmc.acwr.toFixed(2),
+      value: formatLoadRatio(an.pmc),
       sub: an.pmc.acwrLabel,
       status: an.pmc.acwrStatus,
     }),
@@ -407,8 +408,8 @@ const CORE_METRICS_CATALOG = [
     benchmark: '輕鬆恢復：11 ~ 12；乳酸閾值：15 ~ 16；最大攝氧與無氧間歇：18 ~ 19。',
     tip: '當選手回報高 Borg 分數但實測心率偏低上不去時，常為肝醣耗竭或過度訓練初期徵兆。',
     getLive: (an) => ({
-      value: `${an.subjective.borg} / 20`,
-      sub: an.subjective.hrBorgMismatch ? '主客觀心率落差注意' : `參考值 ≈${an.subjective.borgEstHr} bpm`,
+      value: `${an.subjective.borg ?? '—'} / 20`,
+      sub: an.subjective.hrBorgMismatch ? '主客觀心率落差注意' : an.subjective.borgEstHr === null ? '未回報' : `參考值 ≈${an.subjective.borgEstHr} bpm`,
       status: an.subjective.hrBorgMismatch ? 'amber' : 'green',
     }),
   },
@@ -424,8 +425,8 @@ const CORE_METRICS_CATALOG = [
     benchmark: '恢復課：120 ~ 250 AU；中等閾值：300 ~ 500 AU；高強度主課或長跑：550 ~ 900+ AU。',
     tip: '中距離含大量無氧間歇與肌力課表，單看心率 TRIMP 易低估真實壓力，合併 sRPE Load 追蹤更為完整。',
     getLive: (an) => ({
-      value: `${an.subjective.srpeLoad} AU`,
-      sub: `${an.subjective.cr10} × ${an.subjective.durationMin} min`,
+      value: `${an.subjective.srpeLoad ?? '—'} AU`,
+      sub: an.subjective.cr10 === null ? '未回報強度' : `${an.subjective.cr10} × ${an.subjective.durationMin} min`,
       status: an.subjective.srpeStatus,
     }),
   },
@@ -441,9 +442,9 @@ const CORE_METRICS_CATALOG = [
     benchmark: '輕鬆跑：2 ~ 3；閾值巡航：5 ~ 6；VO2max 間歇：7 ~ 8；專項耐乳酸：8.5 ~ 9.5。',
     tip: '建議於收操結束後 20–30 分鐘記錄，避免被最後一趟衝刺的瞬間喘息主導整堂課評分。',
     getLive: (an) => ({
-      value: `${an.subjective.cr10} / 10`,
-      sub: an.subjective.cr10 >= 8 ? '高強度負荷' : an.subjective.cr10 >= 5 ? '中高強度' : '低強度有氧',
-      status: an.subjective.cr10 >= 8 ? 'amber' : 'green',
+      value: `${an.subjective.cr10 ?? '—'} / 10`,
+      sub: an.subjective.cr10 === null ? '未回報' : an.subjective.cr10 >= 8 ? '高強度負荷' : an.subjective.cr10 >= 5 ? '中高強度' : '低強度有氧',
+      status: an.subjective.cr10 === null ? 'pending' : an.subjective.cr10 >= 8 ? 'amber' : 'green',
     }),
   },
   {
@@ -458,7 +459,7 @@ const CORE_METRICS_CATALOG = [
     benchmark: '1 ~ 2 分：正常訓練反應；3 分：中度痠痛需限制衝刺；4 ~ 5 分：高拉傷風險警戒。',
     tip: 'DOMS ≥ 3 分時下肢緩衝剛度下降，不宜執行最大速度飛躍跑、欄架增強式或重度耐乳酸課表。',
     getLive: (an) => ({
-      value: `${an.subjective.doms} / 5`,
+      value: `${an.subjective.doms ?? '—'} / 5`,
       sub: an.subjective.domsLabel,
       status: an.subjective.domsStatus,
     }),

@@ -25,17 +25,18 @@ describe('Phase 7：P1 全數教學現場功能驗算', () => {
   it('2. 今日回報與完訓點名板正確計算回報率、缺交名單與完訓人數', () => {
     const snaps = [
       {
-        athlete: { id: 'a1', name: '王小明', trainingLog: [{ date: '2026-12-07' }], injuryStatus: [] },
+        athlete: { id: 'a1', name: '王小明', trainingLog: [{ date: '2026-12-07', source: 'Manual' }], injuryStatus: [] },
         phys: { orchestratedReadiness: { isHardOverride: false } },
       },
       {
-        athlete: { id: 'a2', name: '陳小華', trainingLog: [{ date: '2026-12-06' }], injuryStatus: ['左腳踝'] },
+        athlete: { id: 'a2', name: '陳小華', trainingLog: [{ date: '2026-12-06', source: 'Manual' }, { date: '2026-12-07', source: 'Garmin' }], injuryStatus: ['左腳踝'] },
         phys: { orchestratedReadiness: { isHardOverride: false } },
       },
     ];
     // 2026-12-07 是星期一 (mon)
     const completed = {
-      'a1:mon:s1': { completed: true, weekStart: '2026-12-07' },
+      'a1:2026-12-07:mon:s1': { completed: true, weekStart: '2026-12-07' },
+      'a2:2026-11-30:mon:s1': { completed: true, weekStart: '2026-11-30' }, // 上週同課次不算本週
     };
     const sum = buildDailyAttendanceSummary(snaps, completed, '2026-12-07');
     expect(sum.checkedIn).toHaveLength(1);

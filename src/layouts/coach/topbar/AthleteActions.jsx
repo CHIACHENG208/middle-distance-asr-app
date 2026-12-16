@@ -75,7 +75,7 @@ export default function AthleteActions({ onOpenQuickJump }) {
         {/* E1：顯示每日行動建議；分數降為輔助資訊（未經驗證的加權） */}
         {fullPhysiology.dailyAction
           ? `今日：${fullPhysiology.dailyAction.label}`
-          : `狀態 ${fullPhysiology.readinessEval.readinessScore}/100`}
+          : `狀態 ${fullPhysiology.readinessEval.scoreText}/100`}
       </span>
 
       <div className="hidden items-center rounded border border-white/15 bg-white/10 p-0.5 sm:inline-flex">

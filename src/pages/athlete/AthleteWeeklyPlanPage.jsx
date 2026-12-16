@@ -11,6 +11,9 @@ import {
   formatWeekRangeLabel,
   getWeekStartMonday,
 } from '../../utils/weeklySheetsEngine';
+import PaceSummary, { StepTargets } from '../../features/workouts/components/PaceSummary';
+import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
+import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { useApp } from '../../contexts/AppContext';
 import { useCopy } from '../../features/site-copy/useCopy';
 
@@ -167,7 +170,7 @@ export default function AthleteWeeklyPlanPage() {
                 <div className="space-y-2.5">
                   {(slot.blocks || []).map((blk) => {
                     const catLabel = getBlockCategoryLabel(blk);
-                    const workout = blk.mode === 'workout' ? workoutMap.get(blk.workoutId) : null;
+                    const workout = resolvePlanWorkout(blk, workoutMap);
                     const rx = workout
                       ? calculateWorkoutPrescription(
                           currentAthlete,
@@ -236,12 +239,27 @@ export default function AthleteWeeklyPlanPage() {
                                   </ul>
                                 )}
                               </div>
+                            ) : rx.stepTargets.length > 0 ? (
+                              <div className="space-y-1">
+                                <StepTargets items={rx.stepTargets} large />
+                                {rx.structureInfo.restText && <div className="text-xs text-muted">休息：{rx.structureInfo.restText}</div>}
+                              </div>
                             ) : rx.primarySegment.unitType === 'hill' ? (
                               <div className="font-mono text-xs font-bold text-track">
                                 {rx.primarySegment.repTarget}
                               </div>
+                            ) : rx.primarySegment.sprintView ? (
+                              <PaceSummary seg={rx.primarySegment} large />
                             ) : (
                               <div className="space-y-1.5">
+                                {needsRepTarget(rx.primarySegment) && (
+                                  <div className="flex items-baseline justify-between gap-2 font-mono text-xs text-muted">
+                                    單趟 {rx.primarySegment.unitVal}m
+                                    <strong className="font-scoreboard text-base font-extrabold text-track">
+                                      {rx.primarySegment.repTarget}
+                                    </strong>
+                                  </div>
+                                )}
                                 <div className="grid grid-cols-3 gap-1.5 text-center">
                                   <div className="bg-surface rounded-xs py-1.5 border border-line">
                                     <div className="font-mono text-[0.625rem] text-muted">200m</div>

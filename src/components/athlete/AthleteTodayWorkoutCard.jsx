@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, ClipboardCheck, CloudRain } from 'lucide-react';
 import { getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
+import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import V2BlockCardList from '../../features/workouts/components/V2BlockCardList';
 import { useCopy } from '../../features/site-copy/useCopy';
 import TissueAdjustmentNotice from './TissueAdjustmentNotice';
@@ -60,7 +61,7 @@ export default function AthleteTodayWorkoutCard({
       ) : (
         <div className="space-y-3">
           {todayPlan.sessions.map((slot) => {
-            const done = isSessionCompleted(currentAthlete.id, todayKey, slot.id);
+            const done = isSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart);
             return (
               <div
                 key={slot.id}
@@ -74,7 +75,7 @@ export default function AthleteTodayWorkoutCard({
                   </span>
                   <button
                     type="button"
-                    onClick={() => toggleSessionCompleted(currentAthlete.id, todayKey, slot.id)}
+                    onClick={() => toggleSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart)}
                     className={`inline-flex items-center gap-1 px-2.5 h-7 rounded-xs text-xs font-bold border transition ${
                       done
                         ? 'bg-turf text-white border-turf'
@@ -89,7 +90,7 @@ export default function AthleteTodayWorkoutCard({
                 <div className="space-y-2.5">
                   {(slot.blocks || []).map((blk) => {
                     const catLabel = getBlockCategoryLabel(blk);
-                    const workout = blk.mode === 'workout' ? workoutMap.get(blk.workoutId) : null;
+                    const workout = resolvePlanWorkout(blk, workoutMap);
                     const rainBackup =
                       workout?.rainBackupWorkoutId ? workoutMap.get(workout.rainBackupWorkoutId) : null;
 
@@ -99,7 +100,7 @@ export default function AthleteTodayWorkoutCard({
                           <span className="text-[0.6875rem] font-bold px-1.5 py-0.5 rounded-xs bg-track-tint text-track border border-track/30">
                             {catLabel}
                           </span>
-                          {workout?.code && (
+                          {blk.mode === 'workout' && workout?.code && (
                             <span className="font-mono text-[0.6875rem] font-bold text-muted">
                               #{workout.code}
                             </span>
