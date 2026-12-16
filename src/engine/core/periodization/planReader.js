@@ -1,0 +1,135 @@
+/** 週課表 ↔ 排課引擎：讀出每一堂的內容、份數與時間；也把算好的課寫回週課表 */
+import { contactsOf } from './supportFactory';
+import { normalizeWorkoutToV2 } from '../../../features/workouts/workoutAdapter';
+import { resolvePlanWorkout } from '../../../features/workouts/planBlocks';
+import { getWorkoutGroupIds } from '../../../data/defaultGroups';
+import { analyzeSession } from '../sessionInsight';
+import { SESSION_TYPES, SUPPORT_RULES } from '../sessionRules';
+import { LIMITS, QUALITIES, SPRINT_PROFILES, qualityOf } from './periodRules';
+import { describe } from './sessionFactory';
+import { hoursOfStart } from './weekPlanner';
+
+const START_BY_LABEL = { 晨練: '07:00', 上午: '07:00', 下午: '16:00', 夜間: '18:30', 全隊訓練: '16:00' };
+export const startOf = (slot) => slot?.startTime || START_BY_LABEL[slot?.periodLabel] || '16:00';
+export const labelOfStart = (start) => (start < '12:00' ? '上午' : start < '18:00' ? '下午' : '夜間');
+
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+/** 一組積木換成份數；與自動產生的課用同一個單位 */
+export function itemsFromBlocks(blocks = [], groupIds = ['distance']) {
+  const out = [];
+  const hasStrength = blocks.some((b) => b.type === 'strength');
+  for (const block of blocks) {
+    const named = (block.items || []).filter((it) => it.name);
+    if (block.type === 'run') {
+      const v = analyzeSession([block], { groupIds })?.primary;
+      if (!v) continue;
+      const min = (v.workSec * v.reps * v.sets + v.restSec * Math.max(0, v.reps * v.sets - 1)) / 60;
+      const unit = SESSION_TYPES[v.type].volume?.range[0] * (LIMITS.youthUnit[v.type] || 1);
+      const dose = v.volume ? v.volume.value / unit : v.type === 'easy' ? min / 30 : v.type === 'strides' ? 0 : (v.reps * v.sets) / 6;
+      if (v.type !== 'strides') out.push({ type: v.type, dose: clamp(dose, 0.1, 2.5), minutes: Math.round(min), hours: v.hours, blocks: [block] });
+    } else if (block.type === 'strength' && named.length) {
+      const sets = named.reduce((a, it) => a + (Number(it.sets) || 0), 0);
+      const heavy = named.some((it) => it.loadMode === 'pct_1rm' && Number(it.loadValue) >= 80);
+      out.push({ type: heavy ? 'strength_heavy' : 'strength', dose: sets >= 8 ? 1 : Math.max(0.3, sets / 8), minutes: Math.round(sets * 2.2), hours: heavy ? SUPPORT_RULES.strength_heavy.hours : 48, blocks: [block] });
+    } else if (block.type === 'circuit' && !hasStrength && named.length) {
+      out.push({ type: 'circuit', dose: 0.4, minutes: 20, hours: 24, blocks: [block] });
+    } else if (block.type === 'plyo' && named.length) {
+      out.push({ type: 'plyo', dose: clamp(contactsOf(named) / LIMITS.plyoContacts, 0.2, 1.5), minutes: 20, hours: 48, blocks: [block] });
+    } else if (block.type === 'tech' && named.length) {
+      out.push({ type: 'tech', dose: 1, minutes: 25, hours: 24, blocks: [block] });
+    }
+  }
+  return out;
+}
+
+function itemsOfBlock(blk, workoutMap, groupIds) {
+  if (blk.plan?.items && blk.content) return blk.plan.items.map((o) => ({ ...o, blocks: blk.content }));
+  const workout = resolvePlanWorkout(blk, workoutMap);
+  if (workout) {
+    const ids = blk.mode === 'workout' ? getWorkoutGroupIds(workout) : groupIds;
+    const cut = blk.readiness === 'fatigued' ? 0.75 : 1;
+    return itemsFromBlocks(normalizeWorkoutToV2(workout).blocks, ids).map((o) => ({ ...o, dose: o.dose * cut, name: workout.name }));
+  }
+  if (blk.mode === 'workout' || ['warmup', 'cooldown'].includes(blk.category)) return [];
+  const minutes = Number(blk.durationMin) || 0;
+  const name = blk.customTitle?.trim();
+  if (!name) return [];
+  if (blk.intensityType === 'high') return [{ type: 'custom', hard: true, dose: 1, minutes, hours: 48, name }];
+  if (blk.intensityType === 'strength' && minutes >= 15) return [{ type: 'strength', dose: minutes >= 30 ? 1 : 0.4, minutes, hours: minutes >= 30 ? 48 : 24, name }];
+  return [];
+}
+
+/** 一週課表 → 時段清單與每個時段的內容 */
+export function readWeek(plan, workoutMap, { groupIds = ['distance'], shift = 0 } = {}) {
+  const slots = [];
+  const contents = [];
+  (plan?.days || []).forEach((d, day) => {
+    (d.sessions || []).forEach((s, sessionIndex) => {
+      const start = startOf(s);
+      slots.push({ day, sessionIndex, id: s.id, start, lenMin: Number(s.lenMin) || 60, at: hoursOfStart(day, start) + shift, auto: Boolean(s.auto) });
+      contents.push((s.blocks || []).flatMap((b) => itemsOfBlock(b, workoutMap, groupIds)));
+    });
+  });
+  return { slots, contents };
+}
+
+export const nameOf = (o) => o.name || (o.blocks?.length ? describe(o) : SESSION_TYPES[o.type]?.label || SUPPORT_RULES[o.type]?.shortLabel || '訓練');
+export const typeLabel = (o) => SESSION_TYPES[o.type]?.label || SUPPORT_RULES[o.type]?.shortLabel || o.name || '高強度項目';
+
+const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+function warmupFor(items, profile) {
+  const q = items[0]?.quality || qualityOf(items[0]?.type);
+  if (q === 'strength') return { customTitle: '動態關節活動＋每個動作先做 1–2 組輕重量', distanceM: 0, durationMin: 12 };
+  if (q === 'easy') return { customTitle: '動態伸展 5 分鐘', distanceM: 0, durationMin: 5 };
+  if (!SPRINT_PROFILES.has(profile)) return { customTitle: '慢跑 1600m＋馬克操＋4×80m 漸速跑', distanceM: 1900, durationMin: LIMITS.warmupMin };
+  return { customTitle: '慢跑 800m＋動態伸展＋馬克操＋3×60m 漸速跑', distanceM: 980, durationMin: LIMITS.warmupMin };
+}
+
+/** 算好的內容 → 一個時段的積木（熱身、主課、輔助、收操） */
+export function blocksFromItems(items, { profile, groupIds }) {
+  const main = items.map((o, i) => {
+    const insight = analyzeSession(o.blocks, { groupIds });
+    const support = ['strength', 'plyo', 'tech'].includes(o.quality);
+    return {
+      id: uid('blk'),
+      category: i === 0 ? 'main' : o.quality === 'strength' ? 'strength' : 'aux',
+      mode: 'custom',
+      customTitle: support ? QUALITIES[o.quality].label : typeLabel(o),
+      content: o.blocks,
+      durationMin: o.minutes,
+      intensityType: insight && insight.nextHardHours >= 48 ? 'high' : 'low',
+      insight: insight ? { label: insight.label, goal: insight.goal, fatigueRisk: insight.fatigueRisk, expectedRpe: insight.expectedRpe, nextHardHours: insight.nextHardHours } : null,
+      plan: { items: [{ key: o.key, type: o.type, quality: o.quality, dose: o.dose, minutes: o.minutes, hours: o.hours }] },
+    };
+  });
+  return [
+    { id: uid('blk'), category: 'warmup', mode: 'custom', intensityType: 'low', ...warmupFor(items, profile) },
+    ...main,
+    { id: uid('blk'), category: 'cooldown', mode: 'custom', customTitle: '緩和走跑＋伸展', distanceM: 0, durationMin: LIMITS.cooldownMin, intensityType: 'low' },
+  ];
+}
+
+/** 把初版寫回週課表：鎖定的時段照舊，其餘換新；沒排到內容的時段不留空課 */
+export function writeDraft(plan, slots, draft, locked, { profile, groupIds }) {
+  const byDay = Array.from({ length: 7 }, () => []);
+  slots.forEach((s, i) => {
+    if (locked[i]) {
+      byDay[s.day].push({ start: s.start, session: s.session });
+      return;
+    }
+    if (!draft[i]?.length) return;
+    byDay[s.day].push({
+      start: s.start,
+      session: { id: uid('slot'), periodLabel: labelOfStart(s.start), startTime: s.start, lenMin: s.lenMin, auto: true, blocks: blocksFromItems(draft[i], { profile, groupIds }) },
+    });
+  });
+  return {
+    ...plan,
+    days: plan.days.map((d, i) => {
+      const sessions = byDay[i].sort((a, b) => a.start.localeCompare(b.start)).map((x) => x.session);
+      return { ...d, sessionCount: sessions.length, sessions, restNote: sessions.length ? '' : d.restNote && d.restNote !== '尚未排課' ? d.restNote : '休息' };
+    }),
+  };
+}

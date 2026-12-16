@@ -12,16 +12,16 @@ import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from './workoutAdapter'
 /** 課表庫選的課、或自訂跑步內容組成的課；純文字項目回傳 null */
 export function resolvePlanWorkout(blk, workoutMap) {
   if (blk?.mode === 'workout') return workoutMap?.get(blk.workoutId) || null;
-  if (!blk?.run) return null;
+  if (!blk?.run && !blk?.content?.length) return null;
   const compiled = compileV2WorkoutPayload({
     id: `custom-${blk.id}`,
     code: '自訂',
-    name: blk.customTitle?.trim() || '自訂跑步內容',
+    name: blk.customTitle?.trim() || (blk.content ? '自由組合' : '自訂跑步內容'),
     goal: '',
     phases: [],
-    blocks: [{ ...blk.run, title: blk.run.title || '跑步主課表' }],
+    blocks: blk.content?.length ? blk.content : [{ ...blk.run, title: blk.run.title || '跑步主課表' }],
   });
-  const insight = blk.run.insight; // 編輯時依當時勾選的選手判讀後存下
+  const insight = blk.content?.length ? blk.insight : blk.run.insight; // 編輯時依當時勾選的選手判讀後存下
   return {
     ...compiled,
     goal: insight?.goal || 'recovery',

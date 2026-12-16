@@ -1,7 +1,7 @@
 /**
  * 賽季大週期規劃、比賽日檢錄倒推熱身與官方賽事成績／達標門檻引擎 (v3.3)
  * 涵蓋：
- *  - 模組 5：年度／學期大週期甘特圖（鍛鍊期／強化期／比賽期／過渡期）與賽前 4 週減量導引
+ *  - 模組 5：年度／學期大週期甘特圖（鍛鍊期／強化期／比賽期／過渡期）與賽前 2 週減量導引
  *  - 模組 6：選手端「比賽日模式」檢錄倒推個人化熱身時間軸與教練 3 條賽中提示
  *  - 模組 7：官方賽事成績解析、風速合規判定 (≤ +2.0 m/s)、PB/SB 標記、達標差距（秒／cm）與隊內 PB 牆
  */
@@ -37,62 +37,43 @@ export const MACRO_PHASE_SPECS = {
     ],
     summary: '拉高專項配速與全程助跑強度，強化速度耐力與技術轉換效率。',
   },
-  TAPER_4: {
-    code: 'TAPER_4',
-    name: '賽前減量 T-4 週（高峰轉折）',
-    shortLabel: '賽前4週',
+  COMP: {
+    code: 'COMP',
+    name: '比賽期',
+    shortLabel: '比賽期',
     tone: 'sand',
-    volumePct: '90–95%',
-    intensityPct: '95%',
-    taperDirective: '賽前 4 週（高峰轉折）：維持 90–95% 訓練量與 95% 專項強度，可安排最後一次專項模擬測驗。',
     mix: [
-      { label: '速度／專項強度', pct: 35 },
-      { label: '專項技術步點', pct: 25 },
+      { label: '專項強度', pct: 40 },
+      { label: '專項技術', pct: 20 },
       { label: '維持性體能', pct: 20 },
       { label: '主動恢復', pct: 20 },
     ],
-    summary: '完成大賽前最後高峰刺激，準備進入三週階梯式減量。',
-  },
-  TAPER_3: {
-    code: 'TAPER_3',
-    name: '賽前減量 T-3 週（首次卸載）',
-    shortLabel: '賽前3週',
-    tone: 'sand',
-    volumePct: '75–80%',
-    intensityPct: '95%',
-    taperDirective: '賽前 3 週（首次減量）：總跑量與觸地量下調至 75–80%，維持 95% 比賽強度並拉長組間休息。',
-    mix: [
-      { label: '高品質速度', pct: 35 },
-      { label: '專項技術確認', pct: 25 },
-      { label: '輕量肌力功率', pct: 15 },
-      { label: '恢復與睡眠', pct: 25 },
-    ],
-    summary: '開始削減總量、保留高神經徵召品質，切勿因體感變輕而自行加量。',
+    summary: '以比賽配速與全程技術為主，肌力與有氧維持即可；賽前兩週才開始減量。',
   },
   TAPER_2: {
     code: 'TAPER_2',
-    name: '比賽期 T-2 週（小量大強度）',
-    shortLabel: '倒數2週',
+    name: '賽前減量（比賽前一週）',
+    shortLabel: '減量週',
     tone: 'track',
-    volumePct: '60–65%',
+    volumePct: '70%',
     intensityPct: '95–100%',
-    taperDirective: '倒數 2 週（小量大強度）：總量降至 60–65%，保留短趟比賽配速／全助跑高強度刺激，全面卸除累積疲勞。',
+    taperDirective: '比賽前一週（小量大強度）：總量降到約 70%，保留短趟比賽配速或全助跑的強度，次數不減。',
     mix: [
       { label: '比賽配速／爆發', pct: 35 },
       { label: '起跑／步點精修', pct: 25 },
       { label: '神經激活', pct: 10 },
       { label: '恢復伸展', pct: 30 },
     ],
-    summary: '小量大強度黃金超補償窗口，重點在動作流暢與完全恢復。',
+    summary: '減量不減強度，重點在動作流暢與完全恢復。',
   },
   TAPER_1: {
     code: 'TAPER_1',
-    name: '比賽週 T-1（小量中上強度）',
+    name: '比賽週（小量中上強度）',
     shortLabel: '比賽週',
     tone: 'track',
-    volumePct: '40–50%',
+    volumePct: '45%',
     intensityPct: '85–95%',
-    taperDirective: '倒數 1 週／比賽週（小量中上強度）：總量降至 40–50%，以短距離神經喚醒、步點丈量與檢錄節奏為主，禁止力竭重訓與新動作。',
+    taperDirective: '比賽週（小量中上強度）：總量降到約 45%，以短距離神經喚醒、步點丈量與檢錄節奏為主，禁止力竭重訓與新動作。',
     mix: [
       { label: '神經喚醒漸速', pct: 25 },
       { label: '起跑／步點確認', pct: 25 },
@@ -183,7 +164,7 @@ function addDaysIso(isoStr, days) {
 }
 
 /**
- * 模組 5：判定單一週次相對於目標賽事群的大週期階段與賽前 4 週減量規則
+ * 模組 5：判定單一週次相對於目標賽事群的大週期階段與賽前 2 週減量規則
  */
 export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
   const wkDate = parseIsoDateUtc(weekStartIso);
@@ -233,7 +214,7 @@ export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
     weeksSinceLast !== null &&
     weeksSinceLast >= 1 &&
     weeksSinceLast <= 2 &&
-    (weeksToNext === null || weeksToNext > 4)
+    (weeksToNext === null || weeksToNext > 3)
   ) {
     return {
       ...MACRO_PHASE_SPECS.TRANS,
@@ -259,19 +240,15 @@ export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
 
   if (weeksDiff < 0) {
     spec = weeksDiff >= -2 ? MACRO_PHASE_SPECS.TRANS : MACRO_PHASE_SPECS.GPP;
-  } else if (weeksDiff <= 1) {
+  } else if (weeksDiff === 0) {
     spec = MACRO_PHASE_SPECS.TAPER_1;
     isTaperWindow = true;
-  } else if (weeksDiff === 2) {
+  } else if (weeksDiff === 1) {
     spec = MACRO_PHASE_SPECS.TAPER_2;
     isTaperWindow = true;
-  } else if (weeksDiff === 3) {
-    spec = MACRO_PHASE_SPECS.TAPER_3;
-    isTaperWindow = true;
-  } else if (weeksDiff === 4) {
-    spec = MACRO_PHASE_SPECS.TAPER_4;
-    isTaperWindow = true;
-  } else if (weeksDiff <= 10) {
+  } else if (weeksDiff <= 3) {
+    spec = MACRO_PHASE_SPECS.COMP;
+  } else if (weeksDiff <= 8) {
     spec = MACRO_PHASE_SPECS.SPP;
   } else {
     spec = MACRO_PHASE_SPECS.GPP;

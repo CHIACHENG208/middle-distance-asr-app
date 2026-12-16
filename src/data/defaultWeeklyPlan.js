@@ -111,6 +111,10 @@ export function makeTrainingBlock(partial = {}) {
     intensityType: partial.intensityType || (category === 'strength' ? 'strength' : 'low'),
     note: partial.note || '',
     run: partial.run && typeof partial.run === 'object' ? partial.run : null, // 自訂文字另外設定的跑步內容
+    // 自由組合：直接放在這份週課表裡的積木（跑步、肌力、跳躍、技術、核心）
+    content: Array.isArray(partial.content) && partial.content.length ? partial.content : null,
+    insight: partial.insight || null, // 組合內容的判讀結果
+    plan: partial.plan || null, // 系統排出時的份數；教練改過內容就清掉
     plannedReps: toNumberOrNull(partial.plannedReps), // null = 用課表的趟數
     expectedRpe: toNumberOrNull(partial.expectedRpe), // null = 用課表的預期強度
   };
@@ -189,6 +193,9 @@ export function makeSessionSlot(partial = {}, index = 0, totalCount = 1) {
   return {
     id: partial.id || uid('slot'),
     periodLabel,
+    startTime: partial.startTime || '', // 沒填時依時段名稱推估
+    lenMin: Number(partial.lenMin) || 60,
+    auto: Boolean(partial.auto), // 系統排的；教練改過就變成 false，重排時不會動
     blocks: blocks.map((b) => makeTrainingBlock(b)),
   };
 }

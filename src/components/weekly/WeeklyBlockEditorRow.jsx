@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FilePlus2, Trash2 } from 'lucide-react';
 import { workoutPlanOf } from '../../features/workouts/planBlocks';
 import { CustomRunFields, SessionTargetFields } from './WeeklyRunFields';
+import WeeklyContentFields from './WeeklyContentFields';
 import {
   BLOCK_CATEGORIES,
   BLOCK_CUSTOM_PRESETS,
@@ -25,7 +26,11 @@ export default function WeeklyBlockEditorRow({
   onChange,
   onRemove,
   onOpenPicker,
+  workouts = [],
+  onSaveWorkout,
 }) {
+  const [composing, setComposing] = useState(false);
+  const isContent = blk.mode === 'custom' && (Boolean(blk.content) || composing);
   const presets =
     blk.category === 'warmup'
       ? BLOCK_CUSTOM_PRESETS.warmup
@@ -35,8 +40,8 @@ export default function WeeklyBlockEditorRow({
 
   return (
     <div className="rounded-xs border border-line bg-paper p-2.5 space-y-2 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 flex-wrap">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 flex-wrap">
           <select
             value={blk.category}
             onChange={(e) => onChange({ category: e.target.value })}
@@ -53,7 +58,7 @@ export default function WeeklyBlockEditorRow({
           <div className="inline-flex rounded-xs border border-line bg-surface p-0.5 text-[0.6875rem] font-bold">
             <button
               type="button"
-              onClick={() => onChange({ mode: 'workout' })}
+              onClick={() => { setComposing(false); onChange({ mode: 'workout', content: null, insight: null, plan: null }); }}
               className={`px-2 py-0.5 rounded-xs ${
                 blk.mode === 'workout' ? 'bg-track text-white' : 'text-muted hover:text-ink'
               }`}
@@ -62,9 +67,16 @@ export default function WeeklyBlockEditorRow({
             </button>
             <button
               type="button"
-              onClick={() => onChange({ mode: 'custom' })}
+              onClick={() => { setComposing(true); if (blk.mode !== 'custom') onChange({ mode: 'custom' }); }}
+              className={`px-2 py-0.5 rounded-xs ${isContent ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
+            >
+              自由組合
+            </button>
+            <button
+              type="button"
+              onClick={() => { setComposing(false); onChange({ mode: 'custom', content: null, insight: null, plan: null }); }}
               className={`px-2 py-0.5 rounded-xs ${
-                blk.mode === 'custom' ? 'bg-ink text-white' : 'text-muted hover:text-ink'
+                blk.mode === 'custom' && !isContent ? 'bg-ink text-white' : 'text-muted hover:text-ink'
               }`}
             >
               自訂文字
@@ -94,7 +106,7 @@ export default function WeeklyBlockEditorRow({
             <span className="truncate">
               {selectedWk
                 ? `#${selectedWk.code} ${selectedWk.name}`
-                : '點擊從 38 組課表庫（中長跑／跳部重訓）選取...'}
+                : '從課表庫選取（短跑、中長跑、跳遠、跳高、肌力）'}
             </span>
             <FilePlus2 className="w-4 h-4 text-track shrink-0" />
           </button>
@@ -108,6 +120,8 @@ export default function WeeklyBlockEditorRow({
             <option value="fatigued">偏疲勞減量</option>
           </select>
         </div>
+      ) : isContent ? (
+        <WeeklyContentFields blk={blk} athletes={athletes} workouts={workouts} startOpen={composing && !blk.content} onChange={(patch) => { setComposing(false); onChange(patch); }} onSaveWorkout={onSaveWorkout} onCloseEmpty={() => setComposing(false)} />
       ) : (
         <div className="space-y-1.5">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">

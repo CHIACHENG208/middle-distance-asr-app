@@ -15,6 +15,10 @@ import WeeklyDayEditor from './weekly/WeeklyDayEditor';
 import WeeklyAudiencePreview from './weekly/WeeklyAudiencePreview';
 import SeasonMacrocycleBanner from './weekly/SeasonMacrocycleBanner';
 import { TrackMasthead } from './ui/TrackPrimitives';
+import { usePeriodPlanner } from '../features/periodization/usePeriodPlanner';
+import PeriodSetupCard from '../features/periodization/PeriodSetupCard';
+import AdvisorPanel from '../features/periodization/AdvisorPanel';
+import { resolvePlanWorkout } from '../features/workouts/planBlocks';
 
 export default function WeeklyPlannerPage({
   weekStart: propWeekStart,
@@ -34,8 +38,12 @@ export default function WeeklyPlannerPage({
   onOpenCreateCustomWorkout,
   onGoAnalytics,
   onGoSettings,
+  appConfig = null,
+  onUpdateConfig,
+  onSaveWorkout,
   showToast,
 }) {
+  const [activeDayIdx, setActiveDayIdx] = useState(0);
   const [localWeekStart, setLocalWeekStart] = useState(() => getWeekStartMonday());
   const weekStart = propWeekStart || localWeekStart;
   const setWeekStart = onChangeWeekStart || setLocalWeekStart;
@@ -126,6 +134,32 @@ export default function WeeklyPlannerPage({
     setHasUnsavedChanges(true);
   };
 
+  const planner = usePeriodPlanner({
+    weekStart,
+    plan: draftPlan,
+    athletes: selectedAthletes,
+    workouts,
+    sheets: weeklySheets,
+    assignments: weeklyAssignments,
+    competitions,
+    appConfig,
+    onChangePlan: handleDraftChange,
+  });
+
+  /** 把週課表裡組合好的一堂存進課表庫，之後可以重複選 */
+  const handleSaveContentAsWorkout = (blk) => {
+    const workout = resolvePlanWorkout(blk, null);
+    const phase = draftPlan.targetPhase || 'SPP';
+    onSaveWorkout?.({
+      ...workout,
+      id: `custom-${Date.now()}`,
+      code: String(workouts.length + 1).padStart(2, '0'),
+      phases: [phase],
+      groupIds: [...new Set(selectedAthletes.map((a) => a.groupId || 'distance'))],
+      group_ids: [...new Set(selectedAthletes.map((a) => a.groupId || 'distance'))],
+    });
+  };
+
   const handleApplyTemplate = (templateId, label) => {
     const nextPayload = buildSheetPayloadFromTemplate(templateId);
     setDraftPlan(nextPayload);
@@ -134,7 +168,8 @@ export default function WeeklyPlannerPage({
   };
 
   const handleCopyPreviousWeek = (prevSheet) => {
-    const cloned = JSON.parse(JSON.stringify(normalizeWeeklyPlan(prevSheet.payload)));
+    // 內容沿用，階段與週次要依這一週重新算
+    const { periodization: _old, ...cloned } = JSON.parse(JSON.stringify(normalizeWeeklyPlan(prevSheet.payload)));
     setDraftPlan({
       ...cloned,
       title: `${prevSheet.title}（延續微調）`,
@@ -220,7 +255,7 @@ export default function WeeklyPlannerPage({
         mark="track"
       />
 
-      {/* 模組 5：年度／學期大週期甘特圖與賽前 4 週減量導引 */}
+      {/* 模組 5：年度／學期大週期甘特圖與賽前 2 週減量導引 */}
       <SeasonMacrocycleBanner
         weekStart={weekStart}
         competitions={competitions}
@@ -260,6 +295,22 @@ export default function WeeklyPlannerPage({
         onSplitAthlete={handleSplitSingleAthlete}
       />
 
+      <PeriodSetupCard
+        key={`${weekStart}-${activeSheetId || 'new'}`}
+        planner={planner}
+        athleteCount={selectedAthletes.length}
+        hasSessions={planner.hasContent}
+        onSaveSettings={(next) => onUpdateConfig?.({ period_settings: next }, { silent: true })}
+        onAddMeet={(meet) =>
+          onUpdateConfig?.({
+            competitions: [...competitions, { id: `meet-${Date.now()}`, location: '', priority: 'A', ...meet }].sort((a, b) => String(a.date).localeCompare(String(b.date))),
+          })
+        }
+        showToast={showToast}
+      />
+
+      <div className={planner.read.slots.length ? 'grid grid-cols-1 items-start gap-4 lg:grid-cols-[18.5rem_minmax(0,1fr)]' : ''}>
+      <AdvisorPanel planner={planner} activeDay={activeDayIdx} onSelectDay={setActiveDayIdx} />
       {/* 步驟 2 + 步驟 4：為已勾選對象編排 7 天課表與發布 */}
       <WeeklyDayEditor
         draftPlan={draftPlan}
@@ -273,7 +324,11 @@ export default function WeeklyPlannerPage({
         onCopyPreviousWeek={handleCopyPreviousWeek}
         onPublish={handlePublishClick}
         onOpenCreateCustomWorkout={onOpenCreateCustomWorkout}
+        onSaveWorkout={handleSaveContentAsWorkout}
+        activeDayIdx={activeDayIdx}
+        onChangeActiveDay={setActiveDayIdx}
       />
+      </div>
 
       {/* 步驟 3：即時對照所選選手群個人配速／1RM 配重 */}
       <WeeklyAudiencePreview
