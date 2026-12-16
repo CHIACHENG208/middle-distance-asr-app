@@ -36,6 +36,20 @@ export const INJURY_SITE_GROUPS = [
   },
 ];
 
+/**
+ * 骨骼壓力傷害可能發生的部位。青少年的痛感高低看不出傷勢輕重，所以不論幾分都要先由人確認。
+ * 這份清單是保守的起始值，需由教練與防護員審核；不是診斷。
+ */
+export const BONE_CHECK_SITES = new Set([
+  'shin_front',
+  'ankle',
+  'heel_plantar',
+  'toes_forefoot',
+  'hip_groin',
+  'pelvis',
+  'low_back',
+]);
+
 export const CUSTOM_SITE = { code: 'custom', label: '其他（自行輸入）' };
 
 export const PAIN_TYPES = [

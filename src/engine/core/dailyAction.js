@@ -19,6 +19,7 @@ import { MIN_RPE_COVERAGE } from './sessionMerge';
 
 export const DAILY_ACTIONS = {
   refer: { label: '停止跑跳，轉介防護員', tone: 'red', rank: 5 },
+  confirm: { label: '先暫停跑跳，請確認骨痛', tone: 'red', rank: 4.5 },
   modify: { label: '改替代課表（避開不適部位）', tone: 'red', rank: 4 },
   reduce: { label: '主課表減量 20–30%', tone: 'amber', rank: 3 },
   watch: { label: '照課表，留意狀況', tone: 'amber', rank: 2 },
