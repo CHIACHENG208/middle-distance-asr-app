@@ -407,7 +407,8 @@ export function loadAppState() {
       prevSchema < 8 &&
       parsed.weeklyPlan?.title === '專項準備期 (SPP) 標準週課表' &&
       parsed.weeklyPlan?.phaseNote ===
-        '主課隔 48 小時，有氧上限和速度耐力都練到';
+        // 比對舊版存檔用，文字不可改
+        '主課間隔 48 小時安排，兼顧最大攝氧功率與專項速度耐力';
 
     const weeklyPlan = isDefaultDemoPlan
       ? buildWeeklyTemplate('clean_empty')
