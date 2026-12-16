@@ -1,5 +1,25 @@
-export default function RunBlockEditor({ block, onChange }) {
-  const patch = (partial) => onChange({ ...block, ...partial });
+import RunInsight from '../../session-plan/RunInsight';
+import { analyzeBlock } from '../../../engine/core/sessionInsight';
+import {
+  PB_DEFAULT_RANGE,
+  PB_MODE_OPTIONS,
+  isPbMode,
+} from '../../../engine/core/pbIntensity';
+
+export default function RunBlockEditor({ block, onChange, context = {} }) {
+  const patch = (partial) => onChange({ ...block, pristine: false, ...partial });
+  // 教練改了休息時間，就不再自動更新
+  const patchRest = (partial) => patch({ ...partial, restAuto: false });
+  const pbMode = isPbMode(block.intensityMode);
+  const insight = analyzeBlock(block, context);
+
+  // 從 MAS 等基準換成 PB 時，若原本的百分比會比該距離的最佳還快，改用 85–90%
+  const changeMode = (mode) => {
+    const reset = 
+      isPbMode(mode) && !pbMode && Number(block.highPct) > 100 &&
+      (analyzeBlock({ ...block, intensityMode: mode }, context)?.relHigh ?? 2) > 1;
+    patch({ intensityMode: mode, ...(reset ? PB_DEFAULT_RANGE : {}) });
+  };
 
   return (
     <div className="space-y-3 text-xs num-precision">
@@ -92,7 +112,7 @@ export default function RunBlockEditor({ block, onChange }) {
             min="0"
             step="5"
             value={block.repRestSec}
-            onChange={(e) => patch({ repRestSec: Math.max(0, Number(e.target.value) || 0) })}
+            onChange={(e) => patchRest({ repRestSec: Math.max(0, Number(e.target.value) || 0) })}
             className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono text-ink"
           />
         </label>
@@ -103,25 +123,34 @@ export default function RunBlockEditor({ block, onChange }) {
             min="0"
             step="15"
             value={block.setRestSec}
-            onChange={(e) => patch({ setRestSec: Math.max(0, Number(e.target.value) || 0) })}
+            onChange={(e) => patchRest({ setRestSec: Math.max(0, Number(e.target.value) || 0) })}
             className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono text-ink"
           />
         </label>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <label className="space-y-1">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <label className="col-span-2 sm:col-span-1 space-y-1">
           <span className="text-muted">強度基準</span>
           <select
             value={block.intensityMode}
-            onChange={(e) => patch({ intensityMode: e.target.value })}
+            onChange={(e) => changeMode(e.target.value)}
             className="h-9 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink"
           >
-            <option value="MAS">% MAS（有氧速度）</option>
-            <option value="ASR">% ASR（無氧儲備）</option>
-            <option value="MSS">% MSS（極速衝刺）</option>
-            <option value="RP800">% 800m 目標配速</option>
-            <option value="RP1500">% 1500m 目標配速</option>
+            <optgroup label="個人最佳成績（PB）">
+              {PB_MODE_OPTIONS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="測驗與目標配速">
+              <option value="MAS">% MAS（有氧速度）</option>
+              <option value="ASR">% ASR（無氧儲備）</option>
+              <option value="MSS">% MSS（極速衝刺）</option>
+              <option value="RP800">% 800m 目標配速</option>
+              <option value="RP1500">% 1500m 目標配速</option>
+            </optgroup>
           </select>
         </label>
         <label className="space-y-1">
@@ -143,6 +172,14 @@ export default function RunBlockEditor({ block, onChange }) {
           />
         </label>
       </div>
+
+      {pbMode && (
+        <p className="text-[0.6875rem] text-muted">
+          百分比指速度，單趟距離可以和 PB 不同。例：400m PB 60 秒，以 95% 跑 200m = 30 秒 ÷ 0.95 = 31.6 秒。
+        </p>
+      )}
+
+      <RunInsight insight={insight} block={block} onUseSuggestion={() => patch({ restAuto: true })} />
 
       <input
         type="text"

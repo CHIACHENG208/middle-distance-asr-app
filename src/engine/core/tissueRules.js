@@ -9,6 +9,7 @@
  *
  * 這些是一般運動防護原則的保守預設，不是醫療診斷；實際處置以防護員與教練判斷為準。
  */
+import { isSprintPbSegment } from './pbIntensity';
 
 // 部位 → 組織規則。match 比對 injuryStatus.part 或痛點紀錄的部位文字。
 export const TISSUE_RULES = [
@@ -100,7 +101,9 @@ export function workoutLoadTags(workout = {}) {
   const modes = (workout.segments || []).map((s) => String(s?.mode || ''));
   const text = `${workout.name || ''} ${workout.title || ''} ${workout.structure?.standardText || ''}`;
   if (workout.fatigueRisk !== 'recovery') tags.add('running');
-  if (goal === 'speed' || risk === 'high_cns' || modes.some((m) => /MSS|SPRINT|FLY/i.test(m))) tags.add('max_sprint');
+  const isSprint =
+    modes.some((m) => /MSS|SPRINT|FLY/i.test(m)) || (workout.segments || []).some(isSprintPbSegment);
+  if (goal === 'speed' || risk === 'high_cns' || isSprint) tags.add('max_sprint');
   if (/起跑|block/i.test(text)) tags.add('block_start');
   if (modes.some((m) => /PLYO/i.test(m)) || /跳|plyo|bound/i.test(text)) tags.add('plyo');
   if (risk === 'high_lactate' || /速耐|speed endurance/i.test(text)) tags.add('speed_endurance');

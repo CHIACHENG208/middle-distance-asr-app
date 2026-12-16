@@ -120,6 +120,22 @@ describe('今日狀態分：由 App 資料組成輸入', () => {
     expect(r.result.confidence).toBe('medium');
   });
 
+  it('上一堂有預定與實際時計分，信心可到高；過期、當天或教練調整的不採用', () => {
+    const log = (offset, result = {}, cr10 = 9) => ({
+      date: addDaysToDateKey(today, -offset), cr10,
+      sessionResult: { plannedReps: 6, completedReps: 4, expectedRpe: 7, incompleteReason: 'tired', ...result },
+    });
+    const r = run({ trainingLog: [log(3, { completedReps: 6 }, 7), log(1)] });
+    expect(r.input.session).toMatchObject({ ageDays: 1, rpe: 9, expectedRpe: 7 });
+    expect(r.result.domains.B.max).toBe(18);
+    expect(r.result.sessionPoor).toBe(true);
+    expect(r.result.confidence).toBe('high');
+    expect(run({ trainingLog: [log(5)] }).result.domains.B).toBeUndefined();
+    expect(run({ trainingLog: [log(0)] }).result.domains.B).toBeUndefined();
+    expect(run({ trainingLog: [log(1, { incompleteReason: 'coach' })] }).result.items.map((i) => i.key)).not.toContain('completion');
+    expect(run({ trainingLog: [log(1, { completedReps: null })] }).result.domains.B.max).toBe(10);
+  });
+
   it('不能把「不知道」當成「不痛」', () => {
     expect(run({ todayCheck: null }).missing).toContain('還沒填練前問卷');
     expect(run({ todayCheck: undefined }).missing).toContain('讀取失敗');

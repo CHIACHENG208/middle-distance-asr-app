@@ -7,6 +7,7 @@ import {
   getBlockCategoryLabel,
   normalizeWeeklyPlan,
 } from '../data/defaultWeeklyPlan';
+import { resolvePlanWorkout } from '../features/workouts/planBlocks';
 import { mergeTrainingSessions } from './core/sessionMerge';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
@@ -123,7 +124,11 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
         activeRecDist = Math.max(0, totalReps - 1) * 200;
       }
       const repSec = seg.unitVal / vMid;
+      const firstRun = (workout.blocks || []).find((b) => b.type === 'run');
       const restPerRep =
+        firstRun && Number(firstRun.repRestSec) >= 0 && workout.restPlanned
+          ? Number(firstRun.repRestSec)
+          :
         workout.goal === 'speed'
           ? 210
           : workout.goal === 'specific'
@@ -173,7 +178,7 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     high_cns: 7.2,
     high_lactate: 9.0,
   };
-  let rpe = rpeByRisk[workout.fatigueRisk] || 6.5;
+  let rpe = Number(workout.expectedRpe) > 0 ? Number(workout.expectedRpe) : rpeByRisk[workout.fatigueRisk] || 6.5;
   if (readiness === 'good') rpe += 0.3;
   if (readiness === 'fatigued' && workout.fatigueRisk !== 'recovery') rpe -= 0.3;
 
@@ -199,8 +204,8 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
 export function evaluateTrainingBlock(block, athlete, workoutMap) {
   const categoryLabel = getBlockCategoryLabel(block);
 
-  if (block.mode === 'workout' && block.workoutId) {
-    const workout = workoutMap.get(block.workoutId);
+  if (block.mode === 'workout' || block.run) {
+    const workout = resolvePlanWorkout(block, workoutMap);
     if (workout) {
       const est = estimateWorkoutVolumeAndLoad(athlete, workout, block.readiness || 'normal');
       return {
@@ -209,7 +214,7 @@ export function evaluateTrainingBlock(block, athlete, workoutMap) {
         categoryLabel,
         title: workout.name,
         isAssigned: true,
-        mode: 'workout',
+        mode: block.mode,
         workout,
         ...est,
       };

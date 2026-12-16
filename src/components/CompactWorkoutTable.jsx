@@ -338,7 +338,9 @@ export default function CompactWorkoutTable({
                             ? seg.formulaText
                             : seg.unitType === 'hill'
                               ? seg.repTarget
-                              : seg.t400Text}
+                              : seg.sprintView
+                                ? `${seg.unitVal}m ${seg.repTarget}`
+                                : seg.t400Text}
                       </td>
                     )}
 
@@ -348,7 +350,9 @@ export default function CompactWorkoutTable({
                           ? seg.pctMasText
                           : seg.unitType === 'hill'
                             ? '陡坡出力'
-                            : seg.kmText}
+                            : seg.sprintView
+                              ? seg.speedMsText
+                              : seg.kmText}
                       </td>
                     )}
 

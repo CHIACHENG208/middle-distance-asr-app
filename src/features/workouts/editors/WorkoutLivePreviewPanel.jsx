@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy } from 'lucide-react';
+import { getWorkoutGroupIds } from '../../../data/defaultGroups';
 import { copyTextToClipboard } from '../../../utils/clipboardFormatter';
-import { formatV2WorkoutForLine } from '../workoutFormatter';
+import { formatV2WorkoutForLine, listMissingPb } from '../workoutFormatter';
+import { listImpossibleTargets } from '../../../engine/core/sessionInsight';
 import { summarizeWorkoutPlan } from '../workoutModel';
 
 export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], defaultAthlete }) {
@@ -19,6 +21,16 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
     () => formatV2WorkoutForLine(draftWorkout, previewAthlete, { fatigued: simFatigued }),
     [draftWorkout, previewAthlete, simFatigued]
   );
+
+  // 只檢查這份課表適用組別的選手
+  const { missingPb, impossible } = useMemo(() => {
+    const groupIds = getWorkoutGroupIds(draftWorkout);
+    const targets = athletes.filter((a) => groupIds.includes(a.groupId || 'distance'));
+    return {
+      missingPb: listMissingPb(draftWorkout, targets),
+      impossible: listImpossibleTargets(draftWorkout.blocks, targets),
+    };
+  }, [draftWorkout, athletes]);
 
   const handleCopy = async () => {
     await copyTextToClipboard(lineText);
@@ -85,6 +97,22 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
         <div className="flex items-start gap-1.5 rounded-xs border-l-4 border-track bg-track-tint p-2 font-bold text-track">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>PVL 超過青少年 PHV 上限 (112 WU)，請留意生長痛風險。</span>
+        </div>
+      )}
+
+      {missingPb.length > 0 && (
+        <div className="rounded-xs border border-sand/40 bg-sand-tint p-2 text-ink">
+          <div className="font-bold text-sand">{missingPb.length} 人沒有可用的 PB，不會顯示目標秒數</div>
+          <div className="mt-0.5 max-h-20 overflow-y-auto">
+            {missingPb.map((m) => `${m.name}（${m.reason}）`).join('、')}
+          </div>
+        </div>
+      )}
+
+      {impossible.length > 0 && (
+        <div className="rounded-xs border border-track/40 bg-track-tint p-2 text-ink">
+          <div className="font-bold text-track">{impossible.length} 人的目標比自己的最佳還快</div>
+          <div className="mt-0.5">{impossible.map((m) => `${m.name}（${m.distanceM}m）`).join('、')}</div>
         </div>
       )}
 

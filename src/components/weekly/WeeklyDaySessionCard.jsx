@@ -1,5 +1,6 @@
 import React from 'react';
 import { SESSION_LABEL_OPTIONS, updateDaySessionCount } from '../../data/defaultWeeklyPlan';
+import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import WeeklyBlockEditorRow from './WeeklyBlockEditorRow';
 
 const ADD_BLOCK_BUTTONS = [
@@ -14,6 +15,7 @@ export default function WeeklyDaySessionCard({
   dayMeta,
   dayPlan,
   workoutMap,
+  selectedAthletes = [],
   onMutateDay,
   onAddBlock,
   onBlockChange,
@@ -97,7 +99,8 @@ export default function WeeklyDaySessionCard({
                   <WeeklyBlockEditorRow
                     key={blk.id}
                     blk={blk}
-                    selectedWk={blk.mode === 'workout' ? workoutMap.get(blk.workoutId) : null}
+                    selectedWk={resolvePlanWorkout(blk, workoutMap)}
+                    athletes={selectedAthletes}
                     canRemove={slot.blocks.length > 1}
                     onChange={(patch) => onBlockChange(dayIndex, sessionIndex, blockIndex, patch)}
                     onRemove={() => onRemoveBlock(dayIndex, sessionIndex, blockIndex)}

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { CheckSquare, Compass, Link2, Square } from 'lucide-react';
 import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
+import { formatRest } from '../../../engine/core/sessionInsight';
+import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2 } from '../workoutAdapter';
 import {
   resolveGenderSpec,
@@ -93,25 +95,25 @@ export default function V2BlockCardList({
                   <span className="font-bold text-ink">
                     {b.runMode !== 'standard' && b.compoundText
                       ? b.compoundText
-                      : `${b.sets > 1 ? `${b.sets}組×` : ''}${b.reps}×${b.distanceM}m @ ${b.lowPct}–${b.highPct}% ${b.intensityMode}`}
+                      : `${b.sets > 1 ? `${b.sets}組×` : ''}${b.reps}×${b.distanceM}m @ ${b.lowPct}–${b.highPct}${intensityUnit(b.intensityMode, athlete)}`}
                   </span>
                   {runRx && (
-                    <span className="font-scoreboard text-base font-extrabold text-track">
+                    <span className={runRx.isPendingBaseline ? 'font-bold text-sand' : 'font-scoreboard text-base font-extrabold text-track'}>
                       {runRx.repTarget}
                     </span>
                   )}
                 </div>
-                {runRx && (
+                {runRx && !runRx.isPendingBaseline && (
                   <div className="font-mono text-[0.6875rem] text-muted">
                     {runRx.sprintView ? (
-                      <>速度 <strong className="text-track">{runRx.speedMsText}</strong></>
+                      <strong className="text-track">{runRx.speedMsText}</strong>
                     ) : (
                       <>200m {runRx.t200Text} ｜ 400m <strong className="text-track">{runRx.t400Text}</strong> ｜ km {runRx.kmText}</>
                     )}
                   </div>
                 )}
                 <div className="text-[0.6875rem] text-muted">
-                  趟休 {b.repRestSec}s{b.sets > 1 ? ` · 組休 ${b.setRestSec}s` : ''}
+                  趟休 {formatRest(b.repRestSec)}{b.sets > 1 ? ` · 組休 ${formatRest(b.setRestSec)}` : ''}
                   {b.isNonMotorized ? ' · 無動力跑步機' : ''}
                 </div>
               </div>

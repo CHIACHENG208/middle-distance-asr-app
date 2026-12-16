@@ -405,10 +405,11 @@ export function dbLogToApp(row) {
     plyoPvl: row.plyo_pvl !== null && row.plyo_pvl !== undefined ? Number(row.plyo_pvl) : undefined,
     sprintHssd90: row.sprint_hssd_90 !== null && row.sprint_hssd_90 !== undefined ? Number(row.sprint_hssd_90) : undefined,
     sprintSel: row.sprint_sel !== null && row.sprint_sel !== undefined ? Number(row.sprint_sel) : undefined,
+    sessionResult: row.session_result || undefined,
   };
 }
 
-export function appLogToDb(athleteId, log, { includeV3Columns = true } = {}) {
+export function appLogToDb(athleteId, log, { includeV3Columns = true, includeSessionResult = true } = {}) {
   const payload = {
     athlete_id: athleteId,
     log_date: log.date || todayTaipei(),
@@ -440,6 +441,7 @@ export function appLogToDb(athleteId, log, { includeV3Columns = true } = {}) {
     if (Number(log.sprintHssd90) > 0) payload.sprint_hssd_90 = Number(log.sprintHssd90);
     if (Number(log.sprintSel) > 0) payload.sprint_sel = Number(log.sprintSel);
   }
+  if (includeSessionResult && log.sessionResult) payload.session_result = log.sessionResult;
   if (log.externalId) payload.external_id = log.externalId;
   return payload;
 }
@@ -857,8 +859,13 @@ export async function addTrainingLog(athleteId, logPayload) {
     .insert(dbRow)
     .select()
     .single();
+  // 資料庫還沒有 session_result 欄位時，先存其餘內容，不讓整筆回報失敗
+  if (error && isSchemaMissingError(error) && logPayload.log_date === undefined && dbRow.session_result) {
+    const row = appLogToDb(athleteId, logPayload, { includeSessionResult: false });
+    ({ data, error } = await supabase.from('training_logs').insert(row).select().single());
+  }
   if (error && isSchemaMissingError(error) && logPayload.log_date === undefined) {
-    const fallbackRow = appLogToDb(athleteId, logPayload, { includeV3Columns: false });
+    const fallbackRow = appLogToDb(athleteId, logPayload, { includeV3Columns: false, includeSessionResult: false });
     ({ data, error } = await supabase.from('training_logs').insert(fallbackRow).select().single());
   }
   if (error) throw error;

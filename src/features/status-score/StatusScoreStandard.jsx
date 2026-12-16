@@ -219,7 +219,7 @@ function StandardBody() {
           )}
         />
         <p className="text-xs leading-relaxed text-muted">
-          信心只表示資料夠不夠，不是準確率。課表目前還沒有預定趟數與預期強度，「{DOMAIN_LABELS.B}」無法計分，所以現在最高只會到「中」。
+          信心只表示資料夠不夠，不是準確率。要到「高」，近 4 天內要有對應課表的練後回報，並填完成趟數；只有練前問卷時最高到「中」。
         </p>
       </Block>
 

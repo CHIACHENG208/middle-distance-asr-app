@@ -1,0 +1,85 @@
+import { formatRest } from '../../engine/core/sessionInsight';
+import { PACE_LIMITS, SESSION_RULES_VERSION, SESSION_TYPES, SOURCES, SUPPORT_RULES } from '../../engine/core/sessionRules';
+
+const CONDITIONS = {
+  acceleration: '60m 以內，該距離最佳的 95% 以上',
+  max_velocity: '60m 以內，MSS 的 95% 以上（飛躍跑）',
+  sprint_endurance: '60–150m，最佳的 95% 以上',
+  speed_endurance: '50–150m，最佳的 88–95%',
+  lactate_production: `150m 以上，比 ${PACE_LIMITS.production}m 比賽配速快；短跑組 88% 以上也算`,
+  lactate_tolerance: `介於 ${PACE_LIMITS.production}m 與 ${PACE_LIMITS.tolerance}m 比賽配速`,
+  vo2max: `介於 ${PACE_LIMITS.tolerance}m 與 ${PACE_LIMITS.vo2max}m 比賽配速`,
+  threshold: '約 MAS 的 78–88%',
+  intensive_tempo: '短跑組，最佳的 75–88%',
+  tempo: '短跑組，最佳的 60–75%',
+  easy: '比上面都慢',
+};
+const range = ([a, b], fmt = (x) => x) => (a === b ? fmt(a) : `${fmt(a)}–${fmt(b)}`);
+
+/** 名詞說明：課表怎麼判讀、休息怎麼算、哪些有依據 */
+export default function SessionRulesStandard() {
+  return (
+    <details id="session-rules" className="field-sheet overflow-hidden text-xs text-ink">
+      <summary className="cursor-pointer bg-paper px-4 py-3 text-sm font-bold">課表判讀與恢復建議：規則與依據</summary>
+      <div className="space-y-4 p-4 leading-relaxed">
+        <p>
+          系統先算出單趟速度，再看兩件事：是該距離最佳的幾 %，以及相當於幾公尺的比賽配速。接著判斷在練什麼，帶入休息時間。
+          教練改過的欄位一律以教練為準。
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left">
+            <thead>
+              <tr className="border-b border-line text-muted">
+                {['類型', '判斷條件', '趟休', '趟休怎麼取值', '單次總量', '下次高強度', '預期強度'].map((h) => (
+                  <th key={h} className="py-1.5 pr-3 font-bold">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(SESSION_TYPES).map(([id, t]) => (
+                <tr key={id} className="border-b border-line align-top">
+                  <td className="py-1.5 pr-3 font-bold">{t.label}</td>
+                  <td className="py-1.5 pr-3">{CONDITIONS[id]}</td>
+                  <td className="whitespace-nowrap py-1.5 pr-3">{range(t.rest, formatRest)}</td>
+                  <td className="py-1.5 pr-3">{t.restRule}</td>
+                  <td className="whitespace-nowrap py-1.5 pr-3">
+                    {t.volume ? `${range(t.volume.range)} ${t.volume.unit === 'min' ? '分鐘' : 'm'}` : '—'}
+                  </td>
+                  <td className="whitespace-nowrap py-1.5 pr-3">{range(t.hours)} 小時</td>
+                  <td className="py-1.5 pr-3">{t.rpe}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>總量超過範圍中段時，下次高強度課取較長的時數，預期強度加 1；低於範圍時減 1。</li>
+          <li>
+            同一堂有重訓或跳躍時，取需要較久的：
+            {Object.values(SUPPORT_RULES).map((r) => `${r.label} ${r.hours} 小時`).join('、')}。
+          </li>
+          <li>80m 以內用 100m 或 200m PB 設定時，起跑加速佔比大，不換算秒數，改看「比當天最快慢 3% 就停」。</li>
+          <li>15 歲左右男生的趟間恢復和成人相近，所以不因年紀小縮短休息。</li>
+        </ul>
+        <div>
+          <h4 className="font-bold">哪些有依據，哪些是設計值</h4>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              取自文獻：多數趟休、單次總量與時數的範圍。對象多為成人菁英，國中生請從範圍前半開始。
+            </li>
+            <li>
+              設計值：在範圍內取哪個值、類型的分界、強節奏跑與輕鬆跑的範圍、無氧與最大攝氧量課的 48 小時、預期強度，以及 1500m 以上的速度衰退。
+            </li>
+            <li>選手沒有兩項以上 PB 時，「是最佳的幾 %」只是估計。</li>
+          </ul>
+        </div>
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+          {Object.values(SOURCES).map((s) => (
+            <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{s.label}</a>
+          ))}
+        </div>
+        <p className="text-muted">版本 {SESSION_RULES_VERSION}。這是排課參考，不是醫療判斷。</p>
+      </div>
+    </details>
+  );
+}
