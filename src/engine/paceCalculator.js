@@ -1,6 +1,7 @@
 import { computeAthleteMetrics, fatigueAdjustReps } from './physiology';
 import { NON_PACE_MODES, computeDisciplineSegment } from './disciplines';
 import { planTissueAdjustments } from './core/tissueRules';
+import { resolvePbMode } from './core/pbIntensity';
 import { todayTaipei } from '../utils/taipeiDate';
 
 export { NON_PACE_MODES };
@@ -105,7 +106,7 @@ function applyTissueToStructure(workout, structureInfo, tissue) {
 export function calculateWorkoutPrescription(athlete, workout, readiness = 'normal', context = {}) {
   const metrics = computeAthleteMetrics(athlete);
   const segments = (workout.segments || []).map((seg) => calculateSegment(metrics, seg, athlete));
-  const tissue = planTissueAdjustments(workout, {
+  const tissue = planTissueAdjustments({ ...workout, segments: (workout.segments || []).map((s) => ({ ...s, mode: resolvePbMode(s.mode, athlete) })) }, {
     injuryStatus: athlete?.injuryStatus,
     painSites: context.painSites,
     rtpStage: athlete?.specialtyMetrics?.rtp?.stage,

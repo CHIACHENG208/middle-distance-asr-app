@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { DAYS_OF_WEEK, getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
+import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { computeWeeklyAnalytics } from '../../engine/analyticsEngine';
 import {
   copyTextToClipboard,
@@ -322,6 +323,11 @@ export default function WeeklyAudiencePreview({
                                       </div>
                                     ) : (
                                       <div className="font-mono text-[0.625rem] text-muted num-precision">
+                                        {needsRepTarget(seg) && (
+                                          <strong className="block text-track">
+                                            單趟 {seg.unitVal}m {seg.repTarget}
+                                          </strong>
+                                        )}
                                         200m {seg.t200Text} ·{' '}
                                         <strong className="text-track">
                                           400m {seg.t400Text}

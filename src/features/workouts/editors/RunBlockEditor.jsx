@@ -1,5 +1,20 @@
+import {
+  MAIN_PB_MODE,
+  PB_DEFAULT_RANGE,
+  PB_MODE_OPTIONS,
+  isPbMode,
+} from '../../../engine/core/pbIntensity';
+
 export default function RunBlockEditor({ block, onChange }) {
   const patch = (partial) => onChange({ ...block, ...partial });
+  const pbMode = isPbMode(block.intensityMode);
+  const pbDistance = pbMode && block.intensityMode !== MAIN_PB_MODE ? parseInt(block.intensityMode.slice(3), 10) : 0;
+
+  // 從 MAS 等基準換成 PB 時，原本超過 100% 的預設值會變成比 PB 還快，改用 85–90%
+  const changeMode = (mode) => {
+    const reset = isPbMode(mode) && !pbMode && Number(block.highPct) > 100;
+    patch({ intensityMode: mode, ...(reset ? PB_DEFAULT_RANGE : {}) });
+  };
 
   return (
     <div className="space-y-3 text-xs num-precision">
@@ -109,19 +124,28 @@ export default function RunBlockEditor({ block, onChange }) {
         </label>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <label className="space-y-1">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <label className="col-span-2 sm:col-span-1 space-y-1">
           <span className="text-muted">強度基準</span>
           <select
             value={block.intensityMode}
-            onChange={(e) => patch({ intensityMode: e.target.value })}
+            onChange={(e) => changeMode(e.target.value)}
             className="h-9 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink"
           >
-            <option value="MAS">% MAS（有氧速度）</option>
-            <option value="ASR">% ASR（無氧儲備）</option>
-            <option value="MSS">% MSS（極速衝刺）</option>
-            <option value="RP800">% 800m 目標配速</option>
-            <option value="RP1500">% 1500m 目標配速</option>
+            <optgroup label="個人最佳成績（PB）">
+              {PB_MODE_OPTIONS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="測驗與目標配速">
+              <option value="MAS">% MAS（有氧速度）</option>
+              <option value="ASR">% ASR（無氧儲備）</option>
+              <option value="MSS">% MSS（極速衝刺）</option>
+              <option value="RP800">% 800m 目標配速</option>
+              <option value="RP1500">% 1500m 目標配速</option>
+            </optgroup>
           </select>
         </label>
         <label className="space-y-1">
@@ -143,6 +167,18 @@ export default function RunBlockEditor({ block, onChange }) {
           />
         </label>
       </div>
+
+      {pbMode && (
+        <div className="space-y-1 text-[0.6875rem] text-muted">
+          <p>百分比指速度。例：800m PB 2:20，以 90% 跑 400m = 70 秒 ÷ 0.9 = 77.8 秒。</p>
+          {Number(block.highPct) > 100 && <p className="font-bold text-sand">上限超過 100%，目標會比 PB 還快。</p>}
+          {pbDistance > 0 && Number(block.distanceM) > pbDistance && (
+            <p className="font-bold text-sand">
+              單趟 {block.distanceM}m 比 PB 距離長，換算出的秒數會偏快，建議改選較長距離的 PB。
+            </p>
+          )}
+        </div>
+      )}
 
       <input
         type="text"

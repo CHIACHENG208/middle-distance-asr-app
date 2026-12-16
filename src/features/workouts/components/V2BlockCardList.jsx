@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CheckSquare, Compass, Link2, Square } from 'lucide-react';
 import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
+import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2 } from '../workoutAdapter';
 import {
   resolveGenderSpec,
@@ -93,15 +94,15 @@ export default function V2BlockCardList({
                   <span className="font-bold text-ink">
                     {b.runMode !== 'standard' && b.compoundText
                       ? b.compoundText
-                      : `${b.sets > 1 ? `${b.sets}組×` : ''}${b.reps}×${b.distanceM}m @ ${b.lowPct}–${b.highPct}% ${b.intensityMode}`}
+                      : `${b.sets > 1 ? `${b.sets}組×` : ''}${b.reps}×${b.distanceM}m @ ${b.lowPct}–${b.highPct}${intensityUnit(b.intensityMode, athlete)}`}
                   </span>
                   {runRx && (
-                    <span className="font-scoreboard text-base font-extrabold text-track">
+                    <span className={runRx.isPendingBaseline ? 'font-bold text-sand' : 'font-scoreboard text-base font-extrabold text-track'}>
                       {runRx.repTarget}
                     </span>
                   )}
                 </div>
-                {runRx && (
+                {runRx && !runRx.isPendingBaseline && (
                   <div className="font-mono text-[0.6875rem] text-muted">
                     {runRx.sprintView ? (
                       <>速度 <strong className="text-track">{runRx.speedMsText}</strong></>
