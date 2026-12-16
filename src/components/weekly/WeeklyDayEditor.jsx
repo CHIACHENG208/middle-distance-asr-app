@@ -239,6 +239,7 @@ export default function WeeklyDayEditor({
               dayMeta={DAYS_OF_WEEK[dayIndex]}
               dayPlan={draftPlan.days[dayIndex]}
               workoutMap={workoutMap}
+              selectedAthletes={selectedAthletes}
               onMutateDay={mutateDay}
               onAddBlock={handleAddBlock}
               onBlockChange={handleBlockChange}

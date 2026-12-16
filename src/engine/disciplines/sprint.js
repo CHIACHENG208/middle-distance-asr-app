@@ -227,18 +227,21 @@ export function computeSprintSegmentTarget(metrics, segment, athlete = null) {
 
 /**
  * #5：短跑選手看「單趟秒數＋速度（m/s）」，不看每公里配速或 400m 分段。
- * 只套用在 ≤ 300 m 的距離型區段；更長的（例如 600m 速耐）維持原本顯示。
+ * 套用在 ≤ 600 m 的距離型區段；超過 300m 時另附每 100m 秒數。
  */
 export function toSprintView(rx, segment = {}) {
-  if (!rx || rx.pending || !(Number(rx.vLo) > 0)) return rx;
-  const isShortDist = segment.unitType === 'dist' && Number(segment.unitVal) > 0 && Number(segment.unitVal) <= 300;
+  if (!rx || rx.pending || rx.sprintView || !(Number(rx.vLo) > 0)) return rx;
+  const isShortDist = segment.unitType === 'dist' && Number(segment.unitVal) > 0 && Number(segment.unitVal) <= 600;
   if (!isShortDist) return rx;
   const lo = Number(rx.vLo).toFixed(2);
   const hi = Number(rx.vHi).toFixed(2);
   return {
     ...rx,
     sprintView: true,
-    speedMsText: lo === hi ? `${hi} m/s` : `${lo}–${hi} m/s`,
+    speedMsText: [
+      lo === hi ? `${hi} m/s` : `${lo}–${hi} m/s`,
+      Number(segment.unitVal) > 300 ? `每 100m ${(100 / rx.vHi).toFixed(1)}–${(100 / rx.vLo).toFixed(1)} 秒` : '',
+    ].filter(Boolean).join('｜'),
   };
 }
 

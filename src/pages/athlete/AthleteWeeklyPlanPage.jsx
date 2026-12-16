@@ -11,6 +11,8 @@ import {
   formatWeekRangeLabel,
   getWeekStartMonday,
 } from '../../utils/weeklySheetsEngine';
+import PaceSummary from '../../features/workouts/components/PaceSummary';
+import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { useApp } from '../../contexts/AppContext';
 import { useCopy } from '../../features/site-copy/useCopy';
@@ -168,7 +170,7 @@ export default function AthleteWeeklyPlanPage() {
                 <div className="space-y-2.5">
                   {(slot.blocks || []).map((blk) => {
                     const catLabel = getBlockCategoryLabel(blk);
-                    const workout = blk.mode === 'workout' ? workoutMap.get(blk.workoutId) : null;
+                    const workout = resolvePlanWorkout(blk, workoutMap);
                     const rx = workout
                       ? calculateWorkoutPrescription(
                           currentAthlete,
@@ -241,6 +243,8 @@ export default function AthleteWeeklyPlanPage() {
                               <div className="font-mono text-xs font-bold text-track">
                                 {rx.primarySegment.repTarget}
                               </div>
+                            ) : rx.primarySegment.sprintView ? (
+                              <PaceSummary seg={rx.primarySegment} large />
                             ) : (
                               <div className="space-y-1.5">
                                 {needsRepTarget(rx.primarySegment) && (

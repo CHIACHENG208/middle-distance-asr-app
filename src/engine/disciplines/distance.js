@@ -1,6 +1,7 @@
 import { fmtPaceKm, fmtTime } from '../physiology';
 import { BASELINE_NAMES, PENDING_LABEL, isUsableSpeed } from '../core/baselineStatus';
-import { intensityUnit, isPbMode, resolvePbSpeed } from '../core/pbIntensity';
+import { intensityUnit, isPbMode, resolvePbMode, resolvePbSpeed } from '../core/pbIntensity';
+import { isStartDominated } from '../core/sessionInsight';
 
 const DISTANCE_MODE_LABELS = {
   MAS: '% MAS',
@@ -138,6 +139,23 @@ export function computeDistanceSegmentTarget(metrics, segment, athlete = null) {
     const dHi = Math.round(vHi * unitVal);
     repTargetLabel = unitVal >= 60 ? `${Math.round(unitVal / 60)} 分鐘目標跑距` : `${unitVal} 秒目標跑距`;
     repTarget = dLo === dHi ? `${dLo} m` : `${dLo}–${dHi} m`;
+  } else if (pb && unitType === 'dist' && isStartDominated(resolvePbMode(mode, athlete), unitVal)) {
+    // 80m 以內起跑加速佔比大，用 100m 平均速度換算會比實際能跑的快，所以不給秒數
+    return {
+      ...buildPendingPaceSegment(metrics, segment, [], { athlete }),
+      isPendingBaseline: false,
+      pendingReason: '',
+      vLo,
+      vHi,
+      pctMasText: `PB ${pb.markText}`,
+      pctAsrText: '含起跑加速，不換算秒數',
+      repTargetLabel: '執行方式',
+      repTarget: highPct >= 0.95 ? '全力跑' : `${Math.round(highPct * 100)}% 力跑`,
+      sprintView: true,
+      effortOnly: true,
+      speedMsText: highPct >= 0.95 ? '比當天最快慢 3% 就停' : '動作放鬆，不計秒',
+      ...Object.fromEntries(['t200Fast', 't200Slow', 't200Text', 't400Fast', 't400Slow', 't400Text', 'kmFast', 'kmSlow', 'kmText'].map((k) => [k, '--'])),
+    };
   } else if (unitType === 'dist' && unitVal > 0) {
     const tf = fmtTime(unitVal / vHi);
     const ts = fmtTime(unitVal / vLo);

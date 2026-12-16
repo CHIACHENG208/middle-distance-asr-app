@@ -210,7 +210,7 @@ export default function WorkoutDetailModal({
 
                   {seg.sprintView && (
                     <div className="p-2.5 rounded-xs bg-track text-white text-center num-precision">
-                      <div className="font-mono text-[0.6875rem] font-medium text-white/85">目標速度</div>
+                      <div className="font-mono text-[0.6875rem] font-medium text-white/85">{seg.effortOnly ? '停課線' : '目標速度'}</div>
                       <div className="font-scoreboard text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight">{seg.speedMsText}</div>
                     </div>
                   )}

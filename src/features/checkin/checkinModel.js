@@ -13,6 +13,9 @@ export function createDraft({ athlete, today }) {
   return {
     date: today,
     title: '',
+    sessionPlanKey: '',
+    completedReps: null,
+    incompleteReason: null,
     durationMin: '',
     distanceKm: '',
     avgHr: '',

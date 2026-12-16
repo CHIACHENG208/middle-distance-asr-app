@@ -1,18 +1,23 @@
+import RunInsight from '../../session-plan/RunInsight';
+import { analyzeBlock } from '../../../engine/core/sessionInsight';
 import {
-  MAIN_PB_MODE,
   PB_DEFAULT_RANGE,
   PB_MODE_OPTIONS,
   isPbMode,
 } from '../../../engine/core/pbIntensity';
 
-export default function RunBlockEditor({ block, onChange }) {
-  const patch = (partial) => onChange({ ...block, ...partial });
+export default function RunBlockEditor({ block, onChange, context = {} }) {
+  const patch = (partial) => onChange({ ...block, pristine: false, ...partial });
+  // 教練改了休息時間，就不再自動更新
+  const patchRest = (partial) => patch({ ...partial, restAuto: false });
   const pbMode = isPbMode(block.intensityMode);
-  const pbDistance = pbMode && block.intensityMode !== MAIN_PB_MODE ? parseInt(block.intensityMode.slice(3), 10) : 0;
+  const insight = analyzeBlock(block, context);
 
-  // 從 MAS 等基準換成 PB 時，原本超過 100% 的預設值會變成比 PB 還快，改用 85–90%
+  // 從 MAS 等基準換成 PB 時，若原本的百分比會比該距離的最佳還快，改用 85–90%
   const changeMode = (mode) => {
-    const reset = isPbMode(mode) && !pbMode && Number(block.highPct) > 100;
+    const reset = 
+      isPbMode(mode) && !pbMode && Number(block.highPct) > 100 &&
+      (analyzeBlock({ ...block, intensityMode: mode }, context)?.relHigh ?? 2) > 1;
     patch({ intensityMode: mode, ...(reset ? PB_DEFAULT_RANGE : {}) });
   };
 
@@ -107,7 +112,7 @@ export default function RunBlockEditor({ block, onChange }) {
             min="0"
             step="5"
             value={block.repRestSec}
-            onChange={(e) => patch({ repRestSec: Math.max(0, Number(e.target.value) || 0) })}
+            onChange={(e) => patchRest({ repRestSec: Math.max(0, Number(e.target.value) || 0) })}
             className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono text-ink"
           />
         </label>
@@ -118,7 +123,7 @@ export default function RunBlockEditor({ block, onChange }) {
             min="0"
             step="15"
             value={block.setRestSec}
-            onChange={(e) => patch({ setRestSec: Math.max(0, Number(e.target.value) || 0) })}
+            onChange={(e) => patchRest({ setRestSec: Math.max(0, Number(e.target.value) || 0) })}
             className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono text-ink"
           />
         </label>
@@ -169,16 +174,12 @@ export default function RunBlockEditor({ block, onChange }) {
       </div>
 
       {pbMode && (
-        <div className="space-y-1 text-[0.6875rem] text-muted">
-          <p>百分比指速度。例：800m PB 2:20，以 90% 跑 400m = 70 秒 ÷ 0.9 = 77.8 秒。</p>
-          {Number(block.highPct) > 100 && <p className="font-bold text-sand">上限超過 100%，目標會比 PB 還快。</p>}
-          {pbDistance > 0 && Number(block.distanceM) > pbDistance && (
-            <p className="font-bold text-sand">
-              單趟 {block.distanceM}m 比 PB 距離長，換算出的秒數會偏快，建議改選較長距離的 PB。
-            </p>
-          )}
-        </div>
+        <p className="text-[0.6875rem] text-muted">
+          百分比指速度，單趟距離可以和 PB 不同。例：400m PB 60 秒，以 95% 跑 200m = 30 秒 ÷ 0.95 = 31.6 秒。
+        </p>
       )}
+
+      <RunInsight insight={insight} block={block} onUseSuggestion={() => patch({ restAuto: true })} />
 
       <input
         type="text"

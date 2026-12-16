@@ -1,4 +1,6 @@
 import React from 'react';
+import PaceSummary from '../../features/workouts/components/PaceSummary';
+import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
 import { computeAthleteMetrics } from '../../engine/physiology';
 import { fmtSpeedValue } from '../../engine/core/baselineStatus';
@@ -79,8 +81,11 @@ export default function WeeklyCompareTable({
                           </div>
                         )}
                       </>
+                    ) : seg.sprintView ? (
+                      <PaceSummary seg={seg} />
                     ) : (
                       <>
+                        {needsRepTarget(seg) && <div className="font-extrabold text-track">單趟 {seg.unitVal}m {seg.repTarget}</div>}
                         <div className="font-extrabold text-track">400m {seg.t400Text}</div>
                         <div className="text-[0.6875rem] text-muted">
                           200m {seg.t200Text} ｜ {seg.kmText}

@@ -7,6 +7,9 @@ import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { normalizeWorkoutToV2 } from '../workouts/workoutAdapter';
 import { summarizeWorkoutPlan } from '../workouts/workoutModel';
+import { dayPlansOf, resolvePlanWorkout } from '../workouts/planBlocks';
+import { buildSessionResult } from './sessionResult';
+import SessionResultSection from './sections/SessionResultSection';
 import { insertPainEntries } from '../../services/athleteSelfService';
 import { useAthleteGear } from '../gear/useAthleteGear';
 import { buildShoeOptions, mergeGearList } from '../gear/gearModel';
@@ -67,7 +70,7 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
     let plannedMinutes = 0;
     for (const s of dayPlan.sessions || []) {
       for (const b of s.blocks || []) {
-        const wk = b.mode === 'workout' ? wkMap.get(b.workoutId) : null;
+        const wk = resolvePlanWorkout(b, wkMap);
         if (!wk) {
           plannedMinutes += Number(b.durationMin) || 0;
           continue;
@@ -80,6 +83,14 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
     }
     return { plannedPvl, plannedHssd90, plannedMinutes: Math.round(plannedMinutes) };
   }, [athlete?.id, getAthleteWeeklySheet, workouts]);
+
+  // 回報日期那天的主課計畫；改日期就換成那一天
+  const sessionPlans = useMemo(() => {
+    if (!athlete?.id || !getAthleteWeeklySheet) return [];
+    const sheet = getAthleteWeeklySheet(athlete.id, getWeekStartMonday(draft.date));
+    const dayIndex = (new Date(`${draft.date}T12:00:00Z`).getUTCDay() + 6) % 7;
+    return dayPlansOf(sheet?.payload?.days?.[dayIndex], new Map((workouts || []).map((w) => [w.id, w])), athlete);
+  }, [athlete, getAthleteWeeklySheet, workouts, draft.date]);
 
   useEffect(() => {
     return () => {
@@ -107,7 +118,10 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
         await insertPainEntries(athlete.id, draft.date, draft.painEntries);
       }
       window.__MDJH_FORM_DIRTY__ = false;
-      await submitAthleteCheckin(athlete.id, buildPayload({ draft, groupId, shoeChoices, external }));
+      await submitAthleteCheckin(athlete.id, {
+        ...buildPayload({ draft, groupId, shoeChoices, external }),
+        sessionResult: buildSessionResult(sessionPlans, draft),
+      });
       // G1：回到今日頁時顯示「回報後得到什麼」的即時回饋
       navigate('/athlete/today', { state: { justCheckedIn: true, hadPain: draft.hasPain === true } });
     } catch (err) {
@@ -128,6 +142,7 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           showErrors={showErrors}
           plannedMinutes={plannedExternalRef?.plannedMinutes || 0}
         />
+        <SessionResultSection plans={sessionPlans} draft={draft} patch={patch} />
         <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
         <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
         <ExternalLoadSection

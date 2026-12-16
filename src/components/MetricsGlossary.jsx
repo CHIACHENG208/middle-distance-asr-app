@@ -6,6 +6,7 @@ import {
   METRICS_CATALOG,
 } from '../data/metricsCatalog';
 import { computeFullAthleteAnalytics } from '../engine/metricsEngine';
+import SessionRulesStandard from '../features/session-plan/SessionRulesStandard';
 import { TrackMasthead } from './ui/TrackPrimitives';
 
 const STATUS_BADGE = {
@@ -17,7 +18,8 @@ const STATUS_BADGE = {
 
 const DISCIPLINE_ORDER = ['distance', 'sprint', 'jumps', 'strength', 'common', 'safety'];
 
-export default function MetricsGlossary({ athlete, thresholds = {} }) {
+// showSessionRules：排課規則只給教練端
+export default function MetricsGlossary({ athlete, thresholds = {}, showSessionRules = false }) {
   const [selectedDiscipline, setSelectedDiscipline] = useState('all');
   const [selectedCat, setSelectedCat] = useState('all');
   const [query, setQuery] = useState('');
@@ -84,6 +86,7 @@ export default function MetricsGlossary({ athlete, thresholds = {} }) {
           </div>
         }
       />
+      {showSessionRules && <SessionRulesStandard />}
 
       <div className="field-sheet p-4 space-y-3">
         <div className="relative">

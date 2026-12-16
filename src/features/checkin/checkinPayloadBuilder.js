@@ -118,6 +118,7 @@ export function buildAthleteCheckinMutation(target, payload) {
     hooperSleep,
     hooperFatigue,
     hooperStress,
+    sessionResult: payload.sessionResult || undefined,
     plyoPvl: Number(payload.plyoPvl) > 0 ? Number(payload.plyoPvl) : undefined,
     sprintHssd90: Number(payload.sprintHssd90) > 0 ? Number(payload.sprintHssd90) : undefined,
     sprintSel: Number(payload.sprintSel) > 0 ? Number(payload.sprintSel) : undefined,

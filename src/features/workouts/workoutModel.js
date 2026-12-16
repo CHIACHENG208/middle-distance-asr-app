@@ -20,7 +20,7 @@ export const FATIGUE_RULE_OPTIONS = [
   { id: 'skip_on_red', label: '紅燈疲勞日略過此區塊' },
 ];
 
-export function createEmptyBlock(type) {
+export function createEmptyBlock(type, { sprint = false } = {}) {
   const id = `blk-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
   if (type === 'run') {
     return {
@@ -29,14 +29,15 @@ export function createEmptyBlock(type) {
       title: '跑步主課表',
       fatigueRule: 'reduce',
       runMode: 'standard', // standard | compound | pyramid
-      distanceM: 400,
+      distanceM: sprint ? 60 : 400,
       sets: 1,
-      reps: 6,
+      reps: sprint ? 5 : 6,
+      restAuto: true, // 趟休、組休依強度自動建議；教練改過就變 false
       repRestSec: 90,
       setRestSec: 180,
-      intensityMode: 'MAS',
-      lowPct: 100,
-      highPct: 105,
+      intensityMode: sprint ? 'PB_100m' : 'MAS',
+      lowPct: sprint ? 95 : 100,
+      highPct: sprint ? 100 : 105,
       fixedSec: '',
       compoundText: '',
       isNonMotorized: false,

@@ -17,6 +17,8 @@ import StrengthBlockEditor from '../features/workouts/editors/StrengthBlockEdito
 import CircuitBlockEditor from '../features/workouts/editors/CircuitBlockEditor';
 import PlyoBlockEditor from '../features/workouts/editors/PlyoBlockEditor';
 import TechBlockEditor from '../features/workouts/editors/TechBlockEditor';
+import SessionPlanFields from '../features/session-plan/SessionPlanFields';
+import { initialManual, resolveAutoPlan, withAutoRest } from '../features/workouts/autoPlan';
 import WorkoutLivePreviewPanel from '../features/workouts/editors/WorkoutLivePreviewPanel';
 
 export default function WorkoutEditorModal({
@@ -33,14 +35,14 @@ export default function WorkoutEditorModal({
   const initialV2 = useMemo(() => (workout ? normalizeWorkoutToV2(workout) : null), [workout]);
 
   const [name, setName] = useState(initialV2?.name || '');
-  const [goal, setGoal] = useState(initialV2?.goal || 'vo2max');
+  // 教練改過的欄位存在 manual，其餘由課表內容自動判讀
+  const [manual, setManual] = useState(() => initialManual(initialV2));
   const [phases, setPhases] = useState(initialV2?.phases || ['SPP']);
   const [groupIds, setGroupIds] = useState(() =>
     initialV2 ? getWorkoutGroupIds(initialV2) : ['distance']
   );
-  const [fatigueRisk, setFatigueRisk] = useState(initialV2?.fatigueRisk || 'moderate');
-  const [blocks, setBlocks] = useState(() =>
-    initialV2?.blocks?.length > 0 ? initialV2.blocks : [createEmptyBlock('run')]
+  const [rawBlocks, setBlocks] = useState(() =>
+    initialV2?.blocks?.length > 0 ? initialV2.blocks : [{ ...createEmptyBlock('run'), pristine: true }]
   );
   const [standardText, setStandardText] = useState(initialV2?.structure?.standardText || '');
   const [rainBackupWorkoutId, setRainBackupWorkoutId] = useState(
@@ -49,10 +51,30 @@ export default function WorkoutEditorModal({
   const [benefits, setBenefits] = useState(initialV2?.benefits || '');
   const [cues, setCues] = useState(initialV2?.cues || '');
   const [mistakes, setMistakes] = useState(initialV2?.mistakes || '');
-  const [recEndurance, setRecEndurance] = useState(
-    initialV2?.recoveryHours?.endurance || '36–48 小時'
-  );
-  const [recSpeed, setRecSpeed] = useState(initialV2?.recoveryHours?.speed || '48–60 小時');
+  const setManualField = (key, value) =>
+    setManual((prev) => {
+      const next = { ...prev };
+      if (value === null) delete next[key];
+      else next[key] = value;
+      return next;
+    });
+
+  const context = useMemo(() => {
+    const targets = athletes.filter((a) => groupIds.includes(a.groupId || 'distance'));
+    return { groupIds, athletes: targets };
+  }, [athletes, groupIds]);
+  const blocks = useMemo(() => rawBlocks.map((b) => withAutoRest(b, context)), [rawBlocks, context]);
+  const { insight, plan } = useMemo(() => resolveAutoPlan(blocks, context, manual), [blocks, context, manual]);
+  const { goal, fatigueRisk, expectedRpe, nextHardHours } = plan;
+
+  const changeGroups = (id) => {
+    const next = groupIds.includes(id) ? groupIds.filter((x) => x !== id) : [...groupIds, id];
+    const resolved = next.length > 0 ? next : [id];
+    setGroupIds(resolved);
+    // 還沒改過的預設區塊，換成該組常用的起始內容（短跑用 PB，不用 MAS）
+    const sprint = resolved.every((g) => g === 'sprint' || g === 'jumps');
+    setBlocks((prev) => prev.map((b) => (b.pristine ? { ...createEmptyBlock('run', { sprint }), id: b.id, pristine: true } : b)));
+  };
   const [mobileTab, setMobileTab] = useState('edit'); // edit | preview
 
   const draftWorkout = useMemo(
@@ -66,13 +88,21 @@ export default function WorkoutEditorModal({
         phases,
         groupIds,
         fatigueRisk,
-        blocks,
+        blocks: blocks.map(({ pristine: _pristine, ...b }) => b),
+        expectedRpe,
+        nextHardHours,
+        typeLabel: insight?.primary?.label || '',
+        manualPlan: manual,
+        restPlanned: true,
         rainBackupWorkoutId,
         structure: { ...(initialV2?.structure || {}), standardText },
         benefits: benefits.trim() || '提升專項體能與目標控制能力。',
         cues: cues.trim() || '維持技術穩定與動作品質。',
         mistakes: mistakes.trim() || '避免過度疲勞下動作代償變形。',
-        recoveryHours: { endurance: recEndurance, speed: recSpeed },
+        recoveryHours: {
+          endurance: nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.endurance || '36–48 小時',
+          speed: nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.speed || '48–60 小時',
+        },
       }),
     [
       initialV2,
@@ -89,8 +119,10 @@ export default function WorkoutEditorModal({
       benefits,
       cues,
       mistakes,
-      recEndurance,
-      recSpeed,
+      expectedRpe,
+      nextHardHours,
+      insight,
+      manual,
     ]
   );
 
@@ -102,17 +134,17 @@ export default function WorkoutEditorModal({
 
   const moveBlock = (idx, dir) => {
     const target = idx + dir;
-    if (target < 0 || target >= blocks.length) return;
-    const next = [...blocks];
+    if (target < 0 || target >= rawBlocks.length) return;
+    const next = [...rawBlocks];
     [next[idx], next[target]] = [next[target], next[idx]];
     setBlocks(next);
   };
 
   const duplicateBlock = (idx) => {
-    const copy = JSON.parse(JSON.stringify(blocks[idx]));
+    const copy = JSON.parse(JSON.stringify(rawBlocks[idx]));
     copy.id = `blk-${Date.now().toString(36)}`;
     copy.title = `${copy.title} (副本)`;
-    const next = [...blocks];
+    const next = [...rawBlocks];
     next.splice(idx + 1, 0, copy);
     setBlocks(next);
   };
@@ -175,7 +207,7 @@ export default function WorkoutEditorModal({
                 </div>
                 <div>
                   <label className="block font-bold text-ink mb-1">訓練系統分類</label>
-                  <select value={goal} onChange={(e) => setGoal(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink">
+                  <select value={goal} onChange={(e) => setManualField('goal', e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink">
                     {GOAL_OPTIONS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
                   </select>
                 </div>
@@ -204,9 +236,7 @@ export default function WorkoutEditorModal({
                       key={g.id}
                       type="button"
                       onClick={() =>
-                        setGroupIds((prev) =>
-                          prev.includes(g.id) ? (prev.length > 1 ? prev.filter((x) => x !== g.id) : prev) : [...prev, g.id]
-                        )
+                        changeGroups(g.id)
                       }
                       className={`px-2 py-1 rounded-xs font-bold border ${groupIds.includes(g.id) ? 'bg-track text-white border-track' : 'bg-paper text-ink border-line'}`}
                     >
@@ -223,7 +253,7 @@ export default function WorkoutEditorModal({
                     <button
                       key={bt.id}
                       type="button"
-                      onClick={() => setBlocks((prev) => [...prev, createEmptyBlock(bt.id)])}
+                      onClick={() => setBlocks((prev) => [...prev, createEmptyBlock(bt.id, { sprint: groupIds.every((g) => g === 'sprint' || g === 'jumps') })])}
                       className="inline-flex h-7 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:border-track"
                     >
                       <Plus className="h-3 w-3 text-track" />{bt.label}
@@ -288,7 +318,7 @@ export default function WorkoutEditorModal({
                       </div>
                     </div>
 
-                    {b.type === 'run' && <RunBlockEditor block={b} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
+                    {b.type === 'run' && <RunBlockEditor block={b} context={context} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
                     {b.type === 'strength' && <StrengthBlockEditor block={b} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
                     {b.type === 'circuit' && <CircuitBlockEditor block={b} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
                     {b.type === 'plyo' && <PlyoBlockEditor block={b} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
@@ -297,10 +327,12 @@ export default function WorkoutEditorModal({
                 ))}
               </div>
 
+              <SessionPlanFields insight={insight} plan={plan} manual={manual} onChange={setManualField} />
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                 <div>
                   <label className="block font-bold text-muted mb-1">負荷等級</label>
-                  <select value={fatigueRisk} onChange={(e) => setFatigueRisk(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line bg-paper text-ink">
+                  <select value={fatigueRisk} onChange={(e) => setManualField('fatigueRisk', e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line bg-paper text-ink">
                     <option value="recovery">恢復級</option>
                     <option value="low">低負荷</option>
                     <option value="moderate">中負荷</option>
