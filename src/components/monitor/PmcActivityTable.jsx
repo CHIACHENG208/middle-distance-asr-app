@@ -61,13 +61,14 @@ export default function PmcActivityTable({
                       <div className="font-bold text-ink">{row.note}</div>
                       <div className="text-[0.6875rem] text-muted">
                         {row.source || '手動登錄'}
+                        {row.mergedLogIds?.length ? `＋手錶 ${row.mergedLogIds.length} 筆（已合併）` : ''}
                         {shoe ? ` · ${shoe.name}` : ''}
                         {row.tempC !== undefined ? ` · ${row.tempC}°C` : ''}
                       </div>
                     </td>
                     <td className="py-2.5 px-2 whitespace-nowrap font-mono">
                       <div className="font-bold text-ink">
-                        {row.distanceKm ? `${row.distanceKm} km` : '--'} / {row.durationMin}m
+                        {row.distanceKm ? `${row.distanceKm} km` : '--'} / {row.durationMin ?? '--'}m
                       </div>
                       <div className="text-[0.6875rem] text-muted">{paceText}</div>
                     </td>
@@ -88,7 +89,7 @@ export default function PmcActivityTable({
                     </td>
                     <td className="py-2.5 px-2 whitespace-nowrap font-mono">
                       <span className="font-bold text-track">{row.trimp}</span> /{' '}
-                      <span>{row.srpeLoad}</span>
+                      <span title={row.srpeLoad === null ? '沒有回報強度' : undefined}>{row.srpeLoad ?? '缺強度'}</span>
                     </td>
                     <td className="py-2.5 px-2 whitespace-nowrap font-mono">
                       {row.ctl} /{' '}

@@ -15,6 +15,7 @@
  * 資料可信度（B3）：依近 14 天回報天數與負荷資料天數分高／中／低；低時標示「僅供參考」。
  */
 import { addDaysToDateKey } from '../../utils/taipeiDate';
+import { MIN_RPE_COVERAGE } from './sessionMerge';
 
 export const DAILY_ACTIONS = {
   refer: { label: '停止跑跳，轉介防護員', tone: 'red', rank: 5 },
@@ -35,11 +36,25 @@ function recentLogDays(trainingLog = [], todayKey, days) {
   return set.size;
 }
 
+const hasAnswer = (l) =>
+  [l?.cr10, l?.hooperSleep, l?.hooperFatigue, l?.hooperStress].some((v) => v !== null && v !== undefined);
+
+/** 只算選手真的有回答的紀錄；單純手錶同步不算回報 */
+function reportsOnly(trainingLog) {
+  return (Array.isArray(trainingLog) ? trainingLog : []).filter(hasAnswer);
+}
+
+export function hasRecentReport(trainingLog, todayKey, days = 3) {
+  return recentLogDays(reportsOnly(trainingLog), todayKey, days) > 0;
+}
+
 export function assessDataConfidence({ trainingLog = [], pmc = {}, todayKey }) {
-  const reported14 = recentLogDays(trainingLog, todayKey, 14);
+  const reported14 = recentLogDays(reportsOnly(trainingLog), todayKey, 14);
   const loadDays = Number(pmc?.daysOfData) || 0;
   let level = 'low';
-  if (reported14 >= 10 && loadDays >= 28) level = 'high';
+  const coverage = pmc?.rpeCoverage?.ratio;
+  const coverageOk = coverage === undefined || coverage >= MIN_RPE_COVERAGE;
+  if (reported14 >= 10 && loadDays >= 28 && coverageOk) level = 'high';
   else if (reported14 >= 5) level = 'medium';
   const label = { high: '資料充足', medium: '資料尚可', low: '資料不足' }[level];
   return {
@@ -47,7 +62,9 @@ export function assessDataConfidence({ trainingLog = [], pmc = {}, todayKey }) {
     label,
     reported14,
     loadDays,
-    detail: `近 14 天回報 ${reported14} 天｜負荷資料 ${loadDays} 天`,
+    detail: `近 14 天回報 ${reported14} 天｜負荷資料 ${loadDays} 天${
+      Number.isFinite(coverage) ? `｜強度回報 ${Math.round(coverage * 100)}%` : ''
+    }`,
   };
 }
 
@@ -70,7 +87,9 @@ export function decideDailyAction(analytics = {}, { todayKey } = {}) {
   const athlete = analytics.athlete || {};
   const pmc = analytics.pmc || {};
   const hrv = analytics.hrv || {};
-  const hooper = analytics.hooper || {};
+  const reportedRecently = hasRecentReport(athlete.trainingLog, todayKey);
+  // 超過 3 天的問卷不代表今天，不拿來觸發減量
+  const hooper = reportedRecently || !athlete.trainingLog?.length ? analytics.hooper || {} : {};
   const orch = analytics.orchestratedReadiness || {};
   const evalObj = analytics.readinessEval || {};
   const confidence = assessDataConfidence({ trainingLog: athlete.trainingLog, pmc, todayKey });
@@ -119,7 +138,7 @@ export function decideDailyAction(analytics = {}, { todayKey } = {}) {
   if (mild.length) return finish('watch', mild);
 
   // 5. 沒有回報
-  if (recentLogDays(athlete.trainingLog, todayKey, 3) === 0 && !hooper.hasData) {
+  if (!reportedRecently && !hooper.hasData) {
     return finish('checkin', ['近 3 天沒有回報，無法判斷狀態']);
   }
 

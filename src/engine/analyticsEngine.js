@@ -7,6 +7,7 @@ import {
   getBlockCategoryLabel,
   normalizeWeeklyPlan,
 } from '../data/defaultWeeklyPlan';
+import { mergeTrainingSessions } from './core/sessionMerge';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
 /**
@@ -718,7 +719,7 @@ export function computeWeeklyCompliance(
   // 以日期字串做日曆運算；舊寫法以本地午夜解析再用 UTC 格式化，在台北時區會少算週日
   const endStr = addDaysToDateKey(startStr, 6);
 
-  const logs = Array.isArray(trainingLogs) ? trainingLogs : [];
+  const logs = mergeTrainingSessions(trainingLogs); // 同一堂課只算一次（U3）
   const weekLogs = logs.filter((l) => {
     const d = String(l?.date || '').slice(0, 10);
     return d >= startStr && d <= endStr;

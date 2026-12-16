@@ -1,0 +1,81 @@
+import { DOMAIN_LABELS } from '../../../engine/core/statusScore';
+
+const BAND_TONE = {
+  A: 'border-turf/35 bg-turf-tint text-turf',
+  B: 'border-line bg-paper text-ink',
+  C: 'border-sand/45 bg-sand-tint text-sand',
+  D: 'border-track/45 bg-track-tint text-track',
+  PAIN: 'border-track/45 bg-track-tint text-track',
+  STOP: 'border-track bg-track text-white',
+};
+const CONFIDENCE = { high: '高', medium: '中', low: '低' };
+const ANSWER_KEYS = ['fatigue', 'soreness', 'sleep', 'stress'];
+
+// 今日狀態分（試行）：只給教練參考，不影響課表，也不顯示給選手
+export default function TrialScore({ result, missing, input }) {
+  if (!result) return null;
+  const noScore = result.score === null;
+  return (
+    <details className="min-w-[10rem]">
+      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <span
+          className={`inline-flex min-w-[2.5rem] justify-center rounded-xs border px-2 py-1 font-mono text-sm font-extrabold ${
+            BAND_TONE[result.band] || 'border-line bg-paper text-muted'
+          }`}
+        >
+          {result.band === 'STOP' ? '停' : noScore ? '—' : result.score}
+        </span>
+        <div className="mt-0.5 text-[0.6875rem] font-bold text-ink">{noScore && missing && result.band === 'UNKNOWN' ? missing : result.action}</div>
+        <div className="text-[0.6875rem] text-muted underline underline-offset-2">
+          {noScore ? '看原因' : `信心${CONFIDENCE[result.confidence]}，看算法`}
+        </div>
+      </summary>
+      <div className="mt-2 space-y-2 rounded-xs border border-line bg-surface p-2.5 text-[0.6875rem] text-ink">
+        {missing && result.band !== 'STOP' && <div className="font-bold text-track">{missing}，所以不給分</div>}
+        {result.band === 'STOP' && <div className="font-bold text-track">選手勾選了身體警訊，不計分</div>}
+        {result.items.length > 0 && (
+          <table className="w-full">
+            <tbody>
+              {result.items.map((item) => (
+                <tr key={item.key} className="border-b border-line last:border-0">
+                  <td className="py-1 pr-2">
+                    {item.label}
+                    {ANSWER_KEYS.includes(item.key) && input?.morning && (
+                      <span className="text-muted">
+                        {' '}
+                        {input.morning[item.key]} 分
+                        {input.baseline.days >= 14 ? `（平常 ${input.baseline[item.key]}）` : ''}
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-1 text-right font-mono font-bold">
+                    {item.got}/{item.max}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {!noScore && (
+          <div>
+            原始 {result.raw} 分（可得 {result.available} 分換算）
+            {result.caps.map((cap) => (
+              <div key={cap.reason} className={cap.limit < result.raw ? 'font-bold text-track' : 'text-muted'}>
+                上限 {cap.limit}：{cap.reason}
+                {cap.limit < result.raw ? '' : '（原始分數已較低，未動用）'}
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="text-muted">
+          未納入：
+          {Object.entries(DOMAIN_LABELS)
+            .filter(([d]) => !result.domains[d])
+            .map(([, label]) => label)
+            .join('、') || '無'}
+          。個人基線 {input?.baseline?.days ?? 0} 天。{result.version}
+        </div>
+      </div>
+    </details>
+  );
+}

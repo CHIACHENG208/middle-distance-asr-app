@@ -60,7 +60,7 @@ export default function AthleteTodayWorkoutCard({
       ) : (
         <div className="space-y-3">
           {todayPlan.sessions.map((slot) => {
-            const done = isSessionCompleted(currentAthlete.id, todayKey, slot.id);
+            const done = isSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart);
             return (
               <div
                 key={slot.id}
@@ -74,7 +74,7 @@ export default function AthleteTodayWorkoutCard({
                   </span>
                   <button
                     type="button"
-                    onClick={() => toggleSessionCompleted(currentAthlete.id, todayKey, slot.id)}
+                    onClick={() => toggleSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart)}
                     className={`inline-flex items-center gap-1 px-2.5 h-7 rounded-xs text-xs font-bold border transition ${
                       done
                         ? 'bg-turf text-white border-turf'

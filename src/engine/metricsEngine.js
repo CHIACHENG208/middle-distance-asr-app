@@ -8,8 +8,10 @@ import {
 } from './loadEngine';
 import { computeThreeTrackEwma } from './core/ewmaLoad';
 import { unifyLoadRatio } from './core/loadUnification';
-import { decideDailyAction } from './core/dailyAction';
+import { decideDailyAction, hasRecentReport } from './core/dailyAction';
+import { mergeTrainingSessions, summarizeRpeCoverage } from './core/sessionMerge';
 import { orchestrateReadiness } from './core/readinessOrchestrator';
+import { toNumberOrNull } from '../utils/nullableNumber';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
 import { collectMorningReadings, evaluateHrvTrend, evaluateRhr } from './core/hrvMonitor';
@@ -83,11 +85,12 @@ export function normalizeAthleteTelemetry(athlete) {
       strydLssOverride: athlete.biomechanics?.strydLssOverride ?? null,
     },
     subjective: {
-      borg: athlete.subjective?.borg ?? 6,
-      cr10: athlete.subjective?.cr10 ?? 0,
-      durationMin: athlete.subjective?.durationMin ?? 0,
-      doms: athlete.subjective?.doms ?? 1,
-      avgHr: athlete.subjective?.avgHr ?? 0,
+      // 沒回報就是 null，不以「最輕鬆／不痠」代填（U1）
+      borg: athlete.subjective?.borg ?? null,
+      cr10: athlete.subjective?.cr10 ?? null,
+      durationMin: athlete.subjective?.durationMin ?? null,
+      doms: athlete.subjective?.doms ?? null,
+      avgHr: athlete.subjective?.avgHr ?? null,
     },
     hooper: athlete.hooper && typeof athlete.hooper === 'object' ? athlete.hooper : {},
     hasPin: Boolean(athlete.hasPin ?? athlete.has_pin ?? false),
@@ -224,13 +227,14 @@ export function simulatePmc(
   });
 
   const lastEntry = history[history.length - 1];
+  const lastRpeEntry = [...history].reverse().find((h) => h.srpeLoad !== null);
   const latest = {
     ctl: Number(ctl.toFixed(1)),
     atl: Number(atl.toFixed(1)),
     tsb: Number((ctl - atl).toFixed(1)),
     acwr: ctl > 0 ? Number((atl / ctl).toFixed(2)) : 0,
     trimp: lastEntry?.trimp ?? 0,
-    srpeLoad: lastEntry?.srpeLoad ?? 0,
+    srpeLoad: lastRpeEntry?.srpeLoad ?? null,
     effectiveLoad: lastEntry?.effectiveLoad ?? 0,
     loadSource: lastEntry?.loadSource ?? 'sRPE',
   };
@@ -280,7 +284,7 @@ export function simulatePmc(
     acwr: latest.acwr,
     latestTrimp: latest.trimp,
     latestEffectiveLoad: latest.effectiveLoad ?? latest.trimp,
-    latestSrpeLoad: latest.srpeLoad ?? 0,
+    latestSrpeLoad: latest.srpeLoad ?? null,
     loadMode,
     primaryLoadSource,
     hrSessions,
@@ -572,14 +576,19 @@ export function calcBiomechanics(bio, weightKg = 62, heightCm = 176, cpWatts = 3
 // 5. 自覺強度與主觀負荷: Borg 6-20, CR-10, sRPE Load, DOMS
 // ==========================================
 
-export function calcSubjectiveLoad({ borg = 13, cr10 = 5, durationMin = 50, doms = 2, avgHr = 150 }) {
-  const srpeLoad = Math.round((Number(cr10) || 0) * (Number(durationMin) || 0));
+export function calcSubjectiveLoad({ borg = null, cr10 = null, durationMin = null, doms = null, avgHr = null } = {}) {
+  const rpe = toNumberOrNull(cr10);
+  const minutes = toNumberOrNull(durationMin);
+  const srpeLoad = rpe !== null && minutes !== null ? Math.round(rpe * minutes) : null;
   const borgEstHr = Math.round((Number(borg) || 6) * 10);
   const hrBorgMismatch = Number(borg) >= 16 && Number(avgHr) > 0 && borgEstHr - Number(avgHr) >= 20;
 
   let domsStatus = 'green';
   let domsLabel = '正常微痠適應 (1–2)';
-  if (doms >= 4) {
+  if (toNumberOrNull(doms) === null) {
+    domsStatus = 'pending';
+    domsLabel = '未回報';
+  } else if (doms >= 4) {
     domsStatus = 'red';
     domsLabel = '高度痠痛警戒 (4–5)：避免衝刺與增強式跳躍';
   } else if (doms === 3) {
@@ -589,22 +598,25 @@ export function calcSubjectiveLoad({ borg = 13, cr10 = 5, durationMin = 50, doms
 
   let srpeStatus = 'green';
   let srpeLabel = '日常／中等負荷';
-  if (srpeLoad >= 600) {
+  if (srpeLoad === null) {
+    srpeStatus = 'pending';
+    srpeLabel = '未回報強度';
+  } else if (srpeLoad >= 600) {
     srpeStatus = 'amber';
     srpeLabel = '高訓練負荷 (≥600 AU)';
   }
 
   return {
-    borg: Number(borg),
-    borgEstHr,
+    borg: toNumberOrNull(borg),
+    borgEstHr: toNumberOrNull(borg) === null ? null : borgEstHr,
     hrBorgMismatch,
-    avgHr: Number(avgHr),
-    cr10: Number(cr10),
-    durationMin: Number(durationMin),
+    avgHr: toNumberOrNull(avgHr),
+    cr10: rpe,
+    durationMin: minutes,
     srpeLoad,
     srpeStatus,
     srpeLabel,
-    doms: Number(doms),
+    doms: toNumberOrNull(doms),
     domsStatus,
     domsLabel,
   };
@@ -665,6 +677,11 @@ export function calcVdotZones(vdot) {
 // 7. 0–100 訓練準備度綜合評分與 60 分警示門檻
 // ==========================================
 
+/** 負荷變化能不能判讀：要過建立期，而且近 28 天至少七成課次有回報強度 */
+function isLoadReadable(pmc) {
+  return !pmc.buildingPhase && !pmc.loadUnreadable;
+}
+
 export function computeReadinessScore(
   { pmc = {}, hrv = {}, hooper = null, subjective = {}, sleepHours = 7.5, injuryStatus = [] },
   thresholds = { readinessAlert: 60, acwrDanger: 1.5, acwrWarning: 1.3 }
@@ -711,19 +728,19 @@ export function computeReadinessScore(
   }
 
   // 3. ACWR 急慢負荷比（最多扣 20 分）
-  if (!pmc.buildingPhase && pmc.acwr > acwrDanger) {
+  if (isLoadReadable(pmc) && pmc.acwr > acwrDanger) {
     score -= 20;
     factors.push({ key: 'ACWR', delta: -20, note: `近期負荷變化 ${pmc.acwr} 超過 ${acwrDanger}（大幅增加）` });
-  } else if (!pmc.buildingPhase && pmc.acwr > acwrWarn) {
+  } else if (isLoadReadable(pmc) && pmc.acwr > acwrWarn) {
     score -= 8;
     factors.push({ key: 'ACWR', delta: -8, note: `近期負荷變化 ${pmc.acwr}（增加中）` });
   }
 
   // 4. TSB 深度疲勞（最多扣 15 分）
-  if (!pmc.buildingPhase && pmc.tsb < -25) {
+  if (isLoadReadable(pmc) && pmc.tsb < -25) {
     score -= 15;
     factors.push({ key: 'TSB', delta: -15, note: `TSB ${pmc.tsb} 深度超負荷` });
-  } else if (!pmc.buildingPhase && pmc.tsb < -15) {
+  } else if (isLoadReadable(pmc) && pmc.tsb < -15) {
     score -= 6;
     factors.push({ key: 'TSB', delta: -6, note: `TSB ${pmc.tsb} 累積疲勞` });
   }
@@ -831,20 +848,20 @@ export function evaluateReadinessSignals({
       message: `DOMS 痠痛指數 ${subjective.doms}/5：留意高衝擊衝刺與增強式跳躍負荷。`,
     });
   }
-  if (!pmc.buildingPhase && pmc.acwr > acwrDanger) {
+  if (isLoadReadable(pmc) && pmc.acwr > acwrDanger) {
     alerts.push({
       level: itemLevel('red'),
       source: 'ACWR',
       message: `近期負荷變化 ${pmc.acwr.toFixed(2)} (>${acwrDanger.toFixed(2)})：近期負荷增幅偏快，建議檢視本週量。`,
     });
-  } else if (!pmc.buildingPhase && pmc.acwr > acwrWarn) {
+  } else if (isLoadReadable(pmc) && pmc.acwr > acwrWarn) {
     alerts.push({
       level: 'amber',
       source: 'ACWR',
       message: `近期負荷變化為 ${pmc.acwr.toFixed(2)} (${acwrWarn.toFixed(2)}–${acwrDanger.toFixed(2)})：注意控制週跑量增幅於 10–15% 內。`,
     });
   }
-  if (!pmc.buildingPhase && pmc.tsb < -25) {
+  if (isLoadReadable(pmc) && pmc.tsb < -25) {
     alerts.push({
       level: itemLevel('red'),
       source: 'TSB',
@@ -950,14 +967,14 @@ export function parseExternalCsvActivities(csvText) {
   const idxPwr = findCol(['power', 'watts', '功率']);
 
   const parseDurationMin = (raw) => {
-    if (!raw) return 45;
+    if (!raw) return null;
     if (raw.includes(':')) {
       const parts = raw.split(':').map(Number);
       if (parts.length === 3) return Math.round(parts[0] * 60 + parts[1] + parts[2] / 60);
       if (parts.length === 2) return Math.round(parts[0] + parts[1] / 60);
     }
     const n = Number(raw);
-    if (!Number.isFinite(n) || n <= 0) return 45;
+    if (!Number.isFinite(n) || n <= 0) return null;
     // 若大於 300 視為秒數（Strava / Intervals 匯出常為秒）
     return n > 300 ? Math.round(n / 60) : Math.round(n);
   };
@@ -977,7 +994,7 @@ export function parseExternalCsvActivities(csvText) {
     if (distVal > 400) distVal = distVal / 1000; // 公尺轉公里
 
     const durationMin = parseDurationMin(idxDur >= 0 ? cols[idxDur] : '');
-    const avgHr = idxAvgHr >= 0 && Number(cols[idxAvgHr]) > 60 ? Math.round(Number(cols[idxAvgHr])) : 148;
+    const avgHr = idxAvgHr >= 0 && Number(cols[idxAvgHr]) > 60 ? Math.round(Number(cols[idxAvgHr])) : null;
     const maxHr = idxMaxHr >= 0 && Number(cols[idxMaxHr]) > 80 ? Math.round(Number(cols[idxMaxHr])) : null;
     const cadenceSpm = idxCad >= 0 && Number(cols[idxCad]) > 50
       ? Number(cols[idxCad]) < 110
@@ -998,9 +1015,9 @@ export function parseExternalCsvActivities(csvText) {
       gctMs: idxGct >= 0 && Number(cols[idxGct]) > 100 ? Math.round(Number(cols[idxGct])) : null,
       voCm: idxVo >= 0 && Number(cols[idxVo]) > 2 ? Number(Number(cols[idxVo]).toFixed(1)) : null,
       powerW: idxPwr >= 0 && Number(cols[idxPwr]) > 50 ? Math.round(Number(cols[idxPwr])) : null,
-      cr10: avgHr >= 170 ? 8 : avgHr >= 158 ? 6 : avgHr >= 145 ? 4 : 3,
-      borg: Math.min(19, Math.max(10, Math.round(avgHr / 10))),
-      doms: 2,
+      // 檔案裡沒有自覺強度與痠痛，留空；不用心率或預設值代填（U1）
+      cr10: null,
+      doms: null,
     });
   }
 
@@ -1017,8 +1034,15 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
   const hrMaxSource = athlete.hrMaxMeasured ? '實測最大值' : 'Tanaka 公式推估';
   const karvonen = calcKarvonenZones(hrMax, athlete.rhrBaseline);
 
+  // U3：同一堂課的手錶紀錄與回報先合併，再計算負荷；athlete.trainingLog 仍保留原始紀錄
+  const sessions = mergeTrainingSessions(athlete.trainingLog);
+  const rpeCoverage = summarizeRpeCoverage(sessions, {
+    fromKey: addDaysToDateKey(endDate, -27),
+    toKey: endDate,
+  });
+
   const rawPmc = simulatePmc(
-    athlete.trainingLog,
+    sessions,
     athlete.pmcInitial.ctl,
     athlete.pmcInitial.atl,
     athlete.rhrBaseline,
@@ -1027,8 +1051,8 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     { loadMode, endDate }
   );
   // A2：「近期負荷變化」統一採 EWMA 7/28 天 sRPE（日曆天），不再同時顯示兩個比值
-  const threeTrackEwma = computeThreeTrackEwma(athlete.trainingLog, { endDate });
-  const pmc = unifyLoadRatio(rawPmc, threeTrackEwma, thresholds);
+  const threeTrackEwma = computeThreeTrackEwma(sessions, { endDate });
+  const pmc = unifyLoadRatio(rawPmc, threeTrackEwma, thresholds, rpeCoverage);
 
   const ef = calcEfAndDecoupling(
     athlete.aerobicTest.half1PaceSec,
@@ -1105,6 +1129,16 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     threeTrackEwma,
   });
 
+  // 沒有近期回報也沒有可判讀的 HRV 時，舊分數會停在 100；改標示為沒有依據，畫面顯示「—」
+  const hasEvidence =
+    hasRecentReport(athlete.trainingLog, endDate) || Boolean(hrv.hrvStatus && hrv.hrvStatus !== 'pending');
+  if (!hasEvidence && !baseReadinessEval.isAlert) {
+    baseReadinessEval.verdictLabel = '近 3 天沒有回報，無法判斷狀態';
+    baseReadinessEval.verdictStatus = 'normal';
+  }
+  baseReadinessEval.hasEvidence = hasEvidence;
+  baseReadinessEval.scoreText = hasEvidence ? String(baseReadinessEval.readinessScore) : '—';
+
   // BUG-P1-1：五大局部骨骼／生長板紅旗硬覆寫直接接通全站 readinessEval
   const readinessEval = orchestratedReadiness.isHardOverride
     ? {
@@ -1142,6 +1176,7 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
 
   const result = {
     athlete,
+    sessions,
     hasWearableData,
     hooper,
     srpeDistribution,

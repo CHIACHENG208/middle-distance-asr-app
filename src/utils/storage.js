@@ -19,6 +19,7 @@ import {
   DEFAULT_RACE_DAY_CUES,
 } from '../engine/seasonEngine';
 import { migrateLegacyLabels, sanitizeOverrides } from '../features/site-copy/copyModel';
+import { upgradeCompletionMap } from './completionKey';
 import { todayTaipei } from './taipeiDate';
 import { normalizeFontScaleConfig } from '../theme/fontScale';
 
@@ -426,7 +427,7 @@ export function loadAppState() {
     const appConfig = normalizeAppConfig(parsed.appConfig);
     const completedSessions =
       parsed.completedSessions && typeof parsed.completedSessions === 'object'
-        ? parsed.completedSessions
+        ? upgradeCompletionMap(parsed.completedSessions)
         : {};
 
     const trainingGroups =

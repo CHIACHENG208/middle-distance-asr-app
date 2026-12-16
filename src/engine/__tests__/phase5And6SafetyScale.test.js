@@ -21,8 +21,8 @@ describe('Phase 5–6：垃圾桶軟刪除、30 天追溯、隱私隔離與離�
     expect(calcDaysRemaining(expiredDate)).toBe(0);
   });
 
-  it('2. 全隊預設 30 天紀錄追溯窗口計算正確', () => {
-    expect(DEFAULT_TEAM_LOG_LOOKBACK_DAYS).toBe(30);
+  it('2. 全隊預設追溯 60 天（湊滿 28 天個人基線所需），截止日計算正確', () => {
+    expect(DEFAULT_TEAM_LOG_LOOKBACK_DAYS).toBe(60);
     const cutoff = getLookbackCutoffDate(30);
     expect(cutoff).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     const diffDays = Math.round((Date.now() - Date.parse(`${cutoff}T00:00:00Z`)) / 86400000);
@@ -86,7 +86,7 @@ describe('Phase 5–6：垃圾桶軟刪除、30 天追溯、隱私隔離與離�
     expect(merged[0].trainingLog).toHaveLength(2);
     expect(merged[0].trainingLog[1].id).toBe('offline-2');
 
-    expect(buildCompletionKey('ath-1', 'mon', 's1')).toBe('ath-1:mon:s1');
+    expect(buildCompletionKey('ath-1', '2026-12-07', 'mon', 's1')).toBe('ath-1:2026-12-07:mon:s1');
     const cfg = normalizeAppConfig({});
     expect(cfg.athlete_ui.allow_self_register).toBe(false);
     expect(Array.isArray(cfg.competitions)).toBe(true);

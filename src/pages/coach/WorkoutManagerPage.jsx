@@ -1,3 +1,4 @@
+import { formatLoadRatio } from '../../engine/core/loadUnification';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -271,7 +272,7 @@ export default function WorkoutManagerPage() {
                 {pmc.tsb >= 0 ? '+' : ''}
                 {pmc.tsb}
               </strong>{' '}
-              · ACWR <strong className="text-ink">{pmc.acwr.toFixed(2)}</strong>
+              · ACWR <strong className="text-ink">{formatLoadRatio(pmc)}</strong>
             </div>
           </div>
           <button
@@ -331,7 +332,7 @@ export default function WorkoutManagerPage() {
                 <>
                   助跑 MSS <strong className="text-ink">{spec.approachMss ? `${spec.approachMss} m/s` : fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}</strong> ·
                   LSS <strong className="text-ink">{biomechanics.effectiveLss ?? '--'} kN/m</strong> · DOMS{' '}
-                  <strong className="text-ink">{subjective.doms}/5</strong>
+                  <strong className="text-ink">{subjective.doms ?? '—'}/5</strong>
                 </>
               ) : activeGroupId === 'sprint' ? (
                 <>

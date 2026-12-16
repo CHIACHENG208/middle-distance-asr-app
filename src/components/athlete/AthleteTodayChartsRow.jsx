@@ -1,3 +1,4 @@
+import { formatLoadRatio } from '../../engine/core/loadUnification';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, HeartPulse, TrendingUp } from 'lucide-react';
@@ -253,7 +254,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
                         : 'text-turf'
                   }`}
                 >
-                  {pmc.acwr.toFixed(2)}
+                  {formatLoadRatio(pmc)}
                 </span>
               </div>
               <div className="relative h-5 rounded-xs overflow-hidden flex border border-line">

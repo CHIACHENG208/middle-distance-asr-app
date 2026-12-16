@@ -1,3 +1,4 @@
+import { formatLoadRatio } from '../../engine/core/loadUnification';
 import React from 'react';
 import {
   Activity,
@@ -60,7 +61,7 @@ export default function AthleteReadinessSummaryCard({
                 : 'bg-turf'
           }`}
         >
-          <span className="text-2xl leading-none">{readinessEval.readinessScore}</span>
+          <span className="text-2xl leading-none">{readinessEval.scoreText}</span>
           <span className="font-mono text-[0.625rem] opacity-85 mt-0.5">/ 100</span>
         </div>
         <div className="min-w-0">
@@ -72,7 +73,7 @@ export default function AthleteReadinessSummaryCard({
           </div>
           <div className="font-mono text-xs text-muted mt-0.5 num-precision">
             CTL {pmc.ctl} · TSB {pmc.tsb >= 0 ? '+' : ''}
-            {pmc.tsb} · DOMS {fullPhysiology.subjective.doms}/5
+            {pmc.tsb} · DOMS {fullPhysiology.subjective.doms ?? '—'}/5
           </div>
         </div>
       </div>
@@ -81,7 +82,7 @@ export default function AthleteReadinessSummaryCard({
         {ui.show_acwr && (
           <div className="p-3">
             <div className="text-muted font-medium">近期負荷變化</div>
-            <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">{pmc.acwr.toFixed(2)}</div>
+            <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">{formatLoadRatio(pmc)}</div>
             <div className="font-mono text-[0.625rem] text-muted">{pmc.acwrLabel}</div>
           </div>
         )}
@@ -136,7 +137,7 @@ export default function AthleteReadinessSummaryCard({
               {pmc.primaryLoadSource === 'HR' ? '最近 TRIMP' : '最近 sRPE'}
             </div>
             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
-              {pmc.primaryLoadSource === 'HR' ? `${pmc.latestTrimp} AU` : `${pmc.latestSrpeLoad} AU`}
+              {pmc.primaryLoadSource === 'HR' ? `${pmc.latestTrimp} AU` : `${pmc.latestSrpeLoad ?? '—'} AU`}
             </div>
             <div className="font-mono text-[0.625rem] text-muted">
               {pmc.primaryLoadSource === 'HR' ? '心率加權負荷' : '主觀時間負荷'}

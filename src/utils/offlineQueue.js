@@ -57,9 +57,8 @@ export function mergePendingCheckinsIntoAthletes(athletes = [], queue = readOffl
       const list = checkinsByAth.get(item.athleteId) || [];
       list.push(item.log);
       checkinsByAth.set(item.athleteId, list);
-      if (item.athletePatch?.specialtyMetrics?.redflags) {
-        redflagsByAth.set(item.athleteId, item.athletePatch.specialtyMetrics.redflags);
-      }
+      const flags = item.redflagLog?.redflags || item.athletePatch?.specialtyMetrics?.redflags;
+      if (flags) redflagsByAth.set(item.athleteId, flags);
     }
   }
   if (checkinsByAth.size === 0) return athletes;
@@ -78,6 +77,7 @@ export function mergePendingCheckinsIntoAthletes(athletes = [], queue = readOffl
       ),
       ...(pendingRedflags
         ? {
+            redflags: pendingRedflags,
             specialtyMetrics: {
               ...(ath.specialtyMetrics || {}),
               redflags: pendingRedflags,
@@ -91,26 +91,39 @@ export function mergePendingCheckinsIntoAthletes(athletes = [], queue = readOffl
 /**
  * 逐筆補送佇列中待同步的變更，成功者移除，失敗者保留等待下次重試
  */
-export async function flushOfflineQueue(handlers = {}) {
-  const queue = readOfflineQueue();
-  if (queue.length === 0) return { flushed: 0, remaining: 0 };
+let activeFlush = null;
 
-  const remaining = [];
+/** 同時被呼叫兩次時共用同一次補送，避免同一筆送兩遍 */
+export function flushOfflineQueue(handlers = {}) {
+  if (!activeFlush) {
+    activeFlush = runFlush(handlers).finally(() => {
+      activeFlush = null;
+    });
+  }
+  return activeFlush;
+}
+
+async function runFlush(handlers) {
   let flushed = 0;
-
-  for (const item of queue) {
+  for (const item of readOfflineQueue()) {
     const handler = handlers[item.type];
-    if (typeof handler !== 'function') {
-      continue;
-    }
+    // 不認得的類型可能是新版 App 存的，留著，不丟棄
+    if (typeof handler !== 'function') continue;
+    let sent = false;
     try {
       await handler(item);
+      sent = true;
       flushed += 1;
     } catch {
-      remaining.push({ ...item, attempts: (item.attempts || 0) + 1 });
+      // 失敗留在佇列，下次重試
     }
+    // 每處理一筆就重讀佇列，只動這一筆；補送期間新增的回報才不會被蓋掉（U6）
+    writeOfflineQueue(
+      readOfflineQueue().flatMap((q) => {
+        if (q.queueId !== item.queueId) return [q];
+        return sent ? [] : [{ ...q, attempts: (q.attempts || 0) + 1 }];
+      })
+    );
   }
-
-  writeOfflineQueue(remaining);
-  return { flushed, remaining: remaining.length };
+  return { flushed, remaining: readOfflineQueue().length };
 }

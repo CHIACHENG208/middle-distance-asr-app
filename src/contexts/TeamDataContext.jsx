@@ -23,6 +23,7 @@ import {
   fetchAthleteFullTrainingLogs,
   fetchAthletes,
   fetchLoginRoster,
+  fetchRecentDailyChecks,
   fetchTrainingGroups,
   fetchWorkouts,
   isSchemaMissingError,
@@ -60,6 +61,7 @@ import {
   readOfflineQueue,
 } from '../utils/offlineQueue';
 import { sanitizeAthletesForStudent } from '../utils/studentPrivacy';
+import { attachDailyChecks } from '../features/checkin/dailyChecks';
 import { useWeeklySheets } from '../hooks/useWeeklySheets';
 import { useGarminSync } from '../hooks/useGarminSync';
 import { useAthleteCheckins } from '../hooks/useAthleteCheckins';
@@ -279,7 +281,14 @@ export function TeamDataProvider({ initialState, children }) {
           await upsertAthlete(item.athletePatch);
         }
         if (item.redflagLog) {
-          await saveDailyRedFlagLog(item.athleteId, item.redflagLog).catch(reportCloudWriteFailure('身體警訊回報'));
+          // 失敗就往外拋，整筆留在佇列重試；原本在這裡吞掉錯誤，身體警訊會永久遺失
+          try {
+            await saveDailyRedFlagLog(item.athleteId, item.redflagLog);
+          } catch (err) {
+            if (err?.code !== '42501') throw err;
+            // 缺少有效同意書，重送也不會成功；改為明確提示
+            reportCloudWriteFailure('身體警訊回報')(err);
+          }
         }
       },
       completion: async (item) => {
@@ -336,7 +345,7 @@ export function TeamDataProvider({ initialState, children }) {
         await flushPendingOfflineMutations().catch(() => {}); // 補送失敗會留在佇列下次重試，刻意不提示
 
         const isStudentMode = session?.role === 'athlete';
-        const [cloudAthletes, cloudWorkouts, cloudConfig, groupRes, consentRes] = await Promise.all([
+        const [cloudAthletes, cloudWorkouts, cloudConfig, groupRes, consentRes, dailyChecks] = await Promise.all([
           fetchAthletes({
             logDays: DEFAULT_TEAM_LOG_LOOKBACK_DAYS,
             athleteIdOnly: isStudentMode && isUuid(session?.athleteId) ? session.athleteId : null,
@@ -345,6 +354,7 @@ export function TeamDataProvider({ initialState, children }) {
           fetchAppConfig(),
           fetchTrainingGroups(),
           fetchActiveConsentMap(),
+          fetchRecentDailyChecks().catch(() => null), // 讀取失敗以 null 傳下去，名單會顯示「讀取失敗」，刻意不另外提示
         ]);
         setCloudStatus('connected');
         setHasGroupsSchema(Boolean(groupRes.schemaReady));
@@ -363,7 +373,7 @@ export function TeamDataProvider({ initialState, children }) {
             ? cloudAthletes.map(stripDemoDataFromAthlete).map(normalizeAthleteTelemetry)
             : [];
 
-        const mergedPending = mergePendingCheckinsIntoAthletes(rawLoaded);
+        const mergedPending = mergePendingCheckinsIntoAthletes(attachDailyChecks(rawLoaded, dailyChecks));
         const scopedAthletes = isStudentMode
           ? sanitizeAthletesForStudent(mergedPending, session?.athleteId)
           : mergedPending;
@@ -409,7 +419,7 @@ export function TeamDataProvider({ initialState, children }) {
         }
 
         await hydrateWeeklySheetsFromCloud({ cloudConfig, loadedAthletes: scopedAthletes });
-        if (!silent) showToast('已同步 Supabase 雲端最新資料（近 30 天）');
+        if (!silent) showToast(`已同步 Supabase 雲端最新資料（近 ${DEFAULT_TEAM_LOG_LOOKBACK_DAYS} 天）`);
         return true;
       } catch (err) {
         if (seq === refreshSeqRef.current) {

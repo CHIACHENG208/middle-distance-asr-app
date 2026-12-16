@@ -90,13 +90,13 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
           <div>
             <label className="flex justify-between font-semibold text-muted mb-1">
               <span>Borg 6–20</span>
-              <strong className="font-mono text-ink">{subjective.borg}</strong>
+              <strong className="font-mono text-ink">{subjective.borg ?? '—'}</strong>
             </label>
             <input
               type="range"
               min="6"
               max="20"
-              value={subjective.borg}
+              value={subjective.borg ?? 6}
               onChange={(e) =>
                 onUpdateField({
                   subjective: { ...analytics.athlete.subjective, borg: Number(e.target.value) },
@@ -108,13 +108,13 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
           <div>
             <label className="flex justify-between font-semibold text-muted mb-1">
               <span>CR-10 強度</span>
-              <strong className="font-mono text-ink">{subjective.cr10} / 10</strong>
+              <strong className="font-mono text-ink">{subjective.cr10 ?? '—'} / 10</strong>
             </label>
             <input
               type="range"
               min="0"
               max="10"
-              value={subjective.cr10}
+              value={subjective.cr10 ?? 0}
               onChange={(e) =>
                 onUpdateField({
                   subjective: { ...analytics.athlete.subjective, cr10: Number(e.target.value) },

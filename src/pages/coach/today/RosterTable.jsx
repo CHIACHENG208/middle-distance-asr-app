@@ -2,16 +2,21 @@ import { Check } from 'lucide-react';
 import { GROUP_BADGE_LIGHT } from '../../../data/defaultGroups';
 import { AthleteBibBadge } from '../../../components/ui/TrackPrimitives';
 import DailyActionChip from '../../../components/common/DailyActionChip';
+import TrialScore from './TrialScore';
 
-// 全隊名單：6 欄。詳細指標（MAS、CTL/ATL、HRV、Garmin）在個人監控頁，不擠在這裡
+// 全隊名單：7 欄。狀態分為試行，只給教練對照。詳細指標（MAS、CTL/ATL、HRV、Garmin）在個人監控頁，不擠在這裡
 export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAthlete, onAssignGroup, onOpenResults }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-left text-xs num-precision">
+      <table className="w-full min-w-[860px] border-collapse text-left text-xs num-precision">
         <thead>
           <tr className="border-b border-line bg-surface font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
             <th className="px-3 py-2.5">選手</th>
             <th className="px-3 py-2.5">今日建議</th>
+            <th className="px-3 py-2.5">
+              狀態分（試行）
+              <div className="font-normal normal-case tracking-normal">對照用，不影響課表</div>
+            </th>
             <th className="px-3 py-2.5">今日回報</th>
             <th className="px-3 py-2.5">本週負荷</th>
             <th className="px-3 py-2.5">主項最佳</th>
@@ -21,7 +26,7 @@ export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAt
         <tbody className="divide-y divide-line">
           {rows.length === 0 && (
             <tr>
-              <td colSpan={6} className="py-10 text-center text-muted">
+              <td colSpan={7} className="py-10 text-center text-muted">
                 沒有符合篩選條件的選手
               </td>
             </tr>
@@ -77,8 +82,12 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
       </td>
 
       <td className="px-3 py-2.5">
-        <DailyActionChip action={phys.dailyAction} fallbackScore={readiness.readinessScore} />
+        <DailyActionChip action={phys.dailyAction} fallbackScore={readiness.scoreText ?? readiness.readinessScore} />
         {reason && !phys.dailyAction && <div className="mt-0.5 text-[0.6875rem] font-bold text-track">{reason}</div>}
+      </td>
+
+      <td className="px-3 py-2.5 align-top">
+        <TrialScore {...row.trial} />
       </td>
 
       <td className="px-3 py-2.5">
@@ -103,11 +112,15 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
         )}
         <span
           className={`mt-0.5 inline-block rounded-xs border px-1.5 py-0.5 font-mono text-[0.6875rem] font-extrabold ${acwrTone(
-            phys.pmc.acwr,
+            phys.pmc,
             thresholds
           )}`}
         >
-          {phys.pmc.buildingPhase ? '負荷建立期' : `負荷變化 ${phys.pmc.acwr.toFixed(2)}`}
+          {phys.pmc.buildingPhase
+            ? '負荷建立期'
+            : phys.pmc.loadUnreadable
+              ? '強度資料不足'
+              : `負荷變化 ${phys.pmc.acwr.toFixed(2)}`}
         </span>
       </td>
 
@@ -143,7 +156,9 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
   );
 }
 
-function acwrTone(value, thresholds) {
+function acwrTone(pmc, thresholds) {
+  if (pmc.buildingPhase || pmc.loadUnreadable) return 'border-line bg-paper text-muted';
+  const value = pmc.acwr;
   if (value > thresholds.acwr_danger) return 'border-track/45 bg-track-tint text-track';
   if (value > thresholds.acwr_warning) return 'border-sand/45 bg-sand-tint text-sand';
   return 'border-turf/35 bg-turf-tint text-turf';

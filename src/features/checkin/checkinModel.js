@@ -134,6 +134,7 @@ export function buildPayload({ draft, groupId, shoeChoices, external }) {
     hooperStress: draft.hooper.stress,
     // 沒有不適時清空紅旗與部位標記，避免昨天的勾選延續到今天
     redflags: noPain ? {} : draft.redflags,
+    hasPain: draft.hasPain,
     // 痛點另由 athlete_pain_logs 寫入；這裡不再送部位等級（選手無權寫入 athletes 列）
     plyoPvl: groupId === 'jumps' && pvlEval.dailyPvl > 0 ? pvlEval.dailyPvl : undefined,
     sprintHssd90: groupId === 'sprint' && sprintLoadEval.hssd90 > 0 ? sprintLoadEval.hssd90 : undefined,

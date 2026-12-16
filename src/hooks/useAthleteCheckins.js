@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   normalizeAthleteTelemetry,
   parseExternalCsvActivities,
@@ -55,25 +55,25 @@ export function useAthleteCheckins({
   isAthleteSession = false,
 }) {
   const [completedSessions, setCompletedSessions] = useState(initialCompletedSessions);
+  const completedRef = useRef(completedSessions);
+  useEffect(() => {
+    completedRef.current = completedSessions;
+  }, [completedSessions]);
 
   const toggleSessionCompleted = useCallback(
     (athleteId, dayKey, sessionId, weekStart = getWeekStartMonday()) => {
-      const key = buildCompletionKey(athleteId, dayKey, sessionId);
-      let nextCompleted = false;
-      let nextSnapshot = null;
-
-      setCompletedSessions((prev) => {
-        const cur = prev[key];
-        const prevBool = typeof cur === 'object' ? Boolean(cur?.completed) : Boolean(cur);
-        nextCompleted = !prevBool;
-        nextSnapshot = {
-          ...prev,
-          [key]: nextCompleted
-            ? { completed: true, weekStart, completedAt: new Date().toISOString() }
-            : false,
-        };
-        return nextSnapshot;
-      });
+      const key = buildCompletionKey(athleteId, weekStart, dayKey, sessionId);
+      // 先算好再寫入；放在 setState 裡算，雲端可能收到還沒更新的值
+      const cur = completedRef.current[key];
+      const nextCompleted = !(typeof cur === 'object' ? Boolean(cur?.completed) : Boolean(cur));
+      const nextSnapshot = {
+        ...completedRef.current,
+        [key]: nextCompleted
+          ? { completed: true, weekStart, completedAt: new Date().toISOString() }
+          : false,
+      };
+      completedRef.current = nextSnapshot;
+      setCompletedSessions(nextSnapshot);
 
       const enqueueCompletion = () => {
         enqueueOfflineMutation({
@@ -104,8 +104,8 @@ export function useAthleteCheckins({
   );
 
   const isSessionCompleted = useCallback(
-    (athleteId, dayKey, sessionId) => {
-      const val = completedSessions[buildCompletionKey(athleteId, dayKey, sessionId)];
+    (athleteId, dayKey, sessionId, weekStart = getWeekStartMonday()) => {
+      const val = completedSessions[buildCompletionKey(athleteId, weekStart, dayKey, sessionId)];
       return typeof val === 'object' ? Boolean(val?.completed) : Boolean(val);
     },
     [completedSessions]

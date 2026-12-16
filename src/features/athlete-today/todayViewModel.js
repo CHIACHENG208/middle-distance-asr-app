@@ -1,3 +1,4 @@
+import { formatLoadRatio } from '../../engine/core/loadUnification';
 import { formatHrvBand } from '../../engine/core/hrvMonitor';
 
 // E1：選手端用語（同一個行動建議，換成選手看得懂、不帶懲罰感的說法）
@@ -101,14 +102,14 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
     items.push({
       id: 'load',
       label: '近期負荷變化',
-      value: Number.isFinite(pmc.acwr) ? pmc.acwr.toFixed(2) : '--',
+      value: formatLoadRatio(pmc),
       sub: pmc.acwrLabel || '穩定追蹤',
     });
   } else {
     items.push({
       id: 'load',
       label: '最近負荷',
-      value: pmc.primaryLoadSource === 'HR' ? `${pmc.latestTrimp || 0} AU` : `${pmc.latestSrpeLoad || 0} AU`,
+      value: pmc.primaryLoadSource === 'HR' ? `${pmc.latestTrimp || 0} AU` : `${pmc.latestSrpeLoad ?? '—'} AU`,
       sub: pmc.primaryLoadSource === 'HR' ? '手錶心率' : '主觀回報',
     });
   }

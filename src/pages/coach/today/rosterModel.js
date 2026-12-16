@@ -2,6 +2,8 @@
 // 「需要留意」只定義一次，全隊 KPI、留意名單、表格篩選都用這一個函式。
 import { computeWeeklyCompliance } from '../../../engine/analyticsEngine';
 import { evaluateQualifyingGap } from '../../../engine/seasonEngine';
+import { scoreStatus } from '../../../engine/core/statusScore';
+import { buildStatusInput } from '../../../engine/core/statusScoreInput';
 import { coachAttentionReasons } from '../../../features/pain/painModel';
 
 // E1：以「每天一個行動建議」為準；轉介、改課表、減量才列入需要留意（「留意狀況」不列，避免警示疲勞）
@@ -35,11 +37,14 @@ export function hasCheckedInToday(athlete, today) {
 
 export function summarizeRoster(snapshots, today, painByAthlete = new Map()) {
   const total = snapshots.length;
-  const sumReadiness = snapshots.reduce((sum, s) => sum + s.phys.readinessEval.readinessScore, 0);
+  // 沒有近期回報的人不列入平均，否則沒資料會以 100 分拉高全隊
+  const scored = snapshots.filter((s) => s.phys.readinessEval.hasEvidence !== false);
+  const sumReadiness = scored.reduce((sum, s) => sum + s.phys.readinessEval.readinessScore, 0);
   return {
     total,
     alertCount: snapshots.filter((s) => isAttentionRow(s, painByAthlete.get(s.athlete.id) || [])).length,
-    avgReadiness: total ? Math.round(sumReadiness / total) : 0,
+    avgReadiness: scored.length ? Math.round(sumReadiness / scored.length) : null,
+    scoredCount: scored.length,
     boundGarmin: snapshots.filter((s) => Boolean(s.athlete.hasGarminKey || s.athlete.intervalsApiKey)).length,
     checkedInCount: snapshots.filter((s) => hasCheckedInToday(s.athlete, today)).length,
   };
@@ -58,7 +63,7 @@ function compareRows(a, b) {
  * 組出名單列。options: { today, weekStart, workouts, getSheet, competitionResults, standards }
  */
 export function buildRosterRows(snapshots, options) {
-  const { today, weekStart, workouts, getSheet, competitionResults, standards, painByAthlete = new Map() } = options;
+  const { today, weekStart, workouts, getSheet, competitionResults, standards, painByAthlete = new Map(), painLoaded = true } = options;
 
   const resultsByAthlete = new Map();
   for (const r of competitionResults || []) {
@@ -76,8 +81,18 @@ export function buildRosterRows(snapshots, options) {
         ...(athlete.specialtyMetrics?.competitionResults || []),
       ];
       const painEntries = painByAthlete.get(athlete.id) || [];
+      const status = buildStatusInput({
+        athlete,
+        sessions: snap.phys.sessions,
+        painEntries,
+        painLoaded,
+        redFlag: Boolean(snap.phys.orchestratedReadiness?.isHardOverride),
+        today,
+      });
       return {
         ...snap,
+        // 試行分數：只顯示給教練，不影響 attention、排序或課表
+        trial: { ...status, result: scoreStatus(status.input) },
         painEntries,
         attention: isAttentionRow(snap, painEntries),
         reason: attentionReason(snap, painEntries),

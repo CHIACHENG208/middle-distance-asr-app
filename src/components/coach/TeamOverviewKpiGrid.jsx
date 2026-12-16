@@ -22,10 +22,10 @@ export default function TeamOverviewKpiGrid({ summary }) {
         },
         {
           label: '全隊平均準備度',
-          value: summary.avgReadiness,
+          value: summary.avgReadiness ?? '—',
           unit: '/ 100',
-          sub: '綜合 HRV / Hooper · TSB · DOMS',
-          highlight: summary.avgReadiness < 60 ? 'track' : 'ink',
+          sub: `只算近 3 天有資料的 ${summary.scoredCount ?? 0} 人`,
+          highlight: summary.avgReadiness !== null && summary.avgReadiness < 60 ? 'track' : 'ink',
         },
         {
           label: '手錶 / 主觀平權',
