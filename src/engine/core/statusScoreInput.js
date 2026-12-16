@@ -1,11 +1,12 @@
 /**
  * 把 App 現有資料整理成今日狀態分的輸入。找不到就留空，不補值。
- * 目前沒有「預定趟數／預期強度」，所以上一堂反應（B）不會計分，信心會停在「低」，
+ * 目前沒有「預定趟數／預期強度」，所以上一堂反應（B）不會計分，
  * 而且 C、D 等級只會請教練先問選手，不會直接建議減量。
  */
 import { addDaysToDateKey } from '../../utils/taipeiDate';
 import { toNumberOrNull as num } from '../../utils/nullableNumber';
 import { collectMorningReadings } from './hrvMonitor';
+import { readWatch } from './watchSignals';
 import { boneCheckEntries } from '../../features/pain/painModel';
 
 function median(values) {
@@ -98,6 +99,7 @@ export function buildStatusInput({ athlete, painEntries = [], painLoaded = true,
 
   return {
     missing,
+    watch: readWatch(buildDevice(athlete, logs, today)), // 單獨顯示，不進分數
     input: {
       pre: check
         ? {
@@ -110,7 +112,6 @@ export function buildStatusInput({ athlete, painEntries = [], painLoaded = true,
           }
         : { isToday: false },
       baseline: buildBaseline(answers, today),
-      device: buildDevice(athlete, logs, today),
       pain: severity !== null ? { severity } : null,
       painAnswered,
       bonePain: boneCheckEntries(painEntries).length > 0,

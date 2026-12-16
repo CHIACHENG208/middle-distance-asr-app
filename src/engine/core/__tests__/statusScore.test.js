@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { scoreStatus } from '../statusScore';
+import { ITEMS, scoreStatus } from '../statusScore';
 import { buildStatusInput } from '../statusScoreInput';
+import { readWatch } from '../watchSignals';
 import { addDaysToDateKey } from '../../../utils/taipeiDate';
 
 const usual = { days: 30, fatigue: 2, soreness: 2, sleep: 2, stress: 2 };
@@ -13,22 +14,20 @@ const full = { pre: good, baseline: usual, session: okSession };
 const CASES = [
   ['完全沒資料', {}, null, 'UNKNOWN'],
   ['只有手錶', { device: { hrvIn7d: 5, hrvBaseN: 40, hrvZ: 0 } }, null, 'UNKNOWN'],
-  ['一切正常', full, 96, 'A'],
-  ['新選手第 5 天疲勞 3', { pre: { ...good, fatigue: 3 }, baseline: { days: 5 }, session: okSession }, 87, 'A'],
-  ['疲勞 4 痠痛 3', { ...full, pre: { ...good, fatigue: 4, soreness: 3 } }, 79, 'B'],
-  ['6 趟完成 4 趟又疲勞', { ...full, pre: { ...good, fatigue: 4, soreness: 4, sleep: 3 }, session: hardSession }, 46, 'C'],
-  ['6 趟完成 4 趟但晨間正常', { ...full, session: hardSession }, 72, 'B'],
+  ['一切正常', full, 94, 'A'],
+  ['新選手第 5 天疲勞 3', { pre: { ...good, fatigue: 3 }, baseline: { days: 5 }, session: okSession }, 82, 'A'],
+  ['疲勞 4 痠痛 3', { ...full, pre: { ...good, fatigue: 4, soreness: 3 } }, 72, 'B'],
+  ['6 趟完成 4 趟又疲勞', { ...full, pre: { ...good, fatigue: 4, soreness: 4, sleep: 3 }, session: hardSession }, 47, 'C'],
+  ['6 趟完成 4 趟但練前正常', { ...full, session: hardSession }, 83, 'A'],
   ['疼痛 5/10', { ...full, pain: { severity: 5 } }, 39, 'D'],
   ['疼痛 2/10', { ...full, pain: { severity: 2 } }, 59, 'C'],
   ['紅旗', { ...full, redFlag: true }, null, 'STOP'],
-  ['HRV 過期不採用', { ...full, device: { hrvIn7d: 0, hrvBaseN: 40, hrvZ: -2 } }, 96, 'A'],
-  ['HRV 低且心率高', { ...full, device: { hrvIn7d: 5, hrvBaseN: 40, hrvZ: -1.5, rhrToday: true, rhrBaseN: 30, rhrDelta: 6 } }, 79, 'B'],
-  ['考試週壓力 5 睡 5.5 小時', { ...full, pre: { ...good, fatigue: 3, sleep: 4, stress: 5, sleepHours: 5.5 } }, 71, 'B'],
+  ['考試週壓力 5 睡 5.5 小時', { ...full, pre: { ...good, fatigue: 3, sleep: 4, stress: 5, sleepHours: 5.5 } }, 59, 'C'],
   ['沒有晨報', { session: okSession, baseline: usual }, null, 'UNKNOWN'],
   ['漏答壓力', { ...full, pre: { ...good, stress: null } }, null, 'UNKNOWN'],
   ['漏答疼痛題', { ...full, painAnswered: false }, null, 'UNKNOWN'],
-  ['四題都是 5', { ...full, pre: { isToday: true, fatigue: 5, soreness: 5, sleep: 5, stress: 5 } }, 39, 'D'],
-  ['教練調整趟數', { ...full, session: { ...okSession, completionPct: 60, incompleteReason: 'coach' } }, 95, 'A'],
+  ['四題都是 5', { ...full, pre: { isToday: true, fatigue: 5, soreness: 5, sleep: 5, stress: 5 } }, 18, 'D'],
+  ['教練調整趟數', { ...full, session: { ...okSession, completionPct: 60, incompleteReason: 'coach' } }, 93, 'A'],
 ];
 
 describe('今日狀態分：規範案例', () => {
@@ -55,6 +54,22 @@ describe('今日狀態分：規範案例', () => {
   it('負荷不再影響分數', () => {
     const base = scoreStatus({ ...full, painAnswered: true }).score;
     expect(scoreStatus({ ...full, painAnswered: true, load: { days: 40, coverage: 1, weekRatio: 2 } }).score).toBe(base);
+  });
+
+  it('練前狀態占 80 分，上一堂反應占 20 分', () => {
+    const sum = (d) => Object.values(ITEMS).filter((i) => i.domain === d).reduce((t, i) => t + i.points, 0);
+    expect([sum('A'), sum('B')]).toEqual([80, 20]);
+  });
+
+  it('上一堂不理想只提醒，不另外壓低分數', () => {
+    const r = scoreStatus({ ...full, painAnswered: true, session: hardSession });
+    expect(r.sessionPoor).toBe(true);
+    expect(r.caps).toEqual([]);
+  });
+
+  it('手錶數值不影響分數', () => {
+    const device = { hrvIn7d: 7, hrvBaseN: 40, hrvZ: -2, rhrToday: true, rhrBaseN: 30, rhrDelta: 12 };
+    expect(scoreStatus({ ...full, painAnswered: true, device }).score).toBe(94);
   });
 
   it('差 1 級就會改變建議時標示臨界；狀態明確時不標', () => {
@@ -99,10 +114,10 @@ describe('今日狀態分：由 App 資料組成輸入', () => {
     expect(r.missing).toBe('');
   });
 
-  it('沒有預定強度時不計上一堂反應，信心為低', () => {
+  it('沒有預定強度時不計上一堂反應，信心最高到中', () => {
     const r = run();
     expect(r.result.domains.B).toBeUndefined();
-    expect(r.result.confidence).toBe('low');
+    expect(r.result.confidence).toBe('medium');
   });
 
   it('不能把「不知道」當成「不痛」', () => {
@@ -140,13 +155,31 @@ describe('今日狀態分：由 App 資料組成輸入', () => {
   it('HRV 要看從今天往回 7 天，不是最後一次量測往回 7 天', () => {
     const old = Array.from({ length: 30 }, (_, i) => ({ date: addDaysToDateKey(today, -(i + 10)), hrv_ms: 60 + (i % 5) }));
     const r = run({ hrv: { wellnessHistory: old } });
-    expect(r.input.device.hrvIn7d).toBe(0);
-    expect(r.result.domains.D).toBeUndefined();
+    expect(r.watch.signals[0].status).toBeNull();
   });
 
   it('連續 7 天疲勞 4 分要提醒約談', () => {
     const tired = Array.from({ length: 35 }, (_, i) => preCheck(i + 1, { fatigue: 4 }));
     const r = run({ preChecks: tired, todayCheck: { ...check, fatigue: 4 } });
     expect(r.result.caps.map((c) => c.reason).join()).toContain('約談');
+  });
+});
+
+describe('手錶：另外判讀', () => {
+  const enough = { hrvIn7d: 5, hrvBaseN: 30, hrvZ: 0, rhrToday: true, rhrBaseN: 20, rhrDelta: 1 };
+  const status = (over) => readWatch({ ...enough, ...over }).signals.map((x) => x.status);
+
+  it('HRV 偏低與偏高都標示，安靜心率只標偏高', () => {
+    expect(status({})).toEqual(['normal', 'normal']);
+    expect(status({ hrvZ: -0.8 })[0]).toBe('low');
+    expect(status({ hrvZ: 0.8 })[0]).toBe('high');
+    expect(status({ rhrDelta: 5 })[1]).toBe('high');
+    expect(status({ rhrDelta: -8 })[1]).toBe('normal');
+  });
+
+  it('筆數不足不判讀；完全沒有手錶就不顯示', () => {
+    expect(status({ hrvIn7d: 2 })[0]).toBeNull();
+    expect(status({ rhrToday: false })[1]).toBeNull();
+    expect(readWatch({}).hasData).toBe(false);
   });
 });

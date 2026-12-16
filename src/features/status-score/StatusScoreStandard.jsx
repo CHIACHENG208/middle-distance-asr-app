@@ -15,6 +15,7 @@ import {
   STATUS_SCORE_VERSION,
   scoreStatus,
 } from '../../engine/core/statusScore';
+import { WATCH_RULES as WATCH } from '../../engine/core/watchSignals';
 
 export const STATUS_SCORE_HASH = '#status-score';
 
@@ -30,8 +31,6 @@ const ITEM_RULES = {
   completion: `${sessionRule}；因時間、教練調整或疼痛而減少的不計`,
   rpeGap: `${sessionRule}，且有預期強度`,
   fade: `${sessionRule}，同距離至少 ${REQ.fadeMinReps} 趟`,
-  hrv: `近 7 天至少 ${REQ.hrvMinWeek} 筆，基線至少 ${REQ.hrvMinBaseline} 筆`,
-  rhr: `今天有量，基線至少 ${REQ.rhrMinBaseline} 筆`,
 };
 
 const CURVE_ROWS = [
@@ -41,8 +40,6 @@ const CURVE_ROWS = [
   { key: 'completion', label: '上一堂完成率', unit: '%' },
   { key: 'rpeGap', label: '實際強度比預期高', unit: ' 分' },
   { key: 'fade', label: '後段變慢', unit: '%', note: '最後兩趟和最前兩趟比' },
-  { key: 'hrvZ', label: 'HRV 7 天平均與個人平均的差', unit: ' 個標準差' },
-  { key: 'rhrDelta', label: '安靜心率比平常高', unit: ' 下' },
 ];
 
 const EXAMPLE = {
@@ -134,11 +131,11 @@ function StandardBody() {
           <div>狀態分 = 原始分數與所有上限中的最低值，四捨五入</div>
         </div>
         <p className="text-xs leading-relaxed text-muted">
-          沒有資料的項目不列入可得分數，不補值也不扣分，所以沒有手錶的選手不會吃虧。
+          沒有資料的項目不列入可得分數，不補值也不扣分。
         </p>
       </Block>
 
-      <Block title={`配分（基本 ${basePoints} 分，手錶另加 ${domainTotal('D')} 分）`}>
+      <Block title={`配分（共 ${basePoints} 分，以練前狀態為主）`}>
         {Object.entries(DOMAIN_LABELS).map(([domain, label]) => (
           <div key={domain} className="space-y-1">
             <div className="text-xs font-bold text-track">
@@ -196,19 +193,33 @@ function StandardBody() {
       <Block title="什麼時候要再確認">
         <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-ink">
           <li>臨界：任一題只要差 1 級，建議就會在「照課表」和「減量或恢復」之間改變。單日問卷本來就有誤差，請先問選手。</li>
+          <li>{DOMAIN_LABELS.B}拿不到一半：只提醒教練看分項，不另外壓低分數。</li>
           <li>只有問卷、沒有上一堂資料：C、D 級改顯示「{ASK_FIRST_ACTION}」，不直接建議減量。</li>
+        </ul>
+      </Block>
+
+      <Block title="手錶：另外看，不算在分數內">
+        <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-ink">
+          <li>
+            HRV：近 7 天平均和自己 60 天平均比，差超過 {WATCH.hrvBandSd} 個標準差，顯示「低於平常」或「高於平常」。近 7 天至少{' '}
+            {WATCH.hrvMinWeek} 筆，基線至少 {WATCH.hrvMinBaseline} 筆。
+          </li>
+          <li>
+            安靜心率：今天比平常高 {WATCH.rhrHighBpm} 下以上就標示。基線至少 {WATCH.rhrMinBaseline} 筆。
+          </li>
+          <li>顯示在分數下方供參考，不影響分數、等級與建議。沒有手錶的選手不會出現這一欄。</li>
         </ul>
       </Block>
 
       <Block title="信心">
         <Table
-          head={['信心', '回報天數', '可計分的基本配分']}
+          head={['信心', '回報天數', '可計分的配分']}
           rows={CONFIDENCE_LEVELS.map((c) =>
             c.minDays ? [c.label, `${c.minDays} 天以上`, `${c.minPoints} 分以上`] : [c.label, '其他情況', '其他情況']
           )}
         />
         <p className="text-xs leading-relaxed text-muted">
-          信心只表示資料夠不夠，不是準確率。課表目前還沒有預定趟數與預期強度，「{DOMAIN_LABELS.B}」無法計分，所以現在都會顯示「低」。
+          信心只表示資料夠不夠，不是準確率。課表目前還沒有預定趟數與預期強度，「{DOMAIN_LABELS.B}」無法計分，所以現在最高只會到「中」。
         </p>
       </Block>
 
@@ -221,7 +232,7 @@ function StandardBody() {
           rows={example.items.map((item) => [item.label, `${item.pct}%`, `${item.got} / ${item.max}`])}
         />
         <p className="text-xs font-bold leading-relaxed text-ink">
-          原始 {example.raw} 分，最低上限 {Math.min(...example.caps.map((c) => c.limit))} 分，結果是 {example.score} 分：
+          原始 {example.raw} 分，上限 {Math.min(...example.caps.map((c) => c.limit))} 分，結果是 {example.score} 分：
           {example.action}。
         </p>
       </Block>
