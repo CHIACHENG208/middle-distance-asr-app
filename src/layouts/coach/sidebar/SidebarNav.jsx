@@ -16,8 +16,12 @@ export default function SidebarNav({ collapsedView, onNavigate }) {
   });
 
   return (
-    <nav aria-label="教練功能選單" className={`shrink-0 border-b border-white/10 p-2 ${collapsedView ? 'space-y-0.5' : 'grid grid-cols-2 gap-1'}`}>
-      {sections.flatMap((section) => section.items).map((item) => {
+    <nav aria-label="教練功能選單" className={`shrink-0 divide-y divide-white/10 border-b border-white/10 px-2 ${collapsedView ? 'py-1' : ''}`}>
+      {sections.map((section) => (
+        <div key={section.id} className="py-1.5">
+          {!collapsedView && <div className="px-2 pb-0.5 text-[0.6875rem] font-bold text-white/50">{section.title}</div>}
+          <div className={collapsedView ? 'space-y-0.5' : 'grid grid-cols-2 gap-x-1'}>
+          {section.items.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -27,7 +31,7 @@ export default function SidebarNav({ collapsedView, onNavigate }) {
                 onClick={() => onNavigate?.()}
                 className={({ isActive }) =>
                   `relative flex items-center rounded-xs text-xs font-medium transition ${
-                    collapsedView ? 'justify-center px-2 py-2.5' : 'min-h-10 justify-between px-2 lg:min-h-9'
+                    collapsedView ? 'justify-center px-2 py-2.5' : 'min-h-10 justify-between px-2 lg:min-h-[2.125rem]'
                   } ${
                     isActive ? 'bg-track font-bold text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'
                   }`
@@ -48,7 +52,10 @@ export default function SidebarNav({ collapsedView, onNavigate }) {
                 )}
               </NavLink>
             );
-      })}
+          })}
+          </div>
+        </div>
+      ))}
     </nav>
   );
 }

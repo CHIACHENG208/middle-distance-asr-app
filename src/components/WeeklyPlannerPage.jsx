@@ -12,6 +12,7 @@ import BottomSheet from '../features/weekly-board/BottomSheet';
 import PeriodPanel from '../features/weekly-board/PeriodPanel';
 import SuggestPanel from '../features/weekly-board/SuggestPanel';
 import WeekBoard from '../features/weekly-board/WeekBoard';
+import { sheetLabels, whoLabel } from '../features/weekly-board/sheetLabel';
 import WeekHeader from '../features/weekly-board/WeekHeader';
 import WeekProgress from '../features/weekly-board/WeekProgress';
 import WeeklyAudiencePreview from './weekly/WeeklyAudiencePreview';
@@ -38,7 +39,7 @@ export default function WeeklyPlannerPage({
 
   const picked = useMemo(() => athletes.filter((a) => athleteIds.includes(a.id)), [athletes, athleteIds]);
   const assignedTo = useMemo(() => getAssignmentsForWeek(weeklyAssignments, weekStart), [weeklyAssignments, weekStart]);
-  const sheetTitles = useMemo(() => new Map(weekSheets.map((s) => [s.id, s.title])), [weekSheets]);
+  const sheetTitles = useMemo(() => sheetLabels(weekSheets, weeklyAssignments, athletes, trainingGroups, weekStart), [weekSheets, weeklyAssignments, athletes, trainingGroups, weekStart]);
   const prevWeekSheet = useMemo(() => findPreviousWeekSheetForAthletes(weeklySheets, weeklyAssignments, weekStart, athleteIds), [weeklySheets, weeklyAssignments, weekStart, athleteIds]);
   const planner = usePeriodPlanner({
     weekStart, plan, athletes: picked, workouts, sheets: weeklySheets, assignments: weeklyAssignments, competitions, appConfig,
@@ -200,7 +201,7 @@ export default function WeeklyPlannerPage({
 
         <div className="min-w-0 space-y-3">
           <WeekHeader
-            weekStart={weekStart} onChangeWeek={setWeekStart} draft={draft} assignments={weeklyAssignments} prevWeekSheet={prevWeekSheet}
+            weekStart={weekStart} onChangeWeek={setWeekStart} draft={draft} labels={sheetTitles} newLabel={isNew ? whoLabel(picked, trainingGroups) : ''} assignments={weeklyAssignments} prevWeekSheet={prevWeekSheet}
             onNew={startNew} onTemplate={applyTemplate} onCopyPrevious={copyPrevious} onDelete={deleteSheet} onDiscard={draft.discard}
           />
           <WeekProgress
@@ -277,7 +278,7 @@ export default function WeeklyPlannerPage({
             </div>
             <div className="space-y-3 overflow-y-auto p-4 leading-relaxed text-ink">
               <p>一個人一週只會用一份。發布後，下面的人會從原本的課表移到這份：</p>
-              <ul className="space-y-1 rounded-xs border border-sand/40 bg-sand-tint p-3 font-bold text-sand">{conflictNames.map((c) => <li key={c.athleteId}>{c.name}（{c.currentSheetTitle}）</li>)}</ul>
+              <ul className="space-y-1 rounded-xs border border-sand/40 bg-sand-tint p-3 font-bold text-sand">{conflictNames.map((c) => <li key={c.athleteId}>{c.name}（{sheetTitles.get(c.currentSheetId) || c.currentSheetTitle}）</li>)}</ul>
             </div>
             <div className="flex gap-2 border-t border-line bg-paper p-3">
               <button type="button" onClick={() => { setAthleteIds(athleteIds.filter((id) => !conflictNames.some((c) => c.athleteId === id))); setConflictNames(null); }} className="min-h-11 flex-1 rounded-xs border border-line bg-surface px-2 font-bold text-ink">不動他們，取消勾選</button>
