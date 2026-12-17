@@ -76,10 +76,10 @@ export default function WeeklyAudiencePreview({
     return (
       <section className="field-sheet border-dashed p-8 text-center space-y-1.5">
         <div className="font-editorial-title text-sm font-bold text-ink">
-          步驟 3 個人配速／1RM 配重預覽
+          每個人的配速與重量
         </div>
         <p className="text-xs text-muted">
-          請先於步驟 1 勾選至少 1 位排課對象，這裡會列出每個人的 200m / 400m 秒數或重量。
+          先勾選手，這裡會列出每個人的秒數和重量。
         </p>
       </section>
     );
@@ -111,9 +111,6 @@ export default function WeeklyAudiencePreview({
     <section className="field-sheet overflow-hidden">
       <div className="no-print px-4 sm:px-5 py-3 bg-paper border-b border-line flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center justify-center w-6 h-6 rounded-xs bg-track text-white font-mono text-xs font-extrabold">
-            3
-          </span>
           <div>
             <h2 className="font-editorial-title text-sm font-bold text-ink">
               看每個人的配速與重量（{selectedAthletes.length} 人）

@@ -71,6 +71,7 @@ export function normalizePeriodSettings(raw) {
     weights,
     slots: slots.length ? slots : DEFAULT_SLOTS,
     keyCap: clamp(Number(src.keyCap) || LIMITS.keyCapDefault, 2, 5),
+    strengthLevel: ['basic', 'trained'].includes(src.strengthLevel) ? src.strengthLevel : 'auto',
     exercises: (Array.isArray(src.exercises) ? src.exercises : []).filter((e) => e?.id && String(e.name || '').trim()),
   };
 }
