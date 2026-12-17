@@ -19,6 +19,12 @@ const STRENGTH = {
 };
 // 有氧項目不做高技術門檻的爆發舉
 const DISTANCE_SWAP = { 'hang-clean': 'kb-swing', 'high-pull': 'kb-swing', 'push-press': 'kb-swing', 'quarter-squat': 'half-squat', 'kbox-split': 'split-squat', 'split-push-press': 'hip-thrust' };
+// 初學：先把動作做對，用自重、啞鈴、壺鈴，每組 8 下以上，不用 %1RM（Behm 2008、NSCA 2009）
+const BASIC_SWAP = {
+  'hang-clean': 'kb-swing', 'high-pull': 'kb-swing', 'push-press': 'shoulder-press', 'split-push-press': 'shoulder-press',
+  'half-squat': 'goblet-squat', 'full-squat': 'goblet-squat', 'quarter-squat': 'goblet-squat', 'trap-deadlift': 'hip-thrust', rdl: 'glute-bridge',
+  'kbox-split': 'split-squat', 'slow-curl': 'single-curl', 'hang-kick': 'single-curl',
+};
 const DOSE = { GPP: { sets: 3, reps: 8, pct: [62, 65, 68, 60] }, SPP: { sets: 3, reps: 5, pct: [70, 73, 76, 68] }, COMP: { sets: 2, reps: 4, pct: [73, 75, 75, 70] } };
 
 const PLYO = {
@@ -75,7 +81,7 @@ function option(type, key, picks, maxMin, hours) {
 }
 
 /** 每種輔助課給兩種做法，讓同一週的兩堂不同 */
-export function supportOptions(type, { profile, phase, weekInPhase = 1, maxMin = 40 }) {
+export function supportOptions(type, { profile, phase, weekInPhase = 1, maxMin = 40, basic = false }) {
   const turn = Math.floor((weekInPhase - 1) / 4); // 一個 4 週循環換一批
   const step = (weekInPhase - 1) % 4;
   if (type === 'strength') {
@@ -85,18 +91,21 @@ export function supportOptions(type, { profile, phase, weekInPhase = 1, maxMin =
       const picks = STRENGTH[phase][v].map((row) => {
         let id = row[turn % row.length];
         if (!SPRINT_PROFILES.has(profile)) id = DISTANCE_SWAP[id] || id;
+        if (basic) id = BASIC_SWAP[id] || id;
         const ex = EXERCISE_MAP.get(id);
         if (ex.type !== 'strength') return { ...ex, sets: phase === 'COMP' ? 2 : 3 };
         const light = step === 3 ? 1 : 0; // 減量週少一組
+        if (basic) return { ...ex, sets: Math.max(2, (turn || step ? 3 : 2) - light), ...(ex.measure === 'seconds' || ex.id === 'nordic' ? {} : { reps: Math.max(8, ex.reps) }) };
         return { ...ex, sets: Math.max(2, sets - light), ...(ex.pct ? { pct: Math.min(ex.pattern === 'power' ? 72 : 78, pct[step]), reps } : {}) };
       });
       const unique = [...new Map(picks.map((p) => [p.id, p])).values()];
-      return option('strength', `strength-${phase}-${v}-${turn}`, unique, Math.min(maxMin, 45), 48);
+      return option('strength', `strength-${phase}-${v}-${turn}${basic ? '-b' : ''}`, unique, Math.min(maxMin, 45), 48);
     });
   }
   if (type === 'plyo') {
     if (maxMin < 15) return [];
-    return PLYO[phase].map((row, i) => option('plyo', `plyo-${phase}-${i}`, row.map(pick), Math.min(maxMin, 30), 48));
+    const level = basic ? 'GPP' : phase; // 初學只做低衝擊的跳躍
+    return PLYO[level].map((row, i) => option('plyo', `plyo-${level}-${i}`, row.map(pick), Math.min(maxMin, 30), 48));
   }
   const rows = TECH[techKey(profile)]?.[phase];
   if (!rows || maxMin < 20) return [];

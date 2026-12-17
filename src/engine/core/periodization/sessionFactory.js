@@ -77,12 +77,12 @@ function buildRun(type, shape, { frac, maxMin, scheme }) {
 const cache = new Map();
 
 /** 某課型在這個時段可行的所有做法 */
-export function optionsFor(type, { profile, phase, weekInPhase = 1, frac = 0.3, maxMin = 40 }) {
+export function optionsFor(type, { profile, phase, weekInPhase = 1, frac = 0.3, maxMin = 40, basic = false }) {
   const scheme = SPRINT_PROFILES.has(profile) ? 'sprint' : 'distance';
-  const id = [type, profile, phase, weekInPhase, frac, maxMin].join('|');
+  const id = [type, profile, phase, weekInPhase, frac, maxMin, basic].join('|');
   if (cache.has(id)) return cache.get(id);
   let out;
-  if (['strength', 'plyo', 'tech'].includes(type)) out = supportOptions(type, { profile, phase, weekInPhase, maxMin });
+  if (['strength', 'plyo', 'tech'].includes(type)) out = supportOptions(type, { profile, phase, weekInPhase, maxMin, basic });
   else {
     out = (SHAPES[scheme][type] || []).map((shape, i) => {
       if (shape.phase && !shape.phase.includes(phase)) return null;

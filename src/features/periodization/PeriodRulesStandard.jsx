@@ -19,6 +19,8 @@ export default function PeriodRulesStandard() {
           <li><strong>間隔</strong>：用實際開始時間計算，也會算上週最後一堂。高強度課之間照「課表判讀」的恢復時間；肌力、跳躍後 48 小時內不排速度課；跳遠、跳高的起跳技術課隔 48 小時。</li>
           <li><strong>高強度課</strong>：超過 {LIMITS.keySoft} 堂會提醒，超過你設定的上限（預設 {LIMITS.keyCapDefault} 堂）不會自動排入。</li>
           <li><strong>單次量</strong>：從文獻範圍的下限開始，逐週增加，最多到中間值。文獻多為成人，速度耐力等三類再打 6–8 折。</li>
+          <li><strong>建議</strong>：換課、補課、修正都用同一套評分。只列出不會讓間隔變差、也不超過高強度上限的做法；課表庫裡適合這個項目和階段的課會一起比。解決間隔問題時，先換時間，再換內容，最後才建議拿掉。</li>
+          <li><strong>重訓程度</strong>：國一、國二占一半以上時用初學動作，自重、啞鈴、壺鈴為主，從 2 組、每組 8 下以上開始，不排上搏、硬舉和 %1RM。可以在「週期」裡改。</li>
         </ol>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left">
@@ -36,8 +38,8 @@ export default function PeriodRulesStandard() {
         <div>
           <h4 className="font-bold">哪些有依據</h4>
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong>有文獻</strong>：每類跑步課的距離、強度、間隔與總量；短跑與中長跑的週課安排；2–3 週加量後 1 週減量；賽前減量、維持強度；青少年可從中等重量開始練肌力。</li>
-            <li><strong>設計值</strong>：「份」的換算、100m／800m／1500m 以外的比重、四週各週的百分比、給國中生的折扣、評分的加減分。這些是起點，請依選手反應調整。</li>
+            <li><strong>有文獻</strong>：每類跑步課的距離、強度、間隔與總量；短跑與中長跑的週課安排；2–3 週加量後 1 週減量；賽前減量、維持強度；青少年重訓從少組數、每組 8–15 下、先學會動作開始。</li>
+            <li><strong>設計值</strong>：「份」的換算、100m／800m／1500m 以外的比重、四週各週的百分比、給國中生的折扣、評分的加減分。這些是起點，請依選手反應調整。用年級判斷重訓程度也是設計值，實際以會不會做動作為準。</li>
             <li><strong>限制</strong>：文獻中的週課多來自成人菁英。固定週期模式優於其他安排的證據有限，所以系統只給建議，不鎖住你的決定。</li>
           </ul>
         </div>
