@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Plus, RotateCcw, Save, Zap } from 'lucide-react';
 import {
@@ -109,23 +110,23 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
         <label className="space-y-1">
           <span className="text-muted font-medium">30m 飛躍 (s)</span>
-          <input type="number" step="0.01" value={fly30} onChange={(e) => setFly30(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={fly30} onChange={(e) => setFly30(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">30m 靜止 (s)</span>
-          <input type="number" step="0.01" value={t30Static} onChange={(e) => setT30Static(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={t30Static} onChange={(e) => setT30Static(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">100m PB (s)</span>
-          <input type="number" step="0.01" value={pb100} onChange={(e) => setPb100(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={pb100} onChange={(e) => setPb100(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">200m PB (s)</span>
-          <input type="number" step="0.01" value={pb200} onChange={(e) => setPb200(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={pb200} onChange={(e) => setPb200(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">400m PB (s)</span>
-          <input type="number" step="0.01" value={pb400} onChange={(e) => setPb400(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={pb400} onChange={(e) => setPb400(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">計時來源</span>
@@ -237,23 +238,20 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
             <option value="FAT">電計 / 240fps</option>
             <option value="HAND_RAW">手計 (雙重確認)</option>
           </select>
-          <input
-            type="number"
+          <NumberInput
             value={repDistM}
             onChange={(e) => setRepDistM(e.target.value)}
             placeholder="距離 m"
             className="h-9 px-2 rounded-xs border border-line bg-surface font-mono"
           />
-          <input
-            type="number"
+          <NumberInput
             step="0.5"
             value={interSetCmjDrop}
             onChange={(e) => setInterSetCmjDrop(e.target.value)}
             placeholder="組間CMJ跌% (選填)"
             className="h-9 px-2 rounded-xs border border-line bg-surface font-mono"
           />
-          <input
-            type="number"
+          <NumberInput
             step="0.01"
             value={repInput}
             onChange={(e) => setRepInput(e.target.value)}

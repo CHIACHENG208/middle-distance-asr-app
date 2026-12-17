@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy, Save } from 'lucide-react';
 import {
@@ -262,8 +263,7 @@ export default function HighJumpCalculatorPanel({ athlete, onSaveTechMark, showT
 
           <div>
             <label className="block font-bold text-ink mb-1">目標試跳高度（公尺 m）</label>
-            <input
-              type="number"
+            <NumberInput
               step="0.05"
               min="1.10"
               max="2.50"

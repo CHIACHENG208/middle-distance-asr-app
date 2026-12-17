@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy, Save, Zap } from 'lucide-react';
 import {
@@ -229,8 +230,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[160px]">
               <label className="block font-bold text-ink mb-1">目標跳遠距離 (m)</label>
-              <input
-                type="number"
+              <NumberInput
                 step="0.05"
                 min="3.50"
                 max="9.00"
@@ -304,8 +304,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1">
               <span className="font-bold text-ink">Fly 10m 秒數 (s)</span>
-              <input
-                type="number"
+              <NumberInput
                 step="0.01"
                 min="0.80"
                 max="1.80"
@@ -342,15 +341,15 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               <div className="grid grid-cols-3 gap-2">
                 <label className="space-y-0.5">
                   <span className="text-[0.625rem] text-muted">身高 (cm)</span>
-                  <input type="number" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
+                  <NumberInput value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[0.625rem] text-muted">觸地時間 (s)</span>
-                  <input type="number" step="0.005" value={contactSec} onChange={(e) => setContactSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
+                  <NumberInput step="0.005" value={contactSec} onChange={(e) => setContactSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[0.625rem] text-muted">騰空時間 (s)</span>
-                  <input type="number" step="0.005" value={airSec} onChange={(e) => setAirSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
+                  <NumberInput step="0.005" value={airSec} onChange={(e) => setAirSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[0.6875rem] num-precision">

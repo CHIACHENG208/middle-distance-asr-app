@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React, { useState } from 'react';
 import { Thermometer } from 'lucide-react';
 import {
@@ -68,8 +69,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
           <div className="grid grid-cols-3 gap-2.5 text-xs">
             <div>
               <label className="block text-[0.6875rem] font-semibold text-muted mb-1">氣溫 (°C)</label>
-              <input
-                type="number"
+              <NumberInput
                 step="0.5"
                 value={analytics.athlete.environment.tempC}
                 onChange={(e) =>
@@ -82,8 +82,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
             </div>
             <div>
               <label className="block text-[0.6875rem] font-semibold text-muted mb-1">相對濕度 (%)</label>
-              <input
-                type="number"
+              <NumberInput
                 min="10"
                 max="100"
                 value={analytics.athlete.environment.humidityPct}

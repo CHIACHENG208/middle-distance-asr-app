@@ -1,3 +1,4 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { useState } from 'react';
 import { ArrowUpRight, Clock, Plus, Trash2, Users } from 'lucide-react';
 import {
@@ -121,8 +122,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
             ].map(([k, label]) => (
               <label key={k} className="inline-flex items-center gap-1">
                 <span className="text-ink">{label}</span>
-                <input
-                  type="number"
+                <NumberInput
                   min={5}
                   max={120}
                   value={defaults[k]}
@@ -190,8 +190,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                   />
                   <div className="flex items-center gap-1">
                     <span className="text-muted shrink-0">檢錄</span>
-                    <input
-                      type="number"
+                    <NumberInput
                       disabled={!canEditRace}
                       value={entry.checkinBeforeMin ?? ''}
                       placeholder={String(defaults[entry.category || inferEventCategory(entry.eventName)] ?? 25)}

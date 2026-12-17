@@ -1,7 +1,8 @@
+import NumberInput from '../../components/common/NumberInput';
 import { eventFitOf } from '../../engine/core/eventIndicators';
 import { GOAL_OPTIONS } from '../../data/defaultWorkouts';
 
-const FIELD = 'h-9 w-full rounded-xs border border-line bg-surface px-2 font-mono font-bold text-ink';
+const FIELD = 'h-10 w-full rounded-xs border border-line bg-surface px-2 font-mono font-bold text-ink';
 
 const FIT_TEXT = { core: '這些項目的重點課', support: '這些項目的輔助課', other: '這些項目用得較少' };
 
@@ -50,7 +51,7 @@ export default function SessionPlanFields({ insight, plan, manual, onChange, ath
           })}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 items-end gap-2.5">
         <label className="space-y-1">
           <span className="flex flex-wrap justify-between gap-1 text-[0.6875rem] text-muted">
             整堂預期強度（0–10）
@@ -72,8 +73,7 @@ export default function SessionPlanFields({ insight, plan, manual, onChange, ath
             下次高強度課間隔（小時）
             <AutoTag manual={isManual('nextHardHours')} onReset={() => onChange('nextHardHours', null)} />
           </span>
-          <input
-            type="number"
+          <NumberInput
             min="0"
             max="168"
             step="12"

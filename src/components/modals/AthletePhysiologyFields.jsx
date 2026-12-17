@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { calcTanakaHrMax } from '../../engine/metricsEngine';
@@ -62,8 +63,7 @@ export default function AthletePhysiologyFields({
           </div>
           <div>
             <label className="block text-[0.6875rem] text-muted mb-1">年齡 (歲)</label>
-            <input
-              type="number"
+            <NumberInput
               value={age}
               onChange={(e) => setAge(e.target.value)}
               className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums"
@@ -71,8 +71,7 @@ export default function AthletePhysiologyFields({
           </div>
           <div>
             <label className="block text-[0.6875rem] text-muted mb-1">身高 (cm)</label>
-            <input
-              type="number"
+            <NumberInput
               value={heightCm}
               onChange={(e) => setHeightCm(e.target.value)}
               className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums"
@@ -80,8 +79,7 @@ export default function AthletePhysiologyFields({
           </div>
           <div>
             <label className="block text-[0.6875rem] text-muted mb-1">體重 (kg)</label>
-            <input
-              type="number"
+            <NumberInput
               step="0.5"
               value={weightKg}
               onChange={(e) => setWeightKg(e.target.value)}
@@ -90,8 +88,7 @@ export default function AthletePhysiologyFields({
           </div>
           <div>
             <label className="block text-[0.6875rem] text-muted mb-1">平常安靜心率 (bpm)</label>
-            <input
-              type="number"
+            <NumberInput
               value={rhrBaseline}
               onChange={(e) => setRhrBaseline(e.target.value)}
               className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums"
@@ -101,8 +98,7 @@ export default function AthletePhysiologyFields({
             <label className="block text-[0.6875rem] text-muted mb-1">
               實測 HRmax (預設 {calcTanakaHrMax(age)})
             </label>
-            <input
-              type="number"
+            <NumberInput
               placeholder={String(calcTanakaHrMax(age))}
               value={hrMaxMeasured}
               onChange={(e) => setHrMaxMeasured(e.target.value)}
@@ -111,8 +107,7 @@ export default function AthletePhysiologyFields({
           </div>
           <div>
             <label className="block text-[0.6875rem] text-muted mb-1">HRV 60天均值 (ms)</label>
-            <input
-              type="number"
+            <NumberInput
               value={hrvMean60}
               onChange={(e) => setHrvMean60(e.target.value)}
               className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums"
@@ -120,8 +115,7 @@ export default function AthletePhysiologyFields({
           </div>
           <div>
             <label className="block text-[0.6875rem] text-muted mb-1">HRV 標準差 (ms)</label>
-            <input
-              type="number"
+            <NumberInput
               value={hrvSd60}
               onChange={(e) => setHrvSd60(e.target.value)}
               className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums"
@@ -130,8 +124,7 @@ export default function AthletePhysiologyFields({
         </div>
         <div className="w-1/2 sm:w-1/4 text-xs">
           <label className="block text-[0.6875rem] text-muted mb-1">臨界功率 CP (W)</label>
-          <input
-            type="number"
+          <NumberInput
             value={cpWatts}
             onChange={(e) => setCpWatts(e.target.value)}
             className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums"

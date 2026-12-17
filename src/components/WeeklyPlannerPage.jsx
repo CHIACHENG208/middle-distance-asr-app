@@ -13,6 +13,7 @@ import PeriodPanel from '../features/weekly-board/PeriodPanel';
 import SuggestPanel from '../features/weekly-board/SuggestPanel';
 import WeekBoard from '../features/weekly-board/WeekBoard';
 import WeekHeader from '../features/weekly-board/WeekHeader';
+import WeekProgress from '../features/weekly-board/WeekProgress';
 import WeeklyAudiencePreview from './weekly/WeeklyAudiencePreview';
 
 const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id));
@@ -141,6 +142,16 @@ export default function WeeklyPlannerPage({
     else draft.resetNew();
   };
 
+  /** 從進度圖點一組：勾那組還沒排的人；正在看已發布的課表就另開一份，不動到原本的人 */
+  const pickUnassigned = (ids) => {
+    if (!isNew) {
+      if (draft.draftOf(null)) draft.openNew(ids);
+      else draft.resetNew(ids);
+    } else setAthleteIds(ids);
+    setView('board');
+    setTab('period');
+    showToast?.(`已勾選還沒排的 ${ids.length} 人`);
+  };
   const onKeepProfile = () => {
     const keep = picked.filter((a) => eventProfileOf(a.mainEvent)?.id === planner.profile).map((a) => a.id);
     setAthleteIds(keep);
@@ -168,34 +179,38 @@ export default function WeeklyPlannerPage({
 
   return (
     <div className="space-y-3 text-xs">
-      <WeekHeader
-        weekStart={weekStart} onChangeWeek={setWeekStart} draft={draft} assignments={weeklyAssignments} prevWeekSheet={prevWeekSheet}
-        onNew={startNew} onTemplate={applyTemplate} onCopyPrevious={copyPrevious} onDelete={deleteSheet} onDiscard={draft.discard}
-      />
-
       <div className="items-start gap-3 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
         {/* 電腦：固定在左邊 */}
         <aside aria-label="排課選單" className="no-print sticky top-0 hidden lg:block">
-          <div className="field-sheet flex max-h-[calc(100dvh-9rem)] flex-col overflow-hidden">
+          <div className="field-sheet flex h-[calc(100dvh-6rem)] flex-col overflow-hidden">
             <div role="tablist" className="flex shrink-0 border-b border-line bg-paper">
               {Object.entries(panels).map(([id, p]) => (
-                <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 flex-1 border-b-2 font-bold ${tab === id ? 'border-track bg-surface text-ink' : 'border-transparent text-muted'}`}>
+                <button key={id} type="button" role="tab" data-guide={id} aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 flex-1 border-b-2 font-bold ${tab === id ? 'border-track bg-surface text-ink' : 'border-transparent text-muted'}`}>
                   {p.title}{badge[id] ? <span className={`ml-1 rounded-xs px-1 font-mono ${id === 'suggest' ? 'bg-track text-white' : 'bg-subtle text-ink'}`}>{badge[id]}</span> : null}
                 </button>
               ))}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3">{panels[tab].body}</div>
             <div className="grid shrink-0 gap-2 border-t border-line bg-paper p-3">
-              {autoButton('w-full')}
-              <button type="button" disabled={publishOff} onClick={tryPublish} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white hover:bg-track-dark disabled:opacity-40"><Send className="h-4 w-4" />{publishLabel}</button>
+              <div data-guide="auto" className="grid">{autoButton('w-full')}</div>
+              <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white hover:bg-track-dark disabled:opacity-40"><Send className="h-4 w-4" />{publishLabel}</button>
             </div>
           </div>
         </aside>
 
         <div className="min-w-0 space-y-3">
+          <WeekHeader
+            weekStart={weekStart} onChangeWeek={setWeekStart} draft={draft} assignments={weeklyAssignments} prevWeekSheet={prevWeekSheet}
+            onNew={startNew} onTemplate={applyTemplate} onCopyPrevious={copyPrevious} onDelete={deleteSheet} onDiscard={draft.discard}
+          />
+          <WeekProgress
+            planner={planner} plan={plan} picked={picked} published={!isNew && !dirty} groups={trainingGroups} athletes={athletes} assignedTo={assignedTo} assignments={weeklyAssignments} weekStart={weekStart}
+            onWeek={setWeekStart} onPick={pickUnassigned}
+            onStep={(id) => (id === 'publish' ? !publishOff && tryPublish() : id === 'board' ? setView('board') : show(id))}
+          />
           <div className="no-print flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <div role="tablist" className="hidden rounded-xs border border-line bg-surface p-0.5 lg:flex">
-              {[['board', '一週課表'], ['people', '每個人的配速與重量']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} className={`min-h-9 rounded-xs px-3 font-bold ${view === id ? 'bg-ink text-white' : 'text-muted'}`}>{label}</button>)}
+              {[['board', '一週課表'], ['people', '每個人的配速與重量']].map(([id, label]) => <button key={id} type="button" role="tab" data-guide={id === 'people' ? 'people' : undefined} aria-selected={view === id} onClick={() => setView(id)} className={`min-h-9 rounded-xs px-3 font-bold ${view === id ? 'bg-ink text-white' : 'text-muted'}`}>{label}</button>)}
             </div>
             <p className="text-muted">
               <button type="button" onClick={() => show('athletes')} className="min-h-9 font-bold text-ink underline decoration-line underline-offset-4">{picked.length ? `${picked.length} 人` : '還沒選選手'}</button>
@@ -233,13 +248,13 @@ export default function WeeklyPlannerPage({
           {[['athletes', '選手', Users], ['period', '週期', CalendarRange], ['suggest', '建議', ListChecks], ['people', '配速', Gauge]].map(([id, label, Icon]) => {
             const on = id === 'people' ? view === 'people' : false;
             return (
-              <button key={id} type="button" aria-pressed={on} onClick={() => (id === 'people' ? setView((v) => (v === 'people' ? 'board' : 'people')) : show(id))} className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 font-bold ${on ? 'bg-ink text-white' : 'text-ink'}`}>
+              <button key={id} type="button" data-guide={id} aria-pressed={on} onClick={() => (id === 'people' ? setView((v) => (v === 'people' ? 'board' : 'people')) : show(id))} className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 font-bold ${on ? 'bg-ink text-white' : 'text-ink'}`}>
                 <Icon className="h-4 w-4" />{on ? '回課表' : label}
                 {badge[id] ? <span className={`absolute right-1.5 top-1 rounded-xs px-1 font-mono text-[0.625rem] ${id === 'suggest' ? 'bg-track text-white' : 'bg-subtle text-ink'}`}>{badge[id]}</span> : null}
               </button>
             );
           })}
-          <button type="button" disabled={publishOff} onClick={tryPublish} className="flex min-h-14 flex-col items-center justify-center gap-0.5 bg-track font-bold text-white disabled:bg-subtle disabled:text-muted"><Send className="h-4 w-4" />{!isNew && !dirty ? '已發布' : '發布'}</button>
+          <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className="flex min-h-14 flex-col items-center justify-center gap-0.5 bg-track font-bold text-white disabled:bg-subtle disabled:text-muted"><Send className="h-4 w-4" />{!isNew && !dirty ? '已發布' : '發布'}</button>
         </div>
       </nav>
       {sheet && (

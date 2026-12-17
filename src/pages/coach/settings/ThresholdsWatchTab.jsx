@@ -1,3 +1,4 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { useEffect, useState } from 'react';
 import { Save, Sliders } from 'lucide-react';
 import { useApp } from '../../../contexts/AppContext';
@@ -63,8 +64,7 @@ export default function ThresholdsWatchTab() {
         {THRESHOLD_FIELDS.map((f) => (
           <label key={f.key} className="space-y-1">
             <span className="block font-bold text-ink">{f.label}</span>
-            <input
-              type="number"
+            <NumberInput
               step={f.step}
               min={f.min}
               max={f.max}

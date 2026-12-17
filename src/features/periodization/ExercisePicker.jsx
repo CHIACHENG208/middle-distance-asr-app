@@ -1,3 +1,4 @@
+import NumberInput from '../../components/common/NumberInput';
 import { useMemo, useState } from 'react';
 import { Check, Plus, Search, Trash2, X } from 'lucide-react';
 import { allExercises, EXERCISE_PATTERNS } from '../../data/exerciseLibrary';
@@ -22,8 +23,8 @@ function CustomForm({ onSave, onCancel }) {
         <label className="text-muted">分類
           <select value={form.pattern} onChange={(e) => set('pattern', e.target.value)} className="mt-1 h-10 w-full rounded-xs border border-line bg-surface px-1 text-ink">{EXERCISE_PATTERNS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
         </label>
-        <label className="text-muted">組數<input type="number" min="1" max="20" value={form.sets} onChange={(e) => set('sets', Number(e.target.value))} className="mt-1 h-10 w-full rounded-xs border border-line bg-surface px-2 text-ink" /></label>
-        <label className="text-muted">每組次數<input type="number" min="1" max="200" value={form.reps} onChange={(e) => set('reps', Number(e.target.value))} className="mt-1 h-10 w-full rounded-xs border border-line bg-surface px-2 text-ink" /></label>
+        <label className="text-muted">組數<NumberInput min="1" max="20" value={form.sets} onChange={(e) => set('sets', Number(e.target.value))} className="mt-1 h-10 w-full rounded-xs border border-line bg-surface px-2 text-ink" /></label>
+        <label className="text-muted">每組次數<NumberInput min="1" max="200" value={form.reps} onChange={(e) => set('reps', Number(e.target.value))} className="mt-1 h-10 w-full rounded-xs border border-line bg-surface px-2 text-ink" /></label>
       </div>
       <div className="flex gap-2">
         <button type="button" onClick={onCancel} className="h-10 px-3 font-bold text-muted">取消</button>

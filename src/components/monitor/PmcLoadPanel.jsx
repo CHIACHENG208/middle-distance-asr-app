@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import { toNumberOrNull } from '../../utils/nullableNumber';
 import { formatLoadRatio } from '../../engine/core/loadUnification';
 import React, { useRef, useState } from 'react';
@@ -422,23 +423,23 @@ export default function PmcLoadPanel({
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">距離 (km)</label>
-              <input type="number" step="0.1" min="0" value={logDistKm} onChange={(e) => setLogDistKm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput step="0.1" min="0" value={logDistKm} onChange={(e) => setLogDistKm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">時間 (分)</label>
-              <input type="number" min="1" value={logDur} onChange={(e) => setLogDur(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput min="1" value={logDur} onChange={(e) => setLogDur(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">平均心率</label>
-              <input type="number" min="60" max="220" value={logAvgHr} onChange={(e) => setLogAvgHr(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput min="60" max="220" value={logAvgHr} onChange={(e) => setLogAvgHr(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">CR-10 (0–10)</label>
-              <input type="number" min="0" max="10" value={logCr10} onChange={(e) => setLogCr10(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput min="0" max="10" value={logCr10} onChange={(e) => setLogCr10(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">DOMS (1–5)</label>
-              <input type="number" min="1" max="5" value={logDoms} onChange={(e) => setLogDoms(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput min="1" max="5" value={logDoms} onChange={(e) => setLogDoms(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
           </div>
 

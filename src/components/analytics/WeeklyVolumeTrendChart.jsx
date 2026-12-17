@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React from 'react';
 
 /**
@@ -71,8 +72,7 @@ export default function WeeklyVolumeTrendChart({
           {isStrengthOrSpeed ? (
             <label className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-xs bg-paper border border-line text-xs font-bold text-ink">
               <span>目標</span>
-              <input
-                type="number"
+              <NumberInput
                 min="300"
                 max="5000"
                 step="100"
@@ -86,8 +86,7 @@ export default function WeeklyVolumeTrendChart({
             <>
               <label className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-xs bg-paper border border-line text-xs font-bold text-ink">
                 <span>週目標</span>
-                <input
-                  type="number"
+                <NumberInput
                   min="10"
                   max="180"
                   step="2"

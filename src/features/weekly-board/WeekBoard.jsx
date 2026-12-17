@@ -22,7 +22,9 @@ function summaryOf(items, session, workoutMap) {
   const blocks = (session?.blocks || []).filter((b) => !['warmup', 'cooldown'].includes(b.category));
   const written = blocks.map((b) => resolvePlanWorkout(b, workoutMap)?.name || b.customTitle?.trim()).filter(Boolean);
   if (items.length) return { title: titleOfItems(items), detail: nameOfAll(items) };
-  return { title: written.join('＋') || (session?.blocks || []).map((b) => b.customTitle?.trim()).filter(Boolean)[0] || '還沒選內容', detail: '' };
+  const only = (session?.blocks || []).map((b) => b.customTitle?.trim()).filter(Boolean).join('＋');
+  // 主課還空著時直說，不拿熱身或收操當標題
+  return { title: written.join('＋') || (blocks.some((b) => b.mode === 'workout' && !b.workoutId) || !only ? '還沒選主課' : only), detail: '' };
 }
 
 /** 一週總表：七天一次看完，點一堂就在原地展開操作 */
@@ -74,7 +76,7 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
   };
 
   return (
-    <section className="field-sheet overflow-hidden text-xs" aria-label="一週課表">
+    <section data-guide="board" className="field-sheet overflow-hidden text-xs" aria-label="一週課表">
       <ul className="divide-y divide-line">
         {DAYS_OF_WEEK.map((d, day) => {
           const own = slots.map((s, i) => ({ ...s, i })).filter((s) => s.day === day);

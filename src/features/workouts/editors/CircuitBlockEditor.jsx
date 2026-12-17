@@ -1,3 +1,4 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { Plus, Trash2 } from 'lucide-react';
 
 export default function CircuitBlockEditor({ block, onChange }) {
@@ -18,61 +19,57 @@ export default function CircuitBlockEditor({ block, onChange }) {
             onClick={() => patch({ mode: 'timed' })}
             className={`px-2.5 py-1 rounded-xs ${block.mode === 'timed' ? 'bg-ink text-white' : 'text-muted'}`}
           >
-            計時循環模式（統一秒數）
+            計時循環
           </button>
           <button
             type="button"
             onClick={() => patch({ mode: 'list' })}
             className={`px-2.5 py-1 rounded-xs ${block.mode === 'list' ? 'bg-ink text-white' : 'text-muted'}`}
           >
-            逐項清單模式
+            逐項列出
           </button>
         </div>
       </div>
 
       {block.mode === 'timed' && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xs border border-line bg-surface p-2.5">
+        <div className="flex flex-wrap gap-3 rounded-xs border border-line bg-surface p-2.5">
           <label className="space-y-1">
             <span className="text-muted">每站做 (秒)</span>
-            <input
-              type="number"
+            <NumberInput
               min="5"
               step="5"
               value={block.workSec}
               onChange={(e) => patch({ workSec: Number(e.target.value) || 30 })}
-              className="h-8 w-full rounded-xs border border-line bg-paper px-2 font-mono font-bold text-ink"
+              className="block h-10 w-20 rounded-xs border border-line bg-paper px-2 font-mono font-bold text-ink"
             />
           </label>
           <label className="space-y-1">
             <span className="text-muted">站間休 (秒)</span>
-            <input
-              type="number"
+            <NumberInput
               min="0"
               step="5"
               value={block.stationRestSec}
               onChange={(e) => patch({ stationRestSec: Number(e.target.value) || 0 })}
-              className="h-8 w-full rounded-xs border border-line bg-paper px-2 font-mono text-ink"
+              className="block h-10 w-20 rounded-xs border border-line bg-paper px-2 font-mono text-ink"
             />
           </label>
           <label className="space-y-1">
             <span className="text-muted">循環組數</span>
-            <input
-              type="number"
+            <NumberInput
               min="1"
               value={block.rounds}
               onChange={(e) => patch({ rounds: Math.max(1, Number(e.target.value) || 1) })}
-              className="h-8 w-full rounded-xs border border-line bg-paper px-2 font-mono font-bold text-ink"
+              className="block h-10 w-20 rounded-xs border border-line bg-paper px-2 font-mono font-bold text-ink"
             />
           </label>
           <label className="space-y-1">
             <span className="text-muted">大組休 (秒)</span>
-            <input
-              type="number"
+            <NumberInput
               min="0"
               step="15"
               value={block.roundRestSec}
               onChange={(e) => patch({ roundRestSec: Number(e.target.value) || 0 })}
-              className="h-8 w-full rounded-xs border border-line bg-paper px-2 font-mono text-ink"
+              className="block h-10 w-20 rounded-xs border border-line bg-paper px-2 font-mono text-ink"
             />
           </label>
         </div>
@@ -87,16 +84,15 @@ export default function CircuitBlockEditor({ block, onChange }) {
               value={it.name}
               onChange={(e) => updateItem(idx, { name: e.target.value })}
               placeholder="核心／補強動作（如：哥本哈根內收）"
-              className="h-8 flex-1 min-w-[140px] rounded-xs border border-line bg-surface px-2.5 font-bold text-ink"
+              className="h-10 min-w-[11rem] max-w-sm flex-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink"
             />
             {block.mode === 'list' ? (
               <>
-                <input
-                  type="number"
+                <NumberInput
                   min="1"
                   value={it.sets || 3}
                   onChange={(e) => updateItem(idx, { sets: Number(e.target.value) || 3 })}
-                  className="h-8 w-14 rounded-xs border border-line bg-surface px-2 text-center font-mono text-ink"
+                  className="h-10 w-14 rounded-xs border border-line bg-surface px-2 text-center font-mono text-ink"
                 />
                 <span className="text-muted">組×</span>
                 <input
@@ -104,7 +100,7 @@ export default function CircuitBlockEditor({ block, onChange }) {
                   value={it.repsText || '12'}
                   onChange={(e) => updateItem(idx, { repsText: e.target.value })}
                   placeholder="12下 / 30秒"
-                  className="h-8 w-24 rounded-xs border border-line bg-surface px-2 font-mono text-ink"
+                  className="h-10 w-24 rounded-xs border border-line bg-surface px-2 font-mono text-ink"
                 />
               </>
             ) : (
@@ -113,13 +109,13 @@ export default function CircuitBlockEditor({ block, onChange }) {
                 value={it.equip || ''}
                 onChange={(e) => updateItem(idx, { equip: e.target.value })}
                 placeholder="器材（如：地墊／藥球）"
-                className="h-8 w-32 rounded-xs border border-line bg-surface px-2 text-ink"
+                className="h-10 w-32 rounded-xs border border-line bg-surface px-2 text-ink"
               />
             )}
             <button
               type="button"
               onClick={() => patch({ items: items.filter((_, i) => i !== idx) })}
-              className="p-1 text-muted hover:text-track"
+              className="flex h-10 w-9 items-center justify-center text-muted hover:text-track"
               aria-label="刪除站點"
             >
               <Trash2 className="h-3.5 w-3.5" />
