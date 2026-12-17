@@ -2,8 +2,11 @@ import NumberInput from '../../../components/common/NumberInput';
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, ClipboardPaste, Link2, Plus, Trash2 } from 'lucide-react';
 import { LIFT_DEFINITIONS } from '../../technical/rmTableModel';
+import { EXERCISES } from '../../../data/exerciseLibrary';
 import { STRENGTH_ACTION_PRESETS } from '../presets/actionPresets';
 import { inferLiftKey, parseStrengthLines } from '../workoutTextParser';
+
+const LOADED_MOVES = EXERCISES.filter((x) => x.pattern === 'loaded');
 
 export default function StrengthBlockEditor({ block, onChange }) {
   const [expandedId, setExpandedId] = useState(null);
@@ -21,7 +24,10 @@ export default function StrengthBlockEditor({ block, onChange }) {
 
   const handleNameChange = (idx, name) => {
     const preset = STRENGTH_ACTION_PRESETS.find((p) => p.name === name);
-    if (preset) {
+    const moved = LOADED_MOVES.find((x) => x.name === name);
+    if (moved) {
+      updateItem(idx, { name, sets: moved.sets, repsValue: moved.reps, measureMode: moved.measure, loadMode: moved.loadMode, loadValue: moved.loadValue, refLift: '', restSec: moved.restSec, cue: moved.cue });
+    } else if (preset) {
       updateItem(idx, {
         name,
         refLift: preset.refLift,
@@ -50,6 +56,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
         {STRENGTH_ACTION_PRESETS.map((p) => (
           <option key={p.name} value={p.name} />
         ))}
+        {LOADED_MOVES.map((x) => <option key={x.id} value={x.name} />)}
       </datalist>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -118,6 +125,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
                     <option value="reps">下</option>
                     <option value="per_side">/邊</option>
                     <option value="seconds">秒</option>
+                    <option value="meters">公尺</option>
                   </select>
                 </div>
                 <div className="flex items-center gap-1">
@@ -127,7 +135,8 @@ export default function StrengthBlockEditor({ block, onChange }) {
                     className="h-10 w-[5.5rem] rounded-xs border border-line bg-paper px-1 font-bold text-ink"
                   >
                     <option value="pct_1rm">%1RM</option>
-                    <option value="fixed_kg">定重kg</option>
+                    <option value="fixed_kg">公斤</option>
+                    <option value="pct_bw">% 體重</option>
                     <option value="rm_rpe">RM</option>
                     <option value="flywheel">飛輪</option>
                     <option value="bodyweight">自重</option>
@@ -137,7 +146,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
                       type="text"
                       value={it.loadValue ?? ''}
                       onChange={(e) => updateItem(idx, { loadValue: e.target.value })}
-                      placeholder={it.loadMode === 'pct_1rm' ? '80' : '值'}
+                      placeholder={{ pct_1rm: '80', pct_bw: '15' }[it.loadMode] || '值'}
                       className="h-10 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono font-bold text-track"
                     />
                   )}

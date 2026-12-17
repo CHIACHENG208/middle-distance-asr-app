@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Eye, ListPlus, Plus, Settings2, Trash2, X } from 'lucide-react';
 import { DEFAULT_TRAINING_GROUPS, getWorkoutGroupIds } from '../data/defaultGroups';
 import { GOAL_OPTIONS, PHASE_OPTIONS } from '../data/defaultWorkouts';
-import { BUILTIN_BLOCK_PRESETS } from '../features/workouts/presets/actionPresets';
+import { BUILTIN_BLOCK_PRESETS, LOADED_BLOCK_PRESETS } from '../features/workouts/presets/actionPresets';
 import {
   BLOCK_TYPES,
   FATIGUE_RULE_OPTIONS,
@@ -17,6 +17,8 @@ import StrengthBlockEditor from '../features/workouts/editors/StrengthBlockEdito
 import CircuitBlockEditor from '../features/workouts/editors/CircuitBlockEditor';
 import PlyoBlockEditor from '../features/workouts/editors/PlyoBlockEditor';
 import TechBlockEditor from '../features/workouts/editors/TechBlockEditor';
+import MovesBlockEditor from '../features/workouts/editors/MovesBlockEditor';
+import { WORKOUT_ROLES, isLightWorkout, lightPlanOf, rolesOf } from '../features/workouts/roles';
 import SessionPlanFields from '../features/session-plan/SessionPlanFields';
 import { initialManual, resolveAutoPlan, withAutoRest } from '../features/workouts/autoPlan';
 import ExercisePicker from '../features/periodization/ExercisePicker';
@@ -35,6 +37,7 @@ export default function WorkoutEditorModal({
   nextCode,
   title = '',
   saveLabel = '儲存課表',
+  roles: startRoles = null,
   onSave,
   onClose,
 }) {
@@ -53,6 +56,8 @@ export default function WorkoutEditorModal({
     [initialV2]
   );
   const [rawBlocks, setBlocks] = useState(initialBlocks);
+  // 用在哪一段：教練選過就用教練的，沒選就照內容推
+  const [pickedRoles, setPickedRoles] = useState(() => (initialV2?.roles?.length ? initialV2.roles : startRoles));
   const [standardText, setStandardText] = useState(initialV2?.structure?.standardText || '');
   // 內容改過、摘要沒改時，舊摘要已經不對，改用自動產生的
   const contentEdited = Boolean(initialV2) && rawBlocks !== initialBlocks;
@@ -76,7 +81,14 @@ export default function WorkoutEditorModal({
     return { groupIds, athletes: targets };
   }, [athletes, groupIds]);
   const blocks = useMemo(() => rawBlocks.map((b) => withAutoRest(b, context)), [rawBlocks, context]);
-  const { insight, plan } = useMemo(() => resolveAutoPlan(blocks, context, manual), [blocks, context, manual]);
+  const roles = pickedRoles?.length ? pickedRoles : rolesOf({ blocks, goal: manual.goal });
+  const light = isLightWorkout(roles);
+  const { insight, plan } = useMemo(() => {
+    const auto = resolveAutoPlan(blocks, context, manual);
+    if (!light) return auto;
+    return { insight: auto.insight, plan: { ...lightPlanOf(roles), ...manual } };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocks, context, manual, light, roles.join()]);
   const { goal, fatigueRisk, expectedRpe, nextHardHours } = plan;
 
   const changeGroups = (id) => {
@@ -100,6 +112,7 @@ export default function WorkoutEditorModal({
         groupIds,
         fatigueRisk,
         blocks,
+        ...(pickedRoles?.length || light ? { roles } : {}),
         expectedRpe,
         nextHardHours,
         typeLabel: insight?.label || '',
@@ -111,8 +124,8 @@ export default function WorkoutEditorModal({
         cues: cues.trim(),
         mistakes: mistakes.trim(),
         recoveryHours: {
-          endurance: nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.endurance || '36–48 小時',
-          speed: nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.speed || '48–60 小時',
+          endurance: light ? '不影響下一堂' : nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.endurance || '36–48 小時',
+          speed: light ? '不影響下一堂' : nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.speed || '48–60 小時',
         },
       }),
     [
@@ -135,6 +148,8 @@ export default function WorkoutEditorModal({
       nextHardHours,
       insight,
       manual,
+      pickedRoles,
+      light,
     ]
   );
 
@@ -188,6 +203,8 @@ export default function WorkoutEditorModal({
   const field = 'mt-1 h-10 w-full rounded-xs border border-line bg-surface px-2 text-ink';
   const chip = (on) => `min-h-10 rounded-xs border px-3 font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`;
   const sprintOnly = groupIds.every((g) => g === 'sprint' || g === 'jumps');
+  // 開熱身或收操時，活動動作排第一個
+  const blockTypes = light ? [...BLOCK_TYPES].sort((a, b) => Number(b.id === 'moves') - Number(a.id === 'moves')) : BLOCK_TYPES;
   const typeLabel = (type) => BLOCK_TYPES.find((t) => t.id === type)?.label;
 
   const panels = {
@@ -196,14 +213,19 @@ export default function WorkoutEditorModal({
       body: (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            {BLOCK_TYPES.map((bt) => (
+            {blockTypes.map((bt) => (
               <button key={bt.id} type="button" onClick={() => addBlock(createEmptyBlock(bt.id, { sprint: sprintOnly }))} className="flex min-h-11 w-full items-center gap-2 rounded-xs border border-line bg-surface px-3 text-left font-bold text-ink hover:border-track">
                 <Plus className="h-4 w-4 text-track" />{bt.label}
               </button>
             ))}
             <button type="button" onClick={() => { setSheet(null); setPickerOpen(true); }} className="flex min-h-12 w-full items-center gap-2 rounded-xs border border-track/40 bg-track-tint px-3 text-left font-bold text-track">
-              <Plus className="h-4 w-4" /><span>從動作庫挑<span className="block font-normal text-muted">肌力、核心、跳躍、技術</span></span>
+              <Plus className="h-4 w-4" /><span>從動作庫挑<span className="block font-normal text-muted">肌力、負重、核心、跳躍、技術、熱身</span></span>
             </button>
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-ink">負重與雪橇</h3>
+            {LOADED_BLOCK_PRESETS.map((pr) => <button key={pr.id} type="button" onClick={() => insertPreset(pr)} className="min-h-10 w-full rounded-xs border border-line bg-surface px-3 text-left text-ink hover:border-track">{pr.label}</button>)}
+            <p className="text-muted">扛沙袋走、農夫走路在動作庫的「負重移動」。</p>
           </div>
           <div className="space-y-1.5">
             <h3 className="font-bold text-ink">常用內容</h3>
@@ -228,7 +250,7 @@ export default function WorkoutEditorModal({
               ))}
             </div>
           </div>
-          <SessionPlanFields insight={insight} plan={plan} manual={manual} onChange={setManualField} athletes={context.athletes} />
+          {!light && <SessionPlanFields insight={insight} plan={plan} manual={manual} onChange={setManualField} athletes={context.athletes} />}
           <label className="block font-bold text-muted">分類
             <select value={goal} onChange={(e) => setManualField('goal', e.target.value)} className={field}>{GOAL_OPTIONS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select>
           </label>
@@ -287,6 +309,15 @@ export default function WorkoutEditorModal({
               <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={autoName || '例如：速度間歇＋核心'} className="mt-1 h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink" />
             </label>
 
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 font-bold text-ink">用在哪一段</span>
+              {WORKOUT_ROLES.map((x) => {
+                const on = roles.includes(x.id);
+                return <button key={x.id} type="button" aria-pressed={on} onClick={() => setPickedRoles(on ? (roles.length > 1 ? roles.filter((y) => y !== x.id) : roles) : [...roles, x.id])} className={chip(on)}>{x.label}</button>;
+              })}
+              {light && <span className="w-full text-muted sm:w-auto">只算時間和跑的距離，不算硬課。</span>}
+            </div>
+
             <ul className="divide-y divide-line border border-line bg-surface">
               {blocks.map((b, idx) => {
                 const open = openId === b.id;
@@ -314,6 +345,7 @@ export default function WorkoutEditorModal({
                         {b.type === 'circuit' && <CircuitBlockEditor block={b} onChange={set} />}
                         {b.type === 'plyo' && <PlyoBlockEditor block={b} onChange={set} />}
                         {b.type === 'tech' && <TechBlockEditor block={b} onChange={set} />}
+                        {b.type === 'moves' && <MovesBlockEditor block={b} onChange={set} />}
                       </div>
                     )}
                   </li>
@@ -323,7 +355,7 @@ export default function WorkoutEditorModal({
             </ul>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-muted">{blocks.length ? '再加：' : '加入：'}</span>
-              {BLOCK_TYPES.map((bt) => <button key={bt.id} type="button" onClick={() => addBlock(createEmptyBlock(bt.id, { sprint: sprintOnly }))} className="min-h-10 rounded-xs border border-dashed border-line bg-surface px-2.5 font-bold text-ink hover:border-track">＋{bt.label.split('／')[0]}</button>)}
+              {blockTypes.map((bt) => <button key={bt.id} type="button" onClick={() => addBlock(createEmptyBlock(bt.id, { sprint: sprintOnly }))} className="min-h-10 rounded-xs border border-dashed border-line bg-surface px-2.5 font-bold text-ink hover:border-track">＋{bt.label.split('／')[0]}</button>)}
             </div>
           </div>
         </div>

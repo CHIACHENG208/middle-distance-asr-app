@@ -7,6 +7,8 @@ import { labelOfStart, startOf } from '../../engine/core/periodization/planReade
 import { nameOfAll, titleOfItems } from '../../engine/core/periodization/suggestions';
 import { addDaysToDateKey } from '../../utils/taipeiDate';
 import { resolvePlanWorkout } from '../workouts/planBlocks';
+import { movesFromText } from '../workouts/moves';
+import { isLightWorkout, roleOfCategory, rolesOf, usageOf, workoutsForRole } from '../workouts/roles';
 import SessionEditor from './SessionEditor';
 
 const keyOf = (s) => `${s.day}-${s.start}`;
@@ -14,6 +16,7 @@ const PRESET = {
   main: { category: 'main', mode: 'workout', workoutId: null },
   warmup: { category: 'warmup', mode: 'custom', customTitle: '動態熱身＋馬克操＋漸速跑', distanceM: 2000, durationMin: 18, intensityType: 'low' },
   strength: { category: 'strength', mode: 'custom', customTitle: '', durationMin: 20, intensityType: 'strength' },
+  cooldown: { category: 'cooldown', mode: 'workout', workoutId: 'cd-easy' },
   aux: { category: 'aux', mode: 'custom', customTitle: '', durationMin: 15, intensityType: 'low' },
 };
 
@@ -22,13 +25,14 @@ function summaryOf(items, session, workoutMap) {
   const blocks = (session?.blocks || []).filter((b) => !['warmup', 'cooldown'].includes(b.category));
   const written = blocks.map((b) => resolvePlanWorkout(b, workoutMap)?.name || b.customTitle?.trim()).filter(Boolean);
   if (items.length) return { title: titleOfItems(items), detail: nameOfAll(items) };
+  if (blocks.some((b) => b.category === 'main' && b.mode === 'workout' && !b.workoutId)) return { title: '還沒選主課', detail: '' };
   const only = (session?.blocks || []).map((b) => b.customTitle?.trim()).filter(Boolean).join('＋');
   // 主課還空著時直說，不拿熱身或收操當標題
   return { title: written.join('＋') || (blocks.some((b) => b.mode === 'workout' && !b.workoutId) || !only ? '還沒選主課' : only), detail: '' };
 }
 
 /** 一週總表：七天一次看完，點一堂就在原地展開操作 */
-export default function WeekBoard({ planner, plan, weekStart, athletes, workouts, onChangePlan, onOpenCreateCustomWorkout, onSaveWorkout, showToast }) {
+export default function WeekBoard({ planner, plan, weekStart, athletes, workouts, onChangePlan, onOpenCreateCustomWorkout, onSaveWorkout, showToast, weeklySheets = [], trainingGroups = [] }) {
   const [openKey, setOpenKey] = useState(null);
   const [picker, setPicker] = useState(null);
   const openRow = useRef(null);
@@ -38,6 +42,11 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
   }, [openKey]);
   const workoutMap = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
   const { slots, contents } = planner.board;
+  const usage = useMemo(() => usageOf(weeklySheets), [weeklySheets]);
+  const groupIds = useMemo(() => [...new Set(athletes.map((a) => a.groupId || 'distance'))], [athletes]);
+  const [warmups, cooldowns] = useMemo(() => ['warmup', 'cooldown'].map((role) => workoutsForRole(workouts, role, { groupIds, usage }).filter((w) => isLightWorkout(rolesOf(w))).slice(0, 4)), [workouts, groupIds, usage]);
+  // 加熱身：直接放這一組最常用的一份，再自己換
+  const presetOf = (cat) => (cat === 'warmup' && warmups[0] ? { category: 'warmup', mode: 'workout', workoutId: warmups[0].id } : PRESET[cat]);
 
   const mutateDay = (day, fn) => onChangePlan({ ...plan, days: plan.days.map((d, i) => (i === day ? fn(d) : d)) });
   const setSessions = (day, fn) => mutateDay(day, (d) => {
@@ -57,8 +66,8 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
     const start = (day >= 5 ? ['14:00', '07:00', '17:00'] : ['07:00', '16:00', '18:30']).find((t) => !used.includes(t));
     if (start) addSession(day, start);
   };
-  const pickWorkout = (workoutId) => {
-    const { slot, blockIndex } = picker;
+  const pickWorkout = (workoutId, target = picker) => {
+    const { slot, blockIndex } = target;
     const chosen = { mode: 'workout', workoutId, content: null, insight: null, plan: null };
     const put = (blocks) => {
       const at = blockIndex ?? blocks.findIndex((b) => b.category === 'main');
@@ -120,7 +129,7 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
                             patchSession(slot, (s) => ({ ...s, ...patch }));
                             if (patch.startTime) setOpenKey(`${day}-${patch.startTime}`);
                           }}
-                          onPatchBlocks={(fn) => patchSession(slot, (s) => ({ ...s, auto: false, blocks: fn(s.blocks).map((b) => (typeof b === 'string' ? makeTrainingBlock(PRESET[b]) : b)) }))}
+                          onPatchBlocks={(fn) => patchSession(slot, (s) => ({ ...s, auto: false, blocks: fn(s.blocks).map((b) => (typeof b === 'string' ? makeTrainingBlock(presetOf(b)) : b)) }))}
                           onRemove={() => {
                             setSessions(day, (list) => list.filter((s) => s.id !== slot.id));
                             setOpenKey(null);
@@ -135,7 +144,16 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
                             planner.apply(m.changes);
                             setOpenKey(keyOf(m.slot));
                           }}
-                          onOpenPicker={(blockIndex) => setPicker({ slot, blockIndex: typeof blockIndex === 'number' ? blockIndex : undefined, label: d.label, currentId: session?.blocks?.[blockIndex]?.workoutId })}
+                          onOpenPicker={(blockIndex) => setPicker({ slot, blockIndex: typeof blockIndex === 'number' ? blockIndex : undefined, label: d.label, currentId: session?.blocks?.[blockIndex]?.workoutId, role: roleOfCategory(session?.blocks?.[blockIndex]?.category) })}
+                          warmups={warmups} cooldowns={cooldowns}
+                          onSaveText={(blockIndex, blk) => {
+                            const role = roleOfCategory(blk.category);
+                            const ids = groupIds.length ? groupIds : ['distance'];
+                            onOpenCreateCustomWorkout?.({
+                              workout: { name: '', schemaVersion: 2, roles: [role], manualPlan: {}, phases: ['GPP', 'SPP', 'COMP'], groupIds: ids, group_ids: ids, structure: {}, blocks: [{ id: `blk-${Date.now().toString(36)}`, type: 'moves', title: role === 'cooldown' ? '收操' : '熱身動作', fatigueRule: 'keep', items: movesFromText(blk.customTitle) }] },
+                              onSaved: (id) => pickWorkout(id, { slot, blockIndex }),
+                            });
+                          }}
                         />
                       )}
                     </div>
@@ -152,8 +170,9 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
       {picker && (
         <WorkoutPickerModal
           dayLabel={picker.label} periodLabel={picker.slot.start} workouts={workouts} currentWorkoutId={picker.currentId}
-          onSelect={pickWorkout}
-          onCreateCustom={() => { setPicker(null); onOpenCreateCustomWorkout?.(); }}
+          trainingGroups={trainingGroups} role={picker.role} groupIds={groupIds} usage={usage}
+          onSelect={(id) => pickWorkout(id)}
+          onCreateCustom={(role) => { const target = picker; setPicker(null); onOpenCreateCustomWorkout?.({ roles: role === 'all' ? null : [role], onSaved: (id) => pickWorkout(id, target) }); }}
           onClose={() => setPicker(null)}
         />
       )}

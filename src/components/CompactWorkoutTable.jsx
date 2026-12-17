@@ -585,7 +585,7 @@ export default function CompactWorkoutTable({
                       <div className="px-3.5 py-2 bg-subtle/60 border-b border-line flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-bold text-ink">{seg.label}</span>
                         <span className="font-mono text-[0.6875rem] font-bold text-track">
-                          {seg.formulaText}{team && seg.isPendingBaseline ? '' : ` · ${seg.pctMasText}`}
+                          {seg.formulaText}{(team && seg.isPendingBaseline) || !seg.pctMasText ? '' : ` · ${seg.pctMasText}`}
                         </span>
                       </div>
 

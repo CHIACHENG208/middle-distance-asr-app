@@ -2,14 +2,15 @@ import NumberInput from '../../components/common/NumberInput';
 import { useMemo, useState } from 'react';
 import { Check, Plus, Search, Trash2, X } from 'lucide-react';
 import { allExercises, EXERCISE_PATTERNS } from '../../data/exerciseLibrary';
+import { fixedLoadText } from '../workouts/strengthLoad';
 import { useOptionalConfig } from '../../contexts/ConfigContext';
 import { normalizePeriodSettings } from '../../engine/core/periodization/periodSettings';
 
-const UNIT = { reps: '下', per_side: '下/邊', seconds: '秒', m: 'm' };
+const UNIT = { reps: '下', per_side: '下/邊', seconds: '秒', m: 'm', meters: '公尺', min: '分' };
 const doseText = (x) => {
   if (x.type === 'circuit') return `${x.sets}×${x.reps}`;
   const unit = x.type === 'strength' ? UNIT[x.measure] : UNIT[x.unit] || x.unit;
-  return `${x.sets}×${x.reps}${unit}${x.pct ? ` @${x.pct}%` : ''}`;
+  return `${x.sets}×${x.reps}${unit}${x.pct ? ` @${x.pct}%` : ''}${fixedLoadText(x)}`;
 };
 const EMPTY = { name: '', pattern: 'squat', sets: 3, reps: 8 };
 
@@ -35,12 +36,12 @@ function CustomForm({ onSave, onCancel }) {
 }
 
 /** 動作庫：勾選單一動作，自由組合成一堂課 */
-export default function ExercisePicker({ onAdd, onClose }) {
+export default function ExercisePicker({ onAdd, onClose, startPattern = 'all' }) {
   const cfg = useOptionalConfig();
   const settings = normalizePeriodSettings(cfg?.appConfig?.period_settings);
   const custom = settings.exercises;
   const [query, setQuery] = useState('');
-  const [pattern, setPattern] = useState('all');
+  const [pattern, setPattern] = useState(startPattern);
   const [picked, setPicked] = useState([]);
   const [adding, setAdding] = useState(false);
   const list = useMemo(() => allExercises(custom), [custom]);

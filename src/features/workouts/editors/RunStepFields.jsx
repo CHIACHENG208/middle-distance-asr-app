@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { PB_MODE_OPTIONS } from '../../../engine/core/pbIntensity';
 import { parseRunText } from '../runTextParser';
+import LoadFields from './LoadFields';
 
 export const FIELD = 'h-10 w-20 rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink';
 const num = (e) => Math.max(0, Number(e.target.value) || 0);
@@ -178,6 +179,7 @@ export default function RunStepFields({ block, patch, patchRest }) {
               </div>
               <PctRange low={s.lowPct} high={s.highPct} onChange={(v) => setStep(i, v)} />
             </div>
+            {!isFloat && <LoadFields load={s.load} onChange={(load) => setStep(i, { load })} />}
           </div>
         );
       })}

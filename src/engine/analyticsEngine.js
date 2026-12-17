@@ -10,7 +10,10 @@ import {
 import { resolvePlanWorkout } from '../features/workouts/planBlocks';
 import { isStepped, reduceRunBlock, setsOf, stepsOf } from './core/runSteps';
 import { typeOfStep } from './core/sessionInsight';
+import { loadSpeedFactor } from './core/runLoad';
+import { isMovesOnly } from '../features/workouts/moves';
 import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
+import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
 import { mergeTrainingSessions } from './core/sessionMerge';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
@@ -24,7 +27,8 @@ const MODERATE_TYPES = new Set(['threshold', 'tempo']);
 function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
   const blocks = workout.schemaVersion === 2 && workout.restPlanned ? workout.blocks || [] : [];
   const runs = blocks.filter((b) => b.type === 'run');
-  if (!runs.length || (blocks.length === 1 && !isStepped(runs[0]) && runs[0].unit !== 'time')) return null;
+  const loaded = runs.some((b) => stepsOf(b).some((s) => s.load));
+  if (!runs.length || (!loaded && blocks.length === 1 && !isStepped(runs[0]) && runs[0].unit !== 'time')) return null;
 
   const { sets = 1, reps = 1 } = workout.structure || {};
   const cut = readiness === 'fatigued' ? 1 : ((structureInfo.adjustedSets || 1) * (structureInfo.adjustedReps || 1)) / (sets * reps || 1);
@@ -45,7 +49,9 @@ function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
     const groups = setsOf(run);
     steps.forEach((step, i) => {
       const seg = mine[i];
-      const speed = (((seg?.vLo ?? NaN) + (seg?.vHi ?? NaN)) / 2) * (step.hill ? 0.72 : 1);
+      const flat = ((seg?.vLo ?? NaN) + (seg?.vHi ?? NaN)) / 2;
+      // 負重跑距離固定，沒有測驗成績也能算；速度只影響時間估計
+      const speed = step.load ? (flat > 0 ? flat : 5) * loadSpeedFactor(step.load) : flat * (step.hill ? 0.72 : 1);
       const total = groups * step.reps;
       const meters = step.unit === 'time' ? speed * step.durationSec : step.distanceM;
       const type = step.kind === 'float' ? 'easy' : typeOfStep(step, athlete);
@@ -248,6 +254,13 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
   };
 }
 
+/** 熱身與活動動作：跑的距離算進跑量，時間照算，強度一律當輕鬆，不算高強度課 */
+function lightVolumeOf(workout) {
+  const sum = summarizeWorkoutPlan(normalizeWorkoutToV2(workout));
+  const meters = sum.plannedMeters;
+  return { totalDistM: meters, easyDistM: meters, moderateDistM: 0, highDistM: 0, durationMin: sum.estMinutes, rpe: 3, loadAu: Math.round(sum.estMinutes * 3), goal: 'recovery', volumePending: false, prescription: null };
+}
+
 /**
  * 計算單一區塊（課表庫或自訂內容）之跑量與負荷
  */
@@ -257,7 +270,9 @@ export function evaluateTrainingBlock(block, athlete, workoutMap) {
   if (block.mode === 'workout' || block.run || block.content) {
     const workout = resolvePlanWorkout(block, workoutMap);
     if (workout) {
-      const est = estimateWorkoutVolumeAndLoad(athlete, workout, block.readiness || 'normal');
+      const est = block.category === 'warmup' || isMovesOnly(workout.blocks)
+        ? lightVolumeOf(workout)
+        : estimateWorkoutVolumeAndLoad(athlete, workout, block.readiness || 'normal');
       return {
         blockId: block.id,
         category: block.category,
@@ -427,10 +442,10 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
         totalDurationMin += ev.durationMin;
         totalLoadAu += ev.loadAu;
 
-        const isBlockHighCns =
+        const isBlockHighCns = blk.category !== 'warmup' && (
           ev.workout?.fatigueRisk === 'high_cns' ||
           ['strength_power', 'contrast_pap', 'plyo_ankle', 'speed'].includes(ev.goal) ||
-          blk.intensityType === 'strength';
+          blk.intensityType === 'strength');
         if (isBlockHighCns && ev.isAssigned) {
           dayHasHighCns = true;
           slotHasHighCns = true;

@@ -95,7 +95,7 @@ function CoachWeeklyRoute() {
       onOpenWorkoutDetail={(workoutId, readinessOverride) =>
         setDetailState({ workoutId, readinessOverride })
       }
-      onOpenCreateCustomWorkout={() => setWorkoutEditorState({ open: true, workout: null })}
+      onOpenCreateCustomWorkout={(options = {}) => setWorkoutEditorState({ open: true, workout: null, ...options })}
       onGoAnalytics={() => navigate('/coach/analytics')}
       onGoSettings={() => navigate('/coach/settings')}
       appConfig={appConfig}
@@ -488,7 +488,11 @@ function AppShell() {
             currentAthlete={currentAthlete}
             trainingGroups={trainingGroups}
             nextCode={nextWorkoutCode}
-            onSave={handleSaveWorkout}
+            roles={workoutEditorState.roles}
+            onSave={(saved) => {
+              handleSaveWorkout(saved);
+              workoutEditorState.onSaved?.(saved.id); // 從週課表進來的，存好直接放回那一格
+            }}
             onClose={() => setWorkoutEditorState({ open: false, workout: null })}
           />
         )}

@@ -200,7 +200,7 @@ export default function WorkoutDetailModal({
                   <span className="text-sm font-bold text-ink">{seg.label}</span>
                   <div className="flex items-center gap-1.5 font-mono text-xs font-semibold">
                     <span className="px-2 py-0.5 rounded-xs bg-track text-white">{seg.formulaText}</span>
-                    {!(team && seg.isPendingBaseline) && (
+                    {!(team && seg.isPendingBaseline) && seg.pctMasText && (
                     <span className="px-2 py-0.5 rounded-xs bg-surface border border-line text-ink">
                       {seg.pctMasText}
                     </span>
