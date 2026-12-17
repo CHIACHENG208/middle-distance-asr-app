@@ -18,6 +18,8 @@ export const EXERCISE_PATTERNS = [
   { id: 'drill', label: '跑姿與欄架', type: 'tech' },
   { id: 'longjump', label: '跳遠技術', type: 'tech' },
   { id: 'highjump', label: '跳高技術', type: 'tech' },
+  { id: 'loaded', label: '負重移動', type: 'strength' },
+  { id: 'warm', label: '熱身與活動度', type: 'moves' },
 ];
 const TYPE_OF = Object.fromEntries(EXERCISE_PATTERNS.map((p) => [p.id, p.type]));
 
@@ -29,6 +31,9 @@ const P = (id, name, pattern, sets, value, unit, wf, restSec, cue = '', level = 
   ({ id, name, pattern, sets, reps: value, unit, wf, restSec, cue, level });
 const C = (id, name, sets, reps, equip = '地墊', cue = '') => ({ id, name, pattern: 'core', sets, reps, equip, cue, level: 1 });
 const T = (id, name, pattern, sets, reps, unit, cue = '', approach = '') => ({ id, name, pattern, sets, reps, unit, cue, approach, level: 1 });
+// 負重移動：重量用公斤或體重百分比，量可以是公尺
+const L = (id, name, sets, reps, measure, loadMode, loadValue, restSec, cue = '', level = 1) => ({ id, name, pattern: 'loaded', sets, reps, measure, loadMode, loadValue, restSec, cue, level });
+const W = (id, name, sets, reps, unit, cue = '', run = false) => ({ id, name, pattern: 'warm', sets, reps, unit, cue, run, level: 1 });
 
 const RAW = [
   S('hang-clean', '懸垂上搏', 'power', 3, 5, 'reps', 60, 'powerClean', 150, '先學會接槓再加重量'),
@@ -91,6 +96,7 @@ const RAW = [
   P('single-hurdle', '單腳跳小欄架', 'jump', 3, 6, 'reps', 2.5, 150, '', 2), P('bound', '跨步跳', 'jump', 4, 8, 'reps', 2.5, 150, '腳往下往後扒', 2),
   P('skip-jump', '墊步跳', 'jump', 4, 8, 'reps', 1.5, 90), P('five-bound', '立定五步跳', 'jump', 4, 5, 'reps', 2.5, 180, '', 2),
   P('drop-jump', '下落跳（20–30cm）', 'jump', 3, 5, 'reps', 3, 180, '一般跳躍都跳得穩了再做', 3),
+  P('low-box', '低箱彈跳（15–20cm）', 'jump', 2, 5, 'reps', 2.5, 120, '落地就彈，膝蓋只彎一點', 2),
 
   T('hurdle-walk', '走欄', 'drill', 4, 8, '欄', '骨盆朝正前方'), T('hurdle-under', '穿欄', 'drill', 4, 8, '欄'), T('hurdle-side', '側欄', 'drill', 4, 8, '欄'),
   T('a-skip', 'A Skip', 'drill', 3, 20, 'm', '腳踩在身體正下方'), T('b-skip', 'B Skip', 'drill', 3, 20, 'm'), T('straight-bound', '直膝跑', 'drill', 3, 20, 'm'),
@@ -101,10 +107,29 @@ const RAW = [
   T('lj-run', '全程助跑步點', 'longjump', 1, 6, '趟', '只跑步點不落坑', '全程'), T('lj-full', '全程助跑跳遠', 'longjump', 1, 5, '次', '每次休息夠再跳', '全程'),
   T('lj-land', '落地動作分解', 'longjump', 3, 6, '次', '腳跟先到，臀部跟上'), T('lj-cont', '連續起跳', 'longjump', 4, 6, '次', '節奏 1-2-跳'),
 
-  T('hj-curve', '弧線跑', 'highjump', 1, 6, '趟', '身體往圓心傾，不低頭'), T('hj-runby', '全程助跑不起跳', 'highjump', 1, 6, '趟', '看步點和最後三步的節奏', '全程'),
+  T('hj-curve', '弧線跑', 'highjump', 1, 6, '趟', '沿半徑 5–7m 的圓跑半圈，整個人往圓心傾，不折腰'), T('hj-runby', '全程助跑不起跳', 'highjump', 1, 6, '趟', '看步點和最後三步的節奏', '全程'),
   T('hj-scissor', '剪式跳', 'highjump', 1, 8, '次', '往上跳，擺動腿抬高', '3–5'), T('hj-back', '立定背向跳', 'highjump', 1, 8, '次', '肩膀先過、髖往上頂'),
   T('hj-touch', '5 步助跑起跳摸高', 'highjump', 1, 8, '次', '起跳快，不蹲深', '5'), T('hj-short', '短助跑過桿', 'highjump', 1, 8, '次', '桿子比最佳成績低 15cm 以上', '5'),
   T('hj-full', '全助跑過桿', 'highjump', 1, 10, '次', '桿子比最佳成績低 15cm，最多跳 15 次', '全程'),
+  T('hj-rhythm', '三步節奏跑跳', 'highjump', 1, 6, '趟', '最後兩步像快拍兩下地板', '3'), T('hj-snake', '蛇形跑', 'highjump', 1, 4, '趟', '繞角錐外側跑，進彎時加快'),
+  T('hj-transition', '直線轉弧線', 'highjump', 1, 5, '趟', '直線 2–4 步接弧線 5 步，從標記外側滑進彎道，不起跳', '7–9'), T('hj-curve5', '5 步弧線跑過', 'highjump', 1, 5, '趟', '不起跳，看起跳腳落在哪裡', '5'),
+  T('hj-pop', '5 步弧線輕跳', 'highjump', 1, 6, '次', '往天花板跳，不過桿；膝蓋會痛就只跑過', '5'),
+  T('hj-135', '1-3-5 步節奏起跳', 'highjump', 2, 5, '次', '踩快、往上彈，每次起跳前不要停', '1–5'), T('hj-short7', '7 步助跑過桿', 'highjump', 1, 6, '次', '直線 2 步接弧線 5 步，桿子比最佳成績低 15cm 以上', '7'),
+  T('hj-lowwalk', '低重心弓步慢走', 'highjump', 2, 6, '步/邊', '膝蓋保持彎曲，屁股不要忽高忽低'), T('hj-curverun', '弧線快跑', 'highjump', 1, 3, '趟', '彎道最快的一段 30m，每趟休 5 分鐘'),
+  T('hj-plant', '走步放腳', 'highjump', 2, 8, '次', '全腳掌踩在身體前面，腿撐直，提膝停 2 秒'), T('hj-drive', '墊步提膝定格', 'highjump', 2, 6, '次', '擺動腿膝蓋帶到水平，停在上面'),
+  T('hj-straight3', '3 步直線起跳', 'highjump', 1, 6, '次', '最後一步快快踩，往上跳，兩腳落地', '3'),
+
+  L('bag-carry', '扛沙袋走', 3, 20, 'meters', 'pct_bw', 15, 90, '身體站直，步伐小而穩'), L('bag-hug', '抱沙袋走', 3, 20, 'meters', 'pct_bw', 15, 90, '沙袋貼緊胸口，不要往後仰'),
+  L('farmer', '農夫走路', 3, 20, 'meters', 'pct_bw', 20, 90, '兩手提重物，肩膀不聳起'), L('suitcase', '單手提重物走', 3, 20, 'meters', 'pct_bw', 10, 60, '身體不要歪一邊，左右各做'),
+  L('bag-lunge', '沙袋弓步走', 3, 8, 'per_side', 'pct_bw', 10, 90, '膝蓋對準腳尖'), L('bag-squat', '沙袋深蹲', 3, 10, 'reps', 'pct_bw', 15, 90, '沙袋抱在胸前，背打直'),
+  L('bag-shoulder', '沙袋上肩', 3, 5, 'per_side', 'pct_bw', 15, 120, '用腿和臀部發力，背打直', 2), L('bag-throw', '沙袋往後拋', 3, 5, 'reps', 'fixed_kg', 5, 120, '用腿蹬，確認後面沒有人', 2),
+  L('sled-push-walk', '推雪橇走', 3, 20, 'meters', 'pct_bw', 40, 120, '身體前傾，一步一步用力蹬'), L('sled-back-walk', '倒退拉雪橇走', 3, 20, 'meters', 'pct_bw', 30, 120, '坐低一點，腳掌踩滿'),
+
+  W('wm-jog', '慢跑', 1, 800, 'm', '能聊天的速度', true), W('wm-strides', '漸速跑', 3, 60, 'm', '慢慢加快，不用到全力', true), W('wm-legswing', '前後、左右擺腿', 1, 10, 'per_side'),
+  W('wm-lunge-twist', '弓步轉體', 1, 5, 'per_side', '膝蓋對準腳尖'), W('wm-lunge', '弓步走', 1, 8, 'per_side'), W('wm-hip', '髖關節繞環', 1, 8, 'per_side'), W('wm-ankle', '腳踝繞環', 1, 10, 'per_side'),
+  W('wm-inchworm', '毛毛蟲爬', 1, 5, 'reps', '腿盡量伸直，手慢慢往前走'), W('wm-squat', '徒手深蹲', 2, 10, 'reps'), W('wm-bridge', '臀橋', 2, 10, 'reps', '頂端停 1 秒'),
+  W('wm-askip', 'A Skip（熱身）', 2, 20, 'm', '腳踩在身體正下方'), W('wm-highknee', '高抬腿', 2, 20, 'm'), W('wm-buttkick', '後踢腿跑', 2, 20, 'm'), W('wm-straight', '直膝跑（熱身）', 2, 20, 'm'), W('wm-pogo', '腳踝彈跳', 2, 10, 'reps', '輕輕彈，膝蓋少彎'),
+  W('wm-cool', '緩和跑', 1, 800, 'm', '越跑越慢', true), W('wm-ham', '腿後伸展', 1, 30, 'seconds', '左右都做'), W('wm-quad', '大腿前側伸展', 1, 30, 'seconds', '左右都做'), W('wm-calf', '小腿伸展', 1, 30, 'seconds', '左右都做'),
 ];
 
 export const EXERCISES = RAW.map((x) => ({ ...x, type: TYPE_OF[x.pattern] }));
@@ -121,10 +146,11 @@ const uid = (p) => `${p}-${Date.now().toString(36)}-${(seq += 1)}`;
 /** 動作 → 課表積木裡的一列 */
 export function toItem(ex, over = {}) {
   const x = { ...ex, ...over };
+  if (x.type === 'moves') return { id: uid('mv'), exerciseId: x.id, name: x.name, sets: x.sets, amount: x.reps, unit: x.unit, run: Boolean(x.run), cue: x.cue || '' };
   if (x.type === 'strength') {
     return {
       id: uid('ex'), exerciseId: x.id, name: x.name, sets: x.sets, measureMode: x.measure || 'reps', repsValue: x.reps,
-      loadMode: x.pct ? 'pct_1rm' : 'bodyweight', loadValue: x.pct || '', refLift: x.ref || '', restSec: x.restSec,
+      loadMode: x.loadMode || (x.pct ? 'pct_1rm' : 'bodyweight'), loadValue: x.loadValue || x.pct || '', refLift: x.ref || '', restSec: x.restSec,
       pairedWithPrev: false, tempo: '', pyramidText: '', maleSpec: '', femaleSpec: '', cue: x.cue || '',
     };
   }
@@ -133,8 +159,8 @@ export function toItem(ex, over = {}) {
   return { id: uid('tc'), exerciseId: x.id, name: x.name, sets: x.sets, reps: x.reps, unit: x.unit, approachSteps: x.approach || '', maleSpec: '', femaleSpec: '', cue: x.cue || '' };
 }
 
-const TITLES = { strength: '肌力', circuit: '核心', plyo: '跳躍', tech: '專項技術' };
-const ORDER = ['tech', 'plyo', 'strength', 'circuit'];
+const TITLES = { strength: '肌力', circuit: '核心', plyo: '跳躍', tech: '專項技術', moves: '熱身動作' };
+const ORDER = ['moves', 'tech', 'plyo', 'strength', 'circuit'];
 const disciplineOf = (x) => (x.pattern === 'highjump' ? 'highJump' : x.pattern === 'drill' ? 'hurdle' : 'longJump');
 
 /** 把選好的動作組成積木；同類放一起，已有同類積木就接在後面 */
@@ -151,7 +177,7 @@ export function addExercises(blocks = [], picks = []) {
     const first = picks.find((p) => p.type === type);
     next.push({
       id: uid('blk'), type, title: TITLES[type], items,
-      fatigueRule: type === 'plyo' ? 'skip_on_red' : type === 'circuit' ? 'keep' : 'reduce',
+      fatigueRule: type === 'plyo' ? 'skip_on_red' : type === 'circuit' || type === 'moves' ? 'keep' : 'reduce',
       ...(type === 'circuit' ? { mode: 'list', workSec: 30, stationRestSec: 15, rounds: 3, roundRestSec: 120 } : {}),
       ...(type === 'tech' ? { discipline: disciplineOf(first), autoInjectTechMarks: first.pattern !== 'drill' || first.id === 'three-step-hurdle' } : {}),
     });

@@ -1,3 +1,4 @@
+import { loadTargetFor, loadText } from './core/runLoad';
 import { computeAthleteMetrics, fatigueAdjustReps } from './physiology';
 import { NON_PACE_MODES, computeDisciplineSegment } from './disciplines';
 import { planTissueAdjustments } from './core/tissueRules';
@@ -107,6 +108,15 @@ function leadSegmentOf(workout, segments) {
   return segments.filter(isPace).reduce((a, b) => ((b.vHi || 0) > (a.vHi || 0) ? b : a));
 }
 
+/** 負重跑：不給 PB 換算的秒數，改列重量和用力程度 */
+function withLoad(result, seg, athlete) {
+  if (seg.noPct) return { ...result, formulaText: seg.mode === 'RM' ? '重量照各動作' : '照各動作', pctMasText: '', repTargetLabel: '執行方式', repTarget: '照每個動作的組數和次數' };
+  if (!seg.load) return result;
+  const step = { kind: 'fast', ...seg.loadStep, load: seg.load };
+  const target = loadTargetFor(step, athlete);
+  return { ...result, load: seg.load, isNonPaceMode: true, sprintView: false, isPendingBaseline: false, pendingReason: '', formulaText: loadText(seg.load), pctMasText: '', repTargetLabel: '執行方式', repTarget: target, exercises: [`${seg.loadLabel}：${target}`, ...(seg.exercises || [])] };
+}
+
 /** 兩段以上的跑步內容，逐段列出目標；只有一段時回傳空陣列 */
 function stepTargetsOf(segments) {
   const pace = segments.filter(isPace);
@@ -120,7 +130,7 @@ function stepTargetsOf(segments) {
  */
 export function calculateWorkoutPrescription(athlete, workout, readiness = 'normal', context = {}) {
   const metrics = computeAthleteMetrics(athlete);
-  const segments = (workout.segments || []).map((seg) => calculateSegment(metrics, seg, athlete));
+  const segments = (workout.segments || []).map((seg) => withLoad(calculateSegment(metrics, seg, athlete), seg, athlete));
   const tissue = planTissueAdjustments({ ...workout, segments: (workout.segments || []).map((s) => ({ ...s, mode: resolvePbMode(s.mode, athlete) })) }, {
     injuryStatus: athlete?.injuryStatus,
     painSites: context.painSites,

@@ -1,6 +1,7 @@
 import RunInsight from '../../session-plan/RunInsight';
 import { analyzeBlock } from '../../../engine/core/sessionInsight';
 import { PB_DEFAULT_RANGE, isPbMode } from '../../../engine/core/pbIntensity';
+import LoadFields, { LoadNote } from './LoadFields';
 import RunStepFields, { IntensitySelect, Num, PctRange, SizeInput, newStep } from './RunStepFields';
 
 export default function RunBlockEditor({ block, onChange, context = {} }) {
@@ -23,11 +24,11 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
   const changeRunMode = (runMode) => {
     if (runMode === 'standard') {
       const first = (block.steps || []).find((s) => s.kind !== 'float');
-      const { unit, distanceM, durationSec, reps, restSec, mode, lowPct, highPct } = first || {};
-      patch({ runMode, ...(first ? { unit, distanceM: distanceM || block.distanceM, durationSec, reps, repRestSec: restSec, intensityMode: mode, lowPct, highPct } : {}) });
+      const { unit, distanceM, durationSec, reps, restSec, mode, lowPct, highPct, load } = first || {};
+      patch({ runMode, ...(first ? { unit, distanceM: distanceM || block.distanceM, durationSec, reps, repRestSec: restSec, intensityMode: mode, lowPct, highPct, load: load || null } : {}) });
     } else if (!block.steps?.length && !block.compoundText) {
-      const { unit, distanceM, durationSec, reps, repRestSec } = block;
-      patch({ runMode, steps: [newStep(block, { unit, distanceM, durationSec, reps, restSec: repRestSec })] });
+      const { unit, distanceM, durationSec, reps, repRestSec, load } = block;
+      patch({ runMode, steps: [newStep(block, { unit, distanceM, durationSec, reps, restSec: repRestSec, load: load || null })] });
     } else patch({ runMode });
   };
 
@@ -83,7 +84,10 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
         <PctRange low={block.lowPct} high={block.highPct} onChange={patch} />
       </div>
 
-      {pbMode && (
+      <LoadFields load={block.load} onChange={(load) => patch({ load })} />
+      <LoadNote load={block.load} />
+
+      {pbMode && !block.load && (
         <p className="text-[0.6875rem] text-muted">
           百分比指速度，單趟距離可以和 PB 不同。例：400m PB 60 秒，以 95% 跑 200m = 30 秒 ÷ 0.95 = 31.6 秒。
         </p>

@@ -29,6 +29,8 @@ export default function WeeklyBlockEditorRow({
   onOpenPicker,
   workouts = [],
   onSaveWorkout,
+  quick = [],
+  onSaveText,
 }) {
   const [composing, setComposing] = useState(false);
   const isContent = blk.mode === 'custom' && (Boolean(blk.content) || composing);
@@ -97,6 +99,16 @@ export default function WeeklyBlockEditorRow({
         )}
       </div>
 
+      {quick.length > 0 && !isContent && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-muted">{blk.category === 'warmup' ? '熱身課表：' : '收操課表：'}</span>
+          {quick.map((w) => {
+            const on = blk.mode === 'workout' && blk.workoutId === w.id;
+            return <button key={w.id} type="button" aria-pressed={on} onClick={() => { setComposing(false); onChange({ mode: 'workout', workoutId: w.id, content: null, insight: null, plan: null }); }} className={`min-h-10 rounded-xs border px-2.5 font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-track'}`}>{w.name}</button>;
+          })}
+        </div>
+      )}
+
       {blk.mode === 'workout' ? (
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -107,11 +119,11 @@ export default function WeeklyBlockEditorRow({
             <span className="truncate">
               {selectedWk
                 ? `#${selectedWk.code} ${selectedWk.name}`
-                : '從課表庫選取（短跑、中長跑、跳遠、跳高、肌力）'}
+                : { warmup: '選一份熱身課表', cooldown: '選一份收操課表' }[blk.category] || '從課表庫選取（短跑、中長跑、跳遠、跳高、肌力）'}
             </span>
             <FilePlus2 className="w-4 h-4 text-track shrink-0" />
           </button>
-          <select
+          {!['warmup', 'cooldown'].includes(blk.category) && <select
             value={blk.readiness || 'normal'}
             onChange={(e) => onChange({ readiness: e.target.value })}
             className="h-10 px-2 rounded-xs border border-line bg-surface font-semibold text-xs text-ink"
@@ -119,7 +131,7 @@ export default function WeeklyBlockEditorRow({
             <option value="good">狀態佳</option>
             <option value="normal">標準量</option>
             <option value="fatigued">偏疲勞減量</option>
-          </select>
+          </select>}
         </div>
       ) : isContent ? (
         <WeeklyContentFields blk={blk} athletes={athletes} workouts={workouts} startOpen={composing && !blk.content} onChange={(patch) => { setComposing(false); onChange(patch); }} onSaveWorkout={onSaveWorkout} onCloseEmpty={() => setComposing(false)} />
@@ -133,7 +145,8 @@ export default function WeeklyBlockEditorRow({
               {CUSTOM_INTENSITY_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label.split(' ')[0]}</option>)}
             </select>
           </div>
-          {presets.length > 0 && (
+          {['warmup', 'cooldown'].includes(blk.category) && blk.customTitle?.trim() && onSaveText && <button type="button" onClick={onSaveText} className="min-h-10 rounded-xs border border-line bg-surface px-3 font-bold text-ink hover:border-track">存成{blk.category === 'warmup' ? '熱身' : '收操'}課表，下次直接選</button>}
+          {blk.category !== 'warmup' && presets.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {presets.map((pr) => (
                 <button
@@ -154,7 +167,7 @@ export default function WeeklyBlockEditorRow({
               ))}
             </div>
           )}
-          <CustomRunFields blk={blk} athletes={athletes} onChange={onChange} />
+          {!['warmup', 'cooldown'].includes(blk.category) && <CustomRunFields blk={blk} athletes={athletes} onChange={onChange} />}
         </div>
       )}
 

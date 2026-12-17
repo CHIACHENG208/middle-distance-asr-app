@@ -11,6 +11,8 @@ import {
   resolveTechMarkHint,
 } from '../workoutFormatter';
 import { BLOCK_TYPES, summarizeWorkoutPlan } from '../workoutModel';
+import { moveDose } from '../moves';
+import { DOSE_UNIT } from '../strengthLoad';
 
 function readBlockChecks(storageKey) {
   if (!storageKey) return {};
@@ -42,7 +44,7 @@ function RunBlockBody({ block, athlete }) {
     <div className="space-y-1">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
         <span className="font-bold text-ink">
-          {runText(block)}{!stepped && first ? ` @ ${unitOf(first.step)}` : ''}
+          {runText(block)}{!stepped && first && !first.step.load ? ` @ ${unitOf(first.step)}` : ''}
         </span>
         {!stepped && !noOne && <RunTarget rx={first?.rx} />}
       </div>
@@ -51,14 +53,14 @@ function RunBlockBody({ block, athlete }) {
           {targets.map(({ step, rx }, i) => (
             <li key={i} className="flex flex-wrap items-baseline justify-between gap-1 border-b border-line/50 pb-0.5 last:border-b-0">
               <span className="text-ink">
-                {i + 1}. {stepText(step)} <span className="text-muted">{unitOf(step)}</span>
+                {i + 1}. {stepText(step)} {!step.load && <span className="text-muted">{unitOf(step)}</span>}
               </span>
               {!noOne && <RunTarget rx={rx} small />}
             </li>
           ))}
         </ul>
       )}
-      {!stepped && first?.rx && !first.rx.isPendingBaseline && (
+      {!stepped && first?.rx && !first.rx.loaded && !first.rx.isPendingBaseline && (
         <div className="font-mono text-[0.6875rem] text-muted">
           {first.rx.sprintView ? (
             <strong className="text-track">{first.rx.speedMsText}</strong>
@@ -149,7 +151,7 @@ export default function V2BlockCardList({
               <ul className="space-y-1">
                 {(b.items || []).filter((it) => it.name).map((it, i) => {
                   const sets = fatigued && b.fatigueRule === 'reduce' ? Math.max(1, Math.round(it.sets * 0.75)) : it.sets;
-                  const unit = it.measureMode === 'per_side' ? '/邊' : it.measureMode === 'seconds' ? '秒' : '下';
+                  const unit = it.measureMode === 'per_side' ? '/邊' : DOSE_UNIT[it.measureMode] || '下';
                   return (
                     <li key={it.id || i} className="flex flex-wrap items-center justify-between gap-1 border-b border-line/50 pb-1 last:border-b-0 last:pb-0">
                       <span className="font-bold text-ink">
@@ -184,6 +186,22 @@ export default function V2BlockCardList({
                   ))}
                 </div>
               </div>
+            ) : b.type === 'moves' ? (
+              <ul className="space-y-0.5">
+                {(b.items || []).filter((it) => it.name).map((it, i) => {
+                  const key = `${b.id || idx}:${it.id || i}`;
+                  const ticked = done || Boolean(checkedMap[key]);
+                  return (
+                    <li key={key}>
+                      <button type="button" aria-pressed={ticked} onClick={() => toggleBlock(key)} className="flex min-h-9 w-full items-start gap-2 py-1 text-left">
+                        {ticked ? <CheckSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-turf" /> : <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" />}
+                        <span className="min-w-0 flex-1"><strong className={ticked ? 'text-muted line-through' : 'text-ink'}>{it.name}</strong>{it.cue && <span className="block text-muted">{it.cue}</span>}</span>
+                        <span className="shrink-0 font-mono text-ink">{moveDose(it)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             ) : b.type === 'plyo' ? (
               <ul className="space-y-0.5">
                 {(b.items || []).filter((it) => it.name).map((it, i) => (

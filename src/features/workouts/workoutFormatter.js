@@ -2,9 +2,13 @@ import { computeAthleteMetrics } from '../../engine/physiology';
 import { calculateSegment } from '../../engine/paceCalculator';
 import { intensityUnit, isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
 import { formatSeconds as formatRest, isStepped, reduceRunBlock, runText, stepText, stepsOf } from '../../engine/core/runSteps';
+import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { restTextOf } from './workoutAdapter';
 import { resolveStrengthLoadLabel } from '../technical/rmTableModel';
 import { summarizeWorkoutPlan } from './workoutModel';
+import { moveText } from './moves';
+import { DOSE_UNIT, fixedLoadText } from './strengthLoad';
+import { loadTargetFor } from '../../engine/core/runLoad';
 
 /** 依選手性別取出該動作對應規格（如欄高／器材重量） */
 export function resolveGenderSpec(item, sex) {
@@ -24,6 +28,7 @@ export function resolveRunTargets(block, athlete) {
   if (!block || block.type !== 'run' || !athlete) return [];
   const metrics = computeAthleteMetrics(athlete);
   return stepsOf(block).map((step) => {
+    if (step.load) return { step, rx: { loaded: true, isPendingBaseline: false, repTarget: loadTargetFor(step, athlete) } };
     // PB 強度不需要 MAS 測驗
     const usable = isPbMode(step.mode) || Number(athlete.masValue) > 0;
     const rx = usable && step.lowPct > 0
@@ -64,7 +69,7 @@ export function resolveTechMarkHint(block, athlete) {
     return `欄架第 ${marks.hurdle.heightLevel} 格 (${marks.hurdle.heightCm}cm)${sp}`;
   }
   if (block.discipline === 'highJump' && marks.highJump) {
-    return `跳高 ${marks.highJump.steps} 步 · R ${marks.highJump.radius}m / Out ${marks.highJump.out}m / Back ${Number(marks.highJump.back).toFixed(2)}m`;
+    return `跳高 ${highJumpMarkText(marks.highJump)}`;
   }
   if (block.discipline === 'longJump' && marks.longJump) {
     return `跳遠 18 步全長 ${Number(marks.longJump.fullDistance).toFixed(2)}m · MARK ${Number(marks.longJump.markDistanceFromStart).toFixed(2)}m`;
@@ -98,8 +103,8 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = 
     if (b.type === 'run') {
       const run = fatigued && b.fatigueRule === 'reduce' ? reduceRunBlock(b) : b;
       const targets = resolveRunTargets(run, athlete);
-      const goalOf = (rx) => !rx ? '' : rx.isPendingBaseline ? ` → ${rx.repTarget}` : ` → 目標 ${rx.repTarget}（${rx.sprintView ? rx.speedMsText : `400m ${rx.t400Text}`}）`;
-      const unitOf = (step) => `@ ${pctText(step)}${intensityUnit(step.mode, athlete)}`;
+      const goalOf = (rx) => !rx ? '' : rx.loaded ? ` → ${rx.repTarget}` : rx.isPendingBaseline ? ` → ${rx.repTarget}` : ` → 目標 ${rx.repTarget}（${rx.sprintView ? rx.speedMsText : `400m ${rx.t400Text}`}）`;
+      const unitOf = (step) => (step.load ? '' : `@ ${pctText(step)}${intensityUnit(step.mode, athlete)}`);
       if (isStepped(run)) {
         lines.push(`• ${runText(run)}`);
         targets.forEach(({ step, rx }) => lines.push(`  - ${stepText(step)} ${unitOf(step)}${goalOf(rx)}`));
@@ -113,7 +118,7 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = 
         if (!it.name) continue;
         const sets = fatigued && b.fatigueRule === 'reduce' ? Math.max(1, Math.round(it.sets * 0.75)) : it.sets;
         const load = resolveStrengthLoadLabel(it, athlete);
-        const unit = it.measureMode === 'per_side' ? '/side' : it.measureMode === 'seconds' ? '秒' : '下';
+        const unit = it.measureMode === 'per_side' ? '/side' : DOSE_UNIT[it.measureMode] || '下';
         const spec = resolveGenderSpec(it, athlete?.sex);
         lines.push(
           `• ${it.pairedWithPrev ? '🔗 ' : ''}${it.name}${spec}：${sets}×${it.pyramidText || `${it.repsValue}${unit}`}｜${load}${it.tempo ? `｜${it.tempo}` : ''}`
@@ -134,6 +139,8 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = 
       (b.items || []).filter((it) => it.name).forEach((it) =>
         lines.push(`• ${it.name}：${it.sets}×${it.value}${it.unit}（休 ${it.restSec}s）`)
       );
+    } else if (b.type === 'moves') {
+      (b.items || []).filter((it) => it.name).forEach((it) => lines.push(`• ${moveText(it)}${it.cue ? `｜${it.cue}` : ''}`));
     } else if (b.type === 'tech') {
       const hint = resolveTechMarkHint(b, athlete);
       if (hint) lines.push(`• 個人步點：${hint}`);
@@ -174,7 +181,7 @@ export function buildGroupPrescriptionMatrix(workout, athletes = []) {
         cols.push({
           id: `${b.id}-${i}`,
           kind: 'run',
-          label: `${b.title} (${stepText({ ...step, reps: 1 })} @ ${pctText(step)}${intensityUnit(step.mode)})`,
+          label: `${b.title} (${stepText({ ...step, reps: 1 })}${step.load ? '' : ` @ ${pctText(step)}${intensityUnit(step.mode)}`})`,
           resolve: (ath) => resolveRunTargets(b, ath)[i]?.rx?.repTarget || '--',
         });
       });
@@ -184,7 +191,7 @@ export function buildGroupPrescriptionMatrix(workout, athletes = []) {
         cols.push({
           id: it.id,
           kind: 'strength',
-          label: it.loadMode === 'pct_1rm' ? `${it.name} (${it.loadValue}%)` : it.name,
+          label: `${it.name}${['pct_1rm', 'pct_bw'].includes(it.loadMode) ? fixedLoadText(it) : ''}`,
           resolve: (ath) => resolveStrengthLoadLabel(it, ath),
         });
       }

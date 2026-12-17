@@ -6,6 +6,8 @@ import { plainWording, wordingOf } from '../../data/workoutWording';
 import { JUMP_WORKOUT_MOVES } from '../../data/jumpWorkoutMoves';
 import { analyzeSession } from '../../engine/core/sessionInsight';
 import { compileV2WorkoutPayload } from './workoutAdapter';
+import { WARMUP_SPECS } from '../../data/warmupWorkouts';
+import { lightPlanOf } from './roles';
 
 const SUPPORT_GOAL = { strength: 'strength_power', plyo: 'plyo_ankle', tech: 'jump_tech', circuit: 'circuit_core' };
 
@@ -36,7 +38,7 @@ function buildEventWorkout({ ref, ...spec }) {
 }
 
 // 接近全程助跑的跳躍衝擊大，比照高強度課；賽前喚醒量很少，不加長
-const HOURS = { l04: 48, l06: 48, h04: 48, h05: 48, h06: 48, s10: 48 };
+const HOURS = { l04: 48, l06: 48, h04: 48, h05: 48, h06: 48, h08: 48, h09: 48, h11: 48, s10: 48 };
 
 /** J01–J13 的單一動作版：另外新增，原課表一個字都不動 */
 export function splitJumpWorkouts() {
@@ -56,7 +58,7 @@ const TRAINS = {
   s04: '練 100m 後段撐住速度', s05: '練連續多趟都跑得快', s06: '恢復，順便練跑姿和基礎體能', s07: '恢復，順便練基礎體能', s08: '練起跑和腿的彈性',
   s21: '練彎道速度', s22: '練 200m 後段撐住速度', s41: '練 400m 比賽速度', s42: '練 400m 的體能和節奏', s43: '練 400m 最後 100m 撐住', s44: '練 400m 的基礎體能',
   l01: '練助跑加速和短助跑起跳', l02: '練基本跳躍和落地', l03: '練助跑速度接起跳', l04: '練中距離助跑的完整跳遠', l05: '練助跑速度，把步點量準', l06: '練全程助跑，熟悉比賽流程',
-  h01: '練弧線跑和剪式起跳', h02: '練起跳速度和腳踝彈性', h03: '練弧線助跑的速度', h04: '練短助跑過桿動作', h05: '練全助跑過桿', h06: '熟悉比賽升桿流程',
+  h01: '練弧線跑和剪式起跳', h02: '練起跳速度和腳踝彈性', h03: '練弧線助跑的速度', h04: '練短助跑過桿動作', h05: '練全助跑過桿', h06: '熟悉比賽升桿流程', h07: '練最後三步的節奏和弧線，衝擊較低', h08: '把助跑接到往上跳', h09: '由 5 步加到 7 步，保持最後三步的節奏', h10: '練起跳時腳怎麼放、擺動腿怎麼提', h11: '練腳快速離地，把力量往上送', h12: '練起跳腿的髖、膝和腳踝力量，不跳高',
   p01: '練大腿、腿後、小腿和核心', p02: '練臀部、單腳力量和核心', p03: '第一次練跳躍，從低衝擊開始', p04: '練單腳彈跳和跨步跳',
 };
 
@@ -66,12 +68,23 @@ export function eventWorkouts() {
   return cache;
 }
 
+/** 內建熱身與收操 */
+function warmupWorkouts() {
+  return WARMUP_SPECS.map(({ items, ...spec }) => compileV2WorkoutPayload({
+    ...spec, ...lightPlanOf(spec.roles), group_ids: spec.groupIds, phases: ['GPP', 'SPP', 'COMP'], schemaVersion: 2, builtin: true, isExtended: false, restPlanned: true, manualPlan: {},
+    blocks: [{ id: `${spec.id}-b1`, type: 'moves', title: spec.roles[0] === 'warmup' ? '熱身動作' : '收操', fatigueRule: 'keep', items: items.map((it, i) => ({ ...it, id: `${spec.id}-${i + 1}` })) }],
+    recoveryHours: { endurance: '不影響下一堂', speed: '不影響下一堂' }, structure: {},
+  }));
+}
+let warm = null;
+const warmCache = () => (warm ||= warmupWorkouts());
+
 let split = null;
 const splitCache = () => (split ||= splitJumpWorkouts());
 
 /** 補上清單裡沒有的內建課表；教練改過的版本（同 id）優先 */
 export function mergeBuiltinWorkouts(list = []) {
   const have = new Set(list.map((w) => w.id));
-  const missing = [...JUMP_WORKOUTS, ...eventWorkouts(), ...splitCache()].filter((w) => !have.has(w.id));
+  const missing = [...JUMP_WORKOUTS, ...eventWorkouts(), ...splitCache(), ...warmCache()].filter((w) => !have.has(w.id));
   return [...list, ...missing].map(plainWording);
 }

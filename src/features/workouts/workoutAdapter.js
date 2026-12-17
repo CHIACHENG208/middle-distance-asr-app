@@ -2,6 +2,8 @@ import { formatSeconds as formatRest, isStepped, reduceRunBlock, runText, setsOf
 import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { libraryBlocksOf } from './libraryBlocks';
 import { parseStrengthLines } from './workoutTextParser';
+import { moveText } from './moves';
+import { fixedLoadText } from './strengthLoad';
 
 const LEGACY_MODE_MAP = {
   RM: 'strength',
@@ -161,6 +163,9 @@ function fatiguedTextOf(blocks) {
     .join(' ＋ ') || undefined;
 }
 
+/** 有負重的段落帶著重量一起存，各畫面才換得出每個人的公斤數 */
+const loadFields = (s) => (s?.load ? { load: s.load, loadStep: { lowPct: s.lowPct, highPct: s.highPct, kind: s.kind }, loadLabel: stepText(s) } : {});
+
 export function compileV2WorkoutPayload(v2Workout) {
   const blocks = Array.isArray(v2Workout?.blocks) ? v2Workout.blocks : [];
   const segments = blocks.flatMap((b, idx) => {
@@ -172,6 +177,7 @@ export function compileV2WorkoutPayload(v2Workout) {
       if (isStepped(b)) {
         return stepsOf(b).map((s, i) => ({
           label: `${b.title || '跑步'} 第 ${i + 1} 段 ${stepText(s)}`,
+          ...loadFields(s),
           mode: s.mode,
           lowPct: s.lowPct / 100,
           highPct: s.highPct / 100,
@@ -181,6 +187,7 @@ export function compileV2WorkoutPayload(v2Workout) {
         }));
       }
       return {
+        ...loadFields(stepsOf(b)[0]),
         label: b.title || `跑步區段 ${idx + 1}`,
         mode: b.intensityMode || 'MAS',
         lowPct: (Number(b.lowPct) || 95) / 100,
@@ -199,13 +206,14 @@ export function compileV2WorkoutPayload(v2Workout) {
       return {
         label: b.title || '重量訓練',
         mode: 'RM',
+        ...(pcts.length ? {} : { noPct: true }), // 沒有用 1RM 百分比，不要顯示預設的 70–85%
         lowPct: lo,
         highPct: hi,
         unitType: 'reps',
         unitVal: Number(b.items?.[0]?.repsValue) || 8,
         exercises: (b.items || [])
           .filter((it) => it.name)
-          .map((it) => `${it.name} ${it.sets}×${it.pyramidText || it.repsValue}${it.loadMode === 'pct_1rm' && it.loadValue ? ` (${it.loadValue}%)` : ''}`),
+          .map((it) => `${it.name} ${it.sets}×${it.pyramidText || `${it.repsValue}${{ meters: ' 公尺', seconds: ' 秒' }[it.measureMode] || ''}`}${fixedLoadText(it)}`),
       };
     }
     if (b.type === 'circuit') {
@@ -234,6 +242,9 @@ export function compileV2WorkoutPayload(v2Workout) {
           .map((it) => `${it.name} ${it.sets}×${it.value}${it.unit} (WF ${it.wf})`),
       };
     }
+    if (b.type === 'moves') {
+      return { label: b.title || '活動動作', mode: 'TECH', noPct: true, lowPct: 0.5, highPct: 0.6, unitType: 'reps', unitVal: 1, exercises: (b.items || []).filter((it) => it.name).map((it) => `${moveText(it)}${it.cue ? `（${it.cue}）` : ''}`) };
+    }
     return {
       label: b.title || '專項技術',
       mode: 'TECH',
@@ -259,6 +270,7 @@ export function compileV2WorkoutPayload(v2Workout) {
         if (b.type === 'run') {
           return runText(b);
         }
+        if (b.type === 'moves') return (b.items || []).filter((it) => it.name).map(moveText).join('、') || b.title;
         return `${b.title} (${(b.items || []).length}項)`;
       })
       .join(' ＋ ') || '自訂積木課表';
