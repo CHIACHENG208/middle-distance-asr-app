@@ -1,9 +1,24 @@
 import GroupedAthleteSidebar from '../../../components/GroupedAthleteSidebar';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../contexts/AppContext';
+import { TEAM_FIRST, personPath } from '../../../features/team-first/useFocusAthlete';
+
+// 這幾頁本來就是針對一位選手操作，點名字留在原頁換人；其他頁打開他的個人頁
+const STAY = ['/coach/technical', '/coach/glossary', '/coach/results'];
 
 // 選手清單：展開時依組別分段，摺疊時只顯示姓名兩字
 export default function SidebarAthletes({ collapsedView, onNavigate }) {
   const { trainingGroups, teamSnapshots, currentAthlete, setSelectedAthleteId, setAthleteModalState } = useApp();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+  const stay = STAY.includes(pathname);
+  const selectedId = stay ? currentAthlete?.id : params.get('who');
+  const open = (id) => {
+    if (stay) setSelectedAthleteId(id);
+    else navigate(personPath(TEAM_FIRST.includes(pathname) ? pathname : '/coach/monitor', id));
+  };
+
   return (
     <>
         {/* 分組可摺疊選手列表（摺疊圖示模式下依組別分段顯示，避免 49 人混疊） */}
@@ -20,12 +35,12 @@ export default function SidebarAthletes({ collapsedView, onNavigate }) {
                     {grp.short_name}({members.length})
                   </div>
                   {members.map(({ athlete, phys }) => {
-                    const selected = athlete.id === currentAthlete?.id;
+                    const selected = athlete.id === selectedId;
                     return (
                       <button
                         key={athlete.id}
                         type="button"
-                        onClick={() => setSelectedAthleteId(athlete.id)}
+                        onClick={() => open(athlete.id)}
                         title={`${athlete.name}${athlete.classSeat ? ` (${athlete.classSeat})` : ''} · ${grp.short_name} · 準備度 ${phys.readinessEval.scoreText}/100`}
                         className={`relative w-full h-8 rounded-xs font-extrabold text-[0.6875rem] flex items-center justify-center transition ${
                           selected
@@ -48,9 +63,9 @@ export default function SidebarAthletes({ collapsedView, onNavigate }) {
           <GroupedAthleteSidebar
             groups={trainingGroups}
             teamSnapshots={teamSnapshots}
-            selectedAthleteId={currentAthlete?.id}
+            selectedAthleteId={selectedId}
             onSelectAthlete={(id) => {
-              setSelectedAthleteId(id);
+              open(id);
               onNavigate?.();
             }}
             onAddAthlete={() => {

@@ -18,6 +18,9 @@ import AthletePreCheckPage from './pages/athlete/AthletePreCheckPage';
 import AthleteWeeklyPlanPage from './pages/athlete/AthleteWeeklyPlanPage';
 import PwaInstallModal from './components/PwaInstallModal';
 import WorkoutDetailModal from './components/WorkoutDetailModal';
+import FocusBar from './features/team-first/FocusBar';
+import { personPath, useFocusAthlete } from './features/team-first/useFocusAthlete';
+import { NO_ATHLETE } from './features/team-first/noAthlete';
 
 // P2 路由與重型元件懶載入（大幅縮小學生手機端首次下載體積）
 const CoachLayout = lazy(() => import('./layouts/CoachLayout'));
@@ -31,6 +34,8 @@ const BatchTestingPage = lazy(() => import('./pages/coach/BatchTestingPage'));
 const TechnicalTrainingPage = lazy(() => import('./pages/coach/TechnicalTrainingPage'));
 const CompetitionResultsPage = lazy(() => import('./pages/coach/CompetitionResultsPage'));
 const CoachRaceRosterPage = lazy(() => import('./features/race-day/coach/CoachRaceRosterPage'));
+const TeamMonitorPage = lazy(() => import('./features/team-first/TeamMonitorPage'));
+const TeamAnalyticsPage = lazy(() => import('./features/team-first/TeamAnalyticsPage'));
 const WeeklyPlannerPage = lazy(() => import('./components/WeeklyPlannerPage'));
 const AnalyticsPage = lazy(() => import('./components/AnalyticsPage'));
 const MetricsDashboard = lazy(() => import('./components/MetricsDashboard'));
@@ -110,8 +115,7 @@ function CoachAnalyticsRoute() {
     appConfig,
     updateAppConfig,
     athletes,
-    selectedAthleteId,
-    setSelectedAthleteId,
+    trainingGroups,
     workouts,
     handleSaveCurrentToHistory,
     handleDeleteHistoryItem,
@@ -119,12 +123,19 @@ function CoachAnalyticsRoute() {
     loadFullHistoryForAthlete,
   } = useApp();
   const navigate = useNavigate();
+  const focus = useFocusAthlete();
+  const selectedAthleteId = focus.athlete?.id;
 
   useEffect(() => {
     if (selectedAthleteId) loadFullHistoryForAthlete?.(selectedAthleteId);
   }, [selectedAthleteId, loadFullHistoryForAthlete]);
 
+  if (!focus.athlete) return <TeamAnalyticsPage group={focus.group} onGroup={focus.setGroup} onOpen={focus.openAthlete} onGoWeekly={() => navigate('/coach/weekly')} />;
+  if (!focus.ready) return null;
+
   return (
+    <div className="space-y-3">
+      <FocusBar athlete={focus.athlete} athletes={athletes} groups={trainingGroups} onBack={focus.backToTeam} onSwitch={focus.switchAthlete} />
     <AnalyticsPage
       currentWeeklyPlan={weeklyPlan}
       weeklyHistory={weeklyHistory}
@@ -140,7 +151,7 @@ function CoachAnalyticsRoute() {
       }
       athletes={athletes}
       selectedAthleteId={selectedAthleteId}
-      onSelectAthlete={setSelectedAthleteId}
+      onSelectAthlete={focus.switchAthlete}
       workouts={workouts}
       onSaveCurrentToHistory={handleSaveCurrentToHistory}
       onDeleteHistoryItem={handleDeleteHistoryItem}
@@ -150,11 +161,14 @@ function CoachAnalyticsRoute() {
       }}
       onGoToWeeklyEditor={() => navigate('/coach/weekly')}
     />
+    </div>
   );
 }
 
 function CoachMonitorRoute() {
   const {
+    athletes,
+    trainingGroups,
     currentAthlete,
     currentMetrics,
     appConfig,
@@ -170,12 +184,18 @@ function CoachMonitorRoute() {
     showToast,
   } = useApp();
   const navigate = useNavigate();
+  const focus = useFocusAthlete();
 
   useEffect(() => {
-    if (currentAthlete?.id) loadFullHistoryForAthlete?.(currentAthlete.id);
-  }, [currentAthlete?.id, loadFullHistoryForAthlete]);
+    if (focus.athlete?.id) loadFullHistoryForAthlete?.(focus.athlete.id);
+  }, [focus.athlete?.id, loadFullHistoryForAthlete]);
+
+  if (!focus.athlete) return <TeamMonitorPage group={focus.group} onGroup={focus.setGroup} onOpen={focus.openAthlete} />;
+  if (!focus.ready) return null;
 
   return (
+    <div className="space-y-3">
+      <FocusBar athlete={focus.athlete} athletes={athletes} groups={trainingGroups} onBack={focus.backToTeam} onSwitch={focus.switchAthlete} />
     <MetricsDashboard
       athlete={currentAthlete}
       masMetrics={currentMetrics}
@@ -194,13 +214,14 @@ function CoachMonitorRoute() {
       onImportCsvLogs={importAthleteCsvLogs}
       onApplyFatigued={() => {
         setReadiness('fatigued');
-        navigate('/coach/workouts');
+        navigate(personPath('/coach/workouts', currentAthlete.id));
         showToast('已改成減量課表');
       }}
       onSyncGarmin={() => syncAthleteGarmin(currentAthlete.id, 14)}
       isSyncing={syncingAthleteId === currentAthlete?.id}
       showToast={showToast}
     />
+    </div>
   );
 }
 
@@ -329,9 +350,9 @@ function AppShell() {
     const found = workouts.find((w) => w.id === detailState.workoutId);
     if (!found) return null;
     return calculateWorkoutPrescription(
-      currentAthlete,
+      detailState.team ? NO_ATHLETE : currentAthlete,
       found,
-      detailState.readinessOverride || readiness
+      detailState.readinessOverride || (detailState.team ? 'normal' : readiness)
     );
   }, [detailState, workouts, currentAthlete, readiness]);
 

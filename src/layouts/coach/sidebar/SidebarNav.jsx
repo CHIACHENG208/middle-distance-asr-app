@@ -5,13 +5,12 @@ import { buildCoachNav } from '../coachNav';
 
 // 側欄功能選單：依分組顯示，摺疊時只留圖示
 export default function SidebarNav({ collapsedView, onNavigate }) {
-  const { appConfig, teamSnapshots, fullPhysiology, coachProfile } = useApp();
+  const { appConfig, teamSnapshots, coachProfile } = useApp();
   const t = useCopy();
   const sections = buildCoachNav({
     t,
     labels: appConfig?.custom_labels || {},
     teamAlertCount: teamSnapshots.filter((s) => s.phys.readinessEval.isAlert).length,
-    currentHasAlert: Boolean(fullPhysiology?.readinessEval?.isAlert),
     isSuperAdmin: coachProfile?.role === 'super_admin',
   });
 
