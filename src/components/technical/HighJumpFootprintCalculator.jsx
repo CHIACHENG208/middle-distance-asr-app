@@ -13,7 +13,7 @@ import { todayTaipei } from '../../utils/taipeiDate';
 const BLANK_TRIALS = Array.from({ length: TRIAL_RULES.runs }, () => ({ curveCm: '', takeoffCm: '', timeSec: '' }));
 const BLANK = {
   takeoffFoot: 'left', curveSteps: 5, curveStepsCm: ['', '', '', '', ''], angleMode: 'tape', parallelCm: '', towardCm: '', angleDeg: '',
-  alongCm: '', awayCm: '', straightSteps: 3, straightStepCm: '', speed: '',
+  alongCm: '', awayCm: '', straightSteps: 4, straightStepCm: '', speed: '',
 };
 const EXAMPLE = {
   ...BLANK, curveStepsCm: [150, 152, 150, 154, 144], parallelCm: 130, towardCm: 61, alongCm: 70, awayCm: 75, straightStepCm: 150,
@@ -110,6 +110,7 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
         radius: r2(result.radius), out: r2(result.curveX), curveBack: r2(result.curveY), back: r2(result.startY),
         errorTags: saved?.errorTags || [],
         measure: { form, trials, savedAt: todayTaipei() },
+        ...(saved?.preset ? { preset: saved.preset } : {}),
         updatedAt: todayTaipei(),
       });
     } finally {
@@ -175,7 +176,7 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
         </Step>
 
         <Step n={4} title="直線">
-          <Choice label="直線跑幾步" value={Number(form.straightSteps)} options={[0, 1, 2, 3, 4, 5].map((n) => [n, `${n}`])} onChange={(v) => set({ straightSteps: v })} />
+          <Choice label="直線跑幾步" value={Number(form.straightSteps)} options={[0, 2, 3, 4, 5, 6].map((n) => [n, `${n}`])} onChange={(v) => set({ straightSteps: v })} />
           {Number(form.straightSteps) > 0 && <Field label="直線平均步長" hint="沒填就只算入彎點" {...bind('straightStepCm')} />}
         </Step>
       </div>
@@ -261,8 +262,8 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
           <ul className="space-y-1">
             {APPROACH_STAGES.filter((s) => s.check).map((s) => {
               const marks = s.check.map((c) => verdict[c]);
-              const tooShort = s.id >= 3 && !(ok && result.totalSteps >= 8);
-              const state = tooShort ? ['要先量好 8 步助跑', 'text-muted'] : marks.includes(false) ? ['還沒過', 'text-track'] : marks.includes(null) ? ['5 趟還沒填完', 'text-muted'] : ['過關', 'text-turf'];
+              const tooShort = s.id >= 3 && !(ok && result.totalSteps >= 7);
+              const state = tooShort ? ['要先量好 7 步以上', 'text-muted'] : marks.includes(false) ? ['還沒過', 'text-track'] : marks.includes(null) ? ['5 趟還沒填完', 'text-muted'] : ['過關', 'text-turf'];
               return (
                 <li key={s.id} className="flex justify-between gap-3 border-b border-line pb-1">
                   <span className="text-ink">第 {s.id} 階段・{s.name}</span><span className={`font-bold shrink-0 ${state[1]}`}>{state[0]}</span>

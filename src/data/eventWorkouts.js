@@ -10,6 +10,7 @@ export const EVENT_SOURCES = {
   aaLongJump: { label: '澳洲田協跳遠教材', url: 'https://coachathletics.com.au/coaching-education/coaching-long-jump' },
   aaHighJump: { label: '澳洲田協跳高教材', url: 'https://coachathletics.com.au/coaching-education/key-elements-of-the-high-jump-technique' },
   la84: { label: 'LA84 高中跳高教材', url: 'https://www.bozemantrack.com/uploads/9/8/1/1/98115980/la84_high_jump.pdf' },
+  nsaHighJump: { label: 'Bora 2012 跳高賽前訓練', url: 'https://lida.sport-iat.de/ta/Record/4041428?lng=en' },
   jaafJhs: { label: '日本田協國中社團指導手冊（跳高）', url: 'https://www.jaaf.or.jp/files/upload/202003/jhs-003-006.pdf' },
   jumpFreq: { label: '跳部選手每週跳 2 次和 3 次的比較', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12515833/' },
   lesinski2016: { label: 'Lesinski 2016 青少年重訓論文', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4941165' },
@@ -59,6 +60,7 @@ const W = [
   ['h06', '跳高：照比賽流程', ['jumps'], ['COMP'], 'la84', moves('hj-runby:1x3', 'hj-full:1x6', 'a-skip:2x20'), '照比賽的順序升桿', '賽前一週還在挑戰最高高度'],
   ['h07', '跳高：助跑節奏與弧線', ['jumps'], ['GPP', 'SPP', 'COMP'], 'jaafJhs', moves('hj-rhythm:1x6', 'hj-curve:1x6', 'hj-transition:1x5', 'hj-curve5:1x5'), '最後兩步要快；整個人往內傾，不折腰。這堂不過桿', '一入彎就切向桿子'],
   ['h08', '跳高：助跑接起跳', ['jumps'], ['GPP', 'SPP'], 'jaafJhs', moves('hj-rhythm:1x4', 'hj-runby:1x4', 'hj-pop:1x6'), '開頭放鬆，越跑越快，往正上方跳。還跑不穩弧線時，先上「助跑節奏與弧線」', '膝蓋會痛還繼續跳'],
+  ['h09', '跳高：短助跑 5 步到 7 步', ['jumps'], ['GPP', 'SPP'], 'nsaHighJump', moves('hj-rhythm:1x4', 'hj-135:1x5', 'hj-short7:1x6'), '7 步的最後三步要和 5 步一樣；一堂起跳 10–15 次就停', '多了兩步就衝太快，最後反而變慢'],
 
   ['p01', '肌力 A：蹲 ＋ 腿後', ['sprint', 'jumps', 'distance'], ['GPP', 'SPP'], 'lesinski2016', moves('half-squat:3x8@67', 'nordic:3x5', 'calf-raise:3x10', 'row:3x8', 'plank', 'copenhagen'), '每組做完要還能再做 2–3 下', '為了加重量，蹲得越來越淺'],
   ['p02', '肌力 B：臀腿後側 ＋ 單腳', ['sprint', 'jumps', 'distance'], ['GPP', 'SPP'], 'lesinski2016', moves('trap-deadlift:3x6@67', 'split-squat:3x8', 'single-curl:3x6', 'single-bench:3x8', 'side-plank', 'deadbug'), '背打直，用腿和臀把重量推起來', '圓背硬拉'],

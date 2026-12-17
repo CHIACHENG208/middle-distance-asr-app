@@ -22,7 +22,7 @@ const TECH_TABS = [
   {
     id: 'highJump',
     label: '跳高弧線助跑',
-    desc: '用腳印算入彎點和起跑點 · 訓練步驟 · 高度參考表',
+    desc: '9 步、11 步的標記與節奏 · 訓練步驟 · 高度參考表',
     icon: Compass,
     mark: 'jump',
   },

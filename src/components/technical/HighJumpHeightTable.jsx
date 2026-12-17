@@ -101,7 +101,8 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
       back: result.back,
       takeoffOffset: result.takeoffOffset,
       errorTags: checkedErrors,
-      ...(saved.measure ? { measure: saved.measure } : {}), // 保留腳印丈量的原始數字
+      ...(saved.measure ? { measure: saved.measure } : {}), // 保留腳印丈量與建議標記的原始數字
+      ...(saved.preset ? { preset: saved.preset } : {}),
       updatedAt: todayTaipei(),
     });
   };
@@ -109,7 +110,7 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted leading-relaxed">
-        這張表依目標高度查數字，沒有註明出處，也沒有寫從哪裡量起，最低只到 1.56m。國中選手請優先用「助跑丈量」，這裡只當參考。
+        這張表依目標高度查數字，沒有註明出處，也沒有寫從哪裡量起，最低只到 1.56m。國中選手請優先用「步點與節奏」，這裡只當參考。
       </p>
       {/* 1. 炭黑即時丈量計分板 */}
       {result && (

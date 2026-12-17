@@ -1,7 +1,7 @@
 import React from 'react';
 import { EXERCISE_MAP } from '../../data/exerciseLibrary';
 import {
-  APPROACH_EVIDENCE, APPROACH_FAULTS, APPROACH_MOVES, APPROACH_RULES, APPROACH_STAGES, APPROACH_WORKOUTS, APPROACH_WORKOUT_NOTE,
+  APPROACH_EVIDENCE, APPROACH_FAULTS, APPROACH_KEYS, APPROACH_MOVES, APPROACH_RULES, APPROACH_SEASONS, APPROACH_STAGES, APPROACH_WORKOUTS, APPROACH_WORKOUT_NOTE,
 } from '../../data/highJumpApproachPlan';
 
 const Section = ({ title, children }) => (
@@ -34,8 +34,19 @@ export default function HighJumpTrainingPlan() {
         </ul>
       </Section>
 
-      <Section title="每週兩堂">
-        <div className="grid sm:grid-cols-2 gap-3">
+      <Section title="六個重點">
+        <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
+          {APPROACH_KEYS.map((k) => (
+            <li key={k.title} className="border-t border-line pt-2">
+              <div className="font-bold text-ink">{k.title}</div>
+              <p className="mt-0.5 text-muted leading-relaxed">{k.text}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="每週選兩堂">
+        <div className="grid sm:grid-cols-3 gap-3">
           {APPROACH_WORKOUTS.map((w) => (
             <div key={w.id} className="p-3 rounded-xs bg-paper border border-line">
               <div className="font-bold text-ink">{w.id.toUpperCase()} {w.name}</div>
@@ -43,7 +54,20 @@ export default function HighJumpTrainingPlan() {
             </div>
           ))}
         </div>
-        <p className="text-xs text-muted leading-relaxed">{APPROACH_WORKOUT_NOTE} 兩堂都在課表庫，動作也可以從動作庫單獨加進課表。</p>
+        <p className="text-xs text-muted leading-relaxed">{APPROACH_WORKOUT_NOTE} 三堂都在課表庫，動作也可以從動作庫單獨加進課表。</p>
+      </Section>
+
+      <Section title="不同時期怎麼排">
+        <ul className="divide-y divide-line border-y border-line">
+          {APPROACH_SEASONS.map((x) => (
+            <li key={x.name} className="py-2.5 sm:grid sm:grid-cols-[5rem_1fr_2fr] sm:gap-3">
+              <div className="font-bold text-ink">{x.name}</div>
+              <div className="text-muted">{x.focus}</div>
+              <div className="text-ink leading-relaxed">{x.plan}</div>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-muted">次數由成人菁英的安排往下調，1-3-5 步起跳加過桿，一堂合計先控制在 10–15 次；三步節奏的輕跳不算。</p>
       </Section>
 
       <Section title="動作怎麼做">
@@ -82,7 +106,7 @@ export default function HighJumpTrainingPlan() {
         <summary className="cursor-pointer font-bold text-ink">參考資料與可信程度</summary>
         <ul className="mt-3 space-y-2 text-xs text-muted leading-relaxed">
           {APPROACH_EVIDENCE.map((e) => (
-            <li key={e.url}>
+            <li key={e.label}>
               <a href={e.url} target="_blank" rel="noreferrer" className="font-bold text-track underline underline-offset-2">{e.label}</a>：{e.text}
             </li>
           ))}
