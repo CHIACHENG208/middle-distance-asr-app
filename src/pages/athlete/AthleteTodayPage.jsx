@@ -5,6 +5,8 @@ import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
+import { STEP_OPTIONS } from '../../engine/highJumpPreset';
+import HighJumpRhythmPlayer from '../../components/technical/HighJumpRhythmPlayer';
 import { useApp } from '../../contexts/AppContext';
 import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkoutCard';
 import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
@@ -150,6 +152,12 @@ export default function AthleteTodayPage() {
               <div className="py-2.5">
                 <span className="font-bold text-ink">跳高助跑</span>
                 <p className="mt-0.5 font-bold text-ink leading-relaxed">{highJumpMarkText(spec.techMarks.highJump)}</p>
+                {STEP_OPTIONS.includes(spec.techMarks.highJump.steps) && (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer font-bold text-track py-2">聽助跑節奏</summary>
+                    <HighJumpRhythmPlayer steps={spec.techMarks.highJump.steps} initialSpeed={spec.techMarks.highJump.preset?.speed} />
+                  </details>
+                )}
               </div>
             )}
             {spec.techMarks?.longJump && (

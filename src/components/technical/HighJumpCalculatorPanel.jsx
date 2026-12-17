@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
+import HighJumpPresetPlanner from './HighJumpPresetPlanner';
 import HighJumpFootprintCalculator from './HighJumpFootprintCalculator';
 import HighJumpTrainingPlan from './HighJumpTrainingPlan';
 import HighJumpHeightTable from './HighJumpHeightTable';
 
 const VIEWS = [
-  { id: 'measure', label: '助跑丈量' },
+  { id: 'measure', label: '步點與節奏' },
   { id: 'train', label: '訓練步驟' },
   { id: 'table', label: '高度參考表' },
 ];
 
-/** 跳高助跑：用腳印算入彎點、看訓練步驟、查原本的高度參考表 */
+/** 跳高助跑：9／11 步的標記與節奏、訓練步驟、原本的高度參考表；有影片時才用腳印細算 */
 export default function HighJumpCalculatorPanel(props) {
   const [view, setView] = useState('measure');
+  const id = props.athlete?.id || 'none';
   return (
     <div className="space-y-4">
       <div role="tablist" aria-label="跳高助跑" className="grid grid-cols-3 gap-1.5 sm:max-w-md">
@@ -29,11 +31,15 @@ export default function HighJumpCalculatorPanel(props) {
         ))}
       </div>
       {/* 換選手時重新帶入那個人的資料，不留上一位的數字 */}
-      <div hidden={view !== 'measure'}>
-        <HighJumpFootprintCalculator key={props.athlete?.id || 'none'} {...props} />
+      <div hidden={view !== 'measure'} className="space-y-4">
+        <HighJumpPresetPlanner key={id} {...props} />
+        <details className="field-sheet p-4 text-sm">
+          <summary className="cursor-pointer font-bold text-ink">進階：有影片或腳印數據時，用腳印細算（可不用）</summary>
+          <div className="mt-4"><HighJumpFootprintCalculator key={id} {...props} /></div>
+        </details>
       </div>
       {view === 'train' && <HighJumpTrainingPlan />}
-      {view === 'table' && <HighJumpHeightTable key={props.athlete?.id || 'none'} {...props} />}
+      {view === 'table' && <HighJumpHeightTable key={id} {...props} />}
     </div>
   );
 }

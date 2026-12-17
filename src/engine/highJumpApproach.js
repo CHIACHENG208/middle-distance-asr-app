@@ -139,7 +139,7 @@ export function judgeTrials(trials = []) {
 export function highJumpMarkText(mark) {
   if (!mark) return '';
   const m = (v) => `${Number(v).toFixed(2)}m`;
-  if (mark.method === 'footprint') {
+  if (mark.method) { // footprint 腳印丈量、preset 建議標記
     const start = mark.straightSteps > 0 ? `・起跑點 外 ${m(mark.out)}／後 ${m(mark.back)}` : '';
     return `${mark.steps} 步・入彎點 外 ${m(mark.out)}／後 ${m(mark.curveBack)}${start}（從近端立柱量）`;
   }

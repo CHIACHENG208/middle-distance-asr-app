@@ -84,7 +84,7 @@ describe('跳高助跑的標記與訓練內容', () => {
     for (const highJump of [mark, old, undefined]) {
       const athlete = { id: 'a', name: '測試', sex: 'male', specialtyMetrics: { techMarks: { highJump } } };
       expect(renderToString(<HighJumpHeightTable athlete={athlete} />)).toContain('海綿墊');
-      expect(renderToString(<HighJumpCalculatorPanel athlete={athlete} />)).toContain('還缺');
+      expect(renderToString(<HighJumpCalculatorPanel athlete={athlete} />)).toContain('播放節奏');
     }
   });
 
@@ -93,7 +93,7 @@ describe('跳高助跑的標記與訓練內容', () => {
     const all = new Map(eventWorkouts().map((w) => [w.id, w]));
     for (const w of APPROACH_WORKOUTS) {
       const items = all.get(w.id).blocks.flatMap((b) => b.items);
-      expect(w.plan).toEqual(items.map((i) => `${i.name} ${i.reps} ${i.unit}`));
+      expect(w.plan).toEqual(items.map((i) => `${i.name} ${i.sets > 1 ? `${i.sets} 組 × ` : ''}${i.reps} ${i.unit}`));
     }
     expect(renderToString(<HighJumpTrainingPlan />)).toContain('三步節奏');
   });
