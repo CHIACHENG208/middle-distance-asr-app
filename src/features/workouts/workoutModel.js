@@ -1,4 +1,6 @@
 import { setsOf, stepsOf } from '../../engine/core/runSteps';
+import { newMove, summarizeMoves } from './moves';
+import { isLightWorkout, rolesOf } from './roles';
 
 export const BLOCK_TYPES = [
   { id: 'run', label: '跑步／配速' },
@@ -6,6 +8,7 @@ export const BLOCK_TYPES = [
   { id: 'circuit', label: '核心／循環' },
   { id: 'plyo', label: '增強式／足踝' },
   { id: 'tech', label: '專項技術／欄架' },
+  { id: 'moves', label: '熱身／活動動作' },
 ];
 
 export const WORKOUT_TYPE_FILTERS = [
@@ -14,6 +17,8 @@ export const WORKOUT_TYPE_FILTERS = [
   { id: 'strength', label: '重訓' },
   { id: 'circuit', label: '核心／循環' },
   { id: 'plyo_tech', label: '跳躍／技術' },
+  { id: 'loaded', label: '負重' },
+  { id: 'light', label: '熱身／收操' },
 ];
 
 export const FATIGUE_RULE_OPTIONS = [
@@ -111,6 +116,7 @@ export function createEmptyBlock(type, { sprint = false } = {}) {
       ],
     };
   }
+  if (type === 'moves') return { id, type: 'moves', title: '熱身動作', fatigueRule: 'keep', items: [newMove({ name: '慢跑', amount: 800, unit: 'm', run: true }), newMove()] };
   return {
     id,
     type: 'tech',
@@ -180,6 +186,10 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
         plannedPvl += Math.round(contacts * (Number(it.wf) || 1.0));
       }
       estMinutes += Math.max(10, (b.items || []).length * 4);
+    } else if (b.type === 'moves') {
+      const sum = summarizeMoves(b.items);
+      plannedKm += sum.meters / 1000;
+      estMinutes += sum.minutes;
     } else if (b.type === 'tech') {
       estMinutes += Math.max(15, (b.items || []).length * 6);
     }
@@ -189,6 +199,7 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
     blockCount: blocks.length,
     types: [...new Set(blocks.map((b) => b.type))],
     plannedKm: Math.round(plannedKm * 10) / 10,
+    plannedMeters: Math.round(plannedKm * 1000),
     plannedHssd90: Math.round(plannedHssd90),
     totalContacts,
     plannedPvl,
@@ -202,6 +213,8 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
 export function matchesTypeFilter(workout, filterId) {
   if (!filterId || filterId === 'all') return true;
   const types = (workout?.blocks || []).map((b) => b.type);
+  if (filterId === 'light') return types.includes('moves') || isLightWorkout(rolesOf(workout));
+  if (filterId === 'loaded') return (workout?.blocks || []).some((b) => stepsOf(b).some((s) => s.load) || (b.items || []).some((it) => it.loadMode === 'pct_bw' || it.measureMode === 'meters'));
   if (filterId === 'plyo_tech') return types.includes('plyo') || types.includes('tech');
   return types.includes(filterId);
 }

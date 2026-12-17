@@ -6,6 +6,8 @@ import { plainWording, wordingOf } from '../../data/workoutWording';
 import { JUMP_WORKOUT_MOVES } from '../../data/jumpWorkoutMoves';
 import { analyzeSession } from '../../engine/core/sessionInsight';
 import { compileV2WorkoutPayload } from './workoutAdapter';
+import { WARMUP_SPECS } from '../../data/warmupWorkouts';
+import { lightPlanOf } from './roles';
 
 const SUPPORT_GOAL = { strength: 'strength_power', plyo: 'plyo_ankle', tech: 'jump_tech', circuit: 'circuit_core' };
 
@@ -66,12 +68,23 @@ export function eventWorkouts() {
   return cache;
 }
 
+/** 內建熱身與收操 */
+function warmupWorkouts() {
+  return WARMUP_SPECS.map(({ items, ...spec }) => compileV2WorkoutPayload({
+    ...spec, ...lightPlanOf(spec.roles), group_ids: spec.groupIds, phases: ['GPP', 'SPP', 'COMP'], schemaVersion: 2, builtin: true, isExtended: false, restPlanned: true, manualPlan: {},
+    blocks: [{ id: `${spec.id}-b1`, type: 'moves', title: spec.roles[0] === 'warmup' ? '熱身動作' : '收操', fatigueRule: 'keep', items: items.map((it, i) => ({ ...it, id: `${spec.id}-${i + 1}` })) }],
+    recoveryHours: { endurance: '不影響下一堂', speed: '不影響下一堂' }, structure: {},
+  }));
+}
+let warm = null;
+const warmCache = () => (warm ||= warmupWorkouts());
+
 let split = null;
 const splitCache = () => (split ||= splitJumpWorkouts());
 
 /** 補上清單裡沒有的內建課表；教練改過的版本（同 id）優先 */
 export function mergeBuiltinWorkouts(list = []) {
   const have = new Set(list.map((w) => w.id));
-  const missing = [...JUMP_WORKOUTS, ...eventWorkouts(), ...splitCache()].filter((w) => !have.has(w.id));
+  const missing = [...JUMP_WORKOUTS, ...eventWorkouts(), ...splitCache(), ...warmCache()].filter((w) => !have.has(w.id));
   return [...list, ...missing].map(plainWording);
 }

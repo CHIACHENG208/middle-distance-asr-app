@@ -18,6 +18,9 @@ import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { useApp } from '../../contexts/AppContext';
 import { useCopy } from '../../features/site-copy/useCopy';
 
+/** 熱身動作、負重和公斤數要逐項列出，用和今日課表一樣的卡片 */
+const needsCards = (w) => (w.blocks || []).some((b) => b.type === 'moves' || b.load || (b.steps || []).some((s) => s.load) || (b.items || []).some((it) => it.loadMode === 'pct_bw' || it.measureMode === 'meters'));
+
 export default function AthleteWeeklyPlanPage() {
   const t = useCopy();
   const {
@@ -200,7 +203,7 @@ export default function AthleteWeeklyPlanPage() {
                           {workout ? workout.name : blk.customTitle || '自訂項目'}
                         </div>
 
-                        {blk.content && workout ? (
+                        {workout && (blk.content || needsCards(workout)) ? (
                           <V2BlockCardList workout={workout} athlete={currentAthlete} readiness={blk.readiness || 'normal'} />
                         ) : rx ? (
                           <div className="space-y-2 num-precision">

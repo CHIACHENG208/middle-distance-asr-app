@@ -237,7 +237,7 @@ export default function WeeklyPlannerPage({
                   <p className="leading-relaxed text-muted">也可以直接點下面任何一個時段，一堂一堂排。範本在上面的「⋯」。</p>
                 </div>
               )}
-              <WeekBoard key={`${weekStart}-${sheetId || 'new'}`} planner={planner} plan={plan} weekStart={weekStart} athletes={picked} workouts={workouts} onChangePlan={setPlan} onOpenCreateCustomWorkout={onOpenCreateCustomWorkout} onSaveWorkout={saveContentAsWorkout} showToast={showToast} />
+              <WeekBoard key={`${weekStart}-${sheetId || 'new'}`} planner={planner} plan={plan} weekStart={weekStart} athletes={picked} workouts={workouts} onChangePlan={setPlan} onOpenCreateCustomWorkout={onOpenCreateCustomWorkout} onSaveWorkout={saveContentAsWorkout} showToast={showToast} weeklySheets={weeklySheets} trainingGroups={trainingGroups} />
             </>
           )}
         </div>

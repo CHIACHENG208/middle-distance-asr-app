@@ -36,7 +36,7 @@ export const TISSUE_RULES = [
     tight: {
       impactCutPct: 30,
       volumeMultiplier: 0.7,
-      blocks: ['spikes', 'downhill'],
+      blocks: ['spikes', 'downhill', 'loaded_run'],
       surface: '草地或 PU 跑道外圈軟面',
       label: '小腿前側痠脹：衝擊量減 30%、不穿釘鞋，改草地或軟面',
     },
@@ -54,7 +54,7 @@ export const TISSUE_RULES = [
     tight: {
       impactCutPct: 30,
       volumeMultiplier: 0.8,
-      blocks: ['spikes', 'hills', 'plyo'],
+      blocks: ['spikes', 'hills', 'plyo', 'loaded_run'],
       label: '跟腱緊繃：不穿釘鞋、不跑坡、不做增強式跳躍',
     },
     pain: {
@@ -70,7 +70,7 @@ export const TISSUE_RULES = [
     match: /髕|膝前|膝蓋|patell/i,
     tight: {
       volumeMultiplier: 0.85,
-      blocks: ['plyo', 'downhill', 'deep_squat'],
+      blocks: ['plyo', 'downhill', 'deep_squat', 'loaded_run'],
       label: '膝前不適：減少跳躍與下坡，重訓避開深蹲',
     },
     pain: {
@@ -107,7 +107,9 @@ export function workoutLoadTags(workout = {}) {
   if (/起跑|block/i.test(text)) tags.add('block_start');
   if (modes.some((m) => /PLYO/i.test(m)) || /跳|plyo|bound/i.test(text)) tags.add('plyo');
   if (risk === 'high_lactate' || /速耐|speed endurance/i.test(text)) tags.add('speed_endurance');
-  if (/坡|hill/i.test(text)) tags.add('hills');
+  const loads = (workout.blocks || []).flatMap((b) => [b.load, ...(b.steps || []).map((s) => s.load)]).filter((l) => l?.kind);
+  if (loads.some((l) => l.kind !== 'hill')) tags.add('loaded_run');
+  if (loads.some((l) => l.kind === 'hill') || /坡|hill/i.test(text)) tags.add('hills');
   if (/下坡|downhill/i.test(text)) tags.add('downhill');
   if (/釘鞋|spike/i.test(text) || tags.has('max_sprint')) tags.add('spikes');
   if (modes.some((m) => /STRENGTH|1RM/i.test(m)) && /深蹲|squat/i.test(text)) tags.add('deep_squat');

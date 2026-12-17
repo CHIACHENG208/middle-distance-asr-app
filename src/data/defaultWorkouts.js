@@ -8,7 +8,12 @@ export const CORE_GOAL_OPTIONS = [
   { id: 'recovery', label: '恢復 / 賽前調整', short: '恢復/賽前', color: 'amber' },
 ];
 
-export const GOAL_OPTIONS = [...CORE_GOAL_OPTIONS, ...JUMP_GOAL_OPTIONS];
+export const GOAL_OPTIONS = [
+  { id: 'warmup', label: '熱身與活動', short: '熱身', color: 'amber' },
+  ...CORE_GOAL_OPTIONS,
+  ...JUMP_GOAL_OPTIONS,
+  { id: 'cooldown', label: '收操與伸展', short: '收操', color: 'amber' },
+];
 
 export { JUMP_WORKOUTS };
 

@@ -4,6 +4,7 @@
  * kind：'fast' 快跑｜'float' 浮動慢跑｜'strides' 漸速跑。restFloat：段間是慢跑而不是站休。
  */
 import { fatigueAdjustReps } from '../physiology';
+import { loadKindOf, loadText } from './runLoad';
 
 const num = (v, fallback = 0) => (v !== '' && v !== null && Number.isFinite(Number(v)) ? Number(v) : fallback);
 
@@ -28,7 +29,8 @@ export function stepsOf(block) {
   return raw
     .map((s) => ({
       unit: s.unit === 'time' ? 'time' : 'dist',
-      hill: Boolean(block.hill || s.hill),
+      hill: Boolean(block.hill || s.hill || s.load?.kind === 'hill'),
+      load: loadKindOf(s.load) ? s.load : null,
       fly: Boolean(block.fly || s.fly), // 飛躍跑：距離只算加速後的全速段
       distanceM: num(s.distanceM),
       durationSec: num(s.durationSec),
@@ -55,6 +57,7 @@ export const stepSize = (s) => (s.unit === 'time' ? formatSeconds(s.durationSec)
 /** 一段的文字，例如「4×30 秒」「100m 浮動」；不含強度 */
 export function stepText(s) {
   const size = `${s.reps > 1 ? `${s.reps}×` : ''}${stepSize(s)}`;
+  if (s.load) return `${size} ${loadText(s.load)}`;
   if (s.hill) return `${size} 上坡`;
   return s.kind === 'float' ? `${size} 浮動` : s.kind === 'strides' ? `${size} 漸速` : size;
 }

@@ -44,6 +44,7 @@ export function itemsFromBlocks(blocks = [], groupIds = ['distance']) {
 }
 
 function itemsOfBlock(blk, workoutMap, groupIds) {
+  if (blk.category === 'warmup') return []; // 熱身不算一堂訓練，也不影響前後課的間隔
   if (blk.plan?.items && blk.content) return blk.plan.items.map((o) => ({ ...o, blocks: blk.content }));
   const workout = resolvePlanWorkout(blk, workoutMap);
   if (workout) {
@@ -79,12 +80,12 @@ export const typeLabel = (o) => SESSION_TYPES[o.type]?.label || SUPPORT_RULES[o.
 
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
+/** 依當天主課配熱身，用課表庫的內建熱身，教練可以再換 */
 function warmupFor(items, profile) {
   const q = items[0]?.quality || qualityOf(items[0]?.type);
-  if (q === 'strength') return { customTitle: '動態關節活動＋每個動作先做 1–2 組輕重量', distanceM: 0, durationMin: 12 };
-  if (q === 'easy') return { customTitle: '動態伸展 5 分鐘', distanceM: 0, durationMin: 5 };
-  if (!SPRINT_PROFILES.has(profile)) return { customTitle: '慢跑 1600m＋馬克操＋4×80m 漸速跑', distanceM: 1900, durationMin: LIMITS.warmupMin };
-  return { customTitle: '慢跑 800m＋動態伸展＋馬克操＋3×60m 漸速跑', distanceM: 980, durationMin: LIMITS.warmupMin };
+  if (q === 'easy') return { mode: 'custom', customTitle: '動態伸展 5 分鐘', distanceM: 0, durationMin: 5 };
+  const workoutId = q === 'strength' ? 'wu-strength' : !SPRINT_PROFILES.has(profile) ? 'wu-interval' : q === 'tech' && ['horizontal', 'vertical'].includes(profile) ? 'wu-jump' : 'wu-speed';
+  return { mode: 'workout', workoutId, readiness: 'normal' };
 }
 
 /** 算好的內容 → 一個時段的積木（熱身、主課、輔助、收操） */
@@ -107,7 +108,7 @@ export function blocksFromItems(items, { profile, groupIds }) {
     };
   });
   return [
-    { id: uid('blk'), category: 'warmup', mode: 'custom', intensityType: 'low', ...warmupFor(items, profile) },
+    { id: uid('blk'), category: 'warmup', intensityType: 'low', ...warmupFor(items, profile) },
     ...main,
     { id: uid('blk'), category: 'cooldown', mode: 'custom', customTitle: '緩和走跑＋伸展', distanceM: 0, durationMin: LIMITS.cooldownMin, intensityType: 'low' },
   ];

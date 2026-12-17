@@ -2,6 +2,7 @@
  * 課表判讀：看距離（或時間）、強度、休息與趟數，判斷在練什麼，並給休息、預期強度與下次高強度課的間隔。
  * 規則與文獻在 sessionRules.js。純函式；教練手動填的值由畫面層優先採用。
  */
+import { loadKindOf, loadSpeedFactor } from './runLoad';
 import { MAIN_PB_MODE, isPbMode, resolvePbMode } from './pbIntensity';
 import { formatSeconds, isContinuousSets, isStepped, plannedUnitsOf, setsOf, stepSize, stepsOf } from './runSteps';
 import { MAX_VELOCITY_RATIO, buildSpeedCurve, racePaceDistance } from './speedCurve';
@@ -75,7 +76,7 @@ function viewStep(step, { scheme, athlete, curve }) {
   if (mode === MAIN_PB_MODE || !(step.lowPct > 0)) return null;
   const pct = (step.lowPct + step.highPct) / 200;
   // 上坡同樣用力時，速度約是平地的七成（設計值）
-  const speed = speedOf(mode, pct, curve) * (step.hill ? 0.72 : 1);
+  const speed = speedOf(mode, pct, curve) * (step.load ? loadSpeedFactor(step.load) : step.hill ? 0.72 : 1);
   const distanceM = step.unit === 'time' ? speed * step.durationSec : step.distanceM;
   const startDominated = isStartDominated(mode, distanceM);
   const ceiling = ceilingOf(mode, distanceM, curve);
@@ -83,7 +84,9 @@ function viewStep(step, { scheme, athlete, curve }) {
   const relHigh = startDominated ? step.highPct / 100 : speedOf(mode, step.highPct / 100, curve) / ceiling;
   const hillSprint = step.hill && step.unit === 'time' && step.durationSec <= 15 && step.highPct >= 88;
   const flying = step.fly && mode === 'MSS' && pct >= EFFORT_LIMITS.maximal && distanceM <= 60;
-  const type = step.kind === 'strides' ? 'strides' : flying ? 'max_velocity' : hillSprint ? 'acceleration' : classify({ distanceM, rel, speed, pct, mode, scheme, curve });
+  // 負重、阻力的短衝刺練的是加速，不用變慢後的速度判斷
+  const loadedSprint = step.load && step.kind === 'fast' && step.highPct >= 88 && (step.unit === 'time' ? step.durationSec <= 15 : step.distanceM <= 60);
+  const type = step.kind === 'strides' ? 'strides' : loadedSprint ? 'acceleration' : flying ? 'max_velocity' : hillSprint ? 'acceleration' : classify({ distanceM, rel, speed, pct, mode, scheme, curve });
   return {
     step, type, rel, relHigh, speed, distanceM, startDominated,
     workSec: step.unit === 'time' ? step.durationSec : distanceM / Math.min(speed, ceiling),
@@ -268,7 +271,7 @@ export function analyzeRunBlock(block, { scheme = 'distance', athlete = null } =
   }
 
   return {
-    type: main.type, label: short ? '最大攝氧量（短間歇）' : small ? `${rule.label}（少量）` : rule.label, trains: rule.trains, scheme, rule,
+    type: main.type, label: short ? '最大攝氧量（短間歇）' : small ? `${rule.label}（少量）` : lead.step.load ? `${rule.label}（${loadKindOf(lead.step.load).label}）` : rule.label, loaded: Boolean(lead.step.load), trains: rule.trains, scheme, rule,
     small, continuous,
     secondary: secondary.map((p) => p.label), types: [main.type, ...secondary.map((p) => p.type)], parts, multi, short,
     // 照強度原本屬於另一類，但教練定的休息讓它變了

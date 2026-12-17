@@ -101,6 +101,10 @@ export function buildRmLoadTable(oneRmKg, plateStep = 2.5, barKg = 20) {
 export function resolveStrengthLoadLabel(item, athlete, plateStep = 2.5) {
   if (!item) return '自訂強度';
   if (item.loadMode === 'fixed_kg' && Number(item.loadValue) > 0) return `${item.loadValue} kg`;
+  if (item.loadMode === 'pct_bw' && Number(item.loadValue) > 0) {
+    const weight = Number(athlete?.weightKg);
+    return weight > 0 ? `${Math.round((weight * Number(item.loadValue)) / 50) / 2} kg（${item.loadValue}% 體重）` : `${item.loadValue}% 體重`;
+  }
   if (item.loadMode === 'rm_rpe' && item.loadValue) return `${item.loadValue} RM`;
   if (item.loadMode === 'flywheel') return `飛輪 ${item.loadValue || 'Med'}`;
   if (item.loadMode === 'bodyweight') return '自體重';
