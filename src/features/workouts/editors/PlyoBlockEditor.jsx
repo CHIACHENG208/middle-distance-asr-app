@@ -1,10 +1,11 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 
 const WF_CHOICES = [
-  { wf: 1.0, label: 'WF 1.0 低' },
-  { wf: 2.0, label: 'WF 2.0 中' },
-  { wf: 3.0, label: 'WF 3.0 高' },
-  { wf: 4.0, label: 'WF 4.0 極高' },
+  { wf: 1.0, label: '衝擊低' },
+  { wf: 2.0, label: '中' },
+  { wf: 3.0, label: '高' },
+  { wf: 4.0, label: '很高' },
 ];
 
 export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
@@ -33,13 +34,13 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
         }`}
       >
         <span>
-          區塊總觸地：<strong className="font-mono">{totalContacts}</strong> 次 ｜ 衝擊量 PVL：
+          總觸地：<strong className="font-mono">{totalContacts}</strong> 次 ｜ 衝擊量 PVL：
           <strong className="font-mono ml-1">{totalPvl}</strong> WU
         </span>
         {overCap && (
           <span className="inline-flex items-center gap-1">
             <AlertTriangle className="h-3.5 w-3.5" />
-            超過青少年 PHV 生長期安全上限 ({phvCapWu} WU)
+            超過成長期建議上限 ({phvCapWu} WU)
           </span>
         )}
       </div>
@@ -53,27 +54,25 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
                 value={it.name}
                 onChange={(e) => updateItem(idx, { name: e.target.value })}
                 placeholder="增強式／足踝動作（如：Pogo jump / 跨步跳）"
-                className="h-8 flex-1 min-w-[140px] rounded-xs border border-line bg-paper px-2 font-bold text-ink"
+                className="h-10 min-w-[11rem] max-w-sm flex-1 rounded-xs border border-line bg-paper px-2 font-bold text-ink"
               />
-              <input
-                type="number"
+              <NumberInput
                 min="1"
                 value={it.sets}
                 onChange={(e) => updateItem(idx, { sets: Math.max(1, Number(e.target.value) || 1) })}
-                className="h-8 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono font-bold text-ink"
+                className="h-10 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono font-bold text-ink"
               />
               <span className="text-muted">組×</span>
-              <input
-                type="number"
+              <NumberInput
                 min="1"
                 value={it.value}
                 onChange={(e) => updateItem(idx, { value: Math.max(1, Number(e.target.value) || 1) })}
-                className="h-8 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono text-ink"
+                className="h-10 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono text-ink"
               />
               <select
                 value={it.unit}
                 onChange={(e) => updateItem(idx, { unit: e.target.value })}
-                className="h-8 rounded-xs border border-line bg-paper px-1.5 text-ink"
+                className="h-10 rounded-xs border border-line bg-paper px-1.5 text-ink"
               >
                 <option value="reps">次</option>
                 <option value="m">公尺</option>
@@ -81,7 +80,7 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
               <button
                 type="button"
                 onClick={() => setItems(items.filter((_, i) => i !== idx))}
-                className="p-1 text-muted hover:text-track"
+                className="flex h-10 w-9 items-center justify-center text-muted hover:text-track"
                 aria-label="刪除增強式動作"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -95,7 +94,7 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
                     key={c.wf}
                     type="button"
                     onClick={() => updateItem(idx, { wf: c.wf })}
-                    className={`px-2 py-0.5 rounded-xs ${
+                    className={`min-h-9 px-2 rounded-xs ${
                       Number(it.wf) === c.wf ? 'bg-ink text-white' : 'text-muted hover:text-ink'
                     }`}
                   >
@@ -105,13 +104,12 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
               </div>
               <label className="inline-flex items-center gap-1 text-muted">
                 <span>組休</span>
-                <input
-                  type="number"
+                <NumberInput
                   min="0"
                   step="15"
                   value={it.restSec ?? 120}
                   onChange={(e) => updateItem(idx, { restSec: Number(e.target.value) || 0 })}
-                  className="h-7 w-16 rounded-xs border border-line bg-paper px-1.5 text-center font-mono text-ink"
+                  className="h-10 w-16 rounded-xs border border-line bg-paper px-1.5 text-center font-mono text-ink"
                 />
                 <span>秒</span>
               </label>

@@ -1,3 +1,4 @@
+import NumberInput from '../../components/common/NumberInput';
 import React, { useMemo, useState } from 'react';
 import {
   Award,
@@ -1123,8 +1124,7 @@ export default function CompetitionResultsPage() {
                   風速 m/s{' '}
                   {isWindAffectedEvent(event) ? '（選填，> +2.0 標超風速）' : '（本項不計風速）'}
                 </span>
-                <input
-                  type="number"
+                <NumberInput
                   step="0.1"
                   disabled={!isWindAffectedEvent(event)}
                   value={isWindAffectedEvent(event) ? wind : ''}

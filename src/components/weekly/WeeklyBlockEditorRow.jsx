@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React, { useState } from 'react';
 import { FilePlus2, Trash2 } from 'lucide-react';
 import { workoutPlanOf } from '../../features/workouts/planBlocks';
@@ -45,7 +46,7 @@ export default function WeeklyBlockEditorRow({
           <select
             value={blk.category}
             onChange={(e) => onChange({ category: e.target.value })}
-            className={`h-7 px-2 rounded-xs border font-bold text-[0.6875rem] ${
+            className={`h-10 px-2 rounded-xs border font-bold ${
               CATEGORY_BADGE_MAP[blk.category] || 'bg-subtle text-ink border-line'
             }`}
           >
@@ -55,11 +56,11 @@ export default function WeeklyBlockEditorRow({
               </option>
             ))}
           </select>
-          <div className="inline-flex rounded-xs border border-line bg-surface p-0.5 text-[0.6875rem] font-bold">
+          <div className="inline-flex rounded-xs border border-line bg-surface p-0.5 font-bold">
             <button
               type="button"
               onClick={() => { setComposing(false); onChange({ mode: 'workout', content: null, insight: null, plan: null }); }}
-              className={`px-2 py-0.5 rounded-xs ${
+              className={`min-h-9 px-2.5 rounded-xs ${
                 blk.mode === 'workout' ? 'bg-track text-white' : 'text-muted hover:text-ink'
               }`}
             >
@@ -68,14 +69,14 @@ export default function WeeklyBlockEditorRow({
             <button
               type="button"
               onClick={() => { setComposing(true); if (blk.mode !== 'custom') onChange({ mode: 'custom' }); }}
-              className={`px-2 py-0.5 rounded-xs ${isContent ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
+              className={`min-h-9 px-2.5 rounded-xs ${isContent ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
             >
               自由組合
             </button>
             <button
               type="button"
               onClick={() => { setComposing(false); onChange({ mode: 'custom', content: null, insight: null, plan: null }); }}
-              className={`px-2 py-0.5 rounded-xs ${
+              className={`min-h-9 px-2.5 rounded-xs ${
                 blk.mode === 'custom' && !isContent ? 'bg-ink text-white' : 'text-muted hover:text-ink'
               }`}
             >
@@ -88,7 +89,7 @@ export default function WeeklyBlockEditorRow({
           <button
             type="button"
             onClick={onRemove}
-            className="p-1 text-muted hover:text-track"
+            className="flex h-10 w-9 items-center justify-center text-muted hover:text-track"
             title="移除此項目"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -101,7 +102,7 @@ export default function WeeklyBlockEditorRow({
           <button
             type="button"
             onClick={onOpenPicker}
-            className="flex-1 min-w-[200px] h-9 px-3 rounded-xs border border-track/35 bg-surface hover:bg-track-tint text-left font-bold text-ink flex items-center justify-between gap-2 transition-colors"
+            className="flex-1 min-w-[200px] max-w-xl h-10 px-3 rounded-xs border border-track/35 bg-surface hover:bg-track-tint text-left font-bold text-ink flex items-center justify-between gap-2 transition-colors"
           >
             <span className="truncate">
               {selectedWk
@@ -113,7 +114,7 @@ export default function WeeklyBlockEditorRow({
           <select
             value={blk.readiness || 'normal'}
             onChange={(e) => onChange({ readiness: e.target.value })}
-            className="h-9 px-2 rounded-xs border border-line bg-surface font-semibold text-xs text-ink"
+            className="h-10 px-2 rounded-xs border border-line bg-surface font-semibold text-xs text-ink"
           >
             <option value="good">狀態佳</option>
             <option value="normal">標準量</option>
@@ -124,40 +125,12 @@ export default function WeeklyBlockEditorRow({
         <WeeklyContentFields blk={blk} athletes={athletes} workouts={workouts} startOpen={composing && !blk.content} onChange={(patch) => { setComposing(false); onChange(patch); }} onSaveWorkout={onSaveWorkout} onCloseEmpty={() => setComposing(false)} />
       ) : (
         <div className="space-y-1.5">
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input
-              type="text"
-              value={blk.customTitle || ''}
-              onChange={(e) => onChange({ customTitle: e.target.value })}
-              placeholder="輸入訓練內容（如：欄架活動度 + 助跑 8 步起跳練習）"
-              className="sm:col-span-6 h-8 px-2.5 rounded-xs border border-line bg-surface text-ink outline-none focus:border-track"
-            />
-            <input
-              type="number"
-              value={blk.distanceM || 0}
-              onChange={(e) => onChange({ distanceM: Number(e.target.value) || 0 })}
-              placeholder="公尺"
-              title="估計距離（公尺）"
-              className="sm:col-span-2 h-8 px-2 rounded-xs border border-line bg-surface text-ink font-mono"
-            />
-            <input
-              type="number"
-              value={blk.durationMin || 0}
-              onChange={(e) => onChange({ durationMin: Number(e.target.value) || 0 })}
-              placeholder="分鐘"
-              title="估計時間（分鐘）"
-              className="sm:col-span-2 h-8 px-2 rounded-xs border border-line bg-surface text-ink font-mono"
-            />
-            <select
-              value={blk.intensityType || 'low'}
-              onChange={(e) => onChange({ intensityType: e.target.value })}
-              className="sm:col-span-2 h-8 px-1.5 rounded-xs border border-line bg-surface text-ink font-semibold text-[0.6875rem]"
-            >
-              {CUSTOM_INTENSITY_OPTIONS.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label.split(' ')[0]}
-                </option>
-              ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <input type="text" aria-label="訓練內容" value={blk.customTitle || ''} onChange={(e) => onChange({ customTitle: e.target.value })} placeholder="訓練內容，例如：欄架活動度＋8 步起跳" className="h-10 min-w-[14rem] max-w-xl flex-1 basis-full rounded-xs border border-line bg-surface px-2.5 text-ink sm:basis-auto" />
+            <label className="inline-flex items-center gap-1 text-muted"><NumberInput min="0" aria-label="距離（公尺）" value={blk.distanceM || 0} onChange={(e) => onChange({ distanceM: Number(e.target.value) || 0 })} className="h-10 w-20 rounded-xs border border-line bg-surface px-2 font-mono text-ink" />公尺</label>
+            <label className="inline-flex items-center gap-1 text-muted"><NumberInput min="0" aria-label="時間（分鐘）" value={blk.durationMin || 0} onChange={(e) => onChange({ durationMin: Number(e.target.value) || 0 })} className="h-10 w-16 rounded-xs border border-line bg-surface px-2 font-mono text-ink" />分</label>
+            <select aria-label="強度" value={blk.intensityType || 'low'} onChange={(e) => onChange({ intensityType: e.target.value })} className="h-10 rounded-xs border border-line bg-surface px-1.5 font-bold text-ink">
+              {CUSTOM_INTENSITY_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label.split(' ')[0]}</option>)}
             </select>
           </div>
           {presets.length > 0 && (
@@ -174,7 +147,7 @@ export default function WeeklyBlockEditorRow({
                       intensityType: pr.intensityType,
                     })
                   }
-                  className="text-[0.625rem] px-2 py-0.5 rounded-xs bg-surface border border-line hover:border-track text-muted hover:text-ink"
+                  className="min-h-9 px-2.5 rounded-xs bg-surface border border-line hover:border-track text-muted hover:text-ink"
                 >
                   {pr.label}
                 </button>
@@ -194,7 +167,7 @@ export default function WeeklyBlockEditorRow({
         value={blk.note || ''}
         onChange={(e) => onChange({ note: e.target.value })}
         placeholder="給選手的提醒（選填）"
-        className="w-full h-7 px-2.5 rounded-xs border border-line bg-surface text-ink text-[0.6875rem] outline-none focus:border-track"
+        className="w-full max-w-xl h-10 px-2.5 rounded-xs border border-line bg-surface text-ink outline-none focus:border-track"
       />
     </div>
   );

@@ -2,7 +2,7 @@ import { FileCheck2, LayoutDashboard, Menu } from 'lucide-react';
 import { useApp } from '../../../contexts/AppContext';
 
 // 狀態條設為「隱藏」時的極簡列，只留下喚回工作區的按鈕
-export default function HiddenStripBar({ onOpenMenu, title = '' }) {
+export default function HiddenStripBar({ onOpenMenu, title = '', extra = null }) {
   const { currentAthlete, currentGroup, openSyncAuditDrawer, setLayoutStudioOpen } = useApp();
   return (
           <div className="no-print bg-ink text-white px-3.5 safe-top pb-2 border-b border-white/15 flex items-center justify-between text-xs shrink-0">
@@ -18,6 +18,7 @@ export default function HiddenStripBar({ onOpenMenu, title = '' }) {
               <span className="font-bold text-white/85 truncate">
                 {title || `${currentAthlete?.name}（${currentGroup?.short_name}）`}
               </span>
+              {extra}
             </div>
             {!title && <div className="flex items-center gap-1.5 shrink-0">
               <button

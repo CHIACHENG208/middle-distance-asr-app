@@ -3,6 +3,7 @@ import { useApp } from '../../../contexts/AppContext';
 import { readLayoutSettings } from '../layoutSettings';
 import AthleteMetrics from './AthleteMetrics';
 import AthleteActions from './AthleteActions';
+import WeeklyGuide from '../../../features/weekly-board/WeeklyGuide';
 import HiddenStripBar from './HiddenStripBar';
 
 // 頂部狀態條：有選手且設定為顯示時是完整列，否則是極簡列
@@ -12,7 +13,7 @@ export default function CoachTopBar({ onOpenMenu, onOpenQuickJump }) {
 
   // 排課是整組的事，不需要單一選手的狀態列，把空間留給課表
   const { pathname } = useLocation();
-  if (pathname.startsWith('/coach/weekly')) return <HiddenStripBar title="週課表" onOpenMenu={onOpenMenu} />;
+  if (pathname.startsWith('/coach/weekly')) return <HiddenStripBar title="週課表" extra={<WeeklyGuide />} onOpenMenu={onOpenMenu} />;
 
   if (!(currentAthlete && showAthleteStrip)) {
     return <HiddenStripBar onOpenMenu={onOpenMenu} />;

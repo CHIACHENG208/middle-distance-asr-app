@@ -1,3 +1,4 @@
+import NumberInput from '../../components/common/NumberInput';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
@@ -60,8 +61,7 @@ export default function PreCheckForm({ athlete, locked }) {
         <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} step="2" />
         <section className="max-w-[540px] space-y-3">
           <SectionHead step="3" title="昨晚睡了幾小時？" hint="不確定就留空" />
-          <input
-            type="number"
+          <NumberInput
             inputMode="decimal"
             step="0.5"
             min="2"

@@ -17,7 +17,7 @@ export default function WeekHeader({ weekStart, onChangeWeek, draft, assignments
   };
   const tab = (on) => `flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 px-2.5 font-bold ${on ? 'border-track text-ink' : 'border-transparent text-muted hover:text-ink'}`;
   return (
-    <section className="no-print field-sheet text-xs">
+    <section data-guide="week" className="no-print field-sheet text-xs">
       <div className="track-lane-bar" />
       <div className="flex items-center gap-1 border-b border-line px-1.5 py-1">
         <button type="button" aria-label="上一週" onClick={() => onChangeWeek(shiftWeekStart(weekStart, -1))} className="flex h-11 w-10 shrink-0 items-center justify-center text-ink"><ChevronLeft className="h-5 w-5" /></button>
@@ -42,8 +42,8 @@ export default function WeekHeader({ weekStart, onChangeWeek, draft, assignments
         <button type="button" onClick={onNew} className="flex min-h-11 shrink-0 items-center gap-1 border-l border-line px-3 font-bold text-track"><Plus className="h-3.5 w-3.5" />新課表</button>
       </div>
       <div className="relative flex items-center gap-1.5 border-t border-line p-2">
-        <input type="text" aria-label="課表名稱" value={plan.title || ''} onChange={(e) => setPlan({ ...plan, title: e.target.value })} placeholder="課表名稱（可不填，會自動取）" className="h-10 min-w-0 flex-1 rounded-xs border border-line bg-paper px-2.5 font-bold text-ink" />
-        <button type="button" disabled={!draft.canUndo} onClick={draft.undo} className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink disabled:opacity-40"><RotateCcw className="h-3.5 w-3.5" />復原</button>
+        <input type="text" aria-label="課表名稱" value={plan.title || ''} onChange={(e) => setPlan({ ...plan, title: e.target.value })} placeholder="課表名稱（可不填，會自動取）" className="h-10 min-w-0 max-w-md flex-1 rounded-xs border border-line bg-paper px-2.5 font-bold text-ink" />
+        <button type="button" data-guide="undo" disabled={!draft.canUndo} onClick={draft.undo} className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink disabled:opacity-40"><RotateCcw className="h-3.5 w-3.5" />復原</button>
         <button type="button" aria-label="更多" aria-expanded={menu} onClick={() => setMenu((v) => !v)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xs border border-line bg-surface text-ink"><MoreHorizontal className="h-4 w-4" /></button>
         {menu && (
           <>

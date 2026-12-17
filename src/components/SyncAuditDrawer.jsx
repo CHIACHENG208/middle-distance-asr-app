@@ -1,3 +1,4 @@
+import NumberInput from './common/NumberInput';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -489,8 +490,7 @@ export default function SyncAuditDrawer({
                                   <label className="block text-[0.6875rem] font-bold text-ink mb-1">
                                     距離 (km)
                                   </label>
-                                  <input
-                                    type="number"
+                                  <NumberInput
                                     step="0.01"
                                     value={editForm.distance_km}
                                     onChange={(e) =>
@@ -503,8 +503,7 @@ export default function SyncAuditDrawer({
                                   <label className="block text-[0.6875rem] font-bold text-ink mb-1">
                                     時間 (min)
                                   </label>
-                                  <input
-                                    type="number"
+                                  <NumberInput
                                     step="0.5"
                                     value={editForm.duration_min}
                                     onChange={(e) =>
@@ -517,8 +516,7 @@ export default function SyncAuditDrawer({
                                   <label className="block text-[0.6875rem] font-bold text-ink mb-1">
                                     均心 (bpm)
                                   </label>
-                                  <input
-                                    type="number"
+                                  <NumberInput
                                     value={editForm.avg_hr}
                                     onChange={(e) =>
                                       setEditForm((f) => ({ ...f, avg_hr: e.target.value }))

@@ -1,3 +1,4 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { useState } from 'react';
 import { FIELD_CLASS } from '../checkinConfig';
 import ShoeSelect from '../../gear/ShoeSelect';
@@ -35,8 +36,7 @@ export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, o
           </label>
           <label className="block space-y-1">
             <span className="text-xs font-bold text-ink">{t('athlete.checkin.sleepLabel')}</span>
-            <input
-              type="number"
+            <NumberInput
               step="0.5"
               min="2"
               max="14"
@@ -48,8 +48,7 @@ export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, o
           </label>
           <label className="block space-y-1">
             <span className="text-xs font-bold text-ink">晨間 HRV (ms)</span>
-            <input
-              type="number"
+            <NumberInput
               min="15"
               max="200"
               placeholder="手錶沒有數值就留空"
@@ -60,8 +59,7 @@ export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, o
           </label>
           <label className="block space-y-1">
             <span className="text-xs font-bold text-ink">靜息心率 (bpm)</span>
-            <input
-              type="number"
+            <NumberInput
               min="30"
               max="110"
               placeholder="選填"

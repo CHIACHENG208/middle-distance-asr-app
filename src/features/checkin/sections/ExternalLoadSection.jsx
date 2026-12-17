@@ -1,3 +1,4 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { FIELD_CLASS, PVL_PRESETS, SPRINT_FIELDS } from '../checkinConfig';
 import { SectionHead } from './formAtoms';
 
@@ -53,8 +54,7 @@ function JumpsLoad({ draft, patch, external, plannedRef }) {
                 每組 {p.defaultContacts} 觸地 × WF {p.wf}
               </div>
             </div>
-            <input
-              type="number"
+            <NumberInput
               min="0"
               max="30"
               aria-label={`${p.label} 組數`}
@@ -105,8 +105,7 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
         {SPRINT_FIELDS.map((f) => (
           <label key={f.key} className="space-y-1">
             <span className="text-[0.6875rem] font-bold text-muted">{f.label}</span>
-            <input
-              type="number"
+            <NumberInput
               min="0"
               step="10"
               placeholder="0"

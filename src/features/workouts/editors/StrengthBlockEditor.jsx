@@ -1,3 +1,4 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, ClipboardPaste, Link2, Plus, Trash2 } from 'lucide-react';
 import { LIFT_DEFINITIONS } from '../../technical/rmTableModel';
@@ -52,14 +53,14 @@ export default function StrengthBlockEditor({ block, onChange }) {
       </datalist>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-muted">動作名稱支援自動對應 1RM 項目；點右側箭頭可設配對組／Tempo／性別規格</span>
+        <span className="text-muted">箭頭裡可以設配對、節奏和男女重量</span>
         <button
           type="button"
           onClick={() => setPasteOpen((v) => !v)}
-          className="inline-flex h-7 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:border-track"
+          className="inline-flex h-10 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:border-track"
         >
           <ClipboardPaste className="h-3.5 w-3.5 text-track" />
-          貼上文字轉動作列
+          貼上文字
         </button>
       </div>
 
@@ -74,7 +75,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
           />
           <div className="flex justify-end gap-1.5">
             <button type="button" onClick={() => setPasteOpen(false)} className="h-7 px-2.5 text-muted">取消</button>
-            <button type="button" onClick={handleApplyPaste} className="h-7 rounded-xs bg-track px-3 font-bold text-white">解析插入</button>
+            <button type="button" onClick={handleApplyPaste} className="h-7 rounded-xs bg-track px-3 font-bold text-white">加入</button>
           </div>
         </div>
       )}
@@ -84,48 +85,46 @@ export default function StrengthBlockEditor({ block, onChange }) {
           const isOpen = expandedId === it.id;
           return (
             <div key={it.id || idx} className="rounded-xs border border-line bg-surface p-2.5 space-y-2">
-              <div className="grid grid-cols-12 gap-1.5 items-center">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <input
                   type="text"
                   list={`str-presets-${block.id}`}
                   value={it.name}
                   onChange={(e) => handleNameChange(idx, e.target.value)}
                   placeholder="動作名稱（如：半蹲）"
-                  className="col-span-12 sm:col-span-3 h-8 rounded-xs border border-line bg-paper px-2 font-bold text-ink"
+                  className="h-10 min-w-[11rem] max-w-xs flex-1 rounded-xs border border-line bg-paper px-2 font-bold text-ink"
                 />
-                <div className="col-span-3 sm:col-span-2 flex items-center gap-1">
-                  <input
-                    type="number"
+                <div className="flex items-center gap-1">
+                  <NumberInput
                     min="1"
                     value={it.sets}
                     onChange={(e) => updateItem(idx, { sets: Math.max(1, Number(e.target.value) || 1) })}
-                    className="h-8 w-full rounded-xs border border-line bg-paper px-1.5 text-center font-mono font-bold text-ink"
+                    className="h-10 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono font-bold text-ink"
                   />
                   <span className="text-muted shrink-0">組</span>
                 </div>
-                <div className="col-span-4 sm:col-span-2 flex items-center gap-1">
-                  <input
-                    type="number"
+                <div className="flex items-center gap-1">
+                  <NumberInput
                     min="1"
                     value={it.repsValue}
                     onChange={(e) => updateItem(idx, { repsValue: Number(e.target.value) || 1 })}
-                    className="h-8 w-12 rounded-xs border border-line bg-paper px-1 text-center font-mono text-ink"
+                    className="h-10 w-14 rounded-xs border border-line bg-paper px-1 text-center font-mono text-ink"
                   />
                   <select
                     value={it.measureMode}
                     onChange={(e) => updateItem(idx, { measureMode: e.target.value })}
-                    className="h-8 flex-1 rounded-xs border border-line bg-paper px-1 text-ink"
+                    className="h-10 w-16 rounded-xs border border-line bg-paper px-1 text-ink"
                   >
                     <option value="reps">下</option>
                     <option value="per_side">/邊</option>
                     <option value="seconds">秒</option>
                   </select>
                 </div>
-                <div className="col-span-5 sm:col-span-3 flex items-center gap-1">
+                <div className="flex items-center gap-1">
                   <select
                     value={it.loadMode}
                     onChange={(e) => updateItem(idx, { loadMode: e.target.value })}
-                    className="h-8 flex-1 rounded-xs border border-line bg-paper px-1 font-bold text-ink"
+                    className="h-10 w-[5.5rem] rounded-xs border border-line bg-paper px-1 font-bold text-ink"
                   >
                     <option value="pct_1rm">%1RM</option>
                     <option value="fixed_kg">定重kg</option>
@@ -139,18 +138,18 @@ export default function StrengthBlockEditor({ block, onChange }) {
                       value={it.loadValue ?? ''}
                       onChange={(e) => updateItem(idx, { loadValue: e.target.value })}
                       placeholder={it.loadMode === 'pct_1rm' ? '80' : '值'}
-                      className="h-8 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono font-bold text-track"
+                      className="h-10 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono font-bold text-track"
                     />
                   )}
                 </div>
-                <div className="col-span-12 sm:col-span-2 flex items-center justify-end gap-1">
+                <div className="ml-auto flex items-center gap-1">
                   {it.loadMode === 'pct_1rm' && (
                     <select
                       value={it.refLift || ''}
                       onChange={(e) => updateItem(idx, { refLift: e.target.value })}
-                      className="h-8 flex-1 rounded-xs border border-line bg-paper px-1 text-[0.6875rem] text-ink"
+                      className="h-10 w-32 rounded-xs border border-line bg-paper px-1 text-ink"
                     >
-                      <option value="">近似RM</option>
+                      <option value="">算重量用</option>
                       {LIFT_DEFINITIONS.map((l) => (
                         <option key={l.key} value={l.key}>{l.label}</option>
                       ))}
@@ -159,15 +158,15 @@ export default function StrengthBlockEditor({ block, onChange }) {
                   <button
                     type="button"
                     onClick={() => setExpandedId(isOpen ? null : it.id)}
-                    className="p-1 text-muted hover:text-ink"
-                    title="進階設定"
+                    className="flex h-10 w-9 items-center justify-center text-muted hover:text-ink"
+                    title="更多設定"
                   >
                     {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </button>
                   <button
                     type="button"
                     onClick={() => setItems(items.filter((_, i) => i !== idx))}
-                    className="p-1 text-muted hover:text-track"
+                    className="flex h-10 w-9 items-center justify-center text-muted hover:text-track"
                     aria-label="刪除動作"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -176,7 +175,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
               </div>
 
               {isOpen && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-t border-line pt-2 text-[0.6875rem]">
+                <div className="grid max-w-3xl grid-cols-2 sm:grid-cols-3 gap-2 border-t border-line pt-2 text-[0.6875rem]">
                   <label className="inline-flex items-center gap-1.5 font-bold text-ink cursor-pointer">
                     <input
                       type="checkbox"
@@ -184,42 +183,42 @@ export default function StrengthBlockEditor({ block, onChange }) {
                       onChange={(e) => updateItem(idx, { pairedWithPrev: e.target.checked })}
                       className="accent-[#C83E2B]"
                     />
-                    <Link2 className="h-3.5 w-3.5 text-track" />與上項配對組 (PAP)
+                    <Link2 className="h-3.5 w-3.5 text-track" />和上一項配對
                   </label>
                   <input
                     type="text"
                     value={it.tempo || ''}
                     onChange={(e) => updateItem(idx, { tempo: e.target.value })}
-                    placeholder="Tempo (如 3-1-X)"
-                    className="h-7 rounded-xs border border-line bg-paper px-2 text-ink"
+                    placeholder="節奏 (如 3-1-X)"
+                    className="h-10 min-w-0 rounded-xs border border-line bg-paper px-2 text-ink"
                   />
                   <input
                     type="text"
                     value={it.pyramidText || ''}
                     onChange={(e) => updateItem(idx, { pyramidText: e.target.value })}
                     placeholder="波浪次數 (如 8-6-4-4)"
-                    className="h-7 rounded-xs border border-line bg-paper px-2 text-ink"
+                    className="h-10 min-w-0 rounded-xs border border-line bg-paper px-2 text-ink"
                   />
                   <input
                     type="text"
                     value={it.cue || ''}
                     onChange={(e) => updateItem(idx, { cue: e.target.value })}
-                    placeholder="技術提示 Cue"
-                    className="h-7 rounded-xs border border-line bg-paper px-2 text-ink"
+                    placeholder="提醒"
+                    className="h-10 min-w-0 rounded-xs border border-line bg-paper px-2 text-ink"
                   />
                   <input
                     type="text"
                     value={it.maleSpec || ''}
                     onChange={(e) => updateItem(idx, { maleSpec: e.target.value })}
                     placeholder="男規 (如 20kg槓)"
-                    className="h-7 rounded-xs border border-line bg-paper px-2 text-ink"
+                    className="h-10 min-w-0 rounded-xs border border-line bg-paper px-2 text-ink"
                   />
                   <input
                     type="text"
                     value={it.femaleSpec || ''}
                     onChange={(e) => updateItem(idx, { femaleSpec: e.target.value })}
                     placeholder="女規 (如 15kg槓)"
-                    className="h-7 rounded-xs border border-line bg-paper px-2 text-ink"
+                    className="h-10 min-w-0 rounded-xs border border-line bg-paper px-2 text-ink"
                   />
                 </div>
               )}

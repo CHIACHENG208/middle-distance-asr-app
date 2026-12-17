@@ -1,3 +1,4 @@
+import NumberInput from '../../components/common/NumberInput';
 import { useState } from 'react';
 import { Lock, Unlock } from 'lucide-react';
 import { QUALITIES, QUALITY_IDS } from '../../engine/core/periodization/periodRules';
@@ -18,7 +19,7 @@ export default function WeightEditor({ weights, onChange }) {
             <label htmlFor={`w-${q}`} className="font-bold text-ink">{QUALITIES[q].label}</label>
             <input id={`w-${q}`} type="range" min="0" max="80" value={weights[q]} disabled={isLocked} onChange={(e) => set(q, e.target.value)} className="h-9 w-full accent-track disabled:opacity-40" />
             <div className="flex items-center gap-0.5">
-              <input type="number" min="0" max="100" inputMode="numeric" aria-label={`${QUALITIES[q].label}百分比`} value={weights[q]} disabled={isLocked} onChange={(e) => set(q, e.target.value)} className="h-9 w-11 rounded-xs border border-line bg-surface px-1 text-right font-mono font-bold text-ink disabled:opacity-50" />
+              <NumberInput min="0" max="100" inputMode="numeric" aria-label={`${QUALITIES[q].label}百分比`} value={weights[q]} disabled={isLocked} onChange={(e) => set(q, e.target.value)} className="h-9 w-11 rounded-xs border border-line bg-surface px-1 text-right font-mono font-bold text-ink disabled:opacity-50" />
               <span className="text-muted">%</span>
             </div>
             <button type="button" aria-label={isLocked ? `解除固定${QUALITIES[q].label}` : `固定${QUALITIES[q].label}`} aria-pressed={isLocked} onClick={() => setLocked((p) => (isLocked ? p.filter((x) => x !== q) : [...p, q]))} className={`flex h-9 w-9 items-center justify-center rounded-xs border ${isLocked ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-muted'}`}>

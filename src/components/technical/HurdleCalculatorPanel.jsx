@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy, Save } from 'lucide-react';
 import {
@@ -348,8 +349,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
           <div className="p-2.5 bg-paper border border-line rounded-xs flex flex-wrap items-center justify-between gap-2 text-xs">
             <label className="inline-flex items-center gap-2 font-bold text-ink">
               任意英吋換算：
-              <input
-                type="number"
+              <NumberInput
                 step="0.5"
                 min="1"
                 value={customInches}

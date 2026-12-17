@@ -1,3 +1,4 @@
+import NumberInput from '../../components/common/NumberInput';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { PHASES, PROFILE_IDS, PROFILE_LABELS, QUALITIES, QUALITY_IDS } from '../../engine/core/periodization/periodRules';
@@ -51,7 +52,7 @@ export default function WeightTableModal({ settings, initialProfile, onSave, onC
                   <th className="py-1 font-bold text-ink">{QUALITIES[q].label}</th>
                   {PHASES.map(({ id }) => (
                     <td key={id} className="p-1">
-                      <input type="number" min="0" max="100" inputMode="numeric" aria-label={`${QUALITIES[q].label} ${id}`} value={row(id)[q] ?? ''} placeholder="0" onChange={(e) => put(id, { ...row(id), [q]: e.target.value === '' ? 0 : Math.min(100, Math.max(0, Number(e.target.value))) })} className="h-10 w-full rounded-xs border border-line bg-paper text-center font-mono text-sm font-bold text-ink" />
+                      <NumberInput min="0" max="100" inputMode="numeric" aria-label={`${QUALITIES[q].label} ${id}`} value={row(id)[q] ?? ''} placeholder="0" onChange={(e) => put(id, { ...row(id), [q]: e.target.value === '' ? 0 : Math.min(100, Math.max(0, Number(e.target.value))) })} className="h-10 w-full rounded-xs border border-line bg-paper text-center font-mono text-sm font-bold text-ink" />
                     </td>
                   ))}
                 </tr>
