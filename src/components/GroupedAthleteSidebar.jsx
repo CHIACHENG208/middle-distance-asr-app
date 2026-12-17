@@ -61,35 +61,26 @@ export default function GroupedAthleteSidebar({
   const toggleGroup = (id) => setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <div className="p-3">
-      {/* 標題與新增選手鈕 */}
-      <div className="flex items-center justify-between mb-2">
-        <span className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-white/55">
-          選手 {filteredSnapshots.length}
-        </span>
-        <button
-          type="button"
-          onClick={onAddAthlete}
-          className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-split hover:text-white"
-        >
-          <UserPlus className="w-3 h-3" />
-          新增
+    <div className="px-3 py-2">
+      {/* 搜尋（姓名、班級座號、主項）與新增 */}
+      <div className="mb-1.5 flex gap-1.5">
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
+          <input
+            type="text"
+            aria-label="搜尋選手"
+            placeholder={`搜尋 ${filteredSnapshots.length} 位選手`}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="h-8 w-full rounded-xs border border-white/15 bg-white/5 pl-8 pr-2 text-xs text-white placeholder-white/55 focus:border-track focus:outline-none"
+          />
+        </div>
+        <button type="button" onClick={onAddAthlete} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-white/15 px-2 text-xs font-bold text-split hover:text-white">
+          <UserPlus className="h-3.5 w-3.5" />新增
         </button>
       </div>
 
-      {/* 搜尋框（支援姓名、班級座號、主項） */}
-      <div className="relative mb-2">
-        <Search className="w-3.5 h-3.5 text-white/45 absolute left-2.5 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          placeholder="搜尋姓名、座號或項目..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white/5 border border-white/15 rounded-xs text-white placeholder-white/40 focus:outline-none focus:border-track"
-        />
-      </div>
-
-      <div className="mb-2 grid grid-cols-2 gap-1.5">
+      <div className="mb-1 grid grid-cols-2 gap-1.5">
         {[['組別', activeGroupFilter, setActiveGroupFilter, groups.map((g) => [g.id, g.short_name])], ['年級', activeGradeFilter, setActiveGradeFilter, availableGrades.map((g) => [g, g])]].map(([label, value, set, options]) => (
           <select key={label} aria-label={label} value={value} onChange={(e) => set(e.target.value)} className="h-8 rounded-xs border border-white/15 bg-ink px-1.5 text-xs font-bold text-white">
             <option value="all">全部{label}</option>
