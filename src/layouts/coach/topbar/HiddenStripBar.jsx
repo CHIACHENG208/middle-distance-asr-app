@@ -15,7 +15,7 @@ export default function HiddenStripBar({ onOpenMenu, title = '', extra = null })
               >
                 <Menu className="w-4 h-4" />
               </button>
-              <span className="font-bold text-white/85 truncate">
+              <span className={`truncate font-bold ${title ? 'font-editorial-title text-lg text-white' : 'text-white/85'}`}>
                 {title || `${currentAthlete?.name}（${currentGroup?.short_name}）`}
               </span>
               {extra}

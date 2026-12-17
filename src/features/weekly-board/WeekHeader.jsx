@@ -6,7 +6,7 @@ const TEMPLATES = [['gpp_pyramidal', '一般準備期（中長跑）'], ['spp_st
 const item = 'flex min-h-11 w-full items-center px-3 text-left font-bold text-ink hover:bg-paper disabled:opacity-40';
 
 /** 換週、換課表、課表名稱；不常用的收在「⋯」 */
-export default function WeekHeader({ weekStart, onChangeWeek, draft, assignments, prevWeekSheet, onNew, onTemplate, onCopyPrevious, onDelete, onDiscard }) {
+export default function WeekHeader({ weekStart, onChangeWeek, draft, labels, newLabel = '', assignments, prevWeekSheet, onNew, onTemplate, onCopyPrevious, onDelete, onDiscard }) {
   const [menu, setMenu] = useState(false);
   const { rangeText, relativeTag } = formatWeekRangeLabel(weekStart);
   const { weekSheets, plan, setPlan, isNew, sheetId, dirty } = draft;
@@ -31,13 +31,13 @@ export default function WeekHeader({ weekStart, onChangeWeek, draft, assignments
       <div className="flex items-stretch">
         <div className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto px-1.5">
           {weekSheets.map((s) => (
-            <button key={s.id} type="button" aria-pressed={s.id === sheetId} onClick={() => s.id !== sheetId && draft.openSheet(s)} className={tab(s.id === sheetId)}>
-              <span className="max-w-[10rem] truncate">{s.title}</span>
+            <button key={s.id} type="button" title={s.title} aria-pressed={s.id === sheetId} onClick={() => s.id !== sheetId && draft.openSheet(s)} className={tab(s.id === sheetId)}>
+              <span className="max-w-[14rem] truncate text-sm">{labels.get(s.id) || s.title}</span>
               <span className="inline-flex items-center gap-0.5 font-mono font-normal text-muted"><Users className="h-3 w-3" />{getAthleteIdsForSheet(assignments, s.id, weekStart).length}</span>
               {draft.draftOf(s.id) && <span className="rounded-xs bg-sand-tint px-1 text-sand">未發布</span>}
             </button>
           ))}
-          {(isNew || draft.draftOf(null)) && <button type="button" aria-pressed={isNew} onClick={() => !isNew && draft.openNew()} className={tab(isNew)}>新課表<span className="rounded-xs bg-sand-tint px-1 text-sand">未發布</span></button>}
+          {(isNew || draft.draftOf(null)) && <button type="button" aria-pressed={isNew} onClick={() => !isNew && draft.openNew()} className={tab(isNew)}><span className="max-w-[14rem] truncate text-sm">{newLabel || '新課表'}</span><span className="rounded-xs bg-sand-tint px-1 text-sand">未發布</span></button>}
         </div>
         <button type="button" onClick={onNew} className="flex min-h-11 shrink-0 items-center gap-1 border-l border-line px-3 font-bold text-track"><Plus className="h-3.5 w-3.5" />新課表</button>
       </div>
