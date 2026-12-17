@@ -39,13 +39,14 @@ export function markDeviceTrustedForAthlete() {
 }
 
 /**
- * v4.0 選手後端真認證：驗證 PIN 或一次性 6 碼開通碼，並建立原生 Supabase Auth JWT Session
+ * v4.0 選手後端真認證：驗證 PIN 或開通碼（學號），並建立原生 Supabase Auth JWT Session
  */
 export async function authenticateAthleteWithApi({
   action = 'login',
   athleteId,
   pin = '',
   newPin = '',
+  claimCode = '',
   turnstileToken = '',
 }) {
   const payload =
@@ -54,6 +55,7 @@ export async function authenticateAthleteWithApi({
           action: 'claim_and_set_pin',
           athleteId,
           newPin: String(newPin || '').trim(),
+          claimCode: String(claimCode || '').trim(),
           ...(turnstileToken ? { turnstileToken } : {}),
         }
       : {
@@ -98,21 +100,8 @@ export async function authenticateAthleteWithApi({
     !isJson;
 
   if (isEndpointUnavailable && supabase) {
-    if (action === 'claim_and_set_pin') {
-      const { data: setOk, error } = await supabase.rpc('set_athlete_pin', {
-        p_athlete_id: athleteId,
-        p_new_pin: String(newPin || '').trim(),
-        p_old_pin: null,
-      });
-      if (!error && setOk !== false) {
-        return {
-          ok: true,
-          athleteId,
-          source: 'legacy_rpc_pre_cutover',
-          cutoverPending: true,
-        };
-      }
-    } else {
+    // 首次開通要由後端核對開通碼，不走舊的 RPC
+    if (action === 'login') {
       const { data: rpcOk, error } = await supabase.rpc('verify_athlete_pin', {
         p_athlete_id: athleteId,
         p_pin: String(pin || '').trim(),
@@ -162,7 +151,7 @@ export async function verifyAthletePinRpc(athleteId, pin) {
 }
 
 /**
- * 已登入選手修改 PIN（若為首次開通請於登入頁使用 6 碼開通碼）
+ * 已登入選手修改 PIN（首次開通請於登入頁輸入開通碼）
  */
 export async function setAthletePinRpc(athleteId, newPin, oldPin = null) {
   if (!isValidAthletePin(newPin)) {
@@ -209,4 +198,18 @@ export async function coachResetAthletePinRpc(athleteId) {
     return Boolean(data);
   }
   throw new Error(res.data?.error || '重設選手 PIN 失敗');
+}
+
+/** 教練端：哪些選手已經有可用的開通碼（後端不回傳開通碼本身） */
+export async function fetchClaimCodeStatus() {
+  const res = await callProtectedApi('/api/athlete-claim-codes', { action: 'status' });
+  if (!res.ok) throw new Error(res.data?.error || '讀取開通碼狀態失敗');
+  return new Set(res.data?.ready || []);
+}
+
+/** 教練端：設定開通碼。items: [{ athleteId, code }] */
+export async function saveClaimCodes(items) {
+  const res = await callProtectedApi('/api/athlete-claim-codes', { action: 'set', items });
+  if (!res.ok) throw new Error(res.data?.error || '儲存開通碼失敗');
+  return res.data?.saved || [];
 }

@@ -408,7 +408,7 @@ export function useTeamCrud({
       if (!ok) return false;
       clearDeviceTrustForAthlete(athleteId);
       setAthletes((prev) => prev.map((a) => (a.id === athleteId ? { ...a, hasPin: false } : a)));
-      showToast('已重設該選手 4 碼密碼，選手現在可重新免密進入');
+      showToast('已重設該選手的 PIN，他要用開通碼（學號）重新設定');
       return true;
     },
     [setAthletes, showToast]

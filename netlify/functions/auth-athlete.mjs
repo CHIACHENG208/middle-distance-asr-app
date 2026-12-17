@@ -1,6 +1,6 @@
-import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
+import { claimCodeMatches, normalizeClaimCode } from './_lib/claimCode.mjs';
 import { getEnvVar, hmacDerive } from './_lib/cryptoBox.mjs';
 import {
   checkRateLimit,
@@ -25,6 +25,7 @@ const loginSchema = z.object({
 const claimSchema = z.object({
   action: z.literal('claim_and_set_pin'),
   athleteId: z.string().uuid(),
+  claimCode: z.string({ error: '請輸入開通碼' }).min(1, '請輸入開通碼').max(40),
   newPin: z.string().regex(/^\d{4,6}$/, '新 PIN 碼須為 4 至 6 位數字'),
   turnstileToken: z.string().optional(),
 });
@@ -48,13 +49,6 @@ async function verifyTurnstileIfConfigured(token) {
   }
 }
 
-function timingSafeHexEqual(hexA, hexB) {
-  const a = Buffer.from(String(hexA || ''), 'utf8');
-  const b = Buffer.from(String(hexB || ''), 'utf8');
-  if (a.length !== b.length || a.length === 0) return false;
-  return crypto.timingSafeEqual(a, b);
-}
-
 export async function handler(event) {
   if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
 
@@ -67,27 +61,8 @@ export async function handler(event) {
     }
     try {
       const anonDb = getAnonAuthClient();
-      if (preBody.action === 'claim_and_set_pin') {
-        const parsed = claimSchema.safeParse(preBody);
-        if (!parsed.success) return jsonRes(400, { error: parsed.error.issues[0]?.message || '輸入格式不符' });
-        const { data: setOk, error: setErr } = await anonDb.rpc('set_athlete_pin', {
-          p_athlete_id: parsed.data.athleteId,
-          p_new_pin: parsed.data.newPin,
-          p_old_pin: null,
-        });
-        if (!setErr && setOk !== false) {
-          const precutover_token = issuePrecutoverToken({
-            kind: 'athlete',
-            athleteId: parsed.data.athleteId,
-          });
-          return jsonRes(200, {
-            ok: true,
-            cutoverPending: true,
-            precutover_token,
-            athleteId: parsed.data.athleteId,
-          });
-        }
-      } else if (preBody.action === 'login') {
+      // 首次開通一定要核對開通碼，後端金鑰沒設定好就不開放
+      if (preBody.action === 'login') {
         const parsed = loginSchema.safeParse(preBody);
         if (!parsed.success) return jsonRes(400, { error: parsed.error.issues[0]?.message || '輸入格式不符' });
         const { data: rpcOk, error: rpcErr } = await anonDb.rpc('verify_athlete_pin', {
@@ -169,25 +144,50 @@ export async function handler(event) {
     return jsonRes(403, { error: '找不到啟用中的選手檔案' });
   }
 
-  // 分支 A：首次登入直接由選手自訂 4～6 碼 PIN 並完成開通
+  // 分支 A：首次登入，核對開通碼（學號或教練設定）後自訂 4～6 碼 PIN
   if (parsed.data.action === 'claim_and_set_pin') {
-    const { data: existingPin } = await adminDb
-      .from('athlete_pins')
-      .select('athlete_id')
-      .eq('athlete_id', athleteId)
-      .maybeSingle();
-
+    const [{ data: existingPin }, { data: token, error: tokenErr }] = await Promise.all([
+      adminDb.from('athlete_pins').select('athlete_id').eq('athlete_id', athleteId).maybeSingle(),
+      adminDb.from('athlete_claim_tokens').select('token_hash, expires_at').eq('athlete_id', athleteId).maybeSingle(),
+    ]);
     if (existingPin) {
       return jsonRes(409, { error: '此檔案已設定過 PIN，請直接輸入 PIN 登入；若忘記請找教練重設' });
     }
+    if (tokenErr) return jsonRes(500, { error: '讀取開通碼失敗，請稍後再試' });
+    if (!token || new Date(token.expires_at) <= new Date()) {
+      return jsonRes(403, { error: '教練還沒設定你的開通碼，請找教練設定' });
+    }
 
-    const pinHash = await bcrypt.hash(parsed.data.newPin, 12);
+    const code = normalizeClaimCode(parsed.data.claimCode);
+    let matched = false;
+    try {
+      matched = Boolean(code) && claimCodeMatches(athleteId, code, token.token_hash);
+    } catch {
+      return jsonRes(500, { error: '認證胡椒環境變數未正確設定' });
+    }
+    if (!matched) {
+      await Promise.all([
+        recordRateFailure(adminDb, athKey, 5, 15),
+        recordRateFailure(adminDb, ipKey, 20, 15),
+      ]);
+      await writeAuditLog(adminDb, event, {
+        eventType: 'ATHLETE_CLAIM_FAIL',
+        actorRole: 'anon',
+        targetAthleteId: athleteId,
+      });
+      return jsonRes(401, { error: '開通碼不正確，請輸入自己的學號；沒有學號請問教練' });
+    }
 
-    await adminDb.from('athlete_pins').upsert({
+    // 用 insert 而不是 upsert：兩人同時開通時，後到的不能蓋掉先設定好的 PIN
+    const { error: pinErr } = await adminDb.from('athlete_pins').insert({
       athlete_id: athleteId,
-      pin_hash: pinHash,
+      pin_hash: await bcrypt.hash(parsed.data.newPin, 12),
       updated_at: new Date().toISOString(),
     });
+    if (pinErr) {
+      const taken = String(pinErr.code || '') === '23505';
+      return jsonRes(taken ? 409 : 500, { error: taken ? '此檔案剛剛已設定 PIN，請直接登入或找教練重設' : '設定 PIN 失敗，請稍後再試' });
+    }
     await adminDb.from('athletes').update({ has_pin: true }).eq('id', athleteId);
 
     await writeAuditLog(adminDb, event, {

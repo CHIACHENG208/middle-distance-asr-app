@@ -254,7 +254,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const loginAsAthlete = useCallback(
-    async ({ action = 'login', athleteId, pin = '', newPin = '', turnstileToken = '' }) => {
+    async ({ action = 'login', athleteId, pin = '', newPin = '', claimCode = '', turnstileToken = '' }) => {
       manualLoginInFlightRef.current = true;
       try {
         const res = await authenticateAthleteWithApi({
@@ -262,6 +262,7 @@ export function AuthProvider({ children }) {
           athleteId,
           pin,
           newPin,
+          claimCode,
           turnstileToken,
         });
         if (!res.ok) return res;

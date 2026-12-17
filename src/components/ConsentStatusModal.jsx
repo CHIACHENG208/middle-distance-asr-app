@@ -21,7 +21,7 @@ import {
 import { todayTaipei } from '../utils/taipeiDate';
 
 /**
- * 法定代理人同意書登錄、6 碼開通碼配發與離隊個資處置彈窗 (v4.0)
+ * 法定代理人同意書登錄與離隊個資處置彈窗 (v4.0)
  */
 export default function ConsentStatusModal({
   open,
@@ -350,7 +350,7 @@ export default function ConsentStatusModal({
               <span>選手 PIN 碼安全重設</span>
             </div>
             <p className="text-[0.6875rem] text-muted">
-              若選手忘記個人 PIN 碼或遺失手機，可由此清除舊 PIN 並登出所有裝置，之後選手於登入頁點選自己名字即可重新自訂新 PIN 碼。
+              若選手忘記個人 PIN 碼或遺失手機，可由此清除舊 PIN 並登出所有裝置，之後選手用原本的開通碼（學號）重新設定 PIN。
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button

@@ -348,13 +348,13 @@ export default function AthleteModal({
             <div className="p-3.5 rounded-xs bg-sand-tint border border-sand/35 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 text-sand font-semibold">
                 <KeyRound className="w-4 h-4 text-sand shrink-0" />
-                <span>此選手已設定 4 碼 PIN（忘記可以清除）</span>
+                <span>此選手已設定 PIN；清除後，他要用開通碼（學號）重新設定</span>
               </div>
               <button
                 type="button"
                 disabled={resettingPin}
                 onClick={async () => {
-                  if (!window.confirm(`確定要重設（清除）「${base.name}」的 4 碼密碼嗎？`)) return;
+                  if (!window.confirm(`確定要重設（清除）「${base.name}」的 PIN 嗎？他要用開通碼（學號）重新設定。`)) return;
                   setResettingPin(true);
                   try {
                     const ok = await onResetPin(base.id);
@@ -367,7 +367,7 @@ export default function AthleteModal({
                 }}
                 className="px-3 h-8 rounded-xs bg-sand hover:bg-sand/90 text-white font-bold disabled:opacity-50"
               >
-                {resettingPin ? '重設中...' : '重設（清除）此選手 4 碼密碼'}
+                {resettingPin ? '重設中...' : '清除此選手的 PIN'}
               </button>
             </div>
           )}

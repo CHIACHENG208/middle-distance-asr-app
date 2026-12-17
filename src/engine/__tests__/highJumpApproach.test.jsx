@@ -6,6 +6,7 @@ import HighJumpHeightTable from '../../components/technical/HighJumpHeightTable'
 import HighJumpTrainingPlan from '../../components/technical/HighJumpTrainingPlan';
 import { EXERCISE_MAP } from '../../data/exerciseLibrary';
 import { APPROACH_MOVES, APPROACH_WORKOUTS } from '../../data/highJumpApproachPlan';
+import { TAKEOFF_PLAN } from '../../data/highJumpTakeoffPlan';
 import { eventWorkouts } from '../../features/workouts/builtinWorkouts';
 import { resolveTechMarkHint } from '../../features/workouts/workoutFormatter';
 import { angleFromOffsets, approachSensitivity, averageStep, checkRadiusBySpeed, computeApproach, highJumpMarkText, judgeTrials } from '../highJumpApproach';
@@ -74,7 +75,7 @@ describe('跳高助跑的標記與訓練內容', () => {
   const old = { steps: 8, radius: 5.4, out: 3.4, back: 13.72 };
 
   it('新舊標記都看得懂', () => {
-    expect(highJumpMarkText(mark)).toBe('9 步・入彎點 外 3.44m／後 6.43m・起跑點 外 3.44m／後 12.43m（從近端立柱量）');
+    expect(highJumpMarkText(mark)).toBe('9 步・起跑點 離近端立柱 12.90m、75°・入彎點 離近端立柱 7.29m、62°（或往外 3.44m，再往後 12.43m 起跑、6.43m 入彎）');
     expect(highJumpMarkText(old)).toBe('8 步・半徑 5.4m／外 3.4m／後 13.72m（高度參考表）');
     const block = { type: 'tech', autoInjectTechMarks: true, discipline: 'highJump' };
     expect(resolveTechMarkHint(block, { specialtyMetrics: { techMarks: { highJump: mark } } })).toContain('跳高 9 步');
@@ -89,12 +90,18 @@ describe('跳高助跑的標記與訓練內容', () => {
   });
 
   it('訓練步驟裡的動作和課表都真的存在，趟數一致', () => {
-    for (const m of APPROACH_MOVES) expect(EXERCISE_MAP.has(m.id), m.id).toBe(true);
+    for (const m of [...APPROACH_MOVES, ...TAKEOFF_PLAN.moves]) expect(EXERCISE_MAP.has(m.id), m.id).toBe(true);
     const all = new Map(eventWorkouts().map((w) => [w.id, w]));
-    for (const w of APPROACH_WORKOUTS) {
+    const text = (i) => {
+      const n = i.repsValue ?? i.value ?? i.reps;
+      const unit = i.measureMode === 'per_side' ? `每腳 ${n} 次` : `${n} ${i.unit && i.unit !== 'reps' ? i.unit : '次'}`;
+      return `${i.name} ${i.sets > 1 ? `${i.sets} 組 × ` : ''}${unit}`;
+    };
+    for (const w of [...APPROACH_WORKOUTS, ...TAKEOFF_PLAN.workouts]) {
       const items = all.get(w.id).blocks.flatMap((b) => b.items);
-      expect(w.plan).toEqual(items.map((i) => `${i.name} ${i.sets > 1 ? `${i.sets} 組 × ` : ''}${i.reps} ${i.unit}`));
+      expect([...w.plan].sort()).toEqual(items.map(text).sort());
     }
+    expect(renderToString(<HighJumpTrainingPlan plan={TAKEOFF_PLAN} />)).toContain('走步放腳');
     expect(renderToString(<HighJumpTrainingPlan />)).toContain('三步節奏');
   });
 });

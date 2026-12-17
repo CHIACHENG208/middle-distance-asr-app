@@ -4,6 +4,7 @@ import { useApp } from '../../contexts/AppContext';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { SETTINGS_TABS, resolveSettingsTab } from './settings/settingsModel';
 import TeamDisplayTab from './settings/TeamDisplayTab';
+import AthleteActivationTab from './settings/AthleteActivationTab';
 import CopyAndLegalTab from './settings/CopyAndLegalTab';
 import SeasonAndShoesTab from './settings/SeasonAndShoesTab';
 import ThresholdsWatchTab from './settings/ThresholdsWatchTab';
@@ -62,6 +63,7 @@ export default function CoachWebSettingsPage() {
       </nav>
 
       {activeTab === 'team' && <TeamDisplayTab />}
+      {activeTab === 'activation' && <AthleteActivationTab />}
       {activeTab === 'copy' && <CopyAndLegalTab />}
       {activeTab === 'season' && <SeasonAndShoesTab />}
       {activeTab === 'thresholds' && <ThresholdsWatchTab />}

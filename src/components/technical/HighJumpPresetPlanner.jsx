@@ -3,13 +3,17 @@ import { Check, Copy, Minus, Plus, Save } from 'lucide-react';
 import NumberInput from '../common/NumberInput';
 import HighJumpApproachDiagram from './HighJumpApproachDiagram';
 import HighJumpRhythmPlayer from './HighJumpRhythmPlayer';
-import { STEP_OPTIONS, presetApproach } from '../../engine/highJumpPreset';
+import { POST_GAP, STEP_OPTIONS, markPolar, presetApproach, presetFormOf } from '../../engine/highJumpPreset';
 import { formatTechnicalMarkForLine } from '../../engine/technicalEngine';
 import { copyTextToClipboard } from '../../utils/clipboardFormatter';
 import { todayTaipei } from '../../utils/taipeiDate';
 
 const NO_FIX = { curveCm: 0, awayCm: 0, alongCm: 0 };
 const meters = (v) => `${v.toFixed(1)} m`;
+const degrees = (v) => `${Math.round(v)}°`;
+
+/** 同一個標記的三種量法，選場上方便的一種 */
+const METHODS = [['polar', '距離＋角度'], ['tapes', '兩條皮尺'], ['square', '直角']];
 
 function Choice({ label, value, options, onChange }) {
   return (
@@ -44,10 +48,9 @@ function Adjust({ label, plus, minus, value, onChange }) {
 /** 9／11 步助跑：身高帶出標記，照落點微調，附節奏 */
 export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToast }) {
   const saved = athlete?.specialtyMetrics?.techMarks?.highJump;
-  const [form, setForm] = useState(() => ({
-    steps: 9, takeoffFoot: 'left', sex: athlete?.sex === 'female' ? 'female' : athlete?.sex === 'male' ? 'male' : '',
-    heightCm: athlete?.heightCm || '', fix: NO_FIX, speed: 'normal', ...(saved?.preset || {}),
-  }));
+  const [{ form: initial, heightChanged }] = useState(() => presetFormOf(athlete));
+  const [form, setForm] = useState(initial);
+  const [method, setMethod] = useState('polar');
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
@@ -56,6 +59,8 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
   const result = useMemo(() => presetApproach(form), [form]);
   const ok = result.status === 'ok';
   const curveAt = form.steps - 5;
+  const start = ok && markPolar(result.startX, result.startY);
+  const curve = ok && markPolar(result.curveX, result.curveY);
   const changed = Object.values(form.fix).some(Boolean);
 
   const handleCopy = async () => {
@@ -64,9 +69,9 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
       athleteName: athlete?.name,
       lines: [
         `${form.takeoffFoot === 'left' ? '左' : '右'}腳起跳，第一步踩${form.takeoffFoot === 'left' ? '左' : '右'}腳`,
-        `從近端立柱往外 ${meters(result.startX)}，再轉直角往後量`,
-        `入彎點：後 ${meters(result.curveY)}（第 ${curveAt} 步）`,
-        `起跑點：後 ${meters(result.startY)}`,
+        `起跑點：離近端立柱 ${meters(start.distance)}，和橫桿延長線夾 ${degrees(start.angleDeg)}`,
+        `入彎點：離近端立柱 ${meters(curve.distance)}，夾 ${degrees(curve.angleDeg)}（第 ${curveAt} 步）`,
+        `不用量角器：起跑點離近端立柱 ${meters(start.distance)}、離遠端立柱 ${meters(start.farDistance)}；入彎點 ${meters(curve.distance)}、${meters(curve.farDistance)}`,
         `節奏：直線 ${Array.from({ length: curveAt }, (_, i) => i + 1).join('、')}｜弧線 1、2、3—4、5，越來越快`,
       ],
     }));
@@ -96,8 +101,11 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
     <div className="grid lg:grid-cols-2 gap-4 items-start">
       <div className="space-y-4">
         <section className="field-sheet p-4 space-y-3 text-sm">
-          <h3 className="font-bold text-base text-ink">1. 選步數</h3>
-          <Choice label="全程幾步" value={Number(form.steps)} options={STEP_OPTIONS.map((n) => [n, `${n} 步`])} onChange={(steps) => set({ steps, fix: NO_FIX })} />
+          <h3 className="font-bold text-base text-ink">1. 確認資料</h3>
+          {heightChanged && (
+            <p className="p-2.5 border-l-4 border-track bg-track-tint text-xs font-bold text-track">身高從 {heightChanged} 變成 {form.heightCm} cm，標記已經重算。請再跑 3 趟確認，然後存檔。</p>
+          )}
+          <Choice label="全程幾步" value={Number(form.steps)} options={STEP_OPTIONS.map((n) => [n, `${n} 步`])} onChange={(steps) => set({ steps, runM: '', fix: NO_FIX })} />
           <p className="text-xs text-muted leading-relaxed">9 步是直線 4、弧線 5；11 步是直線 6、弧線 5。最後幾步會變慢，或起跳點常跑掉，先用 9 步。</p>
           <Choice label="起跳腳" value={form.takeoffFoot} options={[['left', '左腳'], ['right', '右腳']]} onChange={(takeoffFoot) => set({ takeoffFoot })} />
           <div className="grid grid-cols-2 gap-3">
@@ -107,6 +115,11 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
             </label>
             <Choice label="性別" value={form.sex} options={[['male', '男'], ['female', '女']]} onChange={(sex) => set({ sex })} />
           </div>
+          <label className="block">
+            <span className="block font-bold text-ink mb-1">直線跑 {form.steps} 步的總長 m（可不填）</span>
+            <NumberInput step="0.1" min="5" max="25" value={form.runM} onChange={(e) => set({ runM: e.target.value })} className="w-full h-11 px-3 rounded-xs border border-ink/70 bg-surface text-base font-bold text-ink num-precision" />
+            <span className="block mt-1 text-xs text-muted leading-relaxed">填了會更準：用助跑的節奏直直跑 {form.steps} 步，量起跑線到最後一步腳尖，只量這一次。沒填就用身高估計。</span>
+          </label>
         </section>
 
         <section className="bg-ink text-white rounded-xs overflow-hidden" aria-live="polite">
@@ -114,13 +127,41 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
           <div className="p-4 space-y-3">
             {ok ? (
               <>
-                <div className="text-sm font-bold text-split">2. 放標記{changed && '（已微調）'}</div>
-                <dl className="grid grid-cols-3 gap-2 num-precision">
-                  {[['往外', result.startX], ['入彎點 往後', result.curveY], ['起跑點 往後', result.startY]].map(([name, v]) => (
-                    <div key={name}><dt className="text-xs text-white/75">{name}</dt><dd className="text-2xl font-extrabold">{meters(v)}</dd></div>
-                  ))}
+                <div className="text-sm font-bold text-split">2. 助跑距離和角度{changed && '（已微調）'}</div>
+                <dl className="grid grid-cols-2 gap-x-4 num-precision">
+                  <div><dt className="text-xs text-white/75">起跑點離近端立柱</dt><dd className="text-3xl font-extrabold">{meters(start.distance)}</dd></div>
+                  <div><dt className="text-xs text-white/75">和橫桿延長線的夾角</dt><dd className="text-3xl font-extrabold">{degrees(start.angleDeg)}</dd></div>
                 </dl>
-                <p className="text-xs text-white/80 leading-relaxed">從近端立柱沿橫桿的延長線往外量，再轉直角往後量，放兩個標記。第 {curveAt} 步踩入彎點，第 {form.steps} 步起跳。</p>
+                <div className="flex gap-1.5" role="group" aria-label="量法">
+                  {METHODS.map(([key, text]) => (
+                    <button key={key} type="button" aria-pressed={method === key} onClick={() => setMethod(key)} className={`flex-1 h-10 rounded-xs text-xs font-bold ${method === key ? 'bg-white text-ink' : 'bg-white/10 hover:bg-white/20'}`}>{text}</button>
+                  ))}
+                </div>
+                <table className="w-full text-sm num-precision">
+                  <thead className="text-xs text-white/75">
+                    <tr>
+                      <th className="py-1 text-left font-medium">標記</th>
+                      {{ polar: ['離近端立柱', '角度'], tapes: ['離近端立柱', '離遠端立柱'], square: ['往外', '再往後'] }[method].map((h) => <th key={h} className="py-1 text-right font-medium">{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[['起跑點', start, result.startX, result.startY], [`入彎點（第 ${curveAt} 步）`, curve, result.curveX, result.curveY]].map(([name, p, x, y]) => (
+                      <tr key={name} className="border-t border-white/20 font-bold">
+                        <td className="py-1.5 text-left">{name}</td>
+                        <td className="py-1.5 text-right">{meters(method === 'square' ? x : p.distance)}</td>
+                        <td className="py-1.5 text-right">{method === 'polar' ? degrees(p.angleDeg) : meters(method === 'tapes' ? p.farDistance : y)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="text-xs text-white/80 leading-relaxed">
+                  {{
+                    polar: '從近端立柱（助跑那一側）拉皮尺。角度從橫桿往外的延長線起算，90° 就是垂直橫桿。角度差 1 度，起跑點大約差 20cm。',
+                    tapes: `不用量角器：兩支立柱各拉一條皮尺，兩個長度交會的地方就是標記。立柱之間以 ${POST_GAP} m 計算。`,
+                    square: '從近端立柱沿橫桿的延長線往外量，再轉直角往後量。',
+                  }[method]}
+                  第 {form.steps} 步起跳，最後一步和橫桿夾角約 {result.finalStepDeg}°。{result.measured ? '步長用他自己跑的總長。' : '步長用身高估計。'}
+                </p>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={handleCopy} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-white/10 hover:bg-white/20 text-sm font-bold">{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}複製到 LINE</button>
                   {athlete && onSaveTechMark && (
@@ -160,10 +201,10 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
         </section>
         {ok && (
           <section className="field-sheet p-4">
-            <HighJumpApproachDiagram geometry={result} takeoffFoot={form.takeoffFoot} outLabel={`外 ${meters(result.startX)}`} backLabel={`後 ${meters(result.startY)}`} curveLabel="入彎點" />
+            <HighJumpApproachDiagram geometry={result} polar={method === 'square' ? null : start} takeoffFoot={form.takeoffFoot} outLabel={`外 ${meters(result.startX)}`} backLabel={`後 ${meters(result.startY)}`} curveLabel="入彎點" />
           </section>
         )}
-        <p className="text-xs text-muted leading-relaxed">標記用身高估計步長，再套澳洲田協的弧線公式；節奏的最後三步參考世界決賽選手，其餘是起始值。都還沒有在國中生身上驗證，以實際落點為準。</p>
+        <p className="text-xs text-muted leading-relaxed">標記用身高（或直線跑的總長）估計步長，再套澳洲田協的弧線公式；節奏的最後三步參考世界決賽選手，其餘是起始值。都還沒有在國中生身上驗證，以實際落點為準。</p>
       </div>
     </div>
   );

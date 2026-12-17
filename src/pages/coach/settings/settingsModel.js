@@ -1,5 +1,6 @@
 export const SETTINGS_TABS = [
   { id: 'team', label: '隊伍與顯示' },
+  { id: 'activation', label: '選手開通' },
   { id: 'copy', label: '文字與同意書' },
   { id: 'season', label: '賽事與鞋款' },
   { id: 'thresholds', label: '門檻與手錶' },
