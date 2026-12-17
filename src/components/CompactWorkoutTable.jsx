@@ -12,6 +12,9 @@ import {
   X,
 } from 'lucide-react';
 import { GOAL_OPTIONS } from '../data/defaultWorkouts';
+import { getWorkoutGroupIds } from '../data/defaultGroups';
+import { NO_ATHLETE } from '../features/team-first/noAthlete';
+import { sheetLabels } from '../features/weekly-board/sheetLabel';
 import {
   BLOCK_CATEGORIES,
   DAYS_OF_WEEK,
@@ -53,11 +56,17 @@ const DENSITY_ROW_PAD = {
   comfortable: 'py-3 px-3.5',
 };
 
+const TEAM_COLUMNS = ['code', 'structure', 'groups', 'time', 'recovery', 'copy'];
+
+/** athlete 沒給就是看全部課表：只看內容，不換算個人秒數 */
 export default function CompactWorkoutTable({
   workouts,
-  athlete,
+  athlete: person = null,
+  trainingGroups = [],
+  groupFilter = 'all',
   athletes = [],
   weeklySheets = [],
+  weeklyAssignments = [],
   activeWeekStart = null,
   readiness,
   typeFilter = 'all',
@@ -69,6 +78,10 @@ export default function CompactWorkoutTable({
   onDeleteWorkout,
   showToast,
 }) {
+  const athlete = person || NO_ATHLETE;
+  const team = !person;
+  const wide = team ? 'hidden md:table-cell' : ''; // 手機看全部時只留分類和名稱，其他點開看
+  const groupNames = new Map(trainingGroups.map((g) => [g.id, g.short_name || g.name]));
   const [activeWorkoutId, setActiveWorkoutId] = useState(null);
   const [drawerTab, setDrawerTab] = useState('single'); // 'single' | 'matrix'
   const [copiedId, setCopiedId] = useState(null);
@@ -90,6 +103,11 @@ export default function CompactWorkoutTable({
     [weeklySheets, activeWeekStart]
   );
 
+  const sheetNames = useMemo(
+    () => sheetLabels(sheetsInActiveWeek, weeklyAssignments, athletes, trainingGroups, activeWeekStart),
+    [sheetsInActiveWeek, weeklyAssignments, athletes, trainingGroups, activeWeekStart]
+  );
+
   // Linear 鍵盤操作：Esc 依序關閉指派彈窗或抽屜
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -104,11 +122,13 @@ export default function CompactWorkoutTable({
   const colSet = useMemo(
     () =>
       new Set(
-        Array.isArray(visibleColumns) && visibleColumns.length > 0
-          ? visibleColumns
-          : DEFAULT_VISIBLE_WORKOUT_COLUMNS
+        team
+          ? TEAM_COLUMNS
+          : Array.isArray(visibleColumns) && visibleColumns.length > 0
+            ? visibleColumns
+            : DEFAULT_VISIBLE_WORKOUT_COLUMNS
       ),
-    [visibleColumns]
+    [visibleColumns, team]
   );
 
   const cellPad = DENSITY_ROW_PAD[tableDensity] || DENSITY_ROW_PAD.compact;
@@ -140,7 +160,7 @@ export default function CompactWorkoutTable({
   const handleCopy = async (e, rx) => {
     e?.stopPropagation();
     const text =
-      rx.workout.schemaVersion === 2
+      team || rx.workout.schemaVersion === 2
         ? formatV2WorkoutForLine(normalizeWorkoutToV2(rx.workout), athlete, {
             fatigued: readiness === 'fatigued',
           })
@@ -156,7 +176,7 @@ export default function CompactWorkoutTable({
     setAssignTarget(workout);
     setAssignNote('');
     setAssignTargetSheetId(sheetsInActiveWeek[0]?.id || '');
-    setAssignTargetAthleteIds(athlete?.id ? [athlete.id] : []);
+    setAssignTargetAthleteIds(athlete.id ? [athlete.id] : []);
   };
 
   const confirmAssign = (e) => {
@@ -179,10 +199,10 @@ export default function CompactWorkoutTable({
     return (
       <div className="field-sheet p-10 text-center space-y-1.5">
         <div className="font-mono text-xs font-bold tracking-widest uppercase text-muted">
-          NO MATCHING WORKOUTS
+          沒有符合的課表
         </div>
         <p className="text-sm font-medium text-ink">
-          目前篩選條件下無對應課表，請調整組別或訓練系統條件。
+          換一個組別或分類看看。
         </p>
       </div>
     );
@@ -192,9 +212,9 @@ export default function CompactWorkoutTable({
     <>
       {/* ==================== McMaster-Carr 高密度規格表 ==================== */}
       <div className="field-sheet overflow-hidden">
-        <div className="px-3 py-1.5 bg-paper border-b border-line flex items-center justify-between text-[0.6875rem] font-mono text-muted num-precision">
+        <div className="px-3 py-1.5 bg-paper border-b border-line flex flex-wrap items-center justify-between gap-x-3 text-[0.6875rem] text-muted num-precision">
           <span>
-            課表 · {athlete?.name || '—'} ({athlete?.mainEvent || '—'})
+            {team ? '每個人的秒數在點開後的「每個人的配速」' : `換算成 ${athlete.name}（${athlete.mainEvent || '—'}）的秒數`}
           </span>
           <span>
             共 <strong className="text-ink">{rows.length}</strong> 份 · 點一列看內容
@@ -202,11 +222,11 @@ export default function CompactWorkoutTable({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[740px]">
+          <table className={`w-full text-left border-collapse ${team ? 'md:min-w-[740px]' : 'min-w-[740px]'}`}>
             <thead>
               <tr className="bg-subtle/70 border-b border-ink/25 font-mono text-[0.6875rem] font-bold text-muted uppercase tracking-wider">
                 {colSet.has('code') && (
-                  <th className="py-2 px-3 w-36 whitespace-nowrap">道次 / 系統</th>
+                  <th className="py-2 px-3 w-36 whitespace-nowrap">編號 / 分類</th>
                 )}
                 <th className="py-2 px-3">
                   {colSet.has('structure') ? '課表名稱 / 組數結構' : '課表名稱'}
@@ -214,6 +234,8 @@ export default function CompactWorkoutTable({
                 {colSet.has('intensity') && (
                   <th className="py-2 px-3 w-36 whitespace-nowrap">強度 / 模式</th>
                 )}
+                {colSet.has('groups') && <th className="hidden md:table-cell py-2 px-3 w-28 whitespace-nowrap">適合組別</th>}
+                {colSet.has('time') && <th className="hidden md:table-cell py-2 px-3 w-28 text-right whitespace-nowrap">時間 / 負荷</th>}
                 {colSet.has('t200') && (
                   <th className="py-2 px-3 w-24 text-right whitespace-nowrap">
                     {typeFilter === 'plyo_tech' ? '觸地 / PVL' : typeFilter === 'strength' || typeFilter === 'circuit' ? '組數 / 預估' : '200m'}
@@ -231,10 +253,10 @@ export default function CompactWorkoutTable({
                   <th className="py-2 px-3 min-w-[200px]">動作明細預覽</th>
                 )}
                 {colSet.has('recovery') && (
-                  <th className="py-2 px-3 w-24 text-center whitespace-nowrap">恢復建議</th>
+                  <th className={`${wide} py-2 px-3 w-24 text-center whitespace-nowrap`}>恢復建議</th>
                 )}
                 {colSet.has('copy') && (
-                  <th className="py-2 px-3 w-32 text-right whitespace-nowrap">操作</th>
+                  <th className={`${wide} py-2 px-3 w-32 text-right whitespace-nowrap`}>操作</th>
                 )}
               </tr>
             </thead>
@@ -320,6 +342,13 @@ export default function CompactWorkoutTable({
                       </td>
                     )}
 
+                    {colSet.has('groups') && <td className={`hidden md:table-cell ${cellPad} whitespace-nowrap text-xs text-ink`}>{getWorkoutGroupIds(workout).map((id) => groupNames.get(id) || id).join('、')}</td>}
+                    {colSet.has('time') && (
+                      <td className={`hidden md:table-cell ${cellPad} whitespace-nowrap text-right text-xs text-ink`}>
+                        {planSummary.estMinutes} 分
+                        <div className="text-[0.6875rem] text-muted">{planSummary.plannedSrpeAu}</div>
+                      </td>
+                    )}
                     {colSet.has('t200') && (
                       <td className={`${cellPad} text-right font-mono text-xs text-ink whitespace-nowrap`}>
                         {typeFilter === 'plyo_tech' && planSummary.plannedPvl > 0
@@ -372,14 +401,14 @@ export default function CompactWorkoutTable({
                     )}
 
                     {colSet.has('recovery') && (
-                      <td className={`${cellPad} text-center font-mono text-[0.6875rem] text-muted whitespace-nowrap`}>
+                      <td className={`${wide} ${cellPad} text-center font-mono text-[0.6875rem] text-muted whitespace-nowrap`}>
                         {rx.recommendedRecovery}
                       </td>
                     )}
 
                     {colSet.has('copy') && (
                       <td
-                        className={`${cellPad} text-right whitespace-nowrap`}
+                        className={`${wide} ${cellPad} text-right whitespace-nowrap`}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <div className="inline-flex items-center gap-1">
@@ -467,7 +496,7 @@ export default function CompactWorkoutTable({
                 </h3>
 
                 <p className="font-mono text-[0.6875rem] text-white/75 num-precision">
-                  {athlete?.name || '—'}（{activeRow.rx.metrics.effectiveLabel}） ·{' '}
+                  {team ? '' : `${athlete.name}（${activeRow.rx.metrics.effectiveLabel}） · `}
                   {activeRow.rx.structureInfo.display}
                 </p>
               </div>
@@ -490,22 +519,23 @@ export default function CompactWorkoutTable({
                   onClick={() => setDrawerTab('single')}
                   className={`px-3 py-1 rounded-xs ${drawerTab === 'single' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
                 >
-                  個人配速
+                  {team ? '內容' : '個人配速'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setDrawerTab('matrix')}
                   className={`px-3 py-1 rounded-xs ${drawerTab === 'matrix' ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
                 >
-                  全組對照表
+                  每個人的配速
                 </button>
               </div>
 
               {drawerTab === 'matrix' ? (
                 <GroupPrescriptionMatrixView
                   workout={activeRow.workout}
-                  athletes={athletes.length > 0 ? athletes : athlete ? [athlete] : []}
-                  defaultGroupId={athlete?.groupId}
+                  key={activeRow.workout.id}
+                  athletes={athletes}
+                  defaultGroupId={team ? (groupFilter === 'all' ? getWorkoutGroupIds(activeRow.workout)[0] : groupFilter) : athlete.groupId}
                 />
               ) : (
                 <>
@@ -532,10 +562,10 @@ export default function CompactWorkoutTable({
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-line pb-1">
                   <span className="font-mono text-[0.6875rem] font-bold text-muted uppercase tracking-wider">
-                    分段配速與執行清單
+                    {team ? '分段內容' : '分段配速與執行清單'}
                   </span>
                   <span className="font-mono text-[0.6875rem] text-muted">
-                    {activeRow.rx.segments.length} SEGMENTS
+                    {activeRow.rx.segments.length} 段
                   </span>
                 </div>
 
@@ -555,11 +585,11 @@ export default function CompactWorkoutTable({
                       <div className="px-3.5 py-2 bg-subtle/60 border-b border-line flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-bold text-ink">{seg.label}</span>
                         <span className="font-mono text-[0.6875rem] font-bold text-track">
-                          {seg.formulaText} · {seg.pctMasText}
+                          {seg.formulaText}{team && seg.isPendingBaseline ? '' : ` · ${seg.pctMasText}`}
                         </span>
                       </div>
 
-                      {!seg.isNonPaceMode && seg.unitType !== 'hill' && (
+                      {!team && !seg.isNonPaceMode && seg.unitType !== 'hill' && (
                         <div className="grid grid-cols-3 divide-x divide-line border-b border-line text-center">
                           <div className="py-2.5 px-2">
                             <div className="font-mono text-[0.625rem] uppercase tracking-wider text-muted">
@@ -627,10 +657,12 @@ export default function CompactWorkoutTable({
                       )}
 
                       <div className="px-3.5 py-2 bg-paper/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                        <span>
-                          {seg.repTargetLabel}：
-                          <strong className="font-mono text-ink ml-1">{seg.repTarget}</strong>
-                        </span>
+                        {!(team && seg.isPendingBaseline) && (
+                          <span>
+                            {seg.repTargetLabel}：
+                            <strong className="font-mono text-ink ml-1">{seg.repTarget}</strong>
+                          </span>
+                        )}
                         {activeRow.rx.structureInfo.restText && (
                           <span className="text-ink/80">
                             組休：{activeRow.rx.structureInfo.restText}
@@ -758,7 +790,7 @@ export default function CompactWorkoutTable({
             <div className="px-5 py-3.5 bg-ink text-white flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/65">
-                  ASSIGN TO WEEKLY PLAN · #{assignTarget.code}
+                  排進週課表 · #{assignTarget.code}
                 </div>
                 <h4 className="font-editorial-title text-base font-bold truncate mt-0.5">
                   {assignTarget.name}
@@ -778,7 +810,7 @@ export default function CompactWorkoutTable({
               {(sheetsInActiveWeek.length > 0 || athletes.length > 0) && (
                 <div className="space-y-2 p-3 bg-surface border border-line rounded-xs">
                   <label className="block font-bold text-ink">
-                    指派目標週課表（或直接勾選選手）
+                    排進哪一份課表
                   </label>
                   <select
                     value={assignTargetSheetId}
@@ -787,10 +819,10 @@ export default function CompactWorkoutTable({
                   >
                     {sheetsInActiveWeek.map((s) => (
                       <option key={s.id} value={s.id}>
-                        本週課表：《{s.title}》（{s.targetPhase}）
+                        {sheetNames.get(s.id) || s.title}
                       </option>
                     ))}
-                    <option value="">＋ 新建課表並指派給下方勾選選手</option>
+                    <option value="">＋ 新開一份，給下面勾選的選手</option>
                   </select>
 
                   {!assignTargetSheetId && athletes.length > 0 && (
@@ -898,7 +930,8 @@ export default function CompactWorkoutTable({
               </button>
               <button
                 type="submit"
-                className="px-4 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark transition"
+                disabled={!assignTargetSheetId && assignTargetAthleteIds.length === 0}
+                className="px-4 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark transition disabled:opacity-40"
               >
                 確認排入週課表
               </button>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Search, User, X } from 'lucide-react';
+import { personPath } from '../../features/team-first/useFocusAthlete';
 import { useApp } from '../../contexts/AppContext';
 import { useCopy } from '../../features/site-copy/useCopy';
 import { buildQuickJumpResults } from './quickJumpModel';
@@ -36,7 +37,7 @@ export default function QuickJumpModal({ open, onClose }) {
     if (!item) return;
     if (item.kind === 'athlete') {
       setSelectedAthleteId(item.id);
-      navigate('/coach/monitor');
+      navigate(personPath('/coach/monitor', item.id));
     } else {
       navigate(item.to);
     }

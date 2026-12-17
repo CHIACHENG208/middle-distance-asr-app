@@ -35,6 +35,7 @@ function RunTarget({ rx, small = false }) {
 function RunBlockBody({ block, athlete }) {
   const targets = resolveRunTargets(block, athlete);
   const stepped = isStepped(block);
+  const noOne = !athlete?.id; // 沒指定選手：只寫內容，不寫目標秒數
   const [first] = targets;
   const unitOf = (step) => `${pctText(step)}${intensityUnit(step.mode, athlete)}`;
   return (
@@ -43,7 +44,7 @@ function RunBlockBody({ block, athlete }) {
         <span className="font-bold text-ink">
           {runText(block)}{!stepped && first ? ` @ ${unitOf(first.step)}` : ''}
         </span>
-        {!stepped && <RunTarget rx={first?.rx} />}
+        {!stepped && !noOne && <RunTarget rx={first?.rx} />}
       </div>
       {stepped && (
         <ul className="space-y-0.5">
@@ -52,7 +53,7 @@ function RunBlockBody({ block, athlete }) {
               <span className="text-ink">
                 {i + 1}. {stepText(step)} <span className="text-muted">{unitOf(step)}</span>
               </span>
-              <RunTarget rx={rx} small />
+              {!noOne && <RunTarget rx={rx} small />}
             </li>
           ))}
         </ul>

@@ -11,6 +11,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { getWorkoutGroupIds } from '../data/defaultGroups';
 import { GOAL_OPTIONS } from '../data/defaultWorkouts';
 import { fmtSpeedWithUnit } from '../engine/core/baselineStatus';
 import { copyTextToClipboard, formatWorkoutForLine } from '../utils/clipboardFormatter';
@@ -31,6 +32,7 @@ export default function WorkoutDetailModal({
 }) {
   const [copied, setCopied] = useState(false);
   const [viewTab, setViewTab] = useState('single'); // 'single' | 'matrix'
+  const team = !prescription?.athlete?.id; // 從全部課表點進來，沒有指定選手
 
   if (!prescription) return null;
 
@@ -50,7 +52,7 @@ export default function WorkoutDetailModal({
 
   const handleCopy = async () => {
     const text =
-      workout.schemaVersion === 2
+      team || workout.schemaVersion === 2
         ? formatV2WorkoutForLine(normalizeWorkoutToV2(workout), athlete, {
             fatigued: readiness === 'fatigued',
           })
@@ -85,9 +87,11 @@ export default function WorkoutDetailModal({
             <h2 className="font-editorial-title text-lg sm:text-xl font-bold leading-snug">
               {workout.name}
             </h2>
+            {!team && (
             <p className="font-mono text-xs text-white/70 mt-0.5 num-precision">
               套用選手：{athlete.name}（{metrics.effectiveLabel}｜MAS {fmtSpeedWithUnit(metrics.mas, metrics.pendingLabel)}｜MSS {fmtSpeedWithUnit(metrics.mss, metrics.pendingLabel)}）
             </p>
+            )}
           </div>
           <button
             type="button"
@@ -107,22 +111,22 @@ export default function WorkoutDetailModal({
               onClick={() => setViewTab('single')}
               className={`px-3 py-1 rounded-xs ${viewTab === 'single' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
             >
-              個人配速與重量
+              {team ? '內容' : '個人配速與重量'}
             </button>
             <button
               type="button"
               onClick={() => setViewTab('matrix')}
               className={`px-3 py-1 rounded-xs ${viewTab === 'matrix' ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
             >
-              全組配速／配重對照表
+              每個人的配速與重量
             </button>
           </div>
 
           {viewTab === 'matrix' ? (
             <GroupPrescriptionMatrixView
               workout={workout}
-              athletes={athletes.length > 0 ? athletes : [athlete]}
-              defaultGroupId={athlete?.groupId}
+              athletes={athletes}
+              defaultGroupId={team ? getWorkoutGroupIds(workout)[0] : athlete.groupId}
             />
           ) : (
             <>
@@ -196,28 +200,32 @@ export default function WorkoutDetailModal({
                   <span className="text-sm font-bold text-ink">{seg.label}</span>
                   <div className="flex items-center gap-1.5 font-mono text-xs font-semibold">
                     <span className="px-2 py-0.5 rounded-xs bg-track text-white">{seg.formulaText}</span>
+                    {!(team && seg.isPendingBaseline) && (
                     <span className="px-2 py-0.5 rounded-xs bg-surface border border-line text-ink">
                       {seg.pctMasText}
                     </span>
+                    )}
                   </div>
                 </div>
 
-                <div className="p-4 space-y-3">
+                <div className="p-4 space-y-3 empty:hidden">
+                  {!(team && seg.isPendingBaseline) && (
                   <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-line">
                     <span className="text-xs font-semibold text-muted">{seg.repTargetLabel}</span>
                     <span className="font-scoreboard text-2xl sm:text-3xl font-extrabold text-track num-precision">
                       {seg.repTarget}
                     </span>
                   </div>
+                  )}
 
-                  {seg.sprintView && (
+                  {!team && seg.sprintView && (
                     <div className="p-2.5 rounded-xs bg-track text-white text-center num-precision">
                       <div className="font-mono text-[0.6875rem] font-medium text-white/85">{seg.effortOnly ? '停課線' : '目標速度'}</div>
                       <div className="font-scoreboard text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight">{seg.speedMsText}</div>
                     </div>
                   )}
 
-                  {!seg.isNonPaceMode && !seg.sprintView && seg.unitType !== 'hill' && (
+                  {!team && !seg.isNonPaceMode && !seg.sprintView && seg.unitType !== 'hill' && (
                     <div className="grid grid-cols-3 gap-2.5 text-center num-precision">
                       <div className="p-2.5 rounded-xs bg-ink text-white">
                         <div className="font-mono text-[0.6875rem] font-medium text-white/70">每 200m 秒數</div>
@@ -254,7 +262,7 @@ export default function WorkoutDetailModal({
                     </div>
                   )}
 
-                  {!seg.isNonPaceMode && seg.isPendingBaseline && (
+                  {!team && !seg.isNonPaceMode && seg.isPendingBaseline && (
                     <div className="font-mono text-[0.6875rem] text-muted pt-1">{seg.pendingReason}</div>
                   )}
                   {!seg.isNonPaceMode && !seg.isPendingBaseline && (
@@ -283,7 +291,7 @@ export default function WorkoutDetailModal({
             )}
             <div className="p-3.5 rounded-xs bg-sand-tint/70 border border-sand/35">
               <div className="text-xs font-bold text-sand mb-1">
-                建議恢復時間（{metrics.effectiveLabel}）
+                建議恢復時間{team ? '' : `（${metrics.effectiveLabel}）`}
               </div>
               <p className="text-ink font-bold text-base">{recommendedRecovery}</p>
               <p className="text-[0.6875rem] text-muted mt-1">
@@ -304,7 +312,7 @@ export default function WorkoutDetailModal({
             )}
           </div>
 
-          {profileTips.length > 0 && (
+          {!team && profileTips.length > 0 && (
             <div className="p-3.5 rounded-xs bg-paper border-l-4 border-l-ink border border-line space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
                 <Info className="w-4 h-4 text-track" />

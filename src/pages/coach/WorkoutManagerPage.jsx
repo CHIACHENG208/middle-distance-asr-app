@@ -8,7 +8,6 @@ import {
   FileCheck2,
   Filter,
   HeartPulse,
-  LayoutDashboard,
   LayoutGrid,
   Plus,
   RefreshCw,
@@ -31,12 +30,16 @@ import {
 import { useApp } from '../../contexts/AppContext';
 import { fmtSpeedWithUnit } from '../../engine/core/baselineStatus';
 import CompactWorkoutTable from '../../components/CompactWorkoutTable';
-import { TrackMasthead } from '../../components/ui/TrackPrimitives';
+import FocusBar from '../../features/team-first/FocusBar';
+import GroupTabs from '../../features/team-first/GroupTabs';
+import { NO_ATHLETE } from '../../features/team-first/noAthlete';
+import { personPath, useFocusAthlete } from '../../features/team-first/useFocusAthlete';
 import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
 import { WORKOUT_TYPE_FILTERS, matchesTypeFilter } from '../../features/workouts/workoutModel';
 import { formatTaipeiDateTime } from '../../utils/taipeiDate';
 import { formatHrvBand } from '../../engine/core/hrvMonitor';
 
+const PHASE_TEXT = { GPP: '一般準備', SPP: '專項準備', COMP: '比賽期' };
 const GRID_COL_CLASS = {
   2: 'grid-cols-1 md:grid-cols-2',
   3: 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
@@ -49,13 +52,15 @@ export default function WorkoutManagerPage() {
     athletes,
     weeklySheets,
     activeWeekStart,
+    weeklyAssignments,
+    trainingGroups,
     currentAthlete,
     currentGroup,
     currentMetrics,
     fullPhysiology,
     appConfig,
     updateAppConfig,
-    readiness,
+    readiness: savedReadiness,
     setReadiness,
     setDetailState,
     setWorkoutEditorState,
@@ -70,12 +75,14 @@ export default function WorkoutManagerPage() {
   } = useApp();
 
   const navigate = useNavigate();
+  const focus = useFocusAthlete();
+  const person = focus.athlete;
+  const readiness = person ? savedReadiness : 'normal'; // 減量是看個人的，看全部時用原本的量
+  const [more, setMore] = useState(false);
 
-  const [multiSelect, setMultiSelect] = useState(false);
   const [selectedGoals, setSelectedGoals] = useState([]);
   const [selectedPhases, setSelectedPhases] = useState([]);
   const [onlyExtended, setOnlyExtended] = useState(false);
-  const [showAllGroups, setShowAllGroups] = useState(false);
   const [typeFilter, setTypeFilter] = useState('all');
   const [searchText, setSearchText] = useState('');
   const [quickDay, setQuickDay] = useState('tue');
@@ -99,13 +106,14 @@ export default function WorkoutManagerPage() {
     );
   };
 
-  const toggleFilterValue = (list, setList, val) => {
-    if (multiSelect) {
-      setList(list.includes(val) ? list.filter((x) => x !== val) : [...list, val]);
-    } else {
-      setList(list.includes(val) ? [] : [val]);
-    }
+  const resetFilters = () => {
+    setSelectedGoals([]);
+    setSelectedPhases([]);
+    setOnlyExtended(false);
+    setTypeFilter('all');
+    setSearchText('');
   };
+  const extraCount = selectedGoals.length + selectedPhases.length + Number(onlyExtended);
 
   const activeGroupId = currentAthlete?.groupId || 'distance';
 
@@ -116,7 +124,7 @@ export default function WorkoutManagerPage() {
       readiness,
       onlyExtended,
     }).filter((w) => {
-      if (!showAllGroups && !getWorkoutGroupIds(w).includes(activeGroupId)) return false;
+      if (focus.group !== 'all' && !getWorkoutGroupIds(w).includes(focus.group)) return false;
       if (typeFilter !== 'all' && !matchesTypeFilter(normalizeWorkoutToV2(w), typeFilter)) return false;
       return true;
     });
@@ -134,9 +142,8 @@ export default function WorkoutManagerPage() {
     selectedPhases,
     readiness,
     onlyExtended,
-    showAllGroups,
+    focus.group,
     typeFilter,
-    activeGroupId,
     searchText,
   ]);
 
@@ -196,7 +203,7 @@ export default function WorkoutManagerPage() {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/coach/monitor')}
+              onClick={() => navigate(personPath('/coach/monitor', currentAthlete.id))}
               className="px-3 h-8 rounded-xs border border-line bg-surface text-ink hover:bg-subtle text-xs font-bold"
             >
               檢視監控明細
@@ -277,7 +284,7 @@ export default function WorkoutManagerPage() {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/coach/monitor')}
+            onClick={() => navigate(personPath('/coach/monitor', currentAthlete.id))}
             className="px-2.5 h-7 rounded-xs border border-line bg-paper hover:bg-subtle text-ink font-bold shrink-0"
           >
             趨勢圖
@@ -414,235 +421,92 @@ export default function WorkoutManagerPage() {
 
   return (
     <div className="space-y-4">
-      <TrackMasthead
-        kicker={`課表總覽 · ${currentGroup?.short_name || '全隊'}`}
-        title={`課表庫（${currentAthlete?.name || '選手'}）`}
-        subtitle={`共 ${visibleWorkouts.length} 組課表`}
-        mark={activeGroupId === 'jumps' ? 'jump' : activeGroupId === 'sprint' ? 'sprint' : 'track'}
-        rightSlot={
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLayoutStudioOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink text-xs font-bold transition"
-              title="自訂表格顯示欄位、字體組合與版面配置"
-            >
-              <LayoutDashboard className="w-3.5 h-3.5 text-track" />
-              欄位 / 字體
-            </button>
-            <button
-              type="button"
-              onClick={() => setWorkoutEditorState({ open: true, workout: null })}
-              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              新增課表
-            </button>
-          </div>
-        }
-      />
+      {person && <FocusBar athlete={person} athletes={athletes} groups={trainingGroups} backLabel="全部課表" onBack={focus.backToTeam} onSwitch={focus.switchAthlete} />}
 
       {/* 教練自訂積木化工作區元件（可於「自訂工作區」自由隱藏或上下調整順序） */}
-      {orderedWidgets.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+      {person && focus.ready && orderedWidgets.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 empty:hidden">
           {orderedWidgets.map(renderModularWidget)}
         </div>
       )}
 
-      {/* 精簡型單區篩選控制列 */}
-      <section className="field-sheet p-3.5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <section className="field-sheet overflow-hidden text-xs">
+        <div className="track-lane-bar" />
+        <GroupTabs
+          groups={trainingGroups}
+          allLabel="全部課表"
+          value={focus.group}
+          onChange={focus.setGroup}
+          countOf={(id) => (id === 'all' ? workouts.length : workouts.filter((w) => getWorkoutGroupIds(w).includes(id)).length)}
+        />
+        <div className="space-y-2.5 p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-ink uppercase tracking-wider">
-              <Filter className="w-3.5 h-3.5 text-track" />
-              <span>
-                篩選列（{visibleWorkouts.length} / {workouts.length}）
-              </span>
+            <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
+              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+              <input type="text" aria-label="搜尋課表" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="課表名稱或編號" className="h-10 w-full rounded-xs border border-line bg-surface pl-8 pr-2.5 text-ink" />
             </div>
-
-            {/* 訓練狀態 3 段快速切換 */}
-            <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line text-xs font-bold">
-              {READINESS_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setReadiness(opt.id)}
-                  className={`px-2.5 py-1 rounded-xs transition ${
-                    readiness === opt.id
-                      ? opt.id === 'fatigued'
-                        ? 'bg-sand text-white'
-                        : opt.id === 'good'
-                          ? 'bg-turf text-white'
-                          : 'bg-ink text-white'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            {/* 積木型態快篩列 */}
-            <div className="inline-flex rounded-xs bg-paper p-0.5 border border-line text-xs font-bold">
+            <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-xs border border-line bg-surface p-0.5">
               {WORKOUT_TYPE_FILTERS.map((tf) => (
-                <button
-                  key={tf.id}
-                  type="button"
-                  onClick={() => setTypeFilter(tf.id)}
-                  className={`px-2.5 py-1 rounded-xs transition ${
-                    typeFilter === tf.id
-                      ? 'bg-track text-white'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  {tf.label}
-                </button>
+                <button key={tf.id} type="button" aria-pressed={typeFilter === tf.id} onClick={() => setTypeFilter(tf.id)} className={`min-h-9 shrink-0 rounded-xs px-2.5 font-bold ${typeFilter === tf.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{tf.label}</button>
               ))}
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder="搜尋課表名稱或編號 (如 J01)..."
-                className="w-44 sm:w-52 h-8 pl-8 pr-2.5 rounded-xs border border-line bg-paper text-xs text-ink outline-none focus:border-ink focus:bg-surface"
-              />
-            </div>
-
-            <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line">
-              <button
-                type="button"
-                onClick={() => setViewMode('table')}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-xs text-[0.6875rem] font-bold ${
-                  viewMode === 'table'
-                    ? 'bg-ink text-white'
-                    : 'text-muted hover:text-ink'
-                }`}
-                title="精簡表格模式"
-              >
-                <Table2 className="w-3.5 h-3.5" />
-                表格
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-xs text-[0.6875rem] font-bold ${
-                  viewMode === 'grid'
-                    ? 'bg-ink text-white'
-                    : 'text-muted hover:text-ink'
-                }`}
-                title="卡片檢視模式"
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                卡片
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* 系統分類 ＋ 週期濾器 */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {GOAL_OPTIONS.map((g) => {
-              const active = selectedGoals.includes(g.id);
-              return (
-                <button
-                  key={g.id}
-                  type="button"
-                  onClick={() => toggleFilterValue(selectedGoals, setSelectedGoals, g.id)}
-                  className={`px-2.5 h-7 rounded-xs text-xs font-bold border transition ${
-                    active
-                      ? 'bg-track text-white border-track'
-                      : 'bg-surface text-ink border-line hover:bg-subtle'
-                  }`}
-                >
-                  {g.short}
-                </button>
-              );
-            })}
-            <span className="text-line mx-0.5">|</span>
-            {PHASE_OPTIONS.map((p) => {
-              const active = selectedPhases.includes(p.id);
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => toggleFilterValue(selectedPhases, setSelectedPhases, p.id)}
-                  className={`px-2.5 h-7 rounded-xs font-mono text-xs font-bold border transition ${
-                    active
-                      ? 'bg-ink text-white border-ink'
-                      : 'bg-paper text-ink border-line hover:bg-subtle'
-                  }`}
-                >
-                  {p.id}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setOnlyExtended((v) => !v)}
-              className={`px-2.5 h-7 rounded-xs text-xs font-bold border transition ${
-                onlyExtended
-                  ? 'bg-sand text-white border-sand'
-                  : 'bg-sand-tint text-sand border-sand/40 hover:bg-sand-tint/80'
-              }`}
-            >
-              進階 ({workouts.filter((w) => w.isExtended).length})
+            <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-ink">
+              <Filter className="h-3.5 w-3.5 text-track" />更多篩選{extraCount > 0 ? ` ${extraCount}` : ''}
+            </button>
+            <button type="button" onClick={() => setWorkoutEditorState({ open: true, workout: null })} className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-xs bg-track px-3.5 font-bold text-white hover:bg-track-dark">
+              <Plus className="h-3.5 w-3.5" />新增課表
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 text-xs">
-            <label className="inline-flex items-center gap-1.5 font-bold text-ink cursor-pointer select-none px-2 py-1 rounded-xs bg-paper border border-line">
-              <input
-                type="checkbox"
-                checked={showAllGroups}
-                onChange={(e) => setShowAllGroups(e.target.checked)}
-                className="w-3.5 h-3.5 accent-[#C83E2B]"
-              />
-              <span>
-                {showAllGroups
-                  ? '顯示全部組別課表'
-                  : `依組別篩選（${currentGroup?.short_name || '中長跑'}）`}
-              </span>
-            </label>
-            <label className="inline-flex items-center gap-1 font-semibold text-muted cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={multiSelect}
-                onChange={(e) => {
-                  setMultiSelect(e.target.checked);
-                  if (!e.target.checked) {
-                    setSelectedGoals((g) => g.slice(0, 1));
-                    setSelectedPhases((p) => p.slice(0, 1));
-                  }
-                }}
-                className="w-3.5 h-3.5 accent-[#C83E2B]"
-              />
-              複選
-            </label>
-            {(selectedGoals.length > 0 ||
-              selectedPhases.length > 0 ||
-              typeFilter !== 'all' ||
-              onlyExtended ||
-              searchText) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedGoals([]);
-                  setSelectedPhases([]);
-                  setTypeFilter('all');
-                  setOnlyExtended(false);
-                  setSearchText('');
-                }}
-                className="font-bold text-track hover:underline"
-              >
-                清除篩選
-              </button>
+          {more && (
+            <div className="space-y-2.5 border-t border-line pt-2.5">
+              {[
+                ['分類', GOAL_OPTIONS.map((g) => [g.id, g.short]), selectedGoals, setSelectedGoals],
+                ['階段', PHASE_OPTIONS.map((p) => [p.id, PHASE_TEXT[p.id] || p.id]), selectedPhases, setSelectedPhases],
+              ].map(([label, options, value, set]) => (
+                <div key={label} className="flex items-start gap-2">
+                  <span className="w-8 shrink-0 pt-2.5 font-bold text-muted">{label}</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {options.map(([id, text]) => (
+                      <button key={id} type="button" aria-pressed={value.includes(id)} onClick={() => set(value.includes(id) ? value.filter((x) => x !== id) : [...value, id])} className={`min-h-9 rounded-xs border px-2.5 font-bold ${value.includes(id) ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:bg-paper'}`}>{text}</button>
+                    ))}
+                    {label === '階段' && <button type="button" aria-pressed={onlyExtended} onClick={() => setOnlyExtended((v) => !v)} className={`min-h-9 rounded-xs border px-2.5 font-bold ${onlyExtended ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:bg-paper'}`}>只看進階</button>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-2.5">
+            <span className="text-muted">顯示 <strong className="font-mono text-ink">{visibleWorkouts.length}</strong> 份</span>
+            {(extraCount > 0 || typeFilter !== 'all' || searchText) && <button type="button" onClick={resetFilters} className="min-h-9 font-bold text-track">清除篩選</button>}
+            {person ? (
+              <div className="flex rounded-xs border border-line bg-surface p-0.5">
+                {READINESS_OPTIONS.map((opt) => (
+                  <button key={opt.id} type="button" aria-pressed={readiness === opt.id} onClick={() => setReadiness(opt.id)} className={`min-h-9 rounded-xs px-2.5 font-bold ${readiness === opt.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{opt.label}</button>
+                ))}
+              </div>
+            ) : (
+              <label className="inline-flex items-center gap-1.5 text-muted">
+                換算成誰的秒數
+                <select value="" onChange={(e) => e.target.value && focus.openAthlete(e.target.value)} className="h-9 w-32 rounded-xs border border-line bg-surface px-1.5 font-bold text-ink">
+                  <option value="">不換算</option>
+                  {trainingGroups.map((g) => (
+                    <optgroup key={g.id} label={g.name}>
+                      {athletes.filter((a) => (a.groupId || 'distance') === g.id).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
             )}
+            <div className="ml-auto flex items-center gap-1.5">
+              {person && <button type="button" onClick={() => setLayoutStudioOpen(true)} className="min-h-9 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink">欄位 / 字體</button>}
+              <div className="flex rounded-xs border border-line bg-surface p-0.5">
+                {[['table', '表格', Table2], ['grid', '卡片', LayoutGrid]].map(([id, label, Icon]) => (
+                  <button key={id} type="button" aria-pressed={viewMode === id} onClick={() => setViewMode(id)} className={`inline-flex min-h-9 items-center gap-1 rounded-xs px-2.5 font-bold ${viewMode === id ? 'bg-ink text-white' : 'text-muted'}`}><Icon className="h-3.5 w-3.5" />{label}</button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -669,38 +533,19 @@ export default function WorkoutManagerPage() {
 
       {/* 課表清單主體：高密度精簡表格 或 2–4 欄自訂卡片網格 */}
       {visibleWorkouts.length === 0 ? (
-        <div className="p-10 field-sheet text-center space-y-2">
-          <p className="text-sm font-bold text-ink">無符合篩選條件之課表</p>
-          <div className="flex items-center justify-center gap-2">
-            {!showAllGroups && (
-              <button
-                type="button"
-                onClick={() => setShowAllGroups(true)}
-                className="px-4 py-2 rounded-xs border border-line bg-surface text-ink text-xs font-bold"
-              >
-                顯示跨組別全部課表
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedGoals([]);
-                setSelectedPhases([]);
-                setOnlyExtended(false);
-                setSearchText('');
-              }}
-              className="px-4 py-2 rounded-xs bg-track text-white text-xs font-bold"
-            >
-              重置篩選條件
-            </button>
-          </div>
+        <div className="field-sheet space-y-3 p-8 text-center text-xs">
+          <p className="text-sm font-bold text-ink">沒有符合的課表</p>
+          <button type="button" onClick={() => { resetFilters(); focus.setGroup('all'); }} className="min-h-10 rounded-xs bg-track px-4 font-bold text-white">看全部課表</button>
         </div>
       ) : viewMode === 'table' ? (
         <CompactWorkoutTable
           workouts={visibleWorkouts}
-          athlete={currentAthlete}
+          athlete={person}
           athletes={athletes}
+          trainingGroups={trainingGroups}
+          groupFilter={focus.group}
           weeklySheets={weeklySheets}
+          weeklyAssignments={weeklyAssignments}
           activeWeekStart={activeWeekStart}
           readiness={readiness}
           typeFilter={typeFilter}
@@ -720,7 +565,7 @@ export default function WorkoutManagerPage() {
       ) : (
         <div className={`grid ${GRID_COL_CLASS[gridCols] || GRID_COL_CLASS[3]} gap-3`}>
           {visibleWorkouts.map((workout) => {
-            const rx = calculateWorkoutPrescription(currentAthlete, workout, readiness);
+            const rx = calculateWorkoutPrescription(person || NO_ATHLETE, workout, readiness);
             const seg = rx.primarySegment;
             const goalMeta = GOAL_OPTIONS.find((g) => g.id === workout.goal);
             const allEx = rx.segments.flatMap((s) => s.exercises || []);
@@ -728,7 +573,7 @@ export default function WorkoutManagerPage() {
             return (
               <article
                 key={workout.id}
-                onClick={() => setDetailState({ workoutId: workout.id })}
+                onClick={() => setDetailState({ workoutId: workout.id, team: !person })}
                 className="cursor-pointer field-sheet hover:border-track p-3.5 transition space-y-2.5 flex flex-col justify-between"
               >
                 <div className="space-y-2">
@@ -760,6 +605,8 @@ export default function WorkoutManagerPage() {
                       </div>
                     )}
                   </div>
+                ) : !person ? (
+                  <p className="text-[0.6875rem] text-muted">{getWorkoutGroupIds(workout).map((id) => trainingGroups.find((g) => g.id === id)?.short_name || id).join('、')} · 恢復 {rx.recommendedRecovery}</p>
                 ) : (
                   <div className="grid grid-cols-3 gap-1.5 text-center text-xs num-precision bg-paper p-2 rounded-xs border border-line">
                     <div>

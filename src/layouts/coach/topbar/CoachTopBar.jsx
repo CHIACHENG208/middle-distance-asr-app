@@ -3,17 +3,27 @@ import { useApp } from '../../../contexts/AppContext';
 import { readLayoutSettings } from '../layoutSettings';
 import AthleteMetrics from './AthleteMetrics';
 import AthleteActions from './AthleteActions';
+import { TEAM_FIRST } from '../../../features/team-first/useFocusAthlete';
+import { useCopy } from '../../../features/site-copy/useCopy';
+import { buildCoachNav } from '../coachNav';
 import WeeklyGuide from '../../../features/weekly-board/WeeklyGuide';
 import HiddenStripBar from './HiddenStripBar';
+
+const PERSON_PAGES = ['/coach/technical', '/coach/glossary'];
 
 // 頂部狀態條：有選手且設定為顯示時是完整列，否則是極簡列
 export default function CoachTopBar({ onOpenMenu, onOpenQuickJump }) {
   const { appConfig, currentAthlete } = useApp();
   const { headerDensity, showAthleteStrip } = readLayoutSettings(appConfig);
 
-  // 排課是整組的事，不需要單一選手的狀態列，把空間留給課表
-  const { pathname } = useLocation();
-  if (pathname.startsWith('/coach/weekly')) return <HiddenStripBar title="週課表" extra={<WeeklyGuide />} onOpenMenu={onOpenMenu} />;
+  const t = useCopy();
+  const { pathname, search } = useLocation();
+  // 只有在看一位選手的時候才顯示他的狀態列，其他頁顯示頁名
+  const onePerson = PERSON_PAGES.includes(pathname) || (TEAM_FIRST.includes(pathname) && new URLSearchParams(search).has('who'));
+  if (!onePerson) {
+    const page = buildCoachNav({ t, labels: appConfig?.custom_labels || {}, isSuperAdmin: true }).flatMap((x) => x.items).find((x) => pathname.startsWith(x.to));
+    return <HiddenStripBar title={page?.label || '明德田徑'} extra={pathname.startsWith('/coach/weekly') ? <WeeklyGuide /> : null} onOpenMenu={onOpenMenu} onOpenQuickJump={onOpenQuickJump} />;
+  }
 
   if (!(currentAthlete && showAthleteStrip)) {
     return <HiddenStripBar onOpenMenu={onOpenMenu} />;
