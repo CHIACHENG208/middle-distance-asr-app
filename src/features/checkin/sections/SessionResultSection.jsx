@@ -1,3 +1,4 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { INCOMPLETE_REASONS } from '../sessionResult';
 
 const chip = (active) =>
@@ -43,7 +44,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
               ))}
             </div>
           ) : (
-            <input type="number" inputMode="numeric" min="0" max={plan.plannedReps} aria-label={`完成${unit}數`}
+            <NumberInput inputMode="numeric" min="0" max={plan.plannedReps} aria-label={`完成${unit}數`}
               placeholder={`0–${plan.plannedReps}`} value={done ?? ''}
               onChange={(e) => (e.target.value === ''
                 ? patch({ completedReps: null, incompleteReason: null })

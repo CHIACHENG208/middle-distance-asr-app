@@ -36,7 +36,7 @@ export const F_6MIN = fVo2(6.0);
 export function calcMas(method, value) {
   const num = Number(value);
   if (!Number.isFinite(num) || num <= 0) {
-    throw new Error('有氧基準數值必須大於 0');
+    throw new Error('有氧測驗數字要大於 0');
   }
   switch (method) {
     case '6min':
@@ -66,7 +66,7 @@ export function calcMas(method, value) {
 export function calcMss(method, value, timingSource = 'FAT') {
   const num = Number(value);
   if (!Number.isFinite(num) || num <= 0) {
-    throw new Error('速度基準秒數必須大於 0');
+    throw new Error('速度測驗秒數要大於 0');
   }
   switch (method) {
     case '30m_fly':
@@ -104,16 +104,16 @@ export function diagnoseProfile(
 
   let autoProfile = 'endurance';
   let autoLabel = '耐力型';
-  let shortCue = '有氧基礎強、恢復快；全年須規律安插飛躍跑與陡坡衝刺拉抬 MSS。';
+  let shortCue = '有氧好、恢復快；整年都要固定排飛躍跑和陡坡衝刺，提高速度。';
 
   if (srr >= 1.58) {
     autoProfile = 'speed';
     autoLabel = '速度型';
-    shortCue = '快縮肌與極速優勢明顯；高強度後恢復較慢，建議採低量高質並預留 48–72h 恢復。';
+    shortCue = '速度好；跑完重的課恢復比較慢，趟數少一點，隔 48–72 小時。';
   } else if (srr >= 1.48) {
     autoProfile = 'hybrid';
     autoLabel = '均衡型';
-    shortCue = '速度與有氧均衡；可依賽季階段彈性平衡閾值與專項速度耐力比重。';
+    shortCue = '速度和有氧平均；依比賽時間調整閾值和速度耐力的比例。';
   }
 
   const warnings = [];
@@ -124,17 +124,17 @@ export function diagnoseProfile(
     warnings.push('MSS 數值超出常見範圍（4.5–12.5 m/s），請確認秒數輸入。');
   }
   if (mssMethod === '400m') {
-    warnings.push('400m 推算 MSS 的解釋力偏低（R² = 0.35），強烈建議以 30m 飛躍跑實測校準。');
+    warnings.push('用 400m 推算最高速度不太準，最好實測 30m 飛躍跑。');
   } else if (mssMethod === '200m') {
     warnings.push('200m 為生物力學經驗估算（誤差約 ±3–4%），實測 30m 飛躍跑可獲最高精度。');
   }
   if (mssMethod === '30m_fly' && mssTimingSource === 'HAND_RAW') {
     warnings.push(
-      '30m 飛躍跑採手持碼錶（已移除 +0.20s 偏差校正），具 ±5.2% MDC95 誤差，建議以 240fps 攝影或光電閘校準。'
+      '30m 飛躍跑採手持碼錶（已移除 +0.20s 偏差校正），誤差約 ±5.2%，最好用手機 240fps 或光電閘。'
     );
   }
   if (mainEvent === '1500m' && srr >= 1.58) {
-    warnings.push('主項為 1500m 但 SRR ≥ 1.58，反映有氧引擎（MAS）落後於速度，下週期建議優先強化閾值與有氧基礎。');
+    warnings.push('主項為 1500m 但 SRR ≥ 1.58，代表有氧跟不上速度，接下來先補閾值和有氧。');
   }
 
   return {

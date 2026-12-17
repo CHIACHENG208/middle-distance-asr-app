@@ -40,9 +40,9 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
   };
 
   return (
-    <aside className="rounded-xs border border-line bg-paper p-3.5 space-y-3 text-xs num-precision">
+    <div className="space-y-3 text-xs num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
-        <span className="font-bold text-ink">即時處方換算與 LINE 預覽</span>
+        <span className="font-bold text-ink">換算結果</span>
         <label className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-sand cursor-pointer">
           <input
             type="checkbox"
@@ -50,7 +50,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
             onChange={(e) => setSimFatigued(e.target.checked)}
             className="accent-[#C83E2B]"
           />
-          模擬疲勞日
+          疲勞時的版本
         </label>
       </div>
 
@@ -58,11 +58,11 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
         <select
           value={previewAthlete?.id || ''}
           onChange={(e) => setPreviewAthId(e.target.value)}
-          className="h-8 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink"
+          className="h-10 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink"
         >
           {athletes.map((a) => (
             <option key={a.id} value={a.id}>
-              預覽套用：{a.name}（{a.mainEvent || '田徑'}）
+              {a.name}（{a.mainEvent || '田徑'}）
             </option>
           ))}
         </select>
@@ -119,20 +119,20 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
 
       <EventIndicators athlete={previewAthlete} />
 
-      <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xs border border-line bg-surface p-2.5 font-mono text-[0.6875rem] leading-relaxed text-ink">
+      <pre className="whitespace-pre-wrap rounded-xs border border-line bg-surface p-2.5 font-mono text-[0.6875rem] leading-relaxed text-ink">
         {lineText}
       </pre>
 
       <button
         type="button"
         onClick={handleCopy}
-        className={`inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xs font-bold text-white ${
+        className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xs font-bold text-white ${
           copied ? 'bg-turf' : 'bg-ink hover:bg-ink/90'
         }`}
       >
         {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-        {copied ? '已複製預覽文字' : '複製預覽 LINE 文字'}
+        {copied ? '已複製預覽文字' : '複製成 LINE 文字'}
       </button>
-    </aside>
+    </div>
   );
 }

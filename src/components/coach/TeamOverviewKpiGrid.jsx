@@ -6,18 +6,18 @@ export default function TeamOverviewKpiGrid({ summary }) {
     <EditorialStatStrip
       items={[
         {
-          label: '納管選手總數',
+          label: '選手人數',
           value: summary.total,
           unit: '人',
-          sub: '點擊列即可切換至個人監控',
+          sub: '點一列看個人狀況',
           highlight: 'ink',
         },
         {
-          label: '警戒介入人數',
+          label: '需要留意',
           value: summary.alertCount,
           unit: '人',
           badge: summary.alertCount > 0 ? 'ALERT' : 'CLEAR',
-          sub: summary.alertCount > 0 ? '需檢視疲勞與減量調整' : '目前全隊負荷穩定',
+          sub: summary.alertCount > 0 ? '看看是否要減量' : '目前全隊負荷穩定',
           highlight: summary.alertCount > 0 ? 'track' : 'turf',
         },
         {
@@ -28,10 +28,10 @@ export default function TeamOverviewKpiGrid({ summary }) {
           highlight: summary.avgReadiness !== null && summary.avgReadiness < 60 ? 'track' : 'ink',
         },
         {
-          label: '手錶 / 主觀平權',
+          label: '手錶 / 問卷',
           value: `${summary.boundGarmin}/${summary.total}`,
           unit: '錶',
-          sub: '無錶選手自動啟用 sRPE-PMC',
+          sub: '沒有手錶的用問卷計算',
           highlight: 'ink',
         },
       ]}

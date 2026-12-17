@@ -87,7 +87,7 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = 
   const sum = summarizeWorkoutPlan(workout);
   const codeTag = workout.code ? `#${workout.code} ` : '';
   const lines = [`【${codeTag}${workout.name}】${athlete?.name ? ` — ${athlete.name}` : ''}`];
-  if (fatigued) lines.push('⚠️ 疲勞降階模式：已自動減量或略過高衝擊區塊');
+  if (fatigued) lines.push('⚠️ 今天減量：已自動減少，跳躍可能略過');
 
   (workout.blocks || []).forEach((b, idx) => {
     if (fatigued && b.fatigueRule === 'skip_on_red') {

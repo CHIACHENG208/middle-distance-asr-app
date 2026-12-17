@@ -1,3 +1,4 @@
+import NumberInput from '../../components/common/NumberInput';
 import React, { useMemo, useState } from 'react';
 import {
   Award,
@@ -377,7 +378,7 @@ export default function CompetitionResultsPage() {
       { silent: true }
     );
     if (ok) {
-      showToast('已覆寫並同步為 116 年全中運參賽成績標準（國中組）');
+      showToast('已改成 116 年全中運參賽標準（國中組）');
     }
   };
 
@@ -419,7 +420,7 @@ export default function CompetitionResultsPage() {
       <TrackMasthead
         kicker="賽事成績與年度紀錄"
         title="年度紀錄、田徑隊最高紀錄與 116 全中運達標標準"
-        subtitle="依國男組／國女組完整列出全中運所有競賽項目，同步呈現田徑隊最高紀錄、年度選手最佳表現與 116 年全中運參賽標準差距。"
+        subtitle="列出國男、國女所有全中運項目：隊上最高紀錄、今年最佳，以及和 116 年參賽標準差多少。"
         mark="trophy"
         metaRight={`達標人次 ${totalQualifiedCount} 項 · 歷史紀錄 ${allEnrichedRecords.length} 筆`}
         rightSlot={
@@ -1123,8 +1124,7 @@ export default function CompetitionResultsPage() {
                   風速 m/s{' '}
                   {isWindAffectedEvent(event) ? '（選填，> +2.0 標超風速）' : '（本項不計風速）'}
                 </span>
-                <input
-                  type="number"
+                <NumberInput
                   step="0.1"
                   disabled={!isWindAffectedEvent(event)}
                   value={isWindAffectedEvent(event) ? wind : ''}
@@ -1265,7 +1265,7 @@ export default function CompetitionResultsPage() {
                   {QUALIFYING_STANDARDS_116_META.source}
                 </h2>
                 <p className="text-[0.6875rem] text-muted mt-0.5">
-                  系統會自動於「全隊戰情總覽」、「年度紀錄」與「選手手機首頁」計算每位選手距離此門檻還差幾秒、幾公分或幾分。
+                  系統會自動於「全隊概況」、「年度紀錄」與「選手手機首頁」計算每位選手距離此門檻還差幾秒、幾公分或幾分。
                 </p>
               </div>
               <button
@@ -1274,7 +1274,7 @@ export default function CompetitionResultsPage() {
                 className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs border border-track bg-track-tint text-track font-bold hover:bg-track hover:text-white transition shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>覆寫為 116 全中運標準</span>
+                <span>改成 116 全中運標準</span>
               </button>
             </div>
 

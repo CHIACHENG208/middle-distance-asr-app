@@ -1,10 +1,10 @@
 import RunInsight from '../../session-plan/RunInsight';
 import { analyzeBlock } from '../../../engine/core/sessionInsight';
 import { PB_DEFAULT_RANGE, isPbMode } from '../../../engine/core/pbIntensity';
-import RunStepFields, { IntensitySelect, SizeInput, newStep } from './RunStepFields';
+import RunStepFields, { IntensitySelect, Num, PctRange, SizeInput, newStep } from './RunStepFields';
 
 export default function RunBlockEditor({ block, onChange, context = {} }) {
-  const patch = (partial) => onChange({ ...block, pristine: false, ...partial });
+  const patch = (partial) => onChange({ ...block, ...partial });
   // 教練改了休息時間，就不再自動更新
   const patchRest = (partial) => patch({ ...partial, restAuto: false, restUnknown: false });
   const stepped = block.runMode !== 'standard';
@@ -43,7 +43,7 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
               key={m.id}
               type="button"
               onClick={() => changeRunMode(m.id)}
-              className={`px-2.5 py-1 rounded-xs ${
+              className={`min-h-9 px-3 rounded-xs ${
                 (m.id === 'standard') !== stepped ? 'bg-ink text-white' : 'text-muted hover:text-ink'
               }`}
             >
@@ -59,7 +59,7 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
             onChange={(e) => patch({ isNonMotorized: e.target.checked })}
             className="h-3.5 w-3.5 accent-[#C83E2B]"
           />
-          無動力跑步機執行
+          用無動力跑步機
         </label>
       </div>
 
@@ -67,75 +67,20 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
         <RunStepFields block={block} patch={patch} patchRest={patchRest} />
       ) : (
         <>
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-        <label className="space-y-1">
-          <span className="text-muted">組數 (Sets)</span>
-          <input
-            type="number"
-            min="1"
-            value={block.sets}
-            onChange={(e) => patch({ sets: Math.max(1, Number(e.target.value) || 1) })}
-            className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink"
-          />
-        </label>
-        <label className="space-y-1">
-          <span className="text-muted">每組趟數 (Reps)</span>
-          <input
-            type="number"
-            min="1"
-            value={block.reps}
-            onChange={(e) => patch({ reps: Math.max(1, Number(e.target.value) || 1) })}
-            className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink"
-          />
-        </label>
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-2.5">
+        <Num label="組數" min="1" value={block.sets} onChange={(n) => patch({ sets: Math.max(1, n) })} />
+        <Num label="每組趟數" min="1" value={block.reps} onChange={(n) => patch({ reps: Math.max(1, n) })} />
         <SizeInput value={block} onChange={patch} />
-        <label className="space-y-1">
-          <span className="text-muted">趟休 (秒)</span>
-          <input
-            type="number"
-            min="0"
-            step="5"
-            value={block.repRestSec}
-            onChange={(e) => patchRest({ repRestSec: Math.max(0, Number(e.target.value) || 0) })}
-            className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono text-ink"
-          />
-        </label>
-        <label className="space-y-1">
-          <span className="text-muted">組休 (秒)</span>
-          <input
-            type="number"
-            min="0"
-            step="15"
-            value={block.setRestSec}
-            onChange={(e) => patchRest({ setRestSec: Math.max(0, Number(e.target.value) || 0) })}
-            className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono text-ink"
-          />
-        </label>
+        <Num label="趟休（秒）" min="0" step="5" value={block.repRestSec} onChange={(n) => patchRest({ repRestSec: n })} />
+        <Num label="組休（秒）" min="0" step="15" value={block.setRestSec} onChange={(n) => patchRest({ setRestSec: n })} />
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <label className="col-span-2 sm:col-span-1 space-y-1">
-          <span className="text-muted">強度基準</span>
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-2.5">
+        <label className="space-y-1">
+          <span className="block text-muted">用什麼算強度</span>
           <IntensitySelect value={block.intensityMode} onChange={changeMode} />
         </label>
-        <label className="space-y-1">
-          <span className="text-muted">下限 (%)</span>
-          <input
-            type="number"
-            value={block.lowPct}
-            onChange={(e) => patch({ lowPct: Number(e.target.value) || 0 })}
-            className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink"
-          />
-        </label>
-        <label className="space-y-1">
-          <span className="text-muted">上限 (%)</span>
-          <input
-            type="number"
-            value={block.highPct}
-            onChange={(e) => patch({ highPct: Number(e.target.value) || 0 })}
-            className="h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink"
-          />
-        </label>
+        <PctRange low={block.lowPct} high={block.highPct} onChange={patch} />
       </div>
 
       {pbMode && (
@@ -153,8 +98,8 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
         type="text"
         value={block.cue || ''}
         onChange={(e) => patch({ cue: e.target.value })}
-        placeholder="配速區塊提醒（選填，如：前兩趟壓住不搶快，最後兩趟維持步頻）"
-        className="h-8 w-full rounded-xs border border-line bg-surface px-2.5 text-ink"
+        placeholder="給選手的提醒，例如：前兩趟不要搶快"
+        className="h-10 w-full max-w-lg rounded-xs border border-line bg-surface px-2.5 text-ink"
       />
     </div>
   );

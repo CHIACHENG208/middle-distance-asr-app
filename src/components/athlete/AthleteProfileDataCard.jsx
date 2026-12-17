@@ -70,7 +70,7 @@ export default function AthleteProfileDataCard({ athlete, group, metrics, result
       <div className="flex items-center justify-between border-b border-line bg-paper px-4 py-2.5">
         <span className="flex items-center gap-1.5 font-bold text-ink">
           <User className="h-3.5 w-3.5 text-track" />
-          個人資料與體能基準
+          個人資料與測驗數據
         </span>
         <span className="font-mono text-[0.6875rem] text-muted">
           {group?.short_name || '田徑隊'} · {athlete.mainEvent || '未設主項'}
@@ -100,7 +100,7 @@ export default function AthleteProfileDataCard({ athlete, group, metrics, result
             </div>
           </div>
           <div className="rounded-xs border border-line bg-paper px-2.5 py-2">
-            <div className="text-[0.625rem] text-muted">靜息心率／HRV 基準</div>
+            <div className="text-[0.625rem] text-muted">安靜心率／HRV 平常值</div>
             <div className="mt-0.5 font-mono font-bold text-ink">
               {rhrBase} / {hrvMean}
             </div>
@@ -111,7 +111,7 @@ export default function AthleteProfileDataCard({ athlete, group, metrics, result
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-muted">
             <Gauge className="h-3.5 w-3.5 text-track" />
-            速度與配速測驗基準（僅顯示實測資料）
+            速度測驗結果（只顯示實測）
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="rounded-xs border border-line bg-surface px-3 py-2">

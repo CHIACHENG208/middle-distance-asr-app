@@ -13,6 +13,7 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
             forceExpanded ? 'safe-bottom' : 'pb-2'
           } border-t border-white/10 space-y-1.5 shrink-0`}
         >
+          <div className={collapsedView ? '' : 'grid grid-cols-2 gap-1'}>
           <button
             type="button"
             onClick={() => {
@@ -38,6 +39,7 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
           {!collapsedView && (
             <button
               type="button"
+              title="預覽選手端介面"
               onClick={() => {
                 onNavigate?.();
                 navigate('/athlete/today');
@@ -45,9 +47,10 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
               className="w-full h-8 px-2.5 rounded-xs bg-white/10 hover:bg-white/15 border border-white/15 text-[0.6875rem] font-bold text-split flex items-center justify-center gap-1.5 transition"
             >
               <Smartphone className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">預覽選手端介面</span>
+              <span className="truncate">選手端</span>
             </button>
           )}
+          </div>
 
           <div className={`grid ${collapsedView ? 'grid-cols-1' : 'grid-cols-4'} gap-1`}>
             <FontScalePicker side="coach" fontScaleConfig={appConfig?.font_scale} placement="up" align="left" className="h-8" />

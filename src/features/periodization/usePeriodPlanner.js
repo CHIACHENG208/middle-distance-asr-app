@@ -1,15 +1,16 @@
 import { useDeferredValue, useMemo } from 'react';
-import { LIMITS, QUALITIES } from '../../engine/core/periodization/periodRules';
+import { LIMITS, PHASES, QUALITIES } from '../../engine/core/periodization/periodRules';
 import { normalizePeriodSettings, weightsOf } from '../../engine/core/periodization/periodSettings';
-import { contextOf, draftWeek, evaluate, hoursOfStart, suggestFor, weekTarget } from '../../engine/core/periodization/weekPlanner';
-import { blocksFromItems, mergeSlots, nameOf, readWeek, typeLabel, writeDraft } from '../../engine/core/periodization/planReader';
+import { contextOf, draftWeek, evaluate, weekTarget } from '../../engine/core/periodization/weekPlanner';
+import { applyChanges, mergeSlots, nameOf, readWeek, typeLabel, writeDraft } from '../../engine/core/periodization/planReader';
+import { amount, boardOf, fixFor, isBasicLevel, libraryItems, moveOptions, nextSteps, swapOptions, whenOf } from '../../engine/core/periodization/suggestions';
 import { examIn, fracOf, groupIdsFor, historyOf, phaseForWeek, previousSheets, profileFromAthletes, weekInPhaseOf } from '../../engine/core/periodization/periodContext';
+import { isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
 
 const DAY = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
-const when = (s) => `${DAY[s.day]} ${s.start}`;
 const round = (n) => Math.round(n * 10) / 10;
 
-export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, assignments, competitions, appConfig, onChangePlan }) {
+export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, assignments, competitions, appConfig, savedPhase = null, onChangePlan }) {
   const settings = useMemo(() => normalizePeriodSettings(appConfig?.period_settings), [appConfig?.period_settings]);
   const workoutMap = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
   const own = plan.periodization || {};
@@ -23,7 +24,8 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
   const fromAthletes = useMemo(() => profileFromAthletes(athletes), [athletes]);
   const profile = own.profile || fromAthletes.profile || 's100';
   const season = useMemo(() => phaseForWeek(weekStart, competitions, previous), [weekStart, competitions, previous]);
-  const phase = own.phase || season.phase;
+  // 已發布的舊課表沒有週期設定時，用它當時標的階段
+  const phase = own.phase || (PHASES.some((p) => p.id === savedPhase) ? savedPhase : season.phase);
   const weekInPhase = own.weekInPhase || weekInPhaseOf(phase, weekStart, previous);
   const weights = useMemo(() => own.weights || weightsOf(settings, profile, phase), [own.weights, settings, profile, phase]);
   const chosen = own.slots || settings.slots;
@@ -38,21 +40,31 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
   const weeksToMeet = auto ? season.weeksToMeet : null;
   const raceDay = auto && season.weeksToMeet === 0 && season.meet ? (new Date(`${season.meet.date}T00:00:00Z`).getUTCDay() + 6) % 7 : null;
 
+  const basic = isBasicLevel(settings.strengthLevel, athletes);
+  const library = useMemo(() => libraryItems(workouts, { profile, phase, basic }), [workouts, profile, phase, basic]);
+
   const env = useMemo(() => {
     const open = chosen.filter((s) => raceDay === null || s.day < raceDay);
     const t = weekTarget({ profile, phase, weekInPhase, weeksToMeet, afterMeet: auto && season.afterMeet, exam: Boolean(exam), weights, slots: open, history });
     return {
+      basic, library,
       profile, phase, weekInPhase, weights, target: t.target, light: t.light, wave: t.wave, doses: t.doses,
       frac: fracOf(weekInPhase, { light: t.light, hold: history.hold }),
       keyCap: own.keyCap || settings.keyCap, fixed: history.fixed, recent: history.recent,
       raceAt: raceDay === null ? null : raceDay * 24 + 8,
       fill: t.wave < 0.6 ? 0.3 : t.light ? 0.6 : 1,
     };
-  }, [chosen, raceDay, profile, phase, weekInPhase, weeksToMeet, auto, season.afterMeet, exam, weights, history, own.keyCap, settings.keyCap]);
+  }, [chosen, raceDay, profile, phase, weekInPhase, weeksToMeet, auto, season.afterMeet, exam, weights, history, own.keyCap, settings.keyCap, basic, library]);
 
   const deferred = useDeferredValue(plan);
   const read = useMemo(() => readWeek(deferred, workoutMap, { groupIds: groupIdsFor(profile) }), [deferred, workoutMap, profile]);
-  const review = useMemo(() => evaluate(read.contents, read.slots, env.target, contextOf(env)), [read, env]);
+  const board = useMemo(() => boardOf(read, chosen, { raceDay }), [read, chosen, raceDay]);
+  const state = useMemo(() => ({ slots: board.slots, contents: board.contents, env }), [board, env]);
+  const review = useMemo(() => evaluate(board.contents, board.slots, env.target, contextOf(env)), [board, env]);
+  const hasContent = read.contents.some((c) => c.length);
+  const notes = useMemo(() => (hasContent ? notesOf(review, state) : []), [hasContent, review, state]);
+  const conflicts = useMemo(() => new Set(review.issues.flatMap((i) => [i.from.i, i.to.i]).filter((i) => i !== undefined)), [review]);
+  const missingPb = useMemo(() => missingPbOf(read.contents, workoutMap, athletes), [read, workoutMap, athletes]);
 
   const setPeriod = (patch) => onChangePlan({ ...plan, ...(patch.phase ? { targetPhase: patch.phase } : {}), periodization: { ...own, ...patch } });
 
@@ -72,60 +84,57 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
     return { placed: result.plan.filter((p) => p?.length).length, lockedCount: Object.keys(locked).length, empty: result.plan.filter((p, i) => !p?.length && !locked[i]).length };
   };
 
-  const suggest = (index) => {
-    const slot = read.slots[index];
-    if (!slot) return [];
-    if (env.raceAt !== null && slot.at >= raceDay * 24) return [];
-    return suggestFor(index, { plan: read.contents, slots: read.slots, env }).map((r) => ({ ...r, why: whyOf(r.item, env.target, reviewWithout(index)) }));
-  };
-  const reviewWithout = (index) => evaluate(read.contents.map((c, i) => (i === index ? [] : c)), read.slots, env.target, contextOf(env)).got;
-
-  const applySuggestion = (index, item) => {
-    const slot = read.slots[index];
-    onChangePlan({
-      ...plan,
-      days: plan.days.map((d, day) => (day !== slot.day ? d : {
-        ...d,
-        sessions: d.sessions.map((s, k) => (k === slot.sessionIndex ? { ...s, auto: false, blocks: blocksFromItems(item, { profile, groupIds }) } : s)),
-      })),
-    });
-  };
+  const open = (i) => board.slots[i] && (raceDay === null || board.slots[i].day < raceDay);
+  const apply = (changes) => onChangePlan(applyChanges(plan, board.slots, changes, { profile, groupIds }));
 
   return {
     settings, season, profile, phase, weekInPhase, weights, chosen, env, exam, history, previous, raceDay, weeksToMeet,
     others: fromAthletes.others.concat(own.profile && fromAthletes.profile && own.profile !== fromAthletes.profile ? [{ id: fromAthletes.profile, names: [] }] : []).filter((o) => o.id !== profile),
-    read, review, notes: notesOf(review, env), setPeriod, makeDraft, suggest, applySuggestion,
-    hasContent: read.contents.some((c) => c.length),
+    basic, read, board, review, notes, conflicts, missingPb, hasContent, ready: athletes.length > 0, setPeriod, makeDraft, apply,
+    swap: (i) => (athletes.length && open(i) ? swapOptions(i, state) : { system: [], library: [] }),
+    moves: (i) => moveOptions(i, state).filter((m) => open(m.j)),
+    next: (count) => (athletes.length ? nextSteps(state, count) : []),
+    fix: (problem) => fixFor(problem, state),
   };
 }
 
-function whyOf(item, target, got) {
-  const reasons = item
-    .map((o) => ({ q: o.quality, gap: (target[o.quality] || 0) - (got[o.quality] || 0) }))
-    .filter((x) => x.gap > 0.2)
-    .map((x) => `${QUALITIES[x.q].label}還差 ${round(x.gap)} 份`);
-  return reasons.join('、') || '和前後的課間隔足夠';
+/** 用到某項 PB 強度、但選手沒有那項成績：看不到目標秒數 */
+function missingPbOf(contents, workoutMap, athletes) {
+  const blocks = contents.flat().flatMap((o) => o.blocks || []);
+  const modes = [...new Set(blocks.flatMap((b) => [b.intensityMode, ...(b.steps || []).map((s) => s.intensityMode)]).filter(isPbMode))];
+  const out = new Map();
+  for (const a of athletes) {
+    const lacking = modes.map((m) => resolvePbSpeed(m, a)).filter((r) => !r.v && r.event).map((r) => r.event);
+    if (lacking.length) out.set(a.id, { athlete: a, events: [...new Set(lacking)] });
+  }
+  return [...out.values()];
 }
 
-/** 最多三件事，重要的在前面 */
-function notesOf(review, env) {
+/** 要注意的事，重要的在前面；problem 交給 fixFor 找解法 */
+function notesOf(review, { env, slots }) {
   const out = [];
+  const seen = new Set();
   for (const i of review.issues) {
-    const from = `${i.from.i === undefined ? '上' : ''}${when({ day: ((Math.floor(i.from.at / 24) % 7) + 7) % 7, start: clock(i.from.at) })}「${typeLabel(i.from.o)}」`;
-    if (i.to.race) out.push({ level: 3, text: `${from}離比賽只有 ${Math.round(i.gap)} 小時，建議至少 ${i.need} 小時。` });
-    else out.push({ level: 3, text: `${from}到${when({ day: Math.floor(i.to.at / 24), start: clock(i.to.at) })}「${typeLabel(i.to.o)}」只隔 ${Math.round(i.gap)} 小時，建議 ${i.need} 小時。` });
+    const from = `${i.from.i === undefined ? '上週' : ''}${whenOf(i.from.i === undefined ? pastSlot(i.from.at) : slots[i.from.i])}「${typeLabel(i.from.o)}」`;
+    const text = i.to.race
+      ? `${from}離比賽只有 ${Math.round(i.gap)} 小時，建議至少 ${i.need} 小時。`
+      : `${from}到${whenOf(slots[i.to.i])}「${typeLabel(i.to.o)}」只隔 ${Math.round(i.gap)} 小時，建議 ${i.need} 小時。`;
+    const key = `${i.from.i}-${i.to.i}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ level: 3, text, problem: { kind: 'gap', slots: [i.from.i, i.to.i].filter((x) => x !== undefined) } });
   }
-  if (review.key > env.keyCap) out.push({ level: 3, text: `硬課 ${review.key} 堂，超過你設定的 ${env.keyCap} 堂。` });
-  else if (review.key > LIMITS.keySoft) out.push({ level: 1, text: `硬課 ${review.key} 堂，在上限內；這週請多留意疲勞與痠痛回報。` });
-  if (review.days > 7 - LIMITS.restDays) out.push({ level: 2, text: '這週沒有完整休息日。' });
-  const diff = Object.keys({ ...env.target, ...review.got }).map((q) => ({ q, d: (env.target[q] || 0) - (review.got[q] || 0) }));
-  for (const { q, d } of diff.filter((x) => x.d > 0.4).sort((a, b) => b.d - a.d)) out.push({ level: 1, text: `${QUALITIES[q].label}還差約 ${round(d)} 份。` });
-  for (const { q, d } of diff.filter((x) => x.d < -0.8).sort((a, b) => a.d - b.d)) out.push({ level: 1, text: `${QUALITIES[q].label}比目標多約 ${round(-d)} 份。` });
+  if (review.key > env.keyCap) out.push({ level: 3, text: `高強度課 ${review.key} 堂，超過你設定的 ${env.keyCap} 堂。`, problem: { kind: 'key' } });
+  else if (review.key > LIMITS.keySoft) out.push({ level: 1, text: `高強度課 ${review.key} 堂，在上限內；這週多留意疲勞和痠痛回報。` });
+  if (review.days > 7 - LIMITS.restDays) out.push({ level: 2, text: '這週沒有完整休息日。', problem: { kind: 'rest' } });
+  const diff = [...new Set([...Object.keys(env.target), ...Object.keys(review.got)])].map((q) => ({ q, d: (env.target[q] || 0) - (review.got[q] || 0) }));
+  for (const { q, d } of diff.filter((x) => x.d > 0.4).sort((a, b) => b.d - a.d)) out.push({ level: 1, text: `${QUALITIES[q].label}還差${amount(d)}。`, short: true, problem: { kind: 'amount', q } });
+  for (const { q, d } of diff.filter((x) => (env.target[x.q] || QUALITIES[x.q].hard) && x.d < (QUALITIES[x.q].hard ? -0.8 : -1.5)).sort((a, b) => a.d - b.d)) out.push({ level: 1, text: `${QUALITIES[q].label}比目標多${amount(d)}。`, problem: { kind: 'amount', q } });
   return out.sort((a, b) => b.level - a.level);
 }
-const clock = (at) => {
+function pastSlot(at) {
   const h = ((at % 24) + 24) % 24;
-  return `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
-};
+  return { day: ((Math.floor(at / 24) % 7) + 7) % 7, start: `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}` };
+}
 
-export { DAY, when, nameOf, round };
+export { DAY, nameOf, round };

@@ -33,7 +33,7 @@ describe('F2：雲端寫入失敗要明確提示', () => {
   it('#20：黃旗或同意書被拒也要提示', () => {
     expect(describeRedflagSaveFailure({ triageLevel: 'yellow' }, true)).toMatch(/同意書/);
     expect(describeRedflagSaveFailure({ hasHardOverride: true })).toMatch(/立刻當面告訴教練/);
-    expect(describeRedflagSaveFailure({ triageLevel: 'green' })).toMatch(/身體檢核/);
+    expect(describeRedflagSaveFailure({ triageLevel: 'green' })).toMatch(/身體問卷/);
   });
 });
 

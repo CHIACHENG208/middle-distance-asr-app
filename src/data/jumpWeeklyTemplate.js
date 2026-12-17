@@ -7,7 +7,7 @@ export function buildJumpWeeklyTemplate() {
   return {
     title: '跳部・爆發肌力與專項技術週課表',
     targetPhase: 'SPP',
-    phaseNote: '週一／週四安排高強度重訓與複合活化，週二／週五專項助跑與欄架控制，週三主動恢復',
+    phaseNote: '週一／週四安排大重量和重量接跳躍，週二／週五專項助跑與欄架控制，週三主動恢復',
     days: [
       {
         dayKey: 'mon',
@@ -47,7 +47,7 @@ export function buildJumpWeeklyTemplate() {
                 makeTrainingBlock({
                   category: 'warmup',
                   mode: 'custom',
-                  customTitle: '動態熱身 + 足踝剛性彈跳啟動',
+                  customTitle: '動態熱身 + 腳踝彈跳',
                   distanceM: 500,
                   durationMin: 18,
                   intensityType: 'low',

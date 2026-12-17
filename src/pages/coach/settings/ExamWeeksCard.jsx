@@ -28,7 +28,7 @@ export default function ExamWeeksCard({ appConfig, updateAppConfig, showToast })
       <div>
         <h3 className="text-sm font-bold text-ink">考試週（段考／會考）</h3>
         <p className="mt-1 text-xs text-muted">
-          考試期間的課表總量會自動下修 30%，保留 1–2 趟高品質刺激，讓選手有時間讀書與睡覺。
+          考試期間的課表總量會自動減 30%，保留 1–2 趟快的，讓選手有時間讀書和睡覺。
         </p>
       </div>
 

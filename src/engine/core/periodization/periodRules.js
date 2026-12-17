@@ -1,8 +1,8 @@
 /**
- * 週期化排課規則表（period-1.0）。計算與「名詞說明」共用。
+ * 週期化排課規則表（period-1.1）。計算與「名詞說明」共用。
  * 比重以「份」計：1 份 = 該類課文獻建議量的下限（輕鬆跑 30 分鐘；肌力、跳躍、技術各 1 次）。
  */
-export const PERIOD_RULES_VERSION = 'period-1.0';
+export const PERIOD_RULES_VERSION = 'period-1.1';
 
 export const QUALITIES = {
   speed: { label: '速度', types: ['acceleration', 'max_velocity'], hard: true },
@@ -47,7 +47,7 @@ export const SPRINT_PROFILES = new Set(['s100', 's200', 's400', 'h100', 'h400', 
 export const LIMITS = {
   keySoft: 3, // 超過 3 堂先提醒，到教練設定的上限才視為過多
   keyCapDefault: 4,
-  keyDose: 0.6, // 高強度不到 0.6 份視為喚醒，不算硬課
+  keyDose: 0.6, // 高強度不到 0.6 份視為喚醒，不算高強度課
   restDays: 1,
   warmupMin: 15,
   cooldownMin: 5,
@@ -60,7 +60,7 @@ export const LIMITS = {
   exam: 0.7, // 段考週
   weeklyRise: 1.1,
   carryMax: 1,
-  raceClear: { speed: 48, other: 72 }, // 比賽前多久不排速度課、其他硬課與肌力
+  raceClear: { speed: 48, other: 72 }, // 比賽前多久不排速度課、其他高強度課與肌力
   minReps: { acceleration: 4, max_velocity: 3, sprint_endurance: 2, speed_endurance: 4, lactate_production: 3, lactate_tolerance: 4 },
   // 文獻總量多來自成人；國中生這幾類以較少的量當 1 份
   youthUnit: { speed_endurance: 0.6, sprint_endurance: 0.7, lactate_production: 0.8 },
@@ -85,6 +85,8 @@ export const PERIOD_SOURCES = [
   { label: 'Haugen 2021：800／1500m 週期、強度分布', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8363530/' },
   { label: 'Bosquet 2007：賽前減量約兩週、減 41–60%', url: 'https://pubmed.ncbi.nlm.nih.gov/17762369/' },
   { label: 'Spiering 2021：維持能力時，強度比量重要', url: 'https://pubmed.ncbi.nlm.nih.gov/33629972' },
+  { label: 'Behm 2008：青少年重訓從每個動作 1–2 組、每組 8–15 下開始', url: 'https://sfu.ca/~ryand/kin343/CSEPKids.pdf' },
+  { label: 'NSCA 2009：青少年重訓要有人指導，先學會動作再加重', url: 'https://pubmed.ncbi.nlm.nih.gov/19620931/' },
   { label: 'Kiely 2018：固定週期模型的證據有限', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5856877' },
   { label: '跳部選手每週 2 次與 3 次跳躍訓練的比較', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12515833/' },
   { label: '澳洲田協：跳遠教練指引', url: 'https://coachathletics.com.au/coaching-education/coaching-long-jump' },

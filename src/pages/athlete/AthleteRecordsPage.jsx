@@ -107,7 +107,7 @@ export default function AthleteRecordsPage() {
       setIcuId(finalIcuId === '0' ? '' : finalIcuId);
       setIcuKey('');
       setShowBindForm(false);
-      showToast('已驗證並安全更新 Garmin 同步金鑰');
+      showToast('Garmin 同步已更新');
     } catch (err) {
       showToast(err?.message || '綁定失敗', 'error');
     }

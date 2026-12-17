@@ -65,8 +65,8 @@ export function orchestrateReadiness({
     suggestedReadiness = 'fatigued';
     reasons.push(
       cmjDrop != null && cmjDrop > 5.0
-        ? `CMJ 3 跳平均下降 ${cmjDrop.toFixed(1)}%（>5% 紅線），強制切換 Low-CNS 課表。`
-        : `10/5 RJT 下降 ${rjtDrop.toFixed(1)}%（>8% 且超 MDC），強制切換 Low-CNS 課表。`
+        ? `CMJ 3 跳平均下降 ${cmjDrop.toFixed(1)}%（>5% 紅線），今天改成輕的課。`
+        : `10/5 RJT 下降 ${rjtDrop.toFixed(1)}%（>8% 且超 MDC），今天改成輕的課。`
     );
   } else if (score < 60) {
     triageLevel = 'red';

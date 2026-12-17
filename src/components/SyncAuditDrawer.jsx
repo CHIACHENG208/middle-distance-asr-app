@@ -1,3 +1,4 @@
+import NumberInput from './common/NumberInput';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -33,7 +34,7 @@ const STATUS_BADGE = {
     className: 'bg-track-tint text-track border-track/40',
   },
   forced: {
-    label: '強制匯入',
+    label: '仍要匯入',
     className: 'bg-sand-tint text-sand border-sand/40',
   },
 };
@@ -66,7 +67,7 @@ function getSanitySummary(item) {
   }
   return {
     level: 'ok',
-    label: '檢核通過',
+    label: '沒問題',
     icon: CheckCircle2,
     badgeClass: 'text-turf bg-turf-tint border border-turf/35',
   };
@@ -177,7 +178,7 @@ export default function SyncAuditDrawer({
             <div className="flex items-center gap-2">
               <FileCheck2 className="w-5 h-5 text-split" />
               <h2 className="font-editorial-title text-base font-bold">
-                Garmin 手錶匯入明細與正確性檢核報告
+                Garmin 匯入明細與檢查結果
               </h2>
             </div>
             <p className="font-mono text-xs text-white/70 mt-1">
@@ -204,7 +205,7 @@ export default function SyncAuditDrawer({
               type="button"
               onClick={onClose}
               className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-white/75 hover:bg-white/10 hover:text-white flex items-center justify-center"
-              aria-label="關閉檢核報告"
+              aria-label="關閉檢查結果"
             >
               <X className="w-5 h-5" />
             </button>
@@ -305,11 +306,11 @@ export default function SyncAuditDrawer({
               <FileCheck2 className="w-8 h-8 text-muted mx-auto" />
               <div className="text-sm font-bold text-ink">
                 {items.length === 0
-                  ? '尚無本次同步檢核明細'
+                  ? '這次還沒有同步紀錄'
                   : '此篩選條件下無對應活動檔案'}
               </div>
               <p className="text-xs text-muted">
-                點擊右上角「重新同步」即可拉取 Intervals.icu / Garmin 活動檔案並執行 5 項資料健康度檢核。
+                點擊右上角「重新同步」會抓 Intervals.icu / Garmin 的活動，並檢查資料有沒有問題。
               </p>
             </div>
           ) : (
@@ -336,7 +337,7 @@ export default function SyncAuditDrawer({
                     <th className="py-2.5 px-2.5 font-bold">手錶檔案標題 / 類型</th>
                     <th className="py-2.5 px-2.5 font-bold whitespace-nowrap">距離 / 時間 / 均心 / HRV</th>
                     <th className="py-2.5 px-2.5 font-bold whitespace-nowrap">狀態</th>
-                    <th className="py-2.5 px-2.5 font-bold">正確性檢核</th>
+                    <th className="py-2.5 px-2.5 font-bold">檢查結果</th>
                     <th className="py-2.5 px-2.5 font-bold text-right whitespace-nowrap">修正操作</th>
                   </tr>
                 </thead>
@@ -460,7 +461,7 @@ export default function SyncAuditDrawer({
                                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-sand hover:opacity-90 text-white text-[0.6875rem] font-bold"
                                 >
                                   <Download className="w-3 h-3" />
-                                  強制匯入
+                                  仍要匯入
                                 </button>
                               )}
                             </div>
@@ -489,8 +490,7 @@ export default function SyncAuditDrawer({
                                   <label className="block text-[0.6875rem] font-bold text-ink mb-1">
                                     距離 (km)
                                   </label>
-                                  <input
-                                    type="number"
+                                  <NumberInput
                                     step="0.01"
                                     value={editForm.distance_km}
                                     onChange={(e) =>
@@ -503,8 +503,7 @@ export default function SyncAuditDrawer({
                                   <label className="block text-[0.6875rem] font-bold text-ink mb-1">
                                     時間 (min)
                                   </label>
-                                  <input
-                                    type="number"
+                                  <NumberInput
                                     step="0.5"
                                     value={editForm.duration_min}
                                     onChange={(e) =>
@@ -517,8 +516,7 @@ export default function SyncAuditDrawer({
                                   <label className="block text-[0.6875rem] font-bold text-ink mb-1">
                                     均心 (bpm)
                                   </label>
-                                  <input
-                                    type="number"
+                                  <NumberInput
                                     value={editForm.avg_hr}
                                     onChange={(e) =>
                                       setEditForm((f) => ({ ...f, avg_hr: e.target.value }))

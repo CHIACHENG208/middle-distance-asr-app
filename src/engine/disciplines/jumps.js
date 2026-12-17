@@ -61,7 +61,7 @@ export function computeNonPaceSegmentTarget(metrics, segment, athlete = null) {
     pctMasText = '重量／爆發力';
   } else if (mode === 'PLYO') {
     formulaText = `增強式 (${pctRange})`;
-    pctMasText = 'SSC 彈性剛性';
+    pctMasText = '彈跳';
   } else if (mode === 'CIRCUIT') {
     formulaText = unitType === 'sec' ? `${unitVal || 30}s 循環` : `肌力循環 (${pctRange})`;
     pctMasText = '循環／核心穩定';

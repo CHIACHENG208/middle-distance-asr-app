@@ -27,7 +27,7 @@ export function normalizeWorkoutToV2(workout) {
       return {
         id,
         type: 'run',
-        title: seg.label || '跑步處方',
+        title: seg.label || '跑步配速',
         fatigueRule: 'reduce',
         runMode: 'standard',
         unit: seg.unitType === 'time' ? 'time' : 'dist',
@@ -281,7 +281,7 @@ export function compileV2WorkoutPayload(v2Workout) {
       standardText: v2Workout.structure?.standardText?.trim() || autoStandardText,
       restText: firstRun
         ? restTextOf(firstRun)
-        : v2Workout.structure?.restText || '依各區塊休息秒數執行',
+        : v2Workout.structure?.restText || '照每個動作的休息時間',
     },
   };
 }

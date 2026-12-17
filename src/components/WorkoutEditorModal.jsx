@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Copy, Plus, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Eye, ListPlus, Plus, Settings2, Trash2, X } from 'lucide-react';
 import { DEFAULT_TRAINING_GROUPS, getWorkoutGroupIds } from '../data/defaultGroups';
 import { GOAL_OPTIONS, PHASE_OPTIONS } from '../data/defaultWorkouts';
 import { BUILTIN_BLOCK_PRESETS } from '../features/workouts/presets/actionPresets';
@@ -21,6 +21,9 @@ import SessionPlanFields from '../features/session-plan/SessionPlanFields';
 import { initialManual, resolveAutoPlan, withAutoRest } from '../features/workouts/autoPlan';
 import ExercisePicker from '../features/periodization/ExercisePicker';
 import { addExercises } from '../data/exerciseLibrary';
+import { autoNameOf, blockLine } from '../features/workouts/blockSummary';
+import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
+import BottomSheet from '../features/weekly-board/BottomSheet';
 import WorkoutLivePreviewPanel from '../features/workouts/editors/WorkoutLivePreviewPanel';
 
 export default function WorkoutEditorModal({
@@ -31,6 +34,7 @@ export default function WorkoutEditorModal({
   trainingGroups = DEFAULT_TRAINING_GROUPS,
   nextCode,
   title = '',
+  saveLabel = '儲存課表',
   onSave,
   onClose,
 }) {
@@ -44,12 +48,14 @@ export default function WorkoutEditorModal({
   const [groupIds, setGroupIds] = useState(() =>
     initialV2 ? getWorkoutGroupIds(initialV2) : ['distance']
   );
-  const [rawBlocks, setBlocks] = useState(() =>
-    initialV2?.blocks?.length > 0 ? initialV2.blocks : [{ ...createEmptyBlock('run'), pristine: true }]
+  const initialBlocks = useMemo(
+    () => (initialV2?.blocks || []).map((b, i) => (b.id ? b : { ...b, id: `blk-old-${i}` })),
+    [initialV2]
   );
+  const [rawBlocks, setBlocks] = useState(initialBlocks);
   const [standardText, setStandardText] = useState(initialV2?.structure?.standardText || '');
   // 內容改過、摘要沒改時，舊摘要已經不對，改用自動產生的
-  const contentEdited = Boolean(initialV2) && rawBlocks !== initialV2.blocks;
+  const contentEdited = Boolean(initialV2) && rawBlocks !== initialBlocks;
   const summaryText = contentEdited && standardText === initialV2.structure?.standardText ? '' : standardText;
   const [rainBackupWorkoutId, setRainBackupWorkoutId] = useState(
     initialV2?.rainBackupWorkoutId || ''
@@ -77,12 +83,10 @@ export default function WorkoutEditorModal({
     const next = groupIds.includes(id) ? groupIds.filter((x) => x !== id) : [...groupIds, id];
     const resolved = next.length > 0 ? next : [id];
     setGroupIds(resolved);
-    // 還沒改過的預設區塊，換成該組常用的起始內容（短跑用 PB，不用 MAS）
-    const sprint = resolved.every((g) => g === 'sprint' || g === 'jumps');
-    setBlocks((prev) => prev.map((b) => (b.pristine ? { ...createEmptyBlock('run', { sprint }), id: b.id, pristine: true } : b)));
   };
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [mobileTab, setMobileTab] = useState('edit'); // edit | preview
+
+  const autoName = autoNameOf(blocks);
 
   const draftWorkout = useMemo(
     () =>
@@ -90,12 +94,12 @@ export default function WorkoutEditorModal({
         ...(initialV2 || {}),
         id: workout?.id || 'draft',
         code: workout?.code || nextCode,
-        name: name.trim() || '未命名課表',
+        name: name.trim() || autoName || '未命名課表',
         goal,
         phases,
         groupIds,
         fatigueRisk,
-        blocks: blocks.map(({ pristine: _pristine, ...b }) => b),
+        blocks,
         expectedRpe,
         nextHardHours,
         typeLabel: insight?.label || '',
@@ -103,9 +107,9 @@ export default function WorkoutEditorModal({
         restPlanned: true,
         rainBackupWorkoutId,
         structure: { ...(initialV2?.structure || {}), standardText: summaryText },
-        benefits: benefits.trim() || '提升專項體能與目標控制能力。',
-        cues: cues.trim() || '維持技術穩定與動作品質。',
-        mistakes: mistakes.trim() || '避免過度疲勞下動作代償變形。',
+        benefits: benefits.trim(),
+        cues: cues.trim(),
+        mistakes: mistakes.trim(),
         recoveryHours: {
           endurance: nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.endurance || '36–48 小時',
           speed: nextHardHours ? `${nextHardHours} 小時` : initialV2?.recoveryHours?.speed || '48–60 小時',
@@ -116,6 +120,7 @@ export default function WorkoutEditorModal({
       workout,
       nextCode,
       name,
+      autoName,
       goal,
       phases,
       groupIds,
@@ -133,12 +138,23 @@ export default function WorkoutEditorModal({
     ]
   );
 
-  const insertPreset = (preset) => {
-    const cloned = JSON.parse(JSON.stringify(preset.block));
-    cloned.id = `blk-${Date.now().toString(36)}`;
-    setBlocks((prev) => [...prev, cloned]);
-  };
+  const summary = useMemo(() => summarizeWorkoutPlan(draftWorkout), [draftWorkout]);
 
+  const [tab, setTab] = useState('add'); // 左側選單
+  const [sheet, setSheet] = useState(null); // 手機底部面板
+  const [openId, setOpenId] = useState(() => (rawBlocks.length === 1 ? rawBlocks[0].id : null));
+  const openRef = useRef(null);
+  useEffect(() => {
+    if (openId) openRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [openId]);
+
+  const patchBlock = (id, next) => setBlocks((prev) => prev.map((b) => (b.id === id ? next : b)));
+  const addBlock = (block) => {
+    setBlocks((prev) => [...prev, block]);
+    setOpenId(block.id);
+    setSheet(null);
+  };
+  const insertPreset = (preset) => addBlock({ ...JSON.parse(JSON.stringify(preset.block)), id: `blk-${Date.now().toString(36)}` });
   const moveBlock = (idx, dir) => {
     const target = idx + dir;
     if (target < 0 || target >= rawBlocks.length) return;
@@ -146,268 +162,190 @@ export default function WorkoutEditorModal({
     [next[idx], next[target]] = [next[target], next[idx]];
     setBlocks(next);
   };
-
   const duplicateBlock = (idx) => {
-    const copy = JSON.parse(JSON.stringify(rawBlocks[idx]));
-    copy.id = `blk-${Date.now().toString(36)}`;
-    copy.title = `${copy.title} (副本)`;
+    const copy = { ...JSON.parse(JSON.stringify(rawBlocks[idx])), id: `blk-${Date.now().toString(36)}`};
     const next = [...rawBlocks];
     next.splice(idx + 1, 0, copy);
     setBlocks(next);
+    setOpenId(copy.id);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!name.trim() || blocks.length === 0) return;
+  const first = useRef({ rawBlocks, name });
+  const close = () => {
+    const changed = rawBlocks !== first.current.rawBlocks || name !== first.current.name;
+    if (changed && !window.confirm('內容還沒儲存，要離開嗎？')) return;
+    onClose();
+  };
+  const submit = () => {
+    if (!blocks.length) return;
     onSave({
       ...draftWorkout,
       id: workout?.id || `custom-${Date.now()}`,
       code: workout?.code || nextCode,
-      name: name.trim(),
     });
   };
 
+  const field = 'mt-1 h-10 w-full rounded-xs border border-line bg-surface px-2 text-ink';
+  const chip = (on) => `min-h-10 rounded-xs border px-3 font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`;
+  const sprintOnly = groupIds.every((g) => g === 'sprint' || g === 'jumps');
+  const typeLabel = (type) => BLOCK_TYPES.find((t) => t.id === type)?.label;
+
+  const panels = {
+    add: {
+      title: '加內容', icon: ListPlus,
+      body: (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            {BLOCK_TYPES.map((bt) => (
+              <button key={bt.id} type="button" onClick={() => addBlock(createEmptyBlock(bt.id, { sprint: sprintOnly }))} className="flex min-h-11 w-full items-center gap-2 rounded-xs border border-line bg-surface px-3 text-left font-bold text-ink hover:border-track">
+                <Plus className="h-4 w-4 text-track" />{bt.label}
+              </button>
+            ))}
+            <button type="button" onClick={() => { setSheet(null); setPickerOpen(true); }} className="flex min-h-12 w-full items-center gap-2 rounded-xs border border-track/40 bg-track-tint px-3 text-left font-bold text-track">
+              <Plus className="h-4 w-4" /><span>從動作庫挑<span className="block font-normal text-muted">肌力、核心、跳躍、技術</span></span>
+            </button>
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-ink">常用內容</h3>
+            {BUILTIN_BLOCK_PRESETS.map((pr) => <button key={pr.id} type="button" onClick={() => insertPreset(pr)} className="min-h-10 w-full rounded-xs border border-line bg-surface px-3 text-left text-ink hover:border-track">{pr.label}</button>)}
+          </div>
+        </div>
+      ),
+    },
+    settings: {
+      title: '設定', icon: Settings2,
+      body: (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-ink">給哪一組</h3>
+            <div className="flex flex-wrap gap-1.5">{trainingGroups.map((g) => <button key={g.id} type="button" aria-pressed={groupIds.includes(g.id)} onClick={() => changeGroups(g.id)} className={chip(groupIds.includes(g.id))}>{g.short_name}</button>)}</div>
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-ink">用在哪個階段</h3>
+            <div className="flex flex-wrap gap-1.5">
+              {PHASE_OPTIONS.map((p) => (
+                <button key={p.id} type="button" title={p.label} aria-pressed={phases.includes(p.id)} onClick={() => setPhases((prev) => (prev.includes(p.id) ? (prev.length > 1 ? prev.filter((x) => x !== p.id) : prev) : [...prev, p.id]))} className={chip(phases.includes(p.id))}>{{ GPP: '一般準備', SPP: '專項準備', COMP: '比賽期' }[p.id] || p.id}</button>
+              ))}
+            </div>
+          </div>
+          <SessionPlanFields insight={insight} plan={plan} manual={manual} onChange={setManualField} athletes={context.athletes} />
+          <label className="block font-bold text-muted">分類
+            <select value={goal} onChange={(e) => setManualField('goal', e.target.value)} className={field}>{GOAL_OPTIONS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select>
+          </label>
+          <label className="block font-bold text-muted">負荷等級
+            <select value={fatigueRisk} onChange={(e) => setManualField('fatigueRisk', e.target.value)} className={field}>
+              <option value="recovery">恢復級</option>
+              <option value="low">低負荷</option>
+              <option value="moderate">中負荷</option>
+              <option value="high_metabolic">高有氧負荷</option>
+              <option value="high_lactate">高無氧酸化</option>
+              <option value="high_cns">衝刺、跳躍、大重量</option>
+              <option value="taper">賽前減量</option>
+            </select>
+          </label>
+          <label className="block font-bold text-muted">下雨改練
+            <select value={rainBackupWorkoutId} onChange={(e) => setRainBackupWorkoutId(e.target.value)} className={field}>
+              <option value="">沒有指定</option>
+              {workouts.filter((w) => w.id !== workout?.id).map((w) => <option key={w.id} value={w.id}>#{w.code} {w.name}</option>)}
+            </select>
+          </label>
+          <div className="space-y-2">
+            <h3 className="font-bold text-ink">給選手的說明 <span className="font-normal text-muted">可不填</span></h3>
+            {[['練什麼', benefits, setBenefits], ['怎麼做', cues, setCues], ['容易犯的錯', mistakes, setMistakes]].map(([label, value, set]) => (
+              <label key={label} className="block text-muted">{label}<textarea rows={2} value={value} onChange={(e) => set(e.target.value)} className="mt-1 w-full rounded-xs border border-line bg-surface p-2 text-ink" /></label>
+            ))}
+            <label className="block text-muted">課表摘要<input type="text" value={summaryText} onChange={(e) => setStandardText(e.target.value)} placeholder="不填會自動產生" className={field} /></label>
+          </div>
+        </div>
+      ),
+    },
+    preview: { title: '預覽', icon: Eye, body: <WorkoutLivePreviewPanel draftWorkout={draftWorkout} athletes={athletes} defaultAthlete={currentAthlete} /> },
+  };
+  const saveButton = (cls) => <button type="button" disabled={!blocks.length} onClick={submit} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs bg-track px-4 font-bold text-white hover:bg-track-dark disabled:opacity-40 ${cls}`}><Check className="h-4 w-4" />{saveLabel}</button>;
+  const total = <p className="num-precision text-muted">約 <strong className="text-ink">{summary.estMinutes}</strong> 分{summary.plannedKm > 0 && <> · <strong className="text-ink">{summary.plannedKm}</strong> km</>} · 負荷 <strong className="text-ink">{summary.plannedSrpeAu}</strong></p>;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
-      <div className="w-full max-w-5xl max-h-[94vh] overflow-y-auto field-sheet">
-        <div className="track-lane-bar" />
-        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 bg-ink text-white border-b border-white/15">
-          <h2 className="font-editorial-title text-base sm:text-lg font-bold">
-            {title || (isEdit ? `編輯積木課表：${workout.name}` : '新增積木式多區塊課表（跑步 × 重訓 × 核心 × 技術）')}
-          </h2>
-          <button type="button" onClick={onClose} className="p-2 rounded-xs text-white/70 hover:bg-white/10">
-            <X className="w-5 h-5" />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 text-xs lg:items-center lg:p-4" role="dialog" aria-modal="true" aria-label={title || '課表編輯'}>
+      <div className="field-sheet flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden lg:h-[min(92dvh,60rem)]">
+        <div className="safe-top flex shrink-0 items-center justify-between gap-3 bg-ink pl-4 pr-1 text-white">
+          <h2 className="truncate py-3 font-editorial-title text-base font-bold">{title || (isEdit ? `編輯課表：${workout.name}` : '新增課表')}</h2>
+          <button type="button" aria-label="關閉" onClick={close} className="flex h-12 w-12 shrink-0 items-center justify-center text-white/80 hover:text-white"><X className="h-5 w-5" /></button>
         </div>
 
-        <div className="flex lg:hidden border-b border-line bg-paper px-4 pt-2 gap-2 text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setMobileTab('edit')}
-            className={`px-3 py-1.5 border-b-2 ${mobileTab === 'edit' ? 'border-track text-track' : 'border-transparent text-muted'}`}
-          >
-            積木編輯
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileTab('preview')}
-            className={`px-3 py-1.5 border-b-2 ${mobileTab === 'preview' ? 'border-track text-track' : 'border-transparent text-muted'}`}
-          >
-            即時換算預覽
-          </button>
+        <div className="flex min-h-0 flex-1">
+          {/* 電腦：左側固定選單，內容各自捲動 */}
+          <aside aria-label="編輯選單" className="hidden w-80 shrink-0 flex-col border-r border-line bg-surface lg:flex">
+            <div role="tablist" className="flex shrink-0 border-b border-line bg-paper">
+              {Object.entries(panels).map(([id, p]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 flex-1 border-b-2 font-bold ${tab === id ? 'border-track bg-surface text-ink' : 'border-transparent text-muted'}`}>{p.title}</button>)}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">{panels[tab].body}</div>
+            <div className="shrink-0 space-y-2 border-t border-line bg-paper p-3">{total}{saveButton('w-full text-sm')}</div>
+          </aside>
+
+          <div className="min-w-0 flex-1 space-y-3 overflow-y-auto bg-paper p-3 sm:p-4">
+            <label className="block max-w-md font-bold text-ink">名稱 <span className="font-normal text-muted">可不填，會用內容當名稱</span>
+              <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={autoName || '例如：速度間歇＋核心'} className="mt-1 h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink" />
+            </label>
+
+            <ul className="divide-y divide-line border border-line bg-surface">
+              {blocks.map((b, idx) => {
+                const open = openId === b.id;
+                const set = (nb) => patchBlock(b.id, nb);
+                return (
+                  <li key={b.id || idx} ref={open ? openRef : null} className={open ? 'border-l-2 border-l-track' : ''}>
+                    <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : b.id)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-paper">
+                      <span className="w-4 shrink-0 text-center font-mono font-bold text-muted">{idx + 1}</span>
+                      <span className="min-w-0 flex-1"><strong className="text-sm text-ink">{b.title || typeLabel(b.type)}</strong><span className={`block leading-relaxed ${blockLine(b) === '還沒填動作' ? 'text-sand' : 'text-muted'} ${open ? '' : 'line-clamp-2'}`}>{blockLine(b)}</span></span>
+                      <ChevronDown className={`h-4 w-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+                    </button>
+                    {open && (
+                      <div className="space-y-3 border-t border-line bg-paper p-3">
+                        <div className="flex flex-wrap items-end gap-2">
+                          <label className="text-muted">這一段的名稱<input type="text" value={b.title} onChange={(e) => set({ ...b, title: e.target.value })} className="mt-1 block h-10 w-48 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink" /></label>
+                          <label className="text-muted">疲勞的時候<select value={b.fatigueRule || 'reduce'} onChange={(e) => set({ ...b, fatigueRule: e.target.value })} className="mt-1 block h-10 rounded-xs border border-line bg-surface px-2 text-ink">{FATIGUE_RULE_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
+                          <div className="ml-auto flex">
+                            {[['上移', ArrowUp, () => moveBlock(idx, -1), idx === 0], ['下移', ArrowDown, () => moveBlock(idx, 1), idx === blocks.length - 1], ['複製', Copy, () => duplicateBlock(idx), false], ['刪除', Trash2, () => setBlocks((p) => p.filter((x) => x.id !== b.id)), false]].map(([label, Icon, run, off]) => (
+                              <button key={label} type="button" aria-label={`${label}這一段`} title={label} disabled={off} onClick={run} className="flex h-10 w-10 items-center justify-center text-muted hover:text-track disabled:opacity-30"><Icon className="h-4 w-4" /></button>
+                            ))}
+                          </div>
+                        </div>
+                        {b.type === 'run' && <RunBlockEditor block={b} context={context} onChange={set} />}
+                        {b.type === 'strength' && <StrengthBlockEditor block={b} onChange={set} />}
+                        {b.type === 'circuit' && <CircuitBlockEditor block={b} onChange={set} />}
+                        {b.type === 'plyo' && <PlyoBlockEditor block={b} onChange={set} />}
+                        {b.type === 'tech' && <TechBlockEditor block={b} onChange={set} />}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+              {!blocks.length && <li className="px-3 py-5 leading-relaxed text-muted">還沒有內容。選一種開始，可以把跑步、肌力、跳躍放在同一堂。</li>}
+            </ul>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-muted">{blocks.length ? '再加：' : '加入：'}</span>
+              {BLOCK_TYPES.map((bt) => <button key={bt.id} type="button" onClick={() => addBlock(createEmptyBlock(bt.id, { sprint: sprintOnly }))} className="min-h-10 rounded-xs border border-dashed border-line bg-surface px-2.5 font-bold text-ink hover:border-track">＋{bt.label.split('／')[0]}</button>)}
+            </div>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 bg-surface text-xs">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className={`lg:col-span-7 space-y-4 ${mobileTab === 'preview' ? 'hidden lg:block' : ''}`}>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div className="sm:col-span-2">
-                  <label className="block font-bold text-ink mb-1">課表名稱 *</label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="例：速度間歇 ＋ 爆發重訓 ＋ 核心循環"
-                    className="w-full h-9 px-3 rounded-xs border border-line bg-paper font-bold text-ink"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-ink mb-1">訓練系統分類</label>
-                  <select value={goal} onChange={(e) => setManualField('goal', e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink">
-                    {GOAL_OPTIONS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-1">
-                  {PHASE_OPTIONS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() =>
-                        setPhases((prev) =>
-                          prev.includes(p.id) ? (prev.length > 1 ? prev.filter((x) => x !== p.id) : prev) : [...prev, p.id]
-                        )
-                      }
-                      className={`px-2 py-1 rounded-xs font-bold border ${phases.includes(p.id) ? 'bg-ink text-white border-ink' : 'bg-paper text-muted border-line'}`}
-                    >
-                      {p.id}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {trainingGroups.map((g) => (
-                    <button
-                      key={g.id}
-                      type="button"
-                      onClick={() =>
-                        changeGroups(g.id)
-                      }
-                      className={`px-2 py-1 rounded-xs font-bold border ${groupIds.includes(g.id) ? 'bg-track text-white border-track' : 'bg-paper text-ink border-line'}`}
-                    >
-                      {g.short_name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rounded-xs border border-line bg-paper p-3 space-y-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-bold text-ink mr-1">+ 新增訓練區塊：</span>
-                  {BLOCK_TYPES.map((bt) => (
-                    <button
-                      key={bt.id}
-                      type="button"
-                      onClick={() => setBlocks((prev) => [...prev, createEmptyBlock(bt.id, { sprint: groupIds.every((g) => g === 'sprint' || g === 'jumps') })])}
-                      className="inline-flex h-7 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:border-track"
-                    >
-                      <Plus className="h-3 w-3 text-track" />{bt.label}
-                    </button>
-                  ))}
-                </div>
-                <button type="button" onClick={() => setPickerOpen(true)} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xs border border-track/40 bg-track-tint font-bold text-track">
-                  <Plus className="h-4 w-4" />從動作庫挑單一動作（肌力、核心、跳躍、技術）
-                </button>
-                <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-line">
-                  <span className="text-muted mr-1">插入常用積木：</span>
-                  {BUILTIN_BLOCK_PRESETS.map((pr) => (
-                    <button
-                      key={pr.id}
-                      type="button"
-                      onClick={() => insertPreset(pr)}
-                      className="h-6 rounded-xs border border-track/35 bg-track-tint px-2 text-[0.6875rem] font-bold text-track hover:bg-track hover:text-white"
-                    >
-                      + {pr.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {blocks.map((b, idx) => (
-                  <div key={b.id || idx} className="rounded-xs border border-line border-l-4 border-l-ink bg-paper p-3 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
-                      <div className="flex items-center gap-1.5 flex-1 min-w-[180px]">
-                        <span className="rounded-xs bg-ink px-1.5 py-0.5 font-mono text-[0.625rem] font-bold text-white">
-                          #{idx + 1} {BLOCK_TYPES.find((t) => t.id === b.type)?.label}
-                        </span>
-                        <input
-                          type="text"
-                          value={b.title}
-                          onChange={(e) =>
-                            setBlocks((prev) => prev.map((x, i) => (i === idx ? { ...x, title: e.target.value } : x)))
-                          }
-                          className="h-7 flex-1 rounded-xs border border-line bg-surface px-2 font-bold text-ink"
-                        />
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <select
-                          value={b.fatigueRule || 'reduce'}
-                          onChange={(e) =>
-                            setBlocks((prev) => prev.map((x, i) => (i === idx ? { ...x, fatigueRule: e.target.value } : x)))
-                          }
-                          className="h-7 rounded-xs border border-line bg-surface px-1.5 text-[0.6875rem] text-ink"
-                        >
-                          {FATIGUE_RULE_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                        </select>
-                        <button type="button" onClick={() => moveBlock(idx, -1)} className="p-1 text-muted hover:text-ink" title="上移"><ArrowUp className="h-3.5 w-3.5" /></button>
-                        <button type="button" onClick={() => moveBlock(idx, 1)} className="p-1 text-muted hover:text-ink" title="下移"><ArrowDown className="h-3.5 w-3.5" /></button>
-                        <button type="button" onClick={() => duplicateBlock(idx)} className="p-1 text-muted hover:text-ink" title="複製區塊"><Copy className="h-3.5 w-3.5" /></button>
-                        {blocks.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => setBlocks((prev) => prev.filter((_, i) => i !== idx))}
-                            className="p-1 text-muted hover:text-track"
-                            title="刪除區塊"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {b.type === 'run' && <RunBlockEditor block={b} context={context} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
-                    {b.type === 'strength' && <StrengthBlockEditor block={b} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
-                    {b.type === 'circuit' && <CircuitBlockEditor block={b} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
-                    {b.type === 'plyo' && <PlyoBlockEditor block={b} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
-                    {b.type === 'tech' && <TechBlockEditor block={b} onChange={(nb) => setBlocks((p) => p.map((x, i) => (i === idx ? nb : x)))} />}
-                  </div>
-                ))}
-              </div>
-
-              <SessionPlanFields insight={insight} plan={plan} manual={manual} onChange={setManualField} athletes={context.athletes} />
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                <div>
-                  <label className="block font-bold text-muted mb-1">負荷等級</label>
-                  <select value={fatigueRisk} onChange={(e) => setManualField('fatigueRisk', e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line bg-paper text-ink">
-                    <option value="recovery">恢復級</option>
-                    <option value="low">低負荷</option>
-                    <option value="moderate">中負荷</option>
-                    <option value="high_metabolic">高有氧負荷</option>
-                    <option value="high_lactate">高無氧酸化</option>
-                    <option value="high_cns">高神經負荷 (CNS)</option>
-                    <option value="taper">賽前減量</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-bold text-muted mb-1">雨天／室內備案課表</label>
-                  <select
-                    value={rainBackupWorkoutId}
-                    onChange={(e) => setRainBackupWorkoutId(e.target.value)}
-                    className="w-full h-8 px-2 rounded-xs border border-line bg-paper text-ink"
-                  >
-                    <option value="">（無指定雨備課表）</option>
-                    {workouts.filter((w) => w.id !== workout?.id).map((w) => (
-                      <option key={w.id} value={w.id}>#{w.code} {w.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-bold text-muted mb-1">自訂結構摘要（留空自動生成）</label>
-                  <input type="text" value={summaryText} onChange={(e) => setStandardText(e.target.value)} placeholder="自動依積木生成" className="w-full h-8 px-2.5 rounded-xs border border-line bg-paper text-ink" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input type="text" value={benefits} onChange={(e) => setBenefits(e.target.value)} placeholder="訓練效益" className="h-8 rounded-xs border border-line bg-paper px-2.5 text-ink" />
-                <input type="text" value={cues} onChange={(e) => setCues(e.target.value)} placeholder="執行要點" className="h-8 rounded-xs border border-line bg-paper px-2.5 text-ink" />
-                <input type="text" value={mistakes} onChange={(e) => setMistakes(e.target.value)} placeholder="注意事項" className="h-8 rounded-xs border border-line bg-paper px-2.5 text-ink" />
-              </div>
-            </div>
-
-            <div className={`lg:col-span-5 ${mobileTab === 'edit' ? 'hidden lg:block' : ''}`}>
-              <WorkoutLivePreviewPanel
-                draftWorkout={draftWorkout}
-                athletes={athletes}
-                defaultAthlete={currentAthlete}
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-4 mt-4 border-t border-line">
-            <button type="button" onClick={onClose} className="px-4 h-10 rounded-xs font-bold text-muted hover:text-ink hover:bg-subtle">
-              取消
-            </button>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-5 h-10 rounded-xs bg-track text-white font-bold hover:bg-track-dark">
-              <Check className="w-4 h-4" />
-              儲存積木課表
-            </button>
-          </div>
-        </form>
-        {pickerOpen && (
-          <ExercisePicker
-            onClose={() => setPickerOpen(false)}
-            onAdd={(picks) => {
-              // 還沒動過的預設跑步區塊不算內容，直接換掉
-              setBlocks((prev) => addExercises(prev.filter((b) => !b.pristine), picks));
-              setPickerOpen(false);
-            }}
-          />
-        )}
+        {/* 手機：底部工具列 */}
+        <nav aria-label="編輯工具列" className="grid shrink-0 grid-cols-[1fr_1fr_1fr_7.5rem] border-t-2 border-ink bg-surface pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
+          {Object.entries(panels).map(([id, { title: label, icon: Icon }]) => <button key={id} type="button" onClick={() => setSheet(id)} className="flex min-h-14 flex-col items-center justify-center gap-0.5 font-bold text-ink"><Icon className="h-4 w-4" />{label}</button>)}
+          <button type="button" disabled={!blocks.length} onClick={submit} className="flex min-h-14 flex-col items-center justify-center gap-0.5 bg-track font-bold text-white disabled:opacity-40"><Check className="h-4 w-4" />{saveLabel}</button>
+        </nav>
       </div>
+      {sheet && <BottomSheet title={panels[sheet].title} onClose={() => setSheet(null)} footer={sheet === 'preview' ? total : null}>{panels[sheet].body}</BottomSheet>}
+      {pickerOpen && (
+        <ExercisePicker
+          onClose={() => setPickerOpen(false)}
+          onAdd={(picks) => {
+            const next = addExercises(rawBlocks, picks);
+            setBlocks(next);
+            setOpenId(next[next.length - 1]?.id || null);
+            setPickerOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

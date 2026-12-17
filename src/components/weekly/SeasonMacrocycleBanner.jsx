@@ -38,7 +38,7 @@ export default function SeasonMacrocycleBanner({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-track text-white font-mono text-[0.625rem] font-bold uppercase tracking-wider">
               <Flame className="w-3 h-3 text-split" />
-              TAPER PROTOCOL // 賽前減量導引
+              賽前減量
             </span>
             <span className="font-bold text-white leading-snug">{activePhase.taperDirective}</span>
           </div>
@@ -57,7 +57,7 @@ export default function SeasonMacrocycleBanner({
       <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-surface">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="font-mono text-[0.625rem] font-bold uppercase tracking-widest text-muted">
-            MACROCYCLE
+            整季進度
           </span>
           {activePhase.targetCompetition && (
             <span className={`px-2 py-0.5 rounded-xs border font-bold ${pillCls}`}>{activePhase.name}</span>
@@ -99,7 +99,7 @@ export default function SeasonMacrocycleBanner({
             className="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-xs border border-ink bg-paper hover:bg-subtle text-ink font-bold transition"
           >
             <CalendarRange className="w-3.5 h-3.5 text-track" />
-            <span>{ganttOpen ? '收合大週期甘特圖' : '16 週大週期甘特圖'}</span>
+            <span>{ganttOpen ? '收合 16 週行程' : '看 16 週行程'}</span>
             {ganttOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>

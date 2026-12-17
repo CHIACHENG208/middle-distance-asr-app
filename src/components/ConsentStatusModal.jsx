@@ -130,7 +130,7 @@ export default function ConsentStatusModal({
   };
 
   const handleResetPin = async () => {
-    if (!window.confirm(`確定要重設「${athlete.name}」的登入 PIN 並強制登出所有裝置嗎？`)) return;
+    if (!window.confirm(`確定要重設「${athlete.name}」的登入 PIN 並登出所有裝置嗎？`)) return;
     setLoading(true);
     try {
       const res = await callProtectedApi('/api/athlete-lifecycle', {
@@ -360,7 +360,7 @@ export default function ConsentStatusModal({
                 className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink font-bold"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-sand" />
-                清除舊 PIN 並強制踢出所有連線
+                清除舊 PIN 並登出所有裝置
               </button>
             </div>
           </section>

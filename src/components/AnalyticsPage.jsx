@@ -236,8 +236,8 @@ export default function AnalyticsPage({
   return (
     <div className="space-y-4">
       <TrackMasthead
-        eyebrow={`TRAINING ANALYTICS // ${effectivePhase}`}
-        title={isStrengthOrSpeed ? '負荷結構與高神經日數分析' : '週跑量、負荷與強度比重'}
+        eyebrow={`訓練分析 · ${effectivePhase}`}
+        title={isStrengthOrSpeed ? '負荷與高強度天數' : '週跑量、負荷與強度比重'}
         mark={currentAthlete?.groupId === 'jumps' ? 'jump' : 'track'}
         metaRight={`${currentAthlete.name} · ${currentAthlete.mainEvent}`}
         actions={
@@ -266,7 +266,7 @@ export default function AnalyticsPage({
       {/* 模組 D：圖表配置器快速列 (chart_presets) */}
       {showPresetBar && (
         <div className="field-sheet bg-paper p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="font-mono font-bold text-ink">圖表檢視預設（即時儲存至 chart_presets）</div>
+          <div className="font-mono font-bold text-ink">圖表顯示設定（自動儲存）</div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-muted">顯示窗口：</span>
             {[4, 6, 12].map((w) => (
@@ -291,7 +291,7 @@ export default function AnalyticsPage({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
-                PLANNED VS ACTUAL // WEEK OF {weeklyCompliance.weekStart}
+                計畫與實際 · {weeklyCompliance.weekStart} 這一週
               </div>
               <div className="font-bold text-ink text-sm">
                 本週計畫 vs 實測執行合規率（{currentAthlete.name}）
@@ -385,7 +385,7 @@ export default function AnalyticsPage({
 
           <div>
             <label className="block text-xs font-bold text-muted mb-1">
-              檢視目標週次（點擊圖表亦可切換）
+              檢視目標週次（點圖表也能換）
             </label>
             <select
               value={selectedEntry.id}
@@ -401,7 +401,7 @@ export default function AnalyticsPage({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-muted mb-1">比重檢核基準週期</label>
+            <label className="block text-xs font-bold text-muted mb-1">用哪個階段比較</label>
             <select
               value={effectivePhase}
               onChange={(e) => setPhaseOverride(e.target.value)}

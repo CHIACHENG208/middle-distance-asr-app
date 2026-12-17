@@ -348,7 +348,7 @@ export default function AthleteModal({
             <div className="p-3.5 rounded-xs bg-sand-tint border border-sand/35 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 text-sand font-semibold">
                 <KeyRound className="w-4 h-4 text-sand shrink-0" />
-                <span>此選手已啟用 4 碼個人 PIN 保護（若忘記密碼可一鍵清除）</span>
+                <span>此選手已設定 4 碼 PIN（忘記可以清除）</span>
               </div>
               <button
                 type="button"

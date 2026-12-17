@@ -3,7 +3,7 @@ import { JUMP_GOAL_OPTIONS, JUMP_WORKOUTS } from './jumpWorkouts';
 export const CORE_GOAL_OPTIONS = [
   { id: 'vo2max', label: '最大攝氧量 (VO2max)', short: 'VO2max', color: 'blue' },
   { id: 'threshold', label: '乳酸閾值 / 有氧基礎', short: '閾值/有氧', color: 'emerald' },
-  { id: 'speed', label: '最高速度 / 神經肌肉', short: '速度/神經', color: 'violet' },
+  { id: 'speed', label: '最高速度', short: '速度', color: 'violet' },
   { id: 'specific', label: '專項速度耐力 / 乳酸耐受', short: '專項耐力', color: 'rose' },
   { id: 'recovery', label: '恢復 / 賽前調整', short: '恢復/賽前', color: 'amber' },
 ];

@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React from 'react';
 import { Activity, HeartPulse } from 'lucide-react';
 import { formatSecForInput, parseTimeToSec } from '../../engine/physiology';
@@ -40,8 +41,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div>
               <label className="block text-[0.6875rem] font-semibold text-muted mb-1">今日 HRV (ms)</label>
-              <input
-                type="number"
+              <NumberInput
                 value={analytics.athlete.hrv.todayRmssd}
                 onChange={(e) =>
                   onUpdateField({
@@ -53,8 +53,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
             </div>
             <div>
               <label className="block text-[0.6875rem] font-semibold text-muted mb-1">今日 RHR (bpm)</label>
-              <input
-                type="number"
+              <NumberInput
                 value={analytics.athlete.hrv.todayRhr}
                 onChange={(e) =>
                   onUpdateField({
@@ -66,8 +65,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
             </div>
             <div>
               <label className="block text-[0.6875rem] font-semibold text-muted mb-1">睡眠分數 (0–100)</label>
-              <input
-                type="number"
+              <NumberInput
                 min="0"
                 max="100"
                 value={analytics.athlete.sleep.score}
@@ -81,8 +79,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
             </div>
             <div>
               <label className="block text-[0.6875rem] font-semibold text-muted mb-1">睡眠時數 (h)</label>
-              <input
-                type="number"
+              <NumberInput
                 step="0.5"
                 value={analytics.athlete.sleep.hours}
                 onChange={(e) =>
@@ -123,7 +120,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
               {hrv.hrvLabel}
             </div>
             <div className={`text-xs font-bold px-2.5 py-1.5 rounded-xs border ${STATUS_PILL[hrv.rhrStatus]}`}>
-              靜息心率：{hrv.todayRhr ?? '—'} bpm（基線 {hrv.rhrBaseline ?? '建立中'}｜{hrv.rhrLabel}）
+              靜息心率：{hrv.todayRhr ?? '—'} bpm（平常 {hrv.rhrBaseline ?? '累積中'}｜{hrv.rhrLabel}）
             </div>
           </div>
         </section>
@@ -143,7 +140,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
 
             <div className="grid grid-cols-4 gap-2 text-center text-xs tabular-nums">
               {[
-                { label: '睡眠品質', val: hooper.sleep },
+                { label: '睡得好不好', val: hooper.sleep },
                 { label: '全身疲勞', val: hooper.fatigue },
                 { label: '肌肉痠痛', val: hooper.doms },
                 { label: '心理壓力', val: hooper.stress },
@@ -216,8 +213,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
                 </div>
                 <div>
                   <label className="block text-[0.625rem] text-muted">前半心率</label>
-                  <input
-                    type="number"
+                  <NumberInput
                     value={analytics.athlete.aerobicTest.half1Hr}
                     onChange={(e) =>
                       onUpdateField({
@@ -243,8 +239,7 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
                 </div>
                 <div>
                   <label className="block text-[0.625rem] text-muted">後半心率</label>
-                  <input
-                    type="number"
+                  <NumberInput
                     value={analytics.athlete.aerobicTest.half2Hr}
                     onChange={(e) =>
                       onUpdateField({

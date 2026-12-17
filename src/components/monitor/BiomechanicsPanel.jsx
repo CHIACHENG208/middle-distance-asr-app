@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React from 'react';
 import { formatSecForInput, parseTimeToSec } from '../../engine/physiology';
 
@@ -15,7 +16,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
     <section className="field-sheet p-4 sm:p-5 space-y-4">
       <div>
         <h3 className="font-editorial-title text-base font-bold text-ink">
-          進階跑步動態剖析（Morin 2005 正弦波下肢彈簧剛度 k_leg）
+          跑姿數據
         </h3>
         <p className="text-xs text-muted font-mono">
           身高 {analytics.athlete.heightCm} cm｜體重 {analytics.athlete.weightKg} kg｜臨界功率{' '}
@@ -39,8 +40,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
         </div>
         <div>
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">步頻 (spm)</label>
-          <input
-            type="number"
+          <NumberInput
             value={bio.cadenceSpm}
             onChange={(e) => onUpdateField({ biomechanics: { ...bio, cadenceSpm: Number(e.target.value) || 180 } })}
             className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
@@ -48,8 +48,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
         </div>
         <div>
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">觸地 GCT (ms)</label>
-          <input
-            type="number"
+          <NumberInput
             value={bio.gctMs}
             onChange={(e) => onUpdateField({ biomechanics: { ...bio, gctMs: Number(e.target.value) || 200 } })}
             className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
@@ -57,8 +56,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
         </div>
         <div>
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">左腳觸地 (%)</label>
-          <input
-            type="number"
+          <NumberInput
             step="0.1"
             value={bio.gctBalanceLeftPct}
             onChange={(e) => onUpdateField({ biomechanics: { ...bio, gctBalanceLeftPct: Number(e.target.value) || 50 } })}
@@ -67,8 +65,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
         </div>
         <div>
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">垂直振幅 VO (cm)</label>
-          <input
-            type="number"
+          <NumberInput
             step="0.1"
             value={bio.voCm}
             onChange={(e) => onUpdateField({ biomechanics: { ...bio, voCm: Number(e.target.value) || 8 } })}
@@ -77,8 +74,7 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
         </div>
         <div>
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">跑步功率 (W)</label>
-          <input
-            type="number"
+          <NumberInput
             value={bio.powerW}
             onChange={(e) => onUpdateField({ biomechanics: { ...bio, powerW: Number(e.target.value) || 300 } })}
             className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"

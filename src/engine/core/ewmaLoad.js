@@ -1,7 +1,7 @@
 /**
  * 三軌獨立 EWMA 訓練負荷引擎 (v3.0)
  * 內部負荷 sRPE、跳部外部負荷 PVL、短跑外部負荷 HSSD_90 / SEL
- * 採用急性 7d (lambda=0.25) / 慢性 28d (lambda=2/29)，同步檢核單週增幅、單調度與低基線暴增
+ * 採用急性 7d (lambda=0.25) / 慢性 28d (lambda=2/29)，同步檢查單週增幅、單調度與低基線暴增
  */
 
 export const EWMA_LAMBDA_ACUTE = 0.25; // 2 / (7 + 1)
@@ -130,7 +130,7 @@ export function calcSessionSrpe(blocks = [], { weeksInProgram = 8 } = {}) {
     totalMin: Number(totalMin.toFixed(1)),
     noviceCalibration,
     note: noviceCalibration
-      ? '新生前 4–6 週處於 sRPE 主觀量表校準期，請搭配動作觀察判讀。'
+      ? '新生前 4–6 週還在習慣怎麼打分數，請搭配現場觀察。'
       : null,
   };
 }
@@ -213,9 +213,9 @@ export function calcSprintExternalLoad({
   const doubleMaxV48h = Number(maxVSessionsLast48h) >= 2;
 
   const warnings = [];
-  if (doubleMaxV48h) warnings.push('48 小時內連續安排 ≥2 堂極速衝刺課（>95% MSS），膕繩肌高風險紅燈！');
-  if (spikeOver100m) warnings.push(`本週 ≥95% 極速距離增量 +${weekD95Delta}m（> +100m 紅線），請控制衝刺總量。`);
-  if (detrainingAlert) warnings.push(`已連續 ${daysSinceLast95} 天未接觸 ≥95% 極速跑（10–14 天去適應警戒），建議先安插 1–2 趟溫和飛躍跑喚醒。`);
+  if (doubleMaxV48h) warnings.push('48 小時內排了 2 堂以上全速跑，腿後很容易拉傷！');
+  if (spikeOver100m) warnings.push(`本週 ≥95% 全速跑距離多了 ${weekD95Delta}m（> +100m 紅線），請控制衝刺總量。`);
+  if (detrainingAlert) warnings.push(`已連續 ${daysSinceLast95} 天沒有全速跑，先跑 1–2 趟不用全力的飛躍跑，再恢復全速。`);
 
   const status = doubleMaxV48h || spikeOver100m ? 'red' : detrainingAlert ? 'amber' : 'green';
   return {

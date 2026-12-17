@@ -63,7 +63,7 @@ export default function ReadinessHeaderCard({
           </div>
           <div>
             <div className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
-              READINESS ASSESSMENT // {analytics.athlete.name} · 警示線 &lt;{' '}
+              準備度 · {analytics.athlete.name} · 警示線 &lt;{' '}
               {readinessEval.alertLine ?? 60}
             </div>
             <div className="font-editorial-title text-base sm:text-lg font-bold text-ink mt-0.5">
@@ -97,7 +97,7 @@ export default function ReadinessHeaderCard({
               onClick={onApplyFatigued}
               className="px-3.5 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark"
             >
-              一鍵切換偏疲勞減量課表
+              改成減量課表
             </button>
           )}
         </div>
@@ -108,18 +108,18 @@ export default function ReadinessHeaderCard({
         <div className="p-3.5">
           {hasWearableData ? (
             <>
-              <div className="text-muted font-semibold">HRV 個人化常模狀態</div>
+              <div className="text-muted font-semibold">HRV 和平常比</div>
               <div className="text-base font-extrabold text-ink mt-0.5">
                 {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
               </div>
               <div className="text-[0.6875rem] text-muted">
-                {hrv.baselineReady ? `個人範圍 ${formatHrvBand(hrv)}` : `基線${formatHrvBand(hrv)}`}
+                {hrv.baselineReady ? `個人範圍 ${formatHrvBand(hrv)}` : `平常值${formatHrvBand(hrv)}`}
                 {hrv.rolling7d ? `（7日均 ${hrv.rolling7d}）` : ''}
               </div>
             </>
           ) : (
             <>
-              <div className="text-muted font-semibold">Hooper 身心恢復指標</div>
+              <div className="text-muted font-semibold">身體恢復狀況</div>
               <div className="text-base font-extrabold text-ink mt-0.5">
                 {hooper?.hasData ? `${hooper.total} / 20` : '待填微問卷'}
               </div>

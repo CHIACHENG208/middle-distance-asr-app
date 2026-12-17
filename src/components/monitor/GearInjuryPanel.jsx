@@ -157,7 +157,7 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
 
         <div className="space-y-2">
           <div className="text-xs font-bold text-ink">
-            部位狀態監控（標記「疼痛限制」將連動排課警示）
+            身體部位狀況（標「疼痛限制」後，排課時會提醒）
           </div>
           {(analytics.athlete.injuryStatus || []).map((item, idx) => (
             <div
@@ -226,7 +226,7 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
         <div>
           <h3 className="font-editorial-title text-base font-bold text-ink">跑鞋與田徑釘鞋里程管理庫</h3>
           <p className="text-xs text-muted">
-            追蹤中底緩衝衰減與釘鞋使用壽命，於登錄訓練活動時自動累加里程
+            登錄訓練時自動累加鞋子里程，快到壽命會提醒
           </p>
         </div>
 

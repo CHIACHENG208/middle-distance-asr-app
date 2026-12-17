@@ -117,7 +117,7 @@ export function getHighJumpApproach(steps = 8, targetHeight = 1.8, gender = 'men
     clamped = true;
     if (safeH < brackets[0].min) {
       index = 0;
-      clampNote = `目標高度 ${safeH.toFixed(2)}m 低於量表下限 1.56m，已自動套用最低級距（1.56–1.65m）基準供初階練習微調。`;
+      clampNote = `目標高度 ${safeH.toFixed(2)}m 低於量表下限 1.56m，已自動套用最低級距（1.56–1.65m），給初學者參考。`;
     } else {
       index = brackets.length - 1;
       clampNote = `目標高度 ${safeH.toFixed(2)}m 高於量表上限 2.35m，已自動套用最高級距（2.26–2.35m）。`;
@@ -254,9 +254,9 @@ export function getJumpPotentialFromMss(mssMs, actualLjMeters = null) {
     gapMeters,
     diagnosticNote:
       gapMeters != null && gapMeters > 0.35
-        ? `目前助跑極速具備 ${tier.ljMin.toFixed(2)}–${tier.ljMax.toFixed(2)}m 潛力，但實測遠度落後約 ${gapMeters.toFixed(2)}m，建議加強起跳板轉換與最後 4 步節奏。`
+        ? `以目前助跑速度，應該可以跳到 ${tier.ljMin.toFixed(2)}–${tier.ljMax.toFixed(2)}m，實際還差 ${gapMeters.toFixed(2)}m，多練最後 4 步和起跳。`
         : gapMeters != null && gapMeters < -0.15
-          ? `實測遠度優於同速區間均值（起跳轉換技術極佳），可透過提升 30m 飛躍極速再突破瓶頸。`
+          ? `跳得比同速度的人遠，起跳技術很好；想再進步，要提高助跑速度。`
           : `助跑速度與跳遠轉換表現相符。`,
   };
 }

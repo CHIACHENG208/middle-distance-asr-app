@@ -21,11 +21,11 @@ export default function AnalyticsKpiRow({
               loadDeltaPct !== null
                 ? `${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%`
                 : undefined,
-            sub: `高神經 ${a.cnsLoadBreakdown?.highCnsAu || 0} · 技術 ${a.cnsLoadBreakdown?.techCircuitAu || 0} AU`,
+            sub: `高強度 ${a.cnsLoadBreakdown?.highCnsAu || 0} · 技術 ${a.cnsLoadBreakdown?.techCircuitAu || 0} AU`,
             highlight: loadDeltaPct > 18 ? 'track' : 'ink',
           },
           {
-            label: '高神經負荷日 (HIGH CNS)',
+            label: '高強度天數',
             value: a.highCnsDays || 0,
             unit: `天 / ${a.highCnsSessions || 0} 場`,
             sub: (a.highCnsDays || 0) >= 4 ? '偏密集：須保留 48h 恢復' : '建議每週 2–3 天',

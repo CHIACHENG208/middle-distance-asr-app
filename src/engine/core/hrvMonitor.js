@@ -121,15 +121,15 @@ export function evaluateHrvTrend(
       ...base,
       hrvStatus: 'pending',
       hrvLabel: '尚無晨間 HRV 實測',
-      baselineSource: `建立基線中（0/${HRV_MIN_BASELINE_READINGS} 筆）`,
+      baselineSource: `資料累積中（0/${HRV_MIN_BASELINE_READINGS} 筆）`,
     };
   }
   if (!baselineReady) {
     return {
       ...base,
       hrvStatus: 'pending',
-      hrvLabel: `建立個人基線中（${sampleCount}/${HRV_MIN_BASELINE_READINGS} 筆），暫不判讀`,
-      baselineSource: `建立基線中（${sampleCount}/${HRV_MIN_BASELINE_READINGS} 筆）`,
+      hrvLabel: `資料累積中（${sampleCount}/${HRV_MIN_BASELINE_READINGS} 筆），暫不判讀`,
+      baselineSource: `資料累積中（${sampleCount}/${HRV_MIN_BASELINE_READINGS} 筆）`,
     };
   }
 
@@ -210,10 +210,10 @@ export function evaluateRhr(readings = [], { measuredBaseline = null, todayBpm =
       todayRhr,
       hasMeasuredRhr,
       rhrBaseline: null,
-      rhrBaselineSource: `建立基線中（需 ≥ ${RHR_MIN_BASELINE_READINGS} 筆）`,
+      rhrBaselineSource: `資料累積中（需 ≥ ${RHR_MIN_BASELINE_READINGS} 筆）`,
       rhrDelta: null,
       rhrStatus: 'pending',
-      rhrLabel: `建立個人基線中（需 ≥ ${RHR_MIN_BASELINE_READINGS} 筆晨測），暫不判讀`,
+      rhrLabel: `資料累積中（需 ≥ ${RHR_MIN_BASELINE_READINGS} 筆晨測），暫不判讀`,
     };
   }
 
@@ -222,10 +222,10 @@ export function evaluateRhr(readings = [], { measuredBaseline = null, todayBpm =
   let rhrLabel = '平穩正常';
   if (rhrDelta >= 5) {
     rhrStatus = 'red';
-    rhrLabel = `較個人基線高 +${rhrDelta} bpm（留意疲勞、睡眠或感冒前兆）`;
+    rhrLabel = `比平常高 ${rhrDelta} bpm（留意疲勞、睡眠或感冒前兆）`;
   } else if (rhrDelta >= 3) {
     rhrStatus = 'amber';
-    rhrLabel = `略高於個人基線（+${rhrDelta} bpm）`;
+    rhrLabel = `比平常略高（+${rhrDelta} bpm）`;
   }
   return { todayRhr, hasMeasuredRhr, rhrBaseline, rhrBaselineSource, rhrDelta, rhrStatus, rhrLabel };
 }
@@ -233,7 +233,7 @@ export function evaluateRhr(readings = [], { measuredBaseline = null, todayBpm =
 /** 顯示用：個人正常範圍文字；基線未建立時回傳建立進度 */
 export function formatHrvBand(hrv) {
   if (!hrv?.baselineReady || hrv?.swcLow == null) {
-    return `建立中 ${hrv?.sampleCount ?? 0}/${HRV_MIN_BASELINE_READINGS}`;
+    return `累積中 ${hrv?.sampleCount ?? 0}/${HRV_MIN_BASELINE_READINGS}`;
   }
   return `${hrv.swcLow}–${hrv.swcHigh} ms`;
 }

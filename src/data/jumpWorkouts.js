@@ -1,6 +1,6 @@
 export const JUMP_GOAL_OPTIONS = [
   { id: 'strength_power', label: '最大肌力 / 高強度爆發', short: '最大肌力', color: 'rose' },
-  { id: 'contrast_pap', label: '複合活化 / 力量轉換', short: '複合活化', color: 'orange' },
+  { id: 'contrast_pap', label: '重量接跳躍', short: '重量接跳躍', color: 'orange' },
   { id: 'eccentric_post', label: '離心控制 / 後側鏈補強', short: '離心補強', color: 'indigo' },
   { id: 'circuit_core', label: '循環肌力 / 體能與核心', short: '循環/核心', color: 'teal' },
   { id: 'plyo_ankle', label: '快速力量 / 足踝剛性', short: '快力/足踝', color: 'amber' },

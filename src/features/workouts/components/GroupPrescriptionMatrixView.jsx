@@ -42,7 +42,7 @@ export default function GroupPrescriptionMatrixView({ workout, athletes = [], de
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-track" />
-          <span className="font-bold text-ink">全組個人化配速／配重矩陣（{matrix.rows.length} 人）</span>
+          <span className="font-bold text-ink">每個人的配速與重量（{matrix.rows.length} 人）</span>
         </div>
         <div className="flex items-center gap-2">
           {defaultGroupId && (

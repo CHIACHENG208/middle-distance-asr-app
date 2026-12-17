@@ -1,14 +1,37 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { PB_MODE_OPTIONS } from '../../../engine/core/pbIntensity';
 import { parseRunText } from '../runTextParser';
 
-export const FIELD = 'h-9 w-full rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink';
+export const FIELD = 'h-10 w-20 rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink';
 const num = (e) => Math.max(0, Number(e.target.value) || 0);
+
+/** 數字欄位：標籤在上，寬度固定 */
+export function Num({ label, value, onChange, ...rest }) {
+  return (
+    <label className="space-y-1">
+      <span className="block text-muted">{label}</span>
+      <NumberInput value={value} onChange={(e) => onChange(num(e))} className={FIELD} {...rest} />
+    </label>
+  );
+}
+/** 強度範圍：下限到上限放在一起 */
+export function PctRange({ low, high, onChange }) {
+  return (
+    <div className="space-y-1">
+      <span className="block text-muted">強度範圍</span>
+      <div className="flex items-center gap-1.5 text-muted">
+        <NumberInput aria-label="強度下限" value={low} onChange={(e) => onChange({ lowPct: num(e) })} className={FIELD} />到
+        <NumberInput aria-label="強度上限" value={high} onChange={(e) => onChange({ highPct: num(e) })} className={FIELD} />%
+      </div>
+    </div>
+  );
+}
 
 export function IntensitySelect({ value, onChange }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className="h-9 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink">
+    <select value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-52 max-w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink">
       <optgroup label="個人最佳成績（PB）">
         {PB_MODE_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
       </optgroup>
@@ -32,7 +55,7 @@ export function SizeInput({ value, onChange, label = '單趟' }) {
     <div className="space-y-1">
       <span className="block text-muted">{label}</span>
       <div className="flex">
-        <input type="number" min="0" aria-label={`${label}數值`} value={shown ?? ''} onChange={(e) => write(num(e), unit)} className={`${FIELD} min-w-0 rounded-r-none`} />
+        <NumberInput min="0" aria-label={`${label}數值`} value={shown ?? ''} onChange={(e) => write(num(e), unit)} className={`${FIELD} rounded-r-none`} />
         <select
           aria-label={`${label}單位`}
           value={unit}
@@ -41,7 +64,7 @@ export function SizeInput({ value, onChange, label = '單趟' }) {
             setUnit(next);
             write(next === 'm' ? Number(value.distanceM) || 400 : next === 'min' ? Math.max(1, Math.round((Number(value.durationSec) || 60) / 60)) : Number(value.durationSec) || 60, next);
           }}
-          className="h-9 shrink-0 rounded-xs rounded-l-none border border-l-0 border-line bg-paper px-1 font-bold text-ink"
+          className="h-10 w-[4.5rem] shrink-0 rounded-xs rounded-l-none border border-l-0 border-line bg-paper px-1.5 font-bold text-ink"
         >
           <option value="m">公尺</option>
           <option value="sec">秒</option>
@@ -83,7 +106,7 @@ function TextToSteps({ block, onApply }) {
   return (
     <div className="space-y-1">
       <span className="block font-bold text-ink">用文字建立分段</span>
-      <div className="flex gap-1.5">
+      <div className="flex max-w-xl gap-1.5">
         <input
           type="text" value={text} aria-label="課表文字"
           onChange={(e) => { setText(e.target.value); setFailed(false); }}
@@ -116,15 +139,9 @@ export default function RunStepFields({ block, patch, patchRest }) {
           還沒有分段，系統無法判讀，也不會顯示目標秒數。
         </p>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        <label className="space-y-1">
-          <span className="block text-muted">組數</span>
-          <input type="number" min="1" value={block.sets} onChange={(e) => patch({ sets: Math.max(1, num(e)) })} className={FIELD} />
-        </label>
-        <label className="space-y-1">
-          <span className="block text-muted">組休（秒）</span>
-          <input type="number" min="0" step="15" value={block.setRestSec} onChange={(e) => patchRest({ setRestSec: num(e) })} className={FIELD} />
-        </label>
+      <div className="flex flex-wrap items-end gap-3">
+        <Num label="組數" min="1" value={block.sets} onChange={(n) => patch({ sets: Math.max(1, n) })} />
+        <Num label="組休（秒）" min="0" step="15" value={block.setRestSec} onChange={(n) => patchRest({ setRestSec: n })} />
       </div>
       {steps.map((s, i) => {
         const last = i === steps.length - 1;
@@ -151,30 +168,15 @@ export default function RunStepFields({ block, patch, patchRest }) {
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="flex flex-wrap items-end gap-x-3 gap-y-2.5">
               <SizeInput value={s} onChange={(v) => setStep(i, v)} />
-              <label className="space-y-1">
-                <span className="block text-muted">趟數</span>
-                <input type="number" min="1" value={s.reps} onChange={(e) => setStep(i, { reps: Math.max(1, num(e)) })} className={FIELD} />
-              </label>
-              {!noRest && (
-                <label className="space-y-1">
-                  <span className="block text-muted">{s.restFloat ? '之後慢跑（秒）' : '之後休息（秒）'}</span>
-                  <input type="number" min="0" step="5" value={s.restSec} onChange={(e) => setStep(i, { restSec: num(e) }, true)} className={FIELD} />
-                </label>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <div className="col-span-2 space-y-1 sm:col-span-1">
-                <span className="block text-muted">強度基準</span>
+              <Num label="趟數" min="1" value={s.reps} onChange={(n) => setStep(i, { reps: Math.max(1, n) })} />
+              {!noRest && <Num label={s.restFloat ? '之後慢跑（秒）' : '之後休息（秒）'} min="0" step="5" value={s.restSec} onChange={(n) => setStep(i, { restSec: n }, true)} />}
+              <div className="space-y-1">
+                <span className="block text-muted">用什麼算強度</span>
                 <IntensitySelect value={s.mode || block.intensityMode} onChange={(mode) => setStep(i, { mode })} />
               </div>
-              {[['lowPct', '強度下限 (%)'], ['highPct', '強度上限 (%)']].map(([key, text]) => (
-                <label key={key} className="space-y-1">
-                  <span className="block text-muted">{text}</span>
-                  <input type="number" value={s[key]} onChange={(e) => setStep(i, { [key]: num(e) })} className={FIELD} />
-                </label>
-              ))}
+              <PctRange low={s.lowPct} high={s.highPct} onChange={(v) => setStep(i, v)} />
             </div>
           </div>
         );

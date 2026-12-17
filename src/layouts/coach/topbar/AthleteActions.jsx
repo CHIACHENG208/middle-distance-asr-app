@@ -143,7 +143,7 @@ export default function AthleteActions({ onOpenQuickJump }) {
               className="flex w-full items-center gap-2 px-3 py-2 text-left font-medium hover:bg-paper"
             >
               <FileCheck2 className="h-3.5 w-3.5 text-muted" />
-              手錶匯入檢核表
+              手錶匯入檢查表
             </button>
             <div className="my-1 border-t border-line" />
             <button

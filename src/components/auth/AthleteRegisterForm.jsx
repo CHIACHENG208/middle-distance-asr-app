@@ -13,7 +13,7 @@ export default function AthleteRegisterForm({
   return (
     <form onSubmit={onSubmit} className="space-y-3 text-sm">
       <div className="text-xs font-bold text-muted">
-        建立新選手個人檔案（將同步寫入球隊雲端名單）
+        建立新選手個人檔案（會加進球隊名單）
       </div>
 
       <div className="grid grid-cols-2 gap-2">

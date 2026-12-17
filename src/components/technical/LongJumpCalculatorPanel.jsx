@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy, Save, Zap } from 'lucide-react';
 import {
@@ -33,7 +34,7 @@ function LongJumpRunwayCadSvg({ plan }) {
   return (
     <div className="field-sheet p-3.5 space-y-2.5 num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.625rem] uppercase tracking-widest text-muted">
-        <span>18-STEP RUNWAY BLUEPRINT // START → MARK (14) → BOARD (18)</span>
+        <span>18 步助跑圖：起點 → 第 14 步標記 → 起跳板</span>
         <span className="text-ink font-bold">
           TOTAL {plan.fullDistance.toFixed(2)}m · COACHES CHECK {plan.coachesCheckFromBoard.toFixed(2)}m
         </span>
@@ -229,8 +230,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[160px]">
               <label className="block font-bold text-ink mb-1">目標跳遠距離 (m)</label>
-              <input
-                type="number"
+              <NumberInput
                 step="0.05"
                 min="3.50"
                 max="9.00"
@@ -288,7 +288,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-bold text-ink text-sm">
               <Zap className="w-4 h-4 text-track" />
-              <span>Fly 10m 飛躍跑潛力反查（連動系統 30m 飛躍 MSS）</span>
+              <span>用 10m 飛躍跑估跳遠距離</span>
             </div>
             {athleteMss > 4 && (
               <button
@@ -304,8 +304,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1">
               <span className="font-bold text-ink">Fly 10m 秒數 (s)</span>
-              <input
-                type="number"
+              <NumberInput
                 step="0.01"
                 min="0.80"
                 max="1.80"
@@ -328,7 +327,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           {mssPotential && (
             <div className="p-2.5 rounded-xs bg-paper border-l-4 border-ink text-xs space-y-1">
               <div className="font-mono font-bold text-ink">
-                系統既有基準連動：{athlete?.name} MSS {mssPotential.mss} m/s ≈ Fly 10 {mssPotential.estFly10}s
+                依現有測驗：{athlete?.name} MSS {mssPotential.mss} m/s ≈ Fly 10 {mssPotential.estFly10}s
                 {mssPotential.actualLjMeters ? ` · 對比跳遠 ${mssPotential.actualLjMeters}m` : ''}
               </div>
               <div className="text-muted">{mssPotential.diagnosticNote}</div>
@@ -342,15 +341,15 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               <div className="grid grid-cols-3 gap-2">
                 <label className="space-y-0.5">
                   <span className="text-[0.625rem] text-muted">身高 (cm)</span>
-                  <input type="number" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
+                  <NumberInput value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[0.625rem] text-muted">觸地時間 (s)</span>
-                  <input type="number" step="0.005" value={contactSec} onChange={(e) => setContactSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
+                  <NumberInput step="0.005" value={contactSec} onChange={(e) => setContactSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[0.625rem] text-muted">騰空時間 (s)</span>
-                  <input type="number" step="0.005" value={airSec} onChange={(e) => setAirSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
+                  <NumberInput step="0.005" value={airSec} onChange={(e) => setAirSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[0.6875rem] num-precision">
@@ -386,7 +385,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
             <h3 className="font-bold text-sm text-ink">
               第 1–18 步逐一步長與累計距離展開（級距 {plan.bracket} m）
             </h3>
-            <span className="font-mono text-[0.625rem] text-muted">單步陣列精確加總</span>
+            <span className="font-mono text-[0.625rem] text-muted">逐步加總</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse border border-line num-precision">

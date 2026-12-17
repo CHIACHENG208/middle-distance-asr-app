@@ -19,10 +19,10 @@ export const STRENGTH_ACTION_PRESETS = [
 export const BUILTIN_BLOCK_PRESETS = [
   {
     id: 'preset-ankle',
-    label: '足踝剛性活化 (8分)',
+    label: '腳踝彈跳熱身 (8分)',
     block: {
       type: 'plyo',
-      title: '足踝剛性活化',
+      title: '腳踝彈跳熱身',
       fatigueRule: 'reduce',
       items: [
         { id: 'pa1', name: 'Toe walk', sets: 3, value: 15, unit: 'm', wf: 1.0, restSec: 60, equip: '' },

@@ -156,7 +156,7 @@ export default function BatchTestingPage() {
 
     if (testType === 'rmClean') {
       if (/[xX×*]/.test(clean)) {
-        return { ok: false, error: '上搏禁止力竭反推 e1RM，請直接輸入技術完美 1–3RM 實重 (kg)' };
+        return { ok: false, error: '上搏不用公式估算，請直接輸入動作標準的 1–3 下重量 (kg)' };
       }
       const kg = Number(clean);
       if (!Number.isFinite(kg) || kg <= 0) return { ok: false, error: '請輸入有效公斤數' };
@@ -219,7 +219,7 @@ export default function BatchTestingPage() {
           ? `${h} cm（間隔 ${daysBetween} 天 · GV ${gv.gvCmPerYr} cm/yr${gv.isHighGrowth ? ' 高速生長!' : ''}）`
           : latestEarlier
             ? `${h} cm（距上次量測未滿 ${GV_MIN_DAYS} 天，暫不計算 GV）`
-            : `${h} cm（首次基線登錄，${GV_MIN_DAYS} 天後再量可計算 GV）`,
+            : `${h} cm（第一次登錄，${GV_MIN_DAYS} 天後再量可計算 GV）`,
         warning: gv?.warning || null,
         patchAthlete: (a) => ({ ...a, heightCm: h }),
       };
@@ -302,7 +302,7 @@ export default function BatchTestingPage() {
         });
       } else {
         showToast(
-          `已儲存 ${nextSnapshots.length} 筆測驗紀錄${blockedCount > 0 ? `（略過 ${blockedCount} 筆格式或閘門未通過）` : ''}`
+          `已儲存 ${nextSnapshots.length} 筆測驗紀錄${blockedCount > 0 ? `（略過 ${blockedCount} 筆格式或器材不符）` : ''}`
         );
       }
       setDraftValues({});
@@ -322,7 +322,7 @@ export default function BatchTestingPage() {
       <TrackMasthead
         kicker="測驗日登錄"
         title="測驗日批次登錄表"
-        subtitle="一次登錄全隊體能、爆發與身高測驗（內建 v3.0 器材閘門、Wathen 上限與 30m 飛躍校準）"
+        subtitle="一次登錄全隊的體能、爆發力和身高測驗"
         mark={testType === 'cmj3avg' ? 'jump' : testType === 'fly30m' ? 'sprint' : 'track'}
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">
@@ -521,7 +521,7 @@ export default function BatchTestingPage() {
                   <th className="px-3 py-2">座號 / 姓名</th>
                   <th className="px-3 py-2">組別</th>
                   <th className="px-3 py-2">輸入新測驗 ({activeMeta.unit})</th>
-                  <th className="px-3 py-2">即時換算／閘門狀態</th>
+                  <th className="px-3 py-2">換算結果</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">

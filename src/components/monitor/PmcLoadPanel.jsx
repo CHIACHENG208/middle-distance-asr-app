@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import { toNumberOrNull } from '../../utils/nullableNumber';
 import { formatLoadRatio } from '../../engine/core/loadUnification';
 import React, { useRef, useState } from 'react';
@@ -167,7 +168,7 @@ export default function PmcLoadPanel({
       <section className="field-sheet p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-editorial-title text-base font-bold text-ink">
-            雙軌體能與疲勞管理模型 (PMC)：CTL / ATL / TSB / ACWR
+            體能與疲勞走勢 (PMC)
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             {onChangeLoadMode && (
@@ -192,12 +193,12 @@ export default function PmcLoadPanel({
                       : 'text-muted hover:text-ink'
                   }`}
                 >
-                  純主觀 (sRPE-PMC)
+                  只用問卷
                 </button>
               </div>
             )}
             <span className="font-mono text-[0.6875rem] font-bold px-2.5 py-1 rounded-xs bg-paper border border-line text-muted">
-              {pmc.primaryLoadSource === 'HR' ? '⌚ 心率 TRIMP 主導' : '📝 sRPE 主觀負荷主導'}
+              {pmc.primaryLoadSource === 'HR' ? '目前以心率計算' : '目前以問卷計算'}
             </span>
           </div>
         </div>
@@ -231,7 +232,7 @@ export default function PmcLoadPanel({
           </div>
           <div className="col-span-2 sm:col-span-1 rounded-xs bg-ink text-white p-3">
             <div className="text-[0.6875rem] text-white/75">
-              {pmc.primaryLoadSource === 'HR' ? '最近單次 TRIMP' : '最近等效主觀負荷'}
+              {pmc.primaryLoadSource === 'HR' ? '最近單次 TRIMP' : '最近一次負荷'}
             </div>
             <div className="font-scoreboard text-2xl font-extrabold text-split mt-0.5">
               {pmc.latestEffectiveLoad ?? '—'}
@@ -318,7 +319,7 @@ export default function PmcLoadPanel({
           <div className="rounded-sm bg-paper border border-line p-3.5 space-y-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-bold text-ink">
-                三軌獨立 EWMA（7d / 28d）與青少年 PHV 負荷上限
+                近 7 天和近 28 天的負荷比較
               </div>
               <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line font-bold text-[0.6875rem]">
                 {[
@@ -368,11 +369,11 @@ export default function PmcLoadPanel({
                   </>
                 ) : ewmaTrack === 'sel' ? (
                   <>
-                    <div className="text-[0.625rem] font-mono text-white/70">距上次 ≥90% 高質衝刺</div>
+                    <div className="text-[0.625rem] font-mono text-white/70">距上次 ≥90% 全速衝刺</div>
                     <div className={`font-scoreboard text-xl font-bold ${daysSinceHighSprint >= 10 ? 'text-track' : 'text-split'}`}>
                       {daysSinceHighSprint != null ? `${daysSinceHighSprint} 天` : '待登錄'}
                     </div>
-                    <div className="text-[0.625rem] text-white/70">10–14天無極速亮去適應黃燈</div>
+                    <div className="text-[0.625rem] text-white/70">超過 10 天沒全速跑會提醒</div>
                   </>
                 ) : (
                   <>
@@ -422,23 +423,23 @@ export default function PmcLoadPanel({
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">距離 (km)</label>
-              <input type="number" step="0.1" min="0" value={logDistKm} onChange={(e) => setLogDistKm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput step="0.1" min="0" value={logDistKm} onChange={(e) => setLogDistKm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">時間 (分)</label>
-              <input type="number" min="1" value={logDur} onChange={(e) => setLogDur(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput min="1" value={logDur} onChange={(e) => setLogDur(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">平均心率</label>
-              <input type="number" min="60" max="220" value={logAvgHr} onChange={(e) => setLogAvgHr(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput min="60" max="220" value={logAvgHr} onChange={(e) => setLogAvgHr(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">CR-10 (0–10)</label>
-              <input type="number" min="0" max="10" value={logCr10} onChange={(e) => setLogCr10(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput min="0" max="10" value={logCr10} onChange={(e) => setLogCr10(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
             <div>
               <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">DOMS (1–5)</label>
-              <input type="number" min="1" max="5" value={logDoms} onChange={(e) => setLogDoms(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
+              <NumberInput min="1" max="5" value={logDoms} onChange={(e) => setLogDoms(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
             </div>
           </div>
 

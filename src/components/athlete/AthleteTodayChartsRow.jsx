@@ -150,10 +150,10 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
       <div className="field-sheet p-4 flex flex-col justify-between space-y-4 num-precision">
         <div className="flex items-center justify-between">
           <h2 className="text-xs sm:text-sm font-bold text-ink">
-            {hasWearableData ? '恢復通道與負荷平衡儀表' : '身心恢復與主觀負荷分佈'}
+            {hasWearableData ? '恢復與負荷' : '恢復與負荷（問卷）'}
           </h2>
           <span className="font-mono text-[0.6875rem] text-muted">
-            {hasWearableData ? '即時常模對照' : 'Hooper / sRPE 平權視角'}
+            {hasWearableData ? '和自己平常比' : '問卷與整堂課負荷'}
           </span>
         </div>
 
@@ -163,7 +163,7 @@ export default function AthleteTodayChartsRow({ fullPhysiology, ui, thresholds }
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-ink flex items-center gap-1">
                   <HeartPulse className="w-3.5 h-3.5 text-track" />
-                  晨間 HRV (SWC 常模)
+                  早上 HRV
                 </span>
                 <span className={`font-mono font-extrabold ${hrv.hrvStatus === 'red' ? 'text-track' : 'text-turf'}`}>
                   {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}

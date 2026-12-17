@@ -1,3 +1,4 @@
+import NumberInput from '../../components/common/NumberInput';
 import { useMemo, useState } from 'react';
 import { Calculator, Dumbbell, Save, ShieldAlert } from 'lucide-react';
 import {
@@ -48,8 +49,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <label className="space-y-1">
             <span className="font-bold text-ink">實舉重量 (kg)</span>
-            <input
-              type="number"
+            <NumberInput
               step="0.5"
               min="1"
               value={weight}
@@ -59,8 +59,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
           </label>
           <label className="space-y-1">
             <span className="font-bold text-ink">完成次數 (1–10 下)</span>
-            <input
-              type="number"
+            <NumberInput
               min="1"
               max="20"
               value={reps}
@@ -101,8 +100,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
           <div className="flex flex-wrap items-center gap-2">
             <Dumbbell className="h-4 w-4 text-track" />
             <span className="font-bold text-ink">基準 1RM (kg)：</span>
-            <input
-              type="number"
+            <NumberInput
               step="0.5"
               min="1"
               value={target1Rm}

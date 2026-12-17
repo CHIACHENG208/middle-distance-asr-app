@@ -1,3 +1,4 @@
+import NumberInput from '../../components/common/NumberInput';
 import { formatMark, markForPoints } from '../../engine/combinedEvents';
 
 // 模式二：目標總分 → 各項配分 → 每項最低需要的成績
@@ -25,9 +26,8 @@ export default function CombinedTargetTab({ division, target, alloc, handTiming,
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper p-4">
         <div className="flex flex-wrap items-center gap-2">
           <label className="text-xs font-bold text-ink" htmlFor="combined-target">目標總分</label>
-          <input
+          <NumberInput
             id="combined-target"
-            type="number"
             step="50"
             min="100"
             max="9000"
@@ -82,9 +82,8 @@ export default function CombinedTargetTab({ division, target, alloc, handTiming,
                   onChange={(ev) => onAllocChange(e.id, ev.target.value)}
                   className="hidden flex-1 accent-track sm:block"
                 />
-                <input
+                <NumberInput
                   aria-label={`${e.name} 配分`}
-                  type="number"
                   min="0"
                   max="1300"
                   value={pts}

@@ -76,10 +76,10 @@ export default function WeeklyAudiencePreview({
     return (
       <section className="field-sheet border-dashed p-8 text-center space-y-1.5">
         <div className="font-editorial-title text-sm font-bold text-ink">
-          步驟 3 個人配速／1RM 配重預覽
+          每個人的配速與重量
         </div>
         <p className="text-xs text-muted">
-          請先於步驟 1 勾選至少 1 位排課對象，此處將即時呈現該批選手的 200m / 400m 秒數或 1RM 目標公斤數對照。
+          先勾選手，這裡會列出每個人的秒數和重量。
         </p>
       </section>
     );
@@ -111,15 +111,12 @@ export default function WeeklyAudiencePreview({
     <section className="field-sheet overflow-hidden">
       <div className="no-print px-4 sm:px-5 py-3 bg-paper border-b border-line flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center justify-center w-6 h-6 rounded-xs bg-track text-white font-mono text-xs font-extrabold">
-            3
-          </span>
           <div>
             <h2 className="font-editorial-title text-sm font-bold text-ink">
-              即時對照所選選手群（{selectedAthletes.length} 人）配速與配重
+              看每個人的配速與重量（{selectedAthletes.length} 人）
             </h2>
             <p className="text-[0.6875rem] text-muted">
-              僅列出本次勾選對象，快速確認同一課表換算到各人身上的秒數與 1RM 公斤數
+              同一份課表，每個人的秒數和公斤數
             </p>
           </div>
         </div>
@@ -235,7 +232,7 @@ export default function WeeklyAudiencePreview({
                     className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-paper hover:bg-subtle font-bold text-ink"
                   >
                     <Edit3 className="w-3 h-3" />
-                    編輯基準
+                    編輯測驗數據
                   </button>
                 )}
               </div>

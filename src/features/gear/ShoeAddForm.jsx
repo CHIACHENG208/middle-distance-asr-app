@@ -1,3 +1,4 @@
+import NumberInput from '../../components/common/NumberInput';
 import { useState } from 'react';
 import { SHOE_KINDS, SHOE_NAME_MAX, suggestedMaxKm, validateNewShoe } from './gearModel';
 import { useCopy } from '../site-copy/useCopy';
@@ -70,8 +71,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
 
       <label className="block space-y-1">
         <span className="text-xs font-bold text-ink">{t('athlete.gear.lifeLabel')}</span>
-        <input
-          type="number"
+        <NumberInput
           inputMode="numeric"
           min="100"
           max="2000"

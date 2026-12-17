@@ -1,3 +1,4 @@
+import NumberInput from '../common/NumberInput';
 import React, { useState } from 'react';
 import { Thermometer } from 'lucide-react';
 import {
@@ -60,7 +61,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
                 溫濕度露點熱壓力與配速折減計算器
               </h3>
               <p className="text-xs text-muted">
-                依 Magnus 公式計算露點溫度，修正濕熱氣候下之閾值與長距離有氧配速
+                天氣濕熱時，算出配速該放慢多少
               </p>
             </div>
           </div>
@@ -68,8 +69,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
           <div className="grid grid-cols-3 gap-2.5 text-xs">
             <div>
               <label className="block text-[0.6875rem] font-semibold text-muted mb-1">氣溫 (°C)</label>
-              <input
-                type="number"
+              <NumberInput
                 step="0.5"
                 value={analytics.athlete.environment.tempC}
                 onChange={(e) =>
@@ -82,8 +82,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
             </div>
             <div>
               <label className="block text-[0.6875rem] font-semibold text-muted mb-1">相對濕度 (%)</label>
-              <input
-                type="number"
+              <NumberInput
                 min="10"
                 max="100"
                 value={analytics.athlete.environment.humidityPct}
@@ -135,7 +134,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
               Minetti (2002) 坡度等效配速計算器 (GAP)
             </h3>
             <p className="text-xs text-muted">
-              五次多項式代謝能量成本模型（適用 -25% 至 +25% 坡度）
+              坡度 -25% 到 +25% 都可以換算
             </p>
           </div>
 
@@ -225,7 +224,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
 
         <div className="p-3.5 rounded-xs bg-ink text-white flex flex-wrap items-center justify-between gap-3 tabular-nums">
           <div>
-            <div className="text-[0.6875rem] text-white/75">選定基準 VDOT</div>
+            <div className="text-[0.6875rem] text-white/75">選擇 VDOT</div>
             <div className="font-scoreboard text-3xl font-extrabold text-split">{activeVdotData?.vdot ?? '--'}</div>
           </div>
           <div className="text-xs text-white/90 space-y-0.5 font-mono">

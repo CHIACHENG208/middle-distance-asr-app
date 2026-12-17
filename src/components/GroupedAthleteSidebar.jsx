@@ -61,11 +61,11 @@ export default function GroupedAthleteSidebar({
   const toggleGroup = (id) => setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <div className="p-3 flex-1 flex flex-col min-h-[240px]">
+    <div className="p-3">
       {/* 標題與新增選手鈕 */}
       <div className="flex items-center justify-between mb-2">
         <span className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-white/55">
-          ROSTER ({filteredSnapshots.length})
+          選手 {filteredSnapshots.length}
         </span>
         <button
           type="button"
@@ -89,69 +89,18 @@ export default function GroupedAthleteSidebar({
         />
       </div>
 
-      {/* 年級快篩膠囊（國一 / 國二 / 國三 / 公開） */}
-      {availableGrades.length > 1 && (
-        <div className="flex flex-wrap gap-1 mb-1.5">
-          <button
-            type="button"
-            onClick={() => setActiveGradeFilter('all')}
-            className={`px-1.5 py-0.5 rounded-xs font-mono text-[0.625rem] font-bold transition ${
-              activeGradeFilter === 'all'
-                ? 'bg-track text-white'
-                : 'bg-white/10 text-white/65 hover:text-white'
-            }`}
-          >
-            全
-          </button>
-          {availableGrades.map((gr) => (
-            <button
-              key={gr}
-              type="button"
-              onClick={() => setActiveGradeFilter(gr)}
-              className={`px-1.5 py-0.5 rounded-xs font-mono text-[0.625rem] font-bold transition ${
-                activeGradeFilter === gr
-                  ? 'bg-track text-white'
-                  : 'bg-white/10 text-white/65 hover:text-white'
-              }`}
-            >
-              {gr}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* 組別快篩膠囊 */}
-      <div className="flex flex-wrap gap-1 mb-2.5">
-        <button
-          type="button"
-          onClick={() => setActiveGroupFilter('all')}
-          className={`px-2 py-0.5 rounded-xs text-[0.6875rem] font-bold transition ${
-            activeGroupFilter === 'all'
-              ? 'bg-white text-ink'
-              : 'bg-white/10 text-white/65 hover:text-white'
-          }`}
-        >
-          全部
-        </button>
-        {groups.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            onClick={() => setActiveGroupFilter(g.id)}
-            className={`px-2 py-0.5 rounded-xs text-[0.6875rem] font-bold transition ${
-              activeGroupFilter === g.id
-                ? 'bg-white text-ink'
-                : 'bg-white/10 text-white/65 hover:text-white'
-            }`}
-          >
-            {g.short_name}
-          </button>
+      <div className="mb-2 grid grid-cols-2 gap-1.5">
+        {[['組別', activeGroupFilter, setActiveGroupFilter, groups.map((g) => [g.id, g.short_name])], ['年級', activeGradeFilter, setActiveGradeFilter, availableGrades.map((g) => [g, g])]].map(([label, value, set, options]) => (
+          <select key={label} aria-label={label} value={value} onChange={(e) => set(e.target.value)} className="h-8 rounded-xs border border-white/15 bg-ink px-1.5 text-xs font-bold text-white">
+            <option value="all">全部{label}</option>
+            {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+          </select>
         ))}
       </div>
 
       {/* 可摺疊分組選手清單 */}
-      <div className="space-y-2 overflow-y-auto flex-1 pr-0.5">
-        {groupedList.map((group) => {
+      <div className="space-y-1.5">
+        {groupedList.filter((g) => g.members.length).map((group) => {
           const isClosed = Boolean(collapsed[group.id]);
           const badgeCls = GROUP_BADGE_DARK[group.color] || GROUP_BADGE_DARK.blue;
 
@@ -182,7 +131,7 @@ export default function GroupedAthleteSidebar({
               </button>
 
               {!isClosed && (
-                <div className="space-y-1 pl-1">
+                <div className="pl-1">
                   {group.members.length === 0 ? (
                     <div className="px-2.5 py-1.5 text-[0.6875rem] text-white/45">
                       尚無此組選手
@@ -198,7 +147,7 @@ export default function GroupedAthleteSidebar({
                           key={athlete.id}
                           type="button"
                           onClick={() => onSelectAthlete(athlete.id)}
-                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xs text-left text-xs transition ${
+                          className={`w-full flex items-center justify-between min-h-10 px-2 rounded-xs text-left text-xs transition lg:min-h-8 ${
                             active
                               ? 'bg-track/25 text-white border-l-2 border-l-track border border-track/60'
                               : 'hover:bg-white/10 text-white/80 border border-transparent'

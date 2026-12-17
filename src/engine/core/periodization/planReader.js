@@ -49,7 +49,7 @@ function itemsOfBlock(blk, workoutMap, groupIds) {
   if (workout) {
     const ids = blk.mode === 'workout' ? getWorkoutGroupIds(workout) : groupIds;
     const cut = blk.readiness === 'fatigued' ? 0.75 : 1;
-    return itemsFromBlocks(normalizeWorkoutToV2(workout).blocks, ids).map((o) => ({ ...o, dose: o.dose * cut, name: workout.name }));
+    return itemsFromBlocks(normalizeWorkoutToV2(workout).blocks, ids).map((o) => ({ ...o, dose: o.dose * cut, name: workout.name, ...(blk.mode === 'workout' ? { workoutId: workout.id } : {}) }));
   }
   if (blk.mode === 'workout' || ['warmup', 'cooldown'].includes(blk.category)) return [];
   const minutes = Number(blk.durationMin) || 0;
@@ -67,7 +67,7 @@ export function readWeek(plan, workoutMap, { groupIds = ['distance'], shift = 0 
   (plan?.days || []).forEach((d, day) => {
     (d.sessions || []).forEach((s, sessionIndex) => {
       const start = startOf(s);
-      slots.push({ day, sessionIndex, id: s.id, start, lenMin: Number(s.lenMin) || 60, at: hoursOfStart(day, start) + shift, auto: Boolean(s.auto) });
+      slots.push({ day, sessionIndex, id: s.id, start, lenMin: Number(s.lenMin) || 60, at: hoursOfStart(day, start) + shift, auto: Boolean(s.auto), hasCoachText: isCoachSession(s) });
       contents.push((s.blocks || []).flatMap((b) => itemsOfBlock(b, workoutMap, groupIds)));
     });
   });
@@ -89,7 +89,9 @@ function warmupFor(items, profile) {
 
 /** 算好的內容 → 一個時段的積木（熱身、主課、輔助、收操） */
 export function blocksFromItems(items, { profile, groupIds }) {
-  const main = items.map((o, i) => {
+  // 課表庫的課直接引用，之後在課表庫改了也會跟著更新
+  const fromLibrary = items[0]?.workoutId;
+  const main = fromLibrary ? [{ id: uid('blk'), category: 'main', mode: 'workout', workoutId: fromLibrary, readiness: 'normal' }] : items.map((o, i) => {
     const insight = analyzeSession(o.blocks, { groupIds });
     const support = ['strength', 'plyo', 'tech'].includes(o.quality);
     return {
@@ -131,6 +133,41 @@ export function mergeSlots(chosen, plan) {
     else slots.push({ day, start, lenMin, session });
   }));
   return slots.map((s) => ({ ...s, at: hoursOfStart(s.day, s.start) })).sort((a, b) => a.at - b.at);
+}
+
+/**
+ * 套用建議：changes 的每一項是「第 i 個時段改成 items（null 為清空）或搬來第 from 個時段的內容」。
+ * 搬動時熱身、備註、收操整堂一起走，時間留在原本的時段。
+ */
+export function applyChanges(plan, slots, changes, { profile, groupIds }) {
+  const sessionAt = (s) => (s.exists === false ? null : plan.days[s.day]?.sessions?.[s.sessionIndex] || null);
+  const byDay = new Map();
+  const listOf = (day) => {
+    if (!byDay.has(day)) byDay.set(day, (plan.days[day].sessions || []).map((session) => ({ session })));
+    return byDay.get(day);
+  };
+  for (const c of changes) {
+    const slot = slots[c.i];
+    const own = sessionAt(slot);
+    const blocks = c.from !== undefined ? sessionAt(slots[c.from])?.blocks || null : c.items?.length ? blocksFromItems(c.items, { profile, groupIds }) : null;
+    const list = listOf(slot.day);
+    const keep = c.from !== undefined && blocks && !isCoachSession({ auto: false, blocks }) ? null : blocks;
+    if (own) {
+      const entry = list.find((x) => x.session.id === own.id);
+      entry.next = keep ? { ...own, auto: false, blocks: keep } : null;
+      entry.changed = true;
+    } else if (keep) {
+      list.push({ changed: true, next: { id: uid('slot'), periodLabel: labelOfStart(slot.start), startTime: slot.start, lenMin: slot.lenMin, auto: false, blocks: keep } });
+    }
+  }
+  return {
+    ...plan,
+    days: plan.days.map((d, day) => {
+      if (!byDay.has(day)) return d;
+      const sessions = byDay.get(day).map((x) => (x.changed ? x.next : x.session)).filter(Boolean).sort((a, b) => startOf(a).localeCompare(startOf(b)));
+      return { ...d, sessionCount: sessions.length, sessions, restNote: sessions.length ? '' : '休息' };
+    }),
+  };
 }
 
 /** 把初版寫回週課表：鎖定的時段照舊，其餘換新；沒排到內容的時段不留空課 */

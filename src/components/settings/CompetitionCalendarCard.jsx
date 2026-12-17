@@ -3,7 +3,7 @@ import { Calendar, Flag, Plus, Trash2 } from 'lucide-react';
 import { getNextCompetition } from '../common/CompetitionCountdownBanner';
 
 /**
- * 賽季行事曆與大賽倒數管理卡（網站設定頁內嵌，同步驅動週課表 16 週大週期甘特圖）
+ * 賽季行事曆與大賽倒數管理卡（網站設定頁內嵌，同步驅動週課表的 16 週行程）
  */
 export default function CompetitionCalendarCard({ competitions = [], onSaveCompetitions }) {
   const [name, setName] = useState('');
@@ -43,10 +43,10 @@ export default function CompetitionCalendarCard({ competitions = [], onSaveCompe
           <Flag className="w-5 h-5 text-track" />
           <div>
             <h2 className="font-editorial-title text-sm font-bold text-ink">
-              賽季目標行事曆與大週期倒數基準
+              比賽行事曆
             </h2>
             <p className="text-xs text-muted">
-              設定全中運、市中運、青年盃等關鍵賽事；系統將自動展開週課表 16 週大週期甘特圖與賽前 2 週減量導引
+              填入全中運、市中運、青年盃等比賽，系統會倒推每週的階段和賽前減量
             </p>
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function CompetitionCalendarCard({ competitions = [], onSaveCompe
           value={priority}
           onChange={(e) => setPriority(e.target.value)}
           className="sm:col-span-1 h-9 px-1.5 rounded-xs border border-line bg-surface text-xs font-bold text-ink"
-          title="賽事等級（A級主賽優先作為大週期減量錨點）"
+          title="比賽等級（減量以 A 級比賽為準）"
         >
           <option value="A">A主賽</option>
           <option value="B">B調整</option>

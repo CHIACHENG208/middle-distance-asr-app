@@ -76,7 +76,7 @@ export function buildDailyAttendanceSummary(
 }
 
 /**
- * 今日回報與完訓點名板（一鍵複製未回報名單貼 LINE 催交）(P0-2 + P1-2)
+ * 今日回報與點名（一鍵複製未回報名單貼 LINE 催交）(P0-2 + P1-2)
  */
 export default function DailyAttendanceCard({
   teamSnapshots = [],
@@ -131,7 +131,7 @@ export default function DailyAttendanceCard({
         <div className="flex flex-wrap items-center gap-2">
           <ClipboardCheck className="w-4 h-4 text-track" />
           <h2 className="text-sm font-bold text-ink">
-            今日回報與完訓點名板（{summary.todayStr}）
+            今日回報與點名（{summary.todayStr}）
           </h2>
           <span className="px-2 py-0.5 rounded-xs bg-paper text-ink border border-line text-xs font-mono font-bold num-precision">
             日誌回報 {summary.checkedIn.length}/{summary.total} ({summary.checkinRatePct}%)

@@ -37,7 +37,7 @@ export default function TissueAdjustmentNotice({ athlete, workout }) {
           <li>總量約為原本的 {Math.round(plan.volumeMultiplier * 100)}%</li>
         )}
       </ul>
-      <div className="text-[0.6875rem] text-muted">誠實回報讓你練得聰明，不是被處罰。實際內容以教練與防護員現場指示為準。</div>
+      <div className="text-[0.6875rem] text-muted">照實回報不會被罰，課表才調得準。現場以教練和防護員說的為準。</div>
     </div>
   );
 }

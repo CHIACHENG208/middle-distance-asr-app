@@ -132,7 +132,7 @@ export function computeDistanceSegmentTarget(metrics, segment, athlete = null) {
   const pctMssHi = pctOrNull((vHi / mss) * 100);
 
   let repTargetLabel = '單趟目標';
-  let repTarget = '依體感穩定執行';
+  let repTarget = '照感覺穩定跑';
 
   if (unitType === 'time' && unitVal > 0) {
     const dLo = Math.round(vLo * unitVal);

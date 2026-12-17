@@ -264,7 +264,7 @@ export function simulatePmc(
   let tsbLabel = '理想訓練適應區';
   if (latest.tsb < -25) {
     tsbStatus = 'red';
-    tsbLabel = '深度超負荷警示 (<-25)';
+    tsbLabel = '太累了 (<-25)';
   } else if (latest.tsb < -12) {
     tsbStatus = 'amber';
     tsbLabel = '累積疲勞適應期';
@@ -593,7 +593,7 @@ export function calcSubjectiveLoad({ borg = null, cr10 = null, durationMin = nul
     domsLabel = '高度痠痛警戒 (4–5)：避免衝刺與增強式跳躍';
   } else if (doms === 3) {
     domsStatus = 'amber';
-    domsLabel = '中度痠痛 (3)：避免最大速度衝刺與跳躍，建議排酸恢復';
+    domsLabel = '中度痠痛 (3)：避免最大速度衝刺與跳躍，建議輕鬆跑恢復';
   }
 
   let srpeStatus = 'green';
@@ -721,7 +721,7 @@ export function computeReadinessScore(
   // 2. 靜息心率 RHR 飆升（最多扣 15 分）
   if (hrv.rhrDelta >= 5) {
     score -= 15;
-    factors.push({ key: 'RHR', delta: -15, note: `晨間心率較基準 +${hrv.rhrDelta} bpm` });
+    factors.push({ key: 'RHR', delta: -15, note: `早上心率比平常高 ${hrv.rhrDelta} bpm` });
   } else if (hrv.rhrDelta >= 3) {
     score -= 6;
     factors.push({ key: 'RHR', delta: -6, note: `晨間心率略升 +${hrv.rhrDelta} bpm` });
@@ -739,7 +739,7 @@ export function computeReadinessScore(
   // 4. TSB 深度疲勞（最多扣 15 分）
   if (isLoadReadable(pmc) && pmc.tsb < -25) {
     score -= 15;
-    factors.push({ key: 'TSB', delta: -15, note: `TSB ${pmc.tsb} 深度超負荷` });
+    factors.push({ key: 'TSB', delta: -15, note: `TSB ${pmc.tsb} 太累了` });
   } else if (isLoadReadable(pmc) && pmc.tsb < -15) {
     score -= 6;
     factors.push({ key: 'TSB', delta: -6, note: `TSB ${pmc.tsb} 累積疲勞` });
@@ -780,7 +780,7 @@ export function computeReadinessScore(
 
   let level = 'good';
   let suggestedReadiness = 'good';
-  let statusLabel = '狀態佳（可按標準或偏高強度執行）';
+  let statusLabel = '狀態佳（照課表練）';
 
   if (isAlert) {
     level = 'alert';
@@ -885,14 +885,14 @@ export function evaluateReadinessSignals({
     alerts.push({
       level: itemLevel('red'),
       source: 'RHR',
-      message: `晨間靜息心率 (${hrv.todayRhr} bpm) 較基準高 +${hrv.rhrDelta} bpm：留意睡眠、水分補充與全身疲勞恢復。`,
+      message: `晨間靜息心率 (${hrv.todayRhr} bpm) 比平常高 ${hrv.rhrDelta} bpm：留意睡眠、水分補充與全身疲勞恢復。`,
     });
   }
   if (subjective.hrBorgMismatch) {
     alerts.push({
       level: 'amber',
       source: 'Borg / HR',
-      message: `自覺強度偏高 (Borg ${subjective.borg}) 但平均心率偏低 (${subjective.avgHr} bpm)：留意中樞疲勞徵兆。`,
+      message: `自覺強度偏高 (Borg ${subjective.borg}) 但平均心率偏低 (${subjective.avgHr} bpm)：留意是不是太累了。`,
     });
   }
 
@@ -1147,13 +1147,13 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
         isHardOverride: true,
         overrideAction: orchestratedReadiness.overrideAction,
         verdictStatus: 'red',
-        verdictLabel: '骨骼／生長板紅旗硬覆寫：強制暫停衝擊並轉介評估',
+        verdictLabel: '骨頭或生長板有警訊：暫停跑跳，請專業人員評估',
         suggestedReadiness: 'fatigued',
         hasRed: true,
         alerts: [
           ...(orchestratedReadiness.localRedFlags?.hardTriggers || []).map((msg) => ({
             level: 'red',
-            source: '局部紅旗硬覆寫',
+            source: '疼痛警示',
             message: msg,
           })),
           ...(orchestratedReadiness.localRedFlags?.medicalDisclaimer

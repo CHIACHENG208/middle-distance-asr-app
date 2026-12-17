@@ -1,3 +1,4 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { Plus, Trash2 } from 'lucide-react';
 
 export default function TechBlockEditor({ block, onChange }) {
@@ -13,7 +14,7 @@ export default function TechBlockEditor({ block, onChange }) {
     <div className="space-y-2.5 text-xs num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="inline-flex items-center gap-1.5 font-bold text-ink">
-          <span>專項領域：</span>
+          <span>項目：</span>
           <select
             value={block.discipline || 'longJump'}
             onChange={(e) => patch({ discipline: e.target.value })}
@@ -33,7 +34,7 @@ export default function TechBlockEditor({ block, onChange }) {
             onChange={(e) => patch({ autoInjectTechMarks: e.target.checked })}
             className="h-3.5 w-3.5 accent-[#C83E2B]"
           />
-          選手端自動帶入個人場邊步點 (techMarks)
+          選手看得到自己的步點
         </label>
       </div>
 
@@ -46,27 +47,25 @@ export default function TechBlockEditor({ block, onChange }) {
                 value={it.name}
                 onChange={(e) => updateItem(idx, { name: e.target.value })}
                 placeholder="技術練習名稱（如：走欄／短助跑 6 步起跳）"
-                className="h-8 flex-1 min-w-[140px] rounded-xs border border-line bg-paper px-2 font-bold text-ink"
+                className="h-10 min-w-[11rem] max-w-sm flex-1 rounded-xs border border-line bg-paper px-2 font-bold text-ink"
               />
-              <input
-                type="number"
+              <NumberInput
                 min="1"
                 value={it.sets}
                 onChange={(e) => updateItem(idx, { sets: Math.max(1, Number(e.target.value) || 1) })}
-                className="h-8 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono font-bold text-ink"
+                className="h-10 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono font-bold text-ink"
               />
               <span className="text-muted">組×</span>
-              <input
-                type="number"
+              <NumberInput
                 min="1"
                 value={it.reps}
                 onChange={(e) => updateItem(idx, { reps: Math.max(1, Number(e.target.value) || 1) })}
-                className="h-8 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono text-ink"
+                className="h-10 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono text-ink"
               />
               <select
                 value={it.unit || 'reps'}
                 onChange={(e) => updateItem(idx, { unit: e.target.value })}
-                className="h-8 rounded-xs border border-line bg-paper px-1.5 text-ink"
+                className="h-10 rounded-xs border border-line bg-paper px-1.5 text-ink"
               >
                 <option value="reps">趟</option>
                 <option value="h">欄</option>
@@ -75,34 +74,34 @@ export default function TechBlockEditor({ block, onChange }) {
               <button
                 type="button"
                 onClick={() => patch({ items: items.filter((_, i) => i !== idx) })}
-                className="p-1 text-muted hover:text-track"
+                className="flex h-10 w-9 items-center justify-center text-muted hover:text-track"
                 aria-label="刪除技術項目"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid max-w-2xl grid-cols-3 gap-1.5">
               <input
                 type="text"
                 value={it.maleSpec || ''}
                 onChange={(e) => updateItem(idx, { maleSpec: e.target.value })}
                 placeholder="男規 (如 0.914m)"
-                className="h-7 rounded-xs border border-line bg-paper px-2 text-[0.6875rem] text-ink"
+                className="h-10 min-w-0 rounded-xs border border-line bg-paper px-2 text-ink"
               />
               <input
                 type="text"
                 value={it.femaleSpec || ''}
                 onChange={(e) => updateItem(idx, { femaleSpec: e.target.value })}
                 placeholder="女規 (如 0.762m)"
-                className="h-7 rounded-xs border border-line bg-paper px-2 text-[0.6875rem] text-ink"
+                className="h-10 min-w-0 rounded-xs border border-line bg-paper px-2 text-ink"
               />
               <input
                 type="text"
                 value={it.cue || ''}
                 onChange={(e) => updateItem(idx, { cue: e.target.value })}
-                placeholder="技術要點 Cue"
-                className="h-7 rounded-xs border border-line bg-paper px-2 text-[0.6875rem] text-ink"
+                placeholder="提醒"
+                className="h-10 min-w-0 rounded-xs border border-line bg-paper px-2 text-ink"
               />
             </div>
           </div>

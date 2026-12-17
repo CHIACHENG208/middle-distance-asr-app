@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { plainWording } from '../../../../data/workoutWording';
+import { ALL_DEFAULT_WORKOUTS } from '../../../../data/defaultWorkouts';
 import { EXERCISES, addExercises, pick } from '../../../../data/exerciseLibrary';
 import { JUMP_WORKOUT_MOVES } from '../../../../data/jumpWorkoutMoves';
 import { JUMP_WORKOUTS } from '../../../../data/jumpWorkouts';
@@ -9,8 +11,10 @@ import { buildWeeklyTemplate, normalizeWeeklyPlan } from '../../../../data/defau
 import { analyzeSession } from '../../sessionInsight';
 import { LIMITS, PHASES, PROFILE_IDS, REFERENCE_WEEKS } from '../periodRules';
 import { DEFAULT_SLOTS, defaultWeights, normalizePeriodSettings, rebalance, sumOf } from '../periodSettings';
-import { draftWeek, evaluate, hoursOfStart, suggestFor, weekTarget, contextOf } from '../weekPlanner';
-import { isCoachSession, mergeSlots, readWeek, writeDraft } from '../planReader';
+import { draftWeek, evaluate, hoursOfStart, weekTarget, contextOf } from '../weekPlanner';
+import { applyChanges, isCoachSession, mergeSlots, readWeek, writeDraft } from '../planReader';
+import { optionsFor } from '../sessionFactory';
+import { boardOf, fixFor, isBasicLevel, libraryItems, nextSteps, swapOptions } from '../suggestions';
 import { fracOf, groupIdsFor, historyOf, phaseForWeek, previousSheets, weekInPhaseOf } from '../periodContext';
 
 const timed = (slots) => slots.map((s) => ({ ...s, at: hoursOfStart(s.day, s.start) })).sort((a, b) => a.at - b.at);
@@ -34,7 +38,10 @@ describe('動作庫', () => {
   it('原課表不動，單一動作版另外新增', () => {
     const list = mergeBuiltinWorkouts(JUMP_WORKOUTS);
     for (const w of JUMP_WORKOUTS) {
-      expect(list.find((x) => x.id === w.id)).toBe(w);
+      const shown = list.find((x) => x.id === w.id);
+      // 只換說明文字；組數、次數、動作與強度一律不變
+      expect(shown.segments.map(({ label: _label, ...s }) => s)).toEqual(w.segments.map(({ label: _label, ...s }) => s));
+      expect(shown.structure.standardText).toBe(w.structure.standardText);
       expect(normalizeWorkoutToV2(w).blocks.flatMap((b) => b.items || []).some((it) => it.exerciseId)).toBe(false);
     }
     for (const id of Object.keys(JUMP_WORKOUT_MOVES)) {
@@ -69,6 +76,22 @@ describe('短跑、跳遠、跳高課表', () => {
   });
 });
 
+// 堆疊名詞、看不懂的說法；新增課表時不要再出現
+const JARGON = /神經徵召|傳導效率|剛性|代償|輸出品質|最大化|高質|無縫|固化|雕塑|鞏固|拉升|誘發|預載|閉環|賦能|力矩|經濟性|粒線體|幫浦|MCT|SEP|SEM|PAP|RSI|TUT|CNS/;
+describe('課表說明用白話', () => {
+  it('所有內建課表的名稱與說明沒有術語堆疊', () => {
+    for (const w of mergeBuiltinWorkouts(ALL_DEFAULT_WORKOUTS)) {
+      const text = [w.benefits, w.cues, w.mistakes, w.lactateRef, w.name, w.structure?.restText].join(' ');
+      expect(text, w.code).not.toMatch(JARGON);
+    }
+  });
+  it('教練自己寫的說明照原樣；系統以前自動塞的句子不顯示', () => {
+    const mine = { ...JUMP_WORKOUTS[0], cues: '我自己寫的提醒', name: '我改的名字' };
+    expect(plainWording(mine)).toMatchObject({ cues: '我自己寫的提醒', name: '我改的名字' });
+    expect(plainWording({ id: 'custom-1', benefits: '提升專項體能與目標控制能力。', cues: '膝蓋抬高' })).toMatchObject({ benefits: '', cues: '膝蓋抬高' });
+  });
+});
+
 describe('比重設定', () => {
   it('預設值合計都是 100', () => {
     for (const p of PROFILE_IDS) for (const { id } of PHASES) expect(sumOf(defaultWeights(p, id))).toBe(100);
@@ -98,7 +121,7 @@ describe('比重設定', () => {
 });
 
 describe('整週排課', () => {
-  it('隨機項目、階段、時段：沒有間隔衝突，硬課不超過上限，時間放得下', () => {
+  it('隨機項目、階段、時段：沒有間隔衝突，高強度課不超過上限，時間放得下', () => {
     for (let n = 0; n < 400; n += 1) {
       const slots = DEFAULT_SLOTS.filter(() => rnd() > 0.3).map((s) => ({ ...s, lenMin: [45, 60, 90, 120][Math.floor(rnd() * 4)] }));
       if (!slots.length) continue;
@@ -142,14 +165,14 @@ describe('整週排課', () => {
     expect(r.plan[2]).toBe(locked[2]);
     expect(r.issues).toEqual([]);
   });
-  it('上週六的硬課會擋住這週一早上的硬課', () => {
+  it('上週六的高強度課會擋住這週一早上的高強度課', () => {
     const fixed = [{ o: { type: 'sprint_endurance', dose: 1, minutes: 25, hours: 72 }, at: hoursOfStart(5, '14:00') - 168 }];
     const s = setup({ history: { fixed, recent: new Set() } });
     expect(draftWeek(s).issues).toEqual([]);
     const speed = [{ type: 'acceleration', dose: 1, minutes: 12, hours: 48 }];
     expect(evaluate([speed], s.slots.slice(0, 1), s.env.target, contextOf(s.env)).issues).toHaveLength(1);
   });
-  it('比賽週：量降、沒有肌力與跳躍、賽前 48 小時沒有硬課', () => {
+  it('比賽週：量降、沒有肌力與跳躍、賽前 48 小時沒有高強度課', () => {
     for (const profile of PROFILE_IDS) {
       const raceAt = 5 * 24 + 8;
       const s = setup({ profile, phase: 'COMP', weekInPhase: 4, weeksToMeet: 0, raceAt, slots: DEFAULT_SLOTS.filter((x) => x.day < 5) });
@@ -163,18 +186,113 @@ describe('整週排課', () => {
     expect(types('SPP')).toContain('lactate_tolerance');
     expect(types('COMP')).toContain('lactate_production');
   });
-  it('替代建議不會製造新的衝突，而且彼此不同', () => {
-    const s = setup({ phase: 'SPP' });
-    const r = draftWeek(s);
-    s.slots.forEach((_, i) => {
-      const list = suggestFor(i, { ...s, plan: r.plan });
-      expect(list.length).toBeLessThanOrEqual(3);
-      for (const x of list) {
-        const next = evaluate(r.plan.map((p, k) => (k === i ? x.item : p)), s.slots, s.env.target, contextOf(s.env));
-        expect(next.issues).toEqual([]);
-        expect(next.key).toBeLessThanOrEqual(4);
+});
+
+describe('排課建議', () => {
+  const workouts = mergeBuiltinWorkouts([]);
+  const full = (over = {}, basic = false) => {
+    const s = setup(over);
+    s.env.basic = basic;
+    s.env.library = libraryItems(workouts, { profile: s.env.profile, phase: s.env.phase, basic });
+    return s;
+  };
+  const after = (st, changes) => {
+    const next = st.contents.slice();
+    for (const c of changes) next[c.i] = c.from !== undefined ? st.contents[c.from] : c.items || [];
+    return evaluate(next, st.slots, st.env.target, contextOf(st.env));
+  };
+
+  it('換課：不製造新的衝突、不超過上限、方向不同，也會列出課表庫的課', () => {
+    let fromLibrary = 0;
+    for (const profile of ['s100', 's400', 'm1500', 'horizontal', 'vertical', 'h400']) for (const phase of ['GPP', 'SPP']) {
+      const s = full({ profile, phase });
+      const st = { slots: s.slots, env: s.env, contents: draftWeek(s).plan.map((p) => p || []) };
+      s.slots.forEach((_, i) => {
+        const { system, library } = swapOptions(i, st);
+        expect(new Set(system.map((o) => o.items.map((x) => x.quality).join())).size).toBe(system.length);
+        fromLibrary += library.length;
+        for (const o of [...system, ...library]) {
+          const r = after(st, o.changes);
+          expect(r.issues).toEqual([]);
+          expect(r.key).toBeLessThanOrEqual(4);
+        }
+      });
+    }
+    expect(fromLibrary).toBeGreaterThan(20);
+  });
+
+  it('從空白開始照「接下來」一堂一堂排，最後接近自動排的進度', () => {
+    for (const profile of ['s100', 'm800', 'horizontal']) {
+      const s = full({ profile });
+      const st = { slots: s.slots, env: s.env, contents: s.slots.map(() => []) };
+      for (let n = 0; n < 12; n += 1) {
+        const [first] = nextSteps(st, 3);
+        if (!first) break;
+        expect(st.contents[first.i]).toEqual([]);
+        st.contents[first.i] = first.items;
       }
-    });
+      const r = evaluate(st.contents, st.slots, st.env.target, contextOf(st.env));
+      expect(r.issues).toEqual([]);
+      expect(Math.max(...Object.keys(st.env.target).map((q) => st.env.target[q] - (r.got[q] || 0)))).toBeLessThan(1.1);
+    }
+  });
+
+  it('間隔不夠、高強度太多時，給得出真的能解決的改法', () => {
+    const s = full({ phase: 'SPP' });
+    const speed = optionsFor('speed_endurance', { profile: 's100', phase: 'SPP', maxMin: 40 })[0];
+    const st = { slots: s.slots, env: s.env, contents: s.slots.map((_, i) => ([2, 3].includes(i) ? [speed] : [])) };
+    const now = evaluate(st.contents, st.slots, st.env.target, contextOf(st.env));
+    expect(now.issues.length).toBeGreaterThan(0);
+    const fix = fixFor({ kind: 'gap', slots: [2, 3] }, st);
+    expect(after(st, fix.changes).issues.length).toBeLessThan(now.issues.length);
+    expect(fix.text).toContain('移到'); // 先換時間，不先刪課
+
+    const many = { ...st, env: { ...st.env, keyCap: 2 }, contents: s.slots.map((_, i) => ([0, 3, 7].includes(i) ? [speed] : [])) };
+    const cut = fixFor({ kind: 'key' }, many);
+    expect(after(many, cut.changes).key).toBe(2);
+  });
+
+  it('跳高的課不會推薦給短跑和跳遠', () => {
+    const names = (profile) => libraryItems(workouts, { profile, phase: 'SPP' }).map((x) => x[0].workoutId);
+    expect(names('vertical').some((id) => /h\d/.test(id))).toBe(true);
+    expect(names('horizontal').some((id) => /-?h0\d$/.test(id))).toBe(false);
+    expect(names('s100').some((id) => /-?[hl]0\d$/.test(id))).toBe(false);
+  });
+
+  it('初學重訓不排上搏、硬舉與 %1RM，依年級自動判斷', () => {
+    for (const profile of PROFILE_IDS) for (const { id: phase } of PHASES) for (const weekInPhase of [1, 2, 4, 6, 9]) {
+      for (const type of ['strength', 'plyo']) for (const o of optionsFor(type, { profile, phase, weekInPhase, maxMin: 40, basic: true })) {
+        for (const it of o.blocks.flatMap((b) => b.items)) {
+          expect(it.name).not.toMatch(/上搏|高拉|硬舉|1\/4 蹲|下落跳|單腳 Pogo/);
+          expect(it.loadMode === 'pct_1rm').toBe(false);
+        }
+      }
+    }
+    const grades = (...g) => g.map((grade) => ({ grade }));
+    expect(isBasicLevel('auto', grades('國一', '國二', '國三'))).toBe(true);
+    expect(isBasicLevel('auto', grades('國三', '國三', '國一'))).toBe(false);
+    expect(isBasicLevel('trained', grades('國一'))).toBe(false);
+  });
+
+  it('套用建議只動指定的時段，對調時整堂內容一起走', () => {
+    const plan = normalizeWeeklyPlan(buildWeeklyTemplate('gpp_pyramidal'));
+    const map = new Map(workouts.map((w) => [w.id, w]));
+    const board = boardOf(readWeek(plan, map), DEFAULT_SLOTS);
+    const filled = board.slots.map((s, i) => i).filter((i) => board.contents[i].length);
+    const [a, b] = filled;
+    const next = applyChanges(plan, board.slots, [{ i: a, from: b }, { i: b, from: a }], { profile: 'm1500', groupIds: ['distance'] });
+    const blocks = (p, s) => p.days[s.day].sessions.find((x) => x.id === s.id).blocks;
+    expect(blocks(next, board.slots[a])).toEqual(blocks(plan, board.slots[b]));
+    expect(blocks(next, board.slots[b])).toEqual(blocks(plan, board.slots[a]));
+    plan.days.forEach((d, i) => { if (![board.slots[a].day, board.slots[b].day].includes(i)) expect(next.days[i]).toBe(d); });
+
+    const free = board.slots.findIndex((s) => !s.exists);
+    if (free >= 0) {
+      const moved = applyChanges(plan, board.slots, [{ i: a, from: free }, { i: free, from: a }], { profile: 'm1500', groupIds: ['distance'] });
+      const count = (p) => p.days.reduce((n, d) => n + d.sessions.length, 0);
+      expect(count(moved)).toBe(count(plan));
+      expect(moved.days.every((d) => d.sessionCount === d.sessions.length)).toBe(true);
+    }
   });
 });
 

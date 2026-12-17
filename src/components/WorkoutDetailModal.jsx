@@ -107,7 +107,7 @@ export default function WorkoutDetailModal({
               onClick={() => setViewTab('single')}
               className={`px-3 py-1 rounded-xs ${viewTab === 'single' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
             >
-              單人處方明細
+              個人配速與重量
             </button>
             <button
               type="button"
@@ -273,12 +273,14 @@ export default function WorkoutDetailModal({
             ))}
           </div>
 
-          {/* 訓練效益、執行要點、注意事項與恢復時間 */}
+          {/* 練什麼、怎麼做、注意事項與恢復時間 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            {workout.benefits && (
             <div className="p-3.5 rounded-xs bg-turf-tint/60 border border-turf/30">
-              <div className="text-xs font-bold text-turf mb-1">訓練效益</div>
+              <div className="text-xs font-bold text-turf mb-1">練什麼</div>
               <p className="text-ink leading-relaxed text-xs sm:text-sm">{workout.benefits}</p>
             </div>
+            )}
             <div className="p-3.5 rounded-xs bg-sand-tint/70 border border-sand/35">
               <div className="text-xs font-bold text-sand mb-1">
                 建議恢復時間（{metrics.effectiveLabel}）
@@ -288,21 +290,25 @@ export default function WorkoutDetailModal({
                 耐力型：{workout.recoveryHours.endurance}｜速度型：{workout.recoveryHours.speed}
               </p>
             </div>
+            {workout.cues && (
             <div className="p-3.5 rounded-xs bg-paper border border-line">
-              <div className="text-xs font-bold text-ink mb-1">執行要點</div>
+              <div className="text-xs font-bold text-ink mb-1">怎麼做</div>
               <p className="text-muted leading-relaxed text-xs sm:text-sm">{workout.cues}</p>
             </div>
+            )}
+            {workout.mistakes && (
             <div className="p-3.5 rounded-xs bg-track-tint/60 border border-track/30">
               <div className="text-xs font-bold text-track mb-1">注意事項</div>
               <p className="text-ink leading-relaxed text-xs sm:text-sm">{workout.mistakes}</p>
             </div>
+            )}
           </div>
 
           {profileTips.length > 0 && (
             <div className="p-3.5 rounded-xs bg-paper border-l-4 border-l-ink border border-line space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
                 <Info className="w-4 h-4 text-track" />
-                選手輪廓評估
+                選手類型
               </div>
               {profileTips.map((tip, i) => (
                 <p key={i} className="text-xs text-muted leading-relaxed">

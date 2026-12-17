@@ -218,14 +218,14 @@ export default function WorkoutManagerPage() {
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 font-bold text-ink">
               <FileCheck2 className="w-3.5 h-3.5 text-track shrink-0" />
-              <span>手錶匯入檢核狀態</span>
+              <span>手錶匯入檢查</span>
             </div>
             <div className="text-[0.6875rem] text-muted mt-0.5 truncate">
               {reportForCurrent
-                ? `最近檢核 ${count} 筆檔案（${reportForCurrent.dateRange}）`
+                ? `最近檢查 ${count} 筆檔案（${reportForCurrent.dateRange}）`
                 : currentAthlete?.lastGarminSyncAt
                   ? `上次同步：${formatTaipeiDateTime(currentAthlete.lastGarminSyncAt, { withSeconds: false, shortDate: true })}`
-                  : '尚未執行手錶同步檢核'}
+                  : '尚未執行手錶同步檢查'}
             </div>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -295,7 +295,7 @@ export default function WorkoutManagerPage() {
           <div>
             <div className="flex items-center gap-1.5 font-bold text-ink">
               <HeartPulse className="w-3.5 h-3.5 text-track" />
-              <span>HRV 個人平均通道</span>
+              <span>HRV 個人範圍</span>
             </div>
             <div className="font-mono text-[0.6875rem] text-muted mt-0.5">
               今日{' '}
@@ -310,7 +310,7 @@ export default function WorkoutManagerPage() {
             </div>
           </div>
           <span className="font-mono text-[0.625rem] px-2 py-0.5 rounded-xs bg-paper border border-line text-muted font-bold shrink-0">
-            {hrv.useAutoPersonal ? `近${hrv.sampleCount}筆` : '預設通道'}
+            {hrv.useAutoPersonal ? `近${hrv.sampleCount}筆` : '預設範圍'}
           </span>
         </div>
       );
@@ -416,7 +416,7 @@ export default function WorkoutManagerPage() {
     <div className="space-y-4">
       <TrackMasthead
         kicker={`課表總覽 · ${currentGroup?.short_name || '全隊'}`}
-        title={`課表庫與個人負荷換算（${currentAthlete?.name || '選手'}）`}
+        title={`課表庫（${currentAthlete?.name || '選手'}）`}
         subtitle={`共 ${visibleWorkouts.length} 組課表`}
         mark={activeGroupId === 'jumps' ? 'jump' : activeGroupId === 'sprint' ? 'sprint' : 'track'}
         rightSlot={
@@ -652,7 +652,7 @@ export default function WorkoutManagerPage() {
           <div className="flex items-center gap-2 text-sand font-bold">
             <BatteryCharging className="w-4 h-4 text-sand shrink-0" />
             <span>
-              偏疲勞減量調節已啟用：自動下修訓練組數 20–30%，高神經與高乳酸課表已標示負荷警示。
+              減量中：組數自動減 20–30%，衝刺和很痠的課會特別標示。
             </span>
           </div>
           <button

@@ -1,397 +1,287 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, CalendarCheck, CalendarRange, Gauge, ListChecks, Send, Users, X } from 'lucide-react';
+import { PROFILE_LABELS, PHASES } from '../engine/core/periodization/periodRules';
 import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
-import {
-  buildSheetPayloadFromTemplate,
-  createWeeklySheet,
-  detectAssignmentConflicts,
-  findPreviousWeekSheetForAthletes,
-  getAthleteIdsForSheet,
-  getWeekStartMonday,
-} from '../utils/weeklySheetsEngine';
-import WeeklyTargetSelector from './weekly/WeeklyTargetSelector';
-import WeeklySheetList from './weekly/WeeklySheetList';
-import WeeklyDayEditor from './weekly/WeeklyDayEditor';
-import WeeklyAudiencePreview from './weekly/WeeklyAudiencePreview';
-import SeasonMacrocycleBanner from './weekly/SeasonMacrocycleBanner';
-import { TrackMasthead } from './ui/TrackPrimitives';
-import { usePeriodPlanner } from '../features/periodization/usePeriodPlanner';
-import PeriodSetupCard from '../features/periodization/PeriodSetupCard';
-import AdvisorPanel from '../features/periodization/AdvisorPanel';
+import { buildSheetPayloadFromTemplate, createWeeklySheet, detectAssignmentConflicts, findPreviousWeekSheetForAthletes, getAssignmentsForWeek, getWeekStartMonday } from '../utils/weeklySheetsEngine';
+import { eventProfileOf } from '../engine/core/eventIndicators';
 import { resolvePlanWorkout } from '../features/workouts/planBlocks';
+import { usePeriodPlanner } from '../features/periodization/usePeriodPlanner';
+import { planIsEmpty, usePlanDraft } from '../features/weekly-board/usePlanDraft';
+import AthletePanel from '../features/weekly-board/AthletePanel';
+import BottomSheet from '../features/weekly-board/BottomSheet';
+import PeriodPanel from '../features/weekly-board/PeriodPanel';
+import SuggestPanel from '../features/weekly-board/SuggestPanel';
+import WeekBoard from '../features/weekly-board/WeekBoard';
+import WeekHeader from '../features/weekly-board/WeekHeader';
+import WeekProgress from '../features/weekly-board/WeekProgress';
+import WeeklyAudiencePreview from './weekly/WeeklyAudiencePreview';
 
+const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id));
+
+/** 排週課表。電腦：左邊固定選單、右邊一週總表；手機：底部工具列，點了從下方拉起 */
 export default function WeeklyPlannerPage({
-  weekStart: propWeekStart,
-  onChangeWeekStart,
-  trainingGroups = [],
-  athletes = [],
-  workouts = [],
-  weeklySheets = [],
-  weeklyAssignments = [],
-  competitions = [],
-  onSaveSheetAndAssignments,
-  onDeleteSheet,
-  onSplitAthlete,
-  onOpenNewAthlete,
-  onOpenEditAthlete,
-  onOpenWorkoutDetail,
-  onOpenCreateCustomWorkout,
-  onGoAnalytics,
-  onGoSettings,
-  appConfig = null,
-  onUpdateConfig,
-  onSaveWorkout,
-  showToast,
+  weekStart: propWeekStart, onChangeWeekStart, trainingGroups = [], athletes = [], workouts = [], weeklySheets = [], weeklyAssignments = [], competitions = [],
+  onSaveSheetAndAssignments, onDeleteSheet, onSplitAthlete, onOpenNewAthlete, onOpenEditAthlete, onOpenWorkoutDetail, onOpenCreateCustomWorkout, onGoAnalytics, onGoSettings,
+  appConfig = null, onUpdateConfig, onSaveWorkout, showToast,
 }) {
-  const [activeDayIdx, setActiveDayIdx] = useState(0);
-  const [localWeekStart, setLocalWeekStart] = useState(() => getWeekStartMonday());
-  const weekStart = propWeekStart || localWeekStart;
-  const setWeekStart = onChangeWeekStart || setLocalWeekStart;
+  const [localWeek, setLocalWeek] = useState(() => getWeekStartMonday());
+  const weekStart = propWeekStart || localWeek;
+  const setWeekStart = onChangeWeekStart || setLocalWeek;
+  const draft = usePlanDraft({ weekStart, sheets: weeklySheets, assignments: weeklyAssignments });
+  const { plan, setPlan, athleteIds, setAthleteIds, isNew, sheetId, weekSheets, dirty } = draft;
 
-  const weekSheets = useMemo(
-    () => weeklySheets.filter((s) => s.weekStart === weekStart),
-    [weeklySheets, weekStart]
-  );
+  const [tab, setTab] = useState(() => (draft.athleteIds.length ? 'suggest' : 'athletes')); // 電腦左側
+  const [sheet, setSheet] = useState(null); // 手機底部面板
+  const [view, setView] = useState('board');
+  const [conflictNames, setConflictNames] = useState(null);
+  const [publishing, setPublishing] = useState(false);
 
-  const [activeSheetId, setActiveSheetId] = useState(null);
-  const [isCreatingNew, setIsCreatingNew] = useState(false);
-  const [selectedAthleteIds, setSelectedAthleteIds] = useState([]);
-  const [draftPlan, setDraftPlan] = useState(() => buildSheetPayloadFromTemplate('clean_empty'));
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  const [conflictModal, setConflictModal] = useState(null); // { conflicts: [...] }
-
-  // 切換週次時，自動選中該週第一張課表（若該週尚無課表則進入新建草稿模式）
-  useEffect(() => {
-    const sheetsInWeek = weeklySheets.filter((s) => s.weekStart === weekStart);
-    if (sheetsInWeek.length > 0) {
-      const first = sheetsInWeek[0];
-      setActiveSheetId(first.id);
-      setIsCreatingNew(false);
-      setDraftPlan(normalizeWeeklyPlan(first.payload));
-      setSelectedAthleteIds(getAthleteIdsForSheet(weeklyAssignments, first.id, weekStart));
-      setHasUnsavedChanges(false);
-    } else {
-      setActiveSheetId(null);
-      setIsCreatingNew(true);
-      setDraftPlan(buildSheetPayloadFromTemplate('clean_empty'));
-      setSelectedAthleteIds([]);
-      setHasUnsavedChanges(false);
-    }
-    // 僅在切換週次時重設
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [weekStart]);
-
-  const selectedAthletes = useMemo(
-    () => athletes.filter((a) => selectedAthleteIds.includes(a.id)),
-    [athletes, selectedAthleteIds]
-  );
-
-  const conflicts = useMemo(
-    () =>
-      detectAssignmentConflicts(
-        weeklyAssignments,
-        weekSheets,
-        weekStart,
-        isCreatingNew ? null : activeSheetId,
-        selectedAthleteIds
-      ),
-    [weeklyAssignments, weekSheets, weekStart, isCreatingNew, activeSheetId, selectedAthleteIds]
-  );
-
-  const prevWeekSheet = useMemo(
-    () =>
-      findPreviousWeekSheetForAthletes(
-        weeklySheets,
-        weeklyAssignments,
-        weekStart,
-        selectedAthleteIds
-      ),
-    [weeklySheets, weeklyAssignments, weekStart, selectedAthleteIds]
-  );
-
-  const handleSelectExistingSheet = (sheet) => {
-    setActiveSheetId(sheet.id);
-    setIsCreatingNew(false);
-    setDraftPlan(normalizeWeeklyPlan(sheet.payload));
-    setSelectedAthleteIds(getAthleteIdsForSheet(weeklyAssignments, sheet.id, weekStart));
-    setHasUnsavedChanges(false);
-  };
-
-  const handleStartNewSheet = () => {
-    setActiveSheetId(null);
-    setIsCreatingNew(true);
-    // 保留目前未排課的人或維持使用者已勾選的人，讓流程零斷點
-    setDraftPlan({
-      ...buildSheetPayloadFromTemplate('clean_empty'),
-      title: '新週訓練課表',
-    });
-    setHasUnsavedChanges(true);
-    showToast?.('已開啟新課表草稿，請勾選對象並編排 7 天內容後發布');
-  };
-
-  const handleDraftChange = (nextPlan) => {
-    setDraftPlan(nextPlan);
-    setHasUnsavedChanges(true);
-  };
-
+  const picked = useMemo(() => athletes.filter((a) => athleteIds.includes(a.id)), [athletes, athleteIds]);
+  const assignedTo = useMemo(() => getAssignmentsForWeek(weeklyAssignments, weekStart), [weeklyAssignments, weekStart]);
+  const sheetTitles = useMemo(() => new Map(weekSheets.map((s) => [s.id, s.title])), [weekSheets]);
+  const prevWeekSheet = useMemo(() => findPreviousWeekSheetForAthletes(weeklySheets, weeklyAssignments, weekStart, athleteIds), [weeklySheets, weeklyAssignments, weekStart, athleteIds]);
   const planner = usePeriodPlanner({
-    weekStart,
-    plan: draftPlan,
-    athletes: selectedAthletes,
-    workouts,
-    sheets: weeklySheets,
-    assignments: weeklyAssignments,
-    competitions,
-    appConfig,
-    onChangePlan: handleDraftChange,
+    weekStart, plan, athletes: picked, workouts, sheets: weeklySheets, assignments: weeklyAssignments, competitions, appConfig,
+    savedPhase: isNew ? null : weekSheets.find((s) => s.id === sheetId)?.targetPhase, onChangePlan: setPlan,
   });
 
-  /** 把週課表裡組合好的一堂存進課表庫，之後可以重複選 */
-  const handleSaveContentAsWorkout = (blk) => {
-    const workout = resolvePlanWorkout(blk, null);
-    const phase = draftPlan.targetPhase || 'SPP';
-    onSaveWorkout?.({
-      ...workout,
-      id: `custom-${Date.now()}`,
-      code: String(workouts.length + 1).padStart(2, '0'),
-      phases: [phase],
-      groupIds: [...new Set(selectedAthletes.map((a) => a.groupId || 'distance'))],
-      group_ids: [...new Set(selectedAthletes.map((a) => a.groupId || 'distance'))],
-    });
+  // 底部有工具列，全站的提示條要往上讓
+  useEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty('--page-bar', '3.75rem');
+    return () => root.removeProperty('--page-bar');
+  }, []);
+
+  const empty = planIsEmpty(plan);
+  const phaseLabel = PHASES.find((p) => p.id === planner.phase).label;
+  const urgent = planner.notes.filter((n) => n.level === 3).length;
+  const show = (id) => {
+    setTab(id);
+    setSheet(id);
+    setView('board');
   };
 
-  const handleApplyTemplate = (templateId, label) => {
-    const nextPayload = buildSheetPayloadFromTemplate(templateId);
-    setDraftPlan(nextPayload);
-    setHasUnsavedChanges(true);
-    showToast?.(`已套用「${label}」至草稿`);
+  const startNew = () => {
+    if (isNew && !empty && !window.confirm('目前的新課表還沒發布，要清掉重新開始嗎？')) return;
+    const own = sheetId ? weeklyAssignments.filter((a) => a.sheetId === sheetId && a.weekStart === weekStart).map((a) => a.athleteId) : [];
+    // 已經先勾好別的選手就沿用；還是原課表那批人就清空，免得把人從原課表搬走
+    const keep = sameIds(own, athleteIds) ? [] : athleteIds;
+    const hasDraft = !isNew && draft.draftOf(null);
+    if (sheetId && keep.length) draft.releaseAthletes();
+    if (hasDraft) draft.openNew(keep);
+    else draft.resetNew(keep);
+    setView('board');
+    setTab(keep.length ? 'period' : 'athletes');
+    showToast?.(hasDraft ? '已打開上次還沒發布的新課表' : keep.length ? `新課表已開好，給勾選的 ${keep.length} 人` : '新課表已開好，先勾選手');
   };
-
-  const handleCopyPreviousWeek = (prevSheet) => {
-    // 內容沿用，階段與週次要依這一週重新算
-    const { periodization: _old, ...cloned } = JSON.parse(JSON.stringify(normalizeWeeklyPlan(prevSheet.payload)));
-    setDraftPlan({
-      ...cloned,
-      title: `${prevSheet.title}（延續微調）`,
-    });
-    setHasUnsavedChanges(true);
-    showToast?.(`已複製上週課表《${prevSheet.title}》，請檢視後發布`);
-  };
-
-  const executePublish = async () => {
-    const groupIds = Array.from(
-      new Set(selectedAthletes.map((a) => a.groupId || 'distance'))
-    );
-    const inferredGroupId = groupIds.length === 1 ? groupIds[0] : null;
-    const sheetPayload = createWeeklySheet({
-      id: isCreatingNew ? null : activeSheetId,
-      weekStart,
-      title: draftPlan.title?.trim() || '本週訓練課表',
-      groupId: inferredGroupId,
-      targetPhase: draftPlan.targetPhase || 'SPP',
-      phaseNote: draftPlan.phaseNote || '',
-      payload: draftPlan,
-    });
-
-    const saved = await onSaveSheetAndAssignments?.({
-      sheet: sheetPayload,
-      athleteIds: selectedAthleteIds,
-    });
-    if (saved) {
-      setActiveSheetId(saved.id);
-      setIsCreatingNew(false);
-      setHasUnsavedChanges(false);
-    }
-    setConflictModal(null);
-  };
-
-  const handlePublishClick = () => {
-    if (selectedAthleteIds.length === 0) {
-      showToast?.('請至少勾選 1 位選手作為排課對象', 'error');
+  const generate = () => {
+    if (!picked.length) {
+      show('athletes');
+      showToast?.('先勾選手，才知道要照哪個項目排');
       return;
     }
-    if (conflicts.length > 0) {
-      const athMap = new Map(athletes.map((a) => [a.id, a]));
-      setConflictModal({
-        conflicts: conflicts.map((c) => ({
-          ...c,
-          athleteName: athMap.get(c.athleteId)?.name || '選手',
-        })),
+    const { placed, lockedCount, empty: left } = planner.makeDraft();
+    setSheet(null);
+    setTab('suggest');
+    setView('board');
+    showToast?.(`已排好 ${placed} 堂${lockedCount ? `，保留你排的 ${lockedCount} 堂` : ''}${left ? `；${left} 個時段留空，量已足夠` : ''}`);
+  };
+  const applyTemplate = (id, label) => {
+    if (!empty && !window.confirm(`套用「${label}」會換掉目前的內容，可以按「復原」拿回來。要套用嗎？`)) return;
+    setPlan({ ...buildSheetPayloadFromTemplate(id), title: plan.title });
+    showToast?.(`已套用「${label}」`);
+  };
+  const copyPrevious = () => {
+    // 內容沿用，階段與週次依這一週重新算
+    const { periodization: _old, ...copied } = JSON.parse(JSON.stringify(normalizeWeeklyPlan(prevWeekSheet.payload)));
+    setPlan({ ...copied, title: prevWeekSheet.title });
+    showToast?.(`已複製上週《${prevWeekSheet.title}》`);
+  };
+  const saveContentAsWorkout = (blk) => {
+    const groupIds = [...new Set(picked.map((a) => a.groupId || 'distance'))];
+    onSaveWorkout?.({ ...resolvePlanWorkout(blk, null), id: `custom-${Date.now()}`, code: String(workouts.length + 1).padStart(2, '0'), phases: [plan.targetPhase || 'SPP'], groupIds, group_ids: groupIds });
+  };
+
+  const publish = async () => {
+    setConflictNames(null);
+    setPublishing(true);
+    const groupIds = [...new Set(picked.map((a) => a.groupId || 'distance'))];
+    const title = plan.title?.trim() || `${PROFILE_LABELS[planner.profile]} ${phaseLabel}第 ${planner.weekInPhase} 週`;
+    try {
+      const saved = await onSaveSheetAndAssignments?.({
+        sheet: createWeeklySheet({ id: sheetId, weekStart, title, groupId: groupIds.length === 1 ? groupIds[0] : null, targetPhase: plan.targetPhase || 'SPP', phaseNote: plan.phaseNote || '', payload: { ...plan, title } }),
+        athleteIds,
       });
+      if (saved) draft.markSaved(saved, athleteIds);
+    } finally {
+      setPublishing(false);
+    }
+  };
+  const tryPublish = () => {
+    if (!picked.length) {
+      show('athletes');
+      showToast?.('請至少勾 1 位選手', 'error');
       return;
     }
-    executePublish();
+    const moved = detectAssignmentConflicts(weeklyAssignments, weekSheets, weekStart, sheetId, athleteIds);
+    if (moved.length) setConflictNames(moved.map((c) => ({ ...c, name: athletes.find((a) => a.id === c.athleteId)?.name || '選手' })));
+    else publish();
   };
-
-  const handleSplitSingleAthlete = async (sheetId, athleteId) => {
-    const newSheet = await onSplitAthlete?.(sheetId, athleteId);
-    if (newSheet) {
-      setActiveSheetId(newSheet.id);
-      setIsCreatingNew(false);
-      setDraftPlan(normalizeWeeklyPlan(newSheet.payload));
-      setSelectedAthleteIds([athleteId]);
-      setHasUnsavedChanges(false);
-    }
+  const splitAthlete = async (athleteId) => {
+    if (dirty && !window.confirm('這份還有沒發布的修改，單獨排會用已發布的內容。要繼續嗎？')) return;
+    const created = await onSplitAthlete?.(sheetId, athleteId);
+    if (created) draft.markSaved(created, [athleteId]);
+    setSheet(null);
   };
-
-  const handleDeleteExistingSheet = async (sheetId) => {
+  const deleteSheet = async () => {
+    const current = weekSheets.find((s) => s.id === sheetId);
+    if (!current || !window.confirm(`確定刪除《${current.title}》嗎？這份上的 ${athleteIds.length} 位選手會變成還沒排課。`)) return;
     await onDeleteSheet?.(sheetId);
-    if (activeSheetId === sheetId) {
-      const remaining = weekSheets.filter((s) => s.id !== sheetId);
-      if (remaining.length > 0) {
-        handleSelectExistingSheet(remaining[0]);
-      } else {
-        handleStartNewSheet();
-      }
-    }
+    const next = weekSheets.find((s) => s.id !== sheetId);
+    if (next) draft.openSheet(next);
+    else draft.resetNew();
   };
+
+  /** 從進度圖點一組：勾那組還沒排的人；正在看已發布的課表就另開一份，不動到原本的人 */
+  const pickUnassigned = (ids) => {
+    if (!isNew) {
+      if (draft.draftOf(null)) draft.openNew(ids);
+      else draft.resetNew(ids);
+    } else setAthleteIds(ids);
+    setView('board');
+    setTab('period');
+    showToast?.(`已勾選還沒排的 ${ids.length} 人`);
+  };
+  const onKeepProfile = () => {
+    const keep = picked.filter((a) => eventProfileOf(a.mainEvent)?.id === planner.profile).map((a) => a.id);
+    setAthleteIds(keep);
+    showToast?.(`這份只留 ${PROFILE_LABELS[planner.profile]} ${keep.length} 人`);
+  };
+  const panels = {
+    athletes: { title: '選手', body: <AthletePanel groups={trainingGroups} athletes={athletes} selectedIds={athleteIds} onChange={setAthleteIds} assignedTo={assignedTo} sheetTitles={sheetTitles} activeSheetId={sheetId} onSplit={splitAthlete} onOpenNewAthlete={onOpenNewAthlete} /> },
+    period: {
+      title: '週期',
+      body: (
+        <PeriodPanel
+          planner={planner} weekStart={weekStart} competitions={competitions} onSelectWeek={setWeekStart} onGoSettings={onGoSettings} onKeepProfile={onKeepProfile} showToast={showToast}
+          onSaveSettings={(next) => onUpdateConfig?.({ period_settings: next }, { silent: true })}
+          onAddMeet={(meet) => onUpdateConfig?.({ competitions: [...competitions, { id: `meet-${Date.now()}`, location: '', priority: 'A', ...meet }].sort((a, b) => String(a.date).localeCompare(String(b.date))) })}
+        />
+      ),
+    },
+    suggest: { title: '建議', body: <SuggestPanel planner={planner} onOpenAthlete={onOpenEditAthlete} /> },
+  };
+  const autoLabel = planner.hasContent ? '重排，保留固定的' : '自動排一週';
+  const autoButton = (cls) => <button type="button" onClick={generate} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs border border-ink bg-surface px-3 font-bold text-ink ${cls}`}><CalendarCheck className="h-4 w-4" />{autoLabel}</button>;
+  const publishLabel = publishing ? '發布中' : !isNew && !dirty ? '已發布' : `發布給 ${picked.length} 人`;
+  const publishOff = publishing || empty || (!isNew && !dirty);
+  const badge = { athletes: picked.length || null, suggest: urgent || null };
 
   return (
-    <div className="space-y-4">
-      <TrackMasthead
-        kicker={`WEEKLY DISPATCH // WEEK OF ${weekStart}`}
-        title="週課表編排與多選指派"
-        subtitle="四步動線：選週次與對象 → 編排 7 天課表 → 對照個人配速／配重 → 發布與週中同步／拆出微調"
-        mark="track"
-      />
+    <div className="space-y-3 text-xs">
+      <div className="items-start gap-3 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
+        {/* 電腦：固定在左邊 */}
+        <aside aria-label="排課選單" className="no-print sticky top-0 hidden lg:block">
+          <div className="field-sheet flex h-[calc(100dvh-6rem)] flex-col overflow-hidden">
+            <div role="tablist" className="flex shrink-0 border-b border-line bg-paper">
+              {Object.entries(panels).map(([id, p]) => (
+                <button key={id} type="button" role="tab" data-guide={id} aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 flex-1 border-b-2 font-bold ${tab === id ? 'border-track bg-surface text-ink' : 'border-transparent text-muted'}`}>
+                  {p.title}{badge[id] ? <span className={`ml-1 rounded-xs px-1 font-mono ${id === 'suggest' ? 'bg-track text-white' : 'bg-subtle text-ink'}`}>{badge[id]}</span> : null}
+                </button>
+              ))}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">{panels[tab].body}</div>
+            <div className="grid shrink-0 gap-2 border-t border-line bg-paper p-3">
+              <div data-guide="auto" className="grid">{autoButton('w-full')}</div>
+              <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white hover:bg-track-dark disabled:opacity-40"><Send className="h-4 w-4" />{publishLabel}</button>
+            </div>
+          </div>
+        </aside>
 
-      {/* 模組 5：年度／學期大週期甘特圖與賽前 2 週減量導引 */}
-      <SeasonMacrocycleBanner
-        weekStart={weekStart}
-        competitions={competitions}
-        onSelectWeekStart={setWeekStart}
-        onGoSettings={onGoSettings}
-      />
+        <div className="min-w-0 space-y-3">
+          <WeekHeader
+            weekStart={weekStart} onChangeWeek={setWeekStart} draft={draft} assignments={weeklyAssignments} prevWeekSheet={prevWeekSheet}
+            onNew={startNew} onTemplate={applyTemplate} onCopyPrevious={copyPrevious} onDelete={deleteSheet} onDiscard={draft.discard}
+          />
+          <WeekProgress
+            planner={planner} plan={plan} picked={picked} published={!isNew && !dirty} groups={trainingGroups} athletes={athletes} assignedTo={assignedTo} assignments={weeklyAssignments} weekStart={weekStart}
+            onWeek={setWeekStart} onPick={pickUnassigned}
+            onStep={(id) => (id === 'publish' ? !publishOff && tryPublish() : id === 'board' ? setView('board') : show(id))}
+          />
+          <div className="no-print flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <div role="tablist" className="hidden rounded-xs border border-line bg-surface p-0.5 lg:flex">
+              {[['board', '一週課表'], ['people', '每個人的配速與重量']].map(([id, label]) => <button key={id} type="button" role="tab" data-guide={id === 'people' ? 'people' : undefined} aria-selected={view === id} onClick={() => setView(id)} className={`min-h-9 rounded-xs px-3 font-bold ${view === id ? 'bg-ink text-white' : 'text-muted'}`}>{label}</button>)}
+            </div>
+            <p className="text-muted">
+              <button type="button" onClick={() => show('athletes')} className="min-h-9 font-bold text-ink underline decoration-line underline-offset-4">{picked.length ? `${picked.length} 人` : '還沒選選手'}</button>
+              {' · '}
+              <button type="button" onClick={() => show('period')} className="min-h-9 font-bold text-ink underline decoration-line underline-offset-4">{PROFILE_LABELS[planner.profile]} {phaseLabel}第 {planner.weekInPhase} 週</button>
+              {planner.hasContent && <> · 高強度課 {planner.review.key}/{planner.env.keyCap}</>}
+            </p>
+          </div>
 
-      {/* 步驟 1：週次切換 ＋ 全隊已排／未排總覽 ＋ 任意多選／組別快選對象 */}
-      <WeeklyTargetSelector
-        weekStart={weekStart}
-        onChangeWeekStart={setWeekStart}
-        trainingGroups={trainingGroups}
-        athletes={athletes}
-        weekSheets={weekSheets}
-        assignments={weeklyAssignments}
-        activeSheetId={isCreatingNew ? null : activeSheetId}
-        selectedAthleteIds={selectedAthleteIds}
-        onChangeSelectedAthleteIds={(ids) => {
-          setSelectedAthleteIds(ids);
-          setHasUnsavedChanges(true);
-        }}
-        onCreateNewSheet={handleStartNewSheet}
-        onOpenNewAthlete={onOpenNewAthlete}
-      />
-
-      {/* 本週已建立課表切換列 ＋ 單人拆出獨立微調 */}
-      <WeeklySheetList
-        weekStart={weekStart}
-        weekSheets={weekSheets}
-        assignments={weeklyAssignments}
-        athletes={athletes}
-        activeSheetId={activeSheetId}
-        isCreatingNew={isCreatingNew}
-        onSelectSheet={handleSelectExistingSheet}
-        onCreateNewSheet={handleStartNewSheet}
-        onDeleteSheet={handleDeleteExistingSheet}
-        onSplitAthlete={handleSplitSingleAthlete}
-      />
-
-      <PeriodSetupCard
-        key={`${weekStart}-${activeSheetId || 'new'}`}
-        planner={planner}
-        athleteCount={selectedAthletes.length}
-        hasSessions={planner.hasContent}
-        onSaveSettings={(next) => onUpdateConfig?.({ period_settings: next }, { silent: true })}
-        onAddMeet={(meet) =>
-          onUpdateConfig?.({
-            competitions: [...competitions, { id: `meet-${Date.now()}`, location: '', priority: 'A', ...meet }].sort((a, b) => String(a.date).localeCompare(String(b.date))),
-          })
-        }
-        showToast={showToast}
-      />
-
-      <div className={planner.read.slots.length ? 'grid grid-cols-1 items-start gap-4 lg:grid-cols-[18.5rem_minmax(0,1fr)]' : ''}>
-      <AdvisorPanel planner={planner} activeDay={activeDayIdx} onSelectDay={setActiveDayIdx} />
-      {/* 步驟 2 + 步驟 4：為已勾選對象編排 7 天課表與發布 */}
-      <WeeklyDayEditor
-        draftPlan={draftPlan}
-        onChangeDraftPlan={handleDraftChange}
-        selectedAthletes={selectedAthletes}
-        workouts={workouts}
-        prevWeekSheet={prevWeekSheet}
-        hasUnsavedChanges={hasUnsavedChanges}
-        conflictCount={conflicts.length}
-        onApplyTemplate={handleApplyTemplate}
-        onCopyPreviousWeek={handleCopyPreviousWeek}
-        onPublish={handlePublishClick}
-        onOpenCreateCustomWorkout={onOpenCreateCustomWorkout}
-        onSaveWorkout={handleSaveContentAsWorkout}
-        activeDayIdx={activeDayIdx}
-        onChangeActiveDay={setActiveDayIdx}
-      />
+          {view === 'people' ? (
+            <WeeklyAudiencePreview draftPlan={plan} selectedAthletes={picked} workouts={workouts} onOpenWorkoutDetail={onOpenWorkoutDetail} onOpenEditAthlete={onOpenEditAthlete} onGoAnalytics={onGoAnalytics} showToast={showToast} />
+          ) : (
+            <>
+              {empty && (
+                <div className="field-sheet space-y-3 p-4">
+                  <h2 className="text-sm font-bold text-ink">{picked.length ? `給 ${picked.length} 人的新課表，怎麼開始？` : '先選這份課表給誰'}</h2>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {picked.length
+                      ? <button type="button" onClick={generate} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white"><CalendarCheck className="h-4 w-4" />自動排一週</button>
+                      : <button type="button" onClick={() => show('athletes')} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white"><Users className="h-4 w-4" />選選手</button>}
+                    {prevWeekSheet && <button type="button" onClick={copyPrevious} className="min-h-12 rounded-xs border border-ink bg-surface px-3 font-bold text-ink">複製上週《{prevWeekSheet.title}》</button>}
+                  </div>
+                  <p className="leading-relaxed text-muted">也可以直接點下面任何一個時段，一堂一堂排。範本在上面的「⋯」。</p>
+                </div>
+              )}
+              <WeekBoard key={`${weekStart}-${sheetId || 'new'}`} planner={planner} plan={plan} weekStart={weekStart} athletes={picked} workouts={workouts} onChangePlan={setPlan} onOpenCreateCustomWorkout={onOpenCreateCustomWorkout} onSaveWorkout={saveContentAsWorkout} showToast={showToast} />
+            </>
+          )}
+        </div>
       </div>
 
-      {/* 步驟 3：即時對照所選選手群個人配速／1RM 配重 */}
-      <WeeklyAudiencePreview
-        draftPlan={draftPlan}
-        selectedAthletes={selectedAthletes}
-        workouts={workouts}
-        onOpenWorkoutDetail={onOpenWorkoutDetail}
-        onOpenEditAthlete={onOpenEditAthlete}
-        onGoAnalytics={onGoAnalytics}
-        showToast={showToast}
-      />
-
-      {/* 步驟 4 覆蓋提醒防呆彈窗 */}
-      {conflictModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/65 p-4">
-          <div className="w-full max-w-md field-sheet overflow-hidden">
-            <div className="track-lane-bar" />
-            <div className="px-5 py-3.5 bg-ink text-white flex items-center justify-between">
-              <div className="flex items-center gap-2 font-bold text-sm">
-                <AlertTriangle className="w-4 h-4 text-split" />
-                <span>覆蓋既有週課表確認提醒</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setConflictModal(null)}
-                className="p-1 rounded-xs hover:bg-white/15"
-              >
-                <X className="w-4 h-4" />
+      {/* 手機：固定在底部，拇指按得到 */}
+      <nav aria-label="排課工具列" className="no-print fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-surface pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
+        <div className="grid grid-cols-[1fr_1fr_1fr_1fr_5.5rem]">
+          {[['athletes', '選手', Users], ['period', '週期', CalendarRange], ['suggest', '建議', ListChecks], ['people', '配速', Gauge]].map(([id, label, Icon]) => {
+            const on = id === 'people' ? view === 'people' : false;
+            return (
+              <button key={id} type="button" data-guide={id} aria-pressed={on} onClick={() => (id === 'people' ? setView((v) => (v === 'people' ? 'board' : 'people')) : show(id))} className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 font-bold ${on ? 'bg-ink text-white' : 'text-ink'}`}>
+                <Icon className="h-4 w-4" />{on ? '回課表' : label}
+                {badge[id] ? <span className={`absolute right-1.5 top-1 rounded-xs px-1 font-mono text-[0.625rem] ${id === 'suggest' ? 'bg-track text-white' : 'bg-subtle text-ink'}`}>{badge[id]}</span> : null}
               </button>
+            );
+          })}
+          <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className="flex min-h-14 flex-col items-center justify-center gap-0.5 bg-track font-bold text-white disabled:bg-subtle disabled:text-muted"><Send className="h-4 w-4" />{!isNew && !dirty ? '已發布' : '發布'}</button>
+        </div>
+      </nav>
+      {sheet && (
+        <BottomSheet
+          title={panels[sheet].title} onClose={() => setSheet(null)}
+          footer={sheet === 'athletes'
+            ? <button type="button" onClick={() => setSheet(null)} className="min-h-11 w-full rounded-xs bg-ink font-bold text-white">{picked.length ? `選好了，${picked.length} 人` : '關閉'}</button>
+            : autoButton('w-full')}
+        >
+          {panels[sheet].body}
+        </BottomSheet>
+      )}
+
+      {conflictNames && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/65 p-4" role="dialog" aria-modal="true" aria-label="選手已有其他課表">
+          <div className="field-sheet flex max-h-[85dvh] w-full max-w-md flex-col overflow-hidden">
+            <div className="flex items-center justify-between bg-ink pl-4 pr-1 text-sm font-bold text-white">
+              <span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-split" />{conflictNames.length} 人這週已經有課表</span>
+              <button type="button" aria-label="關閉" onClick={() => setConflictNames(null)} className="flex h-12 w-12 items-center justify-center"><X className="h-4 w-4" /></button>
             </div>
-
-            <div className="p-5 space-y-3 text-xs text-muted leading-relaxed bg-surface">
-              <p className="font-semibold text-ink">
-                以下選手本週已歸屬其他課表。每位選手同一週僅會生效一份課表，確定要改指派至
-                <strong className="text-track">
-                  《{draftPlan.title || '本週訓練課表'}》
-                </strong>
-                嗎？
-              </p>
-              <ul className="space-y-1.5 bg-sand-tint border border-sand/40 rounded-xs p-3">
-                {conflictModal.conflicts.map((c) => (
-                  <li key={c.athleteId} className="font-bold text-sand">
-                    • {c.athleteName} 本週已歸屬《{c.currentSheetTitle}》
-                  </li>
-                ))}
-              </ul>
+            <div className="space-y-3 overflow-y-auto p-4 leading-relaxed text-ink">
+              <p>一個人一週只會用一份。發布後，下面的人會從原本的課表移到這份：</p>
+              <ul className="space-y-1 rounded-xs border border-sand/40 bg-sand-tint p-3 font-bold text-sand">{conflictNames.map((c) => <li key={c.athleteId}>{c.name}（{c.currentSheetTitle}）</li>)}</ul>
             </div>
-
-            <div className="px-5 py-3 bg-paper border-t border-line flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConflictModal(null)}
-                className="px-3.5 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
-              >
-                先返回調整勾選
-              </button>
-              <button
-                type="button"
-                onClick={executePublish}
-                className="px-4 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
-              >
-                確認改指派並發布
-              </button>
+            <div className="flex gap-2 border-t border-line bg-paper p-3">
+              <button type="button" onClick={() => { setAthleteIds(athleteIds.filter((id) => !conflictNames.some((c) => c.athleteId === id))); setConflictNames(null); }} className="min-h-11 flex-1 rounded-xs border border-line bg-surface px-2 font-bold text-ink">不動他們，取消勾選</button>
+              <button type="button" onClick={publish} className="min-h-11 flex-1 rounded-xs bg-track px-2 font-bold text-white">移過來並發布</button>
             </div>
           </div>
         </div>

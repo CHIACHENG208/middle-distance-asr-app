@@ -16,31 +16,24 @@ export default function SidebarNav({ collapsedView, onNavigate }) {
   });
 
   return (
-    <nav aria-label="教練功能選單" className="shrink-0 space-y-3 border-b border-white/10 p-2">
-      {sections.map((section) => (
-        <div key={section.id} className="space-y-0.5">
-          {!collapsedView && (
-            <div className="px-3 pb-0.5 pt-1 font-mono text-[0.625rem] font-bold tracking-wider text-white/45">
-              {section.title}
-            </div>
-          )}
-          {section.items.map((item) => {
+    <nav aria-label="教練功能選單" className={`shrink-0 border-b border-white/10 p-2 ${collapsedView ? 'space-y-0.5' : 'grid grid-cols-2 gap-1'}`}>
+      {sections.flatMap((section) => section.items).map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
-                title={collapsedView ? item.label : undefined}
+                title={item.label}
                 onClick={() => onNavigate?.()}
                 className={({ isActive }) =>
                   `relative flex items-center rounded-xs text-xs font-medium transition ${
-                    collapsedView ? 'justify-center px-2 py-2.5' : 'justify-between px-3 py-2'
+                    collapsedView ? 'justify-center px-2 py-2.5' : 'min-h-10 justify-between px-2 lg:min-h-9'
                   } ${
                     isActive ? 'bg-track font-bold text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'
                   }`
                 }
               >
-                <span className="flex items-center gap-2.5 truncate">
+                <span className="flex min-w-0 items-center gap-2">
                   <Icon className="h-4 w-4 shrink-0" />
                   {!collapsedView && <span className="truncate">{item.label}</span>}
                 </span>
@@ -55,9 +48,7 @@ export default function SidebarNav({ collapsedView, onNavigate }) {
                 )}
               </NavLink>
             );
-          })}
-        </div>
-      ))}
+      })}
     </nav>
   );
 }

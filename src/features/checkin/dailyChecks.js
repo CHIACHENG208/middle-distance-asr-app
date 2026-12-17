@@ -1,7 +1,7 @@
 import { addDaysToDateKey, todayTaipei } from '../../utils/taipeiDate';
 
 /**
- * 每日身體檢核（daily_redflag_logs，每人每天一列）。
+ * 每日身體問卷（daily_redflag_logs，每人每天一列）。
  *
  * hooper_raw.timing 記錄四題是什麼時候答的：
  *   pre  練前問卷。只有這種能用來決定「今天」的課表。
@@ -73,7 +73,7 @@ export function toRow(check) {
 }
 
 /**
- * 把雲端的每日身體檢核掛到選手資料上（只放在記憶體，不會寫回 athletes 列）。
+ * 把雲端的每日身體問卷掛到選手資料上（只放在記憶體，不會寫回 athletes 列）。
  * - redflags：最近一次檢核勾選的警訊。7 天內沒有新的回報就繼續保留，不因隔天沒填就消失。
  * - todayCheck：今天的檢核；今天沒填就是 null。
  * - preChecks：今天以前的練前問卷，用來建立個人平常值。

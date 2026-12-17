@@ -170,7 +170,7 @@ export function AuthProvider({ children }) {
       setSession(null);
       setCoachProfile(null);
       if (idle) {
-        showToast('閒置逾 30 分鐘，系統已自動登出以保護全隊個資', 'error');
+        showToast('閒置逾 30 分鐘，系統已自動登出，保護大家的資料', 'error');
       }
     },
     [showToast]
@@ -304,7 +304,7 @@ export function AuthProvider({ children }) {
         }
         return next;
       });
-      showToast('已更新強密碼並解除強制改密鎖定');
+      showToast('密碼已更新');
       return true;
     },
     [showToast]

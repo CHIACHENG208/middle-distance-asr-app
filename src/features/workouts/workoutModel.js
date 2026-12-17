@@ -94,7 +94,7 @@ export function createEmptyBlock(type, { sprint = false } = {}) {
     return {
       id,
       type: 'plyo',
-      title: '增強式／足踝剛性',
+      title: '跳躍／腳踝彈性',
       fatigueRule: 'skip_on_red',
       items: [
         {
@@ -134,7 +134,7 @@ export function createEmptyBlock(type, { sprint = false } = {}) {
   };
 }
 
-/** 彙算整張多區塊課表的計畫負荷：跑量、高質衝刺、觸地數、PVL (WU)、預估分鐘、sRPE AU 與 PHV 預警 */
+/** 彙算整張多區塊課表的計畫負荷：跑量、全速衝刺、觸地數、PVL (WU)、預估分鐘、sRPE AU 與 PHV 預警 */
 export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 } = {}) {
   const blocks = Array.isArray(workout?.blocks) ? workout.blocks : [];
   let plannedKm = 0;

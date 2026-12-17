@@ -12,9 +12,9 @@ const TECH_HARD = /lj-(full|mid|short)|hj-(full|short)/;
 const JUMP_TECH = /^(lj|hj)-/;
 
 export const hoursOfStart = (day, start) => day * 24 + Number(start.slice(0, 2)) + Number(start.slice(3, 5)) / 60;
-const usable = (slot) => Math.max(0, slot.lenMin - LIMITS.warmupMin - LIMITS.cooldownMin);
+export const usable = (slot) => Math.max(0, slot.lenMin - LIMITS.warmupMin - LIMITS.cooldownMin);
 
-/** 接近全程助跑的跳遠、跳高衝擊大，和硬課一樣看待 */
+/** 接近全程助跑的跳遠、跳高衝擊大，和高強度課一樣看待 */
 export const isHardTech = (o) => o.type === 'tech' && (o.blocks || []).some((b) => (b.items || []).some((it) => TECH_HARD.test(it.exerciseId || '')));
 const isJumpTech = (o) => o.type === 'tech' && (o.blocks || []).some((b) => (b.items || []).some((it) => JUMP_TECH.test(it.exerciseId || '')));
 const isHardRun = (o) => o.hard ?? Boolean(QUALITIES[qualityOf(o.type)]?.hard);
@@ -135,7 +135,7 @@ export function evaluate(plan, slots, target, { keyCap = LIMITS.keyCapDefault, b
 export function menuFor(slot, env) {
   const maxMin = usable(slot);
   const types = Object.keys(env.target).flatMap((q) => QUALITIES[q].types).filter((x) => !['strength_heavy', 'circuit', 'intensive_tempo'].includes(x));
-  const singles = types.flatMap((type) => optionsFor(type, { profile: env.profile, phase: env.phase, weekInPhase: env.weekInPhase, frac: env.frac, maxMin }));
+  const singles = types.flatMap((type) => optionsFor(type, { profile: env.profile, phase: env.phase, weekInPhase: env.weekInPhase, frac: env.frac, maxMin, basic: env.basic }));
   const out = singles.map((o) => [o]);
   const distance = !SPRINT_PROFILES.has(env.profile);
   for (const a of singles) {
@@ -224,26 +224,3 @@ function improve(plan, { slots, env, context, locked, menu, baseIssues }) {
 }
 
 export const contextOf = (env) => ({ keyCap: env.keyCap, bonus: phaseBonus(env.profile, env.phase), recent: env.recent, light: env.light, fixed: env.fixed, raceAt: env.raceAt ?? null, fill: env.fill ?? 1 });
-
-const sameFamily = (a, b) => a.map((o) => o.quality).join() === b.map((o) => o.quality).join();
-
-/** 教練正在看的時段：其他都不動，換成每一種做法各算一次，挑出方向不同的幾種 */
-export function suggestFor(index, { plan, slots, env, count = 3 }) {
-  const context = contextOf(env);
-  const now = evaluate(plan.map((p, i) => (i === index ? null : p)), slots, env.target, context);
-  const current = (plan[index] || []).map((o) => o.key).join();
-  const ranked = menuFor(slots[index], env)
-    .filter((item) => item.map((o) => o.key).join() !== current)
-    .map((item) => {
-      const next = evaluate(plan.map((p, i) => (i === index ? item : p)), slots, env.target, context);
-      return { item, score: next.score, gain: next.score - now.score, added: next.issues.length - now.issues.length, key: next.key };
-    })
-    .filter((r) => r.added <= 0 && r.key <= Math.max(env.keyCap, now.key) && r.gain > 0)
-    .sort((a, b) => b.gain - a.gain);
-  const out = [];
-  for (const r of ranked) {
-    if (out.length >= count) break;
-    if (!out.some((o) => sameFamily(o.item, r.item))) out.push(r);
-  }
-  return out;
-}

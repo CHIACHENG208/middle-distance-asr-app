@@ -1,3 +1,4 @@
+import NumberInput from '../../../components/common/NumberInput';
 import { GovAccessibleField } from '../../../components/ui/TrackPrimitives';
 import { NO_MEDICAL_RECORD_PLACEHOLDER } from '../../../constants/legalTexts';
 import { CR10_VALUES, FIELD_CLASS, cr10Tone } from '../checkinConfig';
@@ -32,9 +33,8 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
 
       <div className="grid max-w-[540px] grid-cols-2 gap-4">
         <GovAccessibleField id="chk-dur" label={t('athlete.checkin.durationLabel')}>
-          <input
+          <NumberInput
             id="chk-dur"
-            type="number"
             inputMode="numeric"
             min="1"
             placeholder="例：60"
@@ -94,9 +94,8 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
         </GovAccessibleField>
         <div className="grid grid-cols-2 gap-4">
           <GovAccessibleField id="chk-dist" label={t('athlete.checkin.distanceLabel')} hint={t('athlete.checkin.distanceHint')}>
-            <input
+            <NumberInput
               id="chk-dist"
-              type="number"
               step="0.1"
               min="0"
               value={draft.distanceKm}
@@ -105,9 +104,8 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
             />
           </GovAccessibleField>
           <GovAccessibleField id="chk-hr" label={t('athlete.checkin.hrLabel')} hint={t('athlete.checkin.hrHint')}>
-            <input
+            <NumberInput
               id="chk-hr"
-              type="number"
               min="60"
               max="220"
               placeholder="無錶留空"
