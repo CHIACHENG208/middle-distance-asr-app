@@ -7,6 +7,7 @@ import HighJumpCalculatorPanel from '../../components/technical/HighJumpCalculat
 import LongJumpCalculatorPanel from '../../components/technical/LongJumpCalculatorPanel';
 import RmConversionTableTab from '../../features/technical/RmConversionTableTab';
 import { LIFT_DEFINITIONS } from '../../features/technical/rmTableModel';
+import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { fmtSpeedWithUnit } from '../../engine/core/baselineStatus';
 import CombinedEventsPanel from '../../features/combined/CombinedEventsPanel';
 
@@ -21,7 +22,7 @@ const TECH_TABS = [
   {
     id: 'highJump',
     label: '跳高弧線助跑',
-    desc: '4/6/8/10 步 J 型弧線 · Radius / Out / Back · 起跳偏移與常見錯誤',
+    desc: '用腳印算入彎點和起跑點 · 訓練步驟 · 高度參考表',
     icon: Compass,
     mark: 'jump',
   },
@@ -194,8 +195,7 @@ export default function TechnicalTrainingPage() {
               onClick={() => setActiveTab('highJump')}
               className="font-mono text-[0.6875rem] text-ink hover:text-track underline-offset-2 hover:underline"
             >
-              跳高：{savedMarks.highJump.steps}步 · R={savedMarks.highJump.radius}m / Out={savedMarks.highJump.out}m /
-              Back={Number(savedMarks.highJump.back).toFixed(2)}m
+              跳高：{highJumpMarkText(savedMarks.highJump)}
             </button>
           )}
           {savedMarks.longJump && (

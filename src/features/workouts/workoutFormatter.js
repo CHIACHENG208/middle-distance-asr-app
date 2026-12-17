@@ -2,6 +2,7 @@ import { computeAthleteMetrics } from '../../engine/physiology';
 import { calculateSegment } from '../../engine/paceCalculator';
 import { intensityUnit, isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
 import { formatSeconds as formatRest, isStepped, reduceRunBlock, runText, stepText, stepsOf } from '../../engine/core/runSteps';
+import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { restTextOf } from './workoutAdapter';
 import { resolveStrengthLoadLabel } from '../technical/rmTableModel';
 import { summarizeWorkoutPlan } from './workoutModel';
@@ -64,7 +65,7 @@ export function resolveTechMarkHint(block, athlete) {
     return `欄架第 ${marks.hurdle.heightLevel} 格 (${marks.hurdle.heightCm}cm)${sp}`;
   }
   if (block.discipline === 'highJump' && marks.highJump) {
-    return `跳高 ${marks.highJump.steps} 步 · R ${marks.highJump.radius}m / Out ${marks.highJump.out}m / Back ${Number(marks.highJump.back).toFixed(2)}m`;
+    return `跳高 ${highJumpMarkText(marks.highJump)}`;
   }
   if (block.discipline === 'longJump' && marks.longJump) {
     return `跳遠 18 步全長 ${Number(marks.longJump.fullDistance).toFixed(2)}m · MARK ${Number(marks.longJump.markDistanceFromStart).toFixed(2)}m`;
