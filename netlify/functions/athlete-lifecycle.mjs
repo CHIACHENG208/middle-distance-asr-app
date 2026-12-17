@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { z } from 'zod';
 import {
   assertCanAccessAthlete,
@@ -9,6 +10,7 @@ import {
 
 const reqSchema = z.object({
   action: z.enum([
+    'generate_claim_code',
     'reset_pin',
     'export_data',
     'anonymize',
@@ -16,6 +18,16 @@ const reqSchema = z.object({
   ]),
   athleteId: z.string().uuid(),
 });
+
+function generateClaimCode(length = 6) {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.randomBytes(length);
+  let code = '';
+  for (let i = 0; i < length; i += 1) {
+    code += alphabet[bytes[i] % alphabet.length];
+  }
+  return code;
+}
 
 export async function handler(event) {
   if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
@@ -68,6 +80,41 @@ export async function handler(event) {
 
   const actorRole = caller.kind === 'staff' ? caller.coach.role : 'athlete';
   const actorLabel = caller.kind === 'staff' ? caller.coach.username : `athlete:${athleteId}`;
+
+  // 1. 產生 6 碼一次性開通碼（24 小時有效）
+  if (action === 'generate_claim_code') {
+    const coach = caller.coach;
+    if (
+      coach.role !== 'super_admin' &&
+      !coach.permissions?.can_edit_athletes &&
+      !coach.permissions?.can_manage_consent
+    ) {
+      return jsonRes(403, { error: '帳號無配發開通碼權限' });
+    }
+
+    const claimCode = generateClaimCode(6);
+    const tokenHash = crypto.createHash('sha256').update(claimCode).digest('hex');
+    const expiresAt = new Date(Date.now() + 24 * 3600_000).toISOString();
+
+    const { error } = await adminDb.from('athlete_claim_tokens').upsert({
+      athlete_id: athleteId,
+      token_hash: tokenHash,
+      expires_at: expiresAt,
+      created_by: coach.id,
+      created_at: new Date().toISOString(),
+    });
+    if (error) return jsonRes(500, { error: '寫入開通碼失敗' });
+
+    await writeAuditLog(adminDb, event, {
+      eventType: 'ATHLETE_CLAIM_CODE_ISSUED',
+      actorUserId: caller.userId,
+      actorRole,
+      actorLabel,
+      targetAthleteId: athleteId,
+    });
+
+    return jsonRes(200, { ok: true, claimCode, expiresAt });
+  }
 
   // 2. 清除選手舊 PIN 並強制踢出所有已登入裝置
   if (action === 'reset_pin') {

@@ -33,6 +33,7 @@ export default function LoginPage() {
     cloudStatus,
     cloudSyncing,
     refreshFromCloud,
+    claimAthleteIdentity,
     registerNewAthlete,
     loginAsCoach,
     loginAsAthlete,
@@ -52,7 +53,6 @@ export default function LoginPage() {
   const [activeAthleteAuth, setActiveAthleteAuth] = useState(null); // { athlete, mode: 'login' | 'claim' }
   const [pinInput, setPinInput] = useState('');
   const [confirmPinInput, setConfirmPinInput] = useState('');
-  const [claimCodeInput, setClaimCodeInput] = useState('');
   const [modalError, setModalError] = useState('');
 
   const allowSelfRegister = Boolean(appConfig?.athlete_ui?.allow_self_register);
@@ -101,7 +101,6 @@ export default function LoginPage() {
     setModalError('');
     setPinInput('');
     setConfirmPinInput('');
-    setClaimCodeInput('');
     setActiveAthleteAuth({
       athlete,
       mode: athlete.hasPin ? 'login' : 'claim',
@@ -134,7 +133,6 @@ export default function LoginPage() {
               action: 'claim_and_set_pin',
               athleteId: target.id,
               newPin: pinInput.trim(),
-              claimCode: claimCodeInput.trim(),
             })
           : await loginAsAthlete({
               action: 'login',
@@ -143,6 +141,13 @@ export default function LoginPage() {
             });
 
       if (!res.ok) {
+        // Cutover 前尚未設定開通碼與 v4 SQL 時，若未設 PIN 允許預切換過渡進入
+        if (res.code === 'V4_CUTOVER_PENDING' && !target.hasPin) {
+          setActiveAthleteAuth(null);
+          claimAthleteIdentity(target);
+          navigate('/athlete/today');
+          return;
+        }
         setModalError(res.error || '驗證未通過，請重試');
         return;
       }
@@ -278,7 +283,7 @@ export default function LoginPage() {
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs text-muted">
-                    點選名字即可登入（第一次要用學號開通）：
+                    點選名字即可登入（首次直接自訂 4～6 碼個人 PIN 碼）：
                   </p>
                   <button
                     type="button"
@@ -401,7 +406,7 @@ export default function LoginPage() {
                   </button>
                 ) : (
                   <div className="p-2.5 rounded-xs bg-paper border border-line text-center text-[0.6875rem] text-muted">
-                    全隊名單已由教練建檔；第一次登入請準備自己的學號；忘記 PIN 請找教練重設。
+                    全隊名單已由教練建檔；首次點選名字直接設定個人 PIN 碼即可使用，若忘記 PIN 請通知教練重設。
                   </div>
                 )}
               </div>
@@ -473,7 +478,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* 選手 PIN 登入 ／ 首次開通彈窗 */}
+      {/* 選手 PIN 登入 ／ 首次 6 碼開通碼啟用彈窗 */}
       {activeAthleteAuth && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/65 p-4">
           <div className="w-full max-w-sm bg-surface border border-line rounded-xs overflow-hidden">
@@ -481,7 +486,7 @@ export default function LoginPage() {
             <div className="px-4 py-3 bg-ink text-white flex items-center justify-between">
               <div>
                 <div className="text-[0.6875rem] text-split font-bold">
-                  {activeAthleteAuth.mode === 'claim' ? '首次登入' : '選手 PIN 驗證'}
+                  {activeAthleteAuth.mode === 'claim' ? '首次登入設定個人 PIN' : '選手 PIN 驗證'}
                 </div>
                 <h2 className="font-editorial-title text-base font-bold">
                   {activeAthleteAuth.athlete.maskedName || activeAthleteAuth.athlete.name}
@@ -507,30 +512,15 @@ export default function LoginPage() {
               {activeAthleteAuth.mode === 'claim' ? (
                 <>
                   <p className="text-muted leading-relaxed">
-                    第一次使用：先輸入<strong>自己的學號</strong>確認身分，再設定一組 4～6 位數字 PIN。之後登入只要輸入 PIN。
+                    歡迎首次使用！請直接設定一組您自己的 <strong>4～6 位數字 PIN 碼</strong>，之後登入只要輸入這組數字即可：
                   </p>
-                  <label className="block space-y-1">
-                    <span className="font-bold text-ink">開通碼（學號）*</span>
-                    <input
-                      type="text"
-                      autoFocus
-                      required
-                      autoComplete="off"
-                      autoCapitalize="characters"
-                      maxLength={20}
-                      value={claimCodeInput}
-                      onChange={(e) => setClaimCodeInput(e.target.value)}
-                      placeholder="輸入學號"
-                      className="w-full h-11 px-3 rounded-xs border-2 border-ink bg-paper font-mono text-base font-bold tracking-widest text-ink"
-                    />
-                    <span className="block text-muted">沒有學號，或顯示還沒設定，請找教練。</span>
-                  </label>
                   <label className="block space-y-1">
                     <span className="font-bold text-ink">設定個人數字 PIN（4～6 碼）*</span>
                     <input
                       type="password"
                       inputMode="numeric"
                       pattern="[0-9]*"
+                      autoFocus
                       required
                       maxLength={6}
                       value={pinInput}
