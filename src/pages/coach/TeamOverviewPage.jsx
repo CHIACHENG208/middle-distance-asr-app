@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, QrCode, RefreshCw, Trophy, UserPlus } from 'lucide-react';
+import { personPath } from '../../features/team-first/useFocusAthlete';
 import { useApp } from '../../contexts/AppContext';
 import { coachRemindUncheckedPush } from '../../services/pushNotificationService';
 import TeamOverviewKpiGrid from '../../components/coach/TeamOverviewKpiGrid';
@@ -85,8 +86,7 @@ export default function TeamOverviewPage() {
   );
 
   const openMonitor = (athleteId) => {
-    setSelectedAthleteId(athleteId);
-    navigate('/coach/monitor');
+    navigate(personPath('/coach/monitor', athleteId));
   };
   const openResults = (athleteId) => {
     setSelectedAthleteId(athleteId);
@@ -186,8 +186,7 @@ export default function TeamOverviewPage() {
         completedSessions={completedSessions}
         trainingGroups={trainingGroups}
         onSelectAthlete={(id) => {
-          setSelectedAthleteId(id);
-          navigate('/coach/monitor');
+          navigate(personPath('/coach/monitor', id));
         }}
         showToast={showToast}
       />
