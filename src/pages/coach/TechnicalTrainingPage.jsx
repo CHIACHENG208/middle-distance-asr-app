@@ -21,8 +21,8 @@ const TECH_TABS = [
   },
   {
     id: 'highJump',
-    label: '跳高弧線助跑',
-    desc: '9 步、11 步的標記與節奏 · 訓練步驟 · 高度參考表',
+    label: '跳高助跑與起跳',
+    desc: '自動算助跑距離與角度 · 節奏 · 助跑訓練 · 起跳訓練',
     icon: Compass,
     mark: 'jump',
   },
@@ -262,6 +262,8 @@ export default function TechnicalTrainingPage() {
       {activeTab === 'highJump' && (
         <HighJumpCalculatorPanel
           athlete={currentAthlete}
+          athletes={athletes}
+          onSelectAthlete={setSelectedAthleteId}
           onSaveTechMark={handleSaveTechMark}
           showToast={showToast}
         />

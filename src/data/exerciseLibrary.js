@@ -91,6 +91,7 @@ const RAW = [
   P('single-hurdle', '單腳跳小欄架', 'jump', 3, 6, 'reps', 2.5, 150, '', 2), P('bound', '跨步跳', 'jump', 4, 8, 'reps', 2.5, 150, '腳往下往後扒', 2),
   P('skip-jump', '墊步跳', 'jump', 4, 8, 'reps', 1.5, 90), P('five-bound', '立定五步跳', 'jump', 4, 5, 'reps', 2.5, 180, '', 2),
   P('drop-jump', '下落跳（20–30cm）', 'jump', 3, 5, 'reps', 3, 180, '一般跳躍都跳得穩了再做', 3),
+  P('low-box', '低箱彈跳（15–20cm）', 'jump', 2, 5, 'reps', 2.5, 120, '落地就彈，膝蓋只彎一點', 2),
 
   T('hurdle-walk', '走欄', 'drill', 4, 8, '欄', '骨盆朝正前方'), T('hurdle-under', '穿欄', 'drill', 4, 8, '欄'), T('hurdle-side', '側欄', 'drill', 4, 8, '欄'),
   T('a-skip', 'A Skip', 'drill', 3, 20, 'm', '腳踩在身體正下方'), T('b-skip', 'B Skip', 'drill', 3, 20, 'm'), T('straight-bound', '直膝跑', 'drill', 3, 20, 'm'),
@@ -110,6 +111,8 @@ const RAW = [
   T('hj-pop', '5 步弧線輕跳', 'highjump', 1, 6, '次', '往天花板跳，不過桿；膝蓋會痛就只跑過', '5'),
   T('hj-135', '1-3-5 步節奏起跳', 'highjump', 2, 5, '次', '踩快、往上彈，每次起跳前不要停', '1–5'), T('hj-short7', '7 步助跑過桿', 'highjump', 1, 6, '次', '直線 2 步接弧線 5 步，桿子比最佳成績低 15cm 以上', '7'),
   T('hj-lowwalk', '低重心弓步慢走', 'highjump', 2, 6, '步/邊', '膝蓋保持彎曲，屁股不要忽高忽低'), T('hj-curverun', '弧線快跑', 'highjump', 1, 3, '趟', '彎道最快的一段 30m，每趟休 5 分鐘'),
+  T('hj-plant', '走步放腳', 'highjump', 2, 8, '次', '全腳掌踩在身體前面，腿撐直，提膝停 2 秒'), T('hj-drive', '墊步提膝定格', 'highjump', 2, 6, '次', '擺動腿膝蓋帶到水平，停在上面'),
+  T('hj-straight3', '3 步直線起跳', 'highjump', 1, 6, '次', '最後一步快快踩，往上跳，兩腳落地', '3'),
 ];
 
 export const EXERCISES = RAW.map((x) => ({ ...x, type: TYPE_OF[x.pattern] }));

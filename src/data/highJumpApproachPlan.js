@@ -86,3 +86,19 @@ export const APPROACH_EVIDENCE = [
   { text: '入彎點計算公式與丈量步驟。幾何估計，原頁註明沒有經過研究驗證。', label: '澳洲田協助跑計算機', url: 'https://coachathletics.com.au/coaching-education/the-high-jump-approach-finding-where-to-start-the-curve' },
   { text: '用速度推算半徑的男女係數。成人菁英，不是期刊論文。', label: 'Dapena 2006', url: 'https://jesusdapena.com/imagenes-2/abstract-samples/High-Jump-Report-29-2006-Women.pdf' },
 ];
+
+export const APPROACH_PLAN = {
+  stagesTitle: '先練節奏和弧線，再加速',
+  stages: APPROACH_STAGES,
+  rules: [...APPROACH_RULES, '週數、趟數和過關標準是起始值，沒有研究直接測過，可依現場調整。'],
+  keysTitle: '助跑六個重點',
+  keys: APPROACH_KEYS,
+  workoutsTitle: '每週選兩堂',
+  workouts: APPROACH_WORKOUTS,
+  workoutNote: APPROACH_WORKOUT_NOTE,
+  seasons: APPROACH_SEASONS,
+  seasonNote: '次數由成人菁英的安排往下調，1-3-5 步起跳加過桿，一堂合計先控制在 10–15 次；三步節奏的輕跳不算。',
+  moves: APPROACH_MOVES,
+  faults: APPROACH_FAULTS,
+  evidence: APPROACH_EVIDENCE,
+};

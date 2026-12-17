@@ -140,8 +140,13 @@ export function highJumpMarkText(mark) {
   if (!mark) return '';
   const m = (v) => `${Number(v).toFixed(2)}m`;
   if (mark.method) { // footprint 腳印丈量、preset 建議標記
-    const start = mark.straightSteps > 0 ? `・起跑點 外 ${m(mark.out)}／後 ${m(mark.back)}` : '';
-    return `${mark.steps} 步・入彎點 外 ${m(mark.out)}／後 ${m(mark.curveBack)}${start}（從近端立柱量）`;
+    const at = (back) => {
+      const out = Number(mark.out);
+      return `離近端立柱 ${m(Math.hypot(out, Number(back)))}、${Math.round((Math.atan2(Number(back), out) * 180) / Math.PI)}°`;
+    };
+    const start = mark.straightSteps > 0 ? `・起跑點 ${at(mark.back)}` : '';
+    const square = `往外 ${m(mark.out)}，再往後 ${mark.straightSteps > 0 ? `${m(mark.back)} 起跑、` : ''}${m(mark.curveBack)} 入彎`;
+    return `${mark.steps} 步${start}・入彎點 ${at(mark.curveBack)}（或${square}）`;
   }
   return `${mark.steps} 步・半徑 ${Number(mark.radius).toFixed(1)}m／外 ${Number(mark.out).toFixed(1)}m／後 ${m(mark.back)}（高度參考表）`;
 }

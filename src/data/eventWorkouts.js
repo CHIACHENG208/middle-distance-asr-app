@@ -12,6 +12,9 @@ export const EVENT_SOURCES = {
   la84: { label: 'LA84 高中跳高教材', url: 'https://www.bozemantrack.com/uploads/9/8/1/1/98115980/la84_high_jump.pdf' },
   nsaHighJump: { label: 'Bora 2012 跳高賽前訓練', url: 'https://lida.sport-iat.de/ta/Record/4041428?lng=en' },
   jaafJhs: { label: '日本田協國中社團指導手冊（跳高）', url: 'https://www.jaaf.or.jp/files/upload/202003/jhs-003-006.pdf' },
+  aaYouthFlop: { label: '澳洲青少年背向跳指引', url: 'https://issuu.com/athleticscoach/docs/dec_3.3/s/38267' },
+  schiffer2012: { label: 'Schiffer 2012 彈跳訓練與跳高', url: 'https://www.bisp-surf.de/Record/PU201304002967' },
+  fujimori2023: { label: 'Fujimori 2023 跳高起跳的髖與膝', url: 'https://commons.nmu.edu/isbs/vol41/iss1/37' },
   jumpFreq: { label: '跳部選手每週跳 2 次和 3 次的比較', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12515833/' },
   lesinski2016: { label: 'Lesinski 2016 青少年重訓論文', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4941165' },
 };
@@ -61,6 +64,9 @@ const W = [
   ['h07', '跳高：助跑節奏與弧線', ['jumps'], ['GPP', 'SPP', 'COMP'], 'jaafJhs', moves('hj-rhythm:1x6', 'hj-curve:1x6', 'hj-transition:1x5', 'hj-curve5:1x5'), '最後兩步要快；整個人往內傾，不折腰。這堂不過桿', '一入彎就切向桿子'],
   ['h08', '跳高：助跑接起跳', ['jumps'], ['GPP', 'SPP'], 'jaafJhs', moves('hj-rhythm:1x4', 'hj-runby:1x4', 'hj-pop:1x6'), '開頭放鬆，越跑越快，往正上方跳。還跑不穩弧線時，先上「助跑節奏與弧線」', '膝蓋會痛還繼續跳'],
   ['h09', '跳高：短助跑 5 步到 7 步', ['jumps'], ['GPP', 'SPP'], 'nsaHighJump', moves('hj-rhythm:1x4', 'hj-135:1x5', 'hj-short7:1x6'), '7 步的最後三步要和 5 步一樣；一堂起跳 10–15 次就停', '多了兩步就衝太快，最後反而變慢'],
+  ['h10', '跳高：放腳和擺腿', ['jumps'], ['GPP', 'SPP'], 'aaYouthFlop', moves('hj-plant:2x8', 'hj-drive:2x6', 'hj-straight3:1x6', 'hj-scissor:1x4'), '腿撐直、擺動腿快速提膝，身體站直往上跳。剪式跳從直線跑', '腳跟煞車，或起跳時膝蓋塌下去'],
+  ['h11', '跳高：快起跳', ['jumps'], ['GPP', 'SPP'], 'schiffer2012', moves('hj-plant:1x6', 'hj-touch:1x6', 'hj-pop:1x4', 'low-box:2x5'), '腳一碰地就走。還跑不穩弧線時，把弧線輕跳換成 3 步直線起跳', '跳的高度變低、聲音變重還繼續跳'],
+  ['h12', '跳高：起跳腿力量', ['jumps'], ['GPP', 'SPP', 'COMP'], 'fujimori2023', moves('step-up:3x6', 'hip-thrust:3x8', 'split-squat:2x8', 'calf-raise:3x10', 'pogo:2x10'), '先把動作做標準再加重量；比賽期每項減成 1–2 組', '為了加重量，膝蓋往內倒'],
 
   ['p01', '肌力 A：蹲 ＋ 腿後', ['sprint', 'jumps', 'distance'], ['GPP', 'SPP'], 'lesinski2016', moves('half-squat:3x8@67', 'nordic:3x5', 'calf-raise:3x10', 'row:3x8', 'plank', 'copenhagen'), '每組做完要還能再做 2–3 下', '為了加重量，蹲得越來越淺'],
   ['p02', '肌力 B：臀腿後側 ＋ 單腳', ['sprint', 'jumps', 'distance'], ['GPP', 'SPP'], 'lesinski2016', moves('trap-deadlift:3x6@67', 'split-squat:3x8', 'single-curl:3x6', 'single-bench:3x8', 'side-plank', 'deadbug'), '背打直，用腿和臀把重量推起來', '圓背硬拉'],
