@@ -4,6 +4,7 @@ import { Compass, KeyRound, RefreshCw, Watch, X } from 'lucide-react';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
+import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { useApp } from '../../contexts/AppContext';
 import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkoutCard';
 import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
@@ -146,11 +147,9 @@ export default function AthleteTodayPage() {
               </div>
             )}
             {spec.techMarks?.highJump && (
-              <div className="flex items-center justify-between py-2.5">
-                <span className="font-bold text-ink">跳高 {spec.techMarks.highJump.steps} 步弧線</span>
-                <span className="font-mono font-bold text-ink">
-                  R {Number(spec.techMarks.highJump.radius).toFixed(1)} · Out {Number(spec.techMarks.highJump.out).toFixed(1)} · Back {Number(spec.techMarks.highJump.back).toFixed(2)}m
-                </span>
+              <div className="py-2.5">
+                <span className="font-bold text-ink">跳高助跑</span>
+                <p className="mt-0.5 font-bold text-ink leading-relaxed">{highJumpMarkText(spec.techMarks.highJump)}</p>
               </div>
             )}
             {spec.techMarks?.longJump && (
