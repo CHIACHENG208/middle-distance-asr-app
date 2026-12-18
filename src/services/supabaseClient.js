@@ -312,6 +312,28 @@ export async function fetchLoginRoster() {
   return { roster: [], isMaskedRpc: false };
 }
 
+/** v5.8 讀取全隊去識別化 PB 排行榜（未設定雲端或未執行遷移時回傳 null，讓畫面改用本機清單） */
+export async function fetchTeamBests() {
+  if (!isSupabaseConfigured || !supabase) return null;
+  const { data, error } = await supabase.rpc('get_team_bests');
+  if (error) {
+    if (isSchemaMissingError(error)) return null;
+    throw error;
+  }
+  if (!Array.isArray(data)) return [];
+  return data.map((r) => ({
+    athleteKey: r.athlete_key,
+    maskedName: r.masked_name || '選手',
+    groupId: r.group_id || '',
+    sex: r.sex || '',
+    grade: r.grade || '',
+    event: r.event || '',
+    mark: r.mark || '',
+    markDate: r.mark_date || '',
+    isMe: Boolean(r.is_me),
+  }));
+}
+
 export async function fetchAthleteConsents(athleteId) {
   if (!supabase || !isUuid(athleteId)) return [];
   const { data, error } = await supabase

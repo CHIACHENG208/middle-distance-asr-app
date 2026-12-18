@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CheckSquare, Compass, Link2, Square } from 'lucide-react';
+import { CheckSquare, Compass, Link2, Square, Timer } from 'lucide-react';
 import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
-import { isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
+import { formatSeconds, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
 import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
 import {
@@ -23,12 +23,44 @@ function readBlockChecks(storageKey) {
   }
 }
 
-function RunTarget({ rx, small = false }) {
+/** 沒有 PB 或 MAS 時，用幾成力告訴選手怎麼跑 */
+export function effortTextOf(step) {
+  const lo = Number(step?.lowPct) || 0;
+  const hi = Math.max(lo, Number(step?.highPct) || lo);
+  if (!lo) return '用感覺跑';
+  if (lo >= 95) return '全力跑';
+  const a = Math.floor(lo / 10);
+  const b = Math.min(10, Math.ceil(hi / 10));
+  return a >= b ? `約 ${a} 成力` : `約 ${a}–${b} 成力`;
+}
+
+function RunTarget({ rx, step, small = false }) {
   if (!rx) return null;
-  const size = small ? 'text-sm' : 'text-base';
+  if (rx.isPendingBaseline) {
+    return <span className="font-bold text-sand">{effortTextOf(step)}</span>;
+  }
+  const size = small ? 'text-base' : 'text-xl';
   return (
-    <span className={rx.isPendingBaseline ? 'font-bold text-sand' : `font-scoreboard ${size} font-extrabold text-track`}>
+    <span className={`font-scoreboard ${size} font-extrabold tabular-nums text-track`}>
       {rx.repTarget}
+    </span>
+  );
+}
+
+/** 休息時間做成醒目的小標籤，選手在操場一眼看得到 */
+export function RestChip({ text }) {
+  if (!text) return null;
+  const continuous = /連續/.test(text);
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-xs border px-2 py-0.5 font-mono text-[0.6875rem] font-bold ${
+        continuous
+          ? 'border-turf/35 bg-turf-tint text-turf'
+          : 'border-line bg-surface text-ink'
+      }`}
+    >
+      <Timer className="h-3 w-3 shrink-0 text-track" />
+      {text}
     </span>
   );
 }
@@ -40,22 +72,32 @@ function RunBlockBody({ block, athlete }) {
   const noOne = !athlete?.id; // 沒指定選手：只寫內容，不寫目標秒數
   const [first] = targets;
   const unitOf = (step) => `${pctText(step)}${intensityUnit(step.mode, athlete)}`;
+  const pendingReasons = !noOne
+    ? [...new Set(targets.map((t) => t.rx?.isPendingBaseline && t.rx?.pendingReason).filter(Boolean))]
+    : [];
+  const restLabel = restTextOf(block);
   return (
-    <div className="space-y-1">
-      <div className="flex flex-wrap items-baseline justify-between gap-1">
-        <span className="font-bold text-ink">
-          {runText(block)}{!stepped && first && !first.step.load ? ` @ ${unitOf(first.step)}` : ''}
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-1.5">
+        <span className="text-sm font-extrabold text-ink">
+          {runText(block)}
         </span>
-        {!stepped && !noOne && <RunTarget rx={first?.rx} />}
+        {!stepped && !noOne && <RunTarget rx={first?.rx} step={first?.step} />}
       </div>
+      {!stepped && first && !first.step.load && (
+        <div className="font-mono text-[0.6875rem] text-muted">
+          強度 {unitOf(first.step)}
+        </div>
+      )}
       {stepped && (
-        <ul className="space-y-0.5">
+        <ul className="space-y-1">
           {targets.map(({ step, rx }, i) => (
-            <li key={i} className="flex flex-wrap items-baseline justify-between gap-1 border-b border-line/50 pb-0.5 last:border-b-0">
+            <li key={i} className="flex flex-wrap items-baseline justify-between gap-1 border-b border-line/50 pb-1 last:border-b-0 last:pb-0">
               <span className="text-ink">
-                {i + 1}. {stepText(step)} {!step.load && <span className="text-muted">{unitOf(step)}</span>}
+                <strong className="font-bold">{i + 1}. {stepText(step)}</strong>{' '}
+                {!step.load && <span className="font-mono text-[0.6875rem] text-muted">{unitOf(step)}</span>}
               </span>
-              {!noOne && <RunTarget rx={rx} small />}
+              {!noOne && <RunTarget rx={rx} step={step} small />}
             </li>
           ))}
         </ul>
@@ -69,9 +111,18 @@ function RunBlockBody({ block, athlete }) {
           )}
         </div>
       )}
-      <div className="text-[0.6875rem] text-muted">
-        {restTextOf(block)}
-        {block.isNonMotorized ? ' · 無動力跑步機' : ''}
+      {pendingReasons.length > 0 && (
+        <div className="rounded-xs border border-sand/35 bg-sand-tint px-2 py-1 text-[0.6875rem] text-sand">
+          你還沒有 {pendingReasons.map((r) => r.replace(/^缺\s*/, '')).join('／')} 成績，先照「幾成力」跑；請教練補上就會算出每趟秒數。
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+        <RestChip text={restLabel} />
+        {block.isNonMotorized && (
+          <span className="rounded-xs border border-line bg-paper px-1.5 py-0.5 text-[0.625rem] text-muted">
+            無動力跑步機
+          </span>
+        )}
       </div>
     </div>
   );
@@ -162,8 +213,15 @@ export default function V2BlockCardList({
                           {sets}×{it.pyramidText || `${it.repsValue}${unit}`}
                         </span>
                       </span>
-                      <span className="rounded-xs bg-surface border border-line px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold text-track">
-                        {resolveStrengthLoadLabel(it, athlete)}
+                      <span className="flex flex-wrap items-center gap-1">
+                        <span className="rounded-xs bg-surface border border-line px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold text-track">
+                          {resolveStrengthLoadLabel(it, athlete)}
+                        </span>
+                        {Number(it.restSec) > 0 && (
+                          <span className="rounded-xs bg-paper border border-line px-1.5 py-0.5 font-mono text-[0.625rem] text-muted">
+                            休 {formatSeconds(it.restSec)}
+                          </span>
+                        )}
                       </span>
                     </li>
                   );
@@ -208,7 +266,8 @@ export default function V2BlockCardList({
                   <li key={it.id || i} className="flex items-center justify-between text-[0.6875rem]">
                     <span className="font-bold text-ink">{it.name}</span>
                     <span className="font-mono text-muted">
-                      {it.sets}×{it.value}{it.unit} · 休 {it.restSec}s
+                      {it.sets}×{it.value}{it.unit === 'reps' ? ' 下' : it.unit === 'seconds' ? ' 秒' : it.unit}
+                      {Number(it.restSec) > 0 ? ` · 休 ${formatSeconds(it.restSec)}` : ''}
                     </span>
                   </li>
                 ))}

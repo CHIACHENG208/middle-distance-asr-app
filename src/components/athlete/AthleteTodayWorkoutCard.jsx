@@ -1,10 +1,7 @@
 import React from 'react';
-import { CheckCircle2, ClipboardCheck, CloudRain } from 'lucide-react';
-import { getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
-import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
-import V2BlockCardList from '../../features/workouts/components/V2BlockCardList';
+import { CheckCircle2, ClipboardCheck } from 'lucide-react';
 import { useCopy } from '../../features/site-copy/useCopy';
-import TissueAdjustmentNotice from './TissueAdjustmentNotice';
+import AthletePlanBlock from './AthletePlanBlock';
 
 export default function AthleteTodayWorkoutCard({
   currentAthlete,
@@ -88,61 +85,15 @@ export default function AthleteTodayWorkoutCard({
                 </div>
 
                 <div className="space-y-2.5">
-                  {(slot.blocks || []).map((blk) => {
-                    const catLabel = getBlockCategoryLabel(blk);
-                    const workout = resolvePlanWorkout(blk, workoutMap);
-                    const rainBackup =
-                      workout?.rainBackupWorkoutId ? workoutMap.get(workout.rainBackupWorkoutId) : null;
-
-                    return (
-                      <div key={blk.id} className="p-3 rounded-xs bg-surface border border-line space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[0.6875rem] font-bold px-1.5 py-0.5 rounded-xs bg-track-tint text-track border border-track/30">
-                            {catLabel}
-                          </span>
-                          {blk.mode === 'workout' && workout?.code && (
-                            <span className="font-mono text-[0.6875rem] font-bold text-muted">
-                              #{workout.code}
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs sm:text-sm font-bold text-ink">
-                          {workout ? workout.name : blk.customTitle || '自訂訓練項目'}
-                        </div>
-
-                        {workout && (
-                          <TissueAdjustmentNotice athlete={currentAthlete} workout={workout} />
-                        )}
-
-                        {workout ? (
-                          <V2BlockCardList
-                            workout={workout}
-                            athlete={currentAthlete}
-                            readiness={blk.readiness || 'normal'}
-                            checkStorageKey={`mdjh_blk_chk_${currentWeekStart}_${todayKey}_${currentAthlete?.id}_${blk.id}`}
-                          />
-                        ) : (
-                          <div className="font-mono text-[0.6875rem] text-muted num-precision">
-                            {blk.distanceM > 0 ? `${(blk.distanceM / 1000).toFixed(1)} km` : ''}
-                            {blk.durationMin > 0 ? ` · 約 ${blk.durationMin} 分鐘` : ''}
-                          </div>
-                        )}
-
-                        {rainBackup && (
-                          <div className="inline-flex items-center gap-1 rounded-xs border border-line bg-paper px-2 py-1 text-[0.6875rem] text-muted">
-                            <CloudRain className="h-3 w-3 text-track" />
-                            <span>雨天備案：#{rainBackup.code} {rainBackup.name}</span>
-                          </div>
-                        )}
-
-                        {blk.note && (
-                          <div className="text-[0.6875rem] text-sand bg-sand-tint border border-sand/35 px-2 py-1 rounded-xs">
-                            注意：{blk.note}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {(slot.blocks || []).map((blk) => (
+                    <AthletePlanBlock
+                      key={blk.id}
+                      blk={blk}
+                      workoutMap={workoutMap}
+                      athlete={currentAthlete}
+                      checkStorageKey={`mdjh_blk_chk_${currentWeekStart}_${todayKey}_${currentAthlete?.id}_${blk.id}`}
+                    />
+                  ))}
                 </div>
               </div>
             );

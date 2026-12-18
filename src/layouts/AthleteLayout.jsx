@@ -7,12 +7,14 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
+  Flag,
   Gauge,
   HelpCircle,
   LogOut,
   Megaphone,
   Moon,
   Sun,
+  Trophy,
 } from 'lucide-react';
 import { NON_MEDICAL_NOTICE } from '../constants/legalTexts';
 import { useApp } from '../contexts/AppContext';
@@ -50,11 +52,13 @@ export default function AthleteLayout() {
   const announcement = appConfig?.athlete_ui?.announcement?.trim();
   useFontScale('athlete', appConfig?.font_scale, { apply: true });
 
-  // 頂部單行 4 等分主導覽（避開 iOS 底部 Home Indicator 與右下角浮水印遮蔽）
+  // 頂部單行 6 等分主導覽（避開 iOS 底部 Home Indicator 與右下角浮水印遮蔽）
   const tabs = [
     { to: '/athlete/today', label: t('athlete.nav.today'), icon: Activity },
     { to: '/athlete/plan', label: t('athlete.nav.plan'), icon: CalendarDays },
     { to: '/athlete/checkin', label: t('athlete.nav.checkin'), icon: ClipboardCheck, featured: true },
+    { to: '/athlete/race', label: t('athlete.nav.race'), icon: Flag },
+    { to: '/athlete/team', label: t('athlete.nav.team'), icon: Trophy },
     { to: '/athlete/analytics', label: t('athlete.nav.analytics'), icon: BarChart3 },
   ];
 
@@ -165,12 +169,12 @@ export default function AthleteLayout() {
           </div>
         </header>
 
-        {/* 4 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
+        {/* 6 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
         <nav
           aria-label="選手功能分頁"
           className="athlete-top-tabs bg-surface border-b-2 border-ink shadow-xs"
         >
-          <div className="max-w-3xl mx-auto grid grid-cols-4 divide-x divide-line/60">
+          <div className="max-w-3xl mx-auto grid grid-cols-6 divide-x divide-line/60">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
@@ -178,7 +182,7 @@ export default function AthleteLayout() {
                   key={tab.to}
                   to={tab.to}
                   className={({ isActive }) =>
-                    `relative min-h-[46px] py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.6875rem] sm:text-xs font-bold whitespace-nowrap transition ${
+                    `relative min-h-[46px] py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-bold whitespace-nowrap transition ${
                       isActive
                         ? 'text-track bg-track-tint/70 shadow-[inset_0_-2.5px_0_0_#C83E2B]'
                         : tab.featured

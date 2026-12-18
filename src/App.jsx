@@ -30,6 +30,8 @@ const CoachWebSettingsPage = lazy(() => import('./pages/coach/CoachWebSettingsPa
 const SiteCopyEditorPage = lazy(() => import('./features/site-copy/editor/SiteCopyEditorPage'));
 const AthleteCopyEditorPage = lazy(() => import('./features/site-copy/editor/AthleteCopyEditorPage'));
 const AthleteRecordsPage = lazy(() => import('./pages/athlete/AthleteRecordsPage'));
+const AthleteRacePage = lazy(() => import('./pages/athlete/AthleteRacePage'));
+const AthleteTeamBestsPage = lazy(() => import('./pages/athlete/AthleteTeamBestsPage'));
 const BatchTestingPage = lazy(() => import('./pages/coach/BatchTestingPage'));
 const TechnicalTrainingPage = lazy(() => import('./pages/coach/TechnicalTrainingPage'));
 const CompetitionResultsPage = lazy(() => import('./pages/coach/CompetitionResultsPage'));
@@ -431,6 +433,8 @@ function AppShell() {
             <Route path="plan" element={<AthleteWeeklyPlanPage />} />
             <Route path="checkin" element={<AthleteQuickCheckinPage />} />
             <Route path="precheck" element={<AthletePreCheckPage />} />
+            <Route path="race" element={<AthleteRacePage />} />
+            <Route path="team" element={<AthleteTeamBestsPage />} />
             <Route path="analytics" element={<AthleteAnalyticsRoute />} />
             <Route path="glossary" element={<AthleteGlossaryRoute />} />
           </Route>

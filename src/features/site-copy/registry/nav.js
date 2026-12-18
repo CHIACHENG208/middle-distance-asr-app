@@ -15,6 +15,8 @@ export const NAV_COPY = {
   'athlete.nav.today':     { default: '今天',     max: 6, group: '選手端・分頁' },
   'athlete.nav.plan':      { default: '週課表',   max: 6, group: '選手端・分頁' },
   'athlete.nav.checkin':   { default: '填回報',   max: 6, group: '選手端・分頁' },
+  'athlete.nav.race':      { default: '比賽日',   max: 4, group: '選手端・分頁' },
+  'athlete.nav.team':      { default: '全隊榜',   max: 4, group: '選手端・分頁' },
   'athlete.nav.analytics': { default: '我的紀錄', max: 6, group: '選手端・分頁' },
   'athlete.nav.glossary':  { default: '名詞說明', max: 6, group: '選手端・分頁' },
 };
