@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { supabase } from '../services/supabaseClient';
+import { clearDeviceSession } from '../services/sessionPersistence';
 import { clearOfflineQueue } from '../utils/offlineQueue';
 
 const IDLE_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
@@ -21,12 +22,10 @@ export async function performSecureClientCleanup() {
     // ignore
   }
   try {
+    clearDeviceSession();
     if (typeof window !== 'undefined') {
       window.sessionStorage.clear();
-      window.localStorage.removeItem('mdjh_coach_auth');
-      window.localStorage.removeItem('mdjh_coach_profile');
       window.localStorage.removeItem('mdjh_precutover_token');
-      window.localStorage.removeItem('mdjh_athlete_id');
       window.localStorage.removeItem('mdjh_trusted_athlete_pins_v1');
       window.localStorage.removeItem('mdjh_asr_app_state_v1');
       window.localStorage.removeItem('mdjh_competition_results_v1');

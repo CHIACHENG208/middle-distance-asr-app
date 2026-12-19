@@ -62,17 +62,18 @@ export function sexLabel(sex) {
   return '';
 }
 
-/** 將本機 athletes 陣列轉為與 get_team_bests() 相同結構（供離線或尚未執行 SQL 時備援） */
+/** 將本機 athletes 陣列轉為與 get_team_bests() 相同結構（v6.0 登入後隊內採實名顯示） */
 export function rowsFromAthletes(athletes = [], myAthleteId = '') {
   const out = [];
   for (const a of Array.isArray(athletes) ? athletes : []) {
     if (!a || a.deletedAt || (a.accountStatus && a.accountStatus !== 'active')) continue;
     const pbs = Array.isArray(a.personalBests) ? a.personalBests : [];
+    const realName = String(a.name || '').trim() || '選手';
     for (const pb of pbs) {
       if (!pb?.event || !pb?.mark) continue;
       out.push({
         athleteKey: String(a.id),
-        maskedName: maskName(a.name),
+        maskedName: realName,
         groupId: a.groupId || '',
         sex: a.sex || '',
         grade: a.grade || '',

@@ -24,12 +24,12 @@ describe('官方成績單貼上批次解析器 (meetResultPasteParser)', () => {
 
     const valid = parsed.filter((r) => r.status === 'valid');
     const skipped = parsed.filter((r) => r.status === 'skipped');
-    expect(skipped).toHaveLength(4); // 許云均 DQ, 楊富喻 DNF, 黃奕睿 DNS, 陳祺深 DNS
+    expect(skipped).toHaveLength(4); // 高云臻 DQ, 石富鈞 DNF, 張庭睿 DNS, 范祺軒 DNS
     expect(valid.length).toBe(parsed.length - 4);
 
     // 驗證跨行風速解析
     const tseng100Final = valid.find(
-      (r) => r.athleteName === '曾映甯' && r.event === '100m' && r.round === '決賽'
+      (r) => r.athleteName === '葉映彤' && r.event === '100m' && r.round === '決賽'
     );
     expect(tseng100Final).toMatchObject({
       sex: 'female',
@@ -39,7 +39,7 @@ describe('官方成績單貼上批次解析器 (meetResultPasteParser)', () => {
     });
 
     const chang110H = valid.find(
-      (r) => r.athleteName === '張明樺' && r.event === '110mH'
+      (r) => r.athleteName === '簡明哲' && r.event === '110mH'
     );
     expect(chang110H).toMatchObject({
       sex: 'male',
@@ -52,20 +52,20 @@ describe('官方成績單貼上批次解析器 (meetResultPasteParser)', () => {
     expect(relays).toHaveLength(4);
     const girl4x100 = relays.find((r) => r.sex === 'female' && r.event === '4x100m接力');
     expect(girl4x100.markRaw).toBe('50.05');
-    expect(girl4x100.relayMembers).toEqual(['楊沛蓉', '曾映甯', '陳惟希', '許云均']);
-    expect(girl4x100.notes).toBe('接力隊員：楊沛蓉、曾映甯、陳惟希、許云均');
+    expect(girl4x100.relayMembers).toEqual(['謝沛涵', '葉映彤', '潘惟恩', '高云臻']);
+    expect(girl4x100.notes).toBe('接力隊員：謝沛涵、葉映彤、潘惟恩、高云臻');
 
     const boy4x400 = relays.find((r) => r.sex === 'male' && r.event === '4x400m接力');
     expect(boy4x400.markRaw).toBe('3:37.89');
-    expect(boy4x400.relayMembers).toEqual(['邱士源', '張胥彤', '蔡侑廷', '林晏仲']);
+    expect(boy4x400.relayMembers).toEqual(['柯士軒', '馮宇翔', '廖宥廷', '連晏辰']);
 
     // 驗證選手配對統計
     const matched = matchParsedResultsToAthletes(parsed, [
-      { id: 'ath-tseng', name: '曾映甯', sex: 'female' },
+      { id: 'ath-tseng', name: '葉映彤', sex: 'female' },
     ]);
     expect(matched.validCount).toBe(valid.length);
     expect(matched.skippedCount).toBe(4);
-    expect(matched.matchedValidCount).toBe(5); // 曾映甯: 100預, 100決, 200預, 200決, 4x400第一棒
+    expect(matched.matchedValidCount).toBe(5); // 葉映彤: 100預, 100決, 200預, 200決, 4x400第一棒
     expect(matched.missingAthletes.length).toBeGreaterThan(20);
   });
 });

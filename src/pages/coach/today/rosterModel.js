@@ -5,6 +5,11 @@ import { evaluateQualifyingGap } from '../../../engine/seasonEngine';
 import { scoreStatus } from '../../../engine/core/statusScore';
 import { buildStatusInput } from '../../../engine/core/statusScoreInput';
 import { applyPainToAction, coachAttentionReasons } from '../../../features/pain/painModel';
+import {
+  buildActiveLeaveByAthlete,
+  evaluateReturnToLoadBuffer,
+  leaveDayKeysInWeek,
+} from '../../../features/calendar/leaveModel';
 
 // E1：以「每天一個行動建議」為準；轉介、改課表、減量才列入需要留意（「留意狀況」不列，避免警示疲勞）
 const ATTENTION_ACTIONS = new Set(['refer', 'confirm', 'modify', 'reduce']);
@@ -45,14 +50,18 @@ export function hasCheckedInToday(athlete, today) {
   return (athlete.trainingLog || []).some((log) => log.date === today && log.source === 'Manual');
 }
 
-export function summarizeRoster(rawSnapshots, today, painByAthlete = new Map()) {
+export function summarizeRoster(rawSnapshots, today, painByAthlete = new Map(), leaveLogs = []) {
   const snapshots = withPain(rawSnapshots, painByAthlete);
+  const leaveMap = buildActiveLeaveByAthlete(leaveLogs, today);
   const total = snapshots.length;
   // 沒有近期回報的人不列入平均，否則沒資料會以 100 分拉高全隊
   const scored = snapshots.filter((s) => s.phys.readinessEval.hasEvidence !== false);
   const sumReadiness = scored.reduce((sum, s) => sum + s.phys.readinessEval.readinessScore, 0);
+  const onLeaveCount = snapshots.filter((s) => leaveMap.has(s.athlete.id)).length;
   return {
     total,
+    onLeaveCount,
+    expectedToday: Math.max(0, total - onLeaveCount),
     alertCount: snapshots.filter((s) => isAttentionRow(s, painByAthlete.get(s.athlete.id) || [])).length,
     avgReadiness: scored.length ? Math.round(sumReadiness / scored.length) : null,
     scoredCount: scored.length,
@@ -74,7 +83,8 @@ function compareRows(a, b) {
  * 組出名單列。options: { today, weekStart, workouts, getSheet, competitionResults, standards }
  */
 export function buildRosterRows(snapshots, options) {
-  const { today, weekStart, workouts, getSheet, competitionResults, standards, painByAthlete = new Map(), painLoaded = true } = options;
+  const { today, weekStart, workouts, getSheet, competitionResults, standards, painByAthlete = new Map(), painLoaded = true, leaveLogs = [] } = options;
+  const leaveMap = buildActiveLeaveByAthlete(leaveLogs, today);
 
   const resultsByAthlete = new Map();
   for (const r of competitionResults || []) {
@@ -99,16 +109,23 @@ export function buildRosterRows(snapshots, options) {
         redFlag: Boolean(snap.phys.orchestratedReadiness?.isHardOverride),
         today,
       });
+      const leaveInfo = leaveMap.get(athlete.id) || null;
+      const returnBuffer = evaluateReturnToLoadBuffer(leaveLogs, athlete.id, today);
+      const leaveDayKeys = leaveDayKeysInWeek(leaveLogs, athlete.id, weekStart);
+      const baseAttention = isAttentionRow(snap, painEntries);
+      const baseReason = attentionReason(snap, painEntries);
       return {
         ...snap,
         // 試行分數：只顯示給教練，不影響 attention、排序或課表
         trial: { ...status, result: scoreStatus(status.input) },
         painEntries,
-        attention: isAttentionRow(snap, painEntries),
-        reason: attentionReason(snap, painEntries),
+        leaveInfo,
+        returnBuffer,
+        attention: baseAttention || Boolean(returnBuffer),
+        reason: baseReason || returnBuffer?.headline || null,
         preChecked: athlete.todayCheck?.date === today && athlete.todayCheck.timing === 'pre',
         checkedIn: hasCheckedInToday(athlete, today),
-        compliance: computeWeeklyCompliance(sheet, athlete.trainingLog, athlete, workouts, weekStart),
+        compliance: computeWeeklyCompliance(sheet, athlete.trainingLog, athlete, workouts, weekStart, { leaveDayKeys }),
         qualGap: evaluateQualifyingGap({
           athlete,
           event: athlete.mainEvent,

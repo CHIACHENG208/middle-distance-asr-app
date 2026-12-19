@@ -2,6 +2,7 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
+  CalendarRange,
   ClipboardList,
   Compass,
   Flag,
@@ -24,8 +25,9 @@ const SECTIONS = [
     id: 'plan',
     title: '排課',
     items: [
-      { id: 'workouts', to: '/coach/workouts', fallback: '課表管理', icon: LayoutGrid },
+      { id: 'calendar', to: '/coach/calendar', fallback: '賽季行事曆', icon: CalendarRange },
       { id: 'weekly', to: '/coach/weekly', fallback: '週課表', icon: CalendarDays },
+      { id: 'workouts', to: '/coach/workouts', fallback: '課表管理', icon: LayoutGrid },
     ],
   },
   {

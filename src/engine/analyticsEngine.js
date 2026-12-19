@@ -15,6 +15,7 @@ import { isMovesOnly } from '../features/workouts/moves';
 import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
 import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
 import { mergeTrainingSessions } from './core/sessionMerge';
+import { excludeLeaveDaysFromSheet } from '../features/calendar/leaveModel';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
 /**
@@ -783,9 +784,13 @@ export function computeWeeklyCompliance(
   trainingLogs = [],
   athlete = null,
   workouts = [],
-  weekStart = null
+  weekStart = null,
+  options = {}
 ) {
-  const startStr = weekStart || assignedSheet?.weekStart || todayTaipei();
+  const effectiveSheet = options?.leaveDayKeys
+    ? excludeLeaveDaysFromSheet(assignedSheet, options.leaveDayKeys)
+    : assignedSheet;
+  const startStr = weekStart || effectiveSheet?.weekStart || todayTaipei();
   // 以日期字串做日曆運算；舊寫法以本地午夜解析再用 UTC 格式化，在台北時區會少算週日
   const endStr = addDaysToDateKey(startStr, 6);
 
@@ -810,7 +815,7 @@ export function computeWeeklyCompliance(
     }, 0)
   );
 
-  const payload = assignedSheet?.payload || (assignedSheet?.days ? assignedSheet : null);
+  const payload = effectiveSheet?.payload || (effectiveSheet?.days ? effectiveSheet : null);
   if (!payload || !athlete) {
     return {
       hasPlan: false,

@@ -22,7 +22,7 @@ export function normalizeMeetEventName(rawEvent = '') {
 }
 
 /**
- * 解析單一選手字串（如 "3048 顏宇婕" -> { bib: "3048", name: "顏宇婕" }）
+ * 解析單一選手字串（如 "9111 周芷晴" -> { bib: "3048", name: "周芷晴" }）
  */
 export function parseAthleteToken(raw = '') {
   const clean = String(raw || '')
@@ -107,7 +107,7 @@ export function parseMeetResultPaste(rawText = '') {
     if (pendingRelay) {
       const cols = line.split('\t').map((c) => c.trim());
       if (cols.length >= 2 && cols[0] && cols[1]) {
-        // 最後一棒 + 成績在同一行，例如 "3049 許云均\t50.05"
+        // 最後一棒 + 成績在同一行，例如 "9103 高云臻\t50.05"
         const ath = parseAthleteToken(cols[0]);
         if (ath.name) pendingRelay.relayMembers.push(ath);
         const { markRaw, wind, skipReason } = finalizeMarkAndWind(cols[1]);
@@ -140,7 +140,7 @@ export function parseMeetResultPaste(rawText = '') {
         continue;
       }
 
-      // 中間棒次只有單一欄（如 "3056 曾映甯"）
+      // 中間棒次只有單一欄（如 "9101 葉映彤"）
       if (cols.length === 1 && !GROUP_LINE_RE.test(trimmed)) {
         const ath = parseAthleteToken(trimmed);
         if (ath.name) pendingRelay.relayMembers.push(ath);

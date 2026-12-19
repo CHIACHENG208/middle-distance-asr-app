@@ -81,7 +81,7 @@ export default async function handler(req) {
 
   if (action === 'remind_unchecked') {
     const todayIso = todayTaipeiServer();
-    const [{ data: todayLogs }, { data: subs, error: subErr }] = await Promise.all([
+    const [{ data: todayLogs }, { data: subs, error: subErr }, { data: todayLeaves }] = await Promise.all([
       adminDb
         .from('training_logs')
         .select('athlete_id')
@@ -92,6 +92,13 @@ export default async function handler(req) {
         .select('athlete_id, endpoint, p256dh, auth')
         .eq('user_role', 'athlete')
         .in('athlete_id', scopedIds),
+      adminDb
+        .from('athlete_leave_logs')
+        .select('athlete_id')
+        .neq('status', 'cancelled')
+        .lte('start_date', todayIso)
+        .gte('end_date', todayIso)
+        .in('athlete_id', scopedIds),
     ]);
 
     if (subErr) {
@@ -99,7 +106,10 @@ export default async function handler(req) {
     }
 
     const checkedIds = new Set((todayLogs || []).map((l) => l.athlete_id));
-    const targetSubs = (subs || []).filter((s) => !checkedIds.has(s.athlete_id));
+    const onLeaveIds = new Set((todayLeaves || []).map((l) => l.athlete_id));
+    const targetSubs = (subs || []).filter(
+      (s) => !checkedIds.has(s.athlete_id) && !onLeaveIds.has(s.athlete_id)
+    );
 
     if (targetSubs.length === 0) {
       return respond(200, {

@@ -37,6 +37,8 @@ export default function LoginPage() {
     registerNewAthlete,
     loginAsCoach,
     loginAsAthlete,
+    rememberDevice,
+    setRememberDevice,
   } = useApp();
   const navigate = useNavigate();
 
@@ -133,11 +135,13 @@ export default function LoginPage() {
               action: 'claim_and_set_pin',
               athleteId: target.id,
               newPin: pinInput.trim(),
+              remember: rememberDevice,
             })
           : await loginAsAthlete({
               action: 'login',
               athleteId: target.id,
               pin: pinInput.trim(),
+              remember: rememberDevice,
             });
 
       if (!res.ok) {
@@ -194,7 +198,7 @@ export default function LoginPage() {
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const res = await loginAsCoach(username, password);
+      const res = await loginAsCoach(username, password, { remember: rememberDevice });
       if (!res.ok) {
         setErrorMsg(res.error || '帳號或密碼錯誤');
         return;
@@ -451,6 +455,15 @@ export default function LoginPage() {
                   className="w-full h-11 px-3 border border-line bg-paper rounded-xs text-ink outline-none focus:border-track focus:bg-surface"
                 />
               </div>
+              <label className="flex items-center gap-2 rounded-xs border border-line bg-paper px-3 py-2 text-xs text-ink cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={Boolean(rememberDevice)}
+                  onChange={(e) => setRememberDevice?.(e.target.checked)}
+                  className="h-4 w-4 accent-track"
+                />
+                <span>在此裝置保持登入 14 天（公用電腦請取消勾選）</span>
+              </label>
               <button
                 type="submit"
                 disabled={submitting}
@@ -566,6 +579,16 @@ export default function LoginPage() {
                   </label>
                 </>
               )}
+
+              <label className="flex items-center gap-2 rounded-xs border border-line bg-paper px-2.5 py-2 text-xs text-ink cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={Boolean(rememberDevice)}
+                  onChange={(e) => setRememberDevice?.(e.target.checked)}
+                  className="h-4 w-4 accent-track"
+                />
+                <span>在此裝置保持登入 14 天（除非手動登出）</span>
+              </label>
 
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button

@@ -13,102 +13,90 @@ import {
   setAthletePinRpc,
   verifyAthletePinRpc,
 } from '../services/athletePinService';
+import {
+  clearDeviceSession,
+  loadDeviceSession,
+  readRememberDevicePref,
+  saveDeviceSession,
+  shouldKeepOfflineSession,
+  touchDeviceSession,
+  writeRememberDevicePref,
+} from '../services/sessionPersistence';
 import { performSecureClientCleanup, useIdleLogout } from '../hooks/useIdleLogout';
 import { useConfig } from './ConfigContext';
 
-const COACH_AUTH_KEY = 'mdjh_coach_auth';
-const COACH_PROFILE_KEY = 'mdjh_coach_profile';
-const ATHLETE_ID_KEY = 'mdjh_athlete_id';
-
 const AuthContext = createContext(null);
-
-function loadCachedSession() {
-  if (typeof window === 'undefined') return { session: null, coachProfile: null };
-  try {
-    const rawProfile = window.sessionStorage.getItem(COACH_PROFILE_KEY);
-    const parsedProfile = rawProfile ? JSON.parse(rawProfile) : null;
-    if (window.sessionStorage.getItem(COACH_AUTH_KEY) === 'true') {
-      return {
-        session: {
-          role: 'coach',
-          name: parsedProfile?.display_name || '教練',
-          staffRole: parsedProfile?.role || 'super_admin',
-        },
-        coachProfile: parsedProfile,
-      };
-    }
-    const savedAthId = window.localStorage.getItem(ATHLETE_ID_KEY);
-    if (savedAthId) {
-      return {
-        session: { role: 'athlete', athleteId: savedAthId },
-        coachProfile: null,
-      };
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return { session: null, coachProfile: null };
-}
 
 export function AuthProvider({ children }) {
   const { showToast } = useConfig();
-  const initial = loadCachedSession();
+  const initial = loadDeviceSession();
   const [session, setSession] = useState(initial.session);
   const [coachProfile, setCoachProfile] = useState(initial.coachProfile);
+  const [rememberDevice, setRememberDeviceState] = useState(() =>
+    initial.session ? initial.rememberDevice : readRememberDevicePref()
+  );
   const [cutoverPending, setCutoverPending] = useState(false);
   const manualLoginInFlightRef = useRef(false);
+  const rememberDeviceRef = useRef(rememberDevice);
+  rememberDeviceRef.current = rememberDevice;
   const showToastRef = useRef(showToast);
   showToastRef.current = showToast;
+
+  const setRememberDevice = useCallback((val) => {
+    const next = Boolean(val);
+    setRememberDeviceState(next);
+    rememberDeviceRef.current = next;
+    writeRememberDevicePref(next);
+  }, []);
 
   const applySupabaseAuthSession = useCallback(async (sbSession) => {
     const user = sbSession?.user;
     if (!user) return false;
     const meta = user.app_metadata || {};
+    const cached = loadDeviceSession();
+    const keepRemember = cached.session ? cached.rememberDevice : rememberDeviceRef.current;
 
     if (meta.app_role === 'coach') {
       const { profile, error } = await fetchMyCoachProfileDetailed();
       if (error) {
-        // 暫時性網路錯誤或 auth lock 競爭時，保留已驗證之工作階段，避免登入成功後被誤踢回登入頁
-        const cached = loadCachedSession();
         if (cached.session?.role === 'coach') {
           setCoachProfile((prev) => prev || cached.coachProfile);
           setSession((prev) => prev || cached.session);
+          touchDeviceSession();
           return true;
         }
         return false;
       }
       if (!profile) {
-        // 僅在資料庫明確查無此在職教練帳號（已停權／刪除）時才清場登出
         await performSecureClientCleanup();
         setSession(null);
         setCoachProfile(null);
         return false;
       }
-      setCoachProfile(profile);
-      setSession({
+      const nextSession = {
         role: 'coach',
         name: profile.display_name || profile.username || '教練',
         staffRole: profile.role,
+      };
+      setCoachProfile(profile);
+      setSession(nextSession);
+      saveDeviceSession({
+        role: 'coach',
+        name: nextSession.name,
+        coachProfile: profile,
+        rememberDevice: keepRemember,
       });
-      try {
-        window.sessionStorage.setItem(COACH_AUTH_KEY, 'true');
-        window.sessionStorage.setItem(COACH_PROFILE_KEY, JSON.stringify(profile));
-      } catch {
-        // ignore
-      }
       return true;
     }
 
     if (meta.app_role === 'athlete' && meta.athlete_id) {
       setCoachProfile(null);
       setSession({ role: 'athlete', athleteId: meta.athlete_id });
-      try {
-        window.localStorage.setItem(ATHLETE_ID_KEY, meta.athlete_id);
-        window.sessionStorage.removeItem(COACH_AUTH_KEY);
-        window.sessionStorage.removeItem(COACH_PROFILE_KEY);
-      } catch {
-        // ignore
-      }
+      saveDeviceSession({
+        role: 'athlete',
+        athleteId: meta.athlete_id,
+        rememberDevice: keepRemember,
+      });
       return true;
     }
 
@@ -127,26 +115,33 @@ export function AuthProvider({ children }) {
         applySupabaseAuthSession(data.session);
         return;
       }
-      // 本機留有選手編號、但雲端登入憑證已失效：清掉舊編號並回登入頁，
-      // 避免以未登入身分顯示選手畫面而出現「permission denied」錯誤。
-      if (loadCachedSession().session?.role === 'athlete') {
-        try {
-          window.localStorage.removeItem(ATHLETE_ID_KEY);
-        } catch {
-          // ignore
-        }
+      const cached = loadDeviceSession();
+      const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+      // 操場離線且 14 天信任裝置尚未到期時，保留本機工作階段不踢回登入頁
+      if (shouldKeepOfflineSession({ isOnline, cached })) {
+        return;
+      }
+      if (cached.session?.role === 'athlete') {
+        clearDeviceSession();
         setSession((prev) => (prev?.role === 'athlete' ? null : prev));
         showToastRef.current?.('登入已逾時，請重新登入', 'info');
+      } else if (cached.expired && cached.session?.role === 'coach') {
+        clearDeviceSession();
+        setSession(null);
+        setCoachProfile(null);
+        showToastRef.current?.('14 天裝置記憶已到期，請重新登入', 'info');
       }
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, sbSession) => {
       if (!active) return;
       if (event === 'SIGNED_OUT') {
+        const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+        if (!isOnline) return; // 離線期間忽略網路中斷造成的假性 SIGNED_OUT
+        clearDeviceSession();
         setSession(null);
         setCoachProfile(null);
       } else if (sbSession) {
-        // 延遲至下一個 macrotask，避免在 Supabase setSession 鎖定期間同步呼叫 RPC 造成競爭或死鎖
         const id = window.setTimeout(() => {
           timers.delete(id);
           if (!active || manualLoginInFlightRef.current) return;
@@ -170,15 +165,15 @@ export function AuthProvider({ children }) {
       setSession(null);
       setCoachProfile(null);
       if (idle) {
-        showToast('閒置逾 30 分鐘，系統已自動登出，保護大家的資料', 'error');
+        showToast('公用裝置閒置逾 30 分鐘，系統已自動登出', 'error');
       }
     },
     [showToast]
   );
 
-  // 教練與防護員閒置 30 分鐘自動登出
+  // 僅在未勾選「在此裝置保持登入 14 天」（公用電腦模式）時啟用 30 分鐘閒置自動登出
   useIdleLogout({
-    enabled: session?.role === 'coach',
+    enabled: session?.role === 'coach' && !rememberDevice,
     timeoutMs: 30 * 60 * 1000,
     onIdleLogout: () => {
       logout({ idle: true });
@@ -186,7 +181,7 @@ export function AuthProvider({ children }) {
   });
 
   const loginAsCoach = useCallback(
-    async (username, password) => {
+    async (username, password, { remember = rememberDeviceRef.current } = {}) => {
       manualLoginInFlightRef.current = true;
       try {
         const res = await apiVerifyCoachLogin(username, password);
@@ -209,6 +204,8 @@ export function AuthProvider({ children }) {
           must_change_password: false,
         };
 
+        const keep = Boolean(remember);
+        setRememberDevice(keep);
         setCutoverPending(Boolean(res.cutoverPending));
         setCoachProfile(profile);
         setSession({
@@ -217,44 +214,58 @@ export function AuthProvider({ children }) {
           staffRole: profile.role || 'coach',
         });
 
-        try {
-          window.sessionStorage.setItem(COACH_AUTH_KEY, 'true');
-          window.sessionStorage.setItem(COACH_PROFILE_KEY, JSON.stringify(profile));
-          window.localStorage.removeItem(ATHLETE_ID_KEY);
-        } catch {
-          // ignore
-        }
+        saveDeviceSession({
+          role: 'coach',
+          name: profile.display_name || '教練',
+          coachProfile: profile,
+          rememberDevice: keep,
+        });
 
         if (profile.must_change_password) {
           showToast('首次登入或重設密碼後，請先設定至少 10 碼強密碼', 'error');
         } else if (res.cutoverPending) {
           showToast('已登入後台（提醒：請完成 SUPABASE_SERVICE_ROLE_KEY 與 v4.0 SQL 切換）');
         } else {
-          showToast(`歡迎回來，${profile.display_name}`);
+          showToast(
+            keep
+              ? `歡迎回來，${profile.display_name}（已記憶此裝置 14 天）`
+              : `歡迎回來，${profile.display_name}`
+          );
         }
         return { ok: true, source: res.source, profile };
       } finally {
         manualLoginInFlightRef.current = false;
       }
     },
-    [showToast]
+    [setRememberDevice, showToast]
   );
 
-  const persistAthleteSession = useCallback((athlete) => {
-    if (!athlete?.id) return;
-    try {
-      window.localStorage.setItem(ATHLETE_ID_KEY, athlete.id);
-      window.sessionStorage.removeItem(COACH_AUTH_KEY);
-      window.sessionStorage.removeItem(COACH_PROFILE_KEY);
-    } catch {
-      // ignore
-    }
-    setCoachProfile(null);
-    setSession({ role: 'athlete', athleteId: athlete.id, name: athlete.name });
-  }, []);
+  const persistAthleteSession = useCallback(
+    (athlete, { remember = rememberDeviceRef.current } = {}) => {
+      if (!athlete?.id) return;
+      const keep = Boolean(remember);
+      setRememberDevice(keep);
+      saveDeviceSession({
+        role: 'athlete',
+        athleteId: athlete.id,
+        name: athlete.name || '',
+        rememberDevice: keep,
+      });
+      setCoachProfile(null);
+      setSession({ role: 'athlete', athleteId: athlete.id, name: athlete.name });
+    },
+    [setRememberDevice]
+  );
 
   const loginAsAthlete = useCallback(
-    async ({ action = 'login', athleteId, pin = '', newPin = '', turnstileToken = '' }) => {
+    async ({
+      action = 'login',
+      athleteId,
+      pin = '',
+      newPin = '',
+      turnstileToken = '',
+      remember = rememberDeviceRef.current,
+    }) => {
       manualLoginInFlightRef.current = true;
       try {
         const res = await authenticateAthleteWithApi({
@@ -266,25 +277,30 @@ export function AuthProvider({ children }) {
         });
         if (!res.ok) return res;
 
+        const keep = Boolean(remember);
+        const resolvedId = res.athleteId || athleteId;
+        setRememberDevice(keep);
         setCutoverPending(Boolean(res.cutoverPending));
         setCoachProfile(null);
-        setSession({ role: 'athlete', athleteId: res.athleteId || athleteId });
-        try {
-          window.localStorage.setItem(ATHLETE_ID_KEY, res.athleteId || athleteId);
-          window.sessionStorage.removeItem(COACH_AUTH_KEY);
-          window.sessionStorage.removeItem(COACH_PROFILE_KEY);
-        } catch {
-          // ignore
-        }
+        setSession({ role: 'athlete', athleteId: resolvedId });
+        saveDeviceSession({
+          role: 'athlete',
+          athleteId: resolvedId,
+          rememberDevice: keep,
+        });
         showToast(
-          action === 'claim_and_set_pin' ? '已完成開通並設定專屬 PIN！' : '驗證成功，歡迎進入個人訓練中心'
+          action === 'claim_and_set_pin'
+            ? '已完成開通並設定專屬 PIN！'
+            : keep
+              ? '驗證成功（已記憶此裝置 14 天）'
+              : '驗證成功，歡迎進入個人訓練中心'
         );
-        return { ok: true, athleteId: res.athleteId || athleteId };
+        return { ok: true, athleteId: resolvedId };
       } finally {
         manualLoginInFlightRef.current = false;
       }
     },
-    [showToast]
+    [setRememberDevice, showToast]
   );
 
   const handleUpdateCoachPassword = useCallback(
@@ -297,11 +313,12 @@ export function AuthProvider({ children }) {
       setCoachProfile((prev) => {
         if (!prev) return prev;
         const next = { ...prev, must_change_password: false };
-        try {
-          window.sessionStorage.setItem(COACH_PROFILE_KEY, JSON.stringify(next));
-        } catch {
-          // ignore
-        }
+        saveDeviceSession({
+          role: 'coach',
+          name: next.display_name || '教練',
+          coachProfile: next,
+          rememberDevice: rememberDeviceRef.current,
+        });
         return next;
       });
       showToast('密碼已更新');
@@ -319,6 +336,8 @@ export function AuthProvider({ children }) {
     setSession,
     coachProfile,
     setCoachProfile,
+    rememberDevice,
+    setRememberDevice,
     cutoverPending,
     authLoading: false,
     loginAsCoach,

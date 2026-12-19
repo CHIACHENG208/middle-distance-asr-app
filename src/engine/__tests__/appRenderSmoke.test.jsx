@@ -13,6 +13,7 @@ import BatchTestingPage from '../../pages/coach/BatchTestingPage';
 import TechnicalTrainingPage from '../../pages/coach/TechnicalTrainingPage';
 import CompetitionResultsPage from '../../pages/coach/CompetitionResultsPage';
 import CoachWebSettingsPage from '../../pages/coach/CoachWebSettingsPage';
+import CoachCalendarPage from '../../pages/coach/CoachCalendarPage';
 import StaffManagementPanel from '../../pages/coach/StaffManagementPanel';
 import LegalPage from '../../pages/LegalPage';
 import ConsentStatusModal from '../../components/ConsentStatusModal';
@@ -24,6 +25,8 @@ import RaceDayWarmupCard from '../../components/athlete/RaceDayWarmupCard';
 import AthleteTodayPage from '../../pages/athlete/AthleteTodayPage';
 import AthleteQuickCheckinPage from '../../pages/athlete/AthleteQuickCheckinPage';
 import AthleteWeeklyPlanPage from '../../pages/athlete/AthleteWeeklyPlanPage';
+import AthleteRacePage from '../../pages/athlete/AthleteRacePage';
+import AthleteTeamBestsPage from '../../pages/athlete/AthleteTeamBestsPage';
 import WeeklyPlannerPage from '../../components/WeeklyPlannerPage';
 import AnalyticsPage from '../../components/AnalyticsPage';
 import MetricsDashboard from '../../components/MetricsDashboard';
@@ -75,6 +78,7 @@ describe('全站頁面 SSR Render Smoke Test（捕捉白屏／ReferenceError／R
     const pages = [
       ['CoachLayout', <CoachLayout />],
       ['TeamOverviewPage', <TeamOverviewPage />],
+      ['CoachCalendarPage', <CoachCalendarPage />],
       ['WorkoutManagerPage', <WorkoutManagerPage />],
       ['BatchTestingPage', <BatchTestingPage />],
       ['TechnicalTrainingPage', <TechnicalTrainingPage />],
@@ -97,6 +101,8 @@ describe('全站頁面 SSR Render Smoke Test（捕捉白屏／ReferenceError／R
       ['AthleteTodayPage', <AthleteTodayPage />],
       ['AthleteQuickCheckinPage', <AthleteQuickCheckinPage />],
       ['AthleteWeeklyPlanPage', <AthleteWeeklyPlanPage />],
+      ['AthleteRacePage', <AthleteRacePage />],
+      ['AthleteTeamBestsPage', <AthleteTeamBestsPage />],
     ];
     for (const [name, el] of pages) {
       const html = renderToString(
@@ -194,7 +200,7 @@ describe('全站頁面 SSR Render Smoke Test（捕捉白屏／ReferenceError／R
     expect(typeof App).toBe('function');
     const lightweight = {
       id: 'ath-lite',
-      name: '顏宇婕',
+      name: '周芷晴',
       groupId: 'distance',
       grade: '國二',
       sex: 'female',

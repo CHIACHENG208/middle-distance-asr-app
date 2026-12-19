@@ -15,8 +15,8 @@ import {
 import { formatWeeklyPlanForLine } from '../../utils/clipboardFormatter';
 import { validateBackupPayload } from '../../utils/storage';
 
-const HUANG = DEFAULT_ATHLETES[0]; // 黃子橙 (3000m 11:19.04, 國二男)
-const YAN = DEFAULT_ATHLETES[4]; // 顏宇婕 (3000m 12:16.65, 國一女)
+const HUANG = DEFAULT_ATHLETES[0]; // 林承翰 (3000m 11:19.04, 國二男)
+const YAN = DEFAULT_ATHLETES[4]; // 周芷晴 (3000m 12:16.65, 國一女)
 
 describe('週課表多區塊編排、訓練分析與文字匯出驗證', () => {
   it('明德國中選手具備個人最佳紀錄 (PB) 且週課表支援單次訓練多項內容（熱身、主課表、輔助等）', () => {
@@ -93,7 +93,7 @@ describe('週課表多區塊編排、訓練分析與文字匯出驗證', () => {
 
     expect(sppHuang.totalDistKm).toBeGreaterThan(20);
     expect(sppHuang.totalLoadAu).toBeGreaterThan(500);
-    // 相同時間制課表下，高 MAS 黃子橙總跑量應高於國一新生顏宇婕
+    // 相同時間制課表下，高 MAS 林承翰總跑量應高於國一新生周芷晴
     expect(sppHuang.totalDistKm).toBeGreaterThan(sppYan.totalDistKm);
 
     const sumPct = sppHuang.tidPct.low + sppHuang.tidPct.moderate + sppHuang.tidPct.high;
@@ -108,12 +108,12 @@ describe('週課表多區塊編排、訓練分析與文字匯出驗證', () => {
     const textHuang = formatWeeklyPlanForLine(spp, HUANG, DEFAULT_WORKOUTS);
     const textYan = formatWeeklyPlanForLine(spp, YAN, DEFAULT_WORKOUTS);
 
-    expect(textHuang).toContain('【明德中長跑週課表】黃子橙');
+    expect(textHuang).toContain('【明德中長跑週課表】林承翰');
     expect(textHuang).toContain('注意：');
     expect(textHuang).not.toContain('叮嚀');
     expect(textHuang).toContain('400m');
 
-    expect(textYan).toContain('【明德中長跑週課表】顏宇婕');
+    expect(textYan).toContain('【明德中長跑週課表】周芷晴');
     expect(textYan).not.toContain('叮嚀');
 
     expect(

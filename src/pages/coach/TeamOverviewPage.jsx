@@ -7,6 +7,7 @@ import { coachRemindUncheckedPush } from '../../services/pushNotificationService
 import TeamOverviewKpiGrid from '../../components/coach/TeamOverviewKpiGrid';
 import DailyAttendanceCard from '../../components/coach/DailyAttendanceCard';
 import CheckinQrModal from '../../components/coach/CheckinQrModal';
+import CoachQuickCheckinModal from '../../components/coach/CoachQuickCheckinModal';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
@@ -16,6 +17,7 @@ import RosterFilters from './today/RosterFilters';
 import RosterTable from './today/RosterTable';
 import { buildRosterRows, filterRows, summarizeRoster } from './today/rosterModel';
 import { usePainToday } from './today/usePainToday';
+import { useLeaveLogs } from '../../services/leaveService';
 
 const ATTENTION_PREVIEW = 6;
 
@@ -23,6 +25,7 @@ const ATTENTION_PREVIEW = 6;
 export default function TeamOverviewPage() {
   const [qrOpen, setQrOpen] = useState(false);
   const [remindingPush, setRemindingPush] = useState(false);
+  const [proxyAthlete, setProxyAthlete] = useState(null);
   const {
     trainingGroups,
     teamSnapshots,
@@ -34,6 +37,7 @@ export default function TeamOverviewPage() {
     setSelectedAthleteId,
     setAthleteModalState,
     handleInlineUpdateAthlete,
+    submitAthleteCheckin,
     syncTeamGarmin,
     syncingAthleteId,
     showToast,
@@ -59,9 +63,10 @@ export default function TeamOverviewPage() {
   );
 
   const pain = usePainToday(today);
+  const { leaves: leaveLogs } = useLeaveLogs();
   const summary = useMemo(
-    () => summarizeRoster(groupSnapshots, today, pain.byAthlete),
-    [groupSnapshots, today, pain.byAthlete]
+    () => summarizeRoster(groupSnapshots, today, pain.byAthlete, leaveLogs),
+    [groupSnapshots, today, pain.byAthlete, leaveLogs]
   );
 
   const allRows = useMemo(
@@ -75,8 +80,9 @@ export default function TeamOverviewPage() {
         standards,
         painByAthlete: pain.byAthlete,
         painLoaded: pain.loaded,
+        leaveLogs,
       }),
-    [groupSnapshots, today, weekStart, workouts, getAthleteWeeklySheet, competitionResults, standards, pain.byAthlete, pain.loaded]
+    [groupSnapshots, today, weekStart, workouts, getAthleteWeeklySheet, competitionResults, standards, pain.byAthlete, pain.loaded, leaveLogs]
   );
 
   const attentionRows = useMemo(() => allRows.filter((r) => r.attention), [allRows]);
@@ -120,10 +126,17 @@ export default function TeamOverviewPage() {
   return (
     <div className="space-y-5">
       <CheckinQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
+      {proxyAthlete && (
+        <CoachQuickCheckinModal
+          athlete={proxyAthlete}
+          onSubmit={submitAthleteCheckin}
+          onClose={() => setProxyAthlete(null)}
+        />
+      )}
       <TrackMasthead
         eyebrow={`今天 · ${today} · 負荷變化門檻 ${thresholds.acwr_warning} / ${thresholds.acwr_danger}`}
         title={t('coach.today.title')}
-        metaRight={`${summary.checkedInCount}/${summary.total} 已回報`}
+        metaRight={`${summary.checkedInCount}/${summary.expectedToday ?? summary.total} 已回報${summary.onLeaveCount ? ` · ${summary.onLeaveCount} 人請假` : ''}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -211,6 +224,7 @@ export default function TeamOverviewPage() {
           onOpenAthlete={openMonitor}
           onAssignGroup={assignGroup}
           onOpenResults={openResults}
+          onQuickCheckin={(ath) => setProxyAthlete(ath)}
         />
       </section>
     </div>

@@ -17,6 +17,7 @@ export function mergeAppConfigPartial(prev = {}, nextPartial = {}) {
     coach_ui_layout: { ...base.coach_ui_layout, ...(patch.coach_ui_layout || {}) },
     shoe_options: patch.shoe_options ?? base.shoe_options,
     competitions: patch.competitions ?? base.competitions,
+    team_calendar_events: patch.team_calendar_events ?? base.team_calendar_events,
     qualifying_standards_version:
       patch.qualifying_standards_version ?? base.qualifying_standards_version,
     qualifying_standards: patch.qualifying_standards ?? base.qualifying_standards,

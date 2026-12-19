@@ -100,6 +100,7 @@ export const DEFAULT_APP_CONFIG = {
     '恢復緩震鞋',
   ],
   competitions: [],
+  team_calendar_events: [],
   qualifying_standards_version: QUALIFYING_STANDARDS_116_VERSION,
   qualifying_standards: buildQualifyingStandardRows116(),
   qualifying_standards_116: buildDefaultQualifyingStandards116(),
@@ -190,6 +191,30 @@ export function normalizeExamWeeks(list) {
     .filter((w) => DATE_KEY.test(w.start) && DATE_KEY.test(w.end) && w.start <= w.end)
     .sort((a, b) => a.start.localeCompare(b.start))
     .slice(0, 30);
+}
+
+export function normalizeTeamCalendarEvents(list) {
+  const ALLOWED_TYPES = new Set(['stop_practice', 'camp', 'time_trial', 'meeting', 'note']);
+  return (Array.isArray(list) ? list : [])
+    .map((ev, idx) => {
+      const startDate = String(ev?.startDate || ev?.date || '').slice(0, 10);
+      const endDate = String(ev?.endDate || startDate).slice(0, 10);
+      if (!DATE_KEY.test(startDate) || !DATE_KEY.test(endDate)) return null;
+      const orderedEnd = endDate < startDate ? startDate : endDate;
+      const type = ALLOWED_TYPES.has(ev?.type) ? ev.type : 'note';
+      return {
+        id: String(ev?.id || `cev-${startDate}-${idx}`),
+        type,
+        title: String(ev?.title || '隊務行程').trim().slice(0, 40) || '隊務行程',
+        startDate,
+        endDate: orderedEnd,
+        groupId: ['all', 'sprint', 'distance', 'jumps'].includes(ev?.groupId) ? ev.groupId : 'all',
+        note: String(ev?.note || '').trim().slice(0, 160),
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .slice(0, 200);
 }
 
 export function normalizeAppConfig(raw) {
@@ -341,6 +366,8 @@ export function normalizeAppConfig(raw) {
     font_scale: normalizeFontScaleConfig(src.font_scale),
     // D2：學業行事曆（段考／會考），考試週自動降低課表總量
     exam_weeks: normalizeExamWeeks(src.exam_weeks),
+    // v6.0：全隊賽季行事曆事件（停練日、移地訓練、隊內測驗、會議）
+    team_calendar_events: normalizeTeamCalendarEvents(src.team_calendar_events),
     // 週期化排課：比重表、預設時段、每週高強度課上限、自訂動作
     period_settings: normalizePeriodSettings(src.period_settings),
     // 試驗功能開關（預設全部關閉）

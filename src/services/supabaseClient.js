@@ -876,19 +876,20 @@ export async function addTrainingLog(athleteId, logPayload) {
   if (!supabase || !isUuid(athleteId)) return null;
   const dbRow =
     logPayload.log_date !== undefined ? logPayload : appLogToDb(athleteId, logPayload, { includeV3Columns: true });
-  let { data, error } = await supabase
-    .from('training_logs')
-    .insert(dbRow)
-    .select()
-    .single();
+  const writeRow = (row) =>
+    row.external_id && String(row.external_id).startsWith('daily-')
+      ? supabase.from('training_logs').upsert(row, { onConflict: 'external_id' }).select().single()
+      : supabase.from('training_logs').insert(row).select().single();
+
+  let { data, error } = await writeRow(dbRow);
   // 資料庫還沒有 session_result 欄位時，先存其餘內容，不讓整筆回報失敗
   if (error && isSchemaMissingError(error) && logPayload.log_date === undefined && dbRow.session_result) {
     const row = appLogToDb(athleteId, logPayload, { includeSessionResult: false });
-    ({ data, error } = await supabase.from('training_logs').insert(row).select().single());
+    ({ data, error } = await writeRow(row));
   }
   if (error && isSchemaMissingError(error) && logPayload.log_date === undefined) {
     const fallbackRow = appLogToDb(athleteId, logPayload, { includeV3Columns: false, includeSessionResult: false });
-    ({ data, error } = await supabase.from('training_logs').insert(fallbackRow).select().single());
+    ({ data, error } = await writeRow(fallbackRow));
   }
   if (error) throw error;
   return dbLogToApp(data);

@@ -2,6 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==================== 三套 WCAG 高對比語意色票（RGB 通道，支援 Tailwind /alpha） ==================== */
+:root {
+  /* Light — 日間紀錄紙（Track Field Paper） */
+  --bg-paper: 245 242 234;      /* #F5F2EA */
+  --bg-surface: 255 255 255;    /* #FFFFFF */
+  --bg-subtle: 236 232 222;     /* #ECE8DE */
+  --bg-ink: 20 21 24;           /* #141518 */
+  --bg-track: 184 50 32;        /* #B83220 */
+  --bg-track-dark: 150 39 24;   /* #962718 */
+  --bg-track-tint: 252 238 235; /* #FCEEEB */
+  --bg-turf: 22 101 62;         /* #16653E */
+  --bg-turf-tint: 234 246 239;  /* #EAF6EF */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 253 243 227;  /* #FDF3E3 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 18 18 17;           /* #121211 */
+  --fg-muted: 82 78 72;         /* #524E48 */
+  --fg-track: 184 50 32;        /* #B83220 */
+  --fg-turf: 22 101 62;         /* #16653E */
+  --fg-sand: 154 69 6;          /* #9A4506 */
+  --fg-split: 245 158 11;       /* #F59E0B（計分板深底琥珀） */
+
+  --bd-line: 220 214 202;       /* #DCD6CA */
+  --bd-strong: 18 18 17;        /* #121211 */
+}
+
+html.dark {
+  /* Dark — 夜間高對比暗色（Track Night） */
+  --bg-paper: 15 16 18;         /* #0F1012 */
+  --bg-surface: 25 27 31;       /* #191B1F */
+  --bg-subtle: 35 38 44;        /* #23262C */
+  --bg-ink: 40 44 52;           /* #282C34 */
+  --bg-track: 184 50 32;        /* #B83220 */
+  --bg-track-dark: 150 39 24;   /* #962718 */
+  --bg-track-tint: 49 23 21;    /* #311715 */
+  --bg-turf: 22 101 62;         /* #16653E */
+  --bg-turf-tint: 17 41 29;     /* #11291D */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 45 33 14;     /* #2D210E */
+  --c-split: 251 191 36;        /* #FBBF24 */
+
+  --fg-ink: 244 242 236;        /* #F4F2EC */
+  --fg-muted: 176 171 160;      /* #B0ABA0 */
+  --fg-track: 255 122 102;      /* #FF7A66 */
+  --fg-turf: 74 222 128;        /* #4ADE80 */
+  --fg-sand: 251 191 36;        /* #FBBF24 */
+  --fg-split: 251 191 36;       /* #FBBF24 */
+
+  --bd-line: 50 53 61;          /* #32353D */
+  --bd-strong: 214 210 200;     /* #D6D2C8 */
+  color-scheme: dark;
+}
+
+[data-theme='stadium'] {
+  /* Stadium — 比賽日沉浸式夜場體育館（於 /athlete/race 自動啟用） */
+  --bg-paper: 9 10 13;          /* #090A0D */
+  --bg-surface: 19 21 26;       /* #13151A */
+  --bg-subtle: 28 31 38;        /* #1C1F26 */
+  --bg-ink: 26 30 38;           /* #1A1E26 */
+  --bg-track: 184 50 32;        /* #B83220 */
+  --bg-track-dark: 150 39 24;   /* #962718 */
+  --bg-track-tint: 54 21 19;    /* #361513 */
+  --bg-turf: 22 101 62;         /* #16653E */
+  --bg-turf-tint: 15 42 30;     /* #0F2A1E */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 48 34 12;     /* #30220C */
+  --c-split: 255 193 7;         /* #FFC107 */
+
+  --fg-ink: 255 255 255;        /* #FFFFFF */
+  --fg-muted: 184 180 170;      /* #B8B4AA */
+  --fg-track: 255 122 102;      /* #FF7A66 */
+  --fg-turf: 52 211 153;        /* #34D399 */
+  --fg-sand: 255 193 7;         /* #FFC107 */
+  --fg-split: 255 193 7;        /* #FFC107 */
+
+  --bd-line: 43 47 58;          /* #2B2F3A */
+  --bd-strong: 229 226 218;     /* #E5E2DA */
+  color-scheme: dark;
+}
+
 /* ==================== 動態字體預設（三套高級字體組合） ==================== */
 :root,
 html[data-font-preset='editorial'] {
@@ -42,8 +123,8 @@ html[data-font-scale='xl'] {
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f6f3ec;
-    color: #111110;
+    background-color: rgb(var(--bg-paper));
+    color: rgb(var(--fg-ink));
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -98,140 +179,91 @@ html[data-font-scale='xl'] {
 
 /* ==================== NYT 1px 印刷網格＋Stripe 跑道分道導引線 ==================== */
 .field-sheet {
-  background-color: #ffffff;
-  border: 1px solid #e5e0d6;
-  border-radius: 8px;
+  background-color: rgb(var(--bg-surface));
+  border: 1px solid rgb(var(--bd-line));
+  border-radius: 6px;
 }
 
-/* 極淡 4 欄跑道垂直導引線（僅用於頂部英雄區或總覽背景） */
+html.dark .field-sheet,
+[data-theme='stadium'] .field-sheet {
+  border-top-color: rgb(var(--bg-track));
+}
+
 .track-guide-bg {
   background-image: linear-gradient(
     to right,
-    rgba(200, 62, 43, 0.07) 1px,
+    rgb(var(--bg-track) / 0.08) 1px,
     transparent 1px
   );
   background-size: 25% 100%;
 }
 
-/* 8 道跑道起跑線飾條（3px 高度，克制展現田徑基因） */
 .track-lane-bar {
   height: 3px;
   background: repeating-linear-gradient(
     90deg,
-    #c83e2b 0px,
-    #c83e2b 36px,
-    #f6f3ec 36px,
-    #f6f3ec 38px
+    rgb(var(--bg-track)) 0px,
+    rgb(var(--bg-track)) 36px,
+    rgb(var(--bg-paper)) 36px,
+    rgb(var(--bg-paper)) 38px
   );
 }
 
-/* 終點攝影計時標尺線（Omega Photo-Finish Millimeter Tick Rule） */
 .photo-finish-rule {
   height: 1px;
-  background-color: #e5e0d6;
+  background-color: rgb(var(--bd-line));
 }
 
-/* 選手號碼布微框（四角別針點與頂部磚紅賽事橫條） */
 .athlete-bib {
   position: relative;
-  background-color: #ffffff;
-  border: 1px solid #111110;
-  border-top: 2.5px solid #c83e2b;
+  background-color: rgb(var(--bg-surface));
+  color: rgb(var(--fg-ink));
+  border: 1px solid rgb(var(--bd-strong));
+  border-top: 2.5px solid rgb(var(--bg-track));
   border-radius: 2px;
 }
 
-/* McMaster-Carr 高密度規格表列 */
 .spec-table-row {
   line-height: 1.3;
   transition: background-color 120ms ease;
 }
 .spec-table-row:nth-child(even) {
-  background-color: #faf8f3;
+  background-color: rgb(var(--bg-subtle) / 0.45);
 }
 .spec-table-row:hover {
-  background-color: #fdf3f1;
+  background-color: rgb(var(--bg-track-tint));
 }
 
-/* 夜間高對比模式（保留教練／選手夜間閱讀選項，同步支援新舊色票） */
-@media screen {
-  html.dark body {
-    background-color: #141413;
-    color: #f3f0e8;
-  }
-
-  html.dark .bg-paper,
-  html.dark .bg-slate-50 {
-    background-color: #141413;
-  }
-
-  html.dark .field-sheet,
-  html.dark main .bg-surface,
-  html.dark main .bg-white,
-  html.dark nav.athlete-top-tabs,
-  html.dark nav.fixed.bg-surface,
-  html.dark nav.fixed.bg-white,
-  html.dark aside.bg-surface,
-  html.dark aside.bg-white {
-    background-color: #1d1d1b;
-    border-color: #32302c;
-  }
-
-  html.dark .field-sheet {
-    border-top-color: #c83e2b;
-  }
-
-  html.dark .athlete-bib {
-    background-color: #1d1d1b;
-    color: #f3f0e8;
-    border-color: #5c5852;
-    border-top-color: #c83e2b;
-  }
-
-  html.dark .photo-finish-rule {
-    background-color: #1d1d1b;
-    border-color: #36342f;
-  }
-
-  html.dark .spec-table-row:nth-child(even) {
-    background-color: #232220;
-  }
-
-  html.dark .spec-table-row:hover {
-    background-color: #2e201e;
-  }
-
-  html.dark main .bg-subtle,
-  html.dark main .bg-subtle\/70,
-  html.dark main .bg-subtle\/60,
-  html.dark main .bg-slate-100 {
-    background-color: #262522;
-  }
-
-  html.dark main .border-line,
-  html.dark main .border-slate-200,
-  html.dark main .border-slate-300 {
-    border-color: #36342f;
-  }
-
-  html.dark main .text-ink,
-  html.dark main .text-slate-900,
-  html.dark main .text-slate-800 {
-    color: #f3f0e8;
-  }
-
-  html.dark main .text-muted,
-  html.dark main .text-slate-600,
-  html.dark main .text-slate-500 {
-    color: #a6a095;
-  }
-
-  html.dark main input:not([type='checkbox']):not([type='radio']),
-  html.dark main select,
-  html.dark main textarea {
-    background-color: #141413;
-    color: #f3f0e8;
-    border-color: #44413b;
-  }
+/* 向下相容少量殘留 slate class 在暗色與體育場模式下的可讀性 */
+html.dark .bg-white,
+[data-theme='stadium'] .bg-white {
+  background-color: rgb(var(--bg-surface));
+}
+html.dark .bg-slate-50,
+[data-theme='stadium'] .bg-slate-50 {
+  background-color: rgb(var(--bg-paper));
+}
+html.dark .bg-slate-100,
+[data-theme='stadium'] .bg-slate-100 {
+  background-color: rgb(var(--bg-subtle));
+}
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+[data-theme='stadium'] .text-slate-900,
+[data-theme='stadium'] .text-slate-800 {
+  color: rgb(var(--fg-ink));
+}
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+[data-theme='stadium'] .text-slate-600,
+[data-theme='stadium'] .text-slate-500 {
+  color: rgb(var(--fg-muted));
+}
+html.dark .border-slate-200,
+html.dark .border-slate-300,
+[data-theme='stadium'] .border-slate-200,
+[data-theme='stadium'] .border-slate-300 {
+  border-color: rgb(var(--bd-line));
 }
 
 /* 列印專用：確保週課表與配速總表印出如正式賽事技術公報 */
@@ -245,6 +277,7 @@ html[data-font-scale='xl'] {
     display: none !important;
   }
   .field-sheet {
+    background: #ffffff !important;
     border-color: #111110 !important;
   }
   .print-break-avoid {

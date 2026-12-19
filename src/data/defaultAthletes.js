@@ -25,7 +25,7 @@ export const PRESET_EVENTS = [
 export const DEFAULT_ATHLETES = [
   {
     id: 'mdjh-huang-zicheng',
-    name: '黃子橙',
+    name: '林承翰',
     groupId: 'distance',
     grade: '國二',
     sex: 'male',
@@ -85,7 +85,7 @@ export const DEFAULT_ATHLETES = [
   },
   {
     id: 'mdjh-he-zihao',
-    name: '何子浩',
+    name: '陳柏宇',
     groupId: 'distance',
     grade: '國二',
     sex: 'male',
@@ -145,7 +145,7 @@ export const DEFAULT_ATHLETES = [
   },
   {
     id: 'mdjh-huang-yirui',
-    name: '黃奕睿',
+    name: '張庭睿',
     groupId: 'distance',
     grade: '國二',
     sex: 'male',
@@ -204,7 +204,7 @@ export const DEFAULT_ATHLETES = [
   },
   {
     id: 'mdjh-cai-xingyan',
-    name: '蔡幸研',
+    name: '王品妍',
     groupId: 'distance',
     grade: '國二',
     sex: 'female',
@@ -263,7 +263,7 @@ export const DEFAULT_ATHLETES = [
   },
   {
     id: 'mdjh-yan-yujie',
-    name: '顏宇婕',
+    name: '周芷晴',
     groupId: 'distance',
     grade: '國一',
     sex: 'female',

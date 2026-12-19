@@ -1,6 +1,6 @@
-# 明德田徑隊訓練與賽務管理系統
+# 明德田徑訓練作業系統 v6.0（Closed-Loop Track & Field Training OS）
 
-> 結合運動科學配速模型（MAS / MSS / ASR）、單一 sRPE 日曆日 EWMA 負荷監控、每日單一行動建議、Garmin 自動同步、比賽日出賽名單與零信任個資防護的田徑隊全端管理系統（PWA）。
+> 結合運動科學配速模型（MAS / MSS / ASR / PB%）、多高峰自訂週期區塊引擎、全隊賽季行事曆與請假閉環、單一 sRPE 日曆日 EWMA 負荷監控、15 秒每日單次離線回報、沉浸式體育場比賽日個人時間軸、Garmin 自動同步與零信任 RLS 資安架構的田徑隊全端管理平台（PWA）。
 
 - **正式站網址**：https://chiachengtrainingplan.netlify.app
 - **測試預覽站（Staging）**：https://mdjh-staging.netlify.app（獨立 `mdjh-staging` 資料庫，僅含虛構示範資料，見 [supabase/staging/README.md](./supabase/staging/README.md)）
@@ -8,158 +8,98 @@
 
 ---
 
-## 核心功能
+## 一、v6.0 全鏈路閉環架構（Closed-Loop Architecture）
 
-### 教練／防護員後台（`/coach/*`）
-- **全隊總覽與每日單一建議（`overview`）**：即時掌握當日回報率、Hooper 疲勞紅黃燈、選手痛點警示、每位選手「每日單一行動建議」與資料信心度（置頂列直達）、組織特異性處方、RTP 五階段復歸閘門、段考週保護與教練收操回報 QR Code。
-- **課表管理與積木編輯器（`workouts`）**：支援積木式主課表結構、多組別分配、1RM 換算表與個人化配速（%MAS / %MSS / %ASR / 目標成績）自動計算；短跑分段同步顯示秒數與 m/s，未測基準明確標示「待測」不出假配速。
-- **週課表排程（`weekly`）**：拖拉與批次派發各組週課表、個別抽離調整、賽季週期對照與場邊紀錄表／LINE 通知（納入技術成績）。
-- **體能測驗與技術訓練（`testing` / `technical`）**：批次建檔 MAS/MSS 測驗與跨欄、跳躍、投擲等專項技術課表；載入器與編輯器不再自動捏造身高、體重、靜息心率或 HRV 基準。
-- **成績牆與批次匯入（`results`）**：對照 115 / 116 全中錦參賽標準、年度紀錄與隊史紀錄，支援台北盃成績單批次貼上解析（含接力與風速）。
-- **比賽日與出賽名單（`raceday`）**：出賽名單總表、Excel 雙模式匯入與範本下載（`.xlsx`）、場次檢錄與熱身時間換算、預賽晉級決賽一鍵拉人、大會延誤全場順延、公假與 LINE 通知文案複製。
-- **負荷分析與傷病監控（`analytics` / `monitor`）**：單一 sRPE 日曆日 EWMA 負荷趨勢（v4.2 已移除 Banister 模型）、Garmin Connect（經 Intervals.icu API）手動與每日排程同步、同步稽核抽屜、教練端傷病監控整合選手近 14 天自報痛點（含留意理由與三天惡化警示）與選手自建鞋款里程管理。
-- **系統設定與人員分權（`settings` / `copy` / `athlete-copy`）**：總管（`super_admin`）、分組教練、運動防護員與自訂人員角色模板、紙本家長同意書管理、不可竄改稽核日誌、全站字體與選手端文案自訂。
-
-### 選手手機端 PWA（`/athlete/*`）
-- **今日狀態與個人比賽通知單（`today`）**：檢視當日課表、個人賽程與檢錄倒數（支援離線快取、熱身範本微調、裝備清單與複製給家長）、個人鞋款與里程追蹤。
-- **本週課表（`plan`）**：個人化配速與區間一覽，支援完訓打勾。
-- **20 秒快速回報（`checkin`）**：一鍵帶入當日課表時長、送出後即時回饋卡、Hooper 主觀疲勞評估、訓練 RPE、鞋款就地新增與逐筆痛點紀錄（部位、側別、痛感、NRS 0–10、時機；僅可撤回不可改寫），支援離線佇列與重送冪等保護。
-- **賽事、紀錄與個人資料（`analytics` / `glossary`）**：支援「全部一覽／賽事與成績／訓練與負荷／個人資料」快速切換，檢視近期賽季目標賽事倒數、個人歷年官方參賽成績（依項目篩選、風速與達標狀態）、個人基本資料與 MAS/MSS/ASR 實測基準、PB 總覽、近期訓練紀錄與穿戴同步設定。
-
-### 資安與法規合規（v4.0+）
-- **零信任認證與 RLS**：`/login` 未登入僅透過 `get_login_roster()` 顯示遮罩姓名（如 `王○明`）；教練採帳號密碼（bcrypt + 防暴力破解鎖定）、選手採個人 4–6 碼 PIN 簽發原生 Supabase Auth JWT，全表啟用 `FORCE ROW LEVEL SECURITY`。
-- **金鑰加密保險箱**：Intervals.icu API Key 以 AES-256-GCM 密文儲存，僅後端 Functions 解密呼叫。
-- **台灣個資法與未成年保護**：內建 `/legal` 個人資料告知事項與可列印法定代理人同意書、30 分鐘閒置自動登出、畢業去識別化封存與硬刪除，以及非醫療轉介聲明。
+v6.0 將所有訓練與賽務模組串接為單一資料來源的雙向閉環：
+1. **賽季行事曆 ↔ 自訂週期引擎 ↔ 週課表排程**：於 `/coach/calendar` 標記「停練日／段考週／A・B 級賽事」或調整「年度自訂週期區塊」，週課表排程立即同步避開停練日、對齊「第 X／Y 週」與 3:1／2:1 波浪負荷、執行 B 級賽前 48–72 小時微週期避峰，以及兩場 A 級主賽間隔 ≤ 8 週不退回一般準備期（Issurin 2010）。
+2. **請假系統 ↔ 行事曆 ↔ 點名 ↔ 推播 ↔ 歸隊漸進緩衝**：選手或教練登記請假（公假／課業假／事假／病假／傷休）後，自動同步至行事曆與今日名單、自動扣除週完成率分母（不誤判執行不足）、自動排除於每晚 20:00 未回報推播；連續病／傷休養 ≥ 4 天或 ≥ 7 天歸隊時，自動觸發漸進負荷緩衝警示（Mujika & Padilla 2000；Gabbett 2016）。
+3. **每日一次極簡回報（15 秒）↔ 離線佇列 ↔ 教練 3 秒代填**：練前身心與練後 RPE 合併為每日單次入口（同日補改自動覆寫同一筆紀錄，不重複累加負荷），頂部常駐離線待同步狀態列，教練亦可在今日名單一鍵 3 秒代填。
+4. **沉浸式體育場比賽日 ↔ 多項目個人時間軸 ↔ 成績庫與配速重算**：進入 `/athlete/race` 自動鎖定高對比夜場體育館主題（`stadium`），提供秒級即時倒數與 LIVE 指揮列、電子號碼布、30–120 分彈性檢錄、跨日多項目時間軸（含空窗 > 20 分保溫提示與兼項撞場警告，McGowan 2015），完賽一鍵登錄成績直連 PB、隊內實名排行榜與下週配速秒數。
 
 ---
 
-## 技術架構
+## 二、核心功能總覽
 
-- **前端**：React 18、Vite 5、React Router 7、Tailwind CSS 3、Lucide Icons、`vite-plugin-pwa`、SheetJS（`xlsx`）、`qrcode`
-- **後端函式**：Netlify Functions（Node.js 24 ESM，共 8 支端點與排程）
-- **資料庫與認證**：Supabase（PostgreSQL + Auth + RLS + RPC）
-- **測試框架**：Vitest（57 個測試檔 / 286+ 項自動化測試）
+### 教練／防護員後台（`/coach/*`）
+- **今日名單與 3 秒代填（`overview`）**：即時掌握當日回報率（自動扣除請假人數）、Hooper 疲勞紅黃燈、痛點警示、傷病歸隊負荷緩衝、每日單一行動建議、教練 3 秒快速代填、收操回報 QR Code 與一鍵推播提醒未回報選手。
+- **全隊賽季行事曆與 32 週甘特圖（`calendar`）**：支援「月曆總覽」與「32 週大週期戰情甘特圖」雙視圖切換、新增賽事／停練日／移地訓練／隊內測驗／段考週、登記與撤銷選手請假、一鍵直通任意週次課表排程，以及匯出 RFC 5545 `.ics` 行事曆（相容 iPhone / Google Calendar）。
+- **多高峰自訂週期與週課表排程（`weekly`）**：支援「教練自訂週期區塊優先」（可從已完成的歷史週數無縫接續第 X/Y 週、組別獨立覆寫、一鍵雙高峰範本）與「目標賽事自動推導」雙軌模式，內建訓練比重滑桿、時段與高強度課上限檢核。
+- **課表庫與積木編輯器（`workouts`）**：支援跑步（%MAS / %MSS / %ASR / %PB / 負重雪橇）、肌力（%1RM / 初學依年級自動降階）、增強式跳躍、專項技術與熱身收操積木。
+- **體能測驗與技術分析（`testing` / `technical`）**：批次登錄 MAS / MSS / 30m 測驗、跨欄步點、跳遠 18 步與跳高 9/11 步弧線助跑丈量與節奏播放器、全能運動計分。
+- **出賽名單與官方成績牆（`raceday` / `results`）**：Excel 雙模式匯入與範本下載、大會延誤全場順延、預賽拉人進決賽、115/116 全中錦達標差距分析與官方成績單批次貼上解析。
+- **負荷分析、生理監控與系統設定（`analytics` / `monitor` / `settings`）**：單一 sRPE 日曆日 EWMA 負荷趨勢、Garmin / Intervals.icu 自動與手動同步、人員分權角色模板、家長同意書管理與全站文案／字級設定。
 
-### 專案目錄
+### 選手手機端 PWA（`/athlete/*`）
+- **今天（`today`）**：單一今日回報狀態橫幅、今日請假或傷病歸隊緩衝提示、自動換算本人配速／趟休／配重之今日課表、個人技術步點與釘鞋／跑鞋里程追蹤。
+- **週課表與月曆請假（`plan`）**：支援「本週課表」與「月曆＆請假」一鍵切換，清楚呈現每趟目標秒數、休息時間膠囊與動作清單，並可線上／離線自助送出請假單。
+- **每日一次 15 秒回報（`checkin`）**：身心 4 題＋課表時長與 RPE＋身體不適三段極簡設計，同日可隨時補改不重複計分，支援完全離線暫存與自動補送。
+- **沉浸式比賽日（`race`）**：自動切換夜場體育館高對比主題、8 道跑道 LED 秒級倒數計分板、LIVE 下一節點指揮列、電子檢錄號碼布（含全螢幕亮卡）、30–120 分彈性檢錄與跨日多項目個人時間軸、離線自排賽程與完賽一鍵登錄成績。
+- **全隊實名排行榜（`team`）與我的紀錄（`analytics`）**：隊內登入成員實名顯示各項目最佳成績排行（未登入外部訪客完全封鎖），以及個人歷年賽事成績、訓練負荷與手錶同步／手機推播開關。
+
+### 視覺無障礙、長效登入與資安防護
+- **三套 WCAG AA/AAA 語意色彩系統（`light` / `dark` / `stadium`）**：採用底色（`--bg-*`）與前景色（`--fg-*`）分離之 RGB CSS 變數架構，並由 `contrastWcag.test.js` 自動化驗算所有前景 × 背景配對 100% 通過 W3C WCAG AA（主文字達 15:1+ AAA）。
+- **14 天記憶裝置長效登入與操場離線保護**：個人手機／平板預設勾選「在此裝置保持登入 14 天」（滑動續期，除非手動登出或停權不強制踢出；公用電腦取消勾選則維持短效工作階段與 30 分鐘閒置登出），操場無網路時自動保留本機有效憑證不誤踢回登入頁。
+- **零信任 RLS 與前端零真實個資**：未登入 `/login` 僅透過 `get_login_roster()` 顯示遮罩姓名；全表啟用 `FORCE ROW LEVEL SECURITY`；前端程式碼與示範資料 100% 去識別化（零真實未成年選手姓名或號碼布）；Intervals.icu 金鑰採 AES-256-GCM 加密保存。
+
+---
+
+## 三、技術架構與目錄
+
+- **前端**：React 18、Vite 5（主入口拆包 `< 350 kB`）、React Router 7、Tailwind CSS 3（RGB CSS Custom Properties）、Lucide Icons、`vite-plugin-pwa`、SheetJS（`xlsx`）、`qrcode`
+- **後端函式**：Netlify Functions（Node.js 24 ESM，含認證、人員管理、Garmin 同步與 Web Push 排程推播）
+- **資料庫與認證**：Supabase（PostgreSQL + Auth + RLS + SECURITY DEFINER RPC）
+- **自動化測試**：Vitest（涵蓋運動科學引擎、WCAG 對比度數學驗算、14 天長效認證、自訂週期與雙高峰、行事曆請假閉環、SSR 防白屏與資安 RLS 護欄）
 
 ```text
-├── netlify/functions/        # 後端 Serverless API 與排程函式
-│   ├── _lib/                 # JWT 驗票 (verifyCaller) 與 AES-256-GCM 加解密 (cryptoBox)
-│   ├── auth-coach.mjs        # 教練／防護員登入與密碼變更
-│   ├── auth-athlete.mjs      # 選手首次設 PIN 與 PIN 登入
-│   ├── manage-coaches.mjs    # 總管人員與自訂角色模板管理
-│   ├── athlete-lifecycle.mjs # 家長同意書、資料匯出、去識別化封存與刪除
-│   ├── athlete-secrets.mjs   # Intervals.icu API Key 驗證與加密存取
-│   ├── sync-garmin.mjs       # 單人 Garmin / Intervals.icu 同步
-│   ├── scheduled-garmin-sync.mjs # 每日排程同步（台北時間 07:00 / 21:00）
-│   └── recalc-pmc.mjs        # PMC 負荷重算
+├── netlify/functions/               # 後端 Serverless API 與排程函式
+│   ├── _lib/                        # JWT 驗票、AES-256-GCM 加解密與 Web Push 輔助
+│   ├── auth-coach.mjs               # 教練／防護員登入與密碼變更
+│   ├── auth-athlete.mjs             # 選手 PIN 開通與登入
+│   ├── push-subscribe.mjs           # PWA Web Push 裝置訂閱管理
+│   ├── push-send.mjs                # 教練推播提醒（自動排除當日請假選手）
+│   ├── scheduled-checkin-reminder.mjs # 每日 20:00 未回報自動推播（排除請假）
+│   ├── sync-garmin.mjs / scheduled-garmin-sync.mjs # Garmin / Intervals.icu 同步
+│   └── manage-coaches.mjs / athlete-lifecycle.mjs / athlete-secrets.mjs
 ├── src/
-│   ├── contexts/             # AuthContext / ConfigContext / TeamDataContext / AppContext
-│   ├── engine/               # 配速、生理基準、PMC、賽季週期與測試護欄
-│   ├── features/             # 9 大業務模組（athlete-today, checkin, gear, pain, race-day, results, site-copy, technical, workouts）
-│   ├── pages/                # 登入、法規、教練端與選手端頁面
-│   ├── services/             # Supabase 客戶端與各領域 API 封裝
-│   └── utils/                # 台北時區工具 (taipeiDate.js)、離線佇列、儲存與隱私遮罩
-├── supabase/
-│   ├── schema.sql            # 基礎資料表結構
-│   ├── migration_v4_*.sql    # v4.0–v4.9 資安、比賽日、選手自助、自訂角色與生理快照遷移檔
-│   ├── staging/              # mdjh-staging 獨立測試資料庫結構與說明（不含真實學生資料）
-│   └── manual/               # 需教練人工核對後執行的維護腳本
-└── netlify.toml              # 建置、SPA 路由、安全標頭與 Function 排程設定
+│   ├── theme/                       # 三套 WCAG 高對比色票 (themePalettes.js) 與字級系統
+│   ├── contexts/                    # AuthContext (14天記憶裝置) / ConfigContext / TeamDataContext
+│   ├── engine/                      # 配速、生理基準、週期化規則、賽季大週期與測試護欄
+│   ├── features/                    # 業務模組（calendar, checkin, periodization, race-day, team-bests, workouts...）
+│   ├── pages/                       # 登入、法規、教練端 (/coach/*) 與選手端 (/athlete/*)
+│   ├── services/                    # Supabase、離線佇列、長效 Session、請假與 Web Push 服務
+│   └── utils/                       # 台北時區工具 (taipeiDate.js)、設定合併與隱私遮罩
+└── supabase/                        # 冪等 SQL 遷移檔（v4.0 ~ v6.0）與獨立 staging 測試結構
 ```
 
 ---
 
-## 本機開發與測試
-
-### 1. 安裝相依套件與設定環境變數
+## 四、本機開發與環境變數
 
 ```bash
 npm install
+npm run dev      # 啟動前端開發伺服器（如需連同 /api/* Functions 測試請用 netlify dev）
+npm test         # 執行全套 Vitest 自動化測試與架構護欄
+npm run build    # 正式環境建置（含 PWA Service Worker 與拆包驗證）
 ```
 
-在專案根目錄建立 `.env.local`（切勿提交至 Git）：
-
-```env
-VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
-VITE_SUPABASE_ANON_KEY=<your-supabase-anon-key>
-```
-
-### 2. 常用指令
-
-```bash
-# 啟動本機開發伺服器
-npm run dev
-
-# 執行全部自動化測試（Vitest）
-npm test
-
-# 監聽模式執行測試
-npm run test:watch
-
-# 正式環境建置（含 PWA Service Worker）
-npm run build
-
-# 預覽建置成果
-npm run preview
-```
-
-> **提示**：單純執行 `npm run dev` 時不會啟動 Netlify Functions；若需本機測試 `/api/*` 後端認證與 Garmin 同步，建議使用 `netlify dev` 並於本機環境或 Netlify 專案設定好後端密鑰。
-
----
-
-## Netlify 環境變數設定
-
-正式站於 Netlify **Site configuration → Environment variables** 需設定以下變數（標註 Secret 者請勾選為敏感變數）：
+### Netlify 環境變數
 
 | 變數名稱 | 用途 |
 | :--- | :--- |
 | `VITE_SUPABASE_URL` | Supabase 專案 URL |
 | `VITE_SUPABASE_ANON_KEY` | Supabase 公開 Anon Key |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Secret**，供後端 Functions 存取認證表與簽發 JWT |
-| `COACH_AUTH_PEPPER` | **Secret**，教練密碼／雜湊強化密鑰（64-hex） |
-| `ATHLETE_AUTH_PEPPER` | **Secret**，選手 PIN 驗證強化密鑰（64-hex） |
+| `COACH_AUTH_PEPPER` / `ATHLETE_AUTH_PEPPER` | **Secret**，教練密碼與選手 PIN 雜湊強化密鑰（64-hex） |
 | `SECRETS_ENCRYPTION_KEY_V1` | **Secret**，AES-256-GCM 穿戴金鑰加密主鑰（64-hex） |
 | `AUDIT_IP_SALT` | **Secret**，稽核日誌 IP 雜湊鹽值（64-hex） |
-| `VAPID_PUBLIC_KEY` | PWA Web Push 公鑰（由 `npx web-push generate-vapid-keys` 產生） |
-| `VAPID_PRIVATE_KEY` | **Secret**，PWA Web Push 私鑰 |
-| `VAPID_SUBJECT` | Web Push 聯絡識別（例如 `mailto:mdjh-track@chiachengtrainingplan.netlify.app`） |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | PWA Web Push 公私鑰與聯絡識別 |
 
 ---
 
-## Supabase 資料庫遷移順序
+## 五、Supabase 資料庫遷移清單（冪等安全寫法）
 
-所有 `migration_v4_*.sql` 皆採冪等寫法（可重複執行不破壞既有資料），新建環境或升級請依序於 **Supabase SQL Editor** 執行：
+既有正式站升級至 **v6.0**，請確認以下最新冪等 SQL 已於 **Supabase SQL Editor** 執行（可安全重複執行）：
 
-1. `supabase/schema.sql`（既有專案略過）
-2. `supabase/migration_v3_all_in_one.sql`（若由 v2 升級）
-3. `supabase/migration_v4_01_security_core.sql` — 教練帳號、同意書、防暴破與稽核日誌
-4. `supabase/migration_v4_02_rls_lockdown.sql` — 全表 `FORCE ROW LEVEL SECURITY` 與 `anon` 鎖定
-5. `supabase/migration_v4_05_race_day.sql` — 比賽日、場次與出賽名單資料表
-6. `supabase/migration_v4_06_athlete_self_service.sql` — `athlete_pain_logs` 與 `athlete_gear`
-7. `supabase/migration_v4_07_baseline_nullable.sql` — `mas_value` / `mss_value` 允許 `NULL`（移除假預設）
-8. `supabase/migration_v4_08_staff_role_templates.sql` — `staff_role_templates` 自訂人員角色
-9. `supabase/migration_v4_09_athlete_self_wellness.sql` — `athlete_update_self_wellness` 選手自助更新 HRV／靜息心率／睡眠安全 RPC
-10. `supabase/migration_v4_10_web_push.sql` — `push_subscriptions` PWA 手機推播訂閱資料表（限 `service_role` 存取）
-11. **手動核對腳本**（選用）：`supabase/manual/s6_review_default_baselines.sql` — 先備份與預覽，經教練確認名單後再清除歷史假基準。
-
----
-
-## 部署、Staging 測試站與 CI 流程
-
-本專案已串接 **GitHub Actions CI**、**獨立 Staging 測試環境** 與 **GitHub → Netlify Continuous Deployment**：
-- **GitHub Actions CI**：每次推送或開立 Pull Request 至 `main`，`.github/workflows/ci.yml` 會自動執行 `npm test`（Vitest 全套測試與架構護欄）與 `npm run build`。
-- **Staging 測試環境（`mdjh-staging`）**：
-  - 獨立 Supabase 測試庫（`mdjh-staging`，僅含 6 位虛構選手與示範資料，與正式站金鑰與資料完全隔離）。
-  - 對應 Netlify 測試站 `https://mdjh-staging.netlify.app`（受存取保護），供實驗性分支（如 `trial-v4.2`）驗證，詳見 [supabase/staging/README.md](./supabase/staging/README.md)。
-- **正式站部署**：開立 Pull Request 時 Netlify 會建立 Deploy Preview；合併至 `main` 後自動建置並發布前端與 8 支 Functions 至正式站。
-
----
-
-## 開發規範與自動化護欄
-
-`npm test` 內建多項架構守門測試，提交 PR 前請確保全數通過：
-- **台北時區統一**（`src/utils/__tests__/noUtcToday.test.js`）：`src/` 內禁止使用 `new Date().toISOString().slice(0, 10)` 取今日日期，一律使用 `todayTaipei()`。
-- **雲端寫入錯誤不靜默吞掉**：雲端寫入失敗一律彙整上報 Toast 提醒，禁止靜默 `.catch(() => {})` 掩蓋寫入失敗。
-- **田徑視覺規範**（`src/engine/__tests__/trackTheme.test.js`）：遵循田徑場紙本與跑道色彩 token，不使用漸層背景、毛玻璃或過度圓角。
-- **資安與法規掃描**（`src/engine/__tests__/securityRls.test.js`）：驗證敏感端點無 Token 必回 `401`、金鑰密文不外洩、並靜態掃描排除醫療診斷字眼。
+1. 既有基礎與資安遷移：`migration_v4_01_security_core.sql` → `migration_v4_02_rls_lockdown.sql` → `migration_v4_05_race_day.sql` → `migration_v4_06_athlete_self_service.sql` → `migration_v4_07_baseline_nullable.sql` → `migration_v4_08_staff_role_templates.sql` → `migration_v4_09_athlete_self_wellness.sql` → `migration_v4_10_web_push.sql` → `migration_v4_10_lock_garmin_key_functions.sql` → `migration_v4_11_session_result.sql`
+2. **v5.8 / v6.0 隊內實名排行榜 RPC**：`supabase/migration_v6_0_team_bests_real_name.sql`（已登入隊員與教練實名顯示全隊最佳成績，未登入 `anon` 維持 `REVOKE ALL` 零存取）
+3. **v6.0 請假與出勤閉環資料表**：`supabase/migration_v6_0_calendar_leave.sql`（建立 `athlete_leave_logs` 表與完整教練／選手 RLS 規則）

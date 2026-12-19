@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   ArrowLeft,
@@ -21,6 +21,7 @@ import { useApp } from '../contexts/AppContext';
 import { useCopy } from '../features/site-copy/useCopy';
 import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
 import FontScalePicker from '../components/common/FontScalePicker';
+import OfflineSyncBar from '../components/common/OfflineSyncBar';
 import { useFontScale } from '../theme/useFontScale';
 
 export default function AthleteLayout() {
@@ -38,6 +39,8 @@ export default function AthleteLayout() {
     logout,
   } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isStadiumRoute = location?.pathname?.startsWith('/athlete/race');
   const t = useCopy();
   const [swUpdatePending, setSwUpdatePending] = useState(false);
 
@@ -63,7 +66,10 @@ export default function AthleteLayout() {
   ];
 
   return (
-    <div className="min-h-[100dvh] bg-paper text-ink flex flex-col">
+    <div
+      data-theme={isStadiumRoute ? 'stadium' : undefined}
+      className="min-h-[100dvh] bg-paper text-ink flex flex-col"
+    >
       {/* 教練預覽提示條（僅教練預覽可見，選手無法看到隊友切換） */}
       {isCoachPreview && (
         <div className="bg-track text-white px-4 safe-top pb-2 text-xs flex flex-wrap items-center justify-between gap-2">
@@ -210,8 +216,11 @@ export default function AthleteLayout() {
         </nav>
       </div>
 
-      {/* 賽季目標賽事倒數橫幅（置於 sticky 外，下滑自然捲走） */}
-      <CompetitionCountdownBanner competitions={appConfig?.competitions || []} />
+      {/* 離線與待同步紀錄提示條 */}
+      <OfflineSyncBar />
+
+      {/* 賽季目標賽事倒數橫幅（比賽日分頁已有大計分板，不重複顯示） */}
+      {!isStadiumRoute && <CompetitionCountdownBanner competitions={appConfig?.competitions || []} />}
 
       {/* 教練公告橫幅（置於 sticky 外，進頁可見、下滑自然捲走） */}
       {announcement && (

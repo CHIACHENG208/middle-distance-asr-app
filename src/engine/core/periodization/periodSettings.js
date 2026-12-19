@@ -1,4 +1,5 @@
-/** 教練可以長期調整的設定：比重表、預設時段、高強度課上限、自訂動作。存在 app_config.period_settings */
+/** 教練可以長期調整的設定：比重表、預設時段、高強度課上限、自訂動作、自訂年度週期區塊。存在 app_config.period_settings */
+import { normalizeCustomPeriodBlocks } from '../../../features/periodization/customPeriodBlocks';
 import { LIMITS, PHASES, PROFILE_IDS, QUALITY_IDS, REFERENCE_WEEKS } from './periodRules';
 
 export const DEFAULT_SLOTS = [
@@ -67,11 +68,14 @@ export function normalizePeriodSettings(raw) {
     }
   }
   const slots = normalizeSlots(src.slots);
+  const customBlocks = normalizeCustomPeriodBlocks(src.customBlocks || src.custom_blocks);
   return {
     weights,
     slots: slots.length ? slots : DEFAULT_SLOTS,
     keyCap: clamp(Number(src.keyCap) || LIMITS.keyCapDefault, 2, 5),
     strengthLevel: ['basic', 'trained'].includes(src.strengthLevel) ? src.strengthLevel : 'auto',
     exercises: (Array.isArray(src.exercises) ? src.exercises : []).filter((e) => e?.id && String(e.name || '').trim()),
+    phaseMode: src.phaseMode === 'custom' ? 'custom' : 'auto',
+    customBlocks,
   };
 }

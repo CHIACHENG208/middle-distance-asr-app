@@ -16,6 +16,11 @@ import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCa
 import AthleteGearCard from '../../features/gear/AthleteGearCard';
 import AthletePinModal from '../../components/modals/AthletePinModal';
 import {
+  evaluateReturnToLoadBuffer,
+  isAthleteOnLeave,
+} from '../../features/calendar/leaveModel';
+import { useLeaveLogs } from '../../services/leaveService';
+import {
   describePacingTone,
   summarizeAthleteStatus,
 } from '../../features/athlete-today/todayViewModel';
@@ -67,6 +72,15 @@ export default function AthleteTodayPage() {
   const workoutMap = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
 
   const pacingTone = useMemo(() => describePacingTone(fullPhysiology), [fullPhysiology]);
+  const { leaves: myLeaves } = useLeaveLogs({ athleteId: currentAthlete?.id });
+  const todayLeave = useMemo(
+    () => isAthleteOnLeave(myLeaves, currentAthlete?.id, todayIso),
+    [myLeaves, currentAthlete?.id, todayIso]
+  );
+  const returnBuffer = useMemo(
+    () => evaluateReturnToLoadBuffer(myLeaves, currentAthlete?.id, todayIso),
+    [myLeaves, currentAthlete?.id, todayIso]
+  );
   const location = useLocation();
   const [feedbackOpen, setFeedbackOpen] = useState(Boolean(location.state?.justCheckedIn));
   const statusItems = useMemo(
@@ -91,6 +105,25 @@ export default function AthleteTodayPage() {
       )}
 
       <PreCheckCard athlete={currentAthlete} today={todayIso} />
+
+      {todayLeave && (
+        <div className="field-sheet border-l-4 border-l-sand bg-sand-tint px-4 py-3 text-xs text-ink">
+          <div className="text-sm font-extrabold text-sand">
+            今日已登記請假（{todayLeave.fullLabel}）
+          </div>
+          <div className="mt-0.5 text-ink">
+            期間：{todayLeave.startDate} 至 {todayLeave.endDate}
+            {todayLeave.reason ? ` · ${todayLeave.reason}` : ''}（自動免除回報催填與週完成率扣分）
+          </div>
+        </div>
+      )}
+
+      {returnBuffer && (
+        <div className="field-sheet border-l-4 border-l-track bg-track-tint px-4 py-3 text-xs text-ink">
+          <div className="text-sm font-extrabold text-track">{returnBuffer.headline}</div>
+          <div className="mt-0.5 leading-relaxed text-ink">{returnBuffer.detail}</div>
+        </div>
+      )}
 
       <div className={`field-sheet px-4 py-3 ${TONE_CARD[pacingTone.tone] || TONE_CARD.ink}`}>
         <div className="text-sm font-bold">{pacingTone.headline}</div>

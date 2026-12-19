@@ -91,10 +91,24 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-supabase': ['@supabase/supabase-js'],
-          'vendor-ui': ['lucide-react', 'qrcode'],
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('xlsx')) return 'vendor-xlsx';
+            if (id.includes('@supabase/supabase-js')) return 'vendor-supabase';
+            if (id.includes('lucide-react') || id.includes('qrcode')) return 'vendor-ui';
+            if (
+              id.includes('/react/') ||
+              id.includes('/react-dom/') ||
+              id.includes('/react-router') ||
+              id.includes('/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
+          }
+          if (id.includes('/src/data/') || id.includes('/src/engine/')) {
+            return 'track-engine';
+          }
+          return undefined;
         },
       },
     },

@@ -18,14 +18,34 @@ export function profileFromAthletes(athletes = []) {
   return { profile: ranked[0]?.[0] || null, others: ranked.slice(1).map(([id, names]) => ({ id, names })) };
 }
 
-/** 週期階段：有賽程就倒推，沒有就沿用上週，再沒有就從一般準備期開始 */
-export function phaseForWeek(weekStart, competitions, previous = []) {
+/** 週期階段：若教練啟用自訂週期區塊則優先套用，否則依賽程倒推（雙高峰賽後不退回 GPP），再沒有就沿用上週 */
+export function phaseForWeek(weekStart, competitions, previous = [], options = {}) {
+  const customBlock = options?.customBlock || null;
   const macro = getCurrentWeekMacroPhase(weekStart, competitions);
   const meet = macro.targetCompetition;
+  if (customBlock) {
+    return {
+      weeksToMeet: customBlock.taperWeeksLeft ?? macro.weeksToMeet,
+      meet,
+      afterMeet: customBlock.afterMeet,
+      phase: customBlock.plannerPhase,
+      customBlock,
+      isDualPeakBridge: Boolean(macro.isDualPeakBridge),
+    };
+  }
   const last = previous[0]?.payload;
-  const base = { weeksToMeet: macro.weeksToMeet, meet, afterMeet: macro.code === 'TRANS' };
+  const base = {
+    weeksToMeet: macro.weeksToMeet,
+    meet,
+    afterMeet: macro.code === 'TRANS',
+    customBlock: null,
+    isDualPeakBridge: Boolean(macro.isDualPeakBridge),
+  };
   if (!meet) return { ...base, phase: ['GPP', 'SPP', 'COMP'].includes(last?.periodization?.phase) ? last.periodization.phase : 'GPP' };
-  if (macro.code === 'TRANS' || macro.code === 'GPP') return { ...base, phase: 'GPP' };
+  if (macro.code === 'TRANS') {
+    return { ...base, phase: macro.isDualPeakBridge ? 'SPP' : 'GPP' };
+  }
+  if (macro.code === 'GPP') return { ...base, phase: 'GPP' };
   return { ...base, phase: macro.code === 'SPP' ? 'SPP' : 'COMP' };
 }
 

@@ -165,7 +165,18 @@ function addDaysIso(isoStr, days) {
 
 /**
  * 模組 5：判定單一週次相對於目標賽事群的大週期階段與賽前 2 週減量規則
+ * v6.0 升級：
+ *  1. 雙高峰銜接（Issurin 2010）：兩場 A 級目標賽間隔 <= 9 週時，賽後僅排 1 週過渡恢復 (TRANS)，隨後直接進入 SPP/COMP，不退回 GPP。
+ *  2. B 級熱身賽不觸發賽後 2 週 TRANS 過渡期，避免干擾主賽備戰節奏。
  */
+function isPrimaryAMeet(c) {
+  if (!c) return false;
+  const p = String(c.priority || c.level || '').toUpperCase();
+  if (p === 'B' || p === 'C') return false;
+  if (p === 'A') return true;
+  return /全中運|全國|市中運|全中錦|錦標賽/.test(c.name || '');
+}
+
 export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
   const wkDate = parseIsoDateUtc(weekStartIso);
   if (!wkDate) {
@@ -181,7 +192,7 @@ export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
   const validComps = (Array.isArray(competitions) ? competitions : [])
     .map((c) => {
       const dt = parseIsoDateUtc(c?.date);
-      return dt ? { ...c, _dt: dt, _monday: getMondayUtc(dt) } : null;
+      return dt ? { ...c, _dt: dt, _monday: getMondayUtc(dt), _isA: isPrimaryAMeet(c) } : null;
     })
     .filter(Boolean)
     .sort((a, b) => a._dt - b._dt);
@@ -196,42 +207,50 @@ export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
     };
   }
 
-  // 優先尋找本週或未來的重點賽事（A 級主賽事優先，若距離超過 18 週但中間有近程賽則取近程賽）
+  // 優先尋找本週或未來的重點賽事（A 級主賽事優先）
   const futureOrThisWeek = validComps.filter((c) => c._monday >= wkDate);
   const recentPast = validComps.filter((c) => c._monday < wkDate);
 
-  // 檢查是否剛比完大賽 1–2 週內（且未來 3 週內沒有緊接下一場主賽）→ 過渡期
-  const lastComp = recentPast[recentPast.length - 1];
-  const nextComp = futureOrThisWeek[0] || null;
-  const weeksSinceLast = lastComp
-    ? Math.round((wkDate - lastComp._monday) / (7 * DAY_MS))
+  const primaryFutureA = futureOrThisWeek.find(
+    (c) => c._isA && Math.round((c._monday - wkDate) / (7 * DAY_MS)) <= 16
+  );
+  const recentPastA = [...recentPast].reverse().find((c) => c._isA) || null;
+  // 若沒有任何 A 級賽標記（例如只填了一場未標等級的比賽），將最近賽事視為主要賽事以維持向下相容
+  const hasAnyAMeet = validComps.some((c) => c._isA);
+  const lastMajorComp = hasAnyAMeet ? recentPastA : recentPast[recentPast.length - 1] || null;
+  const nextComp = primaryFutureA || futureOrThisWeek[0] || null;
+
+  const weeksSinceLastMajor = lastMajorComp
+    ? Math.round((wkDate - lastMajorComp._monday) / (7 * DAY_MS))
     : null;
   const weeksToNext = nextComp
     ? Math.round((nextComp._monday - wkDate) / (7 * DAY_MS))
     : null;
+  const aToAGapWeeks =
+    recentPastA && primaryFutureA
+      ? Math.round((primaryFutureA._monday - recentPastA._monday) / (7 * DAY_MS))
+      : null;
+  const isDualPeakBridge = aToAGapWeeks !== null && aToAGapWeeks <= 9;
 
+  // 剛比完大賽：雙高峰銜接期僅休 1 週即進入專項再銳化；一般賽後則休 1–2 週
+  const maxTransWeeks = isDualPeakBridge ? 1 : 2;
   if (
-    weeksSinceLast !== null &&
-    weeksSinceLast >= 1 &&
-    weeksSinceLast <= 2 &&
-    (weeksToNext === null || weeksToNext > 3)
+    weeksSinceLastMajor !== null &&
+    weeksSinceLastMajor >= 1 &&
+    weeksSinceLastMajor <= maxTransWeeks &&
+    (weeksToNext === null || weeksToNext > 2)
   ) {
     return {
       ...MACRO_PHASE_SPECS.TRANS,
-      targetCompetition: nextComp || lastComp,
+      targetCompetition: nextComp || lastMajorComp,
       daysToMeet: nextComp ? Math.round((nextComp._dt - wkDate) / DAY_MS) : null,
       weeksToMeet: weeksToNext,
       isTaperWindow: false,
+      isDualPeakBridge,
     };
   }
 
-  // 鎖定目標賽事：若有未來 A 級重點賽且在 16 週內優先對齊，否則取最近一場未來賽事
-  const primaryFutureA = futureOrThisWeek.find(
-    (c) =>
-      (c.priority === 'A' || c.level === 'A' || /全中運|全國|市中運|錦標賽/.test(c.name || '')) &&
-      Math.round((c._monday - wkDate) / (7 * DAY_MS)) <= 16
-  );
-  const anchor = primaryFutureA || nextComp || lastComp;
+  const anchor = primaryFutureA || nextComp || lastMajorComp || validComps[validComps.length - 1];
   const weeksDiff = Math.round((anchor._monday - wkDate) / (7 * DAY_MS));
   const daysDiff = Math.round((anchor._dt - wkDate) / DAY_MS);
 
@@ -248,7 +267,8 @@ export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
     isTaperWindow = true;
   } else if (weeksDiff <= 3) {
     spec = MACRO_PHASE_SPECS.COMP;
-  } else if (weeksDiff <= 8) {
+  } else if (weeksDiff <= 8 || isDualPeakBridge) {
+    // Issurin (2010)：兩場 A 賽間隔 <= 9 週時，不退回 GPP，直接維持 SPP 專項準備／再銳化
     spec = MACRO_PHASE_SPECS.SPP;
   } else {
     spec = MACRO_PHASE_SPECS.GPP;
@@ -266,18 +286,26 @@ export function getCurrentWeekMacroPhase(weekStartIso, competitions = []) {
     daysToMeet: daysDiff,
     weeksToMeet: weeksDiff,
     isTaperWindow,
+    isDualPeakBridge,
   };
 }
 
 /**
- * 模組 5：展開整學期／賽季 16 週時間軸
+ * 模組 5：展開整學期／賽季 16–52 週時間軸（支援教練自訂週期區塊覆蓋）
  */
-export function buildSeasonMacrocycle(activeWeekStartIso, competitions = [], totalWeeks = 16) {
+export function buildSeasonMacrocycle(
+  activeWeekStartIso,
+  competitions = [],
+  totalWeeks = 16,
+  options = {}
+) {
+  const { resolveCustomBlock = null } = options || {};
   // 未指定週次時以台北「今天」為基準，避免週一 00:00–08:00 取到上週
   const baseDate = parseIsoDateUtc(activeWeekStartIso) || parseIsoDateUtc(todayTaipei());
   const mondayBase = formatIsoDateUtc(getMondayUtc(baseDate));
-  // 往前顯示 3 週、往後展開至 totalWeeks 週，讓教練一眼看清前後脈絡與大賽落點
-  const startWeek = addDaysIso(mondayBase, -3 * 7);
+  const leadBackWeeks = Number.isFinite(options?.leadBackWeeks) ? options.leadBackWeeks : 3;
+  // 往前顯示 leadBackWeeks 週、往後展開至 totalWeeks 週，讓教練一眼看清前後脈絡與大賽落點
+  const startWeek = addDaysIso(mondayBase, -leadBackWeeks * 7);
 
   const compMondayMap = new Map();
   for (const c of Array.isArray(competitions) ? competitions : []) {
@@ -292,23 +320,44 @@ export function buildSeasonMacrocycle(activeWeekStartIso, competitions = [], tot
   const weeks = [];
   for (let i = 0; i < totalWeeks; i += 1) {
     const wkIso = addDaysIso(startWeek, i * 7);
-    const phaseInfo = getCurrentWeekMacroPhase(wkIso, competitions);
+    const autoPhase = getCurrentWeekMacroPhase(wkIso, competitions);
+    const customBlk = typeof resolveCustomBlock === 'function' ? resolveCustomBlock(wkIso) : null;
     const meetsInWeek = compMondayMap.get(wkIso) || [];
     weeks.push({
       index: i + 1,
       weekStart: wkIso,
       shortDate: wkIso.slice(5).replace('-', '/'),
       isCurrentActive: wkIso === mondayBase,
-      phaseCode: phaseInfo.code,
-      shortLabel: meetsInWeek.length > 0 ? '比賽日' : phaseInfo.shortLabel,
-      tone: meetsInWeek.length > 0 ? 'track' : phaseInfo.tone,
-      isTaperWindow: phaseInfo.isTaperWindow,
-      weeksToMeet: phaseInfo.weeksToMeet,
+      phaseCode: customBlk ? customBlk.code : autoPhase.code,
+      shortLabel:
+        meetsInWeek.length > 0
+          ? '比賽日'
+          : customBlk
+            ? `${customBlk.shortLabel} ${customBlk.weekInPhase}/${customBlk.totalWeeks}`
+            : autoPhase.shortLabel,
+      tone: meetsInWeek.length > 0 ? 'track' : customBlk ? customBlk.tone : autoPhase.tone,
+      isTaperWindow: customBlk ? customBlk.isTaperWindow : autoPhase.isTaperWindow,
+      isLightWeek: customBlk ? customBlk.isLightWeek : false,
+      weeksToMeet: autoPhase.weeksToMeet,
       meets: meetsInWeek,
+      customBlock: customBlk,
     });
   }
 
-  const activePhase = getCurrentWeekMacroPhase(mondayBase, competitions);
+  const autoActive = getCurrentWeekMacroPhase(mondayBase, competitions);
+  const activeCustom = typeof resolveCustomBlock === 'function' ? resolveCustomBlock(mondayBase) : null;
+  const activePhase = activeCustom
+    ? {
+        ...autoActive,
+        code: activeCustom.code,
+        name: `${activeCustom.label}・${activeCustom.progressText}`,
+        shortLabel: activeCustom.shortLabel,
+        tone: activeCustom.tone,
+        isTaperWindow: activeCustom.isTaperWindow,
+        customBlock: activeCustom,
+      }
+    : autoActive;
+
   return {
     activeWeekStart: mondayBase,
     activePhase,

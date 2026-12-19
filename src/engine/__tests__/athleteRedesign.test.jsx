@@ -69,7 +69,7 @@ describe('v5.8 全隊最佳成績', () => {
     );
     expect(rows).toHaveLength(1);
     expect(rows[0].isMe).toBe(true);
-    expect(rows[0].maskedName).toBe('測○甲');
+    expect(rows[0].maskedName).toBe('測試甲');
   });
 });
 

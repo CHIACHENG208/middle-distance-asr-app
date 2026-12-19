@@ -42,6 +42,19 @@ export function addDaysToDateKey(dateKey, days) {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * 取得指定日期字串（YYYY-MM-DD）所屬週一日期字串（ISO 週一為一週起點）。
+ */
+export function getMondayDateKey(dateKey = todayTaipei()) {
+  const clean = String(dateKey || '').slice(0, 10);
+  const m = DATE_KEY_RE.exec(clean);
+  if (!m) return clean;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  const dow = d.getUTCDay(); // 0=Sun, 1=Mon..6=Sat
+  const diff = dow === 0 ? -6 : 1 - dow;
+  return addDaysToDateKey(clean, diff);
+}
+
 const dateTimeFormatter = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Taipei',
   year: 'numeric',

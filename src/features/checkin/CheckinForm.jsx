@@ -22,7 +22,6 @@ import {
 } from './checkinModel';
 import TrainingSection from './sections/TrainingSection';
 import HooperSection from './sections/HooperSection';
-import PreAnsweredSection from './sections/PreAnsweredSection';
 import PainSection from './sections/PainSection';
 import ExternalLoadSection from './sections/ExternalLoadSection';
 import ExtrasSection from './sections/ExtrasSection';
@@ -44,9 +43,31 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
   const shoeOptions = appConfig.shoe_options || [];
   const { rows: athleteGear, addShoe } = useAthleteGear(athlete?.id);
 
-  const [rawDraft, setDraft] = useState(() => createDraft({ athlete, today: todayTaipei() }));
+  const todayIso = useMemo(() => todayTaipei(), []);
+  const existingTodayLog = useMemo(
+    () => (athlete?.trainingLog || []).find((l) => l && l.source === 'Manual' && l.date === todayIso) || null,
+    [athlete?.trainingLog, todayIso]
+  );
+
+  const [rawDraft, setDraft] = useState(() => {
+    const base = createDraft({ athlete, today: todayIso });
+    if (!existingTodayLog) return base;
+    return {
+      ...base,
+      durationMin: existingTodayLog.durationMin ? String(existingTodayLog.durationMin) : base.durationMin,
+      cr10: existingTodayLog.cr10 ?? base.cr10,
+      hooper: {
+        sleep: existingTodayLog.hooperSleep ?? athlete?.todayCheck?.sleep ?? base.hooper.sleep,
+        fatigue: existingTodayLog.hooperFatigue ?? athlete?.todayCheck?.fatigue ?? base.hooper.fatigue,
+        doms: existingTodayLog.doms ?? athlete?.todayCheck?.doms ?? base.hooper.doms,
+        stress: existingTodayLog.hooperStress ?? athlete?.todayCheck?.stress ?? base.hooper.stress,
+      },
+      hasPain: typeof athlete?.todayCheck?.hasPain === 'boolean' ? athlete.todayCheck.hasPain : false,
+      sleepHours: existingTodayLog.sleepHours ? String(existingTodayLog.sleepHours) : base.sleepHours,
+    };
+  });
   const draft = useMemo(() => withPreAnswers(rawDraft, athlete?.todayCheck), [rawDraft, athlete?.todayCheck]);
-  const preAnswered = draft !== rawDraft;
+  const isUpdatingToday = Boolean(existingTodayLog && draft.date === todayIso);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -136,9 +157,15 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-7">
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {isUpdatingToday && (
+        <div className="rounded-xs border border-turf/40 bg-turf-tint px-3.5 py-2.5 text-xs font-bold text-turf">
+          今日已完成回報 ✓ — 您現在修改並送出會直接更新今天的同一筆紀錄，不會重複計算負荷。
+        </div>
+      )}
+
       {/* 家長同意書未登錄時整區鎖定，包含所有輸入欄位 */}
-      <fieldset disabled={locked} className="min-w-0 space-y-7">
+      <fieldset disabled={locked} className="min-w-0 space-y-6">
         <TrainingSection
           draft={draft}
           patch={patch}
@@ -147,27 +174,31 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           plannedMinutes={plannedExternalRef?.plannedMinutes || 0}
         />
         <SessionResultSection plans={sessionPlans} draft={draft} patch={patch} />
-        {preAnswered ? (
-          <PreAnsweredSection hooper={draft.hooper} />
-        ) : (
-          <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
-        )}
+        <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
         <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
-        <ExternalLoadSection
-          draft={draft}
-          patch={patch}
-          groupId={groupId}
-          external={external}
-          plannedRef={plannedExternalRef}
-        />
-        <ExtrasSection
-          step={hasExternal ? '5' : '4'}
-          draft={draft}
-          patch={patch}
-          shoeChoices={shoeChoices}
-          onAddShoe={addShoe}
-          hasWearable={hasWearable}
-        />
+
+        <details className="rounded-xs border border-line bg-paper p-3 text-xs">
+          <summary className="cursor-pointer font-bold text-ink">
+            展開選填項目（鞋款／里程／手錶與專項外負荷）
+          </summary>
+          <div className="mt-4 space-y-6">
+            <ExternalLoadSection
+              draft={draft}
+              patch={patch}
+              groupId={groupId}
+              external={external}
+              plannedRef={plannedExternalRef}
+            />
+            <ExtrasSection
+              step={hasExternal ? '5' : '4'}
+              draft={draft}
+              patch={patch}
+              shoeChoices={shoeChoices}
+              onAddShoe={addShoe}
+              hasWearable={hasWearable}
+            />
+          </div>
+        </details>
       </fieldset>
 
       {saveError && (

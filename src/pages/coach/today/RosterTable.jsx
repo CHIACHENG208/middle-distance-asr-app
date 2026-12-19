@@ -5,7 +5,7 @@ import DailyActionChip from '../../../components/common/DailyActionChip';
 import TrialScore from './TrialScore';
 
 // 全隊名單：7 欄。狀態分為試行，只給教練對照。詳細指標（MAS、CTL/ATL、HRV、Garmin）在個人監控頁，不擠在這裡
-export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAthlete, onAssignGroup, onOpenResults }) {
+export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAthlete, onAssignGroup, onOpenResults, onQuickCheckin }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[860px] border-collapse text-left text-xs num-precision">
@@ -41,6 +41,7 @@ export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAt
               onOpenAthlete={onOpenAthlete}
               onAssignGroup={onAssignGroup}
               onOpenResults={onOpenResults}
+              onQuickCheckin={onQuickCheckin}
             />
           ))}
         </tbody>
@@ -49,7 +50,7 @@ export default function RosterTable({ rows, thresholds, trainingGroups, onOpenAt
   );
 }
 
-function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssignGroup, onOpenResults }) {
+function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssignGroup, onOpenResults, onQuickCheckin }) {
   const { athlete, phys, compliance, qualGap, reason, checkedIn } = row;
   const readiness = phys.readinessEval;
   const group = trainingGroups.find((g) => g.id === (athlete.groupId || 'distance'));
@@ -91,8 +92,26 @@ function RosterRow({ row, idx, thresholds, trainingGroups, onOpenAthlete, onAssi
       </td>
 
       <td className="px-3 py-2.5">
-        <ReportStatus label="練前" done={row.preChecked} />
-        <ReportStatus label="練後" done={checkedIn} />
+        {row.leaveInfo ? (
+          <span className="inline-flex items-center rounded-xs border border-sand/45 bg-sand-tint px-2 py-0.5 text-[0.6875rem] font-bold text-sand">
+            請假 · {row.leaveInfo.label}
+          </span>
+        ) : checkedIn || row.preChecked ? (
+          <ReportStatus label="今日" done />
+        ) : (
+          <div className="space-y-1">
+            <ReportStatus label="今日" done={false} />
+            {onQuickCheckin && (
+              <button
+                type="button"
+                onClick={() => onQuickCheckin(athlete)}
+                className="rounded-xs border border-line bg-paper px-2 py-0.5 text-[0.6875rem] font-bold text-track hover:border-track hover:bg-track-tint"
+              >
+                3秒代填
+              </button>
+            )}
+          </div>
+        )}
         {row.painEntries?.length > 0 && (
           <div className="mt-0.5 text-[0.6875rem] font-bold text-track">痛點 {row.painEntries.length} 處</div>
         )}

@@ -35,7 +35,7 @@ describe('v3.0 任意多選對象週課表引擎（課表本體 ＋ 選手週次
     const sheetB = createWeeklySheet({ weekStart: week, title: '專項強化週' });
     const sheets = [sheetA, sheetB];
 
-    // 先將 黃子橙(a1)、何子浩(a2) 指派至 sheetA
+    // 先將 林承翰(a1)、陳柏宇(a2) 指派至 sheetA
     let assigns = applySheetAssignments([], week, sheetA.id, ['a1', 'a2']);
     expect(getAthleteIdsForSheet(assigns, sheetA.id, week)).toEqual(['a1', 'a2']);
 
@@ -64,13 +64,13 @@ describe('v3.0 任意多選對象週課表引擎（課表本體 ＋ 選手週次
     const { sheets: nextSheets, assignments: nextAssigns, newSheet } =
       splitAthleteToPersonalSheet([groupSheet], assigns, {
         sourceSheet: groupSheet,
-        athlete: { id: 'a2', name: '何子浩', groupId: 'distance' },
+        athlete: { id: 'a2', name: '陳柏宇', groupId: 'distance' },
         weekStart: week,
       });
 
     expect(nextSheets).toHaveLength(2);
     expect(newSheet.id).not.toBe(groupSheet.id);
-    expect(newSheet.title).toContain('何子浩');
+    expect(newSheet.title).toContain('陳柏宇');
     expect(getAthleteIdsForSheet(nextAssigns, groupSheet.id, week)).toEqual(['a1', 'a3']);
     expect(getAthleteIdsForSheet(nextAssigns, newSheet.id, week)).toEqual(['a2']);
 

@@ -17,14 +17,15 @@ const TONE_GANTT_CELL = {
 export default function SeasonMacrocycleBanner({
   weekStart,
   competitions = [],
+  resolveCustomBlock = null,
   onSelectWeekStart,
   onGoSettings,
 }) {
   const [ganttOpen, setGanttOpen] = useState(false);
 
   const macro = useMemo(
-    () => buildSeasonMacrocycle(weekStart, competitions, 16),
-    [weekStart, competitions]
+    () => buildSeasonMacrocycle(weekStart, competitions, 16, { resolveCustomBlock }),
+    [weekStart, competitions, resolveCustomBlock]
   );
 
   const { activePhase, weeks } = macro;

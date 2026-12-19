@@ -38,7 +38,7 @@ import { unifyLoadRatio } from '../core/loadUnification';
 
 describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 同步驗算', () => {
   it('1. 明德國中 5 位真實選手之性別、年齡 (13–14)、3000m 校準 MAS 與男女 TRIMP 係數零誤差', () => {
-    const expectedNames = ['黃子橙', '何子浩', '黃奕睿', '蔡幸研', '顏宇婕'];
+    const expectedNames = ['林承翰', '陳柏宇', '張庭睿', '王品妍', '周芷晴'];
     expect(DEFAULT_ATHLETES.map((a) => a.name)).toEqual(expectedNames);
 
     const huang = DEFAULT_ATHLETES[0]; // 國二男 14歲, 3000m 679.04s
@@ -85,7 +85,7 @@ describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 
     // 驗證選手資料表 (athletes) 寫出再讀回無損保留年級、PB 與 2000m障礙
     const he = DEFAULT_ATHLETES[1];
     const dbRow = appAthleteToDb(he);
-    expect(dbRow.name).toBe('何子浩');
+    expect(dbRow.name).toBe('陳柏宇');
     expect(dbRow.grade).toBe('國二');
     expect(dbRow.mss_status).toBe('estimated');
     expect(dbRow.pb_2000msc).toBe('7:24.80');
@@ -95,7 +95,7 @@ describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 
       { ...dbRow, id: '11111111-1111-1111-1111-111111111111' },
       []
     );
-    expect(restored.name).toBe('何子浩');
+    expect(restored.name).toBe('陳柏宇');
     expect(restored.grade).toBe('國二');
     expect(restored.mssStatus).toBe('estimated');
     expect(restored.personalBests.some((p) => p.event === '2000m障礙')).toBe(true);
@@ -374,7 +374,7 @@ describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 
 
     const legacyDirty = {
       id: 'x',
-      name: '黃子橙',
+      name: '林承翰',
       gear: [
         { id: 'shoe-1', name: '日常有氧慢跑鞋', distanceKm: 342 },
         { id: 'real-shoe-99', name: '選手真實釘鞋', distanceKm: 12 },

@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Layers } from 'lucide-react';
 import { PHASES, PROFILE_IDS, PROFILE_LABELS, QUALITIES, QUALITY_IDS } from '../../engine/core/periodization/periodRules';
 import { defaultWeights, weightsOf } from '../../engine/core/periodization/periodSettings';
 import { waveText } from '../../engine/core/periodization/periodContext';
+import { profileToBlockGroupId, resolveCustomBlockForWeek } from '../periodization/customPeriodBlocks';
+import PeriodBlockManagerModal from '../periodization/PeriodBlockManagerModal';
 import SlotEditor from '../periodization/SlotEditor';
 import WeightEditor from '../periodization/WeightEditor';
 import WeightTableModal from '../periodization/WeightTableModal';
@@ -41,9 +43,10 @@ function MeetForm({ onAdd }) {
 
 /** 這週的階段、比重、時段 */
 export default function PeriodPanel({ planner, weekStart, competitions, onSelectWeek, onGoSettings, onSaveSettings, onAddMeet, onKeepProfile, showToast }) {
-  const { settings, season, profile, phase, weekInPhase, weights, chosen, env, exam, history, others, setPeriod, basic } = planner;
+  const { settings, season, customBlock, weekMeets, stopPractice, profile, phase, weekInPhase, weights, chosen, env, exam, history, others, setPeriod, basic } = planner;
   const [fold, setFold] = useState('');
   const [tableOpen, setTableOpen] = useState(false);
+  const [blocksModalOpen, setBlocksModalOpen] = useState(false);
   const toggle = (id) => setFold((v) => (v === id ? '' : id));
   const saved = weightsOf(settings, profile, phase);
   const phaseLabel = PHASES.find((p) => p.id === phase).label;
@@ -52,13 +55,67 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
     showToast?.(text);
   };
   const meet = season.meet;
-  const why = !meet
-    ? '還沒填比賽，先沿用上週的階段。'
-    : season.afterMeet ? '剛比完賽，這週先恢復。' : season.weeksToMeet === 0 ? `本週比賽：${meet.name}` : `距離「${meet.name}」${season.weeksToMeet} 週。`;
+  const why = customBlock
+    ? `自訂週期：${customBlock.label}（${customBlock.progressText}）`
+    : !meet
+      ? '還沒填比賽，先沿用上週的階段。'
+      : season.afterMeet
+        ? season.isDualPeakBridge
+          ? '第一高峰賽後積極恢復 1 週，下週直入專項再銳化（不退 GPP）。'
+          : '剛比完賽，這週先恢復。'
+        : season.weeksToMeet === 0
+          ? `本週比賽：${meet.name}`
+          : `距離「${meet.name}」${season.weeksToMeet} 週。`;
+  const blockGroupId = profileToBlockGroupId(profile);
+  const customResolver =
+    settings.phaseMode === 'custom'
+      ? (wkIso) => resolveCustomBlockForWeek(wkIso, settings.customBlocks, blockGroupId)
+      : null;
 
   return (
     <div className="space-y-3 text-xs">
-      {!meet && <MeetForm onAdd={onAddMeet} />}
+      {!meet && !customBlock && <MeetForm onAdd={onAddMeet} />}
+
+      {/* 自訂週期區塊入口列 */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-line bg-paper px-3 py-2">
+        <div className="min-w-0">
+          <div className="font-bold text-ink">
+            {customBlock
+              ? `自訂週期：${customBlock.label} · ${customBlock.progressText}`
+              : settings.phaseMode === 'custom'
+                ? '自訂週期模式（本週尚未涵蓋區塊）'
+                : '目前採目標賽事自動推導'}
+          </div>
+          <div className="text-[0.6875rem] text-muted">
+            {customBlock
+              ? `波浪 ${customBlock.wavePattern} · 建議負荷 ${Math.round(customBlock.waveMultiplier * 100)}%`
+              : '若已進行數週或有雙高峰規劃，可自行設定年度週期區塊'}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setBlocksModalOpen(true)}
+          className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-xs border border-ink bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
+        >
+          <Layers className="h-3.5 w-3.5 text-track" />
+          管理年度週期
+        </button>
+      </div>
+
+      {weekMeets?.secondaryBMeets?.length > 0 && (
+        <div className="rounded-xs border border-sand/50 bg-sand-tint px-3 py-2 leading-relaxed text-ink">
+          <strong className="text-sand">B 級賽微週期避峰：</strong>
+          本週含 {weekMeets.secondaryBMeets.map((m) => `${m.name} (${m.dateIso.slice(5)})`).join('、')}，排課自動避開賽前 48–72 小時高強度與最大肌力課。
+        </div>
+      )}
+
+      {stopPractice?.events?.length > 0 && (
+        <div className="rounded-xs border border-line bg-subtle px-3 py-2 leading-relaxed text-ink">
+          <strong>行事曆停練日連動：</strong>
+          已自動排除 {stopPractice.events.map((e) => e.title || '停練日').join('、')} 之訓練時段。
+        </div>
+      )}
+
       <div className="space-y-2">
         <h3 className="font-bold text-ink">階段 <span className="font-normal text-muted">{why}</span></h3>
         <div className="grid grid-cols-3 gap-1.5">
@@ -127,10 +184,24 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
         </select>
       </label>
 
-      <Fold title="整季行程" summary={meet ? `${meet.name} ${meet.date}` : '看 16 週的階段安排'} open={fold === 'season'} onToggle={() => toggle('season')}>
-        <SeasonMacrocycleBanner weekStart={weekStart} competitions={competitions} onSelectWeekStart={onSelectWeek} onGoSettings={onGoSettings} />
+      <Fold title="整季行程" summary={customBlock ? `${customBlock.label} · ${customBlock.progressText}` : meet ? `${meet.name} ${meet.date}` : '看 16 週的階段安排'} open={fold === 'season'} onToggle={() => toggle('season')}>
+        <SeasonMacrocycleBanner weekStart={weekStart} competitions={competitions} resolveCustomBlock={customResolver} onSelectWeekStart={onSelectWeek} onGoSettings={onGoSettings} />
       </Fold>
       {tableOpen && <WeightTableModal settings={settings} initialProfile={profile} onClose={() => setTableOpen(false)} onSave={(next) => { setPeriod({ weights: undefined }); save({ weights: next }, '已儲存比重表'); setTableOpen(false); }} />}
+      {blocksModalOpen && (
+        <PeriodBlockManagerModal
+          settings={settings}
+          weekStart={weekStart}
+          competitions={competitions}
+          defaultGroupId={blockGroupId}
+          onClose={() => setBlocksModalOpen(false)}
+          onSave={(patch) => {
+            setPeriod({ phase: undefined, weekInPhase: undefined });
+            save(patch, patch.phaseMode === 'custom' ? '已啟用自訂年度週期區塊' : '已切換為目標賽事自動推導');
+            setBlocksModalOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

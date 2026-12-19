@@ -21,13 +21,19 @@ export default async function handler() {
   const adminDb = getAdminDb();
   const todayIso = todayTaipeiServer();
 
-  const [{ data: subs, error: subErr }, { data: todayLogs }] = await Promise.all([
+  const [{ data: subs, error: subErr }, { data: todayLogs }, { data: todayLeaves }] = await Promise.all([
     adminDb
       .from('push_subscriptions')
       .select('athlete_id, endpoint, p256dh, auth')
       .eq('user_role', 'athlete')
       .not('athlete_id', 'is', null),
     adminDb.from('training_logs').select('athlete_id').eq('log_date', todayIso),
+    adminDb
+      .from('athlete_leave_logs')
+      .select('athlete_id')
+      .neq('status', 'cancelled')
+      .lte('start_date', todayIso)
+      .gte('end_date', todayIso),
   ]);
 
   if (subErr || !subs || subs.length === 0) {
@@ -35,7 +41,10 @@ export default async function handler() {
   }
 
   const checkedIds = new Set((todayLogs || []).map((l) => l.athlete_id));
-  const pendingSubs = subs.filter((s) => !checkedIds.has(s.athlete_id));
+  const onLeaveIds = new Set((todayLeaves || []).map((l) => l.athlete_id));
+  const pendingSubs = subs.filter(
+    (s) => !checkedIds.has(s.athlete_id) && !onLeaveIds.has(s.athlete_id)
+  );
   if (pendingSubs.length === 0) {
     return new Response(JSON.stringify({ ok: true, sent: 0 }), { status: 200 });
   }

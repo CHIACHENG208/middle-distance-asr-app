@@ -21,11 +21,11 @@ const isHardRun = (o) => o.hard ?? Boolean(QUALITIES[qualityOf(o.type)]?.hard);
 export const isKey = (o) => (isHardRun(o) || isHardTech(o)) && o.dose >= LIMITS.keyDose;
 
 /** 本週目標份數：參考週總量 × 比重 × 週次起伏 × 可用時段，加上上週沒排到的部分 */
-export function weekTarget({ profile, phase, weekInPhase = 1, weeksToMeet = null, afterMeet = false, exam = false, weights = null, settings = null, slots, history = {} }) {
+export function weekTarget({ profile, phase, weekInPhase = 1, weeksToMeet = null, afterMeet = false, exam = false, weights = null, settings = null, slots, history = {}, customWave = null }) {
   const share = weights || weightsOf(settings, profile, phase);
   const total = Object.values(REFERENCE_WEEKS[profile][phase]).reduce((a, b) => a + b, 0);
   const taper = LIMITS.taper[SPRINT_PROFILES.has(profile) ? 'sprint' : 'distance'][weeksToMeet];
-  const cycle = LIMITS.wave[(weekInPhase - 1) % LIMITS.wave.length];
+  const cycle = Number.isFinite(customWave) ? customWave : LIMITS.wave[(weekInPhase - 1) % LIMITS.wave.length];
   let wave = taper ?? cycle;
   if (afterMeet) wave = Math.min(wave, LIMITS.afterMeet);
   if (exam) wave = Math.min(wave, LIMITS.exam);

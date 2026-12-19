@@ -6,6 +6,12 @@ import { applyChanges, mergeSlots, nameOf, readWeek, typeLabel, writeDraft } fro
 import { amount, boardOf, fixFor, isBasicLevel, libraryItems, moveOptions, nextSteps, swapOptions, whenOf } from '../../engine/core/periodization/suggestions';
 import { examIn, fracOf, groupIdsFor, historyOf, phaseForWeek, previousSheets, profileFromAthletes, weekInPhaseOf } from '../../engine/core/periodization/periodContext';
 import { isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
+import {
+  detectStopPracticeDays,
+  detectWeekMeets,
+  profileToBlockGroupId,
+  resolveCustomBlockForWeek,
+} from './customPeriodBlocks';
 
 const DAY = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
 const round = (n) => Math.round(n * 10) / 10;
@@ -23,10 +29,21 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
   );
   const fromAthletes = useMemo(() => profileFromAthletes(athletes), [athletes]);
   const profile = own.profile || fromAthletes.profile || 's100';
-  const season = useMemo(() => phaseForWeek(weekStart, competitions, previous), [weekStart, competitions, previous]);
-  // 已發布的舊課表沒有週期設定時，用它當時標的階段
-  const phase = own.phase || (PHASES.some((p) => p.id === savedPhase) ? savedPhase : season.phase);
-  const weekInPhase = own.weekInPhase || weekInPhaseOf(phase, weekStart, previous);
+  const blockGroupId = useMemo(() => profileToBlockGroupId(profile), [profile]);
+  const customBlock = useMemo(
+    () =>
+      settings.phaseMode === 'custom'
+        ? resolveCustomBlockForWeek(weekStart, settings.customBlocks, blockGroupId)
+        : null,
+    [settings.phaseMode, settings.customBlocks, weekStart, blockGroupId]
+  );
+  const season = useMemo(
+    () => phaseForWeek(weekStart, competitions, previous, { customBlock }),
+    [weekStart, competitions, previous, customBlock]
+  );
+  // 已發布的舊課表沒有週期設定時，用它當時標的階段；若有自訂週期區塊則優先對齊自訂區塊
+  const phase = own.phase || (customBlock ? customBlock.plannerPhase : PHASES.some((p) => p.id === savedPhase) ? savedPhase : season.phase);
+  const weekInPhase = own.weekInPhase || (customBlock ? customBlock.weekInPhase : weekInPhaseOf(phase, weekStart, previous));
   const weights = useMemo(() => own.weights || weightsOf(settings, profile, phase), [own.weights, settings, profile, phase]);
   const chosen = own.slots || settings.slots;
   const groupIds = groupIdsFor(profile);
@@ -35,26 +52,61 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
     [previous, workoutMap, weekStart, athletes, profile]
   );
   const exam = examIn(weekStart, appConfig?.exam_weeks);
+  const weekMeets = useMemo(() => detectWeekMeets(weekStart, competitions), [weekStart, competitions]);
+  const stopPractice = useMemo(
+    () => detectStopPracticeDays(weekStart, appConfig?.team_calendar_events),
+    [weekStart, appConfig?.team_calendar_events]
+  );
   // 教練自己換了階段時，不再套用賽程算出來的減量
   const auto = phase === season.phase;
-  const weeksToMeet = auto ? season.weeksToMeet : null;
-  const raceDay = auto && season.weeksToMeet === 0 && season.meet ? (new Date(`${season.meet.date}T00:00:00Z`).getUTCDay() + 6) % 7 : null;
+  const weeksToMeet = customBlock
+    ? customBlock.taperWeeksLeft
+    : auto
+      ? season.weeksToMeet
+      : null;
+  const raceDay =
+    auto && season.weeksToMeet === 0 && season.meet
+      ? (new Date(`${season.meet.date}T00:00:00Z`).getUTCDay() + 6) % 7
+      : weekMeets.primaryAMeet
+        ? weekMeets.primaryAMeet.dayIndex
+        : null;
+  // B 級熱身賽微週期避峰：不強制整週大減量，但比賽當日不排常規訓練、賽前 48–72h 避開高強度／最大肌力
+  const effectiveRaceAt =
+    raceDay !== null ? raceDay * 24 + 8 : weekMeets.firstBMeetAt;
+  const isSlotDayOpen = (day) => {
+    if (stopPractice.daySet.has(day)) return false;
+    if (raceDay !== null && day >= raceDay) return false;
+    if (weekMeets.bMeetDaySet.has(day)) return false;
+    return true;
+  };
 
   const basic = isBasicLevel(settings.strengthLevel, athletes);
   const library = useMemo(() => libraryItems(workouts, { profile, phase, basic }), [workouts, profile, phase, basic]);
 
   const env = useMemo(() => {
-    const open = chosen.filter((s) => raceDay === null || s.day < raceDay);
-    const t = weekTarget({ profile, phase, weekInPhase, weeksToMeet, afterMeet: auto && season.afterMeet, exam: Boolean(exam), weights, slots: open, history });
+    const open = chosen.filter((s) => isSlotDayOpen(s.day));
+    const t = weekTarget({
+      profile,
+      phase,
+      weekInPhase,
+      weeksToMeet,
+      afterMeet: customBlock ? customBlock.afterMeet : auto && season.afterMeet,
+      exam: Boolean(exam),
+      weights,
+      slots: open,
+      history,
+      customWave: customBlock ? customBlock.waveMultiplier : null,
+    });
     return {
       basic, library,
       profile, phase, weekInPhase, weights, target: t.target, light: t.light, wave: t.wave, doses: t.doses,
       frac: fracOf(weekInPhase, { light: t.light, hold: history.hold }),
       keyCap: own.keyCap || settings.keyCap, fixed: history.fixed, recent: history.recent,
-      raceAt: raceDay === null ? null : raceDay * 24 + 8,
+      raceAt: effectiveRaceAt,
       fill: t.wave < 0.6 ? 0.3 : t.light ? 0.6 : 1,
     };
-  }, [chosen, raceDay, profile, phase, weekInPhase, weeksToMeet, auto, season.afterMeet, exam, weights, history, own.keyCap, settings.keyCap, basic, library]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosen, raceDay, effectiveRaceAt, weekMeets, stopPractice, customBlock, profile, phase, weekInPhase, weeksToMeet, auto, season.afterMeet, exam, weights, history, own.keyCap, settings.keyCap, basic, library]);
 
   const deferred = useDeferredValue(plan);
   const read = useMemo(() => readWeek(deferred, workoutMap, { groupIds: groupIdsFor(profile) }), [deferred, workoutMap, profile]);
@@ -69,7 +121,7 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
   const setPeriod = (patch) => onChangePlan({ ...plan, ...(patch.phase ? { targetPhase: patch.phase } : {}), periodization: { ...own, ...patch } });
 
   const makeDraft = () => {
-    const slots = mergeSlots(chosen, plan).filter((s) => s.session || raceDay === null || s.day < raceDay);
+    const slots = mergeSlots(chosen, plan).filter((s) => s.session || isSlotDayOpen(s.day));
     const locked = {};
     slots.forEach((s, i) => {
       if (s.session) locked[i] = readWeek({ days: [{ sessions: [s.session] }] }, workoutMap, { groupIds }).contents[0];
@@ -84,11 +136,11 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
     return { placed: result.plan.filter((p) => p?.length).length, lockedCount: Object.keys(locked).length, empty: result.plan.filter((p, i) => !p?.length && !locked[i]).length };
   };
 
-  const open = (i) => board.slots[i] && (raceDay === null || board.slots[i].day < raceDay);
+  const open = (i) => board.slots[i] && isSlotDayOpen(board.slots[i].day);
   const apply = (changes) => onChangePlan(applyChanges(plan, board.slots, changes, { profile, groupIds }));
 
   return {
-    settings, season, profile, phase, weekInPhase, weights, chosen, env, exam, history, previous, raceDay, weeksToMeet,
+    settings, season, customBlock, weekMeets, stopPractice, profile, phase, weekInPhase, weights, chosen, env, exam, history, previous, raceDay, weeksToMeet,
     others: fromAthletes.others.concat(own.profile && fromAthletes.profile && own.profile !== fromAthletes.profile ? [{ id: fromAthletes.profile, names: [] }] : []).filter((o) => o.id !== profile),
     basic, read, board, review, notes, conflicts, missingPb, hasContent, ready: athletes.length > 0, setPeriod, makeDraft, apply,
     swap: (i) => (athletes.length && open(i) ? swapOptions(i, state) : { system: [], library: [] }),

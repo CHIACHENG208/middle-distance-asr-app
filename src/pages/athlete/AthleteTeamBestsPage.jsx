@@ -248,7 +248,7 @@ export default function AthleteTeamBestsPage() {
       )}
 
       <p className="text-center text-[0.6875rem] text-muted">
-        為保護隱私，全隊榜僅顯示遮罩姓名與個人最佳成績（PB）。
+        隊內專屬實名排行榜（僅限登入隊員與教練檢視，外部未登入訪客無法存取）。
       </p>
     </div>
   );

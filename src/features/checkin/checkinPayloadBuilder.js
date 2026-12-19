@@ -99,9 +99,17 @@ export function buildAthleteCheckinMutation(target, payload) {
     { rhr: target.rhrBaseline || 52, hrMax, sex: target.sex || 'male', loadMode: 'auto' }
   );
 
+  const logDate = payload.date || todayTaipei();
+  const dailyId = target?.id ? `daily-${target.id}-${logDate}` : `checkin-${Date.now()}`;
+  const prevLogs = Array.isArray(target.trainingLog) ? target.trainingLog : [];
+  const prevDailyLog = prevLogs.find(
+    (l) => l && (l.id === dailyId || l.externalId === dailyId || (l.source === 'Manual' && l.date === logDate))
+  );
+
   const newLog = {
-    id: `checkin-${Date.now()}`,
-    date: payload.date || todayTaipei(),
+    id: prevDailyLog?.id?.startsWith('daily-') ? prevDailyLog.id : dailyId,
+    externalId: dailyId,
+    date: logDate,
     source: 'Manual',
     shoeId: payload.shoeId || undefined,
     shoeName: payload.shoeName || undefined,
@@ -149,9 +157,14 @@ export function buildAthleteCheckinMutation(target, payload) {
     hooper: submittedHooper,
   });
 
+  // v6.0 每日一次回報：同一天再次送出視為覆寫更新，不重複疊加訓練負荷
+  const remainingLogs = prevLogs.filter(
+    (l) => !(l && (l.id === newLog.id || l.externalId === dailyId || (l.source === 'Manual' && l.date === logDate)))
+  );
+
   const normalized = normalizeAthleteTelemetry({
     ...target,
-    trainingLog: [...(target.trainingLog || []), newLog],
+    trainingLog: [...remainingLogs, newLog],
     gear: nextGear,
     hooper: nextHooper,
     hrv: {
