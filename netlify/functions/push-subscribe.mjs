@@ -60,10 +60,10 @@ export default async function handler(req) {
   }
 
   const adminDb = getAdminDb();
-  const isAthlete = auth.caller.kind === 'athlete';
+  const isAthlete = auth.kind === 'athlete';
   const userRole = isAthlete ? 'athlete' : 'coach';
-  const athleteId = isAthlete ? auth.caller.athleteId : null;
-  const coachUsername = isAthlete ? null : auth.caller.coach?.username || 'coach';
+  const athleteId = isAthlete ? auth.athlete?.id || null : null;
+  const coachUsername = isAthlete ? null : auth.coach?.username || 'coach';
 
   if (action === 'status') {
     let q = adminDb.from('push_subscriptions').select('id, endpoint', { count: 'exact' });

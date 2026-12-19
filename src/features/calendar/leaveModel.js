@@ -205,9 +205,9 @@ export function evaluateReturnToLoadBuffer(
       endDate: recent.endDate,
       leaveType: recent.leaveType,
       volumeFactor: 0.65,
-      headline: `傷病歸隊漸進緩衝（連續休養 ${durationDays} 天）`,
+      headline: `休養歸隊提醒（剛休養 ${durationDays} 天）`,
       detail:
-        '建議本週訓練量調降為 60–70%，先恢復有氧與技術節奏，暫緩最大速度衝刺與高衝擊深跳（防止急慢負荷比驟升引發二次拉傷）。',
+        '建議本週訓練量先降為 60–70%，先從有氧與技術節奏找回腳感，暫緩全力衝刺與高衝擊跳躍，避免剛歸隊量太重再次拉傷。',
     };
   }
 
@@ -219,9 +219,9 @@ export function evaluateReturnToLoadBuffer(
       endDate: recent.endDate,
       leaveType: recent.leaveType,
       volumeFactor: 0.8,
-      headline: `病／傷後歸隊適應期（休養 ${durationDays} 天）`,
+      headline: `病／傷後歸隊適應（剛休養 ${durationDays} 天）`,
       detail:
-        '歸隊前 2 日建議總量維持 75–85%，熱身後確認無局部緊繃或疼痛再恢復完整專項強度。',
+        '歸隊前 2 天建議總量維持 75–85%，熱身後確認沒有緊繃或不適再照常跑。',
     };
   }
 

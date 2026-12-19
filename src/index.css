@@ -121,11 +121,25 @@ html[data-font-scale='xl'] {
 }
 
 @layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: rgb(var(--bg-paper));
     color: rgb(var(--fg-ink));
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 修正 iPhone / iPad Safari 的 date/time/select 預設寬度撐破雙欄窗格問題 */
+  input[type='date'],
+  input[type='time'],
+  select {
+    min-width: 0;
+    max-width: 100%;
   }
 
   /* GOV.UK 啟發：高對比鍵盤焦點框（場邊操作與無障礙清晰辨識） */

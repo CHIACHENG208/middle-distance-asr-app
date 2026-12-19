@@ -400,8 +400,8 @@ export default function CoachCalendarPage() {
   return (
     <div className="space-y-4">
       <TrackMasthead
-        eyebrow={`賽季戰情中樞 · ${formatYearMonth(year, month)} · 選取選手改週期 × 設目標賽 × 加事務 × 請假閉環`}
-        title="全隊賽季行事曆與個人化週期規劃"
+        eyebrow={`賽季行事曆 · ${formatYearMonth(year, month)}`}
+        title="全隊賽季行事曆與週期規劃"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-xs border border-ink bg-paper p-0.5 text-xs font-bold">
@@ -566,7 +566,7 @@ export default function CoachCalendarPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
             <div>
               <h2 className="text-sm font-extrabold text-ink">
-                全學年 32 週大週期戰情甘特圖（對象：{scopeBadgeText}）
+                全學年 32 週週期總覽（對象：{scopeBadgeText}）
               </h2>
               <p className="text-[0.6875rem] text-muted">
                 模式：
@@ -621,7 +621,7 @@ export default function CoachCalendarPage() {
                       <div className="text-[0.625rem] font-bold opacity-90">個人專屬週期</div>
                     )}
                     {wk.isLightWeek && wk.meets.length === 0 && (
-                      <div className="text-[0.625rem] font-bold opacity-85">波浪減量週</div>
+                      <div className="text-[0.625rem] font-bold opacity-85">減量週</div>
                     )}
                   </div>
 
@@ -1013,8 +1013,8 @@ export default function CoachCalendarPage() {
                           <option value="exam_week">段考／會考週（課表自動降量 70%）</option>
                         </select>
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        <label className="block font-bold text-muted">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <label className="min-w-0 block font-bold text-muted">
                           名稱
                           <input
                             type="text"
@@ -1070,8 +1070,8 @@ export default function CoachCalendarPage() {
                           className={INPUT_CLS}
                         />
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        <label className="block font-bold text-muted">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <label className="min-w-0 block font-bold text-muted">
                           賽事等級
                           <select
                             value={meetPriority}
@@ -1126,8 +1126,8 @@ export default function CoachCalendarPage() {
                           </select>
                         </label>
                       )}
-                      <div className="grid grid-cols-2 gap-2">
-                        <label className="block font-bold text-muted">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <label className="min-w-0 block font-bold text-muted">
                           假別
                           <select
                             value={leaveType}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Compass, KeyRound, RefreshCw, Watch, X } from 'lucide-react';
+import { CalendarOff, Compass, KeyRound, RefreshCw, Watch, X } from 'lucide-react';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
@@ -105,6 +105,19 @@ export default function AthleteTodayPage() {
       )}
 
       <PreCheckCard athlete={currentAthlete} today={todayIso} />
+
+      {!todayLeave && (
+        <div className="flex items-center justify-end">
+          <button
+            type="button"
+            onClick={() => navigate('/athlete/plan?tab=calendar&leave=1')}
+            className="inline-flex h-8 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-ink hover:border-track hover:text-track"
+          >
+            <CalendarOff className="h-3.5 w-3.5 text-track" />
+            我要請假（公假／病假／傷休）
+          </button>
+        </div>
+      )}
 
       {todayLeave && (
         <div className="field-sheet border-l-4 border-l-sand bg-sand-tint px-4 py-3 text-xs text-ink">

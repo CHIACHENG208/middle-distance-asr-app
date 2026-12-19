@@ -61,7 +61,7 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
       ? '還沒填比賽，先沿用上週的階段。'
       : season.afterMeet
         ? season.isDualPeakBridge
-          ? '第一高峰賽後積極恢復 1 週，下週直入專項再銳化（不退 GPP）。'
+          ? '剛比完大賽先恢復 1 週，下週直接接續專項訓練（不退回基礎期）。'
           : '剛比完賽，這週先恢復。'
         : season.weeksToMeet === 0
           ? `本週比賽：${meet.name}`
@@ -92,8 +92,8 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
           </div>
           <div className="text-[0.6875rem] text-muted">
             {customBlock
-              ? `波浪 ${customBlock.wavePattern} · 建議負荷 ${Math.round(customBlock.waveMultiplier * 100)}%`
-              : '若已進行數週或有雙高峰規劃，可自行設定年度週期區塊'}
+              ? `節奏 ${customBlock.wavePattern} · 建議訓練量 ${Math.round(customBlock.waveMultiplier * 100)}%`
+              : '若已進行數週或有兩場重點比賽，可自行設定年度週期'}
           </div>
         </div>
         <button

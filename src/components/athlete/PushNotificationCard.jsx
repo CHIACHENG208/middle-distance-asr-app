@@ -18,6 +18,7 @@ export default function PushNotificationCard({ showToast }) {
     publicKey: '',
     tableMissing: false,
     subscribedCount: 0,
+    error: '',
   });
   const [hasBrowserSub, setHasBrowserSub] = useState(false);
 
@@ -25,15 +26,16 @@ export default function PushNotificationCard({ showToast }) {
     setLoading(true);
     try {
       const [status, browserSub] = await Promise.all([
-        fetchPushStatus().catch(() => ({
+        fetchPushStatus().catch((err) => ({
           configured: false,
           publicKey: '',
           tableMissing: false,
           subscribedCount: 0,
+          error: err?.message || '無法連線推播服務',
         })),
         getCurrentBrowserSubscription().catch(() => null), // 唯讀檢查瀏覽器 SW 訂閱狀態，無支援時視同未訂閱
       ]);
-      setServerState(status);
+      setServerState({ error: '', ...status });
       setHasBrowserSub(Boolean(browserSub));
     } finally {
       setLoading(false);
@@ -106,9 +108,17 @@ export default function PushNotificationCard({ showToast }) {
           <span className="rounded-xs border border-line bg-paper px-2 py-0.5 text-[0.6875rem] font-bold text-muted">
             {support.needsIosInstall ? '需先加入主畫面' : '此裝置不支援'}
           </span>
+        ) : serverState.error ? (
+          <button
+            type="button"
+            onClick={load}
+            className="inline-flex h-8 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-2.5 text-[0.6875rem] font-bold text-track"
+          >
+            重試連線
+          </button>
         ) : !serverState.configured || serverState.tableMissing ? (
           <span className="rounded-xs border border-sand/40 bg-sand-tint px-2 py-0.5 text-[0.6875rem] font-bold text-sand">
-            待管理員啟用推播服務
+            {serverState.tableMissing ? '請先執行推播資料表 SQL' : '後端尚未設定推播金鑰'}
           </span>
         ) : hasBrowserSub ? (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -143,6 +153,12 @@ export default function PushNotificationCard({ showToast }) {
           </button>
         )}
       </div>
+
+      {serverState.error && (
+        <div className="rounded-xs border border-track/40 bg-track-tint px-2.5 py-1.5 text-[0.6875rem] font-bold text-track">
+          {serverState.error}
+        </div>
+      )}
 
       {support.needsIosInstall ? (
         <div className="flex items-start gap-2 rounded-xs border border-line bg-paper p-2.5 text-[0.6875rem] text-muted leading-relaxed">

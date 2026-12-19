@@ -93,37 +93,75 @@ export function getPrecutoverToken() {
   }
 }
 
-export async function getAccessToken() {
+export function clearPrecutoverToken() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(PRECUTOVER_TOKEN_KEY);
+    window.localStorage.removeItem(PRECUTOVER_TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function getAccessToken({ forceRefresh = false } = {}) {
   if (supabase) {
     try {
-      const { data } = await supabase.auth.getSession();
-      if (data?.session?.access_token) return data.session.access_token;
+      if (!forceRefresh) {
+        const { data } = await supabase.auth.getSession();
+        const sess = data?.session;
+        const expMs = Number(sess?.expires_at || 0) * 1000;
+        const stillFresh = Boolean(sess?.access_token) && (!expMs || expMs - Date.now() > 90_000);
+        if (stillFresh) {
+          return sess.access_token;
+        }
+      }
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      if (refreshed?.session?.access_token) {
+        clearPrecutoverToken();
+        return refreshed.session.access_token;
+      }
     } catch {
-      // fall back to precutover token
+      // 刷新失敗時退回檢查本機暫存憑證
     }
   }
   return getPrecutoverToken();
 }
 
 export async function callProtectedApi(path, body = {}) {
-  const token = await getAccessToken();
-  const headers = { 'Content-Type': 'application/json' };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+  const sendWithToken = async (token) => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    const res = await fetch(path, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { res, data };
+  };
+
+  let token = await getAccessToken();
+  let { res, data } = await sendWithToken(token);
+
+  // 若回傳 401（例如 JWT 剛過期），強制刷新一次 Supabase Token 後自動重試
+  if (res.status === 401 && supabase) {
+    const freshToken = await getAccessToken({ forceRefresh: true });
+    if (freshToken && freshToken !== token) {
+      token = freshToken;
+      ({ res, data } = await sendWithToken(token));
+    }
   }
-  const res = await fetch(path, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && !token) {
+
+  if (res.status === 401) {
     return {
       ok: false,
       status: 401,
       data: {
         ...data,
-        error: '安全憑證已升級，請先點右上角「登出」再重新登入一次，即可更新與同步 Garmin 金鑰',
+        error:
+          '登入憑證已過期，請先點右上角「登出」再重新登入一次，即可正常連線手錶與推播功能',
       },
     };
   }

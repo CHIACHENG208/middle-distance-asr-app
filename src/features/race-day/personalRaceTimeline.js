@@ -189,7 +189,7 @@ export function buildPersonalDayTimeline(dayEntries = []) {
           type: 'rewarmup',
           time: formatHHMM(Math.max(prevRaceMin + 10, checkinMin - 15)),
           minutes: Math.max(prevRaceMin + 10, checkinMin - 15),
-          title: `${item.eventName}（${item.round}）5 分鐘神經再喚醒`,
+          title: `${item.eventName}（${item.round}）上場前 5 分鐘熱身維持`,
           detail: '兩項間隔較近，勿重頭做長熱身以免消耗體力；補充水分與小口碳水，做輕快動態與 2 次短加速即可',
         });
       }

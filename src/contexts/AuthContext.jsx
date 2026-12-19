@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
+  clearPrecutoverToken,
   fetchMyCoachProfileDetailed,
   supabase,
   updateCoachPassword as apiUpdateCoachPassword,
@@ -52,6 +53,7 @@ export function AuthProvider({ children }) {
   const applySupabaseAuthSession = useCallback(async (sbSession) => {
     const user = sbSession?.user;
     if (!user) return false;
+    clearPrecutoverToken();
     const meta = user.app_metadata || {};
     const cached = loadDeviceSession();
     const keepRemember = cached.session ? cached.rememberDevice : rememberDeviceRef.current;
@@ -108,7 +110,7 @@ export function AuthProvider({ children }) {
     let active = true;
     const timers = new Set();
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       if (!active) return;
       if (manualLoginInFlightRef.current) return;
       if (data?.session) {
@@ -121,15 +123,25 @@ export function AuthProvider({ children }) {
       if (shouldKeepOfflineSession({ isOnline, cached })) {
         return;
       }
-      if (cached.session?.role === 'athlete') {
+      // 在線但 getSession 為空時，先嘗試以 refresh_token 自動換發新憑證
+      if (isOnline && cached.session && !cached.expired) {
+        try {
+          const { data: refreshed } = await supabase.auth.refreshSession();
+          if (!active) return;
+          if (refreshed?.session) {
+            applySupabaseAuthSession(refreshed.session);
+            return;
+          }
+        } catch {
+          // 刷新失敗將改導回登入頁，避免殘留無憑證狀態導致手錶與推播報 401
+        }
+      }
+      if (cached.session) {
         clearDeviceSession();
-        setSession((prev) => (prev?.role === 'athlete' ? null : prev));
-        showToastRef.current?.('登入已逾時，請重新登入', 'info');
-      } else if (cached.expired && cached.session?.role === 'coach') {
-        clearDeviceSession();
+        clearPrecutoverToken();
         setSession(null);
         setCoachProfile(null);
-        showToastRef.current?.('14 天裝置記憶已到期，請重新登入', 'info');
+        showToastRef.current?.('登入憑證已逾時，請重新登入一次', 'info');
       }
     });
 

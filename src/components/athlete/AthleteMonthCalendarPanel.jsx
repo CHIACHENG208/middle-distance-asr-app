@@ -19,6 +19,7 @@ const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
 export default function AthleteMonthCalendarPanel({
   athlete,
   appConfig,
+  defaultLeaveOpen = false,
   showToast,
 }) {
   const todayIso = useMemo(() => todayTaipei(), []);
@@ -27,7 +28,7 @@ export default function AthleteMonthCalendarPanel({
   const [year, setYear] = useState(initYm.year);
   const [month, setMonth] = useState(initYm.month);
   const [selectedDate, setSelectedDate] = useState(todayIso);
-  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(Boolean(defaultLeaveOpen));
   const [leaveType, setLeaveType] = useState('personal');
   const [leaveStart, setLeaveStart] = useState(todayIso);
   const [leaveEnd, setLeaveEnd] = useState(todayIso);
@@ -88,7 +89,7 @@ export default function AthleteMonthCalendarPanel({
     if (!athlete?.id || submitting) return;
     setSubmitting(true);
     try {
-      const { synced } = await createLeaveLog({
+      const { synced, errorMessage } = await createLeaveLog({
         athleteId: athlete.id,
         leaveType,
         startDate: leaveStart,
@@ -103,7 +104,8 @@ export default function AthleteMonthCalendarPanel({
       showToast?.(
         synced
           ? '已完成請假登記，教練行事曆已同步更新'
-          : '已離線暫存請假紀錄，恢復網路後將自動同步'
+          : errorMessage || '已暫存手機，恢復網路後將自動同步',
+        synced ? 'info' : 'error'
       );
     } catch (err) {
       showToast?.(err?.message || '請假送出失敗', 'error');

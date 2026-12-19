@@ -32,8 +32,8 @@ export const BLOCK_GROUP_OPTIONS = [
 ];
 
 export const WAVE_PATTERNS = {
-  '3:1': { id: '3:1', label: '3:1 波浪（3 週漸進＋1 週減量）', factors: [0.9, 1.0, 1.08, 0.65] },
-  '2:1': { id: '2:1', label: '2:1 波浪（2 週推進＋1 週減量）', factors: [0.95, 1.06, 0.68] },
+  '3:1': { id: '3:1', label: '3:1 節奏（練 3 週＋減量 1 週）', factors: [0.9, 1.0, 1.08, 0.65] },
+  '2:1': { id: '2:1', label: '2:1 節奏（練 2 週＋減量 1 週）', factors: [0.95, 1.06, 0.68] },
   flat: { id: 'flat', label: '等量穩定推進', factors: [1.0] },
 };
 
@@ -489,33 +489,33 @@ export function buildDualPeakSeasonTemplate({
   if (sharpenWeeks > 0) {
     const spp2 = sharpenWeeks >= 3 ? sharpenWeeks - 1 : sharpenWeeks;
     const comp2 = sharpenWeeks - spp2;
-    blocks.push(
-      makeBlock({
-        idSuffix: 'dp-spp2',
-        groupId,
-        athleteIds,
-        phase: 'SPP',
-        label: '專項再銳化',
-        startMonday: cursor,
-        weeks: spp2,
-        wavePattern: '2:1',
-        note: '雙高峰銜接不退回 GPP',
-      })
-    );
-    cursor = addDaysToDateKey(cursor, spp2 * 7);
-    if (comp2 > 0) {
       blocks.push(
         makeBlock({
-          idSuffix: 'dp-comp2',
+          idSuffix: 'dp-spp2',
           groupId,
           athleteIds,
-          phase: 'COMP',
-          label: '賽前速度銳化',
+          phase: 'SPP',
+          label: '專項調整期',
           startMonday: cursor,
-          weeks: comp2,
-          wavePattern: 'flat',
+          weeks: spp2,
+          wavePattern: '2:1',
+          note: '兩場大賽中間不退回一般準備期',
         })
       );
+      cursor = addDaysToDateKey(cursor, spp2 * 7);
+      if (comp2 > 0) {
+        blocks.push(
+          makeBlock({
+            idSuffix: 'dp-comp2',
+            groupId,
+            athleteIds,
+            phase: 'COMP',
+            label: '賽前速度調整',
+            startMonday: cursor,
+            weeks: comp2,
+            wavePattern: 'flat',
+          })
+        );
       cursor = addDaysToDateKey(cursor, comp2 * 7);
     }
   }

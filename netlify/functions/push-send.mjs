@@ -37,7 +37,7 @@ export default async function handler(req) {
   if (!auth.ok) {
     return respond(auth.status || 401, { ok: false, error: auth.error || '未授權存取' });
   }
-  if (auth.caller.kind !== 'staff') {
+  if (auth.kind !== 'staff') {
     return respond(403, { ok: false, error: '僅限教練或防護員發送團隊推播通知' });
   }
 
@@ -55,8 +55,8 @@ export default async function handler(req) {
 
   const action = String(body?.action || 'remind_unchecked').trim();
   const adminDb = getAdminDb();
-  const allowedGroups = Array.isArray(auth.caller.coach?.allowed_group_ids)
-    ? auth.caller.coach.allowed_group_ids
+  const allowedGroups = Array.isArray(auth.coach?.allowed_group_ids)
+    ? auth.coach.allowed_group_ids
     : null;
 
   let athQuery = adminDb

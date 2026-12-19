@@ -189,7 +189,7 @@ export default function AthleteLayout() {
                   key={tab.to}
                   to={tab.to}
                   className={({ isActive }) =>
-                    `relative min-h-[46px] py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-bold whitespace-nowrap transition ${
+                    `relative min-w-0 overflow-hidden min-h-[46px] py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-bold transition ${
                       isActive
                         ? 'text-track bg-track-tint/70 shadow-[inset_0_-2.5px_0_0_#C83E2B]'
                         : tab.featured
@@ -205,7 +205,7 @@ export default function AthleteLayout() {
                           isActive || tab.featured ? 'text-track' : 'opacity-80'
                         }`}
                       />
-                      <span className="whitespace-nowrap leading-none tracking-tight">
+                      <span className="max-w-full truncate leading-none tracking-tight">
                         {tab.label}
                       </span>
                     </>

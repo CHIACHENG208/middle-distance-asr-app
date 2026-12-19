@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CalendarDays, CalendarRange, CheckCircle2 } from 'lucide-react';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getTodayDayKey } from '../../utils/weeklyAssigner';
@@ -23,7 +24,10 @@ export default function AthleteWeeklyPlanPage() {
     showToast,
   } = useApp();
 
-  const [tab, setTab] = useState('week'); // 'week' | 'calendar'
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'calendar' ? 'calendar' : 'week';
+  const initialLeaveOpen = searchParams.get('leave') === '1';
+  const [tab, setTab] = useState(initialTab); // 'week' | 'calendar'
 
   const currentWeekStart = useMemo(() => getWeekStartMonday(), []);
   const { rangeText } = useMemo(
@@ -85,6 +89,7 @@ export default function AthleteWeeklyPlanPage() {
         <AthleteMonthCalendarPanel
           athlete={currentAthlete}
           appConfig={appConfig}
+          defaultLeaveOpen={initialLeaveOpen}
           showToast={showToast}
         />
       ) : !weeklyPlan || !selectedDay ? (

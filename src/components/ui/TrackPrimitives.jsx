@@ -206,7 +206,7 @@ export function TrackMasthead({
             <div className="font-mono text-[0.625rem] font-bold tracking-[0.14em] uppercase text-muted">
               {eyebrowText}
             </div>
-            <h1 className="font-editorial-title text-xl sm:text-2xl font-bold text-ink mt-0.5">
+            <h1 className="font-editorial-title text-xl sm:text-2xl font-bold text-ink mt-0.5 break-words">
               {title}
             </h1>
             {subtitle && (
@@ -215,7 +215,7 @@ export function TrackMasthead({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0 max-w-full">
           {metaRight && (
             <div className="font-mono text-xs text-muted border-r border-line pr-3 num-precision">
               {metaRight}

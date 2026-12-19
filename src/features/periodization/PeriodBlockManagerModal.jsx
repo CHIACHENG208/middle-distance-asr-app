@@ -328,7 +328,7 @@ export default function PeriodBlockManagerModal({
                     B. 雙高峰賽季範本（例：市中運 → 全中運）
                   </div>
                   <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
-                    依目標賽事自動銜接：第一高峰後排 1 週恢復（REC），直接進入專項再銳化（SPP/COMP）與二次減量，不退回 GPP。
+                    兩場大賽中間先排 1 週恢復，接著直接進入專項調整與賽前減量，不退回一般準備期。
                   </p>
                 </div>
                 <button
@@ -371,13 +371,13 @@ export default function PeriodBlockManagerModal({
                   return (
                     <div
                       key={b.id}
-                      className={`grid grid-cols-1 gap-2 rounded-xs border p-2.5 sm:grid-cols-12 sm:items-end ${
+                      className={`grid grid-cols-1 gap-2 rounded-xs border p-2.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end ${
                         hasSpecificAthletes
                           ? 'border-track/45 bg-track-tint/35'
                           : 'border-line bg-surface'
                       }`}
                     >
-                      <div className="sm:col-span-2 text-[0.6875rem] font-bold text-muted">
+                      <div className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
                         適用對象
                         {hasSpecificAthletes ? (
                           <div className="mt-1 flex h-9 items-center justify-between gap-1 rounded-xs border border-track/40 bg-surface px-2 text-[0.6875rem] font-bold text-track">
@@ -408,7 +408,7 @@ export default function PeriodBlockManagerModal({
                         )}
                       </div>
 
-                      <label className="sm:col-span-2 text-[0.6875rem] font-bold text-muted">
+                      <label className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
                         階段
                         <select
                           value={b.phase}
@@ -430,7 +430,7 @@ export default function PeriodBlockManagerModal({
                         </select>
                       </label>
 
-                      <label className="sm:col-span-2 text-[0.6875rem] font-bold text-muted">
+                      <label className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
                         顯示名稱
                         <input
                           type="text"
@@ -440,7 +440,7 @@ export default function PeriodBlockManagerModal({
                         />
                       </label>
 
-                      <label className="sm:col-span-2 text-[0.6875rem] font-bold text-muted">
+                      <label className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
                         開始日
                         <input
                           type="date"
@@ -450,7 +450,7 @@ export default function PeriodBlockManagerModal({
                         />
                       </label>
 
-                      <label className="sm:col-span-2 text-[0.6875rem] font-bold text-muted">
+                      <label className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
                         結束日（{weeksCount} 週）
                         <input
                           type="date"
@@ -460,9 +460,9 @@ export default function PeriodBlockManagerModal({
                         />
                       </label>
 
-                      <div className="flex items-end gap-1.5 sm:col-span-2">
+                      <div className="flex min-w-0 items-end gap-1.5 lg:col-span-2">
                         <label className="min-w-0 flex-1 text-[0.6875rem] font-bold text-muted">
-                          波浪
+                          週量節奏
                           <select
                             value={b.wavePattern}
                             onChange={(e) => handlePatchBlock(b.id, { wavePattern: e.target.value })}
