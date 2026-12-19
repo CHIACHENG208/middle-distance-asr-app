@@ -42,9 +42,6 @@ export default async function handler(req) {
   }
 
   const vapid = getVapidConfig();
-  if (!vapid.configured) {
-    return respond(503, { ok: false, error: '後端尚未設定 VAPID 推播金鑰' });
-  }
 
   let body;
   try {
@@ -75,8 +72,42 @@ export default async function handler(req) {
   }
 
   const scopedIds = (scopedAthletes || []).map((a) => a.id);
+
+  // 教練端推播管理中心：查詢推播環境、資料表與已訂閱選手名單
+  if (action === 'team_summary') {
+    const { data: subs, error: subErr } = await adminDb
+      .from('push_subscriptions')
+      .select('athlete_id, user_role')
+      .eq('user_role', 'athlete');
+    const tableMissing = Boolean(
+      subErr &&
+        (String(subErr.code) === '42P01' ||
+          String(subErr.code) === 'PGRST205' ||
+          String(subErr.message || '').includes('push_subscriptions'))
+    );
+    if (subErr && !tableMissing) {
+      return respond(500, { ok: false, error: subErr.message });
+    }
+    const subSet = new Set((subs || []).map((s) => s.athlete_id).filter(Boolean));
+    const subscribedAthletes = (scopedAthletes || [])
+      .filter((a) => subSet.has(a.id))
+      .map((a) => ({ id: a.id, name: a.name, groupId: a.group_id }));
+    return respond(200, {
+      ok: true,
+      configured: vapid.configured,
+      tableMissing,
+      totalAthletes: scopedIds.length,
+      subscribedCount: subscribedAthletes.length,
+      subscribedAthletes,
+    });
+  }
+
   if (scopedIds.length === 0) {
     return respond(200, { ok: true, sent: 0, targetCount: 0, message: '範圍內無選手' });
+  }
+
+  if (!vapid.configured) {
+    return respond(503, { ok: false, error: '後端尚未設定 VAPID 推播金鑰（請於 Netlify 設定 VAPID_PUBLIC_KEY 與 VAPID_PRIVATE_KEY）' });
   }
 
   if (action === 'remind_unchecked') {

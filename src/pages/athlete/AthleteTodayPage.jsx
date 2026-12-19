@@ -14,6 +14,7 @@ import PreCheckCard from '../../components/athlete/PreCheckCard';
 import CheckinFeedbackCard from '../../components/athlete/CheckinFeedbackCard';
 import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
 import AthleteGearCard from '../../features/gear/AthleteGearCard';
+import PushNotificationCard from '../../components/athlete/PushNotificationCard';
 import AthletePinModal from '../../components/modals/AthletePinModal';
 import {
   evaluateReturnToLoadBuffer,
@@ -164,6 +165,8 @@ export default function AthleteTodayPage() {
       <AthleteRaceDayCard athlete={currentAthlete} showToast={showToast} />
 
       <AthleteGearCard athlete={currentAthlete} showToast={showToast} />
+
+      <PushNotificationCard showToast={showToast} />
 
       {/* 【卡 1】今日課表 */}
       <AthleteTodayWorkoutCard

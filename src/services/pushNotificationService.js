@@ -130,6 +130,17 @@ export async function sendSelfTestPush() {
   return res.data;
 }
 
+export async function coachFetchPushSummary({ groupId = 'all' } = {}) {
+  const res = await callProtectedApi('/api/push-send', {
+    action: 'team_summary',
+    groupId,
+  });
+  if (!res.ok) {
+    throw new Error(res.data?.error || '無法讀取全隊推播狀態');
+  }
+  return res.data;
+}
+
 export async function coachRemindUncheckedPush({ groupId = 'all', title, body } = {}) {
   const res = await callProtectedApi('/api/push-send', {
     action: 'remind_unchecked',

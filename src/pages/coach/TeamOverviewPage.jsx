@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, QrCode, RefreshCw, Trophy, UserPlus } from 'lucide-react';
 import { personPath } from '../../features/team-first/useFocusAthlete';
 import { useApp } from '../../contexts/AppContext';
-import { coachRemindUncheckedPush } from '../../services/pushNotificationService';
 import TeamOverviewKpiGrid from '../../components/coach/TeamOverviewKpiGrid';
 import DailyAttendanceCard from '../../components/coach/DailyAttendanceCard';
 import CheckinQrModal from '../../components/coach/CheckinQrModal';
+import CoachPushCenterModal from '../../components/coach/CoachPushCenterModal';
 import CoachQuickCheckinModal from '../../components/coach/CoachQuickCheckinModal';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
@@ -24,7 +24,7 @@ const ATTENTION_PREVIEW = 6;
 // 「今天」頁：先看誰需要留意，再看全隊名單。組裝元件，資料邏輯在 today/rosterModel.js
 export default function TeamOverviewPage() {
   const [qrOpen, setQrOpen] = useState(false);
-  const [remindingPush, setRemindingPush] = useState(false);
+  const [pushCenterOpen, setPushCenterOpen] = useState(false);
   const [proxyAthlete, setProxyAthlete] = useState(null);
   const {
     trainingGroups,
@@ -107,25 +107,16 @@ export default function TeamOverviewPage() {
     showToast?.(`已將 ${athlete.name} 調整至「${nextGroup?.name || nextGroupId}」`);
   };
 
-  const handleRemindUncheckedPush = async () => {
-    setRemindingPush(true);
-    try {
-      const res = await coachRemindUncheckedPush({ groupId: groupFilter });
-      if (res.sent > 0) {
-        showToast?.(`已推播提醒 ${res.targetCount || res.sent} 位尚未回報的選手（送達 ${res.sent} 台裝置）`);
-      } else {
-        showToast?.(res.message || '目前沒有已開啟通知的未回報選手');
-      }
-    } catch (err) {
-      showToast?.(err?.message || '發送推播提醒失敗', 'error');
-    } finally {
-      setRemindingPush(false);
-    }
-  };
-
   return (
     <div className="space-y-5">
       <CheckinQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
+      <CoachPushCenterModal
+        open={pushCenterOpen}
+        onClose={() => setPushCenterOpen(false)}
+        trainingGroups={trainingGroups}
+        defaultGroupId={groupFilter}
+        showToast={showToast}
+      />
       {proxyAthlete && (
         <CoachQuickCheckinModal
           athlete={proxyAthlete}
@@ -149,13 +140,12 @@ export default function TeamOverviewPage() {
             </button>
             <button
               type="button"
-              disabled={remindingPush}
-              onClick={handleRemindUncheckedPush}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-ink hover:border-track disabled:opacity-50"
-              title="發送手機推播給今日尚未回報且已開啟通知的選手"
+              onClick={() => setPushCenterOpen(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-ink hover:border-track"
+              title="查看推播狀態、提醒未回報或發送即時團隊公告"
             >
               <Bell className="h-3.5 w-3.5 text-track" />
-              {remindingPush ? '推播中...' : '提醒未回報'}
+              推播通知中心
             </button>
             <button
               type="button"
