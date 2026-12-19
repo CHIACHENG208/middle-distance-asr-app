@@ -1,5 +1,6 @@
 import NumberInput from '../../components/common/NumberInput';
 import { useMemo, useState } from 'react';
+import ModalPortal from '../../components/common/ModalPortal';
 import { Check, Plus, Search, Trash2, X } from 'lucide-react';
 import { allExercises, EXERCISE_PATTERNS } from '../../data/exerciseLibrary';
 import { fixedLoadText } from '../workouts/strengthLoad';
@@ -51,8 +52,9 @@ export default function ExercisePicker({ onAdd, onClose, startPattern = 'all' })
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="動作庫">
-      <div className="flex h-[90vh] w-full max-w-2xl flex-col overflow-hidden field-sheet text-xs">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[90] flex items-end justify-center bg-ink/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="動作庫">
+        <div className="flex h-[90dvh] w-full max-w-2xl flex-col overflow-hidden field-sheet text-xs">
         <div className="flex items-center justify-between bg-ink px-4 py-2 text-white">
           <h2 className="font-editorial-title text-base font-bold">動作庫</h2>
           <button type="button" aria-label="關閉動作庫" onClick={onClose} className="flex h-11 w-10 items-center justify-center"><X className="h-5 w-5" /></button>
@@ -93,6 +95,7 @@ export default function ExercisePicker({ onAdd, onClose, startPattern = 'all' })
           <button type="button" disabled={!picked.length} onClick={() => onAdd(picked.map((id) => list.find((x) => x.id === id)).filter(Boolean))} className="h-12 w-full rounded-xs bg-track text-sm font-bold text-white disabled:opacity-40">{picked.length ? `加入 ${picked.length} 個動作` : '勾選要加入的動作'}</button>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

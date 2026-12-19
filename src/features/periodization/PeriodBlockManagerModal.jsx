@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import ModalPortal from '../../components/common/ModalPortal';
 import { CalendarRange, Layers, Plus, Trash2, Users, X } from 'lucide-react';
 import { addDaysToDateKey, getMondayDateKey, todayTaipei } from '../../utils/taipeiDate';
 import {
@@ -139,13 +140,14 @@ export default function PeriodBlockManagerModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="管理年度週期區塊"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-3 sm:p-5"
-    >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xs border-2 border-ink bg-paper text-xs text-ink shadow-xl">
+    <ModalPortal>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="管理年度週期區塊"
+        className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/70 p-3 sm:p-5"
+      >
+        <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xs border-2 border-ink bg-paper text-xs text-ink shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
           <div className="flex items-center gap-2">
@@ -510,6 +512,7 @@ export default function PeriodBlockManagerModal({
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

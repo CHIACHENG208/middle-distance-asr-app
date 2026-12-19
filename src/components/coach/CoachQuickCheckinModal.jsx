@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ModalPortal from '../common/ModalPortal';
 import { Check, X } from 'lucide-react';
 import { todayTaipei } from '../../utils/taipeiDate';
 
@@ -41,8 +42,9 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 60, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4">
-      <div className="w-full max-w-md overflow-hidden rounded-xs border border-line bg-surface text-xs">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/70 p-4">
+        <div className="w-full max-w-md overflow-hidden rounded-xs border border-line bg-surface text-xs">
         <div className="track-lane-bar" />
         <div className="flex items-center justify-between bg-ink px-4 py-3 text-white">
           <div>
@@ -147,6 +149,7 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 60, o
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

@@ -1,4 +1,5 @@
 import NumberInput from '../../components/common/NumberInput';
+import ModalPortal from '../../components/common/ModalPortal';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { PHASES, PROFILE_IDS, PROFILE_LABELS, QUALITIES, QUALITY_IDS } from '../../engine/core/periodization/periodRules';
@@ -26,8 +27,9 @@ export default function WeightTableModal({ settings, initialProfile, onSave, onC
     onSave(weights);
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="各項目比重表">
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden field-sheet text-xs">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[80] flex items-end justify-center bg-ink/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="各項目比重表">
+        <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden field-sheet text-xs">
         <div className="flex items-center justify-between bg-ink px-4 py-3 text-white">
           <h2 className="font-editorial-title text-base font-bold">各項目比重表</h2>
           <button type="button" aria-label="關閉" onClick={onClose} className="flex h-10 w-10 items-center justify-center"><X className="h-5 w-5" /></button>
@@ -70,6 +72,7 @@ export default function WeightTableModal({ settings, initialProfile, onSave, onC
           <button type="button" onClick={save} className="h-11 flex-1 rounded-xs bg-track font-bold text-white hover:bg-track-dark">儲存比重表</button>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }
