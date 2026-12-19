@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { CalendarRange, Layers, Plus, Trash2, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CalendarRange, Layers, Plus, Trash2, Users, X } from 'lucide-react';
 import { addDaysToDateKey, getMondayDateKey, todayTaipei } from '../../utils/taipeiDate';
 import {
   BLOCK_GROUP_OPTIONS,
@@ -18,7 +18,9 @@ export default function PeriodBlockManagerModal({
   settings,
   weekStart = todayTaipei(),
   competitions = [],
+  athletes = [],
   defaultGroupId = 'all',
+  defaultAthleteIds = [],
   onClose,
   onSave,
 }) {
@@ -32,6 +34,40 @@ export default function PeriodBlockManagerModal({
   const [completedWeeks, setCompletedWeeks] = useState(5);
   const [remainingWeeks, setRemainingWeeks] = useState(3);
   const [templateGroup, setTemplateGroup] = useState(defaultGroupId || 'all');
+  const [applyToSelectedAthletes, setApplyToSelectedAthletes] = useState(
+    Array.isArray(defaultAthleteIds) && defaultAthleteIds.length > 0
+  );
+
+  const selectedAthleteIds = useMemo(
+    () => (Array.isArray(defaultAthleteIds) ? defaultAthleteIds.map(String).filter(Boolean) : []),
+    [defaultAthleteIds]
+  );
+  const athleteNameMap = useMemo(
+    () => new Map((Array.isArray(athletes) ? athletes : []).map((a) => [String(a.id), a.name])),
+    [athletes]
+  );
+
+  const formatTargetLabel = (b) => {
+    const ids = Array.isArray(b.athleteIds) ? b.athleteIds : [];
+    if (ids.length > 0) {
+      const names = ids.map((id) => athleteNameMap.get(String(id)) || '選手').slice(0, 3);
+      return `指定 ${ids.length} 人：${names.join('、')}${ids.length > 3 ? '…' : ''}`;
+    }
+    return BLOCK_GROUP_OPTIONS.find((g) => g.id === b.groupId)?.label || '全隊通用';
+  };
+
+  const targetAthleteIdsForNew = applyToSelectedAthletes ? selectedAthleteIds : [];
+  const targetGroupForNew = applyToSelectedAthletes ? 'all' : templateGroup;
+
+  const replaceMatchingScopeBlocks = (prev, generated) => {
+    const sig = [...targetAthleteIdsForNew].sort().join(',');
+    const kept = prev.filter((b) => {
+      const bSig = [...(b.athleteIds || [])].sort().join(',');
+      if (sig) return bSig !== sig;
+      return bSig !== '' || b.groupId !== targetGroupForNew;
+    });
+    return normalizeCustomPeriodBlocks([...kept, ...generated]);
+  };
 
   const handleApplyContinue = () => {
     const generated = buildContinueProgressTemplate({
@@ -39,10 +75,10 @@ export default function PeriodBlockManagerModal({
       currentPhase: contPhase,
       completedWeeks,
       remainingWeeks,
-      groupId: templateGroup,
+      groupId: targetGroupForNew,
+      athleteIds: targetAthleteIdsForNew,
     });
-    const keptOtherGroups = blocks.filter((b) => b.groupId !== templateGroup);
-    setBlocks(normalizeCustomPeriodBlocks([...keptOtherGroups, ...generated]));
+    setBlocks((prev) => replaceMatchingScopeBlocks(prev, generated));
     setPhaseMode('custom');
   };
 
@@ -50,10 +86,10 @@ export default function PeriodBlockManagerModal({
     const generated = buildDualPeakSeasonTemplate({
       anchorWeekStart: weekStart,
       competitions,
-      groupId: templateGroup,
+      groupId: targetGroupForNew,
+      athleteIds: targetAthleteIdsForNew,
     });
-    const keptOtherGroups = blocks.filter((b) => b.groupId !== templateGroup);
-    setBlocks(normalizeCustomPeriodBlocks([...keptOtherGroups, ...generated]));
+    setBlocks((prev) => replaceMatchingScopeBlocks(prev, generated));
     setPhaseMode('custom');
   };
 
@@ -64,7 +100,8 @@ export default function PeriodBlockManagerModal({
       : getMondayDateKey(weekStart);
     const nextBlock = {
       id: `pblk-${Date.now().toString(36)}`,
-      groupId: templateGroup,
+      groupId: targetGroupForNew,
+      athleteIds: targetAthleteIdsForNew,
       phase: 'SPP',
       label: '專項準備',
       startDate: startMon,
@@ -114,9 +151,11 @@ export default function PeriodBlockManagerModal({
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-track" />
             <div>
-              <h2 className="text-sm font-extrabold text-ink">年度訓練週期區塊管理（多高峰／自訂進度）</h2>
+              <h2 className="text-sm font-extrabold text-ink">
+                年度訓練週期區塊管理（多高峰／組別／個人專屬）
+              </h2>
               <p className="text-[0.6875rem] text-muted">
-                與賽季行事曆及每週排課即時連動；支援歷史起始週次接續、組別獨立覆寫與雙高峰銜接
+                優先順序：個人專屬區塊 &gt; 組別區塊 &gt; 全隊通用；與賽季行事曆及週課表即時連動
               </p>
             </div>
           </div>
@@ -132,6 +171,32 @@ export default function PeriodBlockManagerModal({
 
         {/* Body */}
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
+          {selectedAthleteIds.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-track/45 bg-track-tint px-3.5 py-2.5">
+              <div className="flex items-center gap-2 font-bold text-ink">
+                <Users className="h-4 w-4 shrink-0 text-track" />
+                <span>
+                  已帶入行事曆選取之{' '}
+                  <strong className="text-track">{selectedAthleteIds.length} 位選手</strong>（
+                  {selectedAthleteIds
+                    .slice(0, 4)
+                    .map((id) => athleteNameMap.get(id) || '選手')
+                    .join('、')}
+                  {selectedAthleteIds.length > 4 ? '…' : ''}）
+                </span>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 font-bold text-ink">
+                <input
+                  type="checkbox"
+                  checked={applyToSelectedAthletes}
+                  onChange={(e) => setApplyToSelectedAthletes(e.target.checked)}
+                  className="accent-track"
+                />
+                <span>新增／套用範本僅針對這 {selectedAthleteIds.length} 位選手（不影響他人）</span>
+              </label>
+            </div>
+          )}
+
           {/* 模式切換 */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button
@@ -152,7 +217,7 @@ export default function PeriodBlockManagerModal({
                 )}
               </div>
               <p className="mt-1 text-[0.6875rem] text-muted">
-                完全由教練掌控各階段起訖日期、第幾週進度與 3:1／2:1 波浪減量，切週不會被系統重算覆蓋。
+                可同時設定全隊基礎週期與個別達標選手專屬週期，切週絕不被系統重算覆蓋。
               </p>
             </button>
 
@@ -166,7 +231,7 @@ export default function PeriodBlockManagerModal({
               }`}
             >
               <div className="flex items-center justify-between font-extrabold">
-                <span>依目標賽事自動倒推</span>
+                <span>依個人目標賽事自動倒推</span>
                 {phaseMode === 'auto' && (
                   <span className="rounded-xs bg-ink px-1.5 py-0.5 text-[0.625rem] text-white">
                     啟用中
@@ -174,7 +239,7 @@ export default function PeriodBlockManagerModal({
                 )}
               </div>
               <p className="mt-1 text-[0.6875rem] text-muted">
-                依 A 級目標賽自動倒推（已內建兩場主賽間隔 ≤ 8 週不退回 GPP、B 級賽前 48–72h 自動避峰）。
+                每位選手自動依指派給他的 A 級主賽倒推（雙高峰 ≤ 8 週不退 GPP、B 級賽前 48–72h 避峰）。
               </p>
             </button>
           </div>
@@ -185,24 +250,25 @@ export default function PeriodBlockManagerModal({
               <div className="font-extrabold text-ink">
                 快速產生賽季區塊（套用後每一格皆可自由修改）
               </div>
-              <label className="flex items-center gap-1.5 font-bold text-muted">
-                套用組別
-                <select
-                  value={templateGroup}
-                  onChange={(e) => setTemplateGroup(e.target.value)}
-                  className="h-8 rounded-xs border border-line bg-paper px-2 font-bold text-ink"
-                >
-                  {BLOCK_GROUP_OPTIONS.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {!applyToSelectedAthletes && (
+                <label className="flex items-center gap-1.5 font-bold text-muted">
+                  套用組別
+                  <select
+                    value={templateGroup}
+                    onChange={(e) => setTemplateGroup(e.target.value)}
+                    className="h-8 rounded-xs border border-line bg-paper px-2 font-bold text-ink"
+                  >
+                    {BLOCK_GROUP_OPTIONS.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {/* 範本 A：接續既有進度 */}
               <div className="space-y-2 rounded-xs border border-line bg-paper p-3">
                 <div className="font-bold text-ink">A. 接續目前已進行週數（不從第 1 週重來）</div>
                 <div className="grid grid-cols-3 gap-2">
@@ -256,14 +322,13 @@ export default function PeriodBlockManagerModal({
                 </button>
               </div>
 
-              {/* 範本 B：雙高峰 */}
               <div className="flex flex-col justify-between space-y-2 rounded-xs border border-line bg-paper p-3">
                 <div>
                   <div className="font-bold text-ink">
                     B. 雙高峰賽季範本（例：市中運 → 全中運）
                   </div>
                   <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
-                    依據 Issurin (2010) 區塊殘留效應：第一高峰賽後排 1 週積極恢復（REC），直接銜接專項再銳化（SPP/COMP）與二次減量，中間不退回一般準備期。
+                    依目標賽事自動銜接：第一高峰後排 1 週恢復（REC），直接進入專項再銳化（SPP/COMP）與二次減量，不退回 GPP。
                   </p>
                 </div>
                 <button
@@ -302,25 +367,46 @@ export default function PeriodBlockManagerModal({
               <div className="space-y-2">
                 {blocks.map((b) => {
                   const weeksCount = countWeeksBetweenMondays(b.startDate, b.endDate);
+                  const hasSpecificAthletes = Array.isArray(b.athleteIds) && b.athleteIds.length > 0;
                   return (
                     <div
                       key={b.id}
-                      className="grid grid-cols-1 gap-2 rounded-xs border border-line bg-surface p-2.5 sm:grid-cols-12 sm:items-end"
+                      className={`grid grid-cols-1 gap-2 rounded-xs border p-2.5 sm:grid-cols-12 sm:items-end ${
+                        hasSpecificAthletes
+                          ? 'border-track/45 bg-track-tint/35'
+                          : 'border-line bg-surface'
+                      }`}
                     >
-                      <label className="sm:col-span-2 text-[0.6875rem] font-bold text-muted">
-                        組別
-                        <select
-                          value={b.groupId}
-                          onChange={(e) => handlePatchBlock(b.id, { groupId: e.target.value })}
-                          className={INPUT_CLS}
-                        >
-                          {BLOCK_GROUP_OPTIONS.map((g) => (
-                            <option key={g.id} value={g.id}>
-                              {g.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                      <div className="sm:col-span-2 text-[0.6875rem] font-bold text-muted">
+                        適用對象
+                        {hasSpecificAthletes ? (
+                          <div className="mt-1 flex h-9 items-center justify-between gap-1 rounded-xs border border-track/40 bg-surface px-2 text-[0.6875rem] font-bold text-track">
+                            <span className="truncate" title={formatTargetLabel(b)}>
+                              {formatTargetLabel(b)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handlePatchBlock(b.id, { athleteIds: [] })}
+                              title="改為組別／全隊通用"
+                              className="shrink-0 text-muted hover:text-ink"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <select
+                            value={b.groupId}
+                            onChange={(e) => handlePatchBlock(b.id, { groupId: e.target.value })}
+                            className={INPUT_CLS}
+                          >
+                            {BLOCK_GROUP_OPTIONS.map((g) => (
+                              <option key={g.id} value={g.id}>
+                                {g.label}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
 
                       <label className="sm:col-span-2 text-[0.6875rem] font-bold text-muted">
                         階段

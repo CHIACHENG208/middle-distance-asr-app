@@ -177,61 +177,70 @@ html[data-font-scale='xl'] {
   line-height: 1.02;
 }
 
-/* ==================== NYT 1px 印刷網格＋Stripe 跑道分道導引線 ==================== */
-.field-sheet {
-  background-color: rgb(var(--bg-surface));
-  border: 1px solid rgb(var(--bd-line));
-  border-radius: 6px;
+@layer components {
+  /* ==================== NYT 1px 印刷網格＋Stripe 跑道分道導引線 ==================== */
+  .field-sheet {
+    background-color: rgb(var(--bg-surface));
+    border: 1px solid rgb(var(--bd-line));
+    border-radius: 6px;
+  }
+
+  html.dark .field-sheet,
+  [data-theme='stadium'] .field-sheet {
+    border-top-color: rgb(var(--bg-track));
+  }
+
+  .track-guide-bg {
+    background-image: linear-gradient(
+      to right,
+      rgb(var(--bg-track) / 0.08) 1px,
+      transparent 1px
+    );
+    background-size: 25% 100%;
+  }
+
+  .track-lane-bar {
+    height: 3px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgb(var(--bg-track)) 0px,
+      rgb(var(--bg-track)) 36px,
+      rgb(var(--bg-paper)) 36px,
+      rgb(var(--bg-paper)) 38px
+    );
+  }
+
+  .photo-finish-rule {
+    height: 1px;
+    background-color: rgb(var(--bd-line));
+  }
+
+  .athlete-bib {
+    position: relative;
+    background-color: rgb(var(--bg-surface));
+    color: rgb(var(--fg-ink));
+    border: 1px solid rgb(var(--bd-strong));
+    border-top: 2.5px solid rgb(var(--bg-track));
+    border-radius: 2px;
+  }
+
+  .spec-table-row {
+    line-height: 1.3;
+    transition: background-color 120ms ease;
+  }
+  .spec-table-row:nth-child(even) {
+    background-color: rgb(var(--bg-subtle) / 0.45);
+  }
+  .spec-table-row:hover {
+    background-color: rgb(var(--bg-track-tint));
+  }
 }
 
-html.dark .field-sheet,
-[data-theme='stadium'] .field-sheet {
-  border-top-color: rgb(var(--bg-track));
-}
-
-.track-guide-bg {
-  background-image: linear-gradient(
-    to right,
-    rgb(var(--bg-track) / 0.08) 1px,
-    transparent 1px
-  );
-  background-size: 25% 100%;
-}
-
-.track-lane-bar {
-  height: 3px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgb(var(--bg-track)) 0px,
-    rgb(var(--bg-track)) 36px,
-    rgb(var(--bg-paper)) 36px,
-    rgb(var(--bg-paper)) 38px
-  );
-}
-
-.photo-finish-rule {
-  height: 1px;
-  background-color: rgb(var(--bd-line));
-}
-
-.athlete-bib {
-  position: relative;
-  background-color: rgb(var(--bg-surface));
-  color: rgb(var(--fg-ink));
-  border: 1px solid rgb(var(--bd-strong));
-  border-top: 2.5px solid rgb(var(--bg-track));
-  border-radius: 2px;
-}
-
-.spec-table-row {
-  line-height: 1.3;
-  transition: background-color 120ms ease;
-}
-.spec-table-row:nth-child(even) {
-  background-color: rgb(var(--bg-subtle) / 0.45);
-}
-.spec-table-row:hover {
-  background-color: rgb(var(--bg-track-tint));
+/* 亮琥珀計分板底色 (bg-split) 在所有模式下皆固定配深墨色文字，確保 >= 10.8:1 AAA 對比 */
+.bg-split.text-ink,
+html.dark .bg-split.text-ink,
+[data-theme='stadium'] .bg-split.text-ink {
+  color: #121211;
 }
 
 /* 向下相容少量殘留 slate class 在暗色與體育場模式下的可讀性 */

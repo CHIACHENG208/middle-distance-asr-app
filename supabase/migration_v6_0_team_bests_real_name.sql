@@ -24,7 +24,11 @@ SET search_path = public
 AS $$
   SELECT
     md5(a.id::text) AS athlete_key,
-    COALESCE(NULLIF(btrim(a.name), ''), '選手') AS masked_name,
+    CASE
+      WHEN jsonb_typeof(pb -> 'members') = 'array' AND jsonb_array_length(pb -> 'members') > 1
+        THEN (SELECT string_agg(m, '・') FROM jsonb_array_elements_text(pb -> 'members') AS m)
+      ELSE COALESCE(NULLIF(btrim(a.name), ''), '選手')
+    END AS masked_name,
     a.group_id,
     a.sex,
     a.grade,

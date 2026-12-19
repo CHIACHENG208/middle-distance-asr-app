@@ -20,6 +20,7 @@ import {
 import { useApp } from '../../contexts/AppContext';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { evaluateQualifyingGap } from '../../engine/seasonEngine';
+import { filterCompetitionsForScope } from '../../features/periodization/customPeriodBlocks';
 import { fetchRaceMeets, fetchRacePlans } from '../../services/raceDayService';
 import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
 import RaceDayWarmupCard from '../../components/athlete/RaceDayWarmupCard';
@@ -108,7 +109,14 @@ export default function AthleteRacePage() {
   } = useApp();
 
   const todayIso = useMemo(() => todayTaipei(), []);
-  const competitions = appConfig?.competitions || [];
+  const competitions = useMemo(
+    () =>
+      filterCompetitionsForScope(appConfig?.competitions || [], {
+        groupId: currentAthlete?.groupId || 'all',
+        athleteIds: currentAthlete?.id ? [currentAthlete.id] : [],
+      }),
+    [appConfig?.competitions, currentAthlete?.groupId, currentAthlete?.id]
+  );
   const meet = useMemo(() => nextMeetOf(competitions, todayIso), [competitions, todayIso]);
   const schedule = useMemo(() => seasonSchedule(competitions, todayIso), [competitions, todayIso]);
   const phase = meet ? racePhaseOf(meet.daysLeft, meet.priority) : null;

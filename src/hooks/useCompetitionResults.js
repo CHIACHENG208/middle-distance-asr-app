@@ -12,6 +12,11 @@ import {
   competitionDedupKey,
   makeUuid,
 } from '../features/results/competitionRecordModel';
+import {
+  formatRelayNotes,
+  isRelayEvent,
+  resolveRelayMembers,
+} from '../features/results/relayUtils';
 import { inferGroupIdForEvent } from '../features/results/meetResultPasteParser';
 import {
   fetchCompetitionResults,
@@ -68,6 +73,27 @@ export function useCompetitionResults({
           ? Number(rawEntry.wind)
           : null;
 
+      const relay = isRelayEvent(evt);
+      const relayAthIds = relay && Array.isArray(rawEntry.relayAthleteIds)
+        ? [...new Set(rawEntry.relayAthleteIds.filter(Boolean))]
+        : [];
+      const relayMemberNames = relay
+        ? resolveRelayMembers({
+            relayMembers:
+              Array.isArray(rawEntry.relayMembers) && rawEntry.relayMembers.length > 0
+                ? rawEntry.relayMembers
+                : relayAthIds
+                    .map((id) => athletes.find((a) => a.id === id)?.name)
+                    .filter(Boolean),
+            notes: rawEntry.notes,
+            fallbackName: targetAth.name,
+          })
+        : [];
+      const finalNotes =
+        relay && relayMemberNames.length > 0
+          ? formatRelayNotes(relayMemberNames, rawEntry.notes)
+          : String(rawEntry.notes || '').trim();
+
       const record = {
         id: rawEntry.id || makeUuid(),
         athlete_id: targetAth.id,
@@ -80,27 +106,44 @@ export function useCompetitionResults({
         wind: Number.isFinite(windNum) ? windNum : null,
         place: String(rawEntry.place || '').trim(),
         round: String(rawEntry.round || '決賽').trim(),
-        notes: String(rawEntry.notes || '').trim(),
+        notes: finalNotes,
+        ...(relay && relayMemberNames.length > 0 ? { relayMembers: relayMemberNames } : {}),
       };
 
       setCompetitionResults((prev) => [record, ...prev.filter((r) => r.id !== record.id)]);
       let failed = (await tryWrite(upsertCompetitionResultCloud(record))) ? 0 : 1;
 
-      const { updatedAth, brokePb } = applyResultToAthlete(targetAth, record, {
-        higherBetter: isFieldDistanceEvent(evt),
-        listLimit: 80,
-      });
+      const targetIdsToUpdate =
+        relay && relayAthIds.length > 0
+          ? [...new Set([targetAth.id, ...relayAthIds])]
+          : [targetAth.id];
+      const updatedMap = new Map();
+      let anyBrokePb = false;
+      for (const aid of targetIdsToUpdate) {
+        const athObj = athletes.find((a) => a.id === aid);
+        if (!athObj) continue;
+        const { updatedAth, brokePb } = applyResultToAthlete(athObj, record, {
+          higherBetter: isFieldDistanceEvent(evt),
+          listLimit: 80,
+        });
+        updatedMap.set(aid, updatedAth);
+        if (brokePb) anyBrokePb = true;
+      }
 
-      setAthletes((prev) => prev.map((a) => (a.id === targetAth.id ? updatedAth : a)));
-      if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(targetAth.id)) {
-        if (!(await tryWrite(upsertAthlete(updatedAth)))) failed += 1;
+      setAthletes((prev) => prev.map((a) => updatedMap.get(a.id) || a));
+      if (isSupabaseConfigured && cloudStatus === 'connected') {
+        for (const [aid, updatedAth] of updatedMap.entries()) {
+          if (isUuid(aid) && !(await tryWrite(upsertAthlete(updatedAth)))) failed += 1;
+        }
       }
 
       if (failed) showToast(CLOUD_FAIL_MSG(failed), 'error');
+      const displayTarget =
+        relay && relayMemberNames.length > 1 ? relayMemberNames.join('・') : targetAth.name;
       showToast(
-        brokePb
-          ? `已登錄 ${targetAth.name} ${evt} ${formatAthleticMark(val, evt)} — 恭喜刷新個人最佳 PB！`
-          : `已登錄 ${targetAth.name} 官方賽事成績（${record.meet_name}）`
+        anyBrokePb
+          ? `已登錄 ${displayTarget} ${evt} ${formatAthleticMark(val, evt)} — 恭喜刷新最佳紀錄！`
+          : `已登錄 ${displayTarget} 官方賽事成績（${record.meet_name}）`
       );
       return record;
     },
@@ -211,6 +254,22 @@ export function useCompetitionResults({
         });
         workingAthletes.set(targetAth.id, updatedAth);
         athByName.set(updatedAth.name, updatedAth);
+
+        // 接力項目：同步更新其他 3 位已建檔隊員的接力 PB（含完整 4 人名單）
+        if (item.isRelay && Array.isArray(item.relayMembers) && item.relayMembers.length > 1) {
+          for (const memberName of item.relayMembers) {
+            const teammate = athByName.get(String(memberName || '').trim());
+            if (!teammate || teammate.id === targetAth.id) continue;
+            const { updatedAth: updatedMate } = applyResultToAthlete(
+              teammate,
+              { ...rec, relayMembers: item.relayMembers },
+              { higherBetter: isHigherBetterEvent(evt), listLimit: 120 }
+            );
+            workingAthletes.set(teammate.id, updatedMate);
+            athByName.set(updatedMate.name, updatedMate);
+            touchedAthleteIds.add(teammate.id);
+          }
+        }
       }
 
       let batchFailed = 0;

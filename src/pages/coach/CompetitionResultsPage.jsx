@@ -35,6 +35,7 @@ import {
   buildAnnualRecordsBoard,
   getAvailableRecordYears,
 } from '../../features/results/annualRecordsModel';
+import { isRelayEvent, resolveRelayMembers } from '../../features/results/relayUtils';
 import {
   matchParsedResultsToAthletes,
   parseMeetResultPaste,
@@ -102,6 +103,7 @@ export default function CompetitionResultsPage() {
 
   // 新增官方賽事成績表單狀態
   const [athleteId, setAthleteId] = useState(currentAthlete?.id || athletes[0]?.id || '');
+  const [relayLegs, setRelayLegs] = useState(['', '', '', '']);
   const [meetName, setMeetName] = useState(
     appConfig?.competitions?.[0]?.name || '臺北市中等學校運動會'
   );
@@ -297,9 +299,17 @@ export default function CompetitionResultsPage() {
 
   const handleSubmitResult = async (e) => {
     e.preventDefault();
-    if (!athleteId || !markRaw.trim()) return;
+    const relay = isRelayEvent(event);
+    const chosenRelayIds = relay ? relayLegs.filter(Boolean) : [];
+    const primaryAthId = relay ? chosenRelayIds[0] || athleteId : athleteId;
+    if (!primaryAthId || !markRaw.trim()) return;
+    const relayNames = relay
+      ? chosenRelayIds.map((id) => athletes.find((a) => a.id === id)?.name).filter(Boolean)
+      : [];
     const saved = await handleAddCompetitionResult({
-      athleteId,
+      athleteId: primaryAthId,
+      relayAthleteIds: relay ? chosenRelayIds : undefined,
+      relayMembers: relay && relayNames.length > 0 ? relayNames : undefined,
       meetName,
       meetDate,
       event,
@@ -313,6 +323,7 @@ export default function CompetitionResultsPage() {
       setMarkRaw('');
       setPlace('');
       setNotes('');
+      if (relay) setRelayLegs(['', '', '', '']);
     }
   };
 
@@ -588,7 +599,7 @@ export default function CompetitionResultsPage() {
                         </span>
                       )}
                       <span className="font-mono text-[0.625rem] text-white/70 uppercase">
-                        {sec.entries.length} 人
+                        {sec.entries.length} {sec.isRelay ? '組' : '人'}
                       </span>
                     </div>
                   </div>
@@ -754,17 +765,35 @@ export default function CompetitionResultsPage() {
                                 >
                                   {idx + 1}
                                 </span>
-                                <AthleteBibBadge
-                                  code="MD"
-                                  number={entry.classSeat || String(idx + 1).padStart(2, '0')}
-                                />
-                                <span className="font-bold text-sm text-ink truncate">
-                                  {entry.athleteName}
-                                </span>
-                                {entry.grade && (
-                                  <span className="font-mono text-[0.625rem] text-muted">
-                                    {entry.grade}
-                                  </span>
+                                {entry.isRelay && entry.relayMembers?.length > 0 ? (
+                                  <div className="flex flex-wrap items-center gap-1 min-w-0">
+                                    {entry.relayMembers.map((member, legIdx) => (
+                                      <span
+                                        key={`${member}-${legIdx}`}
+                                        className="inline-flex items-center gap-1 rounded-xs border border-line bg-paper px-1.5 py-0.5 text-xs font-bold text-ink"
+                                      >
+                                        <span className="font-mono text-[0.625rem] font-extrabold text-track">
+                                          {legIdx + 1}棒
+                                        </span>
+                                        <span>{member}</span>
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <>
+                                    <AthleteBibBadge
+                                      code="MD"
+                                      number={entry.classSeat || String(idx + 1).padStart(2, '0')}
+                                    />
+                                    <span className="font-bold text-sm text-ink truncate">
+                                      {entry.athleteName}
+                                    </span>
+                                    {entry.grade && (
+                                      <span className="font-mono text-[0.625rem] text-muted">
+                                        {entry.grade}
+                                      </span>
+                                    )}
+                                  </>
                                 )}
                               </div>
 
@@ -1050,26 +1079,58 @@ export default function CompetitionResultsPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <label className="space-y-1">
-                <span className="font-bold text-ink">選手</span>
-                <select
-                  value={athleteId}
-                  onChange={(e) => {
-                    const nextId = e.target.value;
-                    setAthleteId(nextId);
-                    const found = athletes.find((a) => a.id === nextId);
-                    if (found?.mainEvent) setEvent(found.mainEvent);
-                  }}
-                  className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
-                >
-                  {athletes.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}（{a.sex === 'female' ? '女' : '男'} · {a.grade || '隊員'} ·{' '}
-                      {a.mainEvent || '田徑'}）
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {isRelayEvent(event) ? (
+                <div className="sm:col-span-2 lg:col-span-4 space-y-1.5 rounded-xs border border-line bg-paper p-3">
+                  <div className="font-bold text-ink">
+                    接力 4 棒隊員陣容（依序選取第 1～4 棒，將同步記錄完整 4 人名單並更新全隊榜）
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {[0, 1, 2, 3].map((legIdx) => (
+                      <label key={legIdx} className="space-y-1">
+                        <span className="font-mono text-[0.6875rem] font-bold text-track">
+                          第 {legIdx + 1} 棒
+                        </span>
+                        <select
+                          value={relayLegs[legIdx]}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setRelayLegs((prev) => prev.map((x, i) => (i === legIdx ? val : x)));
+                          }}
+                          className="w-full h-9 px-2 rounded-xs border border-line bg-surface font-bold text-ink"
+                        >
+                          <option value="">-- 選擇第 {legIdx + 1} 棒 --</option>
+                          {athletes.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.name}（{a.sex === 'female' ? '女' : '男'} · {a.grade || '隊員'}）
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <label className="space-y-1">
+                  <span className="font-bold text-ink">選手</span>
+                  <select
+                    value={athleteId}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setAthleteId(nextId);
+                      const found = athletes.find((a) => a.id === nextId);
+                      if (found?.mainEvent) setEvent(found.mainEvent);
+                    }}
+                    className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
+                  >
+                    {athletes.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}（{a.sex === 'female' ? '女' : '男'} · {a.grade || '隊員'} ·{' '}
+                        {a.mainEvent || '田徑'}）
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
 
               <label className="space-y-1">
                 <span className="font-bold text-ink">賽會名稱</span>
@@ -1206,7 +1267,15 @@ export default function CompetitionResultsPage() {
                             <span className="ml-1 text-muted">({rec.round})</span>
                           ) : null}
                         </td>
-                        <td className="py-2 px-3 font-bold text-ink">{rec.athleteName}</td>
+                        <td className="py-2 px-3 font-bold text-ink">
+                          {isRelayEvent(rec.event)
+                            ? resolveRelayMembers({
+                                relayMembers: rec.relayMembers,
+                                notes: rec.notes,
+                                fallbackName: rec.athleteName,
+                              }).join('・')
+                            : rec.athleteName}
+                        </td>
                         <td className="py-2 px-3 font-mono font-bold text-ink">{rec.event}</td>
                         <td className="py-2 px-3 font-scoreboard text-lg font-extrabold text-ink">
                           {rec.formattedMark}

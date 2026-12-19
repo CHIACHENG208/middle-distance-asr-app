@@ -7,10 +7,14 @@ import { fracOf } from '../../../engine/core/periodization/periodContext';
 import {
   buildContinueProgressTemplate,
   buildDualPeakSeasonTemplate,
+  detectAthletePeriodDivergence,
   detectStopPracticeDays,
   detectWeekMeets,
+  filterCompetitionsForScope,
   resolveCustomBlockForWeek,
 } from '../customPeriodBlocks';
+import { buildLeaderboards } from '../../team-bests/teamBestsModel';
+import { buildAnnualRecordsBoard } from '../../results/annualRecordsModel';
 
 describe('v6.0 自訂週期區塊引擎、雙高峰銜接與 B 級賽避峰規則', () => {
   it('接續既有進度範本：過去已進行 6 週 GPP、剩餘 2 週時，本週精確定位為第 7/8 週且不重設為 W1', () => {
@@ -147,5 +151,67 @@ describe('v6.0 自訂週期區塊引擎、雙高峰銜接與 B 級賽避峰規�
       resolveCustomBlock: (wk) => resolveCustomBlockForWeek(wk, blocks, 'all'),
     });
     expect(macro.activePhase.name).toContain('第 4/5 週');
+  });
+
+  it('個別選手不同目標賽事與專屬週期覆寫：全中運組 vs 青年盃組各自獨立計算，並偵測分歧', () => {
+    const comps = [
+      { id: 'c-nyg', name: '116全中運', date: '2027-04-18', priority: 'A', athleteIds: ['ath-a'] },
+      { id: 'c-youth', name: '116青年盃', date: '2027-02-23', priority: 'A', athleteIds: ['ath-b'] },
+    ];
+    const blocks = [
+      { id: 'b-all', groupId: 'all', athleteIds: [], phase: 'GPP', label: '全隊基礎期', startDate: '2027-02-01', endDate: '2027-02-28', wavePattern: '3:1' },
+      { id: 'b-ath-b', groupId: 'all', athleteIds: ['ath-b'], phase: 'TAPER', label: '青年盃減量', startDate: '2027-02-15', endDate: '2027-02-28', wavePattern: 'flat' },
+    ];
+
+    expect(filterCompetitionsForScope(comps, { athleteIds: ['ath-a'] }).map((c) => c.id)).toEqual(['c-nyg']);
+    expect(filterCompetitionsForScope(comps, { athleteIds: ['ath-b'] }).map((c) => c.id)).toEqual(['c-youth']);
+
+    expect(resolveCustomBlockForWeek('2027-02-15', blocks, { groupId: 'sprint', athleteIds: ['ath-a'] }).code).toBe('GPP');
+    expect(resolveCustomBlockForWeek('2027-02-15', blocks, { groupId: 'sprint', athleteIds: ['ath-b'] }).code).toBe('TAPER');
+
+    const div = detectAthletePeriodDivergence('2027-02-15', blocks, comps, [
+      { id: 'ath-a', name: '甲生', groupId: 'sprint' },
+      { id: 'ath-b', name: '乙生', groupId: 'sprint' },
+    ]);
+    expect(div.hasDivergence).toBe(true);
+    expect(div.groups).toHaveLength(2);
+  });
+
+  it('接力 4 棒彙整：選手端全隊榜與教練端年度紀錄皆將 4 位隊員合併為 1 組完整顯示', () => {
+    const relayRows = [
+      { athleteKey: 'a1', maskedName: '謝沛涵', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: false },
+      { athleteKey: 'a2', maskedName: '葉映彤', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: true },
+      { athleteKey: 'a3', maskedName: '潘惟恩', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: false },
+      { athleteKey: 'a4', maskedName: '高云臻', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: false },
+    ];
+    const boards = buildLeaderboards(relayRows);
+    expect(boards).toHaveLength(1);
+    expect(boards[0].isRelay).toBe(true);
+    expect(boards[0].entries).toHaveLength(1);
+    expect(boards[0].entries[0].relayMembers).toEqual(['謝沛涵', '葉映彤', '潘惟恩', '高云臻']);
+    expect(boards[0].entries[0].isMe).toBe(true);
+
+    // 教練端年度紀錄：即使由 notes 帶入接力隊員，也應直接輸出 4 人名單
+    const coachBoard = buildAnnualRecordsBoard({
+      sex: 'female',
+      year: 'all',
+      athletes: [{ id: 'a1', name: '謝沛涵', sex: 'female', groupId: 'sprint' }],
+      results: [
+        {
+          id: 'r1',
+          athlete_id: 'a1',
+          event: '4x100m接力',
+          mark_raw: '50.05',
+          mark_value: 50.05,
+          meet_date: '2026-11-10',
+          meet_name: '中正盃',
+          notes: '接力隊員：謝沛涵、葉映彤、潘惟恩、高云臻',
+        },
+      ],
+    });
+    const sec = coachBoard.sections.find((s) => s.event === '4x100m接力');
+    expect(sec.isRelay).toBe(true);
+    expect(sec.entries).toHaveLength(1);
+    expect(sec.entries[0].relayMembers).toEqual(['謝沛涵', '葉映彤', '潘惟恩', '高云臻']);
   });
 });

@@ -68,10 +68,14 @@ export function normalizeCustomPeriodBlocks(rawList) {
       if (!DATE_RE.test(startDate) || !DATE_RE.test(endDate) || startDate > endDate) return null;
       const phase = BLOCK_PHASE_MAP[item.phase] ? item.phase : 'GPP';
       const groupId = BLOCK_GROUP_OPTIONS.some((g) => g.id === item.groupId) ? item.groupId : 'all';
+      const athleteIds = Array.isArray(item.athleteIds)
+        ? [...new Set(item.athleteIds.map((x) => String(x || '').trim()).filter(Boolean))]
+        : [];
       const wavePattern = WAVE_PATTERNS[item.wavePattern] ? item.wavePattern : '3:1';
       return {
         id: String(item.id || `pblk-${idx + 1}`),
         groupId,
+        athleteIds,
         phase,
         label: String(item.label || BLOCK_PHASE_MAP[phase].shortLabel).trim().slice(0, 32),
         startDate,
@@ -84,6 +88,36 @@ export function normalizeCustomPeriodBlocks(rawList) {
     .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id));
 }
 
+/**
+ * 依組別與選手名單篩選適用之賽事：
+ * - 若賽事指定了 athleteIds（個別目標賽），僅對名單內選手生效（未指定選手視角時全部顯示）。
+ * - 若賽事指定了 groupId，僅對該組別生效。
+ */
+export function filterCompetitionsForScope(
+  competitions = [],
+  { groupId = 'all', athleteIds = [] } = {}
+) {
+  const athSet = new Set((Array.isArray(athleteIds) ? athleteIds : []).map(String).filter(Boolean));
+  return (Array.isArray(competitions) ? competitions : []).filter((c) => {
+    if (!c) return false;
+    const targetIds = Array.isArray(c.athleteIds)
+      ? c.athleteIds.map(String).filter(Boolean)
+      : [];
+    if (targetIds.length > 0) {
+      // 指定特定選手視角時，只保留包含該選手（或勾選名單交集）的賽事；全隊視角則保留顯示
+      if (athSet.size > 0) {
+        return targetIds.some((id) => athSet.has(id));
+      }
+      return true;
+    }
+    const cGroup = c.groupId || 'all';
+    if (groupId && groupId !== 'all' && cGroup !== 'all' && cGroup !== groupId) {
+      return false;
+    }
+    return true;
+  });
+}
+
 export function countWeeksBetweenMondays(startIso, endIso) {
   const sMon = getMondayDateKey(startIso);
   const eMon = getMondayDateKey(endIso);
@@ -94,30 +128,57 @@ export function countWeeksBetweenMondays(startIso, endIso) {
 }
 
 /**
- * 解析指定週一在教練自訂週期區塊中的定位（組別專屬區塊優先於全隊通用 'all'）
+ * 解析指定週一在教練自訂週期區塊中的定位
+ * 優先序：個別選手專屬區塊 (athleteIds) > 組別專屬區塊 (groupId) > 全隊通用 ('all')
  */
-export function resolveCustomBlockForWeek(weekStartIso, customBlocks = [], groupId = 'all') {
+export function resolveCustomBlockForWeek(
+  weekStartIso,
+  customBlocks = [],
+  groupOrOptions = 'all'
+) {
   const wkMon = getMondayDateKey(weekStartIso);
   const wkMs = parseUtcMs(wkMon);
   if (wkMs === null) return null;
+
+  const opts =
+    typeof groupOrOptions === 'string'
+      ? { groupId: groupOrOptions, athleteIds: [] }
+      : { groupId: groupOrOptions?.groupId || 'all', athleteIds: groupOrOptions?.athleteIds || [] };
+  const groupId = opts.groupId || 'all';
+  const athSet = new Set((Array.isArray(opts.athleteIds) ? opts.athleteIds : []).map(String).filter(Boolean));
 
   const blocks = normalizeCustomPeriodBlocks(customBlocks);
   if (!blocks.length) return null;
 
   const candidates = blocks.filter((b) => {
-    if (b.groupId !== 'all' && b.groupId !== groupId) return false;
     const bStart = getMondayDateKey(b.startDate);
     const bEnd = getMondayDateKey(b.endDate);
-    return bStart <= wkMon && wkMon <= bEnd;
+    if (!(bStart <= wkMon && wkMon <= bEnd)) return false;
+
+    const targetIds = Array.isArray(b.athleteIds) ? b.athleteIds : [];
+    if (targetIds.length > 0) {
+      // 選手專屬區塊：必須有指定選手視角且交集才命中
+      return athSet.size > 0 && targetIds.some((id) => athSet.has(id));
+    }
+    return b.groupId === 'all' || b.groupId === groupId;
   });
 
   if (!candidates.length) return null;
 
-  // 組別專屬覆寫 > 全隊通用；同層級以較晚起始日優先
+  // 優先序：選手專屬(命中人數多者優先) > 組別專屬 > 全隊通用；同層級較晚起始日優先
+  const scoreBlock = (b) => {
+    const targetIds = Array.isArray(b.athleteIds) ? b.athleteIds : [];
+    if (targetIds.length > 0) {
+      const hits = targetIds.filter((id) => athSet.has(id)).length;
+      return 200 + hits;
+    }
+    if (b.groupId === groupId && groupId !== 'all') return 100;
+    return 0;
+  };
+
   candidates.sort((a, b) => {
-    const aSpecific = a.groupId === groupId && groupId !== 'all' ? 1 : 0;
-    const bSpecific = b.groupId === groupId && groupId !== 'all' ? 1 : 0;
-    if (aSpecific !== bSpecific) return bSpecific - aSpecific;
+    const diff = scoreBlock(b) - scoreBlock(a);
+    if (diff !== 0) return diff;
     return b.startDate.localeCompare(a.startDate);
   });
 
@@ -200,17 +261,64 @@ export function detectWeekMeets(weekStartIso, competitions = []) {
 }
 
 /**
- * 偵測行事曆上的「停練日 (stop_practice)」，自動同步排除該日排課時段
+ * 偵測勾選的多位選手在本週是否有「不同的個人目標賽事或個人自訂週期」
+ * 若有分歧，提醒教練分開排課（例如全中運達標組 vs 青年盃組）
  */
-export function detectStopPracticeDays(weekStartIso, teamCalendarEvents = []) {
+export function detectAthletePeriodDivergence(
+  weekStartIso,
+  customBlocks = [],
+  competitions = [],
+  athletes = []
+) {
+  if (!Array.isArray(athletes) || athletes.length < 2) {
+    return { hasDivergence: false, groups: [] };
+  }
+  const buckets = new Map();
+  for (const a of athletes) {
+    if (!a?.id) continue;
+    const blk = resolveCustomBlockForWeek(weekStartIso, customBlocks, {
+      groupId: a.groupId || 'all',
+      athleteIds: [a.id],
+    });
+    const scopedComps = filterCompetitionsForScope(competitions, {
+      groupId: a.groupId || 'all',
+      athleteIds: [a.id],
+    }).filter((c) => String(c?.date || '').slice(0, 10) >= weekStartIso && isAPriorityCompetition(c));
+    const nextA = scopedComps[0]?.name || '無指定主賽';
+    const sig = blk ? `${blk.code}:${blk.label}` : `AUTO:${nextA}`;
+    const label = blk ? `${blk.label} (${blk.progressText})` : `目標：${nextA}`;
+    const prev = buckets.get(sig) || { sig, label, names: [] };
+    prev.names.push(a.name || '選手');
+    buckets.set(sig, prev);
+  }
+  const groups = [...buckets.values()];
+  return { hasDivergence: groups.length > 1, groups };
+}
+
+/**
+ * 偵測行事曆上的「停練日 (stop_practice)」，自動同步排除該日排課時段（支援組別與指定選手）
+ */
+export function detectStopPracticeDays(
+  weekStartIso,
+  teamCalendarEvents = [],
+  { groupId = 'all', athleteIds = [] } = {}
+) {
   const wkStart = getMondayDateKey(weekStartIso);
   const wkEnd = addDaysToDateKey(wkStart, 6);
   const startMs = parseUtcMs(wkStart);
+  const athSet = new Set((Array.isArray(athleteIds) ? athleteIds : []).map(String).filter(Boolean));
   const daySet = new Set();
   const matchedEvents = [];
 
   for (const ev of Array.isArray(teamCalendarEvents) ? teamCalendarEvents : []) {
     if (!ev || ev.type !== 'stop_practice') continue;
+    const targetIds = Array.isArray(ev.athleteIds) ? ev.athleteIds.map(String).filter(Boolean) : [];
+    if (targetIds.length > 0 && (athSet.size === 0 || !targetIds.some((id) => athSet.has(id)))) {
+      continue;
+    }
+    if (targetIds.length === 0 && groupId !== 'all' && ev.groupId && ev.groupId !== 'all' && ev.groupId !== groupId) {
+      continue;
+    }
     const s = String(ev.startDate || ev.date || '').slice(0, 10);
     const e = String(ev.endDate || s).slice(0, 10);
     if (!DATE_RE.test(s) || !DATE_RE.test(e) || e < wkStart || s > wkEnd) continue;
@@ -227,11 +335,22 @@ export function detectStopPracticeDays(weekStartIso, teamCalendarEvents = []) {
   return { daySet, events: matchedEvents };
 }
 
-function makeBlock({ idSuffix, groupId = 'all', phase, label, startMonday, weeks, wavePattern = '3:1', note = '' }) {
+function makeBlock({
+  idSuffix,
+  groupId = 'all',
+  athleteIds = [],
+  phase,
+  label,
+  startMonday,
+  weeks,
+  wavePattern = '3:1',
+  note = '',
+}) {
   const w = Math.max(1, Math.round(weeks));
   return {
-    id: `pblk-${idSuffix}`,
+    id: `pblk-${idSuffix}-${Date.now().toString(36).slice(-4)}`,
     groupId,
+    athleteIds: Array.isArray(athleteIds) ? [...new Set(athleteIds.map(String).filter(Boolean))] : [],
     phase,
     label: label || BLOCK_PHASE_MAP[phase]?.shortLabel || phase,
     startDate: startMonday,
@@ -253,6 +372,7 @@ export function buildContinueProgressTemplate({
   compWeeks = 3,
   taperWeeks = 2,
   groupId = 'all',
+  athleteIds = [],
 } = {}) {
   const wkMon = getMondayDateKey(currentWeekStart);
   const done = Math.max(0, Math.min(24, Math.round(Number(completedWeeks) || 0)));
@@ -265,6 +385,7 @@ export function buildContinueProgressTemplate({
     makeBlock({
       idSuffix: 'cont-1',
       groupId,
+      athleteIds,
       phase: currentPhase,
       startMonday: cursor,
       weeks: done + rem,
@@ -274,16 +395,16 @@ export function buildContinueProgressTemplate({
   cursor = addDaysToDateKey(cursor, (done + rem) * 7);
 
   if (currentPhase === 'GPP') {
-    blocks.push(makeBlock({ idSuffix: 'cont-spp', groupId, phase: 'SPP', startMonday: cursor, weeks: sppWeeks }));
+    blocks.push(makeBlock({ idSuffix: 'cont-spp', groupId, athleteIds, phase: 'SPP', startMonday: cursor, weeks: sppWeeks }));
     cursor = addDaysToDateKey(cursor, sppWeeks * 7);
   }
   if (currentPhase === 'GPP' || currentPhase === 'SPP') {
-    blocks.push(makeBlock({ idSuffix: 'cont-comp', groupId, phase: 'COMP', startMonday: cursor, weeks: compWeeks, wavePattern: '2:1' }));
+    blocks.push(makeBlock({ idSuffix: 'cont-comp', groupId, athleteIds, phase: 'COMP', startMonday: cursor, weeks: compWeeks, wavePattern: '2:1' }));
     cursor = addDaysToDateKey(cursor, compWeeks * 7);
   }
-  blocks.push(makeBlock({ idSuffix: 'cont-taper', groupId, phase: 'TAPER', startMonday: cursor, weeks: taperWeeks, wavePattern: 'flat' }));
+  blocks.push(makeBlock({ idSuffix: 'cont-taper', groupId, athleteIds, phase: 'TAPER', startMonday: cursor, weeks: taperWeeks, wavePattern: 'flat' }));
   cursor = addDaysToDateKey(cursor, taperWeeks * 7);
-  blocks.push(makeBlock({ idSuffix: 'cont-rec', groupId, phase: 'REC', startMonday: cursor, weeks: 1, wavePattern: 'flat' }));
+  blocks.push(makeBlock({ idSuffix: 'cont-rec', groupId, athleteIds, phase: 'REC', startMonday: cursor, weeks: 1, wavePattern: 'flat' }));
 
   return normalizeCustomPeriodBlocks(blocks);
 }
@@ -295,9 +416,11 @@ export function buildDualPeakSeasonTemplate({
   anchorWeekStart = todayTaipei(),
   competitions = [],
   groupId = 'all',
+  athleteIds = [],
 } = {}) {
   const baseMon = getMondayDateKey(anchorWeekStart);
-  const futureAMeets = (Array.isArray(competitions) ? competitions : [])
+  const scopedComps = filterCompetitionsForScope(competitions, { groupId, athleteIds });
+  const futureAMeets = (Array.isArray(scopedComps) ? scopedComps : [])
     .filter((c) => DATE_RE.test(String(c?.date || '').slice(0, 10)) && isAPriorityCompetition(c))
     .map((c) => ({ ...c, mon: getMondayDateKey(String(c.date).slice(0, 10)) }))
     .filter((c) => c.mon >= baseMon)
@@ -313,7 +436,6 @@ export function buildDualPeakSeasonTemplate({
   const blocks = [];
   let cursor = baseMon;
 
-  // 第一高峰前配置
   const taper1 = weeksToPeak1 >= 4 ? 2 : 1;
   const prePeak1 = Math.max(1, weeksToPeak1 - taper1);
   const gppWeeks = prePeak1 >= 7 ? Math.floor(prePeak1 * 0.45) : 0;
@@ -321,21 +443,22 @@ export function buildDualPeakSeasonTemplate({
   const comp1Weeks = Math.max(0, prePeak1 - gppWeeks - spp1Weeks);
 
   if (gppWeeks > 0) {
-    blocks.push(makeBlock({ idSuffix: 'dp-gpp', groupId, phase: 'GPP', startMonday: cursor, weeks: gppWeeks }));
+    blocks.push(makeBlock({ idSuffix: 'dp-gpp', groupId, athleteIds, phase: 'GPP', startMonday: cursor, weeks: gppWeeks }));
     cursor = addDaysToDateKey(cursor, gppWeeks * 7);
   }
   if (spp1Weeks > 0) {
-    blocks.push(makeBlock({ idSuffix: 'dp-spp1', groupId, phase: 'SPP', startMonday: cursor, weeks: spp1Weeks }));
+    blocks.push(makeBlock({ idSuffix: 'dp-spp1', groupId, athleteIds, phase: 'SPP', startMonday: cursor, weeks: spp1Weeks }));
     cursor = addDaysToDateKey(cursor, spp1Weeks * 7);
   }
   if (comp1Weeks > 0) {
-    blocks.push(makeBlock({ idSuffix: 'dp-comp1', groupId, phase: 'COMP', startMonday: cursor, weeks: comp1Weeks, wavePattern: '2:1' }));
+    blocks.push(makeBlock({ idSuffix: 'dp-comp1', groupId, athleteIds, phase: 'COMP', startMonday: cursor, weeks: comp1Weeks, wavePattern: '2:1' }));
     cursor = addDaysToDateKey(cursor, comp1Weeks * 7);
   }
   blocks.push(
     makeBlock({
       idSuffix: 'dp-taper1',
       groupId,
+      athleteIds,
       phase: 'TAPER',
       label: `${peak1Name}減量`,
       startMonday: cursor,
@@ -345,12 +468,12 @@ export function buildDualPeakSeasonTemplate({
   );
   cursor = addDaysToDateKey(cursor, taper1 * 7);
 
-  // 兩場主賽之間（Issurin 2010：1 週恢復 -> 專項再銳化 SPP/COMP -> 二次減量，不退回 GPP）
   const gapWeeks = Math.max(2, countWeeksBetweenMondays(cursor, peak2Mon));
   blocks.push(
     makeBlock({
       idSuffix: 'dp-rec1',
       groupId,
+      athleteIds,
       phase: 'REC',
       label: '賽後積極恢復',
       startMonday: cursor,
@@ -370,6 +493,7 @@ export function buildDualPeakSeasonTemplate({
       makeBlock({
         idSuffix: 'dp-spp2',
         groupId,
+        athleteIds,
         phase: 'SPP',
         label: '專項再銳化',
         startMonday: cursor,
@@ -384,6 +508,7 @@ export function buildDualPeakSeasonTemplate({
         makeBlock({
           idSuffix: 'dp-comp2',
           groupId,
+          athleteIds,
           phase: 'COMP',
           label: '賽前速度銳化',
           startMonday: cursor,
@@ -399,6 +524,7 @@ export function buildDualPeakSeasonTemplate({
     makeBlock({
       idSuffix: 'dp-taper2',
       groupId,
+      athleteIds,
       phase: 'TAPER',
       label: `${peak2Name}減量`,
       startMonday: cursor,
@@ -411,6 +537,7 @@ export function buildDualPeakSeasonTemplate({
     makeBlock({
       idSuffix: 'dp-rec2',
       groupId,
+      athleteIds,
       phase: 'REC',
       label: '賽季過渡休整',
       startMonday: cursor,

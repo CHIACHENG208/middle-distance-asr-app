@@ -43,7 +43,7 @@ function MeetForm({ onAdd }) {
 
 /** 這週的階段、比重、時段 */
 export default function PeriodPanel({ planner, weekStart, competitions, onSelectWeek, onGoSettings, onSaveSettings, onAddMeet, onKeepProfile, showToast }) {
-  const { settings, season, customBlock, weekMeets, stopPractice, profile, phase, weekInPhase, weights, chosen, env, exam, history, others, setPeriod, basic } = planner;
+  const { settings, season, customBlock, periodDivergence, scopedCompetitions, checkedAthleteIds, weekMeets, stopPractice, profile, phase, weekInPhase, weights, chosen, env, exam, history, others, setPeriod, basic } = planner;
   const [fold, setFold] = useState('');
   const [tableOpen, setTableOpen] = useState(false);
   const [blocksModalOpen, setBlocksModalOpen] = useState(false);
@@ -69,7 +69,11 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
   const blockGroupId = profileToBlockGroupId(profile);
   const customResolver =
     settings.phaseMode === 'custom'
-      ? (wkIso) => resolveCustomBlockForWeek(wkIso, settings.customBlocks, blockGroupId)
+      ? (wkIso) =>
+          resolveCustomBlockForWeek(wkIso, settings.customBlocks, {
+            groupId: blockGroupId,
+            athleteIds: checkedAthleteIds,
+          })
       : null;
 
   return (
@@ -101,6 +105,16 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
           管理年度週期
         </button>
       </div>
+
+      {periodDivergence?.hasDivergence && (
+        <div className="rounded-xs border border-track/45 bg-track-tint px-3 py-2 leading-relaxed text-ink">
+          <strong className="text-track">勾選選手的個人目標賽事／週期不同：</strong>
+          {periodDivergence.groups
+            .map((g) => `${g.label}（${g.names.slice(0, 3).join('、')}${g.names.length > 3 ? ` 等${g.names.length}人` : ''}）`)
+            .join('；')}
+          ，建議分開排課以精準對應各自減量高峰。
+        </div>
+      )}
 
       {weekMeets?.secondaryBMeets?.length > 0 && (
         <div className="rounded-xs border border-sand/50 bg-sand-tint px-3 py-2 leading-relaxed text-ink">
@@ -185,7 +199,7 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
       </label>
 
       <Fold title="整季行程" summary={customBlock ? `${customBlock.label} · ${customBlock.progressText}` : meet ? `${meet.name} ${meet.date}` : '看 16 週的階段安排'} open={fold === 'season'} onToggle={() => toggle('season')}>
-        <SeasonMacrocycleBanner weekStart={weekStart} competitions={competitions} resolveCustomBlock={customResolver} onSelectWeekStart={onSelectWeek} onGoSettings={onGoSettings} />
+        <SeasonMacrocycleBanner weekStart={weekStart} competitions={scopedCompetitions || competitions} resolveCustomBlock={customResolver} onSelectWeekStart={onSelectWeek} onGoSettings={onGoSettings} />
       </Fold>
       {tableOpen && <WeightTableModal settings={settings} initialProfile={profile} onClose={() => setTableOpen(false)} onSave={(next) => { setPeriod({ weights: undefined }); save({ weights: next }, '已儲存比重表'); setTableOpen(false); }} />}
       {blocksModalOpen && (

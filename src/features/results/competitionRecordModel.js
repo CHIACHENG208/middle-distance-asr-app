@@ -7,6 +7,7 @@ import {
   normalizeEventKey,
   parseAthleticMark,
 } from '../../engine/seasonEngine';
+import { isRelayEvent, resolveRelayMembers } from './relayUtils';
 
 export function makeUuid(seedOffset = 0) {
   return typeof crypto !== 'undefined' && crypto.randomUUID
@@ -35,7 +36,19 @@ export function applyResultToAthlete(athlete, record, { higherBetter, listLimit 
   let brokePb = false;
 
   if (windLegal) {
-    const pbEntry = { event: evt, mark: formatAthleticMark(val, evt), date: record.meet_date };
+    const relayMembers = isRelayEvent(evt)
+      ? resolveRelayMembers({
+          relayMembers: record.relayMembers,
+          notes: record.notes,
+          fallbackName: athlete.name,
+        })
+      : [];
+    const pbEntry = {
+      event: evt,
+      mark: formatAthleticMark(val, evt),
+      date: record.meet_date,
+      ...(relayMembers.length > 1 ? { members: relayMembers } : {}),
+    };
     if (pbIdx === -1) {
       prevPbs.push(pbEntry);
       brokePb = true;

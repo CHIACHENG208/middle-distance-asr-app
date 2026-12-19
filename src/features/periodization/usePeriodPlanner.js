@@ -7,8 +7,10 @@ import { amount, boardOf, fixFor, isBasicLevel, libraryItems, moveOptions, nextS
 import { examIn, fracOf, groupIdsFor, historyOf, phaseForWeek, previousSheets, profileFromAthletes, weekInPhaseOf } from '../../engine/core/periodization/periodContext';
 import { isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
 import {
+  detectAthletePeriodDivergence,
   detectStopPracticeDays,
   detectWeekMeets,
+  filterCompetitionsForScope,
   profileToBlockGroupId,
   resolveCustomBlockForWeek,
 } from './customPeriodBlocks';
@@ -30,16 +32,41 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
   const fromAthletes = useMemo(() => profileFromAthletes(athletes), [athletes]);
   const profile = own.profile || fromAthletes.profile || 's100';
   const blockGroupId = useMemo(() => profileToBlockGroupId(profile), [profile]);
+  const checkedAthleteIds = useMemo(
+    () => (Array.isArray(athletes) ? athletes.map((a) => a.id).filter(Boolean) : []),
+    [athletes]
+  );
+  const scopedCompetitions = useMemo(
+    () =>
+      filterCompetitionsForScope(competitions, {
+        groupId: blockGroupId,
+        athleteIds: checkedAthleteIds,
+      }),
+    [competitions, blockGroupId, checkedAthleteIds]
+  );
   const customBlock = useMemo(
     () =>
       settings.phaseMode === 'custom'
-        ? resolveCustomBlockForWeek(weekStart, settings.customBlocks, blockGroupId)
+        ? resolveCustomBlockForWeek(weekStart, settings.customBlocks, {
+            groupId: blockGroupId,
+            athleteIds: checkedAthleteIds,
+          })
         : null,
-    [settings.phaseMode, settings.customBlocks, weekStart, blockGroupId]
+    [settings.phaseMode, settings.customBlocks, weekStart, blockGroupId, checkedAthleteIds]
+  );
+  const periodDivergence = useMemo(
+    () =>
+      detectAthletePeriodDivergence(
+        weekStart,
+        settings.phaseMode === 'custom' ? settings.customBlocks : [],
+        competitions,
+        athletes
+      ),
+    [weekStart, settings.phaseMode, settings.customBlocks, competitions, athletes]
   );
   const season = useMemo(
-    () => phaseForWeek(weekStart, competitions, previous, { customBlock }),
-    [weekStart, competitions, previous, customBlock]
+    () => phaseForWeek(weekStart, scopedCompetitions, previous, { customBlock }),
+    [weekStart, scopedCompetitions, previous, customBlock]
   );
   // 已發布的舊課表沒有週期設定時，用它當時標的階段；若有自訂週期區塊則優先對齊自訂區塊
   const phase = own.phase || (customBlock ? customBlock.plannerPhase : PHASES.some((p) => p.id === savedPhase) ? savedPhase : season.phase);
@@ -52,10 +79,17 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
     [previous, workoutMap, weekStart, athletes, profile]
   );
   const exam = examIn(weekStart, appConfig?.exam_weeks);
-  const weekMeets = useMemo(() => detectWeekMeets(weekStart, competitions), [weekStart, competitions]);
+  const weekMeets = useMemo(
+    () => detectWeekMeets(weekStart, scopedCompetitions),
+    [weekStart, scopedCompetitions]
+  );
   const stopPractice = useMemo(
-    () => detectStopPracticeDays(weekStart, appConfig?.team_calendar_events),
-    [weekStart, appConfig?.team_calendar_events]
+    () =>
+      detectStopPracticeDays(weekStart, appConfig?.team_calendar_events, {
+        groupId: blockGroupId,
+        athleteIds: checkedAthleteIds,
+      }),
+    [weekStart, appConfig?.team_calendar_events, blockGroupId, checkedAthleteIds]
   );
   // 教練自己換了階段時，不再套用賽程算出來的減量
   const auto = phase === season.phase;
@@ -140,7 +174,7 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
   const apply = (changes) => onChangePlan(applyChanges(plan, board.slots, changes, { profile, groupIds }));
 
   return {
-    settings, season, customBlock, weekMeets, stopPractice, profile, phase, weekInPhase, weights, chosen, env, exam, history, previous, raceDay, weeksToMeet,
+    settings, season, customBlock, periodDivergence, scopedCompetitions, checkedAthleteIds, weekMeets, stopPractice, profile, phase, weekInPhase, weights, chosen, env, exam, history, previous, raceDay, weeksToMeet,
     others: fromAthletes.others.concat(own.profile && fromAthletes.profile && own.profile !== fromAthletes.profile ? [{ id: fromAthletes.profile, names: [] }] : []).filter((o) => o.id !== profile),
     basic, read, board, review, notes, conflicts, missingPb, hasContent, ready: athletes.length > 0, setPeriod, makeDraft, apply,
     swap: (i) => (athletes.length && open(i) ? swapOptions(i, state) : { system: [], library: [] }),

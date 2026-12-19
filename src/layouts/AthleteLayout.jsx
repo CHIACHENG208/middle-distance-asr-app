@@ -22,6 +22,7 @@ import { useCopy } from '../features/site-copy/useCopy';
 import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
 import FontScalePicker from '../components/common/FontScalePicker';
 import OfflineSyncBar from '../components/common/OfflineSyncBar';
+import { filterCompetitionsForScope } from '../features/periodization/customPeriodBlocks';
 import { useFontScale } from '../theme/useFontScale';
 
 export default function AthleteLayout() {
@@ -219,8 +220,15 @@ export default function AthleteLayout() {
       {/* 離線與待同步紀錄提示條 */}
       <OfflineSyncBar />
 
-      {/* 賽季目標賽事倒數橫幅（比賽日分頁已有大計分板，不重複顯示） */}
-      {!isStadiumRoute && <CompetitionCountdownBanner competitions={appConfig?.competitions || []} />}
+      {/* 賽季目標賽事倒數橫幅（僅顯示適用於本選手的目標賽事；比賽日分頁已有大計分板，不重複顯示） */}
+      {!isStadiumRoute && (
+        <CompetitionCountdownBanner
+          competitions={filterCompetitionsForScope(appConfig?.competitions || [], {
+            groupId: currentAthlete?.groupId || 'all',
+            athleteIds: currentAthlete?.id ? [currentAthlete.id] : [],
+          })}
+        />
+      )}
 
       {/* 教練公告橫幅（置於 sticky 外，進頁可見、下滑自然捲走） */}
       {announcement && (

@@ -194,7 +194,15 @@ export function normalizeExamWeeks(list) {
 }
 
 export function normalizeTeamCalendarEvents(list) {
-  const ALLOWED_TYPES = new Set(['stop_practice', 'camp', 'time_trial', 'meeting', 'note']);
+  const ALLOWED_TYPES = new Set([
+    'stop_practice',
+    'camp',
+    'time_trial',
+    'physio',
+    'personal_task',
+    'meeting',
+    'note',
+  ]);
   return (Array.isArray(list) ? list : [])
     .map((ev, idx) => {
       const startDate = String(ev?.startDate || ev?.date || '').slice(0, 10);
@@ -202,6 +210,9 @@ export function normalizeTeamCalendarEvents(list) {
       if (!DATE_KEY.test(startDate) || !DATE_KEY.test(endDate)) return null;
       const orderedEnd = endDate < startDate ? startDate : endDate;
       const type = ALLOWED_TYPES.has(ev?.type) ? ev.type : 'note';
+      const athleteIds = Array.isArray(ev?.athleteIds)
+        ? [...new Set(ev.athleteIds.map((x) => String(x || '').trim()).filter(Boolean))]
+        : [];
       return {
         id: String(ev?.id || `cev-${startDate}-${idx}`),
         type,
@@ -209,12 +220,13 @@ export function normalizeTeamCalendarEvents(list) {
         startDate,
         endDate: orderedEnd,
         groupId: ['all', 'sprint', 'distance', 'jumps'].includes(ev?.groupId) ? ev.groupId : 'all',
+        athleteIds,
         note: String(ev?.note || '').trim().slice(0, 160),
       };
     })
     .filter(Boolean)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
-    .slice(0, 200);
+    .slice(0, 300);
 }
 
 export function normalizeAppConfig(raw) {

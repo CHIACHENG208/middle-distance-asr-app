@@ -1,9 +1,14 @@
 import { inferEventCategory } from '../race-day/raceDayModel';
+import {
+  groupRelayEntries,
+  isRelayEvent,
+  resolveRelayMembers,
+} from '../results/relayUtils';
 
 const EVENT_ORDER = [
   '100m', '200m', '400m', '800m', '1500m', '3000m',
   '100mH', '110mH', '400mH', '2000m障礙',
-  '4x100m接力', '4x400m接力',
+  '4x100m接力', '4x400m接力', '4x100m混合接力', '4x400m混合接力',
   '跳高', '跳遠', '三級跳遠', '撐竿跳高',
   '鉛球', '鐵餅', '標槍', '鏈球', '全能運動',
 ];
@@ -71,13 +76,23 @@ export function rowsFromAthletes(athletes = [], myAthleteId = '') {
     const realName = String(a.name || '').trim() || '選手';
     for (const pb of pbs) {
       if (!pb?.event || !pb?.mark) continue;
+      const evt = String(pb.event).trim();
+      const relayMembers = isRelayEvent(evt)
+        ? resolveRelayMembers({
+            relayMembers: pb.relayMembers,
+            members: pb.members,
+            notes: pb.notes,
+            fallbackName: realName,
+          })
+        : [];
       out.push({
         athleteKey: String(a.id),
         maskedName: realName,
+        relayMembers,
         groupId: a.groupId || '',
         sex: a.sex || '',
         grade: a.grade || '',
-        event: String(pb.event).trim(),
+        event: evt,
         mark: String(pb.mark).trim(),
         markDate: pb.date || '',
         isMe: Boolean(myAthleteId) && String(a.id) === String(myAthleteId),
@@ -88,33 +103,95 @@ export function rowsFromAthletes(athletes = [], myAthleteId = '') {
 }
 
 /**
- * 依項目建立排行榜陣列：
- * - 每位選手同項目只留最佳一次
- * - 徑賽越快越前、田賽/全能越大越前
- * - 同成績並列同名次（1, 1, 3）
+ * 將官方賽事紀錄（特別是含「接力隊員：棒1、棒2、棒3、棒4」的接力成績）轉成排行榜列，
+ * 讓選手端與教練端即使僅在 competition_results 留有四棒名單，也能完整顯示接力 4 人。
  */
-export function buildLeaderboards(rows = [], { sex = 'all', groupId = 'all' } = {}) {
+export function rowsFromCompetitionResults(results = [], athletes = [], myAthleteId = '') {
+  const athMap = new Map((Array.isArray(athletes) ? athletes : []).map((a) => [String(a.id), a]));
+  const myAth = athMap.get(String(myAthleteId || ''));
+  const myName = String(myAth?.name || '').trim();
+  const out = [];
+
+  for (const r of Array.isArray(results) ? results : []) {
+    if (!r || r.deleted_at || r.deletedAt) continue;
+    const evt = String(r.event || '').trim();
+    const mark = String(r.mark_raw || r.markRaw || '').trim();
+    if (!evt || !mark || !isRelayEvent(evt)) continue;
+    const ath = athMap.get(String(r.athlete_id || r.athleteId || ''));
+    const relayMembers = resolveRelayMembers({
+      relayMembers: r.relayMembers,
+      notes: r.notes,
+      fallbackName: ath?.name || '',
+    });
+    if (relayMembers.length === 0) continue;
+    const isMe =
+      (Boolean(myAthleteId) && String(r.athlete_id || r.athleteId) === String(myAthleteId)) ||
+      (Boolean(myName) && relayMembers.includes(myName));
+
+    out.push({
+      athleteKey: `relay-${r.id || `${evt}-${mark}-${relayMembers.join('-')}`}`,
+      maskedName: relayMembers.join('・'),
+      relayMembers,
+      groupId: ath?.groupId || 'sprint',
+      sex: ath?.sex || '',
+      grade: ath?.grade || '',
+      event: evt,
+      mark,
+      markDate: String(r.meet_date || r.meetDate || '').slice(0, 10),
+      meetName: r.meet_name || r.meetName || '',
+      isMe,
+    });
+  }
+  return out;
+}
+
+/**
+ * 依項目建立排行榜陣列：
+ * - 個人項目：每位選手同項目只留最佳一次
+ * - 接力項目：將同場接力 4 棒合併成 1 組顯示 4 位隊員，不再拆成 4 列或只顯示 1 人
+ * - 徑賽越快越前、田賽/全能越大越前；同成績並列同名次（1, 1, 3）
+ */
+export function buildLeaderboards(rows = [], { sex = 'all', groupId = 'all', myAthleteName = '' } = {}) {
   const byEvent = new Map();
   for (const r of Array.isArray(rows) ? rows : []) {
     if (!r?.event || !r?.mark) continue;
-    if (sex !== 'all' && r.sex !== sex) continue;
-    if (groupId !== 'all' && r.groupId !== groupId) continue;
+    if (sex !== 'all' && r.sex && r.sex !== sex) continue;
+    if (groupId !== 'all' && r.groupId && r.groupId !== groupId) continue;
     const val = markValue(r.event, r.mark);
     if (val === null) continue;
 
     const evt = String(r.event).trim();
     const higher = higherIsBetter(evt);
-    if (!byEvent.has(evt)) byEvent.set(evt, new Map());
-    const perAth = byEvent.get(evt);
-    const key = r.athleteKey || r.maskedName;
-    const prev = perAth.get(key);
-    if (!prev || (higher ? val > prev.value : val < prev.value)) {
-      perAth.set(key, {
-        ...r,
-        event: evt,
-        value: val,
-        display: displayMark(evt, r.mark),
-      });
+    const relay = isRelayEvent(evt);
+    const members = relay
+      ? resolveRelayMembers({
+          relayMembers: r.relayMembers,
+          members: r.members,
+          notes: r.notes,
+          fallbackName: r.maskedName,
+        })
+      : [];
+    const entry = {
+      ...r,
+      event: evt,
+      isRelay: relay,
+      relayMembers: members,
+      isMe: Boolean(r.isMe) || (Boolean(myAthleteName) && members.includes(myAthleteName)),
+      value: val,
+      display: displayMark(evt, r.mark),
+    };
+
+    if (relay) {
+      if (!byEvent.has(evt)) byEvent.set(evt, []);
+      byEvent.get(evt).push(entry);
+    } else {
+      if (!byEvent.has(evt)) byEvent.set(evt, new Map());
+      const perAth = byEvent.get(evt);
+      const key = r.athleteKey || r.maskedName;
+      const prev = perAth.get(key);
+      if (!prev || (higher ? val > prev.value : val < prev.value)) {
+        perAth.set(key, entry);
+      }
     }
   }
 
@@ -125,9 +202,24 @@ export function buildLeaderboards(rows = [], { sex = 'all', groupId = 'all' } = 
 
   return [...byEvent.entries()]
     .sort(([a], [b]) => rankIndex(a) - rankIndex(b) || a.localeCompare(b, 'zh-Hant'))
-    .map(([event, perAth]) => {
+    .map(([event, bucket]) => {
       const higher = higherIsBetter(event);
-      const sorted = [...perAth.values()].sort((a, b) =>
+      const relay = isRelayEvent(event);
+      const rawEntries = relay
+        ? groupRelayEntries(bucket, {
+            getValue: (x) => x.value,
+            getSex: (x) => x.sex,
+            getDate: (x) => x.markDate,
+            getMembers: (x) => x.relayMembers || [],
+            getName: (x) => x.maskedName,
+            getIsMe: (x) => x.isMe,
+          }).map((x) => ({
+            ...x,
+            maskedName: x.relayMembers.join('・') || x.maskedName,
+          }))
+        : [...bucket.values()];
+
+      const sorted = rawEntries.sort((a, b) =>
         higher ? b.value - a.value : a.value - b.value
       );
       let prevVal = null;
@@ -139,6 +231,6 @@ export function buildLeaderboards(rows = [], { sex = 'all', groupId = 'all' } = 
         prevRank = rank;
         return { ...item, rank };
       });
-      return { event, higher, entries, leader: entries[0] || null };
+      return { event, higher, isRelay: relay, entries, leader: entries[0] || null };
     });
 }

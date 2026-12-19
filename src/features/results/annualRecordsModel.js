@@ -10,6 +10,11 @@ import {
   isHigherBetterEvent,
   normalizeEventKey,
 } from '../../engine/seasonEngine';
+import {
+  groupRelayEntries,
+  isRelayEvent,
+  resolveRelayMembers,
+} from './relayUtils';
 
 export function normalizeSex(sex) {
   return sex === 'female' ? 'female' : 'male';
@@ -134,10 +139,21 @@ export function buildAnnualRecordsBoard({
         results: yearScopedResults,
         standards: stdList,
       });
+      const relay = isRelayEvent(evt);
+      const relayMembers = relay
+        ? resolveRelayMembers({
+            relayMembers: bestRec.relayMembers,
+            members: bestRec.members,
+            notes: bestRec.notes,
+            fallbackName: ath.name,
+          })
+        : [];
       const list = eventBuckets.get(evt) || [];
       list.push({
         athleteId: ath.id,
-        athleteName: ath.name,
+        athleteName: relay && relayMembers.length > 0 ? relayMembers.join('・') : ath.name,
+        isRelay: relay,
+        relayMembers,
         grade: ath.grade || '',
         classSeat: ath.classSeat || '',
         sex: targetSex,
@@ -177,7 +193,20 @@ export function buildAnnualRecordsBoard({
   let qualifiedEntries = 0;
 
   const sections = allEventKeys.map((evt) => {
-    const entries = [...(eventBuckets.get(evt) || [])];
+    const relay = isRelayEvent(evt);
+    const rawEntries = [...(eventBuckets.get(evt) || [])];
+    const entries = relay
+      ? groupRelayEntries(rawEntries, {
+          getValue: (x) => x.record.markValue,
+          getSex: (x) => x.sex,
+          getDate: (x) => x.record.meetDate || x.record.date || '',
+          getMembers: (x) => x.relayMembers || [],
+          getName: (x) => x.athleteName,
+        }).map((x) => ({
+          ...x,
+          athleteName: x.relayMembers.join('・') || x.athleteName,
+        }))
+      : rawEntries;
     const higherBetter = isHigherBetterEvent(evt);
     entries.sort((a, b) =>
       higherBetter
@@ -214,6 +243,7 @@ export function buildAnnualRecordsBoard({
       category: meta?.category || (isFieldDistanceEvent(evt) ? 'field' : 'track'),
       sex: targetSex,
       isField: isFieldDistanceEvent(evt),
+      isRelay: relay,
       standard: matchedStd,
       teamRecordKey,
       teamRecord,

@@ -4,7 +4,10 @@
  */
 import { getCurrentWeekMacroPhase } from '../../engine/seasonEngine';
 import { normalizePeriodSettings } from '../../engine/core/periodization/periodSettings';
-import { resolveCustomBlockForWeek } from '../periodization/customPeriodBlocks';
+import {
+  filterCompetitionsForScope,
+  resolveCustomBlockForWeek,
+} from '../periodization/customPeriodBlocks';
 import { normalizeLeaveList, LEAVE_TYPE_MAP } from './leaveModel';
 import { addDaysToDateKey, getMondayDateKey, todayTaipei } from '../../utils/taipeiDate';
 
@@ -29,6 +32,20 @@ export const TEAM_EVENT_TYPE_MAP = {
     short: '測驗',
     tone: 'track',
     hint: '提醒安排 MAS／30m／專項計時測驗',
+  },
+  physio: {
+    id: 'physio',
+    label: '防護／復健治療',
+    short: '防護',
+    tone: 'turf',
+    hint: '物理治療、防護評估或個人復健日程',
+  },
+  personal_task: {
+    id: 'personal_task',
+    label: '個別事務／提醒',
+    short: '事務',
+    tone: 'ink',
+    hint: '針對指定選手的報名、交表或專項提醒',
   },
   meeting: {
     id: 'meeting',
@@ -79,8 +96,21 @@ export function buildMonthCalendarGrid({
   periodSettings = null,
   groupId = 'all',
   athleteId = null,
+  athleteIds = [],
   completedDates = null,
 }) {
+  const scopeAthleteIds =
+    Array.isArray(athleteIds) && athleteIds.length > 0
+      ? athleteIds.map(String)
+      : athleteId
+        ? [String(athleteId)]
+        : [];
+  const scopeAthSet = new Set(scopeAthleteIds);
+  const scopedCompetitions = filterCompetitionsForScope(competitions, {
+    groupId,
+    athleteIds: scopeAthleteIds,
+  });
+
   const firstIso = `${year}-${String(month).padStart(2, '0')}-01`;
   const lastDayDate = new Date(Date.UTC(year, month, 0));
   const lastIso = lastDayDate.toISOString().slice(0, 10);
@@ -91,7 +121,9 @@ export function buildMonthCalendarGrid({
 
   const normPeriod = normalizePeriodSettings(periodSettings);
   const normLeaves = normalizeLeaveList(leaveLogs).filter(
-    (l) => l.status !== 'cancelled' && (!athleteId || l.athleteId === athleteId)
+    (l) =>
+      l.status !== 'cancelled' &&
+      (scopeAthSet.size === 0 || scopeAthSet.has(String(l.athleteId)))
   );
   const sheetsByWeek = new Map();
   for (const sh of Array.isArray(weeklySheets) ? weeklySheets : []) {
@@ -105,15 +137,19 @@ export function buildMonthCalendarGrid({
     const weekStart = cursor;
     const customBlk =
       normPeriod.phaseMode === 'custom'
-        ? resolveCustomBlockForWeek(weekStart, normPeriod.customBlocks, groupId)
+        ? resolveCustomBlockForWeek(weekStart, normPeriod.customBlocks, {
+            groupId,
+            athleteIds: scopeAthleteIds,
+          })
         : null;
-    const autoPhase = getCurrentWeekMacroPhase(weekStart, competitions);
+    const autoPhase = getCurrentWeekMacroPhase(weekStart, scopedCompetitions);
     const phaseInfo = customBlk
       ? {
           code: customBlk.code,
           shortLabel: `${customBlk.shortLabel} ${customBlk.weekInPhase}/${customBlk.totalWeeks}`,
           tone: customBlk.tone,
           isCustom: true,
+          isAthleteSpecific: Boolean(customBlk.block?.athleteIds?.length),
           isLightWeek: customBlk.isLightWeek,
         }
       : {
@@ -121,6 +157,7 @@ export function buildMonthCalendarGrid({
           shortLabel: autoPhase.shortLabel,
           tone: autoPhase.tone,
           isCustom: false,
+          isAthleteSpecific: false,
           isLightWeek: Boolean(autoPhase.isTaperWindow),
         };
 
@@ -130,7 +167,7 @@ export function buildMonthCalendarGrid({
       const dayOfMonth = Number(dateIso.slice(8, 10));
       const inCurrentMonth = dateIso >= firstIso && dateIso <= lastIso;
 
-      const meets = (Array.isArray(competitions) ? competitions : []).filter(
+      const meets = scopedCompetitions.filter(
         (c) => String(c?.date || '').slice(0, 10) === dateIso
       );
       const exams = (Array.isArray(examWeeks) ? examWeeks : []).filter(
@@ -138,7 +175,18 @@ export function buildMonthCalendarGrid({
       );
       const events = (Array.isArray(teamEvents) ? teamEvents : []).filter((ev) => {
         if (!ev) return false;
-        if (groupId !== 'all' && ev.groupId && ev.groupId !== 'all' && ev.groupId !== groupId) {
+        const evTargetIds = Array.isArray(ev.athleteIds)
+          ? ev.athleteIds.map(String).filter(Boolean)
+          : [];
+        if (evTargetIds.length > 0 && scopeAthSet.size > 0) {
+          if (!evTargetIds.some((id) => scopeAthSet.has(id))) return false;
+        } else if (
+          evTargetIds.length === 0 &&
+          groupId !== 'all' &&
+          ev.groupId &&
+          ev.groupId !== 'all' &&
+          ev.groupId !== groupId
+        ) {
           return false;
         }
         const s = String(ev.startDate || ev.date || '').slice(0, 10);
