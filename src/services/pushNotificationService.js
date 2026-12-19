@@ -154,13 +154,21 @@ export async function coachRemindUncheckedPush({ groupId = 'all', title, body } 
   return res.data;
 }
 
-export async function coachBroadcastPush({ title, body, url = '/athlete/today', groupId = 'all', athleteIds } = {}) {
+export async function coachBroadcastPush({
+  title,
+  body,
+  url = '/athlete/today',
+  groupId = 'all',
+  athleteIds,
+  includeSelf = true,
+} = {}) {
   const res = await callProtectedApi('/api/push-send', {
     action: 'broadcast',
     title,
     body,
     url,
     groupId,
+    includeSelf,
     ...(Array.isArray(athleteIds) ? { athleteIds } : {}),
   });
   if (!res.ok) {

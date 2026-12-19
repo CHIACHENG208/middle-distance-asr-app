@@ -113,6 +113,7 @@ export default function TeamOverviewPage() {
       <CoachPushCenterModal
         open={pushCenterOpen}
         onClose={() => setPushCenterOpen(false)}
+        athletes={teamSnapshots.map((s) => s.athlete)}
         trainingGroups={trainingGroups}
         defaultGroupId={groupFilter}
         showToast={showToast}

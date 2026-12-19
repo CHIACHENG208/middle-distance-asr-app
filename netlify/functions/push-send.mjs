@@ -178,30 +178,65 @@ export default async function handler(req) {
       targetIds = scopedIds.filter((id) => requested.has(id));
     }
 
-    const { data: subs, error: subErr } = await adminDb
-      .from('push_subscriptions')
-      .select('athlete_id, endpoint, p256dh, auth')
-      .eq('user_role', 'athlete')
-      .in('athlete_id', targetIds);
+    const coachUsername = auth.coach?.username || 'coach';
+    const includeSelf = body?.includeSelf !== false;
+
+    const [{ data: athSubs, error: subErr }, { data: selfSubs }] = await Promise.all([
+      targetIds.length > 0
+        ? adminDb
+            .from('push_subscriptions')
+            .select('athlete_id, endpoint, p256dh, auth')
+            .eq('user_role', 'athlete')
+            .in('athlete_id', targetIds)
+        : Promise.resolve({ data: [], error: null }),
+      includeSelf
+        ? adminDb
+            .from('push_subscriptions')
+            .select('endpoint, p256dh, auth')
+            .eq('user_role', 'coach')
+            .eq('coach_username', coachUsername)
+        : Promise.resolve({ data: [] }),
+    ]);
 
     if (subErr) {
       return respond(500, { ok: false, error: subErr.message });
     }
-    if (!subs || subs.length === 0) {
-      return respond(200, { ok: true, sent: 0, targetCount: 0, message: '尚無選手開啟手機推播通知' });
+
+    const athleteSubList = athSubs || [];
+    const coachSubList = selfSubs || [];
+    const seenEndpoints = new Set();
+    const combinedSubs = [];
+    for (const s of [...athleteSubList, ...coachSubList]) {
+      if (!s?.endpoint || seenEndpoints.has(s.endpoint)) continue;
+      seenEndpoints.add(s.endpoint);
+      combinedSubs.push(s);
     }
 
-    const res = await sendPushToSubscriptions(adminDb, subs, {
+    if (combinedSubs.length === 0) {
+      return respond(200, {
+        ok: true,
+        sent: 0,
+        athleteSent: 0,
+        coachCopySent: 0,
+        targetCount: 0,
+        message: '選取的選手尚未開啟手機推播通知（請先請選手在首頁按「開啟手機通知」）',
+      });
+    }
+
+    const res = await sendPushToSubscriptions(adminDb, combinedSubs, {
       title,
       body: msgBody,
       url: String(body?.url || '/athlete/today'),
       tag: String(body?.tag || 'mdjh-broadcast'),
     });
 
+    const athleteCount = new Set(athleteSubList.map((s) => s.athlete_id).filter(Boolean)).size;
     return respond(200, {
       ok: res.ok,
       ...res,
-      targetCount: new Set(subs.map((s) => s.athlete_id)).size,
+      targetCount: athleteCount,
+      athleteSubCount: athleteSubList.length,
+      coachCopyCount: coachSubList.length,
     });
   }
 
