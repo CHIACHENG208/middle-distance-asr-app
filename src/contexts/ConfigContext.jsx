@@ -175,6 +175,12 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
           if (nextPartial.font_scale !== undefined) {
             tasks.push(updateCloudAppConfig('font_scale', merged.font_scale));
           }
+          if (nextPartial.consent_template !== undefined) {
+            tasks.push(updateCloudAppConfig('consent_template', merged.consent_template));
+          }
+          if (nextPartial.test_day_items !== undefined) {
+            tasks.push(updateCloudAppConfig('test_day_items', merged.test_day_items));
+          }
           if (tasks.length > 0) await Promise.all(tasks);
         } catch (err) {
           if (isSchemaMissingError(err)) return true;

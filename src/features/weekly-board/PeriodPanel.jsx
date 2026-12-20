@@ -112,7 +112,7 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
           {periodDivergence.groups
             .map((g) => `${g.label}（${g.names.slice(0, 3).join('、')}${g.names.length > 3 ? ` 等${g.names.length}人` : ''}）`)
             .join('；')}
-          ，建議分開排課以精準對應各自減量高峰。
+          ，建議分開排課，讓各自的減量時間對準自己的比賽。
         </div>
       )}
 

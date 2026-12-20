@@ -8,6 +8,7 @@ import {
 import { computeFullAthleteAnalytics } from '../engine/metricsEngine';
 import SessionRulesStandard from '../features/session-plan/SessionRulesStandard';
 import PeriodRulesStandard from '../features/periodization/PeriodRulesStandard';
+import TrainingStandardsGuide from '../features/standards/TrainingStandardsGuide';
 import { TrackMasthead } from './ui/TrackPrimitives';
 import StatusScoreStandard from '../features/status-score/StatusScoreStandard';
 
@@ -90,6 +91,7 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
       />
       {showSessionRules && <SessionRulesStandard />}
       {showSessionRules && <PeriodRulesStandard />}
+      {showSessionRules && <TrainingStandardsGuide />}
 
       {showScoreStandard && <StatusScoreStandard />}
 

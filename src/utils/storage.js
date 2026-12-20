@@ -229,6 +229,20 @@ export function normalizeTeamCalendarEvents(list) {
     .slice(0, 300);
 }
 
+function normalizeTestDayItems(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((x) => x && typeof x === 'object' && String(x.name || '').trim())
+    .slice(0, 100)
+    .map((x) => ({
+      id: String(x.id || `custom-${String(x.name).trim()}`).slice(0, 80),
+      name: String(x.name).trim().slice(0, 60),
+      tier: Math.min(7, Math.max(1, Number(x.tier) || 1)),
+      unit: String(x.unit || '').trim().slice(0, 20),
+      custom: true,
+    }));
+}
+
 export function normalizeAppConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const rawLayout = src.coach_ui_layout || {};
@@ -395,6 +409,8 @@ export function normalizeAppConfig(raw) {
       src.consent_template && typeof src.consent_template === 'object'
         ? src.consent_template
         : null,
+    // 測驗日：教練自訂的測驗項目（內建項目在 cscsRules.BUILTIN_TESTS）
+    test_day_items: normalizeTestDayItems(src.test_day_items),
   };
 }
 

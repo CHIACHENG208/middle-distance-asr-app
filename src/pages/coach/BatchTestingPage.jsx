@@ -20,6 +20,7 @@ import {
 } from '../../services/assessmentService';
 import AssessmentHistoryChart from '../../components/testing/AssessmentHistoryChart';
 import SpecialtyAssessmentDrawer from '../../components/testing/SpecialtyAssessmentDrawer';
+import TestDayPlanner from '../../components/testing/TestDayPlanner';
 import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { reportCloudWriteFailure } from '../../services/cloudWriteMonitor';
@@ -354,6 +355,8 @@ export default function BatchTestingPage() {
           </div>
         }
       />
+
+      <TestDayPlanner />
 
       {/* 測驗類型與器材閘門列 */}
       <div className="field-sheet p-4 space-y-3">

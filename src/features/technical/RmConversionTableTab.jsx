@@ -7,6 +7,7 @@ import {
   estimateOneRm,
   extractAthleteBenchmarks,
 } from './rmTableModel';
+import StrengthPrescriptionGuide from './StrengthPrescriptionGuide';
 
 export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }) {
   const [weight, setWeight] = useState('50');
@@ -33,7 +34,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
           <div className="flex items-center gap-1.5 font-bold text-ink">
             <Calculator className="h-4 w-4 text-track" />
-            <span>實測重量反推 1RM（Wathen 青少年安全估算）</span>
+            <span>用實際重量推估 1RM（Wathen）</span>
           </div>
           <label className="inline-flex cursor-pointer items-center gap-1.5 font-bold text-muted">
             <input
@@ -185,8 +186,8 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
             <thead>
               <tr className="border-b border-line bg-surface font-mono text-[0.625rem] text-muted">
                 <th className="px-4 py-2">強度 %1RM</th>
-                <th className="px-4 py-2">對應次數 (RM)</th>
-                <th className="px-4 py-2">訓練目標</th>
+                <th className="px-4 py-2">大約能做</th>
+                <th className="px-4 py-2">屬於哪個訓練目標</th>
                 <th className="px-4 py-2 text-right">精確值</th>
                 <th className="px-4 py-2 text-right">實際配重（{plateStep}kg）</th>
                 <th className="px-4 py-2 text-right">單邊掛片（{barKg}kg槓）</th>
@@ -213,6 +214,8 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
           </table>
         </div>
       </section>
+
+      <StrengthPrescriptionGuide base1Rm={target1Rm} plateStep={plateStep} />
     </div>
   );
 }

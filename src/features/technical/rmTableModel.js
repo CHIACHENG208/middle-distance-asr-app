@@ -1,16 +1,24 @@
-export const RM_PERCENT_ROWS = [
-  { pct: 100, rmLabel: '1 RM',     goal: '最大肌力極限' },
-  { pct: 95,  rmLabel: '2 RM',     goal: '最大肌力' },
-  { pct: 90,  rmLabel: '3–4 RM',   goal: '最大肌力養成' },
-  { pct: 87,  rmLabel: '4–5 RM',   goal: '高強度爆發力（高拉／硬舉）' },
-  { pct: 85,  rmLabel: '5–6 RM',   goal: '力量—速度轉換' },
-  { pct: 80,  rmLabel: '7–8 RM',   goal: '上搏／1/4 蹲主訓練區' },
-  { pct: 75,  rmLabel: '9–10 RM',  goal: '基礎肌力與結構適應' },
-  { pct: 70,  rmLabel: '11–12 RM', goal: '肌肥大與循環肌力' },
-  { pct: 67,  rmLabel: '12–14 RM', goal: '重量接跳躍／慢放' },
-  { pct: 60,  rmLabel: '15–18 RM', goal: '快速力量活化／輕負荷補強' },
-  { pct: 50,  rmLabel: '20+ RM',   goal: '熱身組／單邊穩定' },
+import { CSCS_GOALS } from '../../engine/core/cscsRules';
+
+// %1RM 與最多能做幾下的對照（CSCS 第四版第 17 章的常用對照，個人差異大，只當起點）
+const PCT_TO_REPS = [
+  [100, '1'], [95, '2'], [93, '3'], [90, '4'], [87, '5'], [85, '6'], [83, '7'],
+  [80, '8'], [77, '9'], [75, '10'], [70, '11'], [67, '12'], [65, '15'], [60, '15 以上'], [50, '熱身組'],
 ];
+
+/** 這個百分比落在哪些訓練目標（CSCS 目標表，可能同時屬於好幾個） */
+export function goalsForPct(pct) {
+  const p = Number(pct);
+  return Object.values(CSCS_GOALS)
+    .filter((g) => (g.pct[0] === 0 ? p > 50 && p <= g.pct[1] : p >= g.pct[0] && p <= g.pct[1]))
+    .map((g) => g.label);
+}
+
+export const RM_PERCENT_ROWS = PCT_TO_REPS.map(([pct, reps]) => ({
+  pct,
+  rmLabel: reps === '熱身組' ? '—' : reps === '15 以上' ? '15 下以上' : `${reps} 下`,
+  goal: reps === '熱身組' ? '熱身組' : goalsForPct(pct).join('、') || '—',
+}));
 
 export const LIFT_DEFINITIONS = [
   { key: 'powerClean',   legacyKey: 'rmClean',        label: '上搏' },
@@ -117,10 +125,10 @@ export function resolveStrengthLoadLabel(item, athlete, plateStep = 2.5) {
       const kg = roundToPlate(oneRm * (pct / 100), plateStep);
       return `${pct}% (${kg} kg)`;
     }
-    const approx = RM_PERCENT_ROWS.reduce((best, cur) =>
+    const approx = RM_PERCENT_ROWS.filter((r) => r.rmLabel !== '—').reduce((best, cur) =>
       Math.abs(cur.pct - pct) < Math.abs(best.pct - pct) ? cur : best
     );
-    return `${pct}% (約 ${approx.rmLabel})`;
+    return pct < 60 ? `${pct}%（輕重量）` : `${pct}% (約 ${approx.rmLabel})`;
   }
   return item.loadValue ? String(item.loadValue) : '自訂強度';
 }

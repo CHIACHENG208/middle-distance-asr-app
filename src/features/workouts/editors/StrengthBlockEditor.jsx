@@ -6,6 +6,8 @@ import { EXERCISES } from '../../../data/exerciseLibrary';
 import { STRENGTH_ACTION_PRESETS } from '../presets/actionPresets';
 import { inferLiftKey, parseStrengthLines } from '../workoutTextParser';
 import { checkStrengthItems } from '../../../engine/core/resistanceRules';
+import { CSCS_GOALS, SOURCE_LABELS } from '../../../engine/core/cscsRules';
+import { exerciseSafetyTags } from '../../../data/exerciseSafety';
 
 const LOADED_MOVES = EXERCISES.filter((x) => x.pattern === 'loaded');
 
@@ -15,8 +17,26 @@ export default function StrengthBlockEditor({ block, onChange }) {
   const [pasteText, setPasteText] = useState('');
 
   const items = block.items || [];
-  const notes = checkStrengthItems(items);
+  const goal = CSCS_GOALS[block.goal] ? block.goal : '';
+  const notes = checkStrengthItems(items, { goal });
   const setItems = (next) => onChange({ ...block, items: next });
+
+  // 依 CSCS 目標表把組數、次數、休息、%1RM 帶到每個動作（自重或秒數的動作只改組數和休息）
+  const applyGoal = () => {
+    const d = CSCS_GOALS[goal]?.defaults;
+    if (!d) return;
+    setItems(items.map((it) => {
+      if (!String(it.name || '').trim()) return it;
+      const countable = ['reps', 'per_side'].includes(it.measureMode || 'reps');
+      return {
+        ...it,
+        sets: d.sets,
+        restSec: d.restSec,
+        ...(countable ? { repsValue: d.reps } : {}),
+        ...(it.loadMode === 'pct_1rm' ? { loadValue: d.pct } : {}),
+      };
+    }));
+  };
 
   const updateItem = (idx, partial) => {
     const next = [...items];
@@ -61,8 +81,38 @@ export default function StrengthBlockEditor({ block, onChange }) {
         {LOADED_MOVES.map((x) => <option key={x.id} value={x.name} />)}
       </datalist>
 
+      <div className="flex flex-wrap items-center gap-2 rounded-xs border border-line bg-paper p-2">
+        <label className="flex items-center gap-1.5 font-bold text-ink">
+          訓練目標
+          <select
+            value={goal}
+            onChange={(e) => onChange({ ...block, goal: e.target.value })}
+            className="h-9 rounded-xs border border-line bg-surface px-1.5 font-bold text-ink"
+          >
+            <option value="">不指定</option>
+            {Object.entries(CSCS_GOALS).map(([id, g]) => <option key={id} value={id}>{g.label}</option>)}
+          </select>
+        </label>
+        {goal && (
+          <>
+            <span className="text-muted">
+              {CSCS_GOALS[goal].pct[0] ? `${CSCS_GOALS[goal].pct[0]}–${CSCS_GOALS[goal].pct[1]}%` : `≤${CSCS_GOALS[goal].pct[1]}%`}・
+              {CSCS_GOALS[goal].reps[0]}–{CSCS_GOALS[goal].reps[1]} 下・{CSCS_GOALS[goal].sets[0]}–{CSCS_GOALS[goal].sets[1]} 組・休息 {CSCS_GOALS[goal].restSec[0]}–{CSCS_GOALS[goal].restSec[1]} 秒
+            </span>
+            <button
+              type="button"
+              onClick={applyGoal}
+              className="h-9 rounded-xs border border-track px-2.5 font-bold text-track hover:bg-track hover:text-white"
+            >
+              套用到全部動作
+            </button>
+          </>
+        )}
+        <span className="w-full text-[0.6875rem] text-muted">依教練規範（CSCS 第四版第 17 章）。國中生的重量請依選手狀況斟酌。</span>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-muted">箭頭裡可以設配對、節奏和男女重量</span>
+        <span className="text-muted">箭頭裡可以設配對、節奏、男女重量和安全提醒</span>
         <button
           type="button"
           onClick={() => setPasteOpen((v) => !v)}
@@ -92,6 +142,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
       <div className="space-y-2">
         {items.map((it, idx) => {
           const isOpen = expandedId === it.id;
+          const safety = exerciseSafetyTags(it.name);
           return (
             <div key={it.id || idx} className="rounded-xs border border-line bg-surface p-2.5 space-y-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -185,6 +236,19 @@ export default function StrengthBlockEditor({ block, onChange }) {
                 </div>
               </div>
 
+              {safety.length > 0 && !isOpen && (
+                <div className="flex flex-wrap gap-1 text-[0.625rem]">
+                  {safety.map((t) => (
+                    <span key={t.code} title={t.text} className={`rounded-xs border px-1.5 py-0.5 font-bold ${t.code === 'no_spot' || t.code === 'spot' ? 'border-track/40 text-track' : 'border-line text-muted'}`}>{t.label}</span>
+                  ))}
+                </div>
+              )}
+              {isOpen && safety.length > 0 && (
+                <ul className="max-w-3xl space-y-0.5 text-[0.6875rem] leading-relaxed text-muted">
+                  {safety.map((t) => <li key={t.code}><span className="font-bold text-ink">{t.label}</span>：{t.text}</li>)}
+                  <li className="text-[0.625rem]">依教練規範（CSCS 第四版第 15、16 章）</li>
+                </ul>
+              )}
               {isOpen && (
                 <div className="grid max-w-3xl grid-cols-2 sm:grid-cols-3 gap-2 border-t border-line pt-2 text-[0.6875rem]">
                   <label className="inline-flex items-center gap-1.5 font-bold text-ink cursor-pointer">
@@ -195,6 +259,16 @@ export default function StrengthBlockEditor({ block, onChange }) {
                       className="accent-[#C83E2B]"
                     />
                     <Link2 className="h-3.5 w-3.5 text-track" />和上一項配對
+                  </label>
+                  <label className="flex items-center gap-1 text-ink">
+                    組間休息
+                    <NumberInput
+                      min="0"
+                      value={it.restSec ?? ''}
+                      onChange={(e) => updateItem(idx, { restSec: Math.max(0, Number(e.target.value) || 0) })}
+                      className="h-10 w-16 rounded-xs border border-line bg-paper px-1 text-center font-mono text-ink"
+                    />
+                    秒
                   </label>
                   <input
                     type="text"
@@ -242,10 +316,10 @@ export default function StrengthBlockEditor({ block, onChange }) {
         <ul className="space-y-1 rounded-xs border border-line bg-paper p-2.5 leading-relaxed" aria-label="重訓安排提醒">
           {notes.map((n) => (
             <li key={`${n.code}-${n.itemId || ''}`} className={n.level === 'warn' ? 'font-bold text-track' : 'text-muted'}>
-              {n.text}
+              {n.text}<span className="ml-1 text-[0.625rem] font-normal text-muted">［{SOURCE_LABELS[n.src] || SOURCE_LABELS.cscs}］</span>
             </li>
           ))}
-          <li className="text-muted">只是提醒，不會改課表。依據寫在「名詞說明 → 週期化排課與重訓：規則與依據」。</li>
+          <li className="text-muted">只是提醒，不會改課表。依據寫在「名詞說明 → 重訓與體能規範」。</li>
         </ul>
       )}
 

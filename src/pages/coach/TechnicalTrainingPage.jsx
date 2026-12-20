@@ -35,8 +35,8 @@ const TECH_TABS = [
   },
   {
     id: 'rm_table',
-    label: '1RM 與次數換算',
-    desc: '估算 1RM、查每個百分比要掛多少槓片',
+    label: '重訓處方與 1RM',
+    desc: '估 1RM、查配重、訓練目標表、加重規則與重訓規範',
     icon: Dumbbell,
     mark: 'track',
   },
@@ -142,7 +142,7 @@ export default function TechnicalTrainingPage() {
       <TrackMasthead
         kicker="技術分析 · 欄架 · 跳高 · 跳遠 · 全能"
         title="技術分析"
-        subtitle="查欄高和欄間距、跳高弧線、跳遠步點、1RM 和全能分數；量好的步點可以傳到選手手機。"
+        subtitle="查欄高和欄間距、跳高弧線、跳遠步點、重訓處方與 1RM、全能分數；量好的步點可以傳到選手手機。"
         mark={activeTabMeta.mark}
         metaRight={
           currentAthlete

@@ -6,14 +6,16 @@
  *   最大肌力 ≥ 80% 1RM、每動作 2–3 組、排在課的前段、每週 ≥ 2 次；
  *   肌肥大每週 ≥ 10 組；爆發力 30–70% 1RM、每動作總次數 ≤ 24 下、向心盡量快，可用舉重衍生動作。
  *   做到力竭、器材種類、組間休息長短（< 1 分 vs > 1 分）、週期化都沒有一致的差別。
- * - ACSM 2009（Ratamess 等）：連續兩次課都比目標多做 1–2 下，下次加重 2–10%。
+ * - ACSM 2009（Ratamess 等）：連續兩次課都比目標多做 1–2 下，下次加重 2–10%（系統預設改照 CSCS 2-for-2）。
+ * - 動作排序、目標範圍照教練的 CSCS 規範（cscsRules.js）。
  * - 青少年（Lloyd 2014 國際共識、NSCA 2009）：有合格指導、先學會動作再加重。
  *
- * ACSM 2026 只納入成人，本隊是國中生；下面的年齡上限與提醒門檻是設計值，不是文獻直接給的數字。
+ * ACSM 2026 只納入成人。規範與研究不同時，系統照 CSCS 當預設。
  */
 import { isOlympicLift } from '../disciplines/strength';
+import { CSCS_GOALS, cscsLoadIncrease } from './cscsRules';
 
-export const RESISTANCE_RULES_VERSION = 'resistance-1.0';
+export const RESISTANCE_RULES_VERSION = 'resistance-1.1';
 
 /** 三種目標的成人實證範圍（ACSM 2026） */
 export const RESISTANCE_GOALS = {
@@ -26,6 +28,14 @@ export const RESISTANCE_GOALS = {
 export const YOUTH_PCT_ALERT = 85;
 
 const POWER_WORDS = ['擺盪', '跳躍蹲', '蹲跳', '藥球', '爆發', 'swing', 'jump squat', 'push press', 'med ball'];
+
+const SINGLE_JOINT_WORDS = ['彎舉', '三頭', '側平舉', '飛鳥', '腿後收', '舉踵', '腿伸展', 'curl', 'raise', 'fly', 'extension', 'pushdown', '下壓'];
+
+/** 單關節輔助動作（CSCS 第 17 章排序的最後一類） */
+export function isSingleJointMove(name = '') {
+  const n = String(name || '').trim().toLowerCase();
+  return Boolean(n) && !isPowerMove(n) && SINGLE_JOINT_WORDS.some((w) => n.includes(w));
+}
 
 /** 這個動作算不算爆發力動作（舉重衍生動作或明寫的爆發動作） */
 export function isPowerMove(name = '') {
@@ -48,62 +58,63 @@ export function totalReps(item = {}) {
   return sets * reps;
 }
 
+const moveRank = (name) => (isPowerMove(name) ? 0 : isSingleJointMove(name) ? 2 : 1);
+const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
+
 /**
  * 檢查一段重訓課，回傳給教練看的提醒（不改內容、不擋存檔）
  * @param {Array} items 重訓動作（StrengthBlockEditor 的格式）
- * @param {{youth?: boolean}} opts youth 預設 true（本隊是國中生）
- * @returns {Array<{code: string, level: 'info'|'warn', itemId?: string, text: string}>}
+ * @param {{goal?: string, youth?: boolean}} opts goal：CSCS 訓練目標；youth 預設 true（本隊是國中生）
+ * @returns {Array<{code: string, level: 'info'|'warn', itemId?: string, text: string, src: string}>}
  */
-export function checkStrengthItems(items = [], { youth = true } = {}) {
+export function checkStrengthItems(items = [], { goal = '', youth = true } = {}) {
   const list = (items || []).filter((it) => String(it?.name || '').trim());
   const notes = [];
+  const g = CSCS_GOALS[goal];
 
   list.forEach((it) => {
     const power = isPowerMove(it.name);
     const reps = totalReps(it);
     const pct = it.loadMode === 'pct_1rm' ? num(it.loadValue) : null;
+    const perSet = ['reps', 'per_side'].includes(it.measureMode || 'reps') ? num(it.repsValue) : null;
 
-    if (power && reps && reps > RESISTANCE_GOALS.power.repsTotalMax) {
-      notes.push({ code: 'power_volume', level: 'warn', itemId: it.id, text: `${it.name}：共 ${reps} 下。爆發力動作每個動作 24 下以內效果較好，例如 4×6 或 6×4。` });
+    if (g) {
+      const off = [];
+      if (pct != null && !inRange(pct, g.pct)) off.push(`重量 ${pct}%（${g.pct[0] ? `${g.pct[0]}–` : '≤'}${g.pct[1]}%）`);
+      if (perSet != null && !inRange(perSet, g.reps)) off.push(`每組 ${perSet} 下（${g.reps[0]}–${g.reps[1]} 下）`);
+      const sets = num(it.sets);
+      if (sets != null && !inRange(sets, g.sets)) off.push(`${sets} 組（${g.sets[0]}–${g.sets[1]} 組）`);
+      const rest = num(it.restSec);
+      if (rest != null && rest > 0 && !inRange(rest, g.restSec)) off.push(`休息 ${rest} 秒（${g.restSec[0]}–${g.restSec[1]} 秒）`);
+      if (off.length) notes.push({ code: 'goal_range', level: 'info', itemId: it.id, src: 'cscs', text: `${it.name}：${off.join('、')}，不在「${g.label}」的範圍。` });
     }
-    if (power && pct && !isOlympicLift(it.name) && pct > RESISTANCE_GOALS.power.pctMax) {
-      notes.push({ code: 'power_load', level: 'info', itemId: it.id, text: `${it.name}：${pct}% 偏重。練爆發力時，這類動作用 30–70% 1RM、往上盡量快。` });
-    }
-    if (youth && pct && pct >= YOUTH_PCT_ALERT) {
-      notes.push({ code: 'youth_load', level: 'warn', itemId: it.id, text: `${it.name}：${pct}% 1RM。國中生用到這個重量前，請確認動作已經熟練，而且有教練在旁邊看。` });
+    if (power && reps && reps > RESISTANCE_GOALS.power.repsTotalMax && !g) {
+      notes.push({ code: 'power_volume', level: 'info', itemId: it.id, src: 'acsm2026', text: `${it.name}：共 ${reps} 下。研究建議爆發力動作每個動作 24 下以內，例如 4×6 或 6×4。` });
     }
   });
 
-  // 爆發力動作排在一般肌力動作後面
-  const firstNonPower = list.findIndex((it) => !isPowerMove(it.name) && it.loadMode === 'pct_1rm');
-  const latePower = firstNonPower >= 0 ? list.slice(firstNonPower + 1).find((it) => isPowerMove(it.name)) : null;
-  if (latePower) {
-    notes.push({ code: 'order', level: 'info', itemId: latePower.id, text: `${latePower.name} 排在後面。爆發力和主要肌力動作放在課的前段，趁還不累的時候做。` });
+  // 排序：爆發力 → 多關節 → 單關節（CSCS 第 17 章）
+  let maxRank = -1;
+  let maxName = '';
+  const ordered = new Set();
+  list.forEach((it) => {
+    const r = moveRank(it.name);
+    if (r < maxRank && !ordered.has(r) && !it.pairedWithPrev) {
+      ordered.add(r);
+      notes.push({ code: 'order', level: 'warn', itemId: it.id, src: 'cscs', text: `${it.name}排在${maxName}後面。順序建議：爆發力 → 多關節 → 單關節；上下肢交替、推拉交替或配對做可以例外。` });
+    }
+    if (r > maxRank) { maxRank = r; maxName = it.name; }
+  });
+
+  if (youth && list.some((it) => it.loadMode === 'pct_1rm' && num(it.loadValue) >= 85)) {
+    notes.push({ code: 'youth_load', level: 'info', src: 'cscs', text: '國中生：CSCS 青少年建議每組 6–15 下；用到 85% 以上請確認動作熟練、有人在旁邊看。' });
   }
 
   return notes;
 }
 
-/**
- * 加重建議（ACSM 2009）：連續兩次課都比目標多做 1–2 下以上，下次加重。
- * 大肌群多關節動作加 5–10%，小肌群或單關節加 2–5%（設計值：取文獻 2–10% 的範圍分兩段）。
- * @param {{targetReps: number, lastTwo: number[], loadKg?: number, bigLift?: boolean}} p
- */
-export function suggestLoadIncrease({ targetReps, lastTwo = [], loadKg = null, bigLift = true } = {}) {
-  const t = num(targetReps);
-  const done = (lastTwo || []).map(num).filter((x) => x != null);
-  if (!t || done.length < 2) return { increase: false, reason: 'not_enough_data' };
-  const ok = done.slice(-2).every((d) => d >= t + 1);
-  if (!ok) return { increase: false, reason: 'not_yet' };
-  const [lo, hi] = bigLift ? [5, 10] : [2, 5];
-  const kg = num(loadKg);
-  return {
-    increase: true,
-    pctRange: [lo, hi],
-    kgRange: kg ? [Math.round(kg * (1 + lo / 100) * 2) / 2, Math.round(kg * (1 + hi / 100) * 2) / 2] : null,
-    text: `連續兩次都多做 1 下以上，下次可以加重 ${lo}–${hi}%。`,
-  };
-}
+/** 加重建議：照 CSCS 2-for-2（見 cscsRules.cscsLoadIncrease） */
+export const suggestLoadIncrease = cscsLoadIncrease;
 
 // NSCA 2009 青少年立場聲明已列在 PERIOD_SOURCES
 export const RESISTANCE_SOURCES = [
