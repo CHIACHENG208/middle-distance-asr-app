@@ -15,11 +15,14 @@ function AppContextBridge({ children }) {
   const auth = useAuth();
   const team = useTeamData();
 
-  const value = {
-    ...config,
-    ...auth,
-    ...team,
-  };
+  const value = useMemo(
+    () => ({
+      ...config,
+      ...auth,
+      ...team,
+    }),
+    [config, auth, team]
+  );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

@@ -1,22 +1,75 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HeartHandshake } from 'lucide-react';
 import { useOptionalConfig } from '../../contexts/ConfigContext';
-import { planTissueAdjustments } from '../../engine/core/tissueRules';
-import { todayTaipei } from '../../utils/taipeiDate';
+import { painLogsToTissueSites, planTissueAdjustments } from '../../engine/core/tissueRules';
+import { fetchRecentPain } from '../../services/athleteSelfService';
+import { addDaysToDateKey, todayTaipei } from '../../utils/taipeiDate';
 
-// G2／#11：依身體部位或考試週調整今天的課表；用「換一種練法」的語氣，而不是處罰
-export default function TissueAdjustmentNotice({ athlete, workout }) {
+// 48 小時痛點記憶體快取，避免同頁多張課表卡重複查詢
+const recentPainCache = new Map();
+
+// G2／#11：依身體部位（含近 48 小時 athlete_pain_logs）或考試週調整今天的課表；用「換一種練法」的語氣，而不是處罰
+export default function TissueAdjustmentNotice({ athlete, workout, painLogs: externalPainLogs = null }) {
   const cfg = useOptionalConfig();
   const examWeeks = cfg?.appConfig?.exam_weeks;
+  const todayKey = useMemo(() => todayTaipei(), []);
+  const fromDate = useMemo(() => addDaysToDateKey(todayKey, -1), [todayKey]);
+  const [fetchedPain, setFetchedPain] = useState([]);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onPainUpdated = (e) => {
+      const targetId = e?.detail?.athleteId;
+      if (!targetId || targetId === athlete?.id) {
+        recentPainCache.delete(`${athlete?.id}:${fromDate}`);
+        setRefreshTick((t) => t + 1);
+      }
+    };
+    window.addEventListener('mdjh-pain-updated', onPainUpdated);
+    return () => window.removeEventListener('mdjh-pain-updated', onPainUpdated);
+  }, [athlete?.id, fromDate]);
+
+  useEffect(() => {
+    if (Array.isArray(externalPainLogs)) return undefined;
+    const athleteId = athlete?.id;
+    if (!athleteId) return undefined;
+    const cacheKey = `${athleteId}:${fromDate}`;
+    const cached = recentPainCache.get(cacheKey);
+    if (cached && refreshTick === 0) {
+      setFetchedPain(cached);
+      return undefined;
+    }
+    let alive = true;
+    fetchRecentPain(athleteId, fromDate)
+      .then((res) => {
+        if (!alive) return;
+        const rows = Array.isArray(res?.rows) ? res.rows : [];
+        recentPainCache.set(cacheKey, rows);
+        setFetchedPain(rows);
+      })
+      .catch(() => null); // 讀取近 48h 痛點失敗時降級回舊版 injuryStatus
+    return () => {
+      alive = false;
+    };
+  }, [athlete?.id, fromDate, externalPainLogs, refreshTick]);
+
+  const effectivePainLogs = useMemo(() => {
+    if (Array.isArray(externalPainLogs)) return externalPainLogs;
+    const localPain = Array.isArray(athlete?.recentPainLogs) ? athlete.recentPainLogs : [];
+    return [...fetchedPain, ...localPain];
+  }, [externalPainLogs, fetchedPain, athlete?.recentPainLogs]);
+
   const plan = useMemo(
     () =>
       planTissueAdjustments(workout, {
         injuryStatus: athlete?.injuryStatus,
+        painSites: painLogsToTissueSites(effectivePainLogs),
         rtpStage: athlete?.specialtyMetrics?.rtp?.stage,
         examWeeks,
-        todayKey: todayTaipei(),
+        todayKey,
       }),
-    [athlete, workout, examWeeks]
+    [athlete, workout, examWeeks, effectivePainLogs, todayKey]
   );
   if (!plan.hasAdjustment) return null;
 

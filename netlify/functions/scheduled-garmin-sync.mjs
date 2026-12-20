@@ -7,6 +7,7 @@
  */
 import { decryptSecret } from './_lib/cryptoBox.mjs';
 import { getAdminDb, hasServiceRoleConfig } from './_lib/verifyCaller.mjs';
+import { todayTaipeiServer } from './_lib/webPushHelper.mjs';
 import {
   buildDbTrainingLogRows,
   buildLegacyDbTrainingLogRows,
@@ -58,8 +59,11 @@ export default async function handler() {
       ? rulesCfg.value.allowed_activity_types
       : DEFAULT_ALLOWED_ACTIVITY_TYPES;
 
-  const oldest = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
-  const newest = new Date().toISOString().split('T')[0];
+  const newest = todayTaipeiServer();
+  const [ny, nm, nd] = newest.split('-').map(Number);
+  const oldestDate = new Date(Date.UTC(ny, nm - 1, nd));
+  oldestDate.setUTCDate(oldestDate.getUTCDate() - 7);
+  const oldest = oldestDate.toISOString().slice(0, 10);
 
   let syncedAthletes = 0;
   let totalImported = 0;

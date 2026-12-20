@@ -54,7 +54,7 @@ export const DEFAULT_ATHLETES = [
     notes: '1500m 表現優異，耐力優於爆發力。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
-    hrv: { mean60: 70, sd60: 10, todayRmssd: null, todayRhr: null },
+    hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },
     aerobicTest: {
       half1PaceSec: 0,
       half1Hr: 0,
@@ -114,7 +114,7 @@ export const DEFAULT_ATHLETES = [
     notes: '具備極佳的障礙跑潛力，1500m 是全隊最快。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
-    hrv: { mean60: 70, sd60: 10, todayRmssd: null, todayRhr: null },
+    hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },
     aerobicTest: {
       half1PaceSec: 0,
       half1Hr: 0,
@@ -173,7 +173,7 @@ export const DEFAULT_ATHLETES = [
     notes: '有氧基礎穩健，3000m 與 1500m 節奏穩定。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
-    hrv: { mean60: 70, sd60: 10, todayRmssd: null, todayRhr: null },
+    hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },
     aerobicTest: {
       half1PaceSec: 0,
       half1Hr: 0,
@@ -232,7 +232,7 @@ export const DEFAULT_ATHLETES = [
     notes: '速度與耐力均衡，是典型的長跑型選手。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
-    hrv: { mean60: 70, sd60: 10, todayRmssd: null, todayRhr: null },
+    hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },
     aerobicTest: {
       half1PaceSec: 0,
       half1Hr: 0,
@@ -292,7 +292,7 @@ export const DEFAULT_ATHLETES = [
     notes: '作為國一新生，有氧基礎深厚，具長期發展潛力。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
-    hrv: { mean60: 70, sd60: 10, todayRmssd: null, todayRhr: null },
+    hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },
     aerobicTest: {
       half1PaceSec: 0,
       half1Hr: 0,

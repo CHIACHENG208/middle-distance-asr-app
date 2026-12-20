@@ -28,6 +28,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
 
     const byDate = new Map();
     for (const item of logs) {
+      const hr = Number(item.avgHr) > 0 ? Number(item.avgHr) : 0;
       const prev = byDate.get(item.date);
       if (!prev) {
         byDate.set(item.date, {
@@ -35,7 +36,9 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
           distanceKm: Number(item.distanceKm) || 0,
           durationMin: Number(item.durationMin) || 0,
           trimp: Number(item.trimp) || 0,
-          avgHr: Number(item.avgHr) || 0,
+          avgHr: hr,
+          hrSum: hr,
+          hrCount: hr > 0 ? 1 : 0,
           notes: [item.note || '訓練紀錄'],
           count: 1,
         });
@@ -43,7 +46,11 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
         prev.distanceKm = Number((prev.distanceKm + (Number(item.distanceKm) || 0)).toFixed(2));
         prev.durationMin += Number(item.durationMin) || 0;
         prev.trimp = Number((prev.trimp + (Number(item.trimp) || 0)).toFixed(1));
-        prev.avgHr = Math.round((prev.avgHr + (Number(item.avgHr) || 0)) / 2);
+        if (hr > 0) {
+          prev.hrSum += hr;
+          prev.hrCount += 1;
+          prev.avgHr = Math.round(prev.hrSum / prev.hrCount);
+        }
         prev.notes.push(item.note || '訓練紀錄');
         prev.count += 1;
       }

@@ -101,9 +101,9 @@ describe('v4.5 raceDayModel 純函式', () => {
       timeSlots: [{ label: '起賽', time: '13:30' }],
     };
     const autoTimes = resolveEffectiveTimes(fieldEntry, null, DEFAULT_CHECKIN_MINS);
-    expect(autoTimes.leadMins).toBe(45);
-    expect(autoTimes.autoCheckinTime).toBe('12:45');
-    expect(autoTimes.checkinTime).toBe('12:45');
+    expect(autoTimes.leadMins).toBe(60);
+    expect(autoTimes.autoCheckinTime).toBe('12:30');
+    expect(autoTimes.checkinTime).toBe('12:30');
     expect(autoTimes.checkinManual).toBe(false);
 
     const overrideEntry = { ...fieldEntry, checkinBeforeMin: 35 };

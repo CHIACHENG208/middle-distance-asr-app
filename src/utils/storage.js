@@ -391,6 +391,10 @@ export function normalizeAppConfig(raw) {
       ...DEFAULT_APP_CONFIG.chart_presets,
       ...(src.chart_presets && typeof src.chart_presets === 'object' ? src.chart_presets : {}),
     },
+    consent_template:
+      src.consent_template && typeof src.consent_template === 'object'
+        ? src.consent_template
+        : null,
   };
 }
 

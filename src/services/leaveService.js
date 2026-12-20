@@ -123,7 +123,7 @@ export async function createLeaveLog({
   endDate,
   reason = '',
   createdBy = 'athlete',
-  status = 'approved',
+  status = createdBy === 'coach' ? 'approved' : 'pending',
 }) {
   const tempId = `local-lv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
   const draft = normalizeLeaveLog({
@@ -190,9 +190,10 @@ export async function createLeaveLog({
   return { record: saved, synced: true, errorMessage: '' };
 }
 
-export async function cancelLeaveLog(leaveId) {
+export async function updateLeaveStatus(leaveId, status) {
+  const nextStatus = ['pending', 'approved', 'cancelled'].includes(status) ? status : 'cancelled';
   const updatedLocal = readLocalLeaves().map((l) =>
-    l.id === leaveId ? { ...l, status: 'cancelled' } : l
+    l.id === leaveId ? { ...l, status: nextStatus } : l
   );
   writeLocalLeaves(updatedLocal);
 
@@ -208,13 +209,17 @@ export async function cancelLeaveLog(leaveId) {
   await getAccessToken();
   const { error } = await supabase
     .from('athlete_leave_logs')
-    .update({ status: 'cancelled' })
+    .update({ status: nextStatus })
     .eq('id', leaveId);
 
   if (error && !isSchemaMissingError(error)) {
     return false;
   }
   return true;
+}
+
+export async function cancelLeaveLog(leaveId) {
+  return updateLeaveStatus(leaveId, 'cancelled');
 }
 
 export function useLeaveLogs({ athleteId = null } = {}) {

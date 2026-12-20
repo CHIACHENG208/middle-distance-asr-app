@@ -23,7 +23,6 @@ import { evaluateQualifyingGap } from '../../engine/seasonEngine';
 import { filterCompetitionsForScope } from '../../features/periodization/customPeriodBlocks';
 import { fetchRaceMeets, fetchRacePlans } from '../../services/raceDayService';
 import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
-import RaceDayWarmupCard from '../../components/athlete/RaceDayWarmupCard';
 import {
   DEFAULT_RACE_GEAR,
   nextMeetOf,
@@ -866,13 +865,6 @@ export default function AthleteRacePage() {
           </ul>
         </section>
       )}
-
-      {/* 單項快速熱身倒推計時器 */}
-      <RaceDayWarmupCard
-        athlete={currentAthlete}
-        competitions={competitions}
-        raceDayCuesConfig={appConfig?.race_day_cues || {}}
-      />
 
       {/* 5. 比賽日裝備檢查清單 */}
       <section className="field-sheet overflow-hidden text-xs">

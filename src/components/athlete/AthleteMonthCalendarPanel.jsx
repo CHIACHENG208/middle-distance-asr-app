@@ -96,15 +96,15 @@ export default function AthleteMonthCalendarPanel({
         endDate: leaveEnd >= leaveStart ? leaveEnd : leaveStart,
         reason: leaveReason.trim(),
         createdBy: 'athlete',
-        status: 'approved',
+        status: 'pending',
       });
       await reload();
       setLeaveReason('');
       setLeaveOpen(false);
       showToast?.(
         synced
-          ? '已完成請假登記，教練行事曆已同步更新'
-          : errorMessage || '已暫存手機，恢復網路後將自動同步',
+          ? '已送出請假申請，待教練確認核准後生效'
+          : errorMessage || '已暫存手機，恢復網路後將自動送出給教練審核',
         synced ? 'info' : 'error'
       );
     } catch (err) {

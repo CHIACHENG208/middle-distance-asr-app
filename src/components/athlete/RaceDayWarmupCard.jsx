@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckSquare, ChevronDown, ChevronUp, Flag, Square, Timer } from 'lucide-react';
 import { computeRaceDayTimeline } from '../../engine/seasonEngine';
+import { defaultLeadMinsForEvent } from '../../features/race-day/personalRaceTimeline';
 import { todayTaipei } from '../../utils/taipeiDate';
 
 const RACE_DAY_STORAGE_PREFIX = 'md_raceday_plan_v1_';
@@ -26,7 +27,9 @@ export default function RaceDayWarmupCard({
   const [open, setOpen] = useState(() => Boolean(imminentMeet));
   const [eventName, setEventName] = useState(athlete?.mainEvent || '100m');
   const [raceTime, setRaceTime] = useState('14:30');
-  const [callRoomLeadMin, setCallRoomLeadMin] = useState(20);
+  const [callRoomLeadMin, setCallRoomLeadMin] = useState(() =>
+    defaultLeadMinsForEvent(athlete?.mainEvent || '100m')
+  );
   const [checkedIds, setCheckedIds] = useState([]);
 
   useEffect(() => {

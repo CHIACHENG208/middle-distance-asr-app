@@ -41,16 +41,24 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
         <div>
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">步頻 (spm)</label>
           <NumberInput
-            value={bio.cadenceSpm}
-            onChange={(e) => onUpdateField({ biomechanics: { ...bio, cadenceSpm: Number(e.target.value) || 180 } })}
+            value={bio.cadenceSpm ?? ''}
+            placeholder="未測"
+            onChange={(e) => {
+              const raw = e.target.value;
+              onUpdateField({ biomechanics: { ...bio, cadenceSpm: raw === '' ? null : Number(raw) } });
+            }}
             className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
           />
         </div>
         <div>
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">觸地 GCT (ms)</label>
           <NumberInput
-            value={bio.gctMs}
-            onChange={(e) => onUpdateField({ biomechanics: { ...bio, gctMs: Number(e.target.value) || 200 } })}
+            value={bio.gctMs ?? ''}
+            placeholder="未測"
+            onChange={(e) => {
+              const raw = e.target.value;
+              onUpdateField({ biomechanics: { ...bio, gctMs: raw === '' ? null : Number(raw) } });
+            }}
             className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
           />
         </div>
@@ -58,8 +66,12 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">左腳觸地 (%)</label>
           <NumberInput
             step="0.1"
-            value={bio.gctBalanceLeftPct}
-            onChange={(e) => onUpdateField({ biomechanics: { ...bio, gctBalanceLeftPct: Number(e.target.value) || 50 } })}
+            value={bio.gctBalanceLeftPct ?? ''}
+            placeholder="未測"
+            onChange={(e) => {
+              const raw = e.target.value;
+              onUpdateField({ biomechanics: { ...bio, gctBalanceLeftPct: raw === '' ? null : Number(raw) } });
+            }}
             className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
           />
         </div>
@@ -67,16 +79,24 @@ export default function BiomechanicsPanel({ analytics, onUpdateField }) {
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">垂直振幅 VO (cm)</label>
           <NumberInput
             step="0.1"
-            value={bio.voCm}
-            onChange={(e) => onUpdateField({ biomechanics: { ...bio, voCm: Number(e.target.value) || 8 } })}
+            value={bio.voCm ?? ''}
+            placeholder="未測"
+            onChange={(e) => {
+              const raw = e.target.value;
+              onUpdateField({ biomechanics: { ...bio, voCm: raw === '' ? null : Number(raw) } });
+            }}
             className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
           />
         </div>
         <div>
           <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">跑步功率 (W)</label>
           <NumberInput
-            value={bio.powerW}
-            onChange={(e) => onUpdateField({ biomechanics: { ...bio, powerW: Number(e.target.value) || 300 } })}
+            value={bio.powerW ?? ''}
+            placeholder="未測"
+            onChange={(e) => {
+              const raw = e.target.value;
+              onUpdateField({ biomechanics: { ...bio, powerW: raw === '' ? null : Number(raw) } });
+            }}
             className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
           />
         </div>

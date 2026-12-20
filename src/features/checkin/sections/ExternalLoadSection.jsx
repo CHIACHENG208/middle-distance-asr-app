@@ -80,9 +80,10 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
   const { sprintLoadEval } = external;
   const applyPlannedSprint = () => {
     if (!(plannedRef?.plannedHssd90 > 0)) return;
-    const firstKey = SPRINT_FIELDS[0]?.key;
-    if (!firstKey) return;
-    patch({ sprintDist: { ...draft.sprintDist, [firstKey]: String(plannedRef.plannedHssd90) } });
+    // plannedHssd90 為 ≥90% MSS 高質衝刺距離，應帶入 d90_94（非 d60_79 節奏跑）
+    const targetField = SPRINT_FIELDS.find((f) => f.key === 'd90_94') || SPRINT_FIELDS[2];
+    if (!targetField?.key) return;
+    patch({ sprintDist: { ...draft.sprintDist, [targetField.key]: String(plannedRef.plannedHssd90) } });
   };
   return (
     <section className="space-y-3">

@@ -56,3 +56,30 @@ export const GUARDIAN_CONSENT_ITEMS = [
   '穿戴裝置選項（二擇一勾選）：□ 同意開啟穿戴裝置運動數據同步 ／ □ 不同意（僅使用手動時間與主觀自評）。',
   '畢業或離隊後資料處置（二擇一勾選）：□ 去識別化封存（抹除姓名與帳號，僅留匿名運動科學統計） ／ □ 完整刪除全部個人紀錄。',
 ];
+
+export const DEFAULT_CONSENT_TEMPLATE = {
+  title: '未成年選手法定代理人同意書',
+  version: LEGAL_POLICY_VERSION,
+  nonMedicalNotice: NON_MEDICAL_NOTICE,
+  items: [...GUARDIAN_CONSENT_ITEMS],
+  footerNote: '本同意書經法定代理人線上親簽後即時生效並存檔備查；如需撤回或查詢，請聯繫田徑隊總教練。',
+};
+
+/** 合併教練自訂的同意書文字與系統預設值 */
+export function resolveConsentTemplate(appConfig = null) {
+  const custom = appConfig?.consent_template;
+  if (!custom || typeof custom !== 'object') {
+    return { ...DEFAULT_CONSENT_TEMPLATE, items: [...DEFAULT_CONSENT_TEMPLATE.items] };
+  }
+  const items = Array.isArray(custom.items)
+    ? custom.items.map((s) => String(s || '').trim()).filter(Boolean)
+    : [];
+  return {
+    title: String(custom.title || '').trim() || DEFAULT_CONSENT_TEMPLATE.title,
+    version: String(custom.version || '').trim() || DEFAULT_CONSENT_TEMPLATE.version,
+    nonMedicalNotice:
+      String(custom.nonMedicalNotice || '').trim() || DEFAULT_CONSENT_TEMPLATE.nonMedicalNotice,
+    items: items.length > 0 ? items : [...DEFAULT_CONSENT_TEMPLATE.items],
+    footerNote: String(custom.footerNote || '').trim() || DEFAULT_CONSENT_TEMPLATE.footerNote,
+  };
+}

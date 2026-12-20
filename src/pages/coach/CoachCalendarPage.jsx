@@ -39,6 +39,7 @@ import { LEAVE_TYPE_OPTIONS } from '../../features/calendar/leaveModel';
 import {
   cancelLeaveLog,
   createLeaveLog,
+  updateLeaveStatus,
   useLeaveLogs,
 } from '../../services/leaveService';
 import { getMondayDateKey, todayTaipei } from '../../utils/taipeiDate';
@@ -381,6 +382,12 @@ export default function CoachCalendarPage() {
         ? `已批次登記 ${targetIds.length} 位選手請假（自動扣除完成率分母與免催填）`
         : `已登記 ${athleteMap.get(String(targetIds[0]))?.name || '選手'} 請假`
     );
+  };
+
+  const handleApproveLeave = async (leaveId) => {
+    await updateLeaveStatus(leaveId, 'approved');
+    await reloadLeaves();
+    showToast?.('已核准請假申請');
   };
 
   const handleCancelLeave = async (leaveId) => {
@@ -943,18 +950,34 @@ export default function CoachCalendarPage() {
                           <span className="ml-1.5 rounded-xs bg-surface px-1.5 py-0.5 text-[0.625rem] font-bold text-track">
                             {lv.meta.label}
                           </span>
+                          {lv.status === 'pending' && (
+                            <span className="ml-1 rounded-xs bg-sand-tint px-1.5 py-0.5 text-[0.625rem] font-bold text-sand">
+                              待核准
+                            </span>
+                          )}
                           <div className="mt-0.5 text-[0.6875rem] text-muted">
                             {lv.startDate} ~ {lv.endDate}
                             {lv.reason ? ` · ${lv.reason}` : ''}
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleCancelLeave(lv.id)}
-                          className="rounded-xs border border-line bg-surface px-2 py-1 text-[0.6875rem] font-bold text-muted hover:border-track hover:text-track"
-                        >
-                          撤銷
-                        </button>
+                        <div className="flex items-center gap-1">
+                          {lv.status === 'pending' && (
+                            <button
+                              type="button"
+                              onClick={() => handleApproveLeave(lv.id)}
+                              className="rounded-xs bg-turf px-2 py-1 text-[0.6875rem] font-bold text-white hover:opacity-90"
+                            >
+                              核准
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleCancelLeave(lv.id)}
+                            className="rounded-xs border border-line bg-surface px-2 py-1 text-[0.6875rem] font-bold text-muted hover:border-track hover:text-track"
+                          >
+                            {lv.status === 'pending' ? '駁回' : '撤銷'}
+                          </button>
+                        </div>
                       </div>
                     );
                   })}

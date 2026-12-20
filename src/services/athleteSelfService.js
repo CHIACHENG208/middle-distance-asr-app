@@ -104,7 +104,11 @@ export async function insertPainEntries(athleteId, date, entries = []) {
     }
     throw error;
   }
-  return (data || []).map(mapPainRow);
+  const mapped = (data || []).map(mapPainRow);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('mdjh-pain-updated', { detail: { athleteId } }));
+  }
+  return mapped;
 }
 
 /** 教練／選手切換自建鞋款退役狀態 */
@@ -159,6 +163,9 @@ export async function withdrawPainEntry(id) {
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', id);
   if (error) throw error;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('mdjh-pain-updated', { detail: {} }));
+  }
 }
 
 /** 讀取一段日期的痛點（未撤回）。教練端由 RLS 自動限制在授權組別 */

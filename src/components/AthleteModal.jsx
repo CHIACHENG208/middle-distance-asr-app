@@ -61,7 +61,7 @@ export default function AthleteModal({
   const [hrMaxMeasured, setHrMaxMeasured] = useState(base?.hrMaxMeasured || '');
   const [hrvMean60, setHrvMean60] = useState(base?.hrv?.mean60 || '');
   const [hrvSd60, setHrvSd60] = useState(base?.hrv?.sd60 || '');
-  const [cpWatts, setCpWatts] = useState(base?.cpWatts || 260);
+  const [cpWatts, setCpWatts] = useState(base?.cpWatts ?? '');
 
   const discipline = useMemo(() => getDiscipline(groupId), [groupId]);
   const requiresDistanceTargets = groupId === 'distance';
@@ -119,8 +119,8 @@ export default function AthleteModal({
     Number.isFinite(parsedMasValue) && parsedMasValue > 0 ? parsedMasValue : base?.masValue ?? null;
   const safeMssValue =
     Number.isFinite(parsedMssValue) && parsedMssValue > 0 ? parsedMssValue : base?.mssValue ?? null;
-  const safe800 = Number.isFinite(parsed800) && parsed800 > 0 ? parsed800 : base?.target800Sec || 150;
-  const safe1500 = Number.isFinite(parsed1500) && parsed1500 > 0 ? parsed1500 : base?.target1500Sec || 300;
+  const safe800 = Number.isFinite(parsed800) && parsed800 > 0 ? parsed800 : base?.target800Sec ?? null;
+  const safe1500 = Number.isFinite(parsed1500) && parsed1500 > 0 ? parsed1500 : base?.target1500Sec ?? null;
 
   const preview = useMemo(() => {
     try {
@@ -211,7 +211,7 @@ export default function AthleteModal({
       weightKg: Number(weightKg) > 0 ? Number(weightKg) : null,
       rhrBaseline: Number(rhrBaseline) > 0 ? Number(rhrBaseline) : null,
       hrMaxMeasured: Number(hrMaxMeasured) > 100 ? Number(hrMaxMeasured) : null,
-      cpWatts: Number(cpWatts) || 260,
+      cpWatts: Number(cpWatts) > 0 ? Number(cpWatts) : null,
       mainEvent,
       profileOverride,
       masMethod,

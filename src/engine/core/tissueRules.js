@@ -10,6 +10,7 @@
  * 這些是一般運動防護原則的保守預設，不是醫療診斷；實際處置以防護員與教練判斷為準。
  */
 import { isSprintPbSegment } from './pbIntensity';
+import { BONE_CHECK_SITES } from '../../features/pain/painCatalog';
 
 // 部位 → 組織規則。match 比對 injuryStatus.part 或痛點紀錄的部位文字。
 export const TISSUE_RULES = [
@@ -67,7 +68,7 @@ export const TISSUE_RULES = [
   },
   {
     id: 'patellar',
-    match: /髕|膝前|膝蓋|patell/i,
+    match: /髕|膝前|膝蓋|膝關節|patell|knee/i,
     tight: {
       volumeMultiplier: 0.85,
       blocks: ['plyo', 'downhill', 'deep_squat', 'loaded_run'],
@@ -82,7 +83,7 @@ export const TISSUE_RULES = [
   },
   {
     id: 'foot',
-    match: /足底|踝|腳踝|foot|ankle/i,
+    match: /足底|腳跟|踝|腳踝|foot|ankle|heel/i,
     tight: { volumeMultiplier: 0.85, blocks: ['spikes'], label: '足底／踝不適：不穿釘鞋，減量 15%' },
     pain: {
       volumeMultiplier: 0.5,
@@ -92,6 +93,27 @@ export const TISSUE_RULES = [
     },
   },
 ];
+
+/**
+ * 將近 48 小時的 athlete_pain_logs 轉成 planTissueAdjustments() 使用的 painSites：
+ * - 骨骼壓力高風險部位（BONE_CHECK_SITES）只要 nrs >= 1 → pain（保守停跑跳）
+ * - 其他部位 nrs >= 4 → pain；nrs 1–3 → tight（限速或減量）
+ */
+export function painLogsToTissueSites(entries = []) {
+  if (!Array.isArray(entries) || entries.length === 0) return [];
+  const sites = [];
+  for (const e of entries) {
+    if (!e || e.deletedAt || e.deleted_at) continue;
+    const nrs = Number(e.nrs);
+    if (!Number.isFinite(nrs) || nrs < 1) continue;
+    const siteCode = e.siteCode || e.site_code || '';
+    const part = e.siteLabel || e.site_label || siteCode;
+    if (!part) continue;
+    const level = BONE_CHECK_SITES.has(siteCode) || nrs >= 4 ? 'pain' : 'tight';
+    sites.push({ part, siteCode, level, nrs });
+  }
+  return sites;
+}
 
 // 課表 → 會用到的「負荷類型」，用來判斷是否被擋下
 export function workoutLoadTags(workout = {}) {

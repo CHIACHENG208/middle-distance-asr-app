@@ -1,4 +1,4 @@
-export const DEFAULT_CHECKIN_MINS = { track: 25, field: 45, relay: 30, combined: 35 };
+export const DEFAULT_CHECKIN_MINS = { track: 45, field: 60, relay: 45, combined: 60 };
 
 export const PLAN_STATUS_OPTIONS = [
   { id: 'planned', label: '已規劃' },

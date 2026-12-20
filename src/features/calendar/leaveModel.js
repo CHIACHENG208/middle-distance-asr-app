@@ -64,14 +64,14 @@ export function normalizeLeaveList(list) {
     .sort((a, b) => b.startDate.localeCompare(a.startDate));
 }
 
-export function isAthleteOnLeave(leaveLogs = [], athleteId, dateIso = todayTaipei()) {
+export function isAthleteOnLeave(leaveLogs = [], athleteId, dateIso = todayTaipei(), { includePending = false } = {}) {
   if (!athleteId || !DATE_RE.test(String(dateIso || '').slice(0, 10))) return null;
   const target = String(dateIso).slice(0, 10);
   const normalized = normalizeLeaveList(leaveLogs);
   const hit = normalized.find(
     (l) =>
       l.athleteId === athleteId &&
-      l.status !== 'cancelled' &&
+      (l.status === 'approved' || (includePending && l.status === 'pending')) &&
       l.startDate <= target &&
       target <= l.endDate
   );
@@ -86,11 +86,11 @@ export function isAthleteOnLeave(leaveLogs = [], athleteId, dateIso = todayTaipe
   };
 }
 
-export function buildActiveLeaveByAthlete(leaveLogs = [], dateIso = todayTaipei()) {
+export function buildActiveLeaveByAthlete(leaveLogs = [], dateIso = todayTaipei(), { includePending = false } = {}) {
   const map = new Map();
   const target = String(dateIso || '').slice(0, 10);
   for (const l of normalizeLeaveList(leaveLogs)) {
-    if (l.status === 'cancelled') continue;
+    if (l.status !== 'approved' && !(includePending && l.status === 'pending')) continue;
     if (l.startDate <= target && target <= l.endDate && !map.has(l.athleteId)) {
       const meta = LEAVE_TYPE_MAP[l.leaveType] || LEAVE_TYPE_MAP.personal;
       map.set(l.athleteId, {

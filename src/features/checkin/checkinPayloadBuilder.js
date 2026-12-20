@@ -102,28 +102,55 @@ export function buildAthleteCheckinMutation(target, payload) {
   const logDate = payload.date || todayTaipei();
   const dailyId = target?.id ? `daily-${target.id}-${logDate}` : `checkin-${Date.now()}`;
   const prevLogs = Array.isArray(target.trainingLog) ? target.trainingLog : [];
+  const mergedGarminLog = payload.mergeGarminLogId
+    ? prevLogs.find((l) => l && l.id === payload.mergeGarminLogId && l.date === logDate)
+    : null;
   const prevDailyLog = prevLogs.find(
     (l) => l && (l.id === dailyId || l.externalId === dailyId || (l.source === 'Manual' && l.date === logDate))
   );
 
+  const effectiveDurationMin = mergedGarminLog
+    ? Number(mergedGarminLog.durationMin) || durationMin
+    : durationMin;
+  const effectiveAvgHr = mergedGarminLog && Number(mergedGarminLog.avgHr) > 50
+    ? Math.round(Number(mergedGarminLog.avgHr))
+    : avgHr;
+  const effectiveDistKm = mergedGarminLog && Number(mergedGarminLog.distanceKm) > 0
+    ? Number(mergedGarminLog.distanceKm)
+    : distKm;
+  const mergedLoad = mergedGarminLog
+    ? computeSessionLoad(
+        { durationMin: effectiveDurationMin, avgHr: effectiveAvgHr, cr10 },
+        calcTrimp,
+        { rhr: target.rhrBaseline || 52, hrMax, sex: target.sex || 'male', loadMode: 'auto' }
+      )
+    : load;
+
   const newLog = {
-    id: prevDailyLog?.id?.startsWith('daily-') ? prevDailyLog.id : dailyId,
-    externalId: dailyId,
+    ...(mergedGarminLog || {}),
+    id: mergedGarminLog
+      ? mergedGarminLog.id
+      : prevDailyLog?.id?.startsWith('daily-')
+        ? prevDailyLog.id
+        : dailyId,
+    externalId: mergedGarminLog ? mergedGarminLog.externalId || dailyId : dailyId,
     date: logDate,
-    source: 'Manual',
-    shoeId: payload.shoeId || undefined,
-    shoeName: payload.shoeName || undefined,
-    note: payload.title?.trim() || '選手回報訓練',
-    distanceKm: distKm > 0 ? distKm : undefined,
-    durationMin,
-    avgHr,
+    source: mergedGarminLog ? mergedGarminLog.source || 'Garmin' : 'Manual',
+    shoeId: payload.shoeId || mergedGarminLog?.shoeId || undefined,
+    shoeName: payload.shoeName || mergedGarminLog?.shoeName || undefined,
+    note: mergedGarminLog?.note || payload.title?.trim() || '選手回報訓練',
+    distanceKm: effectiveDistKm > 0 ? effectiveDistKm : undefined,
+    durationMin: effectiveDurationMin,
+    avgHr: effectiveAvgHr,
     cr10,
     borg,
     doms,
-    trimp: load.trimp > 0 ? load.trimp : undefined,
-    srpeLoad: load.srpeLoad,
-    effectiveLoad: load.effectiveLoad,
-    loadSource: load.loadSource,
+    trimp: (mergedGarminLog?.trimp > 0 ? mergedGarminLog.trimp : mergedLoad.trimp) > 0
+      ? (mergedGarminLog?.trimp > 0 ? mergedGarminLog.trimp : mergedLoad.trimp)
+      : undefined,
+    srpeLoad: mergedLoad.srpeLoad,
+    effectiveLoad: mergedLoad.effectiveLoad,
+    loadSource: mergedLoad.loadSource,
     hooperSleep,
     hooperFatigue,
     hooperStress,
@@ -131,8 +158,8 @@ export function buildAthleteCheckinMutation(target, payload) {
     plyoPvl: Number(payload.plyoPvl) > 0 ? Number(payload.plyoPvl) : undefined,
     sprintHssd90: Number(payload.sprintHssd90) > 0 ? Number(payload.sprintHssd90) : undefined,
     sprintSel: Number(payload.sprintSel) > 0 ? Number(payload.sprintSel) : undefined,
-    hrvMs: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : undefined,
-    sleepHours: Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : undefined,
+    hrvMs: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : mergedGarminLog?.hrvMs || undefined,
+    sleepHours: Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : mergedGarminLog?.sleepHours || undefined,
   };
 
   const nextGear = (target.gear || []).map((g) => {
@@ -157,9 +184,16 @@ export function buildAthleteCheckinMutation(target, payload) {
     hooper: submittedHooper,
   });
 
-  // v6.0 每日一次回報：同一天再次送出視為覆寫更新，不重複疊加訓練負荷
+  // v6.0 每日一次回報：同一天再次送出或合併 Garmin 紀錄視為覆寫更新，不重複疊加訓練負荷
   const remainingLogs = prevLogs.filter(
-    (l) => !(l && (l.id === newLog.id || l.externalId === dailyId || (l.source === 'Manual' && l.date === logDate)))
+    (l) =>
+      !(
+        l &&
+        (l.id === newLog.id ||
+          (mergedGarminLog && l.id === mergedGarminLog.id) ||
+          l.externalId === dailyId ||
+          (l.source === 'Manual' && l.date === logDate))
+      )
   );
 
   const normalized = normalizeAthleteTelemetry({

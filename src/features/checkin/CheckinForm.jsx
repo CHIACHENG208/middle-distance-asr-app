@@ -22,6 +22,7 @@ import {
 } from './checkinModel';
 import TrainingSection from './sections/TrainingSection';
 import HooperSection from './sections/HooperSection';
+import PreAnsweredSection from './sections/PreAnsweredSection';
 import PainSection from './sections/PainSection';
 import ExternalLoadSection from './sections/ExternalLoadSection';
 import ExtrasSection from './sections/ExtrasSection';
@@ -48,26 +49,48 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
     () => (athlete?.trainingLog || []).find((l) => l && l.source === 'Manual' && l.date === todayIso) || null,
     [athlete?.trainingLog, todayIso]
   );
+  const todayGarminLog = useMemo(
+    () =>
+      (athlete?.trainingLog || []).find(
+        (l) => l && l.source !== 'Manual' && l.date === todayIso && (Number(l.durationMin) > 0 || Number(l.distanceKm) > 0)
+      ) || null,
+    [athlete?.trainingLog, todayIso]
+  );
 
   const [rawDraft, setDraft] = useState(() => {
     const base = createDraft({ athlete, today: todayIso });
-    if (!existingTodayLog) return base;
-    return {
-      ...base,
-      durationMin: existingTodayLog.durationMin ? String(existingTodayLog.durationMin) : base.durationMin,
-      cr10: existingTodayLog.cr10 ?? base.cr10,
-      hooper: {
-        sleep: existingTodayLog.hooperSleep ?? athlete?.todayCheck?.sleep ?? base.hooper.sleep,
-        fatigue: existingTodayLog.hooperFatigue ?? athlete?.todayCheck?.fatigue ?? base.hooper.fatigue,
-        doms: existingTodayLog.doms ?? athlete?.todayCheck?.doms ?? base.hooper.doms,
-        stress: existingTodayLog.hooperStress ?? athlete?.todayCheck?.stress ?? base.hooper.stress,
-      },
-      hasPain: typeof athlete?.todayCheck?.hasPain === 'boolean' ? athlete.todayCheck.hasPain : false,
-      sleepHours: existingTodayLog.sleepHours ? String(existingTodayLog.sleepHours) : base.sleepHours,
-    };
+    if (existingTodayLog) {
+      return {
+        ...base,
+        durationMin: existingTodayLog.durationMin ? String(existingTodayLog.durationMin) : base.durationMin,
+        cr10: existingTodayLog.cr10 ?? base.cr10,
+        hooper: {
+          sleep: existingTodayLog.hooperSleep ?? athlete?.todayCheck?.sleep ?? base.hooper.sleep,
+          fatigue: existingTodayLog.hooperFatigue ?? athlete?.todayCheck?.fatigue ?? base.hooper.fatigue,
+          doms: existingTodayLog.doms ?? athlete?.todayCheck?.doms ?? base.hooper.doms,
+          stress: existingTodayLog.hooperStress ?? athlete?.todayCheck?.stress ?? base.hooper.stress,
+        },
+        hasPain: typeof athlete?.todayCheck?.hasPain === 'boolean' ? athlete.todayCheck.hasPain : false,
+        sleepHours: existingTodayLog.sleepHours ? String(existingTodayLog.sleepHours) : base.sleepHours,
+      };
+    }
+    if (todayGarminLog) {
+      return {
+        ...base,
+        durationMin: todayGarminLog.durationMin ? String(Math.round(Number(todayGarminLog.durationMin))) : base.durationMin,
+        distanceKm: todayGarminLog.distanceKm ? String(todayGarminLog.distanceKm) : base.distanceKm,
+        cr10: todayGarminLog.cr10 ?? base.cr10,
+      };
+    }
+    return base;
   });
+  const isPreAnswered = Boolean(
+    athlete?.todayCheck?.timing === 'pre' &&
+      athlete?.todayCheck?.date === (rawDraft.date || todayIso)
+  );
   const draft = useMemo(() => withPreAnswers(rawDraft, athlete?.todayCheck), [rawDraft, athlete?.todayCheck]);
   const isUpdatingToday = Boolean(existingTodayLog && draft.date === todayIso);
+  const isMergingGarmin = Boolean(!existingTodayLog && todayGarminLog && draft.date === todayIso);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -145,6 +168,7 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
       window.__MDJH_FORM_DIRTY__ = false;
       await submitAthleteCheckin(athlete.id, {
         ...buildPayload({ draft, groupId, shoeChoices, external }),
+        ...(isMergingGarmin && todayGarminLog?.id ? { mergeGarminLogId: todayGarminLog.id } : {}),
         sessionResult: buildSessionResult(sessionPlans, draft),
       });
       // G1：回到今日頁時顯示「回報後得到什麼」的即時回饋
@@ -163,6 +187,12 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           今日已完成回報 ✓ — 您現在修改並送出會直接更新今天的同一筆紀錄，不會重複計算負荷。
         </div>
       )}
+      {isMergingGarmin && todayGarminLog && (
+        <div className="rounded-xs border border-turf/40 bg-turf-tint px-3.5 py-2.5 text-xs font-bold text-turf">
+          已偵測今日手錶紀錄（{Math.round(Number(todayGarminLog.durationMin) || 0)} 分
+          {todayGarminLog.distanceKm ? ` · ${todayGarminLog.distanceKm} km` : ''}），已自動帶入並將體感合併至同一筆紀錄，不會重複加倍計算。
+        </div>
+      )}
 
       {/* 家長同意書未登錄時整區鎖定，包含所有輸入欄位 */}
       <fieldset disabled={locked} className="min-w-0 space-y-6">
@@ -174,7 +204,11 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           plannedMinutes={plannedExternalRef?.plannedMinutes || 0}
         />
         <SessionResultSection plans={sessionPlans} draft={draft} patch={patch} />
-        <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
+        {isPreAnswered ? (
+          <PreAnsweredSection hooper={draft.hooper} />
+        ) : (
+          <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
+        )}
         <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
 
         <details className="rounded-xs border border-line bg-paper p-3 text-xs">
