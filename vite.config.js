@@ -52,6 +52,8 @@ export default defineConfig({
       workbox: {
         importScripts: ['/sw-push.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // Excel 匯入套件（~424 kB）僅教練操作時按需載入，不強制塞進選手手機 PWA 預快取
+        globIgnores: ['**/vendor-xlsx-*.js'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

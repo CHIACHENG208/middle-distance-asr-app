@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { decryptSecret, encryptSecret, hmacDerive } from '../../../netlify/functions/_lib/cryptoBox.mjs';
 import { assertCanAccessAthlete, verifyCaller } from '../../../netlify/functions/_lib/verifyCaller.mjs';
 import { isStrongCoachPassword } from '../../../netlify/functions/auth-coach.mjs';
-import { handler as manageCoachesHandler } from '../../../netlify/functions/manage-coaches.mjs';
-import { handler as athleteSecretsHandler } from '../../../netlify/functions/athlete-secrets.mjs';
-import { handler as athleteLifecycleHandler } from '../../../netlify/functions/athlete-lifecycle.mjs';
+import manageCoachesHandler from '../../../netlify/functions/manage-coaches.mjs';
+import athleteSecretsHandler from '../../../netlify/functions/athlete-secrets.mjs';
+import athleteLifecycleHandler from '../../../netlify/functions/athlete-lifecycle.mjs';
 import syncGarminHandler from '../../../netlify/functions/sync-garmin.mjs';
 import recalcPmcHandler from '../../../netlify/functions/recalc-pmc.mjs';
 import { appAthleteToDb, dbAthleteToApp, maskDisplayName } from '../../services/supabaseClient';
@@ -67,28 +67,21 @@ describe('MDJH v4.0 資安與法規合規完整驗收測試 (T-01 ~ T-12)', () =
   });
 
   it('3. 所有敏感後端 API 未帶 Bearer JWT 呼叫時一律攔截回傳 HTTP 401 (T-08)', async () => {
-    const unauthV1Event = {
-      httpMethod: 'POST',
-      headers: {},
-      body: JSON.stringify({ action: 'list', athleteId: '11111111-1111-4111-8111-111111111111' }),
-    };
-
-    const r1 = await manageCoachesHandler(unauthV1Event);
-    const r2 = await athleteSecretsHandler(unauthV1Event);
-    const r3 = await athleteLifecycleHandler(unauthV1Event);
-    expect(r1.statusCode).toBe(401);
-    expect(r2.statusCode).toBe(401);
-    expect(r3.statusCode).toBe(401);
-
     const makeUnauthReq = () =>
       new Request('https://chiachengtrainingplan.netlify.app/api/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ athleteId: '11111111-1111-4111-8111-111111111111' }),
+        body: JSON.stringify({ action: 'list', athleteId: '11111111-1111-4111-8111-111111111111' }),
       });
 
+    const r1 = await manageCoachesHandler(makeUnauthReq());
+    const r2 = await athleteSecretsHandler(makeUnauthReq());
+    const r3 = await athleteLifecycleHandler(makeUnauthReq());
     const r4 = await syncGarminHandler(makeUnauthReq());
     const r5 = await recalcPmcHandler(makeUnauthReq());
+    expect(r1.status).toBe(401);
+    expect(r2.status).toBe(401);
+    expect(r3.status).toBe(401);
     expect(r4.status).toBe(401);
     expect(r5.status).toBe(401);
 

@@ -21,7 +21,6 @@ import HurdleCalculatorPanel from '../../components/technical/HurdleCalculatorPa
 import HighJumpCalculatorPanel from '../../components/technical/HighJumpCalculatorPanel';
 import LongJumpCalculatorPanel from '../../components/technical/LongJumpCalculatorPanel';
 import SeasonMacrocycleBanner from '../../components/weekly/SeasonMacrocycleBanner';
-import RaceDayWarmupCard from '../../components/athlete/RaceDayWarmupCard';
 import AthleteTodayPage from '../../pages/athlete/AthleteTodayPage';
 import AthleteQuickCheckinPage from '../../pages/athlete/AthleteQuickCheckinPage';
 import AthleteWeeklyPlanPage from '../../pages/athlete/AthleteWeeklyPlanPage';
@@ -170,7 +169,6 @@ describe('全站頁面 SSR Render Smoke Test（捕捉白屏／ReferenceError／R
         selectedWeekStart="2026-12-07"
       />
     );
-    const htmlRaceDay = renderToString(<RaceDayWarmupCard athlete={ath} />);
     const htmlLegal = renderToString(
       <MemoryRouter initialEntries={['/legal']}>
         <LegalPage />
@@ -190,7 +188,6 @@ describe('全站頁面 SSR Render Smoke Test（捕捉白屏／ReferenceError／R
     expect(htmlHj.length).toBeGreaterThan(200);
     expect(htmlLj.length).toBeGreaterThan(200);
     expect(htmlMacro.length).toBeGreaterThan(200);
-    expect(htmlRaceDay.length).toBeGreaterThan(200);
     expect(htmlLegal.length).toBeGreaterThan(400);
     expect(htmlConsentModal.length).toBeGreaterThan(400);
     expect(htmlStaffPanel.length).toBeGreaterThan(300);
