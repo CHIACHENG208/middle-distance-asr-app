@@ -56,6 +56,7 @@ html.dark {
   color-scheme: dark;
 }
 
+html[data-theme='stadium'],
 [data-theme='stadium'] {
   /* Stadium — 比賽日沉浸式夜場體育館（於 /athlete/race 自動啟用） */
   --bg-paper: 9 10 13;          /* #090A0D */
@@ -80,6 +81,114 @@ html.dark {
 
   --bd-line: 43 47 58;          /* #2B2F3A */
   --bd-strong: 229 226 218;     /* #E5E2DA */
+  color-scheme: dark;
+}
+
+html[data-theme='olympic'] {
+  /* Olympic — 奧運藍跑道（淺色） */
+  --bg-paper: 242 246 250;      /* #F2F6FA */
+  --bg-surface: 255 255 255;    /* #FFFFFF */
+  --bg-subtle: 228 236 245;     /* #E4ECF5 */
+  --bg-ink: 16 32 56;           /* #102038 */
+  --bg-track: 22 78 150;        /* #164E96 */
+  --bg-track-dark: 15 58 115;   /* #0F3A73 */
+  --bg-track-tint: 232 241 252; /* #E8F1FC */
+  --bg-turf: 20 102 69;         /* #146645 */
+  --bg-turf-tint: 230 245 238;  /* #E6F5EE */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 253 243 227;  /* #FDF3E3 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 14 28 48;           /* #0E1C30 */
+  --fg-muted: 74 89 110;        /* #4A596E */
+  --fg-track: 22 78 150;        /* #164E96 */
+  --fg-turf: 20 102 69;         /* #146645 */
+  --fg-sand: 154 69 6;          /* #9A4506 */
+  --fg-split: 245 158 11;       /* #F59E0B */
+
+  --bd-line: 207 220 235;       /* #CFDCEB */
+  --bd-strong: 16 32 56;        /* #102038 */
+  color-scheme: light;
+}
+
+html[data-theme='forest'] {
+  /* Forest — 森林越野（淺色） */
+  --bg-paper: 242 245 240;      /* #F2F5F0 */
+  --bg-surface: 255 255 255;    /* #FFFFFF */
+  --bg-subtle: 227 234 224;     /* #E3EAE0 */
+  --bg-ink: 19 36 27;           /* #13241B */
+  --bg-track: 27 94 58;         /* #1B5E3A */
+  --bg-track-dark: 19 70 43;    /* #13462B */
+  --bg-track-tint: 230 243 236; /* #E6F3EC */
+  --bg-turf: 30 102 65;         /* #1E6641 */
+  --bg-turf-tint: 232 245 237;  /* #E8F5ED */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 253 243 227;  /* #FDF3E3 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 17 33 24;           /* #112118 */
+  --fg-muted: 75 91 81;         /* #4B5B51 */
+  --fg-track: 27 94 58;         /* #1B5E3A */
+  --fg-turf: 30 102 65;         /* #1E6641 */
+  --fg-sand: 154 69 6;          /* #9A4506 */
+  --fg-split: 245 158 11;       /* #F59E0B */
+
+  --bd-line: 208 219 201;       /* #D0DBC9 */
+  --bd-strong: 19 36 27;        /* #13241B */
+  color-scheme: light;
+}
+
+html[data-theme='sunrise'] {
+  /* Sunrise — 晨操暖杏（淺色） */
+  --bg-paper: 250 245 236;      /* #FAF5EC */
+  --bg-surface: 255 255 255;    /* #FFFFFF */
+  --bg-subtle: 240 230 214;     /* #F0E6D6 */
+  --bg-ink: 31 24 18;           /* #1F1812 */
+  --bg-track: 166 61 18;        /* #A63D12 */
+  --bg-track-dark: 130 45 11;   /* #822D0B */
+  --bg-track-tint: 253 240 232; /* #FDF0E8 */
+  --bg-turf: 31 99 66;          /* #1F6342 */
+  --bg-turf-tint: 234 245 238;  /* #EAF5EE */
+  --bg-sand: 143 72 5;          /* #8F4805 */
+  --bg-sand-tint: 252 242 224;  /* #FCF2E0 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 29 22 16;           /* #1D1610 */
+  --fg-muted: 92 80 68;         /* #5C5044 */
+  --fg-track: 166 61 18;        /* #A63D12 */
+  --fg-turf: 31 99 66;          /* #1F6342 */
+  --fg-sand: 143 72 5;          /* #8F4805 */
+  --fg-split: 245 158 11;       /* #F59E0B */
+
+  --bd-line: 226 213 193;       /* #E2D5C1 */
+  --bd-strong: 31 24 18;        /* #1F1812 */
+  color-scheme: light;
+}
+
+html[data-theme='midnight'] {
+  /* Midnight — 午夜藍場館（深色） */
+  --bg-paper: 10 17 29;         /* #0A111D */
+  --bg-surface: 18 28 45;       /* #121C2D */
+  --bg-subtle: 27 40 64;        /* #1B2840 */
+  --bg-ink: 30 45 71;           /* #1E2D47 */
+  --bg-track: 29 86 168;        /* #1D56A8 */
+  --bg-track-dark: 21 65 130;   /* #154182 */
+  --bg-track-tint: 20 38 66;    /* #142642 */
+  --bg-turf: 22 101 62;         /* #16653E */
+  --bg-turf-tint: 15 42 30;     /* #0F2A1E */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 46 33 13;     /* #2E210D */
+  --c-split: 251 191 36;        /* #FBBF24 */
+
+  --fg-ink: 243 246 250;        /* #F3F6FA */
+  --fg-muted: 168 181 200;      /* #A8B5C8 */
+  --fg-track: 120 183 255;      /* #78B7FF */
+  --fg-turf: 74 222 128;        /* #4ADE80 */
+  --fg-sand: 251 191 36;        /* #FBBF24 */
+  --fg-split: 251 191 36;       /* #FBBF24 */
+
+  --bd-line: 42 59 87;          /* #2A3B57 */
+  --bd-strong: 212 223 238;     /* #D4DFEE */
   color-scheme: dark;
 }
 

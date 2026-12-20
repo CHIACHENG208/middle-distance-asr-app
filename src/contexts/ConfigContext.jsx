@@ -11,6 +11,7 @@ import {
 import { usePwaInstall } from '../utils/usePwaInstall';
 import { mergeAppConfigPartial } from '../utils/appConfigMerge';
 import { setCloudWriteNotifier } from '../services/cloudWriteMonitor';
+import { isDarkTheme, isValidThemeId } from '../theme/themePalettes';
 
 const THEME_STORAGE_KEY = 'asr_theme_mode_v1';
 
@@ -21,13 +22,28 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
   const [cloudStatus, setCloudStatus] = useState(isSupabaseConfigured ? 'loading' : 'offline');
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [readiness, setReadiness] = useState('normal');
-  const [darkMode, setDarkMode] = useState(() => {
+  const [themeId, setThemeIdState] = useState(() => {
     try {
-      return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return isValidThemeId(saved) ? saved : 'light';
     } catch {
-      return false;
+      return 'light';
     }
   });
+  const darkMode = isDarkTheme(themeId);
+  const setThemeId = useCallback((nextId) => {
+    setThemeIdState((prev) => {
+      const resolved = typeof nextId === 'function' ? nextId(prev) : nextId;
+      return isValidThemeId(resolved) ? resolved : 'light';
+    });
+  }, []);
+  const setDarkMode = useCallback((nextVal) => {
+    setThemeIdState((prev) => {
+      const wantDark = typeof nextVal === 'function' ? nextVal(isDarkTheme(prev)) : Boolean(nextVal);
+      if (wantDark) return isDarkTheme(prev) ? prev : 'dark';
+      return isDarkTheme(prev) ? 'light' : prev;
+    });
+  }, []);
 
   const [layoutStudioOpen, setLayoutStudioOpen] = useState(false);
   const [athleteModalState, setAthleteModalState] = useState({ open: false, athlete: null });
@@ -69,13 +85,14 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
   }, [siteTitle]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
+    document.documentElement.classList.toggle('dark', isDarkTheme(themeId));
+    document.documentElement.setAttribute('data-theme', themeId);
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, darkMode ? 'dark' : 'light');
+      window.localStorage.setItem(THEME_STORAGE_KEY, themeId);
     } catch {
       // ignore storage errors
     }
-  }, [darkMode]);
+  }, [themeId]);
 
   const updateAppConfig = useCallback(
     async (nextPartialOrKey, optionsOrValue = {}) => {
@@ -192,6 +209,8 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
     siteTitle,
     readiness,
     setReadiness,
+    themeId,
+    setThemeId,
     darkMode,
     setDarkMode,
     isSupabaseConfigured,

@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Moon, Smartphone, Sun, Trash2 } from 'lucide-react';
+import { LogOut, Smartphone, Trash2 } from 'lucide-react';
 import { useApp } from '../../../contexts/AppContext';
 import FontScalePicker from '../../../components/common/FontScalePicker';
+import ThemePicker from '../../../components/common/ThemePicker';
 
-// 側欄底部工具：垃圾桶、預覽選手端、文字大小、深淺色、安裝捷徑、登出
+// 側欄底部工具：垃圾桶、預覽選手端、文字大小、多主題配色、安裝捷徑、登出
 export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate }) {
-  const { trashCount, setTrashDrawerOpen, darkMode, setDarkMode, handleInstallClick, logout, appConfig } = useApp();
+  const { trashCount, setTrashDrawerOpen, handleInstallClick, logout, appConfig } = useApp();
   const navigate = useNavigate();
   return (
         <div
@@ -54,18 +55,7 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
 
           <div className={`grid ${collapsedView ? 'grid-cols-1' : 'grid-cols-4'} gap-1`}>
             <FontScalePicker side="coach" fontScaleConfig={appConfig?.font_scale} placement="up" align="left" className="h-8" />
-            <button
-              type="button"
-              onClick={() => setDarkMode((v) => !v)}
-              className="h-8 rounded-xs bg-white/10 hover:bg-white/20 text-white/80 flex items-center justify-center"
-              title={darkMode ? '切換淺色主題' : '切換深色主題'}
-            >
-              {darkMode ? (
-                <Sun className="w-3.5 h-3.5 text-split" />
-              ) : (
-                <Moon className="w-3.5 h-3.5" />
-              )}
-            </button>
+            <ThemePicker placement="up" align="left" className="w-full h-8" />
             {!collapsedView && (
               <button
                 type="button"

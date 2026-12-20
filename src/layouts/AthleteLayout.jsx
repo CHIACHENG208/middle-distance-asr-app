@@ -21,6 +21,7 @@ import { useApp } from '../contexts/AppContext';
 import { useCopy } from '../features/site-copy/useCopy';
 import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
 import FontScalePicker from '../components/common/FontScalePicker';
+import ThemePicker from '../components/common/ThemePicker';
 import OfflineSyncBar from '../components/common/OfflineSyncBar';
 import { filterCompetitionsForScope } from '../features/periodization/customPeriodBlocks';
 import { useFontScale } from '../theme/useFontScale';
@@ -147,19 +148,7 @@ export default function AthleteLayout() {
                 <HelpCircle className="w-4 h-4 text-white/85" />
               </Link>
               <FontScalePicker side="athlete" fontScaleConfig={appConfig?.font_scale} className="w-9 h-9" />
-              <button
-                type="button"
-                onClick={() => setDarkMode((v) => !v)}
-                className="w-9 h-9 min-h-[36px] rounded-xs bg-white/10 hover:bg-white/20 flex items-center justify-center"
-                title="切換深色／淺色外觀"
-                aria-label="切換深色或淺色外觀"
-              >
-                {darkMode ? (
-                  <Sun className="w-4 h-4 text-split" />
-                ) : (
-                  <Moon className="w-4 h-4 text-white/85" />
-                )}
-              </button>
+              <ThemePicker placement="down" align="right" className="w-9 h-9 min-h-[36px]" />
               <button
                 type="button"
                 onClick={() => {

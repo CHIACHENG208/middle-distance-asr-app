@@ -1,0 +1,118 @@
+import { useEffect, useRef, useState } from 'react';
+import { Check, Moon, Palette, Sun } from 'lucide-react';
+import { useApp } from '../../contexts/AppContext';
+import { THEME_OPTIONS, THEME_PALETTES } from '../../theme/themePalettes';
+
+/**
+ * 多主題配色選擇器（保留原版紅土紀錄紙與夜跑暗色，並提供多款高對比運動主題即時切換）
+ */
+export default function ThemePicker({ placement = 'down', align = 'right', className = '' }) {
+  const { themeId, setThemeId } = useApp();
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const currentMeta = THEME_OPTIONS.find((t) => t.id === themeId) || THEME_OPTIONS[0];
+  const posCls =
+    placement === 'up'
+      ? `bottom-full mb-2 ${align === 'left' ? 'left-0' : 'right-0'}`
+      : `top-full mt-2 ${align === 'left' ? 'left-0' : 'right-0'}`;
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={`rounded-xs bg-white/10 hover:bg-white/20 text-white/85 flex items-center justify-center ${className}`}
+        title={`切換配色主題（目前：${currentMeta.label}）`}
+        aria-label={`切換配色主題，目前為 ${currentMeta.label}`}
+        aria-expanded={open}
+      >
+        <Palette className="w-4 h-4 text-split" />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label="選擇配色主題"
+          className={`absolute ${posCls} z-[85] w-64 rounded-xs border-2 border-ink bg-surface p-2 text-xs text-ink shadow-xl`}
+        >
+          <div className="mb-1.5 flex items-center justify-between border-b border-line px-1.5 pb-1.5">
+            <span className="font-extrabold text-ink">介面配色主題</span>
+            <span className="font-mono text-[0.625rem] text-muted">{THEME_OPTIONS.length} 款可選</span>
+          </div>
+
+          <div className="space-y-1">
+            {THEME_OPTIONS.map((opt) => {
+              const pal = THEME_PALETTES[opt.id];
+              const active = opt.id === themeId;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setThemeId(opt.id);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between gap-2 rounded-xs border px-2 py-1.5 text-left transition ${
+                    active
+                      ? 'border-track bg-track-tint text-ink'
+                      : 'border-transparent bg-paper hover:border-line hover:bg-subtle text-ink'
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex shrink-0 items-center gap-0.5 rounded-xs border border-line/70 bg-surface p-0.5">
+                      <span
+                        className="h-3.5 w-3.5 rounded-xs"
+                        style={{ backgroundColor: pal.bg.paper }}
+                      />
+                      <span
+                        className="h-3.5 w-3.5 rounded-xs"
+                        style={{ backgroundColor: pal.bg.track }}
+                      />
+                      <span
+                        className="h-3.5 w-3.5 rounded-xs"
+                        style={{ backgroundColor: pal.bg.turf }}
+                      />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1 font-bold text-ink">
+                        <span className="truncate">{opt.label}</span>
+                        {opt.isDark ? (
+                          <Moon className="h-3 w-3 shrink-0 text-muted" />
+                        ) : (
+                          <Sun className="h-3 w-3 shrink-0 text-muted" />
+                        )}
+                      </div>
+                      <div className="truncate text-[0.625rem] text-muted">{opt.desc}</div>
+                    </div>
+                  </div>
+                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-track" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
