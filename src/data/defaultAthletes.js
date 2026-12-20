@@ -20,25 +20,27 @@ export const PRESET_EVENTS = [
 ];
 
 /**
- * 明德國中現役 5 位中長跑選手真實基礎資料（已移除所有系統示範訓練紀錄、裝備與虛擬生理預設值）
+ * 示範用的 5 位虛構選手（姓名、成績、身高體重全部是假的）。
+ * 真實選手資料只存在 Supabase，教練登入後才會讀取；不要把真實學生資料寫進這個檔案，
+ * 因為這裡的內容會被打包進網站程式檔，任何人不用登入都看得到。
  */
 export const DEFAULT_ATHLETES = [
   {
-    id: 'mdjh-huang-zicheng',
-    name: '林承翰',
+    id: 'demo-athlete-1',
+    name: '範例選手A',
     groupId: 'distance',
     grade: '國二',
     sex: 'male',
     age: 14,
-    heightCm: 168,
-    weightKg: 54,
+    heightCm: 165,
+    weightKg: 52,
     rhrBaseline: 52,
     hrMaxMeasured: null, // Tanaka 推估 198 bpm
     cpWatts: 0,
     mainEvent: '1500m',
     profileOverride: 'auto',
     masMethod: '3000m',
-    masValue: 679.04, // 11:19.04
+    masValue: 690.0, // 11:30.00
     mssMethod: '30m_fly',
     mssValue: 3.8,
     mssStatus: 'estimated',
@@ -47,11 +49,11 @@ export const DEFAULT_ATHLETES = [
     target1500Sec: 285.0, // 4:45
     vdotRef: 53,
     personalBests: [
-      { id: 'pb-hzc-800', event: '800m', mark: '2:40.15' },
-      { id: 'pb-hzc-1500', event: '1500m', mark: '4:50' },
-      { id: 'pb-hzc-3000', event: '3000m', mark: '11:19.04' },
+      { id: 'pb-demo1-800', event: '800m', mark: '2:35.00' },
+      { id: 'pb-demo1-1500', event: '1500m', mark: '4:55' },
+      { id: 'pb-demo1-3000', event: '3000m', mark: '11:30.00' },
     ],
-    notes: '1500m 表現優異，耐力優於爆發力。',
+    notes: '示範資料（虛構）：1500m 主項，耐力型。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
     hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },
@@ -84,21 +86,21 @@ export const DEFAULT_ATHLETES = [
     trainingLog: [],
   },
   {
-    id: 'mdjh-he-zihao',
-    name: '陳柏宇',
+    id: 'demo-athlete-2',
+    name: '範例選手B',
     groupId: 'distance',
     grade: '國二',
     sex: 'male',
     age: 14,
-    heightCm: 170,
-    weightKg: 55,
+    heightCm: 167,
+    weightKg: 53,
     rhrBaseline: 50,
     hrMaxMeasured: null,
     cpWatts: 0,
     mainEvent: '1500m',
     profileOverride: 'auto',
     masMethod: '3000m',
-    masValue: 714.21, // 11:54.21
+    masValue: 720.0, // 12:00.00
     mssMethod: '30m_fly',
     mssValue: 3.8,
     mssStatus: 'estimated',
@@ -107,11 +109,11 @@ export const DEFAULT_ATHLETES = [
     target1500Sec: 285.0, // 4:45
     vdotRef: 56,
     personalBests: [
-      { id: 'pb-hzh-1500', event: '1500m', mark: '4:50' },
-      { id: 'pb-hzh-3000', event: '3000m', mark: '11:54.21' },
-      { id: 'pb-hzh-2000sc', event: '2000m障礙', mark: '7:24.80' },
+      { id: 'pb-demo2-1500', event: '1500m', mark: '5:00' },
+      { id: 'pb-demo2-3000', event: '3000m', mark: '12:00.00' },
+      { id: 'pb-demo2-2000sc', event: '2000m障礙', mark: '7:40.00' },
     ],
-    notes: '具備極佳的障礙跑潛力，1500m 是全隊最快。',
+    notes: '示範資料（虛構）：兼項 2000m 障礙。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
     hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },
@@ -144,21 +146,21 @@ export const DEFAULT_ATHLETES = [
     trainingLog: [],
   },
   {
-    id: 'mdjh-huang-yirui',
-    name: '張庭睿',
+    id: 'demo-athlete-3',
+    name: '範例選手C',
     groupId: 'distance',
     grade: '國二',
     sex: 'male',
     age: 14,
-    heightCm: 166,
-    weightKg: 53,
+    heightCm: 163,
+    weightKg: 50,
     rhrBaseline: 53,
     hrMaxMeasured: null,
     cpWatts: 0,
     mainEvent: '1500m',
     profileOverride: 'auto',
     masMethod: '3000m',
-    masValue: 706.76, // 11:46.76
+    masValue: 710.0, // 11:50.00
     mssMethod: '30m_fly',
     mssValue: 3.8,
     mssStatus: 'estimated',
@@ -167,10 +169,10 @@ export const DEFAULT_ATHLETES = [
     target1500Sec: 300.0, // 5:00
     vdotRef: 53,
     personalBests: [
-      { id: 'pb-hyr-1500', event: '1500m', mark: '5:08' },
-      { id: 'pb-hyr-3000', event: '3000m', mark: '11:46.76' },
+      { id: 'pb-demo3-1500', event: '1500m', mark: '5:05' },
+      { id: 'pb-demo3-3000', event: '3000m', mark: '11:50.00' },
     ],
-    notes: '有氧基礎穩健，3000m 與 1500m 節奏穩定。',
+    notes: '示範資料（虛構）：有氧型，配速穩定。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
     hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },
@@ -203,21 +205,21 @@ export const DEFAULT_ATHLETES = [
     trainingLog: [],
   },
   {
-    id: 'mdjh-cai-xingyan',
-    name: '王品妍',
+    id: 'demo-athlete-4',
+    name: '範例選手D',
     groupId: 'distance',
     grade: '國二',
     sex: 'female',
     age: 14,
-    heightCm: 159,
-    weightKg: 46,
+    heightCm: 158,
+    weightKg: 47,
     rhrBaseline: 54,
     hrMaxMeasured: null,
     cpWatts: 0,
     mainEvent: '1500m',
     profileOverride: 'auto',
     masMethod: '3000m',
-    masValue: 721.54, // 12:01.54
+    masValue: 730.0, // 12:10.00
     mssMethod: '30m_fly',
     mssValue: 4.2,
     mssStatus: 'estimated',
@@ -226,10 +228,10 @@ export const DEFAULT_ATHLETES = [
     target1500Sec: 320.0, // 5:20
     vdotRef: 46,
     personalBests: [
-      { id: 'pb-cxy-1500', event: '1500m', mark: '5:30.36' },
-      { id: 'pb-cxy-3000', event: '3000m', mark: '12:01.54' },
+      { id: 'pb-demo4-1500', event: '1500m', mark: '5:25' },
+      { id: 'pb-demo4-3000', event: '3000m', mark: '12:10.00' },
     ],
-    notes: '速度與耐力均衡，是典型的長跑型選手。',
+    notes: '示範資料（虛構）：速度與耐力均衡。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
     hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },
@@ -262,21 +264,21 @@ export const DEFAULT_ATHLETES = [
     trainingLog: [],
   },
   {
-    id: 'mdjh-yan-yujie',
-    name: '周芷晴',
+    id: 'demo-athlete-5',
+    name: '範例選手E',
     groupId: 'distance',
     grade: '國一',
     sex: 'female',
     age: 13,
-    heightCm: 156,
-    weightKg: 43,
+    heightCm: 155,
+    weightKg: 44,
     rhrBaseline: 55,
     hrMaxMeasured: null, // Tanaka 推估 199 bpm
     cpWatts: 0,
     mainEvent: '1500m',
     profileOverride: 'auto',
     masMethod: '3000m',
-    masValue: 736.65, // 12:16.65
+    masValue: 750.0, // 12:30.00
     mssMethod: '30m_fly',
     mssValue: 4.2,
     mssStatus: 'estimated',
@@ -285,11 +287,11 @@ export const DEFAULT_ATHLETES = [
     target1500Sec: 330.0, // 5:30
     vdotRef: 50,
     personalBests: [
-      { id: 'pb-yyj-800', event: '800m', mark: '2:38' },
-      { id: 'pb-yyj-1500', event: '1500m', mark: '5:40' },
-      { id: 'pb-yyj-3000', event: '3000m', mark: '12:16.65' },
+      { id: 'pb-demo5-800', event: '800m', mark: '2:45' },
+      { id: 'pb-demo5-1500', event: '1500m', mark: '5:45' },
+      { id: 'pb-demo5-3000', event: '3000m', mark: '12:30.00' },
     ],
-    notes: '作為國一新生，有氧基礎深厚，具長期發展潛力。',
+    notes: '示範資料（虛構）：國一新生。',
     sleep: { score: null, hours: null },
     environment: { tempC: 22.0, humidityPct: 68 },
     hrv: { mean60: null, sd60: null, todayRmssd: null, todayRhr: null },

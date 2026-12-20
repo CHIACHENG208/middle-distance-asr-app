@@ -90,7 +90,7 @@ export function useTeamBackup({
   );
 
   const handleResetDefaults = useCallback(() => {
-    if (!window.confirm('確定要還原明德國中選手名單與內建標準課表（不含任何示範假紀錄）嗎？')) {
+    if (!window.confirm('確定要還原成示範選手（虛構的 5 人）與內建標準課表嗎？目前的選手名單會被取代。')) {
       return;
     }
     setAthletes(DEFAULT_ATHLETES.map(normalizeAthleteTelemetry));
@@ -101,7 +101,7 @@ export function useTeamBackup({
     setAppConfig(normalizeAppConfig(DEFAULT_APP_CONFIG));
     setCompletedSessions({});
     setReadiness('normal');
-    showToast('已還原乾淨預設資料（已排除所有系統示範假資料）');
+    showToast('已還原為示範選手與內建標準課表');
   }, [
     setAthletes,
     setWorkouts,

@@ -179,23 +179,23 @@ describe('v6.0 自訂週期區塊引擎、雙高峰銜接與 B 級賽避峰規�
 
   it('接力 4 棒彙整：選手端全隊榜與教練端年度紀錄皆將 4 位隊員合併為 1 組完整顯示', () => {
     const relayRows = [
-      { athleteKey: 'a1', maskedName: '謝沛涵', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: false },
-      { athleteKey: 'a2', maskedName: '葉映彤', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: true },
-      { athleteKey: 'a3', maskedName: '潘惟恩', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: false },
-      { athleteKey: 'a4', maskedName: '高云臻', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: false },
+      { athleteKey: 'a1', maskedName: '陳小美', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: false },
+      { athleteKey: 'a2', maskedName: '林小芳', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: true },
+      { athleteKey: 'a3', maskedName: '李小華', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: false },
+      { athleteKey: 'a4', maskedName: '王小玲', sex: 'female', groupId: 'sprint', event: '4x100m接力', mark: '50.05', markDate: '2026-11-10', isMe: false },
     ];
     const boards = buildLeaderboards(relayRows);
     expect(boards).toHaveLength(1);
     expect(boards[0].isRelay).toBe(true);
     expect(boards[0].entries).toHaveLength(1);
-    expect(boards[0].entries[0].relayMembers).toEqual(['謝沛涵', '葉映彤', '潘惟恩', '高云臻']);
+    expect(boards[0].entries[0].relayMembers).toEqual(['陳小美', '林小芳', '李小華', '王小玲']);
     expect(boards[0].entries[0].isMe).toBe(true);
 
     // 教練端年度紀錄：即使由 notes 帶入接力隊員，也應直接輸出 4 人名單
     const coachBoard = buildAnnualRecordsBoard({
       sex: 'female',
       year: 'all',
-      athletes: [{ id: 'a1', name: '謝沛涵', sex: 'female', groupId: 'sprint' }],
+      athletes: [{ id: 'a1', name: '陳小美', sex: 'female', groupId: 'sprint' }],
       results: [
         {
           id: 'r1',
@@ -205,13 +205,13 @@ describe('v6.0 自訂週期區塊引擎、雙高峰銜接與 B 級賽避峰規�
           mark_value: 50.05,
           meet_date: '2026-11-10',
           meet_name: '中正盃',
-          notes: '接力隊員：謝沛涵、葉映彤、潘惟恩、高云臻',
+          notes: '接力隊員：陳小美、林小芳、李小華、王小玲',
         },
       ],
     });
     const sec = coachBoard.sections.find((s) => s.event === '4x100m接力');
     expect(sec.isRelay).toBe(true);
     expect(sec.entries).toHaveLength(1);
-    expect(sec.entries[0].relayMembers).toEqual(['謝沛涵', '葉映彤', '潘惟恩', '高云臻']);
+    expect(sec.entries[0].relayMembers).toEqual(['陳小美', '林小芳', '李小華', '王小玲']);
   });
 });

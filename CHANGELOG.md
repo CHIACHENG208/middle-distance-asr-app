@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-20｜v6.2.1 學生個資移出前端程式碼
+
+- `src/data/defaultAthletes.js` 改成 5 位虛構示範選手（id `demo-athlete-1`～`5`，姓名、成績、身高體重皆為假資料）；真實選手只存在 Supabase，教練登入後才讀取。
+- 成績單貼上的範例改為虛構的 `src/data/sampleMeetResults.js`（原 `presetMeetResults.js` 的真實成績單已移除），按鈕改名「帶入範例格式（假資料）」。
+- `supabase/schema.sql` 移除預先匯入真實選手的段落；CHANGELOG 舊紀錄中的真實姓名一併拿掉。
+- 已在雲端或本機存檔的選手資料不受影響（只有全新、沒有任何存檔時才會看到示範選手）。
+
+---
+
 ## 2026-12-20｜v6.2 重訓與體能規範（CSCS）、測驗日流程、重訓處方與 1RM
 
 規範來源：教練依 NSCA《肌力與體能訓練》第四版整理的規範（以下稱 CSCS 規範）；和 ACSM 2026 研究不同時照 CSCS，研究的說法另外列出。畫面上每段都標出處。
@@ -577,7 +586,7 @@
   - `AnalyticsKpiRow.jsx`、`WeeklyVolumeTrendChart.jsx`、`IntensityBreakdownCard.jsx`：依選手組別自動切換視角——中長跑組看週跑量 (km) 與三區比重；跳部／短跑組改以週總 sRPE 負荷 (AU)、高神經負荷日數 (High CNS) 與 7 大跳部專項目標佔比呈現。
 - **全隊 47 名學生雲端建檔與快速分組工具**：
   - 依明德國中最新名冊於 Supabase `athletes` 表完成 47 名學生建檔（七年級／國一 14 人、八年級／國二 18 人、九年級／國三 15 人；連同既有 2 名公開組共 49 人）。
-  - 既有 5 名隊員保留完整 UUID、Garmin 金鑰、58 天 HRV 與既有課表紀錄，補齊班級座號與出生年月日，並將「蔡幸研→蔡幸妍」、「黃子橙→黃子澄」依正式名冊正名不重複建檔。
+  - 既有 5 名隊員保留完整 UUID、Garmin 金鑰、58 天 HRV 與既有課表紀錄，補齊班級座號與出生年月日，並依正式名冊更正 2 位選手姓名，不重複建檔。
   - 升級 `src/pages/coach/TeamOverviewPage.jsx`：新增班級座號徽章、年級快篩（國一／國二／國三／公開）及列表內「一鍵調整所屬組別」下拉選單，方便教練快速將全隊分組並即時寫回雲端。
 - **驗證與部署**：新增 `src/engine/__tests__/sprint3JumpAnalytics.test.js`，全站 9 支測試檔 51 項測試全數通過；Deploy ID `6b1645ef7c485a809d2ff20d` 部署至正式站。
 
