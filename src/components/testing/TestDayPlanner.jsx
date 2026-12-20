@@ -146,8 +146,8 @@ export default function TestDayPlanner() {
               </div>
               <p>{rsiValue != null ? <>RSI = <strong className="font-mono text-track">{rsiValue}</strong></> : <span className="text-muted">RSI = 跳躍高度（公尺）÷ 觸地時間（秒）</span>}</p>
             </div>
-            <p className="text-[0.625rem] text-muted">國中生不一定要測 1RM，可以用 5RM、10RM 推估，或用垂直跳、立定跳遠、握力追蹤。</p>
-            <p className="text-[0.625rem] text-muted">出處：教練規範（CSCS 第四版第 7、12、13 章）</p>
+            <p className="text-[0.625rem] text-muted">國中生不一定要測 1RM，可以用 5RM、10RM 推估，或用垂直跳、立定跳遠、握力追蹤；要測 1RM，先熟悉動作，每次都要有合格教練在旁邊。</p>
+            <p className="text-[0.625rem] text-muted">出處：教練規範（CSCS 第四版第 7、12、13 章）；NSCA 2009 青少年立場聲明</p>
           </div>
         </div>
       </div>

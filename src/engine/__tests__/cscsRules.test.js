@@ -69,3 +69,12 @@ describe('cscsRules（教練規範：CSCS 第四版）', () => {
     expect(exerciseSafetyTags('')).toEqual([]);
   });
 });
+
+import { NSCA_YOUTH_2009 } from '../core/cscsRules';
+
+describe('NSCA 2009 青少年建議（對照原文）', () => {
+  it('肌力三個程度的 %1RM 與次數', () => {
+    expect(NSCA_YOUTH_2009.strength.map((r) => [r.pct, r.reps])).toEqual([['50–70%', '10–15'], ['60–80%', '8–12'], ['70–85%', '6–10']]);
+    expect(NSCA_YOUTH_2009.general).toContain('5–10%');
+  });
+});
