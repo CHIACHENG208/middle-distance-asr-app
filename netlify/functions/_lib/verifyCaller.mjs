@@ -37,15 +37,16 @@ export function getAnonAuthClient() {
   });
 }
 
+/**
+ * 統一回傳 Web Standard Response（Netlify Functions v2）
+ */
 export function jsonRes(statusCode, body) {
-  return {
-    statusCode,
+  return Response.json(body, {
+    status: statusCode,
     headers: {
-      'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
     },
-    body: JSON.stringify(body),
-  };
+  });
 }
 
 /**
@@ -105,7 +106,32 @@ export async function checkRateLimit(adminDb, bucketKey) {
   return { locked: false, failCount: data?.fail_count || 0 };
 }
 
+/**
+ * 資料庫原子遞增速率限制（優先走 SQL RPC ON CONFLICT DO UPDATE，消除併發漏算；
+ * 尚未執行 migration_v6_1 時安全降級回舊版讀寫）。
+ */
 export async function recordRateFailure(adminDb, bucketKey, maxFails = 5, lockMinutes = 15) {
+  try {
+    const { data, error } = await adminDb.rpc('record_auth_rate_failure', {
+      p_bucket_key: bucketKey,
+      p_max_fails: maxFails,
+      p_lock_minutes: lockMinutes,
+    });
+    if (!error) {
+      const row = Array.isArray(data) ? data[0] : data;
+      return {
+        failCount: Number(row?.fail_count) || 1,
+        lockedUntil: row?.locked_until || null,
+      };
+    }
+    // 42883 / PGRST202 代表尚未部署 RPC，降級回舊版
+    if (error.code !== '42883' && error.code !== 'PGRST202') {
+      console.error('[rate-limit] rpc error:', error.code || 'unknown');
+    }
+  } catch (err) {
+    console.error('[rate-limit] rpc exception:', err?.message || 'unknown');
+  }
+
   const current = await checkRateLimit(adminDb, bucketKey);
   const nextCount = (current.failCount || 0) + 1;
   const lockedUntil =

@@ -35,13 +35,13 @@ export function isStrongCoachPassword(pwd, username = '') {
   return /[a-zA-Z]/.test(pwd) && /\d/.test(pwd);
 }
 
-export async function handler(event) {
-  if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
+export default async function handler(req) {
+  if (req.method !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
 
   if (!hasServiceRoleConfig()) {
     let preBody = {};
     try {
-      preBody = JSON.parse(event.body || '{}');
+      preBody = await req.json();
     } catch {
       return jsonRes(400, { error: '無效的 JSON 請求' });
     }
@@ -96,7 +96,7 @@ export async function handler(event) {
 
   let body;
   try {
-    body = JSON.parse(event.body || '{}');
+    body = await req.json();
   } catch {
     return jsonRes(400, { error: '無效的 JSON 請求' });
   }
@@ -110,7 +110,7 @@ export async function handler(event) {
 
     const { username, password } = parsed.data;
     const unameKey = `coach:${username.toLowerCase()}`;
-    const ipKey = `ip_coach:${getClientIpHash(event)}`;
+    const ipKey = `ip_coach:${getClientIpHash(req)}`;
 
     const [uRl, ipRl] = await Promise.all([
       checkRateLimit(adminDb, unameKey),
@@ -137,8 +137,8 @@ export async function handler(event) {
       }
       console.error('[auth-coach] coach_accounts query error:', queryErr.code, queryErr.message);
       return jsonRes(500, {
-        error: `後端資料庫驗證失敗（${queryErr.code || 'DB_ERR'}：${queryErr.message || '請檢查 Netlify SUPABASE_SERVICE_ROLE_KEY'}）`,
-        code: queryErr.code || 'DB_ERR',
+        error: '系統驗證暫時異常，請稍後再試',
+        code: 'AUTH_DB_ERROR',
       });
     }
 
@@ -152,7 +152,7 @@ export async function handler(event) {
         recordRateFailure(adminDb, unameKey, 5, 15),
         recordRateFailure(adminDb, ipKey, 20, 15),
       ]);
-      await writeAuditLog(adminDb, event, {
+      await writeAuditLog(adminDb, req, {
         eventType: 'COACH_LOGIN_FAIL',
         actorRole: 'anon',
         actorLabel: username,
@@ -179,30 +179,46 @@ export async function handler(event) {
         email_confirm: true,
         app_metadata: { app_role: 'coach', coach_id: coach.id, role: coach.role },
       });
-      if (createErr) return jsonRes(500, { error: '認證系統初始化失敗' });
+      if (createErr) {
+        console.error('[auth-coach] createUser error:', createErr.message);
+        return jsonRes(500, { error: '認證系統初始化失敗' });
+      }
       authUserId = created.user.id;
       await adminDb.from('coach_accounts').update({ auth_user_id: authUserId }).eq('id', coach.id);
-    } else {
-      // 同步確保既有影子帳號 app_metadata 最新角色與衍生密碼一致
-      await adminDb.auth.admin.updateUserById(authUserId, {
-        password: shadowPassword,
-        app_metadata: { app_role: 'coach', coach_id: coach.id, role: coach.role },
-      });
     }
 
+    // 平常登入直接 signInWithPassword，不每次寫入 auth.users；
+    // 僅在簽入失敗時才做一次 updateUserById 懶修復並重試。
     const authClient = getAnonAuthClient();
-    const { data: signData, error: signErr } = await authClient.auth.signInWithPassword({
+    let { data: signData, error: signErr } = await authClient.auth.signInWithPassword({
       email: shadowEmail,
       password: shadowPassword,
     });
-    if (signErr || !signData?.session) return jsonRes(500, { error: '無法核發工作階段' });
+    if ((signErr || !signData?.session) && authUserId) {
+      const { error: repairErr } = await adminDb.auth.admin.updateUserById(authUserId, {
+        password: shadowPassword,
+        app_metadata: { app_role: 'coach', coach_id: coach.id, role: coach.role },
+      });
+      if (!repairErr) {
+        const retry = await authClient.auth.signInWithPassword({
+          email: shadowEmail,
+          password: shadowPassword,
+        });
+        signData = retry.data;
+        signErr = retry.error;
+      }
+    }
+    if (signErr || !signData?.session) {
+      console.error('[auth-coach] signInWithPassword failed:', signErr?.message || 'no_session');
+      return jsonRes(500, { error: '無法核發工作階段，請稍後再試' });
+    }
 
     await adminDb
       .from('coach_accounts')
       .update({ last_login_at: new Date().toISOString() })
       .eq('id', coach.id);
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'COACH_LOGIN_OK',
       actorUserId: authUserId,
       actorRole: coach.role,
@@ -226,7 +242,7 @@ export async function handler(event) {
 
   // 分支 B：教練自行變更密碼
   if (body.action === 'change_password') {
-    const caller = await verifyCaller(event);
+    const caller = await verifyCaller(req);
     if (!caller.ok || caller.kind !== 'staff') {
       return jsonRes(caller.status || 401, { error: '請先以教練身分登入' });
     }
@@ -264,7 +280,7 @@ export async function handler(event) {
       })
       .eq('id', caller.coach.id);
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'COACH_PASSWORD_CHANGED',
       actorUserId: caller.userId,
       actorRole: caller.coach.role,

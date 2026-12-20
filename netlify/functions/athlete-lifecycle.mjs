@@ -29,17 +29,17 @@ function generateClaimCode(length = 6) {
   return code;
 }
 
-export async function handler(event) {
-  if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
+export default async function handler(req) {
+  if (req.method !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
 
-  const caller = await verifyCaller(event);
+  const caller = await verifyCaller(req);
   if (!caller.ok) {
     return jsonRes(caller.status || 401, { error: caller.error, code: caller.code });
   }
 
   let body;
   try {
-    body = JSON.parse(event.body || '{}');
+    body = await req.json();
   } catch {
     return jsonRes(400, { error: '無效的 JSON 請求' });
   }
@@ -105,7 +105,7 @@ export async function handler(event) {
     });
     if (error) return jsonRes(500, { error: '寫入開通碼失敗' });
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'ATHLETE_CLAIM_CODE_ISSUED',
       actorUserId: caller.userId,
       actorRole,
@@ -131,7 +131,7 @@ export async function handler(event) {
       await adminDb.auth.admin.signOut(target.auth_user_id, 'global').catch(() => {});
     }
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'ATHLETE_PIN_RESET',
       actorUserId: caller.userId,
       actorRole,
@@ -188,7 +188,7 @@ export async function handler(event) {
       competitionResults,
     };
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'ATHLETE_DATA_EXPORTED',
       actorUserId: caller.userId,
       actorRole,
@@ -243,7 +243,7 @@ export async function handler(event) {
       })
       .eq('id', athleteId);
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'ATHLETE_ANONYMIZED',
       actorUserId: caller.userId,
       actorRole,
@@ -265,7 +265,7 @@ export async function handler(event) {
       await adminDb.auth.admin.deleteUser(target.auth_user_id).catch(() => {});
     }
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'ATHLETE_HARD_DELETED',
       actorUserId: caller.userId,
       actorRole,

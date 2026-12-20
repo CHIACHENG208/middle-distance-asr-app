@@ -56,10 +56,10 @@ function generateInitialPassword(length = 10) {
   return out;
 }
 
-export async function handler(event) {
-  if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
+export default async function handler(req) {
+  if (req.method !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
 
-  const caller = await verifyCaller(event);
+  const caller = await verifyCaller(req);
   if (!caller.ok) return jsonRes(caller.status || 401, { error: caller.error });
   if (caller.kind !== 'staff' || caller.coach.role !== 'super_admin') {
     return jsonRes(403, { error: '僅限 mdjh 總管帳號執行人員與權限管理' });
@@ -67,7 +67,7 @@ export async function handler(event) {
 
   let body;
   try {
-    body = JSON.parse(event.body || '{}');
+    body = await req.json();
   } catch {
     return jsonRes(400, { error: '無效的 JSON 請求' });
   }
@@ -150,7 +150,7 @@ export async function handler(event) {
       });
     }
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'COACH_CREATED',
       actorUserId: caller.userId,
       actorRole: actor.role,
@@ -213,12 +213,21 @@ export async function handler(event) {
     const { error: updErr } = await adminDb.from('coach_accounts').update(patch).eq('id', target.id);
     if (updErr) return jsonRes(500, { error: '更新帳號設定失敗' });
 
+    // 若真的變更了教練角色，同步更新影子帳號的 app_metadata（平常登入不再寫入 auth.users）
+    if (patch.role && patch.role !== target.role && target.auth_user_id) {
+      await adminDb.auth.admin
+        .updateUserById(target.auth_user_id, {
+          app_metadata: { app_role: 'coach', coach_id: target.id, role: patch.role },
+        })
+        .catch((err) => console.error('[manage-coaches] sync role metadata failed:', err?.message));
+    }
+
     // 若停用帳號，立即全域踢出所有既有連線
     if (patch.is_active === false && target.auth_user_id) {
       await adminDb.auth.admin.signOut(target.auth_user_id, 'global').catch(() => {});
     }
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: patch.is_active === false ? 'COACH_DISABLED' : 'COACH_UPDATED',
       actorUserId: caller.userId,
       actorRole: actor.role,
@@ -257,7 +266,7 @@ export async function handler(event) {
       await adminDb.auth.admin.signOut(target.auth_user_id, 'global').catch(() => {});
     }
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'COACH_PWD_RESET',
       actorUserId: caller.userId,
       actorRole: actor.role,
@@ -281,7 +290,7 @@ export async function handler(event) {
     if (!target) return jsonRes(404, { error: '找不到指定帳號' });
 
     await clearRateLimit(adminDb, `coach:${target.username.toLowerCase()}`);
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'COACH_UNLOCKED',
       actorUserId: caller.userId,
       actorRole: actor.role,
@@ -293,7 +302,7 @@ export async function handler(event) {
 
   // 6. 自訂角色：新增、修改、刪除
   if (ROLE_ACTIONS.includes(body.action)) {
-    return handleRoleAction(body, { adminDb, event, caller, actor });
+    return handleRoleAction(body, { adminDb, event: req, caller, actor });
   }
 
   return jsonRes(400, { error: '不支援的管理操作' });

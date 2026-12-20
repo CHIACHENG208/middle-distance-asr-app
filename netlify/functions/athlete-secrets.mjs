@@ -133,17 +133,17 @@ async function removeFallbackEncryptedVault(db, athleteId) {
     .upsert({ key: VAULT_CONFIG_KEY, value: next, updated_at: new Date().toISOString() }, { onConflict: 'key' });
 }
 
-export async function handler(event) {
-  if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
+export default async function handler(req) {
+  if (req.method !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
 
-  const caller = await verifyCaller(event);
+  const caller = await verifyCaller(req);
   if (!caller.ok) {
     return jsonRes(caller.status || 401, { error: caller.error, code: caller.code });
   }
 
   let body;
   try {
-    body = JSON.parse(event.body || '{}');
+    body = await req.json();
   } catch {
     return jsonRes(400, { error: '無效的 JSON 請求' });
   }
@@ -243,7 +243,7 @@ export async function handler(event) {
     }
 
     if (!caller.precutover) {
-      await writeAuditLog(adminDb, event, {
+      await writeAuditLog(adminDb, req, {
         eventType: 'ATHLETE_SECRET_SAVED',
         actorUserId: caller.userId,
         actorRole,
@@ -283,7 +283,7 @@ export async function handler(event) {
       .eq('id', athleteId);
 
     if (!caller.precutover) {
-      await writeAuditLog(adminDb, event, {
+      await writeAuditLog(adminDb, req, {
         eventType: 'ATHLETE_WEARABLE_SYNC_TOGGLED',
         actorUserId: caller.userId,
         actorRole,
@@ -334,7 +334,7 @@ export async function handler(event) {
     }
 
     if (!caller.precutover) {
-      await writeAuditLog(adminDb, event, {
+      await writeAuditLog(adminDb, req, {
         eventType: 'ATHLETE_SECRET_REVOKED',
         actorUserId: caller.userId,
         actorRole,

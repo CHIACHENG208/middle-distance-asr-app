@@ -55,13 +55,13 @@ function timingSafeHexEqual(hexA, hexB) {
   return crypto.timingSafeEqual(a, b);
 }
 
-export async function handler(event) {
-  if (event.httpMethod !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
+export default async function handler(req) {
+  if (req.method !== 'POST') return jsonRes(405, { error: 'Method Not Allowed' });
 
   if (!hasServiceRoleConfig()) {
     let preBody = {};
     try {
-      preBody = JSON.parse(event.body || '{}');
+      preBody = await req.json();
     } catch {
       return jsonRes(400, { error: '無效的 JSON 請求' });
     }
@@ -119,7 +119,7 @@ export async function handler(event) {
 
   let body;
   try {
-    body = JSON.parse(event.body || '{}');
+    body = await req.json();
   } catch {
     return jsonRes(400, { error: '無效的 JSON 請求' });
   }
@@ -142,7 +142,7 @@ export async function handler(event) {
   const adminDb = getAdminDb();
   const { athleteId } = parsed.data;
   const athKey = `ath:${athleteId}`;
-  const ipKey = `ip_ath:${getClientIpHash(event)}`;
+  const ipKey = `ip_ath:${getClientIpHash(req)}`;
 
   const [aRl, ipRl] = await Promise.all([
     checkRateLimit(adminDb, athKey),
@@ -190,7 +190,7 @@ export async function handler(event) {
     });
     await adminDb.from('athletes').update({ has_pin: true }).eq('id', athleteId);
 
-    await writeAuditLog(adminDb, event, {
+    await writeAuditLog(adminDb, req, {
       eventType: 'ATHLETE_PIN_INITIALIZED',
       actorRole: 'athlete',
       targetAthleteId: athleteId,
@@ -219,7 +219,7 @@ export async function handler(event) {
         recordRateFailure(adminDb, athKey, 5, 15),
         recordRateFailure(adminDb, ipKey, 20, 15),
       ]);
-      await writeAuditLog(adminDb, event, {
+      await writeAuditLog(adminDb, req, {
         eventType: 'ATHLETE_LOGIN_FAIL',
         actorRole: 'anon',
         targetAthleteId: athleteId,
@@ -248,26 +248,41 @@ export async function handler(event) {
       email_confirm: true,
       app_metadata: { app_role: 'athlete', athlete_id: athlete.id },
     });
-    if (createErr) return jsonRes(500, { error: '建立選手安全連線身分失敗' });
+    if (createErr) {
+      console.error('[auth-athlete] createUser error:', createErr.message);
+      return jsonRes(500, { error: '建立選手安全連線身分失敗' });
+    }
     authUserId = created.user.id;
     await adminDb.from('athletes').update({ auth_user_id: authUserId }).eq('id', athlete.id);
-  } else {
-    await adminDb.auth.admin.updateUserById(authUserId, {
-      password: shadowPassword,
-      app_metadata: { app_role: 'athlete', athlete_id: athlete.id },
-    });
   }
 
+  // 平常登入直接 signInWithPassword，避免 40 位學生同時打卡時重複改寫 auth.users；
+  // 僅在簽入失敗時才做一次 updateUserById 懶修復並重試。
   const authClient = getAnonAuthClient();
-  const { data: signData, error: signErr } = await authClient.auth.signInWithPassword({
+  let { data: signData, error: signErr } = await authClient.auth.signInWithPassword({
     email: shadowEmail,
     password: shadowPassword,
   });
+  if ((signErr || !signData?.session) && authUserId) {
+    const { error: repairErr } = await adminDb.auth.admin.updateUserById(authUserId, {
+      password: shadowPassword,
+      app_metadata: { app_role: 'athlete', athlete_id: athlete.id },
+    });
+    if (!repairErr) {
+      const retry = await authClient.auth.signInWithPassword({
+        email: shadowEmail,
+        password: shadowPassword,
+      });
+      signData = retry.data;
+      signErr = retry.error;
+    }
+  }
   if (signErr || !signData?.session) {
-    return jsonRes(500, { error: '無法核發選手工作階段' });
+    console.error('[auth-athlete] signInWithPassword failed:', signErr?.message || 'no_session');
+    return jsonRes(500, { error: '無法核發選手工作階段，請稍後再試' });
   }
 
-  await writeAuditLog(adminDb, event, {
+  await writeAuditLog(adminDb, req, {
     eventType: 'ATHLETE_LOGIN_OK',
     actorUserId: authUserId,
     actorRole: 'athlete',
