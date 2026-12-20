@@ -8,7 +8,7 @@
  *   做到力竭、器材種類、組間休息長短（< 1 分 vs > 1 分）、週期化都沒有一致的差別。
  * - ACSM 2009（Ratamess 等）：連續兩次課都比目標多做 1–2 下，下次加重 2–10%（系統預設改照 CSCS 2-for-2）。
  * - 動作排序、目標範圍照教練的 CSCS 規範（cscsRules.js）。
- * - 青少年（Lloyd 2014 國際共識、NSCA 2009）：有合格指導、先學會動作再加重。
+ * - 青少年（NSCA 2009，已讀全文；Lloyd 2014 只列為延伸閱讀）：有合格指導、先學會動作再加重。
  *
  * ACSM 2026 只納入成人。規範與研究不同時，系統照 CSCS 當預設。
  */
@@ -120,5 +120,5 @@ export const suggestLoadIncrease = cscsLoadIncrease;
 export const RESISTANCE_SOURCES = [
   { label: 'ACSM 2026：阻力訓練處方立場聲明（成人，137 篇系統性回顧）', url: 'https://doi.org/10.1249/MSS.0000000000003897' },
   { label: 'ACSM 2009：阻力訓練的進階模式（加重 2–10% 的規則）', url: 'https://doi.org/10.1249/MSS.0b013e3181915670' },
-  { label: 'Lloyd 2014：青少年阻力訓練國際共識', url: 'https://doi.org/10.1136/bjsports-2013-092952' },
+  { label: 'Lloyd 2014：青少年阻力訓練國際共識（延伸閱讀；系統沒有用到其中的數字）', url: 'https://doi.org/10.1136/bjsports-2013-092952' },
 ];

@@ -11,6 +11,7 @@ import {
 } from '../../engine/core/cscsRules';
 import { RESISTANCE_SOURCES } from '../../engine/core/resistanceRules';
 import { roundToPlate } from './rmTableModel';
+import NscaYouthTable from '../standards/NscaYouthTable';
 
 const Src = ({ children }) => <p className="text-[0.625rem] text-muted">出處：{children}</p>;
 const pctText = ([a, b]) => (a ? `${a}–${b}%` : `≤${b}%`);
@@ -118,6 +119,7 @@ export default function StrengthPrescriptionGuide({ base1Rm, plateStep = 2.5 }) 
           <p>每個動作 {CSCS_YOUTH.sets[0]}–{CSCS_YOUTH.sets[1]} 組、每組 {CSCS_YOUTH.reps[0]}–{CSCS_YOUTH.reps[1]} 下，每週 {CSCS_YOUTH.perWeek}。</p>
           <ul className="list-disc space-y-0.5 pl-5">{CSCS_YOUTH.points.map((p) => <li key={p}>{p}</li>)}</ul>
           <Src>教練規範（CSCS 第四版第 7 章）</Src>
+          <NscaYouthTable />
         </div>
 
         <div className="space-y-2">
@@ -138,9 +140,10 @@ export default function StrengthPrescriptionGuide({ base1Rm, plateStep = 2.5 }) 
         <ul className="list-disc space-y-0.5 pl-5">
           <li>用實際舉起的重量和次數，以 Wathen 公式推估 1RM；次數加上「還能再做幾下」超過 10 下就不估，因為誤差太大。</li>
           <li>上搏、抓舉這類舉重動作不用公式估，直接記錄動作標準的 1–3 下重量。</li>
-          <li>%1RM 對應次數是常用對照，個人差異大，只當起點。國中生可以用 5RM、10RM 推估，不一定要測 1RM。</li>
+          <li>上方「%1RM 大約能做幾下」是 NSCA 教材常見的對照表，還沒有和課本逐列核對，請以課本為準；個人差異大，只當起點。</li>
+          <li>國中生可以用 5RM、10RM 推估，不一定要測 1RM；要測就要先熟悉動作，每次都有合格教練在旁邊。</li>
         </ul>
-        <Src>Wathen（NSCA 1RM 推估公式）；教練規範（CSCS 第四版第 7、17 章）</Src>
+        <Src>Wathen（NSCA 1RM 推估公式）；教練規範（CSCS 第四版第 7、17 章）；NSCA 2009 青少年立場聲明</Src>
       </div>
 
       <details className="rounded-xs border border-line p-3">

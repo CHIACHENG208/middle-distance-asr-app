@@ -15,6 +15,7 @@ import {
   rehydrationLiters,
 } from '../../engine/core/cscsRules';
 import { RESISTANCE_SOURCES } from '../../engine/core/resistanceRules';
+import NscaYouthTable from './NscaYouthTable';
 
 const TABS = [
   { id: 'strength', label: '重訓' },
@@ -121,7 +122,7 @@ export default function TrainingStandardsGuide() {
             <p>同一天測好幾項時，照下面的順序，先測不會累的，有氧一定放最後，避免前面的疲勞影響後面的結果。「測驗日」可以加入內建項目或自己新增項目，系統會自動排好順序。</p>
             <ol className="list-decimal space-y-1 pl-5">{TEST_TIERS.map((t) => <li key={t.tier}><strong>{t.label}</strong>：{t.examples}</li>)}</ol>
             <p><strong>RSI（反應力量指數）</strong>= 跳躍高度（公尺）÷ 觸地時間（秒）。</p>
-            <p><strong>國中生</strong>不一定要測 1RM，可以用 5RM、10RM 推估，或用垂直跳、立定跳遠、握力追蹤。</p>
+            <p><strong>國中生</strong>不一定要測 1RM，可以用 5RM、10RM 推估，或用垂直跳、立定跳遠、握力追蹤。要測 1RM，先熟悉動作，每次都要有合格教練在旁邊（NSCA 2009）。</p>
             <Src>教練規範（CSCS 第四版第 7、12、13 章）</Src>
           </div>
         )}
@@ -146,6 +147,7 @@ export default function TrainingStandardsGuide() {
           <div className="space-y-3">
             <p><strong>國中（15 歲以下）</strong>：每個動作 {CSCS_YOUTH.sets[0]}–{CSCS_YOUTH.sets[1]} 組、每組 {CSCS_YOUTH.reps[0]}–{CSCS_YOUTH.reps[1]} 下，每週 {CSCS_YOUTH.perWeek}。</p>
             <ul className="list-disc space-y-1 pl-5">{CSCS_YOUTH.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            <NscaYouthTable />
             <p><strong>女生</strong>：重訓的原則和男生一樣，差別只在重量。重訓不會讓身材變粗壯，也不會變得不柔軟，還能增加骨密度。建議多安排 1–2 個上肢動作（或多 1–2 組）。跳部、跨欄的女生熱身加入落地緩衝、平衡和敏捷，落地時膝蓋不要往內夾，髖和膝蓋彎曲吸收衝擊。</p>
             <p><strong>營養</strong>：不要用極端節食減重；吃夠熱量，蛋白質、鐵和鈣要足夠，可以降低骨骼受傷和其他運動傷害的機會。</p>
             <Src>教練規範（CSCS 第四版第 7 章）</Src>
