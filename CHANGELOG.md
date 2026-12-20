@@ -5,6 +5,44 @@
 
 ---
 
+## 2026-12-20｜v6.1 臨床風控修補、後端資安強化、線上同意書、多主題配色與專案瘦身
+
+**1. Web Push 推播全面重構與單人指定推播**
+- 徹底移除會造成 Netlify Node 24 HTTP 502 的 `web-push` 套件，改由原生 `node:crypto` ＋ `fetch` 實作 RFC 8292（VAPID ES256）與 RFC 8291（`aes128gcm`）零依賴推播引擎（`netlify/functions/_lib/webPushHelper.mjs`）。
+- 教練端「手機推播通知中心」新增 **「指定單一／多位選手」** 模式（可搜尋姓名，並自動將已開啟通知者排在前面），發送推播時預設 **「同時傳送一份到教練自己的裝置」** 確認送達。
+
+**2. 介面層級修復與 7 套 WCAG 高對比配色主題**
+- 新增 `ModalPortal.jsx` 將彈窗掛載至 `document.body`（`z-[80]`／`z-[90]`），根除週課表左側 `sticky` 欄開啟年度週期等彈窗時被背景進度條與頁首覆蓋的 CSS stacking context 問題。
+- 完整保留原版 3 套主題（**紅土紀錄紙**、**夜跑暗色**、**體育場夜賽**），新增 4 款全新高對比主題（**奧運藍跑道**、**森林越野**、**晨操暖杏**、**午夜藍場館**），並於教練側欄與選手頂部列掛載 `ThemePicker.jsx` 即時切換與記憶；全數 7 套主題通過 `contrastWcag.test.js`（22 項 AA/AAA 數學對比護欄）。
+
+**3. P0／P1 臨床風控、負荷演算法與運科流程閉環修補**
+- **教練代填風控**：修正 `CoachQuickCheckinModal.jsx`「痠痛明顯」的 `doms: 6` 越界導致靜默判綠燈問題（改為合規 1–5 分並支援選擇痛點部位與紅旗，同步寫入 `athlete_pain_logs`）。
+- **短跑高質衝刺量化**：修正 `ExternalLoadSection.jsx` 一鍵帶入今日課表參考值時誤塞進 `d60_79` 的錯誤，改為正確寫入 `d90_94`。
+- **自報痛點即時觸發課表保護**：`tissueRules.js` 新增 `painLogsToTissueSites()` 並接入 `TissueAdjustmentNotice.jsx`，選手近 48 小時自報痛點（含骨骼壓力高風險部位）即時驅動限速與替代課表。
+- **PMC 休養衰減與均心校正**：重寫 `recalc-pmc.mjs` 為日曆天彙整＋零負荷休息日指數衰減（初始 CTL/ATL 改為 0）；`scheduled-garmin-sync.mjs` 改用台北時區 `todayTaipeiServer()`；`ConsistencyHeatmap.jsx` 均心排除 0 值。
+- **3 秒練前快篩＋Garmin 同日合併**：`PreCheckCard.jsx` 恢復一行 3 秒練前快篩（寫入 `timing: 'pre'`）；`CheckinForm.jsx` 於練前已答時正確顯示 `PreAnsweredSection`，並自動偵測今日 Garmin 紀錄將 CR-10 合併至同一筆，不重複計算負荷。
+- **請假審核與資料誠實度**：學生請假預設改為 `pending` 待教練於行事曆一鍵核准／駁回；清理 `BiomechanicsPanel.jsx`、`AthleteModal.jsx`、`defaultAthletes.js` 殘留假預設；移除 `AthleteRacePage.jsx` 重複熱身卡並統一檢錄標準（徑賽 45 分／田賽 60 分）；`AppContext.jsx` 加上 `useMemo`。
+
+**4. 家長同意書線上親簽與教練端文字編輯**
+- 新增觸控／滑鼠手寫簽名板 `SignaturePad.jsx` 與後端簽署 API `netlify/functions/consent-sign.mjs`（`POST /api/consent-sign`），家長打開 `/legal` 或教練分享之專屬連結即可線上親簽並取得編號回執。
+- `ConsentStatusModal.jsx` 新增 **「複製家長線上簽署連結」** 與 **「編輯同意書文字」**（可自訂標題、版本號、非醫療聲明、逐條條款與頁尾附註，存檔後線上與列印版即時同步）。
+
+**5. 後端資安強化與防抄襲黑箱引擎基礎**
+- `auth-athlete.mjs` 與 `auth-coach.mjs` 移除每次登入無條件呼叫 `auth.admin.updateUserById()`，改為簽入失敗才做一次懶修復重試；僅在 `manage-coaches.mjs` 變更角色時同步更新 `app_metadata`。
+- 新增 `supabase/migration_v6_1_security_hardening.sql`：建立資料庫原子遞增速率限制 RPC `record_auth_rate_failure()`（消除併發猜 PIN 競態），並建立 `athlete_computed_snapshots` 預計算快照表（FORCE RLS）。
+- 全數 Netlify Functions 統一升級為 v2 Web Standard（`export default async function handler(req)`），屏蔽原始資料庫錯誤訊息外洩；建立伺服器端黑箱運算基礎 `netlify/functions/_engine/snapshotEngine.mjs` 與 `compute-snapshot.mjs`。
+
+**6. 專案垃圾空間清理與 PWA 瘦身**
+- 刪除本機匯出暫存與快取（約 8.8 MB）：`project-bundle.md`、`bundle-core.md`、`bundle-pages.md`、`bundle-components.md`、`dev-dist/`、`.DS_Store`。
+- 刪除過時文件（2 份）：`DEBUG_AND_COMPLETION_PLAN.md`、`NEXT_VERSION_SPEC.md`。
+- 刪除未引用死碼（4 支）：`RaceDayWarmupCard.jsx`、`AthleteReadinessSummaryCard.jsx`、`WorkoutExerciseListEditor.jsx`、`PreCheckForm.jsx`。
+- 移除未用套件：`npm uninstall web-push`（連帶移除 15 個相依套件）。
+- 歸檔舊版 SQL（6 支移至 `supabase/archive/`）：`migration_v2.1.sql`、`migration_v2.2.sql`、`migration_v3.0.sql`、`migration_v3.sql`、`migration_v3_algo_and_safety.sql`、`migration_v3_all_in_one.sql`。
+- PWA 瘦身：`vite.config.js` 將 `vendor-xlsx-*.js`（424 KB）移出預設 precache，選手手機預快取由 `2,890 KiB` 降至 `2,475 KiB`。
+- 驗證結果：全站 **83 個測試檔、629 項測試全部通過**，`npm run build` 成功。
+
+---
+
 ## 2026-12-19｜v6.0 全鏈路閉環訓練作業系統（正式上線版）
 **1. 三套 WCAG AA/AAA 語意色彩系統與 14 天記憶裝置長效登入**
 - 全面重構 `tailwind.config.js`、`src/index.css` 與 `themePalettes.js` 為 RGB CSS 變數架構（分離底色 `--bg-*` 與文字色 `--fg-*`），提供日間紀錄紙（`light`）、夜間暗色（`dark`）與比賽日體育館（`stadium`）三套主題，徹底消除暗色模式淺底白字與低對比問題，並新增 `contrastWcag.test.js` 自動驗算全配對符合 WCAG AA/AAA。
