@@ -40,7 +40,7 @@ const RAW = [
   S('power-clean', '上搏', 'power', 3, 4, 'reps', 75, 'powerClean', 180, '槓鈴貼著身體拉，身體完全伸直再接槓', 2),
   S('high-pull', '高拉', 'power', 3, 4, 'reps', 75, 'powerClean', 180, '盡量拉快', 2),
   S('split-clean', '分腿上搏', 'power', 3, 4, 'per_side', 60, 'powerClean', 150, '', 2),
-  S('kb-swing', '壺鈴擺盪', 'power', 3, 10, 'reps', null, '', 90, '用臀部往前頂，手不要出力抬'),
+  S('kb-swing', '壺鈴擺盪', 'power', 3, 8, 'reps', null, '', 90, '用臀部往前頂，手不要出力抬'),
   S('push-press', '借力推舉', 'power', 3, 5, 'reps', 65, 'benchPress', 150, '先用腿蹬，再順勢推上去'),
   S('split-push-press', '分腿借力推舉', 'power', 3, 5, 'per_side', 60, 'benchPress', 120),
   S('kneeling-snatch', '跪姿送髖加抓舉', 'power', 3, 5, 'per_side', null, '', 120),

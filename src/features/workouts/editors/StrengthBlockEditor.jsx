@@ -5,6 +5,7 @@ import { LIFT_DEFINITIONS } from '../../technical/rmTableModel';
 import { EXERCISES } from '../../../data/exerciseLibrary';
 import { STRENGTH_ACTION_PRESETS } from '../presets/actionPresets';
 import { inferLiftKey, parseStrengthLines } from '../workoutTextParser';
+import { checkStrengthItems } from '../../../engine/core/resistanceRules';
 
 const LOADED_MOVES = EXERCISES.filter((x) => x.pattern === 'loaded');
 
@@ -14,6 +15,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
   const [pasteText, setPasteText] = useState('');
 
   const items = block.items || [];
+  const notes = checkStrengthItems(items);
   const setItems = (next) => onChange({ ...block, items: next });
 
   const updateItem = (idx, partial) => {
@@ -235,6 +237,17 @@ export default function StrengthBlockEditor({ block, onChange }) {
           );
         })}
       </div>
+
+      {notes.length > 0 && (
+        <ul className="space-y-1 rounded-xs border border-line bg-paper p-2.5 leading-relaxed" aria-label="重訓安排提醒">
+          {notes.map((n) => (
+            <li key={`${n.code}-${n.itemId || ''}`} className={n.level === 'warn' ? 'font-bold text-track' : 'text-muted'}>
+              {n.text}
+            </li>
+          ))}
+          <li className="text-muted">只是提醒，不會改課表。依據寫在「名詞說明 → 週期化排課與重訓：規則與依據」。</li>
+        </ul>
+      )}
 
       <button
         type="button"

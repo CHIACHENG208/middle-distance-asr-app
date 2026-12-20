@@ -1,5 +1,8 @@
 import { LIMITS, PERIOD_RULES_VERSION, PERIOD_SOURCES, PHASES, PROFILE_IDS, PROFILE_LABELS, QUALITIES } from '../../engine/core/periodization/periodRules';
 import { defaultWeights } from '../../engine/core/periodization/periodSettings';
+import { RESISTANCE_GOALS, RESISTANCE_RULES_VERSION, RESISTANCE_SOURCES, YOUTH_PCT_ALERT } from '../../engine/core/resistanceRules';
+
+const { strength, hypertrophy, power } = RESISTANCE_GOALS;
 
 const pct = (n) => `${Math.round(n * 100)}%`;
 const { taper, raceClear, wave } = LIMITS;
@@ -8,7 +11,7 @@ const { taper, raceClear, wave } = LIMITS;
 export default function PeriodRulesStandard() {
   return (
     <details id="period-rules" className="field-sheet overflow-hidden text-xs text-ink">
-      <summary className="cursor-pointer bg-paper px-4 py-3 text-sm font-bold">週期化排課：規則與依據</summary>
+      <summary className="cursor-pointer bg-paper px-4 py-3 text-sm font-bold">週期化排課與重訓：規則與依據</summary>
       <div className="space-y-4 p-4 leading-relaxed">
         <p>系統先算出本週每種能力要練幾份，再把所有時段一起排，挑出整週分數最高的組合。你改任何一堂，其他建議會跟著重算。1 份約等於一堂標準量的課，輕鬆跑則是 30 分鐘。</p>
         <ol className="list-decimal space-y-1 pl-5">
@@ -43,7 +46,20 @@ export default function PeriodRulesStandard() {
             <li><strong>限制</strong>：文獻中的週課多來自成人菁英。固定週期模式優於其他安排的證據有限，所以系統只給建議，不鎖住你的決定。</li>
           </ul>
         </div>
-        <ul className="space-y-0.5">{PERIOD_SOURCES.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{s.label}</a></li>)}</ul>
+        <div>
+          <h4 className="font-bold">重訓怎麼排</h4>
+          <ul className="list-disc space-y-1 pl-5">
+            <li><strong>{strength.label}</strong>：{strength.pctMin}% 1RM 以上、每個動作 {strength.setsMin}–{strength.setsMax} 組、排在課的前段、每週至少 {strength.perWeekMin} 次。</li>
+            <li><strong>{hypertrophy.label}</strong>：每個肌群每週 {hypertrophy.weeklySetsMin} 組以上，放慢下放（離心）有幫助。</li>
+            <li><strong>{power.label}</strong>：{power.pctMin}–{power.pctMax}% 1RM、每個動作總次數 {power.repsTotalMax} 下以內（例如 4×6、6×4）、往上盡量快；上搏、高拉這類舉重動作也有效。</li>
+            <li><strong>不是必要的</strong>：每組做到力竭、自由重量或機器、組間休息長短、遞減組、放慢節奏、加壓帶，在研究裡都沒有一致的差別。真正有用的是規律練、逐步加重。</li>
+            <li><strong>加重</strong>：連續兩次課都比目標多做 1–2 下，下次加重；大肌群動作加 5–10%，小肌群加 2–5%。</li>
+            <li><strong>國中生</strong>：上面的數字來自 18 歲以上成人。國中生先學會動作再加重，要有教練在旁邊看。超過 {YOUTH_PCT_ALERT}% 1RM 時課表編輯會提醒（設計值）。</li>
+          </ul>
+          <p className="mt-1 text-muted">編輯重訓課時，爆發力動作超過 {power.repsTotalMax} 下、排在後面，或重量偏重，會在下方提醒，不會改你的課表。規則版本 {RESISTANCE_RULES_VERSION}。</p>
+        </div>
+        <ul className="space-y-0.5">{[...PERIOD_SOURCES, ...RESISTANCE_SOURCES].map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{s.label}</a></li>)}</ul>
+        <p className="text-muted">本系統依運動科學文獻整理，僅供訓練教學參考，不是醫療診斷或處方。</p>
         <p className="text-muted">規則版本 {PERIOD_RULES_VERSION}</p>
       </div>
     </details>
