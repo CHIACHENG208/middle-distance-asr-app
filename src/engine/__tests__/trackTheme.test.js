@@ -71,7 +71,7 @@ describe('v3.0 Track Editorial × Precision Timing 視覺與字體系統', () =>
       const content = fs.readFileSync(file, 'utf-8');
       const rel = path.relative(ROOT, file);
       if (/\bSparkles\b/.test(content)) sparklesHits.push(rel);
-      // 例外：iOS 原生風格的底部分頁列依 Apple HIG 使用半透明材質（.ios-tabbar，只寫在 index.css）
+      // 例外：iOS 原生風格的底部分頁列依 Apple HIG 使用半透明材質（.liquid-glass 液態玻璃，只寫在 index.css）
       if (/backdrop-blur/.test(content)) blurHits.push(rel);
       if (/bg-gradient-to-/.test(content)) gradHits.push(rel);
       if (/\b(bg|text)-(blue|indigo|cyan|violet)-/.test(content)) legacyColorHits.push(rel);

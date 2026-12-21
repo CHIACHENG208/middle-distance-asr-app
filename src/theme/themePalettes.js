@@ -10,8 +10,8 @@
  * - sunrise：晨操暖杏（淺色，Warm Copper）
  * - midnight：午夜藍場館（深色，Midnight Arena）
  * 2026-12 新增（不只換主色，連圓角、框線、導覽欄都跟著變，見 index.css）：
- * - mono：墨白（純灰階、細黑框、近直角）
- * - pro：專業石墨（冷灰底、靛藍強調、深色導覽欄、圓角收窄）
+ * - mono：墨白（版面黑白、細黑框、近直角；狀態色與課表類型色保留）
+ * - pro：專業科技（黑底、電光藍、白字、等寬數字、圓角收窄）
  *
  * 設計原則：分離底色（bg）與文字前景色（fg），確保：
  * 1) 任何 fg 文字落在 paper / surface / subtle 與對應 tint 底色皆 >= WCAG AA 4.5:1（主文字 >= 7:1 AAA）
@@ -20,8 +20,8 @@
 
 export const THEME_OPTIONS = [
   { id: 'light', label: '紅土紀錄紙', desc: '經典原版暖紙與跑道紅', isDark: false },
-  { id: 'mono', label: '墨白', desc: '純黑白灰階、細框直角，像印出來的紀錄表', isDark: false },
-  { id: 'pro', label: '專業石墨', desc: '冷灰底、深色導覽欄、靛藍單一強調色', isDark: false },
+  { id: 'mono', label: '墨白', desc: '版面黑白、細框直角；狀態與課表類型保留顏色', isDark: false },
+  { id: 'pro', label: '專業科技', desc: '黑底、電光藍、白字，數字用等寬字像儀表板', isDark: true },
   { id: 'olympic', label: '奧運藍跑道', desc: '清爽冰白與柏林藍賽道', isDark: false },
   { id: 'forest', label: '森林越野', desc: '柔和松綠紙感與護眼深森', isDark: false },
   { id: 'sunrise', label: '晨操暖杏', desc: '暖陽米杏與古銅赤陶', isDark: false },
@@ -45,58 +45,58 @@ export const THEME_PALETTES = {
     bg: {
       paper: '#FFFFFF',
       surface: '#FFFFFE',
-      subtle: '#EBEBEB',
+      subtle: '#EEEEEE',
       ink: '#111111',
       track: '#111110',
       trackDark: '#000000',
       trackTint: '#EBEBEC',
-      turf: '#3D3D3D',
-      turfTint: '#F0F0F0',
-      sand: '#666666',
-      sandTint: '#F4F4F4',
-      split: '#8A8A8A',
+      turf: '#16653E',
+      turfTint: '#EAF6EF',
+      sand: '#9A4506',
+      sandTint: '#FDF3E3',
+      split: '#F59E0B',
     },
     fg: {
       ink: '#0A0A0A',
       muted: '#5C5C5C',
       track: '#111110',
-      turf: '#3D3D3D',
-      sand: '#666666',
-      split: '#8A8A8A',
+      turf: '#16653E',
+      sand: '#9A4506',
+      split: '#9A4506',
       onSolid: '#FFFFFF',
     },
     border: {
-      line: '#C4C4C4',
+      line: '#C8C8C8',
       strong: '#000000',
     },
   },
   pro: {
     bg: {
-      paper: '#F6F7F9',
-      surface: '#FFFFFF',
-      subtle: '#ECEEF2',
-      ink: '#1B2333',
-      track: '#3B4CCA',
-      trackDark: '#2E3BA3',
-      trackTint: '#EEF0FC',
-      turf: '#0E7A55',
-      turfTint: '#E8F6F0',
-      sand: '#A64B00',
-      sandTint: '#FDF2E6',
-      split: '#F59E0B',
+      paper: '#05070C',
+      surface: '#0D121C',
+      subtle: '#161D2B',
+      ink: '#1A2233',
+      track: '#2563EB',
+      trackDark: '#1D4ED8',
+      trackTint: '#0E1D3A',
+      turf: '#047857',
+      turfTint: '#0A241B',
+      sand: '#9A4506',
+      sandTint: '#2A1C0B',
+      split: '#FBBF24',
     },
     fg: {
-      ink: '#0F172A',
-      muted: '#525C6B',
-      track: '#3B4CCB',
-      turf: '#0E7A56',
-      sand: '#A64B01',
-      split: '#A64B00',
+      ink: '#F1F5FB',
+      muted: '#94A3B8',
+      track: '#5B9BFF',
+      turf: '#34D399',
+      sand: '#FBBF25',
+      split: '#FBBF24',
       onSolid: '#FFFFFF',
     },
     border: {
-      line: '#DCE0E6',
-      strong: '#0F172A',
+      line: '#1F2A3D',
+      strong: '#E2E8F0',
     },
   },
   light: {

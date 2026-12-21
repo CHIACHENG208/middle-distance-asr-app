@@ -167,7 +167,7 @@ export default function AthleteLayout() {
         {/* 6 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
         <nav
           aria-label="選手功能分頁"
-          className="athlete-top-tabs ios-tabbar !border-t-0 border-b border-line"
+          className="athlete-top-tabs liquid-glass relative mx-2 mb-1 rounded-full p-1"
         >
           <div className="max-w-3xl mx-auto grid grid-cols-6">
             {tabs.map((tab) => {
@@ -177,8 +177,8 @@ export default function AthleteLayout() {
                   key={tab.to}
                   to={tab.to}
                   className={({ isActive }) =>
-                    `relative min-w-0 overflow-hidden min-h-[50px] py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-semibold transition ${
-                      isActive ? 'text-track' : 'text-muted hover:text-ink'
+                    `relative min-w-0 overflow-hidden min-h-[46px] rounded-full py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-semibold transition ${
+                      isActive ? 'glass-lens text-track' : 'text-ink/70 hover:text-ink'
                     }`
                   }
                 >

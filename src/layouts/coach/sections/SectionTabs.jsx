@@ -15,10 +15,10 @@ export default function SectionTabs() {
 
   if (!active || active.items.length < 2) return null;
 
-  // iOS 分段控制（Segmented Control）：灰色軌道裡一顆白色滑塊
+  // iOS 分段控制：液態玻璃膠囊裡一顆鏡片滑塊
   return (
     <nav aria-label={`${active.title}的頁面`} className="no-print shrink-0 bg-paper px-3 pt-3 sm:px-4 lg:px-5">
-      <div className="no-scrollbar flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-subtle p-0.5 sm:inline-flex">
+      <div className="liquid-glass relative no-scrollbar flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 sm:inline-flex">
         {active.items.map((item) => {
           const to = active.keepsWho && who && item.id !== 'testing' ? `${item.to}?who=${encodeURIComponent(who)}` : item.to;
           return (
@@ -26,8 +26,8 @@ export default function SectionTabs() {
               key={item.to}
               to={to}
               className={({ isActive }) =>
-                `relative flex min-h-8 flex-1 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-sm px-3.5 text-[0.8125rem] transition sm:flex-none ${
-                  isActive ? 'bg-surface font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'font-medium text-ink/70 hover:text-ink'
+                `relative flex min-h-8 flex-1 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[0.8125rem] transition sm:flex-none ${
+                  isActive ? 'glass-lens font-semibold text-ink' : 'font-medium text-ink/70 hover:text-ink'
                 }`
               }
             >
