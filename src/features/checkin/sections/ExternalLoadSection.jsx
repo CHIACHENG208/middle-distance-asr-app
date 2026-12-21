@@ -26,7 +26,7 @@ function JumpsLoad({ draft, patch, external, plannedRef }) {
   return (
     <section className="space-y-3">
       <SectionHead step="4" title="今日跳躍衝擊量 (PVL)" hint="沒有做這類練習就留 0" />
-      <div className="flex flex-wrap items-center gap-2 max-w-[540px]">
+      <div className="flex flex-wrap items-center gap-2 ">
         <span
           className={`inline-block rounded-xs border px-2 py-0.5 font-mono text-xs font-bold ${
             pvlEval.exceedsDailyCap ? 'border-track bg-track text-white' : 'border-line bg-paper text-ink'
@@ -45,7 +45,7 @@ function JumpsLoad({ draft, patch, external, plannedRef }) {
           </button>
         )}
       </div>
-      <div className="grid max-w-[540px] grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
         {PVL_PRESETS.map((p) => (
           <div key={p.id} className="flex items-center justify-between gap-2 rounded-xs border border-line bg-paper p-2.5">
             <div className="min-w-0">
@@ -68,7 +68,7 @@ function JumpsLoad({ draft, patch, external, plannedRef }) {
         ))}
       </div>
       {pvlEval.warning && (
-        <div className="max-w-[540px] rounded-xs border-l-4 border-track bg-track-tint p-2.5 text-xs font-bold text-track">
+        <div className="rounded-xs border-l-4 border-track bg-track-tint p-2.5 text-xs font-bold text-track">
           {pvlEval.warning}
         </div>
       )}
@@ -88,7 +88,7 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
   return (
     <section className="space-y-3">
       <SectionHead step="4" title="今日短跑全速衝刺距離 (m)" hint="沒有做短跑衝刺就留空" />
-      <div className="flex flex-wrap items-center gap-2 max-w-[540px]">
+      <div className="flex flex-wrap items-center gap-2 ">
         <span className="inline-block rounded-xs bg-ink px-2 py-0.5 font-mono text-xs font-bold text-split">
           HSSD_90 {sprintLoadEval.hssd90} m · SEL {sprintLoadEval.sel}
         </span>
@@ -102,7 +102,7 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
           </button>
         )}
       </div>
-      <div className="grid max-w-[540px] grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
         {SPRINT_FIELDS.map((f) => (
           <label key={f.key} className="space-y-1">
             <span className="text-[0.6875rem] font-bold text-muted">{f.label}</span>
@@ -118,7 +118,7 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
         ))}
       </div>
       {sprintLoadEval.warnings.length > 0 && (
-        <div className="max-w-[540px] space-y-0.5 rounded-xs border-l-4 border-track bg-track-tint p-2.5 text-xs font-bold text-track">
+        <div className="space-y-0.5 rounded-xs border-l-4 border-track bg-track-tint p-2.5 text-xs font-bold text-track">
           {sprintLoadEval.warnings.map((w, i) => (
             <div key={i}>• {w}</div>
           ))}

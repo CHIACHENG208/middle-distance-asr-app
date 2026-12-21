@@ -22,6 +22,7 @@ import { useCopy } from '../features/site-copy/useCopy';
 import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
 import FontScalePicker from '../components/common/FontScalePicker';
 import ThemePicker from '../components/common/ThemePicker';
+import useGlassLens from '../components/common/useGlassLens';
 import OfflineSyncBar from '../components/common/OfflineSyncBar';
 import { filterCompetitionsForScope } from '../features/periodization/customPeriodBlocks';
 import { useFontScale } from '../theme/useFontScale';
@@ -66,6 +67,8 @@ export default function AthleteLayout() {
     { to: '/athlete/team', label: t('athlete.nav.team'), icon: Trophy },
     { to: '/athlete/analytics', label: t('athlete.nav.analytics'), icon: BarChart3 },
   ];
+  const activeTabIndex = tabs.findIndex((tab) => location.pathname.startsWith(tab.to));
+  const { containerRef: tabsRef, lens: tabsLens } = useGlassLens(activeTabIndex);
 
   return (
     <div
@@ -167,18 +170,20 @@ export default function AthleteLayout() {
         {/* 6 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
         <nav
           aria-label="選手功能分頁"
-          className="athlete-top-tabs liquid-glass relative mx-2 mb-1 rounded-full p-1"
+          className="athlete-top-tabs liquid-glass glass-bar relative mx-2 mb-1 rounded-full p-1 sm:mx-auto sm:max-w-3xl"
         >
-          <div className="max-w-3xl mx-auto grid grid-cols-6">
+          <div ref={tabsRef} className="relative max-w-3xl mx-auto grid grid-cols-6">
+            {tabsLens}
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
                 <NavLink
                   key={tab.to}
                   to={tab.to}
+                  data-lens-item
                   className={({ isActive }) =>
-                    `relative min-w-0 overflow-hidden min-h-[46px] rounded-full py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-semibold transition ${
-                      isActive ? 'glass-lens text-track' : 'text-ink/70 hover:text-ink'
+                    `glass-item relative z-10 min-w-0 overflow-hidden min-h-[46px] rounded-full py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-semibold transition ${
+                      isActive ? 'text-track' : 'text-ink/70 hover:text-ink'
                     }`
                   }
                 >

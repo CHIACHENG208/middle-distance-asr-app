@@ -17,7 +17,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
     patch({ completedReps, sessionPlanKey: plan.key, incompleteReason: completedReps < plan.plannedReps ? draft.incompleteReason : null });
 
   return (
-    <section className="max-w-[540px] space-y-3 rounded-xs border border-line bg-surface p-3">
+    <section className="space-y-3 rounded-xs border border-line bg-surface p-3">
       <div>
         <h3 className="text-sm font-bold text-ink">主課完成幾{unit}？（選填）</h3>
         {plan && <p className="text-xs text-muted">{plan.label}，預定 {plan.plannedReps} {unit}</p>}

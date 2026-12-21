@@ -256,57 +256,147 @@ html[data-theme='mono'] .field-sheet {
   border-color: rgb(var(--bd-line));
 }
 
-/* ==================== 專業（黑藍白・科技感）====================
- * 近黑底、電光藍單一強調色、白字；卡片細框加一道很淡的上緣亮線，
- * 數字改等寬程式字（JetBrains Mono）像儀表板，圓角收窄。 */
+/* ==================== 專業（日／夜）====================
+ * 參考計時儀表與製圖紙，不用常見的靛藍、紫、電光藍：
+ * 日＝混凝土灰紙＋赭黃強調＋墨綠完成＋鏽紅注意；夜＝暖黑＋琥珀＋青綠＋陶橘。
+ * 版面也跟其他主題不同：全部直角、底色有細格線、標題用窄體字、數字用等寬字、
+ * 卡片不畫陰影只畫細線、分頁鈕是平的（選中那格底下一條赭黃線），不用玻璃。 */
 html[data-theme='pro'] {
-  --r-xs: 4px;
-  --r-sm: 5px;
-  --r-md: 6px;
-  --r-lg: 8px;
-  --r-card: 8px;
+  --bg-sky: 62 90 112;          /* #3E5A70 鋼灰藍（收操） */
+  --bg-sky-tint: 226 232 237;   /* #E2E8ED */
+  --fg-sky: 62 90 112;          /* #3E5A70 */
+  --bg-grape: 94 107 31;        /* #5E6B1F 橄欖（肌力） */
+  --bg-grape-tint: 233 236 216; /* #E9ECD8 */
+  --fg-grape: 86 98 28;         /* #56621C */
 
-  --bg-sky: 14 165 233;         /* #0EA5E9 */
-  --bg-sky-tint: 11 36 51;      /* #0B2433 */
-  --fg-sky: 125 211 252;        /* #7DD3FC */
-  --bg-grape: 139 92 246;       /* #8B5CF6 */
-  --bg-grape-tint: 30 22 56;    /* #1E1638 */
-  --fg-grape: 196 181 253;      /* #C4B5FD */
+  --bg-paper: 236 234 228;      /* #ECEAE4 混凝土灰紙 */
+  --bg-surface: 248 247 243;    /* #F8F7F3 */
+  --bg-subtle: 224 221 213;     /* #E0DDD5 */
+  --bg-ink: 30 29 26;           /* #1E1D1A */
+  --bg-track: 138 90 0;         /* #8A5A00 赭黃 */
+  --bg-track-dark: 110 71 0;    /* #6E4700 */
+  --bg-track-tint: 246 235 211; /* #F6EBD3 */
+  --bg-turf: 31 111 92;         /* #1F6F5C 墨綠 */
+  --bg-turf-tint: 225 238 232;  /* #E1EEE8 */
+  --bg-sand: 161 64 28;         /* #A1401C 鏽紅 */
+  --bg-sand-tint: 245 227 218;  /* #F5E3DA */
+  --c-split: 214 150 30;        /* #D6961E */
 
-  --bg-paper: 5 7 12;           /* #05070C */
-  --bg-surface: 13 18 28;       /* #0D121C */
-  --bg-subtle: 22 29 43;        /* #161D2B */
-  --bg-ink: 26 34 51;           /* #1A2233 */
-  --bg-track: 37 99 235;        /* #2563EB 電光藍 */
-  --bg-track-dark: 29 78 216;   /* #1D4ED8 */
-  --bg-track-tint: 14 29 58;    /* #0E1D3A */
-  --bg-turf: 4 120 87;          /* #047857 */
-  --bg-turf-tint: 10 36 27;     /* #0A241B */
-  --bg-sand: 154 69 6;          /* #9A4506 */
-  --bg-sand-tint: 42 28 11;     /* #2A1C0B */
-  --c-split: 251 191 36;        /* #FBBF24 */
+  --fg-ink: 25 24 22;           /* #191816 */
+  --fg-muted: 87 84 77;         /* #57544D */
+  --fg-track: 138 90 1;         /* #8A5A01 */
+  --fg-turf: 31 111 93;         /* #1F6F5D */
+  --fg-sand: 161 64 29;         /* #A1401D */
+  --fg-split: 138 90 0;         /* #8A5A00 */
 
-  --fg-ink: 241 245 251;        /* #F1F5FB */
-  --fg-muted: 148 163 184;      /* #94A3B8 */
-  --fg-track: 91 155 255;       /* #5B9BFF */
-  --fg-turf: 52 211 153;        /* #34D399 */
-  --fg-sand: 251 191 37;        /* #FBBF25 */
-  --fg-split: 251 191 36;       /* #FBBF24 */
+  --bd-line: 207 203 193;       /* #CFCBC1 */
+  --bd-strong: 25 24 22;        /* #191816 */
+}
+html[data-theme='pro-night'] {
+  --bg-sky: 91 124 149;         /* #5B7C95 */
+  --bg-sky-tint: 24 34 42;      /* #18222A */
+  --fg-sky: 155 184 204;        /* #9BB8CC */
+  --bg-grape: 122 138 46;       /* #7A8A2E */
+  --bg-grape-tint: 30 34 16;    /* #1E2210 */
+  --fg-grape: 188 203 106;      /* #BCCB6A */
 
-  --bd-line: 31 42 61;          /* #1F2A3D */
-  --bd-strong: 226 232 240;     /* #E2E8F0 */
+  --bg-paper: 14 14 12;         /* #0E0E0C 暖黑 */
+  --bg-surface: 23 23 20;       /* #171714 */
+  --bg-subtle: 34 33 29;        /* #22211D */
+  --bg-ink: 42 41 37;           /* #2A2925 */
+  --bg-track: 143 94 0;         /* #8F5E00 */
+  --bg-track-dark: 112 73 0;    /* #704900 */
+  --bg-track-tint: 43 34 16;    /* #2B2210 */
+  --bg-turf: 29 107 88;         /* #1D6B58 */
+  --bg-turf-tint: 16 36 30;     /* #10241E */
+  --bg-sand: 156 61 26;         /* #9C3D1A */
+  --bg-sand-tint: 42 23 16;     /* #2A1710 */
+  --c-split: 242 179 61;        /* #F2B33D */
+
+  --fg-ink: 236 232 223;        /* #ECE8DF */
+  --fg-muted: 163 158 146;      /* #A39E92 */
+  --fg-track: 242 179 61;       /* #F2B33D 琥珀 */
+  --fg-turf: 91 196 166;        /* #5BC4A6 */
+  --fg-sand: 240 138 93;        /* #F08A5D */
+  --fg-split: 242 179 62;       /* #F2B33E */
+
+  --bd-line: 52 50 44;          /* #34322C */
+  --bd-strong: 236 232 223;     /* #ECE8DF */
   color-scheme: dark;
 }
-html[data-theme='pro'] .field-sheet {
+
+/* 兩版共用的版面規則 */
+html[data-theme='pro'],
+html[data-theme='pro-night'] {
+  --r-xs: 0px;
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-lg: 0px;
+  --r-card: 0px;
+}
+html[data-theme='pro'] body,
+html[data-theme='pro'] main,
+html[data-theme='pro-night'] body,
+html[data-theme='pro-night'] main {
+  /* 製圖紙細格線：24px 一格 */
+  background-image:
+    linear-gradient(rgb(var(--bd-line) / 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--bd-line) / 0.45) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+html[data-theme='pro'] .field-sheet,
+html[data-theme='pro-night'] .field-sheet {
   border-color: rgb(var(--bd-line));
-  box-shadow: inset 0 1px 0 rgb(91 155 255 / 0.10);
+  box-shadow: none;
 }
 html[data-theme='pro'] .font-mono,
-html[data-theme='pro'] .tabular-nums {
+html[data-theme='pro'] .tabular-nums,
+html[data-theme='pro-night'] .font-mono,
+html[data-theme='pro-night'] .tabular-nums {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, 'Noto Sans TC', monospace;
 }
-html[data-theme='pro'] .app-chrome {
-  --bg-paper: 3 5 9;            /* 導覽欄再深一階 */
+html[data-theme='pro'] h1,
+html[data-theme='pro'] h2,
+html[data-theme='pro'] .font-editorial-title,
+html[data-theme='pro-night'] h1,
+html[data-theme='pro-night'] h2,
+html[data-theme='pro-night'] .font-editorial-title {
+  font-family: 'Barlow Condensed', 'Noto Sans TC', 'PingFang TC', sans-serif;
+  letter-spacing: 0.01em;
+}
+/* 膠囊、圓鈕也一律變直角 */
+html[data-theme='pro'] .rounded-full,
+html[data-theme='pro-night'] .rounded-full {
+  border-radius: 2px;
+}
+/* 不用玻璃：實心底、細線框、選中那格底下一條強調色線 */
+html[data-theme='pro'] body .liquid-glass,
+html[data-theme='pro-night'] body .liquid-glass {
+  background-color: rgb(var(--bg-surface));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid rgb(var(--bd-strong) / 0.85);
+  box-shadow: none;
+  border-radius: 0;
+}
+html[data-theme='pro'] body .liquid-glass::before,
+html[data-theme='pro-night'] body .liquid-glass::before {
+  display: none;
+}
+html[data-theme='pro'] body .glass-lens,
+html[data-theme='pro-night'] body .glass-lens {
+  background-color: rgb(var(--bg-track-tint));
+  box-shadow: inset 0 -3px 0 rgb(var(--fg-track));
+  border-radius: 0;
+}
+html[data-theme='pro'] body .glass-lens-slider.is-moving,
+html[data-theme='pro-night'] body .glass-lens-slider.is-moving {
+  animation: none;
+}
+html[data-theme='pro'] body .glass-lens-slider,
+html[data-theme='pro-night'] body .glass-lens-slider {
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  transition-duration: 0.25s;
 }
 
 /* ==================== 動態字體預設（三套高級字體組合） ==================== */
@@ -617,6 +707,70 @@ html.dark .glass-lens {
   background-color: rgb(255 255 255 / 0.12);
   box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.25);
 }
+/* ---------- 液態玻璃的動態 ----------
+ * 1. 鏡片滑動：換分頁時鏡片沿彈簧曲線滑過去（會稍微衝過頭再回來）
+ * 2. 水滴變形：滑動途中先橫向拉長、再回彈成原形
+ * 3. 按壓回饋：按下時按鈕縮一下，放開時彈回
+ * 4. 整條膠囊：手指按住時微微放大；往下捲時縮小、標籤淡出，往上捲再展開 */
+.glass-lens-slider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.4, 0.5, 1),
+    width 0.55s cubic-bezier(0.34, 1.4, 0.5, 1),
+    height 0.3s ease;
+}
+.glass-lens-slider.is-moving {
+  animation: glass-droplet 0.55s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@keyframes glass-droplet {
+  0% { scale: 1 1; }
+  25% { scale: 1.18 0.86; }
+  55% { scale: 0.95 1.05; }
+  80% { scale: 1.02 0.99; }
+  100% { scale: 1 1; }
+}
+.glass-item {
+  transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.6, 1), color 0.2s ease;
+}
+.glass-item:active {
+  transform: scale(0.9);
+  transition-duration: 0.12s;
+}
+.glass-bar {
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.3, 0.6, 1),
+    box-shadow 0.3s ease;
+  transform-origin: 50% 100%;
+}
+.glass-bar:active {
+  transform: scale(1.015);
+}
+.glass-bar.is-minimized {
+  transform: translateY(0.35rem) scale(0.86);
+}
+.glass-label {
+  transition: opacity 0.25s ease;
+}
+.glass-bar.is-minimized .glass-label {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-lens-slider,
+  .glass-item,
+  .glass-bar {
+    transition: none;
+    animation: none;
+  }
+  .glass-lens-slider.is-moving {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .liquid-glass {
     background-color: rgb(var(--bg-surface));

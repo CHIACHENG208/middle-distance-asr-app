@@ -11,7 +11,7 @@
  * - midnight：午夜藍場館（深色，Midnight Arena）
  * 2026-12 新增（不只換主色，連圓角、框線、導覽欄都跟著變，見 index.css）：
  * - mono：墨白（版面黑白、細黑框、近直角；狀態色與課表類型色保留）
- * - pro：專業科技（黑底、電光藍、白字、等寬數字、圓角收窄）
+ * - pro / pro-night：專業日夜兩版（灰紙／暖黑、赭黃／琥珀、直角、格線底、窄體標題、等寬數字、不用玻璃）
  *
  * 設計原則：分離底色（bg）與文字前景色（fg），確保：
  * 1) 任何 fg 文字落在 paper / surface / subtle 與對應 tint 底色皆 >= WCAG AA 4.5:1（主文字 >= 7:1 AAA）
@@ -21,7 +21,8 @@
 export const THEME_OPTIONS = [
   { id: 'light', label: '紅土紀錄紙', desc: '經典原版暖紙與跑道紅', isDark: false },
   { id: 'mono', label: '墨白', desc: '版面黑白、細框直角；狀態與課表類型保留顏色', isDark: false },
-  { id: 'pro', label: '專業科技', desc: '黑底、電光藍、白字，數字用等寬字像儀表板', isDark: true },
+  { id: 'pro', label: '專業・日', desc: '灰紙格線、赭黃強調、直角窄體字，像計時儀表', isDark: false },
+  { id: 'pro-night', label: '專業・夜', desc: '暖黑格線、琥珀強調、直角窄體字，夜間不刺眼', isDark: true },
   { id: 'olympic', label: '奧運藍跑道', desc: '清爽冰白與柏林藍賽道', isDark: false },
   { id: 'forest', label: '森林越野', desc: '柔和松綠紙感與護眼深森', isDark: false },
   { id: 'sunrise', label: '晨操暖杏', desc: '暖陽米杏與古銅赤陶', isDark: false },
@@ -72,31 +73,60 @@ export const THEME_PALETTES = {
   },
   pro: {
     bg: {
-      paper: '#05070C',
-      surface: '#0D121C',
-      subtle: '#161D2B',
-      ink: '#1A2233',
-      track: '#2563EB',
-      trackDark: '#1D4ED8',
-      trackTint: '#0E1D3A',
-      turf: '#047857',
-      turfTint: '#0A241B',
-      sand: '#9A4506',
-      sandTint: '#2A1C0B',
-      split: '#FBBF24',
+      paper: '#ECEAE4',
+      surface: '#F8F7F3',
+      subtle: '#E0DDD5',
+      ink: '#1E1D1A',
+      track: '#8A5A00',
+      trackDark: '#6E4700',
+      trackTint: '#F6EBD3',
+      turf: '#1F6F5C',
+      turfTint: '#E1EEE8',
+      sand: '#A1401C',
+      sandTint: '#F5E3DA',
+      split: '#D6961E',
     },
     fg: {
-      ink: '#F1F5FB',
-      muted: '#94A3B8',
-      track: '#5B9BFF',
-      turf: '#34D399',
-      sand: '#FBBF25',
-      split: '#FBBF24',
+      ink: '#191816',
+      muted: '#57544D',
+      track: '#8A5A01',
+      turf: '#1F6F5D',
+      sand: '#A1401D',
+      split: '#8A5A00',
       onSolid: '#FFFFFF',
     },
     border: {
-      line: '#1F2A3D',
-      strong: '#E2E8F0',
+      line: '#CFCBC1',
+      strong: '#191816',
+    },
+  },
+  'pro-night': {
+    bg: {
+      paper: '#0E0E0C',
+      surface: '#171714',
+      subtle: '#22211D',
+      ink: '#2A2925',
+      track: '#8F5E00',
+      trackDark: '#704900',
+      trackTint: '#2B2210',
+      turf: '#1D6B58',
+      turfTint: '#10241E',
+      sand: '#9C3D1A',
+      sandTint: '#2A1710',
+      split: '#F2B33D',
+    },
+    fg: {
+      ink: '#ECE8DF',
+      muted: '#A39E92',
+      track: '#F2B33D',
+      turf: '#5BC4A6',
+      sand: '#F08A5D',
+      split: '#F2B33E',
+      onSolid: '#FFFFFF',
+    },
+    border: {
+      line: '#34322C',
+      strong: '#ECE8DF',
     },
   },
   light: {
