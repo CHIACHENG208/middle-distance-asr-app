@@ -30,6 +30,14 @@ export default {
           DEFAULT: 'rgb(var(--bg-sand) / <alpha-value>)',
           tint: 'rgb(var(--bg-sand-tint) / <alpha-value>)',
         },
+        sky: {
+          DEFAULT: 'rgb(var(--bg-sky) / <alpha-value>)',
+          tint: 'rgb(var(--bg-sky-tint) / <alpha-value>)',
+        },
+        grape: {
+          DEFAULT: 'rgb(var(--bg-grape) / <alpha-value>)',
+          tint: 'rgb(var(--bg-grape-tint) / <alpha-value>)',
+        },
       },
       textColor: {
         ink: 'rgb(var(--fg-ink) / <alpha-value>)',
@@ -42,6 +50,12 @@ export default {
         },
         sand: {
           DEFAULT: 'rgb(var(--fg-sand) / <alpha-value>)',
+        },
+        sky: {
+          DEFAULT: 'rgb(var(--fg-sky) / <alpha-value>)',
+        },
+        grape: {
+          DEFAULT: 'rgb(var(--fg-grape) / <alpha-value>)',
         },
         split: {
           DEFAULT: 'rgb(var(--fg-split) / <alpha-value>)',
@@ -58,6 +72,12 @@ export default {
         },
         sand: {
           DEFAULT: 'rgb(var(--fg-sand) / <alpha-value>)',
+        },
+        sky: {
+          DEFAULT: 'rgb(var(--fg-sky) / <alpha-value>)',
+        },
+        grape: {
+          DEFAULT: 'rgb(var(--fg-grape) / <alpha-value>)',
         },
       },
       accentColor: {

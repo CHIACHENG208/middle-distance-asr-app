@@ -29,14 +29,16 @@ export default function AthleteTodayWorkoutCard({
               : `本週（${currentWeekStart} 起）尚未發布個人專屬課表`}
           </p>
         </div>
+        {onGoCheckin && (
         <button
-          type="button"
-          onClick={onGoCheckin}
-          className="inline-flex items-center gap-1 px-3 h-8 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
-        >
-          <ClipboardCheck className="w-3.5 h-3.5" />
-          {t('athlete.card.checkinButton')}
-        </button>
+            type="button"
+            onClick={onGoCheckin}
+            className="inline-flex items-center gap-1 px-3 h-8 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
+          >
+            <ClipboardCheck className="w-3.5 h-3.5" />
+            {t('athlete.card.checkinButton')}
+          </button>
+        )}
       </div>
 
       {!myWeeklyPlan || !todayPlan ? (

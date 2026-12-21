@@ -1,6 +1,6 @@
 import React from 'react';
 import { CloudRain } from 'lucide-react';
-import { getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
+import { getBlockCategory, getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import V2BlockCardList from '../../features/workouts/components/V2BlockCardList';
 import { useCopy } from '../../features/site-copy/useCopy';
@@ -10,6 +10,9 @@ import TissueAdjustmentNotice from './TissueAdjustmentNotice';
 export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorageKey = '' }) {
   const t = useCopy();
   const catLabel = getBlockCategoryLabel(blk);
+  const cat = getBlockCategory(blk);
+  // 熱身與收操每天差不多，預設收起來只看標題；主課表一定展開
+  const collapsible = blk.category === 'warmup' || blk.category === 'cooldown';
   const workout = resolvePlanWorkout(blk, workoutMap);
   const rainBackup = workout?.rainBackupWorkoutId ? workoutMap.get(workout.rainBackupWorkoutId) : null;
   const customText = [
@@ -30,21 +33,20 @@ export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorag
         .join(' ')
     : '';
 
-  return (
-    <div className="space-y-2 rounded-xs border border-line bg-surface p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="rounded-xs border border-track/30 bg-track-tint px-1.5 py-0.5 text-[0.6875rem] font-bold text-track">
-          {catLabel}
-        </span>
-        {blk.mode === 'workout' && workout?.code && (
-          <span className="font-mono text-[0.6875rem] font-bold text-muted">#{workout.code}</span>
-        )}
+  const head = (
+    <div className="flex items-start justify-between gap-2">
+      <div className="min-w-0">
+        <span className={`inline-block rounded-full border px-2 py-0.5 text-[0.6875rem] font-bold ${cat.badgeClass}`}>{catLabel}</span>
+        <div className="mt-1 text-[0.9375rem] font-bold text-ink">{workout ? workout.name : blk.customTitle || '自訂訓練項目'}</div>
       </div>
+      {blk.mode === 'workout' && workout?.code && (
+        <span className="shrink-0 text-[0.6875rem] font-semibold text-muted">#{workout.code}</span>
+      )}
+    </div>
+  );
 
-      <div className="text-sm font-bold text-ink">
-        {workout ? workout.name : blk.customTitle || '自訂訓練項目'}
-      </div>
-
+  const body = (
+    <div className="space-y-2">
       {workout && <TissueAdjustmentNotice athlete={athlete} workout={workout} />}
 
       {workout ? (
@@ -78,6 +80,27 @@ export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorag
         <div className="rounded-xs border border-sand/35 bg-sand-tint px-2 py-1 text-[0.6875rem] font-semibold text-sand">
           {t('athlete.plan.coachNoteLabel')}
           {blk.note}
+        </div>
+      )}
+    </div>
+  );
+
+  // 一段課 = 左邊一條分類色條＋內容，不再框中有框
+  return (
+    <div className="relative pl-3.5">
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 rounded-full ${cat.accentClass}`} />
+      {collapsible ? (
+        <details className="group">
+          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            {head}
+            <span className="mt-0.5 inline-block text-[0.75rem] text-muted group-open:hidden">點開看內容</span>
+          </summary>
+          <div className="mt-2">{body}</div>
+        </details>
+      ) : (
+        <div className="space-y-2">
+          {head}
+          {body}
         </div>
       )}
     </div>

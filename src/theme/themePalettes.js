@@ -61,7 +61,7 @@ export const THEME_PALETTES = {
       onSolid: '#FFFFFF',
     },
     border: {
-      line: '#DCDCE0',
+      line: '#D1D1D6',
       strong: '#121211',
     },
   },

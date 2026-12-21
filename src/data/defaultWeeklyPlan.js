@@ -14,12 +14,13 @@ export const DAYS_OF_WEEK = [
 export const SESSION_LABEL_OPTIONS = ['全隊訓練', '晨練', '上午', '下午', '夜間'];
 
 export const BLOCK_CATEGORIES = [
-  { id: 'warmup', label: '熱身', badgeClass: 'bg-sand-tint text-sand border-sand/35' },
-  { id: 'main', label: '主課表', badgeClass: 'bg-track-tint text-track border-track/35' },
-  { id: 'aux', label: '輔助訓練', badgeClass: 'bg-turf-tint text-turf border-turf/35' },
-  { id: 'cooldown', label: '緩和收操', badgeClass: 'bg-subtle text-ink border-line' },
-  { id: 'strength', label: '肌力體能', badgeClass: 'bg-sand-tint text-sand border-sand/40' },
-  { id: 'custom', label: '自訂分類', badgeClass: 'bg-paper text-ink border-line' },
+  // 每一類一個顏色（2026-12）：熱身橘、主課表紅、輔助綠、收操藍、肌力紫；accentClass 是卡片左側色條
+  { id: 'warmup', label: '熱身', badgeClass: 'bg-sand-tint text-sand border-sand/35', accentClass: 'bg-sand' },
+  { id: 'main', label: '主課表', badgeClass: 'bg-track-tint text-track border-track/35', accentClass: 'bg-track' },
+  { id: 'aux', label: '輔助訓練', badgeClass: 'bg-turf-tint text-turf border-turf/35', accentClass: 'bg-turf' },
+  { id: 'cooldown', label: '緩和收操', badgeClass: 'bg-sky-tint text-sky border-sky/35', accentClass: 'bg-sky' },
+  { id: 'strength', label: '肌力體能', badgeClass: 'bg-grape-tint text-grape border-grape/35', accentClass: 'bg-grape' },
+  { id: 'custom', label: '自訂分類', badgeClass: 'bg-subtle text-ink border-line', accentClass: 'bg-muted' },
 ];
 
 export const CUSTOM_INTENSITY_OPTIONS = [
@@ -118,6 +119,11 @@ export function makeTrainingBlock(partial = {}) {
     plannedReps: toNumberOrNull(partial.plannedReps), // null = 用課表的趟數
     expectedRpe: toNumberOrNull(partial.expectedRpe), // null = 用課表的預期強度
   };
+}
+
+/** 這一段課的分類設定（顏色、名稱）；找不到就用自訂分類 */
+export function getBlockCategory(block) {
+  return BLOCK_CATEGORIES.find((c) => c.id === block?.category) || BLOCK_CATEGORIES[BLOCK_CATEGORIES.length - 1];
 }
 
 export function getBlockCategoryLabel(block) {

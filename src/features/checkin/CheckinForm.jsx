@@ -202,6 +202,7 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           errors={errors}
           showErrors={showErrors}
           plannedMinutes={plannedExternalRef?.plannedMinutes || 0}
+          hasPlan={sessionPlans.length > 0}
         />
         <SessionResultSection plans={sessionPlans} draft={draft} patch={patch} />
         {isPreAnswered ? (

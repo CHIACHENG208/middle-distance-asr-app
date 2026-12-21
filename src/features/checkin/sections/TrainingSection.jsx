@@ -6,7 +6,7 @@ import { sessionSrpe } from '../checkinModel';
 import { SectionHead, FieldError } from './formAtoms';
 import { useCopy } from '../../site-copy/useCopy';
 
-export default function TrainingSection({ draft, patch, errors, showErrors, plannedMinutes = 0 }) {
+export default function TrainingSection({ draft, patch, errors, showErrors, plannedMinutes = 0, hasPlan = false }) {
   const t = useCopy();
   const srpe = sessionSrpe(draft);
   const errorFor = (key) => (showErrors ? errors[key] : undefined);
@@ -82,6 +82,8 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
       </div>
 
       <div className="max-w-[540px] space-y-4">
+        {/* 今天有教練排的課表時，下方「各堂完成情況」已經列出課表，不再要選手自己打課表名稱 */}
+        {!hasPlan && (
         <GovAccessibleField id="chk-title" label={t('athlete.checkin.mainSessionLabel')} hint={NO_MEDICAL_RECORD_PLACEHOLDER}>
           <input
             id="chk-title"
@@ -92,6 +94,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
             className={`${FIELD_CLASS} font-sans`}
           />
         </GovAccessibleField>
+        )}
         <div className="grid grid-cols-2 gap-4">
           <GovAccessibleField id="chk-dist" label={t('athlete.checkin.distanceLabel')} hint={t('athlete.checkin.distanceHint')}>
             <NumberInput

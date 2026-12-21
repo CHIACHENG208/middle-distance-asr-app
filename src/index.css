@@ -4,6 +4,13 @@
 
 /* ==================== 三套 WCAG 高對比語意色票（RGB 通道，支援 Tailwind /alpha） ==================== */
 :root {
+  /* 2026-12 加兩個語意色階，讓不同類型的格子（熱身／主課表／收操／肌力）分得出來 */
+  --bg-sky: 0 99 204;           /* #0063CC */
+  --bg-sky-tint: 230 241 252;   /* #E6F1FC */
+  --fg-sky: 0 92 191;           /* #005CBF */
+  --bg-grape: 110 64 201;       /* #6E40C9 */
+  --bg-grape-tint: 241 236 251; /* #F1ECFB */
+  --fg-grape: 100 56 186;       /* #6438BA */
   /* Light — 日間紀錄紙（Track Field Paper） */
   /* 2026-12 介面翻新：採 iOS／macOS 原生配色——systemGroupedBackground 灰底、白色卡片、淡分隔線 */
   --bg-paper: 242 242 247;      /* #F2F2F7 */
@@ -26,11 +33,17 @@
   --fg-sand: 154 69 6;          /* #9A4506 */
   --fg-split: 245 158 11;       /* #F59E0B（計分板深底琥珀） */
 
-  --bd-line: 220 220 224;       /* #DCDCE0 separator */
+  --bd-line: 209 209 214;       /* #D1D1D6 systemGray4：格子之間分得出來 */
   --bd-strong: 18 18 17;        /* #121211 */
 }
 
 html.dark {
+  --bg-sky: 10 132 255;
+  --bg-sky-tint: 16 36 61;
+  --fg-sky: 100 170 255;
+  --bg-grape: 140 100 230;
+  --bg-grape-tint: 38 28 61;
+  --fg-grape: 190 160 255;
   /* Dark — 夜間高對比暗色（Track Night） */
   --bg-paper: 15 16 18;         /* #0F1012 */
   --bg-surface: 25 27 31;       /* #191B1F */
@@ -59,6 +72,12 @@ html.dark {
 
 html[data-theme='stadium'],
 [data-theme='stadium'] {
+  --bg-sky: 10 132 255;
+  --bg-sky-tint: 16 36 61;
+  --fg-sky: 100 170 255;
+  --bg-grape: 140 100 230;
+  --bg-grape-tint: 38 28 61;
+  --fg-grape: 190 160 255;
   /* Stadium — 比賽日沉浸式夜場體育館（於 /athlete/race 自動啟用） */
   --bg-paper: 9 10 13;          /* #090A0D */
   --bg-surface: 19 21 26;       /* #13151A */
@@ -167,6 +186,12 @@ html[data-theme='sunrise'] {
 }
 
 html[data-theme='midnight'] {
+  --bg-sky: 10 132 255;
+  --bg-sky-tint: 16 36 61;
+  --fg-sky: 100 170 255;
+  --bg-grape: 140 100 230;
+  --bg-grape-tint: 38 28 61;
+  --fg-grape: 190 160 255;
   /* Midnight — 午夜藍場館（深色） */
   --bg-paper: 10 17 29;         /* #0A111D */
   --bg-surface: 18 28 45;       /* #121C2D */
