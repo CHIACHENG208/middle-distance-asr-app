@@ -6,7 +6,7 @@ import { THEME_OPTIONS, THEME_PALETTES } from '../../theme/themePalettes';
 /**
  * 多主題配色選擇器（保留原版紅土紀錄紙與夜跑暗色，並提供多款高對比運動主題即時切換）
  */
-export default function ThemePicker({ placement = 'down', align = 'right', className = '' }) {
+export default function ThemePicker({ placement = 'down', align = 'right', className = '', light = false }) {
   const { themeId, setThemeId } = useApp();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
@@ -40,7 +40,7 @@ export default function ThemePicker({ placement = 'down', align = 'right', class
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`rounded-xs bg-white/10 hover:bg-white/20 text-white/85 flex items-center justify-center ${className}`}
+        className={`rounded-xs ${light ? 'bg-surface hover:bg-subtle text-ink/80' : 'bg-white/10 hover:bg-white/20 text-white/85'} flex items-center justify-center ${className}`}
         title={`切換配色主題（目前：${currentMeta.label}）`}
         aria-label={`切換配色主題，目前為 ${currentMeta.label}`}
         aria-expanded={open}

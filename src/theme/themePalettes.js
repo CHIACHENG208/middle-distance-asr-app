@@ -38,10 +38,10 @@ export function isDarkTheme(id) {
 export const THEME_PALETTES = {
   light: {
     bg: {
-      paper: '#F5F2EA',
+      paper: '#F2F2F7',
       surface: '#FFFFFF',
-      subtle: '#ECE8DE',
-      ink: '#141518',
+      subtle: '#E5E5EA',
+      ink: '#1C1C1E',
       track: '#B83220',
       trackDark: '#962718',
       trackTint: '#FCEEEB',
@@ -52,8 +52,8 @@ export const THEME_PALETTES = {
       split: '#F59E0B',
     },
     fg: {
-      ink: '#121211',
-      muted: '#524E48',
+      ink: '#1C1C1E',
+      muted: '#636366',
       track: '#B83220',
       turf: '#16653E',
       sand: '#9A4506',
@@ -61,7 +61,7 @@ export const THEME_PALETTES = {
       onSolid: '#FFFFFF',
     },
     border: {
-      line: '#DCD6CA',
+      line: '#DCDCE0',
       strong: '#121211',
     },
   },

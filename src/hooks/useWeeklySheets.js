@@ -68,8 +68,9 @@ export function useWeeklySheets({
    * 由雲端載入（在 refreshFromCloud 內呼叫）
    */
   const hydrateWeeklySheetsFromCloud = useCallback(
-    async ({ cloudConfig, loadedAthletes }) => {
-      const res = await fetchWeeklySheetsAndAssignments();
+    async ({ cloudConfig, loadedAthletes, prefetched = null }) => {
+      // prefetched：開站時與其他資料同時發出的請求，省掉一輪等待
+      const res = await (prefetched || fetchWeeklySheetsAndAssignments());
       setHasWeeklySheetsSchema(Boolean(res.schemaReady));
 
       let resolvedSheets = null;

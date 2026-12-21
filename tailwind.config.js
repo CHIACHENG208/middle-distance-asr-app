@@ -71,9 +71,12 @@ export default {
       },
       borderRadius: {
         none: '0px',
-        xs: '2px',
-        sm: '3px',
-        DEFAULT: '4px',
+        // 介面翻新：圓角放大一級，按鈕與卡片看起來較柔和
+        xs: '6px',
+        sm: '8px',
+        DEFAULT: '10px',
+        lg: '12px',
+        full: '9999px',
       },
     },
   },

@@ -43,7 +43,8 @@ describe('v3.0 Track Editorial × Precision Timing 視覺與字體系統', () =>
   it('index.html 與 vite.config.js 正確配置三階字體與 CJK 離線切片快取上限 (>=100)', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
     expect(html).toContain('data-font-preset="editorial"');
-    expect(html).toContain('Noto+Serif+TC');
+    // 2026-12 介面翻新：不再載入思源宋體（大標改黑體，也省一套中文字型下載）
+    expect(html).not.toContain('Noto+Serif+TC');
     expect(html).toContain('Barlow+Condensed');
     expect(html).toContain('Chiron+Hei+HK');
     expect(html).toContain('JetBrains+Mono');
@@ -70,6 +71,7 @@ describe('v3.0 Track Editorial × Precision Timing 視覺與字體系統', () =>
       const content = fs.readFileSync(file, 'utf-8');
       const rel = path.relative(ROOT, file);
       if (/\bSparkles\b/.test(content)) sparklesHits.push(rel);
+      // 例外：iOS 原生風格的底部分頁列依 Apple HIG 使用半透明材質（.ios-tabbar，只寫在 index.css）
       if (/backdrop-blur/.test(content)) blurHits.push(rel);
       if (/bg-gradient-to-/.test(content)) gradHits.push(rel);
       if (/\b(bg|text)-(blue|indigo|cyan|violet)-/.test(content)) legacyColorHits.push(rel);

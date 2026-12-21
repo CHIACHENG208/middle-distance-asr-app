@@ -25,6 +25,7 @@ import {
   fetchLoginRoster,
   fetchRecentDailyChecks,
   fetchTrainingGroups,
+  fetchWeeklySheetsAndAssignments,
   fetchWorkouts,
   isSchemaMissingError,
   isSupabaseConfigured,
@@ -239,8 +240,28 @@ export function TeamDataProvider({ initialState, children }) {
     isAthleteSession: session?.role === 'athlete',
   });
 
+  // 速度：整包本機備份（可達數 MB）不再每按一下就寫，停手 800ms 後寫一次；關頁或切到背景時立刻補寫
+  const pendingLocalSaveRef = useRef(null);
   useEffect(() => {
-    saveAppState({
+    const flush = () => {
+      if (!pendingLocalSaveRef.current) return;
+      const snapshot = pendingLocalSaveRef.current;
+      pendingLocalSaveRef.current = null;
+      saveAppState(snapshot);
+    };
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onHide);
+      flush();
+    };
+  }, []);
+  useEffect(() => {
+    pendingLocalSaveRef.current = {
       trainingGroups,
       athletes,
       workouts,
@@ -251,7 +272,13 @@ export function TeamDataProvider({ initialState, children }) {
       weeklyAssignments,
       appConfig,
       completedSessions: checkinsApi.completedSessions,
-    });
+    };
+    const timer = window.setTimeout(() => {
+      const snapshot = pendingLocalSaveRef.current;
+      pendingLocalSaveRef.current = null;
+      if (snapshot) saveAppState(snapshot);
+    }, 800);
+    return () => window.clearTimeout(timer);
   }, [
     trainingGroups,
     athletes,
@@ -353,13 +380,20 @@ export function TeamDataProvider({ initialState, children }) {
         await flushPendingOfflineMutations().catch(() => {}); // 補送失敗會留在佇列下次重試，刻意不提示
 
         const isStudentMode = session?.role === 'athlete';
+        // 開站速度：完訓紀錄與週課表不再等主要資料回來才發，全部同時送出
+        const configPromise = fetchAppConfig();
+        const completionsPromise = configPromise
+          .then((cfg) => fetchCloudSessionCompletions(undefined, cfg))
+          .catch(() => ({ map: {} }));
+        const sheetsPromise = fetchWeeklySheetsAndAssignments();
+        sheetsPromise.catch(() => {}); // 失敗由 hydrateWeeklySheetsFromCloud 接手處理
         const [cloudAthletes, cloudWorkouts, cloudConfig, groupRes, consentRes, dailyChecks] = await Promise.all([
           fetchAthletes({
             logDays: DEFAULT_TEAM_LOG_LOOKBACK_DAYS,
             athleteIdOnly: isStudentMode && isUuid(session?.athleteId) ? session.athleteId : null,
           }),
           fetchWorkouts(),
-          fetchAppConfig(),
+          configPromise,
           fetchTrainingGroups(),
           fetchActiveConsentMap(),
           fetchRecentDailyChecks().catch(() => null), // 讀取失敗以 null 傳下去，名單會顯示「讀取失敗」，刻意不另外提示
@@ -419,14 +453,17 @@ export function TeamDataProvider({ initialState, children }) {
           }
         }
 
-        const compRes = await fetchCloudSessionCompletions(undefined, cloudConfig).catch(() => ({
-          map: {},
-        }));
+        const [compRes] = await Promise.all([
+          completionsPromise,
+          hydrateWeeklySheetsFromCloud({
+            cloudConfig,
+            loadedAthletes: scopedAthletes,
+            prefetched: sheetsPromise,
+          }),
+        ]);
         if (compRes?.map && Object.keys(compRes.map).length > 0) {
           checkinsApi.setCompletedSessions((prev) => ({ ...prev, ...compRes.map }));
         }
-
-        await hydrateWeeklySheetsFromCloud({ cloudConfig, loadedAthletes: scopedAthletes });
         if (!silent) showToast(`已同步 Supabase 雲端最新資料（近 ${DEFAULT_TEAM_LOG_LOOKBACK_DAYS} 天）`);
         return true;
       } catch (err) {
@@ -511,15 +548,26 @@ export function TeamDataProvider({ initialState, children }) {
     () => computeFullAthleteAnalytics(currentAthlete, { thresholds: appConfig.thresholds }),
     [currentAthlete, appConfig.thresholds]
   );
-  const teamSnapshots = useMemo(
-    () =>
-      athletes.map((ath) => ({
+  // 速度：只重算資料有變的選手。選手物件沒換（同一個參照）就沿用上次結果；門檻一改才全部重算
+  const snapshotCacheRef = useRef({ thresholds: null, byAthlete: new WeakMap() });
+  const teamSnapshots = useMemo(() => {
+    const cache = snapshotCacheRef.current;
+    if (cache.thresholds !== appConfig.thresholds) {
+      cache.thresholds = appConfig.thresholds;
+      cache.byAthlete = new WeakMap();
+    }
+    return athletes.map((ath) => {
+      const hit = cache.byAthlete.get(ath);
+      if (hit) return hit;
+      const snap = {
         athlete: ath,
         mas: computeAthleteMetrics(ath),
         phys: computeFullAthleteAnalytics(ath, { thresholds: appConfig.thresholds }),
-      })),
-    [athletes, appConfig.thresholds]
-  );
+      };
+      cache.byAthlete.set(ath, snap);
+      return snap;
+    });
+  }, [athletes, appConfig.thresholds]);
 
   const claimAthleteIdentity = useCallback(
     (athlete) => {
@@ -531,18 +579,42 @@ export function TeamDataProvider({ initialState, children }) {
     [persistAthleteSession, showToast]
   );
 
+  // 速度：連續修改週課表時，停手 1 秒才整包上傳一次（原本每改一格就上傳一次）
+  const weeklyCloudTimerRef = useRef(null);
+  const weeklyCloudPayloadRef = useRef(null);
+  // 送出時才讀最新的週課表單，避免延遲送出蓋掉期間另一處剛存的課表單
+  const latestSheetsRef = useRef({ sheets: weeklySheets, assignments: weeklyAssignments });
+  latestSheetsRef.current = { sheets: weeklySheets, assignments: weeklyAssignments };
+  const flushWeeklyStateToCloud = useCallback(() => {
+    if (weeklyCloudTimerRef.current) {
+      window.clearTimeout(weeklyCloudTimerRef.current);
+      weeklyCloudTimerRef.current = null;
+    }
+    const payload = weeklyCloudPayloadRef.current;
+    weeklyCloudPayloadRef.current = null;
+    if (!payload) return;
+    updateCloudAppConfig('weekly_plan_state', {
+      ...payload,
+      sheets: latestSheetsRef.current.sheets,
+      assignments: latestSheetsRef.current.assignments,
+    }).catch(reportCloudWriteFailure('週課表'));
+  }, []);
+  useEffect(() => {
+    window.addEventListener('pagehide', flushWeeklyStateToCloud);
+    return () => {
+      window.removeEventListener('pagehide', flushWeeklyStateToCloud);
+      flushWeeklyStateToCloud();
+    };
+  }, [flushWeeklyStateToCloud]);
   const persistWeeklyStateToCloud = useCallback(
     (nextPlan, nextHistory) => {
       if (isSupabaseConfigured && cloudStatus === 'connected') {
-        updateCloudAppConfig('weekly_plan_state', {
-          weeklyPlan: nextPlan,
-          weeklyHistory: nextHistory,
-          sheets: weeklySheets,
-          assignments: weeklyAssignments,
-        }).catch(reportCloudWriteFailure('週課表'));
+        weeklyCloudPayloadRef.current = { weeklyPlan: nextPlan, weeklyHistory: nextHistory };
+        if (weeklyCloudTimerRef.current) window.clearTimeout(weeklyCloudTimerRef.current);
+        weeklyCloudTimerRef.current = window.setTimeout(flushWeeklyStateToCloud, 1000);
       }
     },
-    [cloudStatus, weeklySheets, weeklyAssignments]
+    [cloudStatus, flushWeeklyStateToCloud]
   );
 
   const setWeeklyPlan = useCallback(

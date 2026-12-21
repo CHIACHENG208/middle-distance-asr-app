@@ -8,6 +8,8 @@ import TrashDrawer from '../components/common/TrashDrawer';
 import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
 import CoachSidebar from './coach/sidebar/CoachSidebar';
 import CoachTopBar from './coach/topbar/CoachTopBar';
+import SectionTabs from './coach/sections/SectionTabs';
+import BottomTabBar from './coach/sections/BottomTabBar';
 import QuickJumpModal from './coach/QuickJumpModal';
 import ForcedPasswordModal from './coach/ForcedPasswordModal';
 import { readLayoutSettings } from './coach/layoutSettings';
@@ -94,6 +96,7 @@ export default function CoachLayout() {
         )}
 
         <CompetitionCountdownBanner competitions={appConfig?.competitions || []} compact />
+        <SectionTabs />
 
         <main className={`flex-1 overflow-y-auto ${mainPadCls} safe-main-pb`}>
           <Outlet />
@@ -110,6 +113,7 @@ export default function CoachLayout() {
         </main>
       </div>
 
+      <BottomTabBar />
       <QuickJumpModal open={quickJumpOpen} onClose={() => setQuickJumpOpen(false)} />
       <ForcedPasswordModal />
       <UndoToast toast={activeUndoToast} onUndo={undo} onDismiss={dismissUndoToast} />

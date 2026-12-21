@@ -5,10 +5,11 @@
 /* ==================== 三套 WCAG 高對比語意色票（RGB 通道，支援 Tailwind /alpha） ==================== */
 :root {
   /* Light — 日間紀錄紙（Track Field Paper） */
-  --bg-paper: 245 242 234;      /* #F5F2EA */
+  /* 2026-12 介面翻新：採 iOS／macOS 原生配色——systemGroupedBackground 灰底、白色卡片、淡分隔線 */
+  --bg-paper: 242 242 247;      /* #F2F2F7 */
   --bg-surface: 255 255 255;    /* #FFFFFF */
-  --bg-subtle: 236 232 222;     /* #ECE8DE */
-  --bg-ink: 20 21 24;           /* #141518 */
+  --bg-subtle: 229 229 234;     /* #E5E5EA systemGray5 */
+  --bg-ink: 28 28 30;           /* #1C1C1E */
   --bg-track: 184 50 32;        /* #B83220 */
   --bg-track-dark: 150 39 24;   /* #962718 */
   --bg-track-tint: 252 238 235; /* #FCEEEB */
@@ -18,14 +19,14 @@
   --bg-sand-tint: 253 243 227;  /* #FDF3E3 */
   --c-split: 245 158 11;        /* #F59E0B */
 
-  --fg-ink: 18 18 17;           /* #121211 */
-  --fg-muted: 82 78 72;         /* #524E48 */
+  --fg-ink: 28 28 30;           /* #1C1C1E label */
+  --fg-muted: 99 99 102;        /* #636366 systemGray（白底 6.0:1、灰底 4.8:1） */
   --fg-track: 184 50 32;        /* #B83220 */
   --fg-turf: 22 101 62;         /* #16653E */
   --fg-sand: 154 69 6;          /* #9A4506 */
   --fg-split: 245 158 11;       /* #F59E0B（計分板深底琥珀） */
 
-  --bd-line: 220 214 202;       /* #DCD6CA */
+  --bd-line: 220 220 224;       /* #DCDCE0 separator */
   --bd-strong: 18 18 17;        /* #121211 */
 }
 
@@ -195,10 +196,11 @@ html[data-theme='midnight'] {
 /* ==================== 動態字體預設（三套高級字體組合） ==================== */
 :root,
 html[data-font-preset='editorial'] {
-  --font-editorial: 'Noto Serif TC', Georgia, serif;
+  /* 預設改為全黑體：標題、內文、數字同一套字，數字用等寬數字對齊，不再混搭宋體與程式碼字 */
+  --font-editorial: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif;
   --font-timer: 'Barlow Condensed', 'Noto Sans TC', sans-serif;
-  --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif;
 }
 
 html[data-font-preset='precision'] {
@@ -300,17 +302,24 @@ html[data-font-scale='xl'] {
   line-height: 1.02;
 }
 
+/* 數字一律等寬對齊（取代原本的程式碼字體） */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
 @layer components {
   /* ==================== NYT 1px 印刷網格＋Stripe 跑道分道導引線 ==================== */
   .field-sheet {
     background-color: rgb(var(--bg-surface));
-    border: 1px solid rgb(var(--bd-line));
-    border-radius: 6px;
+    /* iOS inset grouped：白卡放在灰底上，不畫外框 */
+    border: 1px solid transparent;
+    border-radius: 12px;
   }
 
   html.dark .field-sheet,
   [data-theme='stadium'] .field-sheet {
-    border-top-color: rgb(var(--bg-track));
+    border-color: rgb(var(--bd-line));
   }
 
   .track-guide-bg {
@@ -322,7 +331,9 @@ html[data-font-scale='xl'] {
     background-size: 25% 100%;
   }
 
+  /* 介面翻新：紅色分道格紋只是裝飾，會搶走注意力，預設不畫 */
   .track-lane-bar {
+    display: none;
     height: 3px;
     background: repeating-linear-gradient(
       90deg,
@@ -342,9 +353,8 @@ html[data-font-scale='xl'] {
     position: relative;
     background-color: rgb(var(--bg-surface));
     color: rgb(var(--fg-ink));
-    border: 1px solid rgb(var(--bd-strong));
-    border-top: 2.5px solid rgb(var(--bg-track));
-    border-radius: 2px;
+    border: 1px solid rgb(var(--bd-line));
+    border-radius: 6px;
   }
 
   .spec-table-row {
@@ -416,4 +426,16 @@ html.dark .border-slate-300,
     break-inside: avoid;
     page-break-inside: avoid;
   }
+}
+
+/* iOS 底部分頁列：半透明材質，內容可從下方透出（Apple HIG Tab bars） */
+.ios-tabbar {
+  background-color: rgb(var(--bg-surface) / 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid rgb(0 0 0 / 0.18);
+}
+html.dark .ios-tabbar,
+[data-theme='stadium'] .ios-tabbar {
+  border-top-color: rgb(255 255 255 / 0.15);
 }

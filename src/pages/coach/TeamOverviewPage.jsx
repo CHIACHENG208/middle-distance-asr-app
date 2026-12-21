@@ -3,18 +3,17 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, QrCode, RefreshCw, Trophy, UserPlus } from 'lucide-react';
 import { personPath } from '../../features/team-first/useFocusAthlete';
 import { useApp } from '../../contexts/AppContext';
-import TeamOverviewKpiGrid from '../../components/coach/TeamOverviewKpiGrid';
+import MoreMenu from '../../components/common/MoreMenu';
 import DailyAttendanceCard from '../../components/coach/DailyAttendanceCard';
 import CheckinQrModal from '../../components/coach/CheckinQrModal';
 import CoachPushCenterModal from '../../components/coach/CoachPushCenterModal';
 import CoachQuickCheckinModal from '../../components/coach/CoachQuickCheckinModal';
-import { TrackMasthead } from '../../components/ui/TrackPrimitives';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { useCopy } from '../../features/site-copy/useCopy';
 import AttentionList from './today/AttentionList';
 import RosterFilters from './today/RosterFilters';
-import RosterTable from './today/RosterTable';
+import RosterList from './today/RosterList';
 import { buildRosterRows, filterRows, summarizeRoster } from './today/rosterModel';
 import { usePainToday } from './today/usePainToday';
 import { useLeaveLogs } from '../../services/leaveService';
@@ -34,9 +33,7 @@ export default function TeamOverviewPage() {
     completedSessions,
     competitionResults,
     appConfig,
-    setSelectedAthleteId,
     setAthleteModalState,
-    handleInlineUpdateAthlete,
     submitAthleteCheckin,
     syncTeamGarmin,
     syncingAthleteId,
@@ -94,21 +91,8 @@ export default function TeamOverviewPage() {
   const openMonitor = (athleteId) => {
     navigate(personPath('/coach/monitor', athleteId));
   };
-  const openResults = (athleteId) => {
-    setSelectedAthleteId(athleteId);
-    navigate('/coach/results');
-  };
-  const assignGroup = (athlete, nextGroupId) => {
-    const nextGroup = trainingGroups.find((g) => g.id === nextGroupId);
-    const events = Array.isArray(nextGroup?.default_events) ? nextGroup.default_events : [];
-    const mainEvent =
-      events.length > 0 && !events.includes(athlete.mainEvent) ? events[0] : athlete.mainEvent;
-    handleInlineUpdateAthlete({ ...athlete, groupId: nextGroupId, mainEvent });
-    showToast?.(`已將 ${athlete.name} 調整至「${nextGroup?.name || nextGroupId}」`);
-  };
-
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <CheckinQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
       <CoachPushCenterModal
         open={pushCenterOpen}
@@ -125,59 +109,43 @@ export default function TeamOverviewPage() {
           onClose={() => setProxyAthlete(null)}
         />
       )}
-      <TrackMasthead
-        eyebrow={`今天 · ${today} · 負荷變化門檻 ${thresholds.acwr_warning} / ${thresholds.acwr_danger}`}
-        title={t('coach.today.title')}
-        metaRight={`${summary.checkedInCount}/${summary.expectedToday ?? summary.total} 已回報${summary.onLeaveCount ? ` · ${summary.onLeaveCount} 人請假` : ''}`}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setQrOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-track bg-track-tint px-3 text-xs font-bold text-track hover:bg-track hover:text-white"
-            >
-              <QrCode className="h-3.5 w-3.5" />
-              收操回報 QR
-            </button>
-            <button
-              type="button"
-              onClick={() => setPushCenterOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-ink hover:border-track"
-              title="查看推播狀態、提醒未回報或發送即時團隊公告"
-            >
-              <Bell className="h-3.5 w-3.5 text-track" />
-              推播通知中心
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/coach/results')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-ink bg-paper px-3 text-xs font-bold text-ink hover:bg-subtle"
-            >
-              <Trophy className="h-3.5 w-3.5 text-track" />
-              PB 榮譽牆
-            </button>
-            <button
-              type="button"
-              disabled={Boolean(syncingAthleteId)}
-              onClick={() => syncTeamGarmin(14)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xs bg-track px-3.5 text-xs font-bold text-white hover:bg-track-dark disabled:opacity-60"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${syncingAthleteId ? 'animate-spin' : ''}`} />
-              全隊同步 Garmin
-            </button>
-            <button
-              type="button"
-              onClick={() => setAthleteModalState({ open: true, athlete: null })}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xs bg-ink px-3.5 text-xs font-bold text-white hover:bg-ink/90"
-            >
-              <UserPlus className="h-3.5 w-3.5" />
-              新增選手
-            </button>
-          </div>
-        }
-      />
-
-      <TeamOverviewKpiGrid summary={summary} />
+      {/* 頁首只留一行：今天日期與回報進度、收回報 QR；偶爾才用的動作收進「⋯」 */}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-black text-ink">{t('coach.today.title')}</h1>
+          <p className="text-[0.8125rem] text-muted tabular-nums">
+            {today}
+            {summary.onLeaveCount ? ` · ${summary.onLeaveCount} 人請假` : ''}
+            {summary.total > 0 && summary.boundGarmin < summary.total
+              ? ` · ${summary.total - summary.boundGarmin} 人沒綁手錶（用問卷計算）`
+              : ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setQrOpen(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xs bg-track px-3 text-xs font-bold text-white hover:bg-track-dark"
+          >
+            <QrCode className="h-3.5 w-3.5" />
+            收回報 QR
+          </button>
+          <MoreMenu
+            items={[
+              { label: '推播通知', icon: Bell, hint: '提醒未回報、發全隊公告', onClick: () => setPushCenterOpen(true) },
+              {
+                label: syncingAthleteId ? '手錶同步中…' : '全隊同步手錶',
+                icon: RefreshCw,
+                hint: '抓近 14 天 Garmin 紀錄',
+                disabled: Boolean(syncingAthleteId),
+                onClick: () => syncTeamGarmin(14),
+              },
+              { label: 'PB 榮譽牆', icon: Trophy, onClick: () => navigate('/coach/results') },
+              { label: '新增選手', icon: UserPlus, onClick: () => setAthleteModalState({ open: true, athlete: null }) },
+            ]}
+          />
+        </div>
+      </header>
 
       <AttentionList
         rows={attentionRows.slice(0, ATTENTION_PREVIEW)}
@@ -208,13 +176,10 @@ export default function TeamOverviewPage() {
             shownCount={visibleRows.length}
           />
         </div>
-        <RosterTable
+        <RosterList
           rows={visibleRows}
           thresholds={thresholds}
-          trainingGroups={trainingGroups}
           onOpenAthlete={openMonitor}
-          onAssignGroup={assignGroup}
-          onOpenResults={openResults}
           onQuickCheckin={(ath) => setProxyAthlete(ath)}
         />
       </section>
