@@ -13,7 +13,7 @@ export default function HooperSection({ draft, patch, errors, showErrors, step =
     <section className="space-y-4">
       <SectionHead step={step} title={title || t('athlete.checkin.step2Title')} required hint={t('athlete.checkin.step2Hint')} />
 
-      <div className="grid max-w-[540px] grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {HOOPER_ITEMS.map((item) => {
           const value = draft.hooper[item.key];
           return (
@@ -49,7 +49,7 @@ export default function HooperSection({ draft, patch, errors, showErrors, step =
       </div>
 
       {total !== null && (
-        <p className="max-w-[540px] font-mono text-xs text-muted">恢復總分 {total} / 20</p>
+        <p className="font-mono text-xs text-muted">恢復總分 {total} / 20</p>
       )}
     </section>
   );

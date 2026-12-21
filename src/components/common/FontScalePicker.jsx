@@ -8,7 +8,7 @@ import { useFontScale } from '../../theme/useFontScale';
  * placement：'up' 往上展開（側欄底部），'down' 往下展開（頂部列）
  * align：選單對齊按鈕的 'left' 或 'right' 邊
  */
-export default function FontScalePicker({ side, fontScaleConfig, placement = 'down', align = 'right', className = '' }) {
+export default function FontScalePicker({ side, fontScaleConfig, placement = 'down', align = 'right', className = '', light = false }) {
   const { effective, personal, defaultScale, choose } = useFontScale(side, fontScaleConfig);
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -44,7 +44,7 @@ export default function FontScalePicker({ side, fontScaleConfig, placement = 'do
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full h-full min-h-[2rem] rounded-xs bg-white/10 hover:bg-white/20 text-white/90 flex items-center justify-center font-bold"
+        className={`w-full h-full min-h-[2rem] rounded-xs ${light ? 'bg-surface hover:bg-subtle text-ink/80' : 'bg-white/10 hover:bg-white/20 text-white/90'} flex items-center justify-center font-bold`}
         title={`文字大小：${fontScaleLabel(effective)}`}
         aria-label={`文字大小，目前為${fontScaleLabel(effective)}`}
         aria-haspopup="menu"

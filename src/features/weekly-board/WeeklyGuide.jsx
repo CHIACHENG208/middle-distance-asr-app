@@ -56,7 +56,7 @@ export default function WeeklyGuide() {
 
   return (
     <>
-      <button type="button" onClick={() => setStep(0)} className="ml-1 inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xs border border-white/25 px-2.5 font-bold text-white hover:bg-white/10"><CircleHelp className="h-3.5 w-3.5 text-split" />教學</button>
+      <button type="button" onClick={() => setStep(0)} className="ml-1 inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:border-ink"><CircleHelp className="h-3.5 w-3.5 text-track" />教學</button>
       {open && (
         <div className="no-print fixed inset-0 z-[70] text-xs" role="dialog" aria-modal="true" aria-label="操作教學">
           {box ? <div aria-hidden="true" className="pointer-events-none fixed rounded-sm border-2 border-split transition-all duration-150" style={{ ...box, boxShadow: '0 0 0 9999px rgba(17,17,16,0.62)' }} /> : <div className="fixed inset-0 bg-ink/60" />}

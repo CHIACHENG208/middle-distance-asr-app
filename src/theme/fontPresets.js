@@ -1,9 +1,9 @@
 export const FONT_PRESETS = [
   {
     id: 'editorial',
-    name: '田徑公報混搭（預設）',
-    subtitle: '思源宋體大標 · Barlow 計時數字 · JetBrains 讀秒',
-    tag: 'NYT × 賽事感',
+    name: '清爽黑體（預設）',
+    subtitle: '系統黑體標題與內文 · 等寬數字對齊 · Barlow 計時數字',
+    tag: '易讀',
   },
   {
     id: 'precision',

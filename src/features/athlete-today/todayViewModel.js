@@ -7,7 +7,7 @@ const ATHLETE_ACTION_COPY = {
   modify: { tone: 'sand', headline: '今天換個練法', detail: '避開不舒服的部位，照教練給的替代課表練，一樣在進步。' },
   reduce: { tone: 'sand', headline: '這幾天比較硬，今天練少一點', detail: '主課表減量，多補水、早點睡，讓身體把訓練吸收進去。' },
   watch: { tone: 'ink', headline: '照課表練，注意身體感覺', detail: '有一點疲勞跡象，練的時候覺得不對就跟教練說。' },
-  checkin: { tone: 'ink', headline: '先花 20 秒回報', detail: '回報後教練才能幫你調整今天的課表。' },
+  checkin: { tone: 'ink', headline: '先花 20 秒回報', detail: '回報後教練才能幫你調整今天的課表。', isReportPrompt: true },
   normal: { tone: 'turf', headline: '狀態不錯，照課表練', detail: '按今天的目標配速或配重執行即可。' },
 };
 

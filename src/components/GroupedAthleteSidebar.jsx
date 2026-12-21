@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Search, UserPlus } from 'lucide-react';
-import { GROUP_BADGE_DARK } from '../data/defaultGroups';
+import { GROUP_BADGE_LIGHT } from '../data/defaultGroups';
 
 const READINESS_DOT = {
   green: 'bg-[#5EEAD4]',
-  normal: 'bg-white/75',
+  normal: 'bg-muted/60',
   amber: 'bg-split',
   red: 'bg-track',
 };
@@ -65,24 +65,24 @@ export default function GroupedAthleteSidebar({
       {/* 搜尋（姓名、班級座號、主項）與新增 */}
       <div className="mb-1.5 flex gap-1.5">
         <div className="relative min-w-0 flex-1">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
           <input
             type="text"
             aria-label="搜尋選手"
             placeholder={`搜尋 ${filteredSnapshots.length} 位選手`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-8 w-full rounded-xs border border-white/15 bg-white/5 pl-8 pr-2 text-xs text-white placeholder-white/55 focus:border-track focus:outline-none"
+            className="h-8 w-full rounded-xs border border-line bg-surface pl-8 pr-2 text-xs text-ink placeholder-muted focus:border-track focus:outline-none"
           />
         </div>
-        <button type="button" onClick={onAddAthlete} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-white/15 px-2 text-xs font-bold text-split hover:text-white">
+        <button type="button" onClick={onAddAthlete} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-line px-2 text-xs font-bold text-track hover:text-ink">
           <UserPlus className="h-3.5 w-3.5" />新增
         </button>
       </div>
 
       <div className="mb-1 grid grid-cols-2 gap-1.5">
         {[['組別', activeGroupFilter, setActiveGroupFilter, groups.map((g) => [g.id, g.short_name])], ['年級', activeGradeFilter, setActiveGradeFilter, availableGrades.map((g) => [g, g])]].map(([label, value, set, options]) => (
-          <select key={label} aria-label={label} value={value} onChange={(e) => set(e.target.value)} className="h-8 rounded-xs border border-white/15 bg-ink px-1.5 text-xs font-bold text-white">
+          <select key={label} aria-label={label} value={value} onChange={(e) => set(e.target.value)} className="h-8 rounded-xs border border-line bg-surface px-1.5 text-xs font-bold text-ink">
             <option value="all">全部{label}</option>
             {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
           </select>
@@ -93,20 +93,20 @@ export default function GroupedAthleteSidebar({
       <div className="space-y-1.5">
         {groupedList.filter((g) => g.members.length).map((group) => {
           const isClosed = Boolean(collapsed[group.id]);
-          const badgeCls = GROUP_BADGE_DARK[group.color] || GROUP_BADGE_DARK.blue;
+          const badgeCls = GROUP_BADGE_LIGHT[group.color] || GROUP_BADGE_LIGHT.blue;
 
           return (
             <div key={group.id} className="space-y-1">
               <button
                 type="button"
                 onClick={() => toggleGroup(group.id)}
-                className="w-full flex items-center justify-between px-1.5 py-1 rounded-xs text-[0.6875rem] font-bold text-white/80 hover:text-white hover:bg-white/10 transition"
+                className="w-full flex items-center justify-between px-1.5 py-1 rounded-xs text-[0.6875rem] font-bold text-ink/80 hover:text-ink hover:bg-subtle transition"
               >
                 <span className="flex items-center gap-1 min-w-0">
                   {isClosed ? (
-                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-white/50" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-muted" />
                   ) : (
-                    <ChevronDown className="w-3.5 h-3.5 shrink-0 text-white/50" />
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0 text-muted" />
                   )}
                   <span className="truncate">{group.name}</span>
                   {group.alertCount > 0 && (
@@ -124,7 +124,7 @@ export default function GroupedAthleteSidebar({
               {!isClosed && (
                 <div className="pl-1">
                   {group.members.length === 0 ? (
-                    <div className="px-2.5 py-1.5 text-[0.6875rem] text-white/45">
+                    <div className="px-2.5 py-1.5 text-[0.6875rem] text-muted">
                       尚無此組選手
                     </div>
                   ) : (
@@ -140,8 +140,8 @@ export default function GroupedAthleteSidebar({
                           onClick={() => onSelectAthlete(athlete.id)}
                           className={`w-full flex items-center justify-between min-h-10 px-2 rounded-xs text-left text-xs transition lg:min-h-8 ${
                             active
-                              ? 'bg-track/25 text-white border-l-2 border-l-track border border-track/60'
-                              : 'hover:bg-white/10 text-white/80 border border-transparent'
+                              ? 'bg-track-tint text-ink border border-transparent'
+                              : 'hover:bg-subtle text-ink/80 border border-transparent'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
@@ -151,16 +151,16 @@ export default function GroupedAthleteSidebar({
                             />
                             <span className="font-bold truncate">{athlete.name}</span>
                             {athlete.grade && (
-                              <span className="text-[0.625rem] text-white/50 shrink-0">
+                              <span className="text-[0.625rem] text-muted shrink-0">
                                 {athlete.grade}
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-1 shrink-0 num-precision">
-                            <span className="font-mono text-[0.625rem] text-white/60">
+                            <span className="font-mono text-[0.625rem] text-muted">
                               {phys.readinessEval.scoreText}
                             </span>
-                            <span className="font-mono text-[0.625rem] px-1.5 py-0.5 rounded-xs bg-white/10 text-white/85 font-semibold">
+                            <span className="font-mono text-[0.625rem] px-1.5 py-0.5 rounded-xs bg-surface text-ink/80 font-semibold">
                               {athlete.mainEvent}
                             </span>
                           </div>

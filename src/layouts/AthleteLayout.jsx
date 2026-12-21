@@ -22,6 +22,7 @@ import { useCopy } from '../features/site-copy/useCopy';
 import CompetitionCountdownBanner from '../components/common/CompetitionCountdownBanner';
 import FontScalePicker from '../components/common/FontScalePicker';
 import ThemePicker from '../components/common/ThemePicker';
+import useGlassLens from '../components/common/useGlassLens';
 import OfflineSyncBar from '../components/common/OfflineSyncBar';
 import { filterCompetitionsForScope } from '../features/periodization/customPeriodBlocks';
 import { useFontScale } from '../theme/useFontScale';
@@ -66,6 +67,8 @@ export default function AthleteLayout() {
     { to: '/athlete/team', label: t('athlete.nav.team'), icon: Trophy },
     { to: '/athlete/analytics', label: t('athlete.nav.analytics'), icon: BarChart3 },
   ];
+  const activeTabIndex = tabs.findIndex((tab) => location.pathname.startsWith(tab.to));
+  const { containerRef: tabsRef, lens: tabsLens } = useGlassLens(activeTabIndex);
 
   return (
     <div
@@ -113,8 +116,7 @@ export default function AthleteLayout() {
 
       {/* Sticky 頂部容器：深色頂欄（含 iOS Safe Area 下推）＋ 5 等分主分頁導覽列 */}
       <div className="sticky top-0 z-40">
-        <header className="bg-ink text-white border-b border-white/10">
-          <div className="track-lane-bar" />
+        <header className="bg-paper text-ink">
           <div
             className={`max-w-3xl mx-auto px-3.5 sm:px-4 ${
               isCoachPreview ? 'pt-2.5' : 'safe-top'
@@ -125,12 +127,12 @@ export default function AthleteLayout() {
                 <Gauge className="w-4 h-4 text-white" />
               </div>
               <div className="min-w-0">
-                <div className="font-editorial-title text-sm font-bold leading-tight truncate">
+                <div className="text-[0.9375rem] font-bold leading-tight truncate">
                   {siteTitle}
                 </div>
-                <div className="flex items-center gap-1.5 mt-0.5 font-mono text-[0.6875rem] text-white/75 truncate">
-                  <span className="font-bold text-white">{currentAthlete?.name}</span>
-                  <span className="px-1.5 py-0 rounded-xs border border-white/25 text-[0.625rem] font-bold text-split">
+                <div className="flex items-center gap-1.5 mt-0.5 text-[0.75rem] text-muted truncate">
+                  <span className="font-semibold text-ink">{currentAthlete?.name}</span>
+                  <span className="px-1.5 py-0 rounded-full bg-track-tint text-[0.625rem] font-bold text-track">
                     {currentGroup?.short_name || '中長跑'}
                   </span>
                   <span>{currentAthlete?.mainEvent}</span>
@@ -141,21 +143,21 @@ export default function AthleteLayout() {
             <div className="flex items-center gap-1.5 shrink-0">
               <Link
                 to="/athlete/glossary"
-                className="w-9 h-9 min-h-[36px] rounded-xs bg-white/10 hover:bg-white/20 flex items-center justify-center"
+                className="w-9 h-9 min-h-[36px] rounded-full bg-surface hover:bg-subtle flex items-center justify-center"
                 title={t('athlete.nav.glossary')}
                 aria-label={t('athlete.nav.glossary')}
               >
-                <HelpCircle className="w-4 h-4 text-white/85" />
+                <HelpCircle className="w-4 h-4 text-ink/80" />
               </Link>
-              <FontScalePicker side="athlete" fontScaleConfig={appConfig?.font_scale} className="w-9 h-9" />
-              <ThemePicker placement="down" align="right" className="w-9 h-9 min-h-[36px]" />
+              <FontScalePicker side="athlete" fontScaleConfig={appConfig?.font_scale} className="w-9 h-9" light />
+              <ThemePicker placement="down" align="right" className="w-9 h-9 min-h-[36px]" light />
               <button
                 type="button"
                 onClick={() => {
                   logout();
                   navigate('/login');
                 }}
-                className="min-h-[36px] h-9 px-2.5 rounded-xs bg-white/10 hover:bg-track border border-white/20 flex items-center justify-center gap-1 text-xs font-bold text-white transition-colors"
+                className="min-h-[36px] h-9 px-2.5 rounded-full bg-surface hover:bg-track hover:text-white flex items-center justify-center gap-1 text-xs font-bold text-ink transition-colors"
                 title="切換身分 / 登出"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
@@ -168,31 +170,28 @@ export default function AthleteLayout() {
         {/* 6 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
         <nav
           aria-label="選手功能分頁"
-          className="athlete-top-tabs bg-surface border-b-2 border-ink shadow-xs"
+          className="athlete-top-tabs liquid-glass glass-bar relative mx-2 mb-1 rounded-full p-1 sm:mx-auto sm:max-w-3xl"
         >
-          <div className="max-w-3xl mx-auto grid grid-cols-6 divide-x divide-line/60">
+          <div ref={tabsRef} className="relative max-w-3xl mx-auto grid grid-cols-6">
+            {tabsLens}
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
                 <NavLink
                   key={tab.to}
                   to={tab.to}
+                  data-lens-item
                   className={({ isActive }) =>
-                    `relative min-w-0 overflow-hidden min-h-[46px] py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-bold transition ${
-                      isActive
-                        ? 'text-track bg-track-tint/70 shadow-[inset_0_-2.5px_0_0_#C83E2B]'
-                        : tab.featured
-                          ? 'text-ink hover:text-track bg-paper/60'
-                          : 'text-muted hover:text-ink'
+                    `glass-item relative z-10 min-w-0 overflow-hidden min-h-[46px] rounded-full py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-semibold transition ${
+                      isActive ? 'text-track' : 'text-ink/70 hover:text-ink'
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
                       <Icon
-                        className={`w-4 h-4 shrink-0 ${
-                          isActive || tab.featured ? 'text-track' : 'opacity-80'
-                        }`}
+                        className="w-5 h-5 shrink-0"
+                        strokeWidth={isActive ? 2.4 : 1.8}
                       />
                       <span className="max-w-full truncate leading-none tracking-tight">
                         {tab.label}

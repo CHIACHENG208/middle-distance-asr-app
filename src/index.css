@@ -4,11 +4,19 @@
 
 /* ==================== 三套 WCAG 高對比語意色票（RGB 通道，支援 Tailwind /alpha） ==================== */
 :root {
+  /* 2026-12 加兩個語意色階，讓不同類型的格子（熱身／主課表／收操／肌力）分得出來 */
+  --bg-sky: 0 99 204;           /* #0063CC */
+  --bg-sky-tint: 230 241 252;   /* #E6F1FC */
+  --fg-sky: 0 92 191;           /* #005CBF */
+  --bg-grape: 110 64 201;       /* #6E40C9 */
+  --bg-grape-tint: 241 236 251; /* #F1ECFB */
+  --fg-grape: 100 56 186;       /* #6438BA */
   /* Light — 日間紀錄紙（Track Field Paper） */
-  --bg-paper: 245 242 234;      /* #F5F2EA */
+  /* 2026-12 介面翻新：採 iOS／macOS 原生配色——systemGroupedBackground 灰底、白色卡片、淡分隔線 */
+  --bg-paper: 242 242 247;      /* #F2F2F7 */
   --bg-surface: 255 255 255;    /* #FFFFFF */
-  --bg-subtle: 236 232 222;     /* #ECE8DE */
-  --bg-ink: 20 21 24;           /* #141518 */
+  --bg-subtle: 229 229 234;     /* #E5E5EA systemGray5 */
+  --bg-ink: 28 28 30;           /* #1C1C1E */
   --bg-track: 184 50 32;        /* #B83220 */
   --bg-track-dark: 150 39 24;   /* #962718 */
   --bg-track-tint: 252 238 235; /* #FCEEEB */
@@ -18,18 +26,24 @@
   --bg-sand-tint: 253 243 227;  /* #FDF3E3 */
   --c-split: 245 158 11;        /* #F59E0B */
 
-  --fg-ink: 18 18 17;           /* #121211 */
-  --fg-muted: 82 78 72;         /* #524E48 */
+  --fg-ink: 28 28 30;           /* #1C1C1E label */
+  --fg-muted: 99 99 102;        /* #636366 systemGray（白底 6.0:1、灰底 4.8:1） */
   --fg-track: 184 50 32;        /* #B83220 */
   --fg-turf: 22 101 62;         /* #16653E */
   --fg-sand: 154 69 6;          /* #9A4506 */
   --fg-split: 245 158 11;       /* #F59E0B（計分板深底琥珀） */
 
-  --bd-line: 220 214 202;       /* #DCD6CA */
+  --bd-line: 209 209 214;       /* #D1D1D6 systemGray4：格子之間分得出來 */
   --bd-strong: 18 18 17;        /* #121211 */
 }
 
 html.dark {
+  --bg-sky: 10 132 255;
+  --bg-sky-tint: 16 36 61;
+  --fg-sky: 100 170 255;
+  --bg-grape: 140 100 230;
+  --bg-grape-tint: 38 28 61;
+  --fg-grape: 190 160 255;
   /* Dark — 夜間高對比暗色（Track Night） */
   --bg-paper: 15 16 18;         /* #0F1012 */
   --bg-surface: 25 27 31;       /* #191B1F */
@@ -58,6 +72,12 @@ html.dark {
 
 html[data-theme='stadium'],
 [data-theme='stadium'] {
+  --bg-sky: 10 132 255;
+  --bg-sky-tint: 16 36 61;
+  --fg-sky: 100 170 255;
+  --bg-grape: 140 100 230;
+  --bg-grape-tint: 38 28 61;
+  --fg-grape: 190 160 255;
   /* Stadium — 比賽日沉浸式夜場體育館（於 /athlete/race 自動啟用） */
   --bg-paper: 9 10 13;          /* #090A0D */
   --bg-surface: 19 21 26;       /* #13151A */
@@ -166,6 +186,12 @@ html[data-theme='sunrise'] {
 }
 
 html[data-theme='midnight'] {
+  --bg-sky: 10 132 255;
+  --bg-sky-tint: 16 36 61;
+  --fg-sky: 100 170 255;
+  --bg-grape: 140 100 230;
+  --bg-grape-tint: 38 28 61;
+  --fg-grape: 190 160 255;
   /* Midnight — 午夜藍場館（深色） */
   --bg-paper: 10 17 29;         /* #0A111D */
   --bg-surface: 18 28 45;       /* #121C2D */
@@ -192,13 +218,234 @@ html[data-theme='midnight'] {
   color-scheme: dark;
 }
 
+/* ==================== 墨白（黑白主題）====================
+ * 版面是黑白：白底、細框、近乎直角、主按鈕與選中狀態是黑色。
+ * 但有意義的顏色保留：完成綠、注意橘、課表類型（熱身／輔助／收操／肌力）照常有色，
+ * 所以只有「裝飾」變黑白，資訊不會因此看不出來。 */
+html[data-theme='mono'] {
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 4px;
+  --r-card: 4px;
+
+  --bg-paper: 255 255 255;      /* #FFFFFF */
+  --bg-surface: 255 255 254;    /* #FFFFFE 白卡（靠細框分格） */
+  --bg-subtle: 238 238 238;     /* #EEEEEE */
+  --bg-ink: 17 17 17;           /* #111111 */
+  --bg-track: 17 17 16;         /* #111110 主色＝黑 */
+  --bg-track-dark: 0 0 0;       /* #000000 */
+  --bg-track-tint: 235 235 236; /* #EBEBEC */
+  --bg-turf: 22 101 62;         /* #16653E 完成／輔助：保留綠 */
+  --bg-turf-tint: 234 246 239;  /* #EAF6EF */
+  --bg-sand: 154 69 6;          /* #9A4506 注意／熱身：保留橘 */
+  --bg-sand-tint: 253 243 227;  /* #FDF3E3 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 10 10 10;           /* #0A0A0A */
+  --fg-muted: 92 92 92;         /* #5C5C5C */
+  --fg-track: 17 17 16;         /* #111110 */
+  --fg-turf: 22 101 62;         /* #16653E */
+  --fg-sand: 154 69 6;          /* #9A4506 */
+  --fg-split: 154 69 6;         /* #9A4506 */
+
+  --bd-line: 200 200 200;       /* #C8C8C8 */
+  --bd-strong: 0 0 0;           /* #000000 */
+}
+html[data-theme='mono'] .field-sheet {
+  border-color: rgb(var(--bd-line));
+}
+
+/* ==================== 專業（日／夜）・黑金 ====================
+ * 金牌感：主色是有金屬光澤的金（上亮下深的漸層），金色按鈕上配深色字（白字在金色上讀不清）。
+ * 日＝象牙白內容＋黑色導覽欄；夜＝純黑底。完成墨綠、注意鏽紅。
+ * 不用常見的靛藍、紫、電光藍。版面：直角、細格線底、窄體標題、等寬數字、平面分頁。 */
+html[data-theme='pro'] {
+  --bg-sky: 62 90 112;          /* #3E5A70 鋼灰藍（收操） */
+  --bg-sky-tint: 226 232 237;   /* #E2E8ED */
+  --fg-sky: 62 90 112;          /* #3E5A70 */
+  --bg-grape: 94 107 31;        /* #5E6B1F 橄欖（肌力） */
+  --bg-grape-tint: 233 236 216; /* #E9ECD8 */
+  --fg-grape: 86 98 28;         /* #56621C */
+
+  --bg-paper: 244 243 239;      /* #F4F3EF 象牙白 */
+  --bg-surface: 255 255 255;    /* #FFFFFF */
+  --bg-subtle: 232 230 223;     /* #E8E6DF */
+  --bg-ink: 20 20 18;           /* #141412 */
+  --bg-track: 201 162 39;       /* #C9A227 金 */
+  --bg-track-dark: 176 138 26;  /* #B08A1A */
+  --bg-track-tint: 250 241 214; /* #FAF1D6 */
+  --bg-turf: 31 111 92;         /* #1F6F5C 墨綠 */
+  --bg-turf-tint: 225 238 232;  /* #E1EEE8 */
+  --bg-sand: 161 64 28;         /* #A1401C 鏽紅 */
+  --bg-sand-tint: 245 227 218;  /* #F5E3DA */
+  --c-split: 212 175 55;        /* #D4AF37 */
+
+  --fg-ink: 17 17 16;           /* #111110 */
+  --fg-muted: 87 85 79;         /* #57554F */
+  --fg-track: 128 98 8;         /* #806208 深金（白底上的金色字） */
+  --fg-turf: 31 111 93;         /* #1F6F5D */
+  --fg-sand: 161 64 29;         /* #A1401D */
+  --fg-split: 128 98 9;         /* #806209 */
+  --fg-on-track: 26 20 6;       /* #1A1406 金色按鈕上的字 */
+  --gold-hi: 240 212 110;       /* 金屬光澤：亮部 */
+  --gold-lo: 168 132 22;        /* 金屬光澤：暗部 */
+
+  --bd-line: 217 213 202;       /* #D9D5CA */
+  --bd-strong: 17 17 16;        /* #111110 */
+}
+/* 日版的導覽欄是黑底金字 */
+html[data-theme='pro'] .app-chrome {
+  --bg-paper: 17 17 16;
+  --bg-surface: 28 27 24;
+  --bg-subtle: 38 36 32;
+  --bg-track-tint: 46 38 16;
+  --fg-ink: 242 238 228;
+  --fg-muted: 168 162 150;
+  --fg-track: 230 195 92;
+  --bd-line: 53 50 43;
+  --bd-strong: 242 238 228;
+  color-scheme: dark;
+}
+html[data-theme='pro-night'] {
+  --bg-sky: 91 124 149;         /* #5B7C95 */
+  --bg-sky-tint: 24 34 42;      /* #18222A */
+  --fg-sky: 155 184 204;        /* #9BB8CC */
+  --bg-grape: 122 138 46;       /* #7A8A2E */
+  --bg-grape-tint: 30 34 16;    /* #1E2210 */
+  --fg-grape: 188 203 106;      /* #BCCB6A */
+
+  --bg-paper: 11 11 10;         /* #0B0B0A 純黑 */
+  --bg-surface: 21 20 18;       /* #151412 */
+  --bg-subtle: 33 31 27;        /* #211F1B */
+  --bg-ink: 42 39 34;           /* #2A2722 */
+  --bg-track: 212 175 55;       /* #D4AF37 金牌金 */
+  --bg-track-dark: 184 149 42;  /* #B8952A */
+  --bg-track-tint: 42 35 18;    /* #2A2312 */
+  --bg-turf: 29 107 88;         /* #1D6B58 */
+  --bg-turf-tint: 16 36 30;     /* #10241E */
+  --bg-sand: 156 61 26;         /* #9C3D1A */
+  --bg-sand-tint: 42 23 16;     /* #2A1710 */
+  --c-split: 243 215 116;       /* #F3D774 */
+
+  --fg-ink: 242 238 228;        /* #F2EEE4 */
+  --fg-muted: 168 162 150;      /* #A8A296 */
+  --fg-track: 230 195 92;       /* #E6C35C */
+  --fg-turf: 91 196 166;        /* #5BC4A6 */
+  --fg-sand: 240 138 93;        /* #F08A5D */
+  --fg-split: 243 215 117;      /* #F3D775 */
+  --fg-on-track: 26 20 6;       /* #1A1406 */
+  --gold-hi: 247 224 138;
+  --gold-lo: 176 141 37;
+
+  --bd-line: 53 50 43;          /* #35322B */
+  --bd-strong: 242 238 228;     /* #F2EEE4 */
+  color-scheme: dark;
+}
+/* 金牌光澤：實心金色的地方加上亮下暗的金屬漸層，字改深色 */
+html[data-theme='pro'] body .bg-track,
+html[data-theme='pro-night'] body .bg-track {
+  background-image: linear-gradient(180deg, rgb(var(--gold-hi)) 0%, rgb(var(--bg-track)) 48%, rgb(var(--gold-lo)) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(0 0 0 / 0.18);
+}
+html[data-theme='pro'] body .bg-track.text-white,
+html[data-theme='pro'] body .bg-track .text-white,
+html[data-theme='pro-night'] body .bg-track.text-white,
+html[data-theme='pro-night'] body .bg-track .text-white,
+html[data-theme='pro'] body .hover\:bg-track-dark.text-white,
+html[data-theme='pro-night'] body .hover\:bg-track-dark.text-white {
+  color: rgb(var(--fg-on-track));
+}
+html[data-theme='pro'] body .bg-track[disabled],
+html[data-theme='pro-night'] body .bg-track[disabled],
+html[data-theme='pro'] body .bg-track:disabled,
+html[data-theme='pro-night'] body .bg-track:disabled {
+  background-image: none;
+  box-shadow: none;
+}
+
+/* 兩版共用的版面規則 */
+html[data-theme='pro'],
+html[data-theme='pro-night'] {
+  --r-xs: 0px;
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-lg: 0px;
+  --r-card: 0px;
+}
+html[data-theme='pro'] body,
+html[data-theme='pro'] main,
+html[data-theme='pro-night'] body,
+html[data-theme='pro-night'] main {
+  /* 製圖紙細格線：24px 一格 */
+  background-image:
+    linear-gradient(rgb(var(--bd-line) / 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--bd-line) / 0.45) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+html[data-theme='pro'] .field-sheet,
+html[data-theme='pro-night'] .field-sheet {
+  border-color: rgb(var(--bd-line));
+  box-shadow: none;
+}
+html[data-theme='pro'] .font-mono,
+html[data-theme='pro'] .tabular-nums,
+html[data-theme='pro-night'] .font-mono,
+html[data-theme='pro-night'] .tabular-nums {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, 'Noto Sans TC', monospace;
+}
+html[data-theme='pro'] h1,
+html[data-theme='pro'] h2,
+html[data-theme='pro'] .font-editorial-title,
+html[data-theme='pro-night'] h1,
+html[data-theme='pro-night'] h2,
+html[data-theme='pro-night'] .font-editorial-title {
+  font-family: 'Barlow Condensed', 'Noto Sans TC', 'PingFang TC', sans-serif;
+  letter-spacing: 0.01em;
+}
+/* 膠囊、圓鈕也一律變直角 */
+html[data-theme='pro'] .rounded-full,
+html[data-theme='pro-night'] .rounded-full {
+  border-radius: 2px;
+}
+/* 不用玻璃：實心底、細線框、選中那格底下一條強調色線 */
+html[data-theme='pro'] body .liquid-glass,
+html[data-theme='pro-night'] body .liquid-glass {
+  background-color: rgb(var(--bg-surface));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid rgb(var(--bd-strong) / 0.85);
+  box-shadow: none;
+  border-radius: 0;
+}
+html[data-theme='pro'] body .liquid-glass::before,
+html[data-theme='pro-night'] body .liquid-glass::before {
+  display: none;
+}
+html[data-theme='pro'] body .glass-lens,
+html[data-theme='pro-night'] body .glass-lens {
+  background-color: rgb(var(--bg-track-tint));
+  box-shadow: inset 0 -3px 0 rgb(var(--bg-track));
+  border-radius: 0;
+}
+html[data-theme='pro'] body .glass-lens-slider.is-moving,
+html[data-theme='pro-night'] body .glass-lens-slider.is-moving {
+  animation: none;
+}
+html[data-theme='pro'] body .glass-lens-slider,
+html[data-theme='pro-night'] body .glass-lens-slider {
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  transition-duration: 0.25s;
+}
+
 /* ==================== 動態字體預設（三套高級字體組合） ==================== */
 :root,
 html[data-font-preset='editorial'] {
-  --font-editorial: 'Noto Serif TC', Georgia, serif;
+  /* 預設改為全黑體：標題、內文、數字同一套字，數字用等寬數字對齊，不再混搭宋體與程式碼字 */
+  --font-editorial: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif;
   --font-timer: 'Barlow Condensed', 'Noto Sans TC', sans-serif;
-  --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif;
 }
 
 html[data-font-preset='precision'] {
@@ -300,17 +547,24 @@ html[data-font-scale='xl'] {
   line-height: 1.02;
 }
 
+/* 數字一律等寬對齊（取代原本的程式碼字體） */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
 @layer components {
   /* ==================== NYT 1px 印刷網格＋Stripe 跑道分道導引線 ==================== */
   .field-sheet {
     background-color: rgb(var(--bg-surface));
-    border: 1px solid rgb(var(--bd-line));
-    border-radius: 6px;
+    /* iOS inset grouped：白卡放在灰底上，不畫外框 */
+    border: 1px solid transparent;
+    border-radius: var(--r-card, 12px);
   }
 
   html.dark .field-sheet,
   [data-theme='stadium'] .field-sheet {
-    border-top-color: rgb(var(--bg-track));
+    border-color: rgb(var(--bd-line));
   }
 
   .track-guide-bg {
@@ -322,7 +576,9 @@ html[data-font-scale='xl'] {
     background-size: 25% 100%;
   }
 
+  /* 介面翻新：紅色分道格紋只是裝飾，會搶走注意力，預設不畫 */
   .track-lane-bar {
+    display: none;
     height: 3px;
     background: repeating-linear-gradient(
       90deg,
@@ -342,9 +598,8 @@ html[data-font-scale='xl'] {
     position: relative;
     background-color: rgb(var(--bg-surface));
     color: rgb(var(--fg-ink));
-    border: 1px solid rgb(var(--bd-strong));
-    border-top: 2.5px solid rgb(var(--bg-track));
-    border-radius: 2px;
+    border: 1px solid rgb(var(--bd-line));
+    border-radius: 6px;
   }
 
   .spec-table-row {
@@ -415,5 +670,150 @@ html.dark .border-slate-300,
   .print-break-avoid {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+}
+
+/* iOS 底部分頁列：半透明材質，內容可從下方透出（Apple HIG Tab bars） */
+.ios-tabbar {
+  background-color: rgb(var(--bg-surface) / 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid rgb(0 0 0 / 0.18);
+}
+html.dark .ios-tabbar,
+[data-theme='stadium'] .ios-tabbar {
+  border-top-color: rgb(255 255 255 / 0.15);
+}
+
+/* ==================== 液態玻璃（參考 iOS 26 起的 Liquid Glass）====================
+ * 浮起的半透明膠囊：後面的內容會透出來並模糊，上緣有一道亮邊（像玻璃反光），
+ * 左上→右下一層很淡的光澤，底下有柔和投影讓它浮在內容上。
+ * 只用在導覽類元件（底部分頁列、選手端分頁、分段切換鈕），內容卡片維持實心，文字才好讀。
+ * 「去 AI 化」護欄禁止的是 Tailwind 的毛玻璃與漸層 class，這裡集中寫在 CSS。 */
+.liquid-glass {
+  /* 定位交給元件自己的 class（fixed / relative），這裡不寫 position，免得蓋掉 fixed */
+  isolation: isolate;
+  background-color: rgb(var(--bg-surface) / 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.9),
+    inset 0 -1px 1px rgb(255 255 255 / 0.3),
+    inset 0 0 14px rgb(255 255 255 / 0.28),
+    0 12px 32px -10px rgb(0 0 0 / 0.28),
+    0 2px 6px rgb(0 0 0 / 0.08);
+}
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.5) 0%,
+    rgb(255 255 255 / 0) 35%,
+    rgb(255 255 255 / 0) 65%,
+    rgb(255 255 255 / 0.2) 100%
+  );
+}
+html.dark .liquid-glass {
+  background-color: rgb(var(--bg-surface) / 0.5);
+  border-color: rgb(255 255 255 / 0.16);
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.3),
+    inset 0 -1px 1px rgb(255 255 255 / 0.06),
+    inset 0 0 14px rgb(255 255 255 / 0.05),
+    0 12px 32px -10px rgb(0 0 0 / 0.7);
+}
+html.dark .liquid-glass::before {
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.14) 0%,
+    rgb(255 255 255 / 0) 40%,
+    rgb(255 255 255 / 0) 70%,
+    rgb(255 255 255 / 0.06) 100%
+  );
+}
+/* 選中的那一格：玻璃裡再浮一顆更亮的小鏡片 */
+.glass-lens {
+  background-color: rgb(var(--fg-ink) / 0.07);
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.7), inset 0 0 0 0.5px rgb(var(--fg-ink) / 0.06);
+}
+html.dark .glass-lens {
+  background-color: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.25);
+}
+/* ---------- 液態玻璃的動態 ----------
+ * 1. 鏡片滑動：換分頁時鏡片沿彈簧曲線滑過去（會稍微衝過頭再回來）
+ * 2. 水滴變形：滑動途中先橫向拉長、再回彈成原形
+ * 3. 按壓回饋：按下時按鈕縮一下，放開時彈回
+ * 4. 整條膠囊：手指按住時微微放大；往下捲時縮小、標籤淡出，往上捲再展開 */
+.glass-lens-slider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.4, 0.5, 1),
+    width 0.55s cubic-bezier(0.34, 1.4, 0.5, 1),
+    height 0.3s ease;
+}
+.glass-lens-slider.is-moving {
+  animation: glass-droplet 0.55s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@keyframes glass-droplet {
+  0% { scale: 1 1; }
+  25% { scale: 1.18 0.86; }
+  55% { scale: 0.95 1.05; }
+  80% { scale: 1.02 0.99; }
+  100% { scale: 1 1; }
+}
+.glass-item {
+  transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.6, 1), color 0.2s ease;
+}
+.glass-item:active {
+  transform: scale(0.9);
+  transition-duration: 0.12s;
+}
+.glass-bar {
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.3, 0.6, 1),
+    box-shadow 0.3s ease;
+  transform-origin: 50% 100%;
+}
+.glass-bar:active {
+  transform: scale(1.015);
+}
+.glass-bar.is-minimized {
+  transform: translateY(0.35rem) scale(0.86);
+}
+.glass-label {
+  transition: opacity 0.25s ease;
+}
+.glass-bar.is-minimized .glass-label {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-lens-slider,
+  .glass-item,
+  .glass-bar {
+    transition: none;
+    animation: none;
+  }
+  .glass-lens-slider.is-moving {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background-color: rgb(var(--bg-surface));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

@@ -42,14 +42,14 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
     <section className="space-y-4">
       <SectionHead step={step} title={t('athlete.checkin.step3Title')} required hint={t('athlete.checkin.step3Hint')} />
 
-      <div role="radiogroup" aria-label="局部不適" className="grid max-w-[540px] grid-cols-2 gap-3">
+      <div role="radiogroup" aria-label="局部不適" className="grid grid-cols-2 gap-3">
         <AnswerButton active={hasPain === false} onClick={() => answer(false)}>{t('athlete.checkin.noPain')}</AnswerButton>
         <AnswerButton active={hasPain === true} tone="track" onClick={() => answer(true)}>{t('athlete.checkin.hasPain')}</AnswerButton>
       </div>
       <FieldError message={showErrors ? errors.hasPain : undefined} />
 
       {hasPain === true && (
-        <div className="max-w-[540px] space-y-4">
+        <div className="space-y-4">
           {painEntries.length > 0 && (
             <ul className="space-y-2">
               {painEntries.map((e) => (

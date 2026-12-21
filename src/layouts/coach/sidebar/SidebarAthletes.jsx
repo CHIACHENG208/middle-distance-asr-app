@@ -31,7 +31,7 @@ export default function SidebarAthletes({ collapsedView, onNavigate }) {
               if (members.length === 0) return null;
               return (
                 <div key={grp.id} className="space-y-1">
-                  <div className="font-mono text-[0.5625rem] font-bold text-white/55 text-center truncate px-0.5">
+                  <div className="font-mono text-[0.5625rem] font-bold text-muted text-center truncate px-0.5">
                     {grp.short_name}({members.length})
                   </div>
                   {members.map(({ athlete, phys }) => {
@@ -45,7 +45,7 @@ export default function SidebarAthletes({ collapsedView, onNavigate }) {
                         className={`relative w-full h-8 rounded-xs font-extrabold text-[0.6875rem] flex items-center justify-center transition ${
                           selected
                             ? 'bg-track text-white'
-                            : 'bg-white/10 text-white/80 hover:bg-white/20'
+                            : 'bg-surface text-ink/80 hover:bg-subtle'
                         }`}
                       >
                         {athlete.name.slice(0, 2)}

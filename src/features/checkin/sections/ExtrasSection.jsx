@@ -11,7 +11,7 @@ export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, o
   const [open, setOpen] = useState(Boolean(hasWearable));
 
   return (
-    <section className="max-w-[540px] space-y-3">
+    <section className="space-y-3">
       <SectionHead step={step} title={t('athlete.checkin.extrasTitle')} hint={t('athlete.checkin.extrasHint')} />
       <button
         type="button"

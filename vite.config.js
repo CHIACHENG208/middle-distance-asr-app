@@ -107,7 +107,7 @@ export default defineConfig({
               return 'vendor-react';
             }
           }
-          if (id.includes('/src/data/') || id.includes('/src/engine/')) {
+          if (id.includes('/src/engine/')) {
             return 'track-engine';
           }
           return undefined;

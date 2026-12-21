@@ -11,7 +11,7 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
         <div
           className={`${
             forceExpanded ? 'safe-top pb-3' : 'py-3.5'
-          } border-b border-white/10 flex items-center justify-between gap-2 shrink-0 ${
+          } border-b border-line flex items-center justify-between gap-2 shrink-0 ${
             collapsedView ? 'px-2.5 flex-col' : 'px-4'
           }`}
         >
@@ -21,15 +21,15 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
             </div>
             {!collapsedView && (
               <div className="min-w-0">
-                <div className="font-editorial-title text-xs font-bold leading-tight truncate text-white">
+                <div className="font-editorial-title text-xs font-bold leading-tight truncate text-ink">
                   {siteTitle}
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-white/10 text-white/85 border border-white/15">
+                  <span className="font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-surface text-ink/80 border border-line">
                     COACH
                   </span>
                   {!pwa.isOnline && (
-                    <span className="inline-flex items-center gap-0.5 font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-split/20 text-split">
+                    <span className="inline-flex items-center gap-0.5 font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-split/20 text-track">
                       <WifiOff className="w-2.5 h-2.5" />
                       離線
                     </span>
@@ -43,7 +43,7 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="hidden lg:inline-flex p-1.5 rounded-xs text-white/60 hover:text-white hover:bg-white/10"
+              className="hidden lg:inline-flex p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
               title={collapsedView ? '展開側邊選單' : '摺疊為圖示選單'}
             >
               {collapsedView ? (
@@ -56,7 +56,7 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
             <button
               type="button"
               onClick={() => onNavigate?.()}
-              className="lg:hidden min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-white/75 hover:text-white hover:bg-white/10 flex items-center justify-center"
+              className="lg:hidden min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-ink/80 hover:text-ink hover:bg-subtle flex items-center justify-center"
               aria-label="關閉選單"
             >
               <X className="w-4 h-4" />

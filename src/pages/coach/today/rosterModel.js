@@ -10,6 +10,7 @@ import {
   evaluateReturnToLoadBuffer,
   leaveDayKeysInWeek,
 } from '../../../features/calendar/leaveModel';
+import { addDaysToDateKey } from '../../../utils/taipeiDate';
 
 // E1：以「每天一個行動建議」為準；轉介、改課表、減量才列入需要留意（「留意狀況」不列，避免警示疲勞）
 const ATTENTION_ACTIONS = new Set(['refer', 'confirm', 'modify', 'reduce']);
@@ -125,6 +126,7 @@ export function buildRosterRows(snapshots, options) {
         reason: baseReason || returnBuffer?.headline || null,
         preChecked: athlete.todayCheck?.date === today && athlete.todayCheck.timing === 'pre',
         checkedIn: hasCheckedInToday(athlete, today),
+        recentDays: buildRecentDays(athlete, today, leaveLogs),
         compliance: computeWeeklyCompliance(sheet, athlete.trainingLog, athlete, workouts, weekStart, { leaveDayKeys }),
         qualGap: evaluateQualifyingGap({
           athlete,
@@ -145,4 +147,22 @@ export function filterRows(rows, { groupFilter = 'all', gradeFilter = 'all', ale
       (gradeFilter === 'all' || (r.athlete.grade || '') === gradeFilter) &&
       (!alertOnly || r.attention)
   );
+}
+
+/**
+ * 近 7 天的練習紀錄（參考 TrainingPeaks 教練首頁的完成度圓點）：
+ * done = 那天有任何訓練紀錄或回報；leave = 請假；today = 今天還沒紀錄；none = 沒有紀錄
+ */
+export function buildRecentDays(athlete, today, leaveLogs = [], days = 7) {
+  const logDates = new Set((athlete.trainingLog || []).map((l) => l.date));
+  const out = [];
+  for (let i = days - 1; i >= 0; i -= 1) {
+    const date = addDaysToDateKey(today, -i);
+    let status = 'none';
+    if (logDates.has(date)) status = 'done';
+    else if (buildActiveLeaveByAthlete(leaveLogs, date).has(athlete.id)) status = 'leave';
+    else if (i === 0) status = 'today';
+    out.push({ date, status });
+  }
+  return out;
 }

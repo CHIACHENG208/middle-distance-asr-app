@@ -6,7 +6,7 @@ import { sessionSrpe } from '../checkinModel';
 import { SectionHead, FieldError } from './formAtoms';
 import { useCopy } from '../../site-copy/useCopy';
 
-export default function TrainingSection({ draft, patch, errors, showErrors, plannedMinutes = 0 }) {
+export default function TrainingSection({ draft, patch, errors, showErrors, plannedMinutes = 0, hasPlan = false }) {
   const t = useCopy();
   const srpe = sessionSrpe(draft);
   const errorFor = (key) => (showErrors ? errors[key] : undefined);
@@ -21,7 +21,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
           type="button"
           onClick={() => patch({ durationMin: String(plannedMinutes) })}
           aria-pressed={String(draft.durationMin) === String(plannedMinutes)}
-          className={`h-10 w-full max-w-[540px] rounded-xs border text-sm font-bold transition ${
+          className={`h-10 w-full rounded-xs border text-sm font-bold transition ${
             String(draft.durationMin) === String(plannedMinutes)
               ? 'border-turf bg-turf text-white'
               : 'border-turf/45 bg-turf-tint text-turf hover:bg-turf hover:text-white'
@@ -31,7 +31,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
         </button>
       )}
 
-      <div className="grid max-w-[540px] grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <GovAccessibleField id="chk-dur" label={t('athlete.checkin.durationLabel')}>
           <NumberInput
             id="chk-dur"
@@ -55,7 +55,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
         </GovAccessibleField>
       </div>
 
-      <div className="max-w-[540px] space-y-2">
+      <div className="space-y-2">
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-bold text-ink">{t('athlete.checkin.cr10Label')}</span>
           <span className="font-mono text-sm font-bold text-track">
@@ -81,7 +81,9 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
         <FieldError message={errorFor('cr10')} />
       </div>
 
-      <div className="max-w-[540px] space-y-4">
+      <div className="space-y-4">
+        {/* 今天有教練排的課表時，下方「各堂完成情況」已經列出課表，不再要選手自己打課表名稱 */}
+        {!hasPlan && (
         <GovAccessibleField id="chk-title" label={t('athlete.checkin.mainSessionLabel')} hint={NO_MEDICAL_RECORD_PLACEHOLDER}>
           <input
             id="chk-title"
@@ -92,6 +94,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
             className={`${FIELD_CLASS} font-sans`}
           />
         </GovAccessibleField>
+        )}
         <div className="grid grid-cols-2 gap-4">
           <GovAccessibleField id="chk-dist" label={t('athlete.checkin.distanceLabel')} hint={t('athlete.checkin.distanceHint')}>
             <NumberInput

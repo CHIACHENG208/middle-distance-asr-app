@@ -107,19 +107,6 @@ export default function AthleteTodayPage() {
 
       <PreCheckCard athlete={currentAthlete} today={todayIso} />
 
-      {!todayLeave && (
-        <div className="flex items-center justify-end">
-          <button
-            type="button"
-            onClick={() => navigate('/athlete/plan?tab=calendar&leave=1')}
-            className="inline-flex h-8 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-ink hover:border-track hover:text-track"
-          >
-            <CalendarOff className="h-3.5 w-3.5 text-track" />
-            我要請假（公假／病假／傷休）
-          </button>
-        </div>
-      )}
-
       {todayLeave && (
         <div className="field-sheet border-l-4 border-l-sand bg-sand-tint px-4 py-3 text-xs text-ink">
           <div className="text-sm font-extrabold text-sand">
@@ -139,34 +126,16 @@ export default function AthleteTodayPage() {
         </div>
       )}
 
+      {/* 「先花 20 秒回報」與上方練前快篩是同一件事，只留一個入口 */}
+      {!pacingTone.isReportPrompt && (
       <div className={`field-sheet px-4 py-3 ${TONE_CARD[pacingTone.tone] || TONE_CARD.ink}`}>
         <div className="text-sm font-bold">{pacingTone.headline}</div>
         <div className="mt-0.5 text-xs text-ink/80">{pacingTone.detail}</div>
         {pacingTone.note && <div className="mt-0.5 text-[0.6875rem] text-muted">{pacingTone.note}</div>}
       </div>
-
-      {!currentAthlete?.hasPin && !pinBannerDismissed && (
-        <div className="field-sheet flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
-          <span className="flex items-center gap-2 font-bold text-ink">
-            <KeyRound className="h-4 w-4 shrink-0 text-track" />
-            {t('athlete.today.pinBanner')}
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => setPinModalOpen(true)} className="h-7 rounded bg-track px-2.5 font-bold text-white">
-              {t('athlete.today.pinButton')}
-            </button>
-            <button type="button" onClick={() => setPinBannerDismissed(true)} aria-label="關閉" className="p-1 text-muted">
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
       )}
 
       <AthleteRaceDayCard athlete={currentAthlete} showToast={showToast} />
-
-      <AthleteGearCard athlete={currentAthlete} showToast={showToast} />
-
-      <PushNotificationCard showToast={showToast} />
 
       {/* 【卡 1】今日課表 */}
       <AthleteTodayWorkoutCard
@@ -179,7 +148,6 @@ export default function AthleteTodayPage() {
         workoutMap={workoutMap}
         isSessionCompleted={isSessionCompleted}
         toggleSessionCompleted={toggleSessionCompleted}
-        onGoCheckin={() => navigate('/athlete/checkin')}
       />
 
       {hasTechMarks && (
@@ -254,6 +222,42 @@ export default function AthleteTodayPage() {
           </button>
         </div>
       )}
+
+      {/* 偶爾才用的設定放最下面：請假、PIN、推播、鞋款 */}
+      {!todayLeave && (
+        <div className="flex items-center justify-end">
+          <button
+            type="button"
+            onClick={() => navigate('/athlete/plan?tab=calendar&leave=1')}
+            className="inline-flex h-8 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-ink hover:border-track hover:text-track"
+          >
+            <CalendarOff className="h-3.5 w-3.5 text-track" />
+            我要請假（公假／病假／傷休）
+          </button>
+        </div>
+      )}
+
+      {!currentAthlete?.hasPin && !pinBannerDismissed && (
+        <div className="field-sheet flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+          <span className="flex items-center gap-2 font-bold text-ink">
+            <KeyRound className="h-4 w-4 shrink-0 text-track" />
+            {t('athlete.today.pinBanner')}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button type="button" onClick={() => setPinModalOpen(true)} className="h-7 rounded bg-track px-2.5 font-bold text-white">
+              {t('athlete.today.pinButton')}
+            </button>
+            <button type="button" onClick={() => setPinBannerDismissed(true)} aria-label="關閉" className="p-1 text-muted">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <PushNotificationCard showToast={showToast} />
+
+      <AthleteGearCard athlete={currentAthlete} showToast={showToast} />
+
 
       {pinModalOpen && (
         <AthletePinModal

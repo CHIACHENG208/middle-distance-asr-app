@@ -202,6 +202,7 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           errors={errors}
           showErrors={showErrors}
           plannedMinutes={plannedExternalRef?.plannedMinutes || 0}
+          hasPlan={sessionPlans.length > 0}
         />
         <SessionResultSection plans={sessionPlans} draft={draft} patch={patch} />
         {isPreAnswered ? (
@@ -236,18 +237,18 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
       </fieldset>
 
       {saveError && (
-        <p role="alert" className="max-w-[540px] rounded-xs border-l-4 border-track bg-track-tint p-3 text-sm font-bold text-track">
+        <p role="alert" className="rounded-xs border-l-4 border-track bg-track-tint p-3 text-sm font-bold text-track">
           {saveError}
         </p>
       )}
 
       {showErrors && missingCount > 0 && (
-        <p role="alert" className="max-w-[540px] rounded-xs border-l-4 border-track bg-track-tint p-3 text-sm font-bold text-track">
+        <p role="alert" className="rounded-xs border-l-4 border-track bg-track-tint p-3 text-sm font-bold text-track">
           {t('athlete.checkin.missingRequired', { count: missingCount })}
         </p>
       )}
 
-      <div className="max-w-[540px] space-y-2">
+      <div className="space-y-2">
         <button
           type="submit"
           disabled={locked || saving}

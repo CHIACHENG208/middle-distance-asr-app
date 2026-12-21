@@ -62,12 +62,12 @@ export default function AthleteWeeklyPlanPage() {
   return (
     <div className="space-y-4">
       {/* 頂部切換：本週課表 ／ 月曆與請假 */}
-      <div className="grid grid-cols-2 gap-1 rounded-xs border border-line bg-surface p-1 text-xs font-extrabold">
+      <div className="grid grid-cols-2 gap-0.5 rounded-lg bg-subtle p-0.5 text-[0.8125rem]">
         <button
           type="button"
           onClick={() => setTab('week')}
-          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xs transition ${
-            tab === 'week' ? 'bg-ink text-white' : 'text-ink hover:bg-subtle'
+          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-sm transition ${
+            tab === 'week' ? 'bg-surface font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'font-medium text-ink/70'
           }`}
         >
           <CalendarDays className="h-3.5 w-3.5" />
@@ -76,8 +76,8 @@ export default function AthleteWeeklyPlanPage() {
         <button
           type="button"
           onClick={() => setTab('calendar')}
-          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xs transition ${
-            tab === 'calendar' ? 'bg-ink text-white' : 'text-ink hover:bg-subtle'
+          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-sm transition ${
+            tab === 'calendar' ? 'bg-surface font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'font-medium text-ink/70'
           }`}
         >
           <CalendarRange className="h-3.5 w-3.5" />
@@ -135,7 +135,7 @@ export default function AthleteWeeklyPlanPage() {
                         ? 'bg-track text-white border-track'
                         : isToday
                           ? 'bg-track-tint text-track border-track/45'
-                          : 'bg-paper text-ink border-line hover:bg-subtle'
+                          : 'bg-paper text-ink border-transparent hover:bg-subtle'
                     }`}
                   >
                     <span className="text-xs font-bold">{d.short}</span>
@@ -183,9 +183,7 @@ export default function AthleteWeeklyPlanPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-xs bg-ink text-white text-xs font-bold">
-                        {slot.periodLabel}
-                      </span>
+                      <span className="text-base font-bold text-ink">{slot.periodLabel}</span>
                       <button
                         type="button"
                         onClick={() =>
@@ -194,7 +192,7 @@ export default function AthleteWeeklyPlanPage() {
                         className={`inline-flex items-center gap-1 px-3 h-8 rounded-xs text-xs font-bold border transition ${
                           done
                             ? 'bg-turf text-white border-turf'
-                            : 'bg-paper text-ink border-line hover:bg-subtle'
+                            : 'bg-paper text-ink border-transparent hover:bg-subtle'
                         }`}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -202,7 +200,7 @@ export default function AthleteWeeklyPlanPage() {
                       </button>
                     </div>
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-4">
                       {(slot.blocks || []).map((blk) => (
                         <AthletePlanBlock
                           key={blk.id}

@@ -185,44 +185,23 @@ export function TrackMasthead({
   metaRight,
   actions,
   rightSlot,
-  mark = 'track',
+  mark: _mark = 'track', // 保留參數相容，已不再畫圖記
 }) {
   const eyebrowText = eyebrow || kicker || '明德田徑隊';
   const actionContent = actions || rightSlot;
-  const renderMark = () => {
-    if (mark === 'jump') return <JumpPitCadMark className="hidden sm:block w-14 h-7 text-sand shrink-0" />;
-    if (mark === 'sprint') return <StartingBlockCadMark className="hidden sm:block w-14 h-7 text-track shrink-0" />;
-    if (mark === 'hurdle') return <HurdleCadMark className="hidden sm:block w-14 h-7 text-track shrink-0" />;
-    if (mark === 'trophy') return <FinishTimerCadMark className="hidden sm:block w-14 h-7 text-track shrink-0" />;
-    return <TrackOvalCadMark className="hidden sm:block w-14 h-7 text-track shrink-0" />;
-  };
-  return (
-    <header className="field-sheet track-guide-bg overflow-hidden">
-      <div className="track-lane-bar" />
-      <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-center gap-3.5 min-w-0">
-          {renderMark()}
-          <div className="min-w-0">
-            <div className="font-mono text-[0.625rem] font-bold tracking-[0.14em] uppercase text-muted">
-              {eyebrowText}
-            </div>
-            <h1 className="font-editorial-title text-xl sm:text-2xl font-bold text-ink mt-0.5 break-words">
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="text-xs text-muted mt-0.5 leading-relaxed">{subtitle}</p>
-            )}
-          </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0 max-w-full">
-          {metaRight && (
-            <div className="font-mono text-xs text-muted border-r border-line pr-3 num-precision">
-              {metaRight}
-            </div>
-          )}
-          {actionContent}
-        </div>
+  // 2026-12 介面翻新：頁首不再是一張有格線、紅色分道線與圖記的卡片，改成單純的標題列（參考 Linear），
+  // 讓下面的內容比頁首顯眼。mark 參數保留相容但不再畫圖記
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-3 pb-1">
+      <div className="min-w-0">
+        {eyebrowText && <div className="text-[0.75rem] text-muted">{eyebrowText}</div>}
+        <h1 className="mt-0.5 break-words text-xl font-black text-ink sm:text-2xl">{title}</h1>
+        {subtitle && <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-muted">{subtitle}</p>}
+      </div>
+      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:gap-3">
+        {metaRight && <div className="text-[0.8125rem] text-muted tabular-nums">{metaRight}</div>}
+        {actionContent}
       </div>
     </header>
   );

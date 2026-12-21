@@ -30,6 +30,14 @@ export default {
           DEFAULT: 'rgb(var(--bg-sand) / <alpha-value>)',
           tint: 'rgb(var(--bg-sand-tint) / <alpha-value>)',
         },
+        sky: {
+          DEFAULT: 'rgb(var(--bg-sky) / <alpha-value>)',
+          tint: 'rgb(var(--bg-sky-tint) / <alpha-value>)',
+        },
+        grape: {
+          DEFAULT: 'rgb(var(--bg-grape) / <alpha-value>)',
+          tint: 'rgb(var(--bg-grape-tint) / <alpha-value>)',
+        },
       },
       textColor: {
         ink: 'rgb(var(--fg-ink) / <alpha-value>)',
@@ -42,6 +50,12 @@ export default {
         },
         sand: {
           DEFAULT: 'rgb(var(--fg-sand) / <alpha-value>)',
+        },
+        sky: {
+          DEFAULT: 'rgb(var(--fg-sky) / <alpha-value>)',
+        },
+        grape: {
+          DEFAULT: 'rgb(var(--fg-grape) / <alpha-value>)',
         },
         split: {
           DEFAULT: 'rgb(var(--fg-split) / <alpha-value>)',
@@ -59,6 +73,12 @@ export default {
         sand: {
           DEFAULT: 'rgb(var(--fg-sand) / <alpha-value>)',
         },
+        sky: {
+          DEFAULT: 'rgb(var(--fg-sky) / <alpha-value>)',
+        },
+        grape: {
+          DEFAULT: 'rgb(var(--fg-grape) / <alpha-value>)',
+        },
       },
       accentColor: {
         track: 'rgb(var(--bg-track) / <alpha-value>)',
@@ -71,9 +91,13 @@ export default {
       },
       borderRadius: {
         none: '0px',
-        xs: '2px',
-        sm: '3px',
-        DEFAULT: '4px',
+        // 介面翻新：圓角放大一級，按鈕與卡片看起來較柔和
+        // 圓角交給主題變數：預設 iOS 圓潤；墨白近乎直角；專業版收窄（見 index.css --r-*）
+        xs: 'var(--r-xs, 6px)',
+        sm: 'var(--r-sm, 8px)',
+        DEFAULT: 'var(--r-md, 10px)',
+        lg: 'var(--r-lg, 12px)',
+        full: '9999px',
       },
     },
   },

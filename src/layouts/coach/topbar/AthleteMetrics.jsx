@@ -1,5 +1,5 @@
 import { Menu } from 'lucide-react';
-import { GROUP_BADGE_DARK } from '../../../data/defaultGroups';
+import { GROUP_BADGE_LIGHT } from '../../../data/defaultGroups';
 import { AthleteBibBadge } from '../../../components/ui/TrackPrimitives';
 import { useApp } from '../../../contexts/AppContext';
 import { readLayoutSettings } from '../layoutSettings';
@@ -10,7 +10,7 @@ export default function AthleteMetrics({ onOpenMenu }) {
   const { currentAthlete, currentGroup, currentMetrics, fullPhysiology, appConfig } = useApp();
   const { headerDensity } = readLayoutSettings(appConfig);
   const groupId = currentAthlete?.groupId || 'distance';
-  const groupBadgeCls = GROUP_BADGE_DARK[currentGroup?.color] || GROUP_BADGE_DARK.blue;
+  const groupBadgeCls = GROUP_BADGE_LIGHT[currentGroup?.color] || GROUP_BADGE_LIGHT.blue;
   const spec = currentAthlete?.specialtyMetrics || {};
   const cnsStatusText =
     fullPhysiology.subjective.doms >= 3 || fullPhysiology.hrv.hrvStatus === 'red' ? '疲勞，要留意' : '正常';
@@ -19,7 +19,7 @@ export default function AthleteMetrics({ onOpenMenu }) {
                 <button
                   type="button"
                   onClick={() => onOpenMenu?.()}
-                  className="lg:hidden min-h-[34px] min-w-[34px] p-1.5 rounded-xs bg-white/10 text-white hover:bg-white/20 shrink-0 flex items-center justify-center"
+                  className="lg:hidden min-h-[34px] min-w-[34px] p-1.5 rounded-xs bg-subtle text-ink hover:bg-line shrink-0 flex items-center justify-center"
                   aria-label="開啟功能選單"
                 >
                   <Menu className="w-4 h-4" />
@@ -29,14 +29,13 @@ export default function AthleteMetrics({ onOpenMenu }) {
                   <AthleteBibBadge
                     code="MD"
                     number={currentAthlete.classSeat || currentAthlete.grade || 'ATH'}
-                    dark
                   />
                 </span>
 
                 <span className="font-editorial-title text-sm font-bold tracking-tight shrink-0 whitespace-nowrap">
                   {currentAthlete.name}
                   {currentAthlete.grade && (
-                    <span className="ml-1 font-sans text-[0.6875rem] font-semibold text-white/60">
+                    <span className="ml-1 font-sans text-[0.6875rem] font-semibold text-muted">
                       {currentAthlete.grade}
                     </span>
                   )}
@@ -50,7 +49,7 @@ export default function AthleteMetrics({ onOpenMenu }) {
 
                 {currentAthlete.mssStatus === 'estimated' && (
                   <span
-                    className="hidden xl:inline px-2 py-0.5 rounded-xs bg-split/20 text-split border border-split/35 text-[0.625rem] font-bold"
+                    className="hidden xl:inline px-2 py-0.5 rounded-xs bg-split/20 text-sand border border-split/35 text-[0.625rem] font-bold"
                     title="尚未完成 30m 飛躍跑實測，目前採用預設估計值"
                   >
                     MSS 待補測
@@ -60,48 +59,48 @@ export default function AthleteMetrics({ onOpenMenu }) {
                 {/* 依組別動態呈現核心指標 */}
                 {groupId === 'sprint' ? (
                   <>
-                    <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-split font-mono font-semibold">
+                    <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-subtle text-sand font-mono font-semibold">
                       MSS {fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}
                     </span>
-                    <span className="hidden md:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/90 font-mono font-semibold">
+                    <span className="hidden md:inline px-2 py-0.5 rounded-xs bg-subtle text-muted font-mono font-semibold">
                       30m飛躍 {spec.fly30m || currentAthlete.mssValue ? `${spec.fly30m || currentAthlete.mssValue}s` : '待測'}
                     </span>
                     {fullPhysiology.biomechanics.gctMs > 0 && (
-                      <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/85 font-mono font-semibold">
+                      <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-subtle text-muted font-mono font-semibold">
                         GCT {fullPhysiology.biomechanics.gctMs} ms
                       </span>
                     )}
-                    <span className="hidden lg:inline px-2 py-0.5 rounded-xs bg-white/10 text-split font-semibold">
+                    <span className="hidden lg:inline px-2 py-0.5 rounded-xs bg-subtle text-sand font-semibold">
                       {cnsStatusText}
                     </span>
                   </>
                 ) : groupId === 'jumps' ? (
                   <>
-                    <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-split font-mono font-semibold">
+                    <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-subtle text-sand font-mono font-semibold">
                       助跑 MSS {spec.approachMss ? `${spec.approachMss} m/s` : fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}
                     </span>
-                    <span className="hidden md:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/90 font-mono font-semibold">
+                    <span className="hidden md:inline px-2 py-0.5 rounded-xs bg-subtle text-muted font-mono font-semibold">
                       LSS {fullPhysiology.biomechanics.effectiveLss ?? '--'} kN/m
                     </span>
                     {spec.rsi && (
-                      <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/85 font-mono font-semibold">
+                      <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-subtle text-muted font-mono font-semibold">
                         RSI {spec.rsi}
                       </span>
                     )}
-                    <span className="hidden lg:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/85 font-semibold">
+                    <span className="hidden lg:inline px-2 py-0.5 rounded-xs bg-subtle text-muted font-semibold">
                       {cnsStatusText} · DOMS {fullPhysiology.subjective.doms ?? '—'}/5
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-[#9FE3BE] font-mono font-semibold">
+                    <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-subtle text-[#9FE3BE] font-mono font-semibold">
                       MAS {fmtSpeedWithUnit(currentMetrics.mas, currentMetrics.pendingLabel)}
                       {Number.isFinite(currentMetrics.mas) ? ` (${currentMetrics.masPaceKm})` : ''}
                     </span>
-                    <span className="hidden md:inline px-2 py-0.5 rounded-xs bg-white/10 text-split font-mono font-semibold">
+                    <span className="hidden md:inline px-2 py-0.5 rounded-xs bg-subtle text-sand font-mono font-semibold">
                       MSS {fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}
                     </span>
-                    <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-white/10 text-white/85 font-mono font-semibold">
+                    <span className="hidden sm:inline px-2 py-0.5 rounded-xs bg-subtle text-muted font-mono font-semibold">
                       ASR {fmtSpeedWithUnit(currentMetrics.asr, currentMetrics.pendingLabel)}
                     </span>
                   </>
@@ -110,7 +109,7 @@ export default function AthleteMetrics({ onOpenMenu }) {
                 {headerDensity === 'full' &&
                   Array.isArray(currentAthlete.personalBests) &&
                   currentAthlete.personalBests.length > 0 && (
-                    <span className="hidden lg:inline text-[0.6875rem] text-white/75 font-mono">
+                    <span className="hidden lg:inline text-[0.6875rem] text-muted font-mono">
                       PB：{currentAthlete.personalBests.map((p) => `${p.event} ${p.mark}`).join(' / ')}
                     </span>
                   )}

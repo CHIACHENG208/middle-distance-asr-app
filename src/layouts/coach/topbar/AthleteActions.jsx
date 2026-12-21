@@ -53,12 +53,12 @@ export default function AthleteActions({ onOpenQuickJump }) {
       <button
         type="button"
         onClick={onOpenQuickJump}
-        className="inline-flex h-7 items-center gap-1.5 rounded bg-white/10 px-2.5 text-[0.6875rem] font-medium text-white/85 hover:bg-white/20"
+        className="inline-flex h-7 items-center gap-1.5 rounded bg-subtle px-2.5 text-[0.6875rem] font-medium text-muted hover:bg-line"
         title="快速找選手或跳轉頁面 (⌘K / Ctrl+K)"
       >
-        <Search className="h-3 w-3 text-split" />
+        <Search className="h-3 w-3 text-sand" />
         <span className="hidden sm:inline">找選手</span>
-        <kbd className="hidden rounded bg-white/15 px-1 font-mono text-[0.625rem] text-white/75 md:inline">
+        <kbd className="hidden rounded bg-white/15 px-1 font-mono text-[0.625rem] text-muted md:inline">
           ⌘K
         </kbd>
       </button>
@@ -66,10 +66,10 @@ export default function AthleteActions({ onOpenQuickJump }) {
       <span
         className={`inline-flex h-7 items-center whitespace-nowrap rounded px-2.5 font-mono text-[0.6875rem] font-bold ${
           fullPhysiology.readinessEval.isAlert
-            ? 'border border-white/30 bg-track text-white'
+            ? 'border border-line bg-track text-white'
             : fullPhysiology.readinessEval.verdictStatus === 'normal'
-              ? 'border border-white/20 bg-white/15 text-white'
-              : 'border border-white/20 bg-turf text-white'
+              ? 'border border-line bg-subtle text-ink'
+              : 'border border-line bg-turf text-white'
         }`}
       >
         {/* E1：顯示每日行動建議；分數降為輔助資訊（未經驗證的加權） */}
@@ -78,13 +78,13 @@ export default function AthleteActions({ onOpenQuickJump }) {
           : `狀態 ${fullPhysiology.readinessEval.scoreText}/100`}
       </span>
 
-      <div className="hidden items-center rounded border border-white/15 bg-white/10 p-0.5 sm:inline-flex">
+      <div className="hidden items-center rounded border border-line bg-subtle p-0.5 sm:inline-flex">
         <button
           type="button"
           disabled={!canUndo}
           onClick={undo}
           title={canUndo ? `復原：${lastUndoLabel}` : '尚無可復原步驟'}
-          className="inline-flex h-6 items-center px-1.5 text-white/90 hover:bg-white/15 disabled:opacity-35"
+          className="inline-flex h-6 items-center px-1.5 text-muted hover:bg-white/15 disabled:opacity-35"
         >
           <Undo2 className="h-3 w-3" />
         </button>
@@ -93,7 +93,7 @@ export default function AthleteActions({ onOpenQuickJump }) {
           disabled={!canRedo}
           onClick={redo}
           title={canRedo ? `重做：${lastRedoLabel}` : '尚無可重做步驟'}
-          className="inline-flex h-6 items-center px-1.5 text-white/90 hover:bg-white/15 disabled:opacity-35"
+          className="inline-flex h-6 items-center px-1.5 text-muted hover:bg-white/15 disabled:opacity-35"
         >
           <Redo2 className="h-3 w-3" />
         </button>
@@ -104,7 +104,7 @@ export default function AthleteActions({ onOpenQuickJump }) {
           type="button"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}
-          className="inline-flex h-7 items-center gap-1 rounded border border-white/25 bg-white/10 px-2.5 text-[0.6875rem] font-bold text-white hover:bg-white/20"
+          className="inline-flex h-7 items-center gap-1 rounded border border-line bg-subtle px-2.5 text-[0.6875rem] font-bold text-ink hover:bg-line"
         >
           <span>選手工具</span>
           <ChevronDown className="h-3 w-3" />

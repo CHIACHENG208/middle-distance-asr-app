@@ -21,8 +21,10 @@ export default function CoachTopBar({ onOpenMenu, onOpenQuickJump }) {
   // 只有在看一位選手的時候才顯示他的狀態列，其他頁顯示頁名
   const onePerson = PERSON_PAGES.includes(pathname) || (TEAM_FIRST.includes(pathname) && new URLSearchParams(search).has('who'));
   if (!onePerson) {
-    const page = buildCoachNav({ t, labels: appConfig?.custom_labels || {}, isSuperAdmin: true }).flatMap((x) => x.items).find((x) => pathname.startsWith(x.to));
-    return <HiddenStripBar title={page?.label || '明德田徑'} extra={pathname.startsWith('/coach/weekly') ? <WeeklyGuide /> : null} onOpenMenu={onOpenMenu} onOpenQuickJump={onOpenQuickJump} />;
+    // 頂端顯示「分頁」名稱（今天／排課／選手…），頁面名稱交給下方子分頁與頁內標題，避免同一個字出現兩次
+    const sections = buildCoachNav({ t, labels: appConfig?.custom_labels || {}, isSuperAdmin: true });
+    const section = sections.find((x) => x.items.some((i) => pathname.startsWith(i.to)));
+    return <HiddenStripBar title={section?.title || '明德田徑'} extra={pathname.startsWith('/coach/weekly') ? <WeeklyGuide /> : null} onOpenMenu={onOpenMenu} onOpenQuickJump={onOpenQuickJump} />;
   }
 
   if (!(currentAthlete && showAthleteStrip)) {
@@ -31,7 +33,7 @@ export default function CoachTopBar({ onOpenMenu, onOpenQuickJump }) {
 
   return (
     <header
-      className={`no-print safe-top shrink-0 border-b-2 border-track bg-ink px-3.5 text-white sm:px-4 lg:px-5 ${
+      className={`no-print safe-top shrink-0 border-b border-line bg-paper px-3.5 text-ink sm:px-4 lg:px-5 ${
         headerDensity === 'full' ? 'pb-3 lg:pt-3' : 'pb-2.5'
       }`}
     >
