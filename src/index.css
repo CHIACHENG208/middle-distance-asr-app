@@ -218,6 +218,114 @@ html[data-theme='midnight'] {
   color-scheme: dark;
 }
 
+/* ==================== 墨白（黑白主題）====================
+ * 不是換主色：整套改成灰階、白底加細黑框、近乎直角，像印出來的紀錄表。
+ * 五種課表類型用五個灰階深淺分開（主課表最黑 → 收操最淺）。 */
+html[data-theme='mono'] {
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 4px;
+  --r-card: 4px;
+
+  --bg-sky: 184 184 184;        /* #B8B8B8 收操：最淺 */
+  --bg-sky-tint: 242 242 242;   /* #F2F2F2 */
+  --fg-sky: 74 74 74;           /* #4A4A4A */
+  --bg-grape: 138 138 138;      /* #8A8A8A 肌力 */
+  --bg-grape-tint: 237 237 237; /* #EDEDED */
+  --fg-grape: 42 42 42;         /* #2A2A2A */
+
+  --bg-paper: 255 255 255;      /* #FFFFFF */
+  --bg-surface: 255 255 254;    /* #FFFFFE 白卡（靠細框分格） */
+  --bg-subtle: 235 235 235;     /* #EBEBEB */
+  --bg-ink: 17 17 17;           /* #111111 */
+  --bg-track: 17 17 16;         /* #111110 主色＝黑 */
+  --bg-track-dark: 0 0 0;       /* #000000 */
+  --bg-track-tint: 235 235 236; /* #EBEBEC */
+  --bg-turf: 61 61 61;          /* #3D3D3D 輔助 */
+  --bg-turf-tint: 240 240 240;  /* #F0F0F0 */
+  --bg-sand: 102 102 102;       /* #666666 熱身 */
+  --bg-sand-tint: 244 244 244;  /* #F4F4F4 */
+  --c-split: 138 138 138;       /* #8A8A8A */
+
+  --fg-ink: 10 10 10;           /* #0A0A0A */
+  --fg-muted: 92 92 92;         /* #5C5C5C */
+  --fg-track: 17 17 16;         /* #111110 */
+  --fg-turf: 61 61 61;          /* #3D3D3D */
+  --fg-sand: 102 102 102;       /* #666666 */
+  --fg-split: 138 138 138;      /* #8A8A8A */
+
+  --bd-line: 196 196 196;       /* #C4C4C4 */
+  --bd-strong: 0 0 0;           /* #000000 */
+}
+html[data-theme='mono'] .field-sheet {
+  border-color: rgb(var(--bd-line));
+}
+html[data-theme='mono'] .ios-tabbar {
+  background-color: rgb(255 255 255);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 1px solid rgb(0 0 0);
+}
+
+/* ==================== 專業（石墨藍）====================
+ * 參考 Stripe / Linear 後台：冷灰底、細框加極淡陰影、圓角收窄、
+ * 左側導覽改深石墨色（只換那一塊的變數，內容區仍是亮底），靛藍單一強調色。 */
+html[data-theme='pro'] {
+  --r-xs: 4px;
+  --r-sm: 5px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-card: 8px;
+
+  --bg-sky: 11 107 168;         /* #0B6BA8 */
+  --bg-sky-tint: 230 242 250;   /* #E6F2FA */
+  --fg-sky: 11 95 150;          /* #0B5F96 */
+  --bg-grape: 122 63 196;       /* #7A3FC4 */
+  --bg-grape-tint: 242 236 251; /* #F2ECFB */
+  --fg-grape: 106 50 179;       /* #6A32B3 */
+
+  --bg-paper: 246 247 249;      /* #F6F7F9 */
+  --bg-surface: 255 255 255;    /* #FFFFFF */
+  --bg-subtle: 236 238 242;     /* #ECEEF2 */
+  --bg-ink: 27 35 51;           /* #1B2333 */
+  --bg-track: 59 76 202;        /* #3B4CCA 靛藍 */
+  --bg-track-dark: 46 59 163;   /* #2E3BA3 */
+  --bg-track-tint: 238 240 252; /* #EEF0FC */
+  --bg-turf: 14 122 85;         /* #0E7A55 */
+  --bg-turf-tint: 232 246 240;  /* #E8F6F0 */
+  --bg-sand: 166 75 0;          /* #A64B00 */
+  --bg-sand-tint: 253 242 230;  /* #FDF2E6 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 15 23 42;           /* #0F172A */
+  --fg-muted: 82 92 107;        /* #525C6B */
+  --fg-track: 59 76 203;        /* #3B4CCB */
+  --fg-turf: 14 122 86;         /* #0E7A56 */
+  --fg-sand: 166 75 1;          /* #A64B01 */
+  --fg-split: 166 75 0;         /* #A64B00 */
+
+  --bd-line: 220 224 230;       /* #DCE0E6 */
+  --bd-strong: 15 23 42;        /* #0F172A */
+}
+html[data-theme='pro'] .field-sheet {
+  border-color: rgb(var(--bd-line));
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+}
+/* 深色導覽欄：只在 .app-chrome 範圍內換一組深色變數 */
+html[data-theme='pro'] .app-chrome {
+  --bg-paper: 17 24 39;         /* #111827 */
+  --bg-surface: 27 35 51;       /* #1B2333 */
+  --bg-subtle: 36 45 64;        /* #242D40 */
+  --bg-track-tint: 38 46 92;    /* #262E5C */
+  --fg-ink: 229 233 240;        /* #E5E9F0 */
+  --fg-muted: 154 163 178;      /* #9AA3B2 */
+  --fg-track: 160 170 255;      /* #A0AAFF */
+  --bd-line: 42 51 70;          /* #2A3346 */
+  --bd-strong: 229 233 240;
+  color-scheme: dark;
+}
+
 /* ==================== 動態字體預設（三套高級字體組合） ==================== */
 :root,
 html[data-font-preset='editorial'] {
@@ -339,7 +447,7 @@ html[data-font-scale='xl'] {
     background-color: rgb(var(--bg-surface));
     /* iOS inset grouped：白卡放在灰底上，不畫外框 */
     border: 1px solid transparent;
-    border-radius: 12px;
+    border-radius: var(--r-card, 12px);
   }
 
   html.dark .field-sheet,

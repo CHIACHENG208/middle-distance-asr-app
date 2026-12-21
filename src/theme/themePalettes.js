@@ -9,6 +9,9 @@
  * - forest：森林越野（淺色，Hayward Pine）
  * - sunrise：晨操暖杏（淺色，Warm Copper）
  * - midnight：午夜藍場館（深色，Midnight Arena）
+ * 2026-12 新增（不只換主色，連圓角、框線、導覽欄都跟著變，見 index.css）：
+ * - mono：墨白（純灰階、細黑框、近直角）
+ * - pro：專業石墨（冷灰底、靛藍強調、深色導覽欄、圓角收窄）
  *
  * 設計原則：分離底色（bg）與文字前景色（fg），確保：
  * 1) 任何 fg 文字落在 paper / surface / subtle 與對應 tint 底色皆 >= WCAG AA 4.5:1（主文字 >= 7:1 AAA）
@@ -17,6 +20,8 @@
 
 export const THEME_OPTIONS = [
   { id: 'light', label: '紅土紀錄紙', desc: '經典原版暖紙與跑道紅', isDark: false },
+  { id: 'mono', label: '墨白', desc: '純黑白灰階、細框直角，像印出來的紀錄表', isDark: false },
+  { id: 'pro', label: '專業石墨', desc: '冷灰底、深色導覽欄、靛藍單一強調色', isDark: false },
   { id: 'olympic', label: '奧運藍跑道', desc: '清爽冰白與柏林藍賽道', isDark: false },
   { id: 'forest', label: '森林越野', desc: '柔和松綠紙感與護眼深森', isDark: false },
   { id: 'sunrise', label: '晨操暖杏', desc: '暖陽米杏與古銅赤陶', isDark: false },
@@ -36,6 +41,64 @@ export function isDarkTheme(id) {
 }
 
 export const THEME_PALETTES = {
+  mono: {
+    bg: {
+      paper: '#FFFFFF',
+      surface: '#FFFFFE',
+      subtle: '#EBEBEB',
+      ink: '#111111',
+      track: '#111110',
+      trackDark: '#000000',
+      trackTint: '#EBEBEC',
+      turf: '#3D3D3D',
+      turfTint: '#F0F0F0',
+      sand: '#666666',
+      sandTint: '#F4F4F4',
+      split: '#8A8A8A',
+    },
+    fg: {
+      ink: '#0A0A0A',
+      muted: '#5C5C5C',
+      track: '#111110',
+      turf: '#3D3D3D',
+      sand: '#666666',
+      split: '#8A8A8A',
+      onSolid: '#FFFFFF',
+    },
+    border: {
+      line: '#C4C4C4',
+      strong: '#000000',
+    },
+  },
+  pro: {
+    bg: {
+      paper: '#F6F7F9',
+      surface: '#FFFFFF',
+      subtle: '#ECEEF2',
+      ink: '#1B2333',
+      track: '#3B4CCA',
+      trackDark: '#2E3BA3',
+      trackTint: '#EEF0FC',
+      turf: '#0E7A55',
+      turfTint: '#E8F6F0',
+      sand: '#A64B00',
+      sandTint: '#FDF2E6',
+      split: '#F59E0B',
+    },
+    fg: {
+      ink: '#0F172A',
+      muted: '#525C6B',
+      track: '#3B4CCB',
+      turf: '#0E7A56',
+      sand: '#A64B01',
+      split: '#A64B00',
+      onSolid: '#FFFFFF',
+    },
+    border: {
+      line: '#DCE0E6',
+      strong: '#0F172A',
+    },
+  },
   light: {
     bg: {
       paper: '#F2F2F7',
