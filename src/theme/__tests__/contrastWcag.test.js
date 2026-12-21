@@ -35,8 +35,10 @@ describe('v6.0 三套語意主題 WCAG AA / AAA 對比度數學護欄', () => {
 
     it(`[${themeName}] 實心按鈕與深色標頭（bg.track / bg.turf / bg.sand / bg.ink）配純白字全數 >= WCAG AA 4.5:1`, () => {
       for (const solidKey of ['track', 'trackDark', 'turf', 'sand', 'ink']) {
-        const ratio = contrastRatio(pal.fg.onSolid, pal.bg[solidKey]);
-        expect(ratio, `${themeName}: white on bg.${solidKey}`).toBeGreaterThanOrEqual(4.5);
+        // 金色這類亮色主色配白字讀不清楚，主題可另訂 fg.onTrack（深色字），主色按鈕改用它來檢查
+        const onColor = (solidKey === 'track' || solidKey === 'trackDark') && pal.fg.onTrack ? pal.fg.onTrack : pal.fg.onSolid;
+        const ratio = contrastRatio(onColor, pal.bg[solidKey]);
+        expect(ratio, `${themeName}: text on bg.${solidKey}`).toBeGreaterThanOrEqual(4.5);
       }
       // 計分板琥珀字在 bg.ink 底色亦須清晰高對比
       expect(contrastRatio('#F59E0B', pal.bg.ink), `${themeName}: split amber on bg.ink`).toBeGreaterThanOrEqual(4.5);

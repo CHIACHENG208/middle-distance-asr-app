@@ -256,11 +256,10 @@ html[data-theme='mono'] .field-sheet {
   border-color: rgb(var(--bd-line));
 }
 
-/* ==================== 專業（日／夜）====================
- * 參考計時儀表與製圖紙，不用常見的靛藍、紫、電光藍：
- * 日＝混凝土灰紙＋赭黃強調＋墨綠完成＋鏽紅注意；夜＝暖黑＋琥珀＋青綠＋陶橘。
- * 版面也跟其他主題不同：全部直角、底色有細格線、標題用窄體字、數字用等寬字、
- * 卡片不畫陰影只畫細線、分頁鈕是平的（選中那格底下一條赭黃線），不用玻璃。 */
+/* ==================== 專業（日／夜）・黑金 ====================
+ * 金牌感：主色是有金屬光澤的金（上亮下深的漸層），金色按鈕上配深色字（白字在金色上讀不清）。
+ * 日＝象牙白內容＋黑色導覽欄；夜＝純黑底。完成墨綠、注意鏽紅。
+ * 不用常見的靛藍、紫、電光藍。版面：直角、細格線底、窄體標題、等寬數字、平面分頁。 */
 html[data-theme='pro'] {
   --bg-sky: 62 90 112;          /* #3E5A70 鋼灰藍（收操） */
   --bg-sky-tint: 226 232 237;   /* #E2E8ED */
@@ -269,28 +268,44 @@ html[data-theme='pro'] {
   --bg-grape-tint: 233 236 216; /* #E9ECD8 */
   --fg-grape: 86 98 28;         /* #56621C */
 
-  --bg-paper: 236 234 228;      /* #ECEAE4 混凝土灰紙 */
-  --bg-surface: 248 247 243;    /* #F8F7F3 */
-  --bg-subtle: 224 221 213;     /* #E0DDD5 */
-  --bg-ink: 30 29 26;           /* #1E1D1A */
-  --bg-track: 138 90 0;         /* #8A5A00 赭黃 */
-  --bg-track-dark: 110 71 0;    /* #6E4700 */
-  --bg-track-tint: 246 235 211; /* #F6EBD3 */
+  --bg-paper: 244 243 239;      /* #F4F3EF 象牙白 */
+  --bg-surface: 255 255 255;    /* #FFFFFF */
+  --bg-subtle: 232 230 223;     /* #E8E6DF */
+  --bg-ink: 20 20 18;           /* #141412 */
+  --bg-track: 201 162 39;       /* #C9A227 金 */
+  --bg-track-dark: 176 138 26;  /* #B08A1A */
+  --bg-track-tint: 250 241 214; /* #FAF1D6 */
   --bg-turf: 31 111 92;         /* #1F6F5C 墨綠 */
   --bg-turf-tint: 225 238 232;  /* #E1EEE8 */
   --bg-sand: 161 64 28;         /* #A1401C 鏽紅 */
   --bg-sand-tint: 245 227 218;  /* #F5E3DA */
-  --c-split: 214 150 30;        /* #D6961E */
+  --c-split: 212 175 55;        /* #D4AF37 */
 
-  --fg-ink: 25 24 22;           /* #191816 */
-  --fg-muted: 87 84 77;         /* #57544D */
-  --fg-track: 138 90 1;         /* #8A5A01 */
+  --fg-ink: 17 17 16;           /* #111110 */
+  --fg-muted: 87 85 79;         /* #57554F */
+  --fg-track: 128 98 8;         /* #806208 深金（白底上的金色字） */
   --fg-turf: 31 111 93;         /* #1F6F5D */
   --fg-sand: 161 64 29;         /* #A1401D */
-  --fg-split: 138 90 0;         /* #8A5A00 */
+  --fg-split: 128 98 9;         /* #806209 */
+  --fg-on-track: 26 20 6;       /* #1A1406 金色按鈕上的字 */
+  --gold-hi: 240 212 110;       /* 金屬光澤：亮部 */
+  --gold-lo: 168 132 22;        /* 金屬光澤：暗部 */
 
-  --bd-line: 207 203 193;       /* #CFCBC1 */
-  --bd-strong: 25 24 22;        /* #191816 */
+  --bd-line: 217 213 202;       /* #D9D5CA */
+  --bd-strong: 17 17 16;        /* #111110 */
+}
+/* 日版的導覽欄是黑底金字 */
+html[data-theme='pro'] .app-chrome {
+  --bg-paper: 17 17 16;
+  --bg-surface: 28 27 24;
+  --bg-subtle: 38 36 32;
+  --bg-track-tint: 46 38 16;
+  --fg-ink: 242 238 228;
+  --fg-muted: 168 162 150;
+  --fg-track: 230 195 92;
+  --bd-line: 53 50 43;
+  --bd-strong: 242 238 228;
+  color-scheme: dark;
 }
 html[data-theme='pro-night'] {
   --bg-sky: 91 124 149;         /* #5B7C95 */
@@ -300,29 +315,53 @@ html[data-theme='pro-night'] {
   --bg-grape-tint: 30 34 16;    /* #1E2210 */
   --fg-grape: 188 203 106;      /* #BCCB6A */
 
-  --bg-paper: 14 14 12;         /* #0E0E0C 暖黑 */
-  --bg-surface: 23 23 20;       /* #171714 */
-  --bg-subtle: 34 33 29;        /* #22211D */
-  --bg-ink: 42 41 37;           /* #2A2925 */
-  --bg-track: 143 94 0;         /* #8F5E00 */
-  --bg-track-dark: 112 73 0;    /* #704900 */
-  --bg-track-tint: 43 34 16;    /* #2B2210 */
+  --bg-paper: 11 11 10;         /* #0B0B0A 純黑 */
+  --bg-surface: 21 20 18;       /* #151412 */
+  --bg-subtle: 33 31 27;        /* #211F1B */
+  --bg-ink: 42 39 34;           /* #2A2722 */
+  --bg-track: 212 175 55;       /* #D4AF37 金牌金 */
+  --bg-track-dark: 184 149 42;  /* #B8952A */
+  --bg-track-tint: 42 35 18;    /* #2A2312 */
   --bg-turf: 29 107 88;         /* #1D6B58 */
   --bg-turf-tint: 16 36 30;     /* #10241E */
   --bg-sand: 156 61 26;         /* #9C3D1A */
   --bg-sand-tint: 42 23 16;     /* #2A1710 */
-  --c-split: 242 179 61;        /* #F2B33D */
+  --c-split: 243 215 116;       /* #F3D774 */
 
-  --fg-ink: 236 232 223;        /* #ECE8DF */
-  --fg-muted: 163 158 146;      /* #A39E92 */
-  --fg-track: 242 179 61;       /* #F2B33D 琥珀 */
+  --fg-ink: 242 238 228;        /* #F2EEE4 */
+  --fg-muted: 168 162 150;      /* #A8A296 */
+  --fg-track: 230 195 92;       /* #E6C35C */
   --fg-turf: 91 196 166;        /* #5BC4A6 */
   --fg-sand: 240 138 93;        /* #F08A5D */
-  --fg-split: 242 179 62;       /* #F2B33E */
+  --fg-split: 243 215 117;      /* #F3D775 */
+  --fg-on-track: 26 20 6;       /* #1A1406 */
+  --gold-hi: 247 224 138;
+  --gold-lo: 176 141 37;
 
-  --bd-line: 52 50 44;          /* #34322C */
-  --bd-strong: 236 232 223;     /* #ECE8DF */
+  --bd-line: 53 50 43;          /* #35322B */
+  --bd-strong: 242 238 228;     /* #F2EEE4 */
   color-scheme: dark;
+}
+/* 金牌光澤：實心金色的地方加上亮下暗的金屬漸層，字改深色 */
+html[data-theme='pro'] body .bg-track,
+html[data-theme='pro-night'] body .bg-track {
+  background-image: linear-gradient(180deg, rgb(var(--gold-hi)) 0%, rgb(var(--bg-track)) 48%, rgb(var(--gold-lo)) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(0 0 0 / 0.18);
+}
+html[data-theme='pro'] body .bg-track.text-white,
+html[data-theme='pro'] body .bg-track .text-white,
+html[data-theme='pro-night'] body .bg-track.text-white,
+html[data-theme='pro-night'] body .bg-track .text-white,
+html[data-theme='pro'] body .hover\:bg-track-dark.text-white,
+html[data-theme='pro-night'] body .hover\:bg-track-dark.text-white {
+  color: rgb(var(--fg-on-track));
+}
+html[data-theme='pro'] body .bg-track[disabled],
+html[data-theme='pro-night'] body .bg-track[disabled],
+html[data-theme='pro'] body .bg-track:disabled,
+html[data-theme='pro-night'] body .bg-track:disabled {
+  background-image: none;
+  box-shadow: none;
 }
 
 /* 兩版共用的版面規則 */
@@ -386,7 +425,7 @@ html[data-theme='pro-night'] body .liquid-glass::before {
 html[data-theme='pro'] body .glass-lens,
 html[data-theme='pro-night'] body .glass-lens {
   background-color: rgb(var(--bg-track-tint));
-  box-shadow: inset 0 -3px 0 rgb(var(--fg-track));
+  box-shadow: inset 0 -3px 0 rgb(var(--bg-track));
   border-radius: 0;
 }
 html[data-theme='pro'] body .glass-lens-slider.is-moving,
