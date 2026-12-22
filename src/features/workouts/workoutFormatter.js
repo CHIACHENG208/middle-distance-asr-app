@@ -3,6 +3,7 @@ import { calculateSegment } from '../../engine/paceCalculator';
 import { intensityUnit, isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
 import { formatSeconds as formatRest, isStepped, reduceRunBlock, runText, stepText, stepsOf } from '../../engine/core/runSteps';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
+import { footPatternText, resolveFootPattern } from '../../engine/core/footPattern';
 import { restTextOf } from './workoutAdapter';
 import { resolveStrengthLoadLabel } from '../technical/rmTableModel';
 import { summarizeWorkoutPlan } from './workoutModel';
@@ -136,9 +137,11 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = 
         );
       }
     } else if (b.type === 'plyo') {
-      (b.items || []).filter((it) => it.name).forEach((it) =>
-        lines.push(`• ${it.name}：${it.sets}×${it.value}${it.unit}（休 ${it.restSec}s）`)
-      );
+      (b.items || []).filter((it) => it.name).forEach((it) => {
+        lines.push(`• ${it.name}：${it.sets}×${it.value}${it.unit}（休 ${it.restSec}s）`);
+        const foot = footPatternText(resolveFootPattern(it.footPattern, athlete), { contacts: it.value, unit: it.unit });
+        if (foot) lines.push(`  腳步：${foot}`);
+      });
     } else if (b.type === 'moves') {
       (b.items || []).filter((it) => it.name).forEach((it) => lines.push(`• ${moveText(it)}${it.cue ? `｜${it.cue}` : ''}`));
     } else if (b.type === 'tech') {

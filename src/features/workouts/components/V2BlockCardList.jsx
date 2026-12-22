@@ -4,6 +4,8 @@ import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
 import { formatSeconds, isHiitMode, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
 import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
+import FootPatternDiagram from './FootPatternDiagram';
+import RunVisual from './RunVisual';
 import { InOutZoneDiagram, MarkerTrackDiagram } from './TrackMiniDiagram';
 import {
   resolveGenderSpec,
@@ -99,6 +101,7 @@ function RunBlockBody({ block, athlete }) {
           )
         )}
       </div>
+      <RunVisual block={block} athlete={athlete} />
       {inout && <InOutZoneDiagram zones={block.zones} />}
       {hasMarkers && <MarkerTrackDiagram setup={block.markerSetup} compact />}
       {!stepped && first && !first.step.load && (
@@ -280,14 +283,17 @@ export default function V2BlockCardList({
             ) : b.type === 'plyo' ? (
               <div className="space-y-1.5">
                 {b.markerSetup?.enabled && <MarkerTrackDiagram setup={b.markerSetup} compact />}
-                <ul className="space-y-0.5">
+                <ul className="space-y-2">
                   {(b.items || []).filter((it) => it.name).map((it, i) => (
-                    <li key={it.id || i} className="flex items-center justify-between text-[0.6875rem]">
-                      <span className="font-bold text-ink">{it.name}</span>
-                      <span className="font-mono text-muted">
-                        {it.sets}×{it.value}{it.unit === 'reps' ? ' 下' : it.unit === 'seconds' ? ' 秒' : it.unit}
-                        {Number(it.restSec) > 0 ? ` · 休 ${formatSeconds(it.restSec)}` : ''}
-                      </span>
+                    <li key={it.id || i} className="space-y-1 text-[0.6875rem]">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-ink">{it.name}</span>
+                        <span className="font-mono text-muted">
+                          {it.sets}×{it.value}{it.unit === 'reps' ? ' 下' : it.unit === 'seconds' ? ' 秒' : it.unit}
+                          {Number(it.restSec) > 0 ? ` · 休 ${formatSeconds(it.restSec)}` : ''}
+                        </span>
+                      </div>
+                      {it.footPattern && <FootPatternDiagram pattern={it.footPattern} contacts={it.value} unit={it.unit} athlete={athlete} />}
                     </li>
                   ))}
                 </ul>

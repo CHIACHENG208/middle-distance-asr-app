@@ -1,6 +1,7 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { computeMarkerGeometry, inferMarkerAutoIntensity } from '../../../engine/core/markerAndInOut';
+import FootPatternFields from './FootPatternFields';
 import MarkerSetupFields from './MarkerSetupFields';
 
 const WF_CHOICES = [
@@ -126,6 +127,8 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
                 <span>秒</span>
               </label>
             </div>
+
+            <FootPatternFields item={it} onChange={(partial) => updateItem(idx, partial)} />
           </div>
         ))}
       </div>
