@@ -5,7 +5,7 @@ import { resolvePlanWorkout } from '../../../features/workouts/planBlocks';
 import { getWorkoutGroupIds } from '../../../data/defaultGroups';
 import { analyzeSession } from '../sessionInsight';
 import { SESSION_TYPES, SUPPORT_RULES } from '../sessionRules';
-import { LIMITS, QUALITIES, SPRINT_PROFILES, qualityOf } from './periodRules';
+import { JUMP_PROFILES, LIMITS, QUALITIES, SPRINT_PROFILES, qualityOf } from './periodRules';
 import { describe } from './sessionFactory';
 import { hoursOfStart } from './weekPlanner';
 
@@ -84,7 +84,7 @@ const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36)
 function warmupFor(items, profile) {
   const q = items[0]?.quality || qualityOf(items[0]?.type);
   if (q === 'easy') return { mode: 'custom', customTitle: '動態伸展 5 分鐘', distanceM: 0, durationMin: 5 };
-  const workoutId = q === 'strength' ? 'wu-strength' : !SPRINT_PROFILES.has(profile) ? 'wu-interval' : q === 'tech' && ['horizontal', 'vertical'].includes(profile) ? 'wu-jump' : 'wu-speed';
+  const workoutId = q === 'strength' ? 'wu-strength' : !SPRINT_PROFILES.has(profile) ? 'wu-interval' : q === 'tech' && JUMP_PROFILES.has(profile) ? 'wu-jump' : 'wu-speed';
   return { mode: 'workout', workoutId, readiness: 'normal' };
 }
 

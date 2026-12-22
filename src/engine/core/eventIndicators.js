@@ -54,9 +54,14 @@ export const EVENT_PROFILES = [
     indicators: ['gap200', 'markHurdle'], source: null,
   },
   {
-    id: 'horizontal', label: '跳遠、三級跳', events: ['跳遠', '三級跳'], aerobic: null,
+    id: 'horizontal', label: '跳遠', events: ['跳遠'], aerobic: null,
     core: ['acceleration', 'max_velocity', 'plyo', 'tech'], support: ['strength_heavy', 'strength', 'sprint_endurance', 'tempo'],
     indicators: ['mss', 'markLongJump'], source: 'longjump',
+  },
+  {
+    id: 'triple', label: '三級跳', events: ['三級跳'], aerobic: null,
+    core: ['acceleration', 'max_velocity', 'plyo', 'tech'], support: ['strength_heavy', 'strength', 'sprint_endurance', 'tempo'],
+    indicators: ['mss'], source: null,
   },
   {
     id: 'vertical', label: '跳高、撐竿跳高', events: ['跳高', '撐竿跳高'], aerobic: null,

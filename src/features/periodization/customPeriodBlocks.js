@@ -9,6 +9,7 @@
  * 3. Haugen et al. (2019, 2021) — 田徑次要熱身賽 (B 級賽) 微週期管理：
  *    B 級賽不進行雙週大減量，但賽前 48–72 小時應避開最大肌力、高衝擊增強式與極限速度耐力課表。
  */
+import { JUMP_PROFILES } from '../../engine/core/periodization/periodRules';
 import { addDaysToDateKey, getMondayDateKey, todayTaipei } from '../../utils/taipeiDate';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -53,7 +54,7 @@ export function isAPriorityCompetition(comp) {
 
 export function profileToBlockGroupId(profile) {
   if (!profile) return 'all';
-  if (profile === 'horizontal' || profile === 'vertical') return 'jumps';
+  if (JUMP_PROFILES.has(profile)) return 'jumps';
   if (['m800', 'm1500', 'd3000'].includes(profile)) return 'distance';
   return 'sprint';
 }
