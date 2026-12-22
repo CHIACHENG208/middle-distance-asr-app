@@ -4,9 +4,9 @@ import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
 import { formatSeconds, isHiitMode, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
 import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
-import ApproachDiagram from './ApproachDiagram';
 import FootPatternDiagram from './FootPatternDiagram';
 import RunVisual from './RunVisual';
+import TechItemList from './TechItemList';
 import { InOutZoneDiagram, MarkerTrackDiagram } from './TrackMiniDiagram';
 import {
   resolveGenderSpec,
@@ -15,6 +15,7 @@ import {
   resolveTechMarkHint,
 } from '../workoutFormatter';
 import { BLOCK_TYPES, summarizeWorkoutPlan } from '../workoutModel';
+import { jumpEventOf } from '../jumpSession';
 import { moveDose } from '../moves';
 import { DOSE_UNIT } from '../strengthLoad';
 
@@ -179,7 +180,7 @@ export default function V2BlockCardList({
       {v2.blocks.map((b, idx) => {
         const skipped = fatigued && b.fatigueRule === 'skip_on_red';
         const done = Boolean(checkedMap[b.id || idx]);
-        const typeLabel = BLOCK_TYPES.find((t) => t.id === b.type)?.label || b.type;
+        const typeLabel = jumpEventOf(b)?.label || BLOCK_TYPES.find((t) => t.id === b.type)?.label || b.type;
         const techHint = b.type === 'tech' ? resolveTechMarkHint(b, athlete) : '';
 
         return (
@@ -308,25 +309,18 @@ export default function V2BlockCardList({
                     {techHint}
                   </div>
                 )}
-                <ul className="space-y-0.5">
-                  {(b.items || []).filter((it) => it.name).map((it, i) => (
-                    <li key={it.id || i} className="text-[0.6875rem] text-ink">
-                      • <strong>{it.name}</strong>{resolveGenderSpec(it, athlete?.sex)}：{it.sets}×{it.reps}{it.unit}
-                      {it.cue ? <span className="text-muted">（{it.cue}）</span> : ''}
-                      <ApproachDiagram item={it} block={b} athlete={athlete} />
-                    </li>
-                  ))}
-                </ul>
+                <TechItemList block={b} athlete={athlete} reduced={fatigued && b.fatigueRule === 'reduce'} />
               </div>
             )}
           </div>
         );
       })}
 
-      {(sum.plannedKm > 0 || sum.plannedPvl > 0) && (
+      {(sum.plannedKm > 0 || sum.plannedPvl > 0 || sum.takeoffs > 0) && (
         <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-[0.625rem] text-muted">
           <span>預估 {sum.estMinutes} 分鐘</span>
           {sum.plannedKm > 0 && <span>跑量 {sum.plannedKm} km</span>}
+          {sum.takeoffs > 0 && <span>起跳 {sum.takeoffs} 次</span>}
           {sum.plannedPvl > 0 && <span>觸地 {sum.totalContacts} 次 · PVL {sum.plannedPvl} WU</span>}
         </div>
       )}

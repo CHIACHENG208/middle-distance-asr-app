@@ -5,11 +5,10 @@ import { JUMP_WORKOUTS } from '../../data/jumpWorkouts';
 import { plainWording, wordingOf } from '../../data/workoutWording';
 import { JUMP_WORKOUT_MOVES } from '../../data/jumpWorkoutMoves';
 import { analyzeSession } from '../../engine/core/sessionInsight';
+import { SUPPORT_GOAL } from './autoPlan';
 import { compileV2WorkoutPayload } from './workoutAdapter';
 import { WARMUP_SPECS } from '../../data/warmupWorkouts';
 import { lightPlanOf } from './roles';
-
-const SUPPORT_GOAL = { strength: 'strength_power', plyo: 'plyo_ankle', tech: 'jump_tech', circuit: 'circuit_core' };
 
 function buildEventWorkout({ ref, ...spec }) {
   const insight = analyzeSession(spec.blocks, { groupIds: spec.groupIds });
@@ -38,7 +37,7 @@ function buildEventWorkout({ ref, ...spec }) {
 }
 
 // 接近全程助跑的跳躍衝擊大，比照高強度課；賽前喚醒量很少，不加長
-const HOURS = { l04: 48, l06: 48, h04: 48, h05: 48, h06: 48, h08: 48, h09: 48, h11: 48, s10: 48 };
+const HOURS = { l04: 48, l06: 48, h04: 48, h05: 48, h06: 48, h08: 48, h09: 48, h11: 48, s10: 48, t01: 48, t02: 48, t03: 48 };
 
 /** J01–J13 的單一動作版：另外新增，原課表一個字都不動 */
 export function splitJumpWorkouts() {
@@ -59,6 +58,7 @@ const TRAINS = {
   s21: '練彎道速度', s22: '練 200m 後段撐住速度', s41: '練 400m 比賽速度', s42: '練 400m 的體能和節奏', s43: '練 400m 最後 100m 撐住', s44: '練 400m 的基礎體能',
   l01: '練助跑加速和短助跑起跳', l02: '練基本跳躍和落地', l03: '練助跑速度接起跳', l04: '練中距離助跑的完整跳遠', l05: '練助跑速度，把步點量準', l06: '練全程助跑，熟悉比賽流程',
   h01: '練弧線跑和剪式起跳', h02: '練起跳速度和腳踝彈性', h03: '練弧線助跑的速度', h04: '練短助跑過桿動作', h05: '練全助跑過桿', h06: '熟悉比賽升桿流程', h07: '練最後三步的節奏和弧線，衝擊較低', h08: '把助跑接到往上跳', h09: '由 5 步加到 7 步，保持最後三步的節奏', h10: '練起跳時腳怎麼放、擺動腿怎麼提', h11: '練腳快速離地，把力量往上送', h12: '練起跳腿的髖、膝和腳踝力量，不跳高',
+  t01: '練三跳的腳步順序和節奏', t02: '把短助跑接到三級跳', t03: '練全程助跑和比賽節奏',
   p01: '練大腿、腿後、小腿和核心', p02: '練臀部、單腳力量和核心', p03: '第一次練跳躍，從低衝擊開始', p04: '練單腳彈跳和跨步跳',
 };
 

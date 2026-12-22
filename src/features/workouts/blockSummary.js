@@ -4,6 +4,7 @@ import { intensityUnit } from '../../engine/core/pbIntensity';
 import { restTextOf } from './workoutAdapter';
 import { pctText } from './workoutFormatter';
 import { loadEffortText } from '../../engine/core/runLoad';
+import { barTextOf, techUnit } from './jumpSession';
 import { moveText } from './moves';
 import { DOSE_UNIT, fixedLoadText } from './strengthLoad';
 
@@ -24,7 +25,8 @@ export function itemLine(b, it) {
   if (b.type === 'moves') return moveText(it);
   if (b.type === 'circuit') return b.mode === 'timed' ? it.name : `${it.name} ${it.sets}×${it.repsText}`;
   if (b.type === 'plyo') return `${it.name} ${it.sets}×${it.value}${it.unit === 'm' ? 'm' : '下'}`;
-  return `${it.name} ${it.sets}×${it.reps}${{ reps: '趟', h: '欄' }[it.unit] || it.unit}`;
+  const extra = [/^\d/.test(it.approachSteps || '') && !it.name.includes('步') ? `${it.approachSteps} 步` : '', barTextOf(it)].filter(Boolean).join('，');
+  return `${it.name} ${it.sets}×${it.reps}${techUnit(it.unit)}${extra ? `（${extra}）` : ''}`;
 }
 const named = (b) => (b.items || []).filter((it) => String(it.name || '').trim());
 

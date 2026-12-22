@@ -67,7 +67,44 @@ function Runway({ visual }) {
   );
 }
 
-/** 跳高、跳遠技術動作的助跑小圖；沒填助跑步數就不顯示 */
+/** 三級跳：助跑最後幾步 → 起跳板 → 同腳、換腳、雙腳落坑 */
+function TriplePhases({ visual }) {
+  const { feet, landings, count } = visual;
+  const board = 132;
+  const from = count && count <= 6 ? 8 : 34;
+  const dx = (board - 8 - from) / feet.length;
+  const spots = [board + 2, 192, 252, 306];
+  const side = (f) => (f === 'L' || f === 'T' ? 'upper' : 'lower');
+  const names = ['單腳跳', '跨步跳', '跳躍'];
+  return (
+    <svg viewBox="0 0 340 112" className="mx-auto block h-auto w-full max-w-[460px]" role="img" aria-label={`三級跳助跑圖：${visual.label}，單腳跳、跨步跳、跳躍`}>
+      <rect x="4" y="44" width="268" height="46" fill="rgb(var(--bg-subtle))" />
+      <rect x="274" y="40" width="62" height="54" fill="rgb(var(--bg-sand-tint))" stroke={LINE} />
+      {from > 8 && <line x1="8" y1="67" x2={from} y2="67" stroke={INK} strokeWidth="2" strokeDasharray="4 4" opacity="0.5" />}
+      {feet.map((f, i) => <circle key={i} data-step={f} cx={from + dx * (i + 0.6)} cy={side(f) === 'upper' ? 57 : 77} r="4" fill={FOOT_COLOR[f]} />)}
+      <rect x={board - 2} y="41" width="5" height="52" fill={TRACK} />
+      {names.map((name, i) => {
+        const mid = (spots[i] + spots[i + 1]) / 2;
+        return (
+          <g key={name}>
+            <path d={`M${spots[i] + 3} 38Q${mid} 6 ${spots[i + 1] - 3} 38`} fill="none" stroke={FOOT_COLOR[landings[i]]} strokeWidth="2.5" />
+            <text x={mid} y="13" textAnchor="middle" fill={INK} {...text}>{name}</text>
+          </g>
+        );
+      })}
+      {landings.map((f, i) => (
+        <g key={i} data-landing={f}>
+          {(f === 'B' || side(f) === 'upper') && <Shoe x={spots[i + 1]} y={f === 'B' ? 58 : 57} scale={1.15} color={FOOT_COLOR[f]} />}
+          {(f === 'B' || side(f) === 'lower') && <Shoe x={spots[i + 1]} y={77} mirror scale={1.15} color={FOOT_COLOR[f]} />}
+        </g>
+      ))}
+      <text x={board} y="108" textAnchor="middle" fill={INK} {...text}>起跳板</text>
+      <text x="305" y="108" textAnchor="middle" fill={INK} {...text}>沙坑</text>
+    </svg>
+  );
+}
+
+/** 跳高、跳遠、三級跳技術動作的助跑小圖；沒填助跑步數就不顯示 */
 export default function ApproachDiagram({ item, block, athlete = null }) {
   const visual = approachVisualOf(item, block, athlete);
   if (!visual) return null;
@@ -82,8 +119,10 @@ export default function ApproachDiagram({ item, block, athlete = null }) {
     </div>
   );
   return (
-    <div className={`mt-1 rounded-xs border border-line bg-paper px-2.5 py-2 text-[0.6875rem] ${visual.kind === 'curve' ? 'flex items-center gap-3' : 'space-y-1'}`}>
-      {visual.kind === 'curve' ? <CurvePlan visual={visual} /> : <Runway visual={visual} />}
+    <div className={`rounded-xs border border-line bg-paper px-2.5 py-2 text-[0.6875rem] ${visual.kind === 'curve' ? 'flex items-center gap-3' : 'space-y-1'}`}>
+      {visual.kind === 'curve' && <CurvePlan visual={visual} />}
+      {visual.kind === 'runway' && <Runway visual={visual} />}
+      {visual.kind === 'triple' && <TriplePhases visual={visual} />}
       {info}
     </div>
   );

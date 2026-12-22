@@ -15,7 +15,7 @@ export default function FootPatternFields({ item, onChange }) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [typeError, setTypeError] = useState(false);
-  const byMeters = item.unit === 'm';
+  const byMeters = item.unit === 'm' || Boolean(item.once); // 公尺或只做一輪時，不動次數
   const rounds = pattern ? roundsOf(pattern, item.value) : 1;
 
   const apply = (next, times) => {
@@ -58,7 +58,7 @@ export default function FootPatternFields({ item, onChange }) {
         </button>
       </div>
 
-      {pattern && <FootPatternDiagram pattern={pattern} contacts={item.value} unit={item.unit} />}
+      {pattern && <FootPatternDiagram pattern={pattern} contacts={item.once ? pattern.steps.length : item.value} unit={item.unit === 'm' ? 'm' : 'reps'} />}
 
       <div className="flex flex-wrap gap-1.5">
         {FOOT_PRESETS.map((p) => (

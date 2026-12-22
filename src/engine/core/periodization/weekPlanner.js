@@ -8,8 +8,8 @@ import { optionsFor } from './sessionFactory';
 
 const SPEED = new Set(['speed', 'spEnd']);
 const SUPPORT = new Set(['strength', 'plyo', 'tech', 'easy']);
-const TECH_HARD = /lj-(full|mid|short)|hj-(full|short)/;
-const JUMP_TECH = /^(lj|hj)-/;
+const TECH_HARD = /lj-(full|mid|short)|hj-(full|short)|tj-(stand|hopstep|combo|four|six|full)/;
+const JUMP_TECH = /^(lj|hj|tj)-/;
 
 export const hoursOfStart = (day, start) => day * 24 + Number(start.slice(0, 2)) + Number(start.slice(3, 5)) / 60;
 export const usable = (slot) => Math.max(0, slot.lenMin - LIMITS.warmupMin - LIMITS.cooldownMin);

@@ -307,11 +307,16 @@ export function analyzeBlock(block, { groupIds = [], athletes = [] } = {}) {
   return { ...primary, others };
 }
 
+/** 接近全程助跑的跳躍衝擊大，和高強度課一樣看待；教練自己寫的動作看有沒有桿高或全程助跑 */
+const HARD_JUMP = /^(lj-(full|mid|short)|hj-(full|short)|tj-(stand|hopstep|combo|four|six|full))/;
+export const isHardJumpItem = (it) => HARD_JUMP.test(it?.exerciseId || '') || (!it?.noJump && !it?.exerciseId && Boolean(it?.bar || String(it?.approachSteps || '').trim() === '全程'));
+
 function supportRuleOf(block) {
   if (block.type === 'strength') {
     const heavy = (block.items || []).some((it) => it.loadMode === 'pct_1rm' && num(it.loadValue) >= 80);
     return heavy ? SUPPORT_RULES.strength_heavy : SUPPORT_RULES.strength;
   }
+  if (block.type === 'tech' && (block.items || []).some(isHardJumpItem)) return SUPPORT_RULES.tech_jump;
   return SUPPORT_RULES[block.type] || null;
 }
 

@@ -2,6 +2,8 @@ import { isInOutMode, setsOf, stepsOf } from '../../engine/core/runSteps';
 import { computeMarkerGeometry, inferMarkerAutoIntensity, isHopMarkerDrill } from '../../engine/core/markerAndInOut';
 import { newMove, summarizeMoves } from './moves';
 import { isLightWorkout, rolesOf } from './roles';
+import { eventOfItem } from './approachVisual';
+import { JUMP_EVENTS, createJumpBlock, takeoffsOf, techMinutes } from './jumpSession';
 
 export const BLOCK_TYPES = [
   { id: 'run', label: '跑步／配速' },
@@ -12,12 +14,23 @@ export const BLOCK_TYPES = [
   { id: 'moves', label: '熱身／活動動作' },
 ];
 
+/** 開課表時「加內容」的選單：跳高、跳遠、三級跳直接有自己的入口 */
+export const ADD_CHOICES = [
+  ...BLOCK_TYPES.filter((t) => t.id !== 'tech' && t.id !== 'moves'),
+  ...JUMP_EVENTS,
+  { id: 'tech', label: '跨欄／跑姿' },
+  BLOCK_TYPES.find((t) => t.id === 'moves'),
+];
+
 export const WORKOUT_TYPE_FILTERS = [
   { id: 'all', label: '全部' },
   { id: 'run', label: '跑步' },
   { id: 'strength', label: '重訓' },
   { id: 'circuit', label: '核心／循環' },
   { id: 'plyo_tech', label: '跳躍／技術' },
+  { id: 'highJump', label: '跳高' },
+  { id: 'longJump', label: '跳遠' },
+  { id: 'tripleJump', label: '三級跳' },
   { id: 'loaded', label: '負重' },
   { id: 'light', label: '熱身／收操' },
 ];
@@ -29,6 +42,7 @@ export const FATIGUE_RULE_OPTIONS = [
 ];
 
 export function createEmptyBlock(type, { sprint = false } = {}) {
+  if (JUMP_EVENTS.some((e) => e.id === type)) return createJumpBlock(type);
   const id = `blk-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
   if (type === 'run') {
     return {
@@ -121,9 +135,9 @@ export function createEmptyBlock(type, { sprint = false } = {}) {
   return {
     id,
     type: 'tech',
-    title: '專項技術／欄架',
+    title: '跨欄／跑姿',
     fatigueRule: 'reduce',
-    discipline: 'longJump',
+    discipline: 'hurdle',
     autoInjectTechMarks: true,
     items: [
       {
@@ -131,7 +145,7 @@ export function createEmptyBlock(type, { sprint = false } = {}) {
         name: '',
         sets: 1,
         reps: 6,
-        unit: 'reps',
+        unit: '趟',
         approachSteps: '',
         maleSpec: '',
         femaleSpec: '',
@@ -149,6 +163,7 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
   let totalContacts = 0;
   let plannedPvl = 0;
   let estMinutes = 0;
+  let takeoffs = 0;
 
   for (const b of blocks) {
     if (b.type === 'run') {
@@ -228,7 +243,8 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
           plannedKm += (totalTrips * geo.totalDistM) / 1000;
         }
       }
-      estMinutes += Math.max(15, (b.items || []).length * 6);
+      estMinutes += techMinutes(b);
+      takeoffs += takeoffsOf(b);
     }
   }
 
@@ -242,6 +258,7 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
     plannedPvl,
     exceedsPhvCap: plannedPvl > phvCapWu,
     estMinutes,
+    takeoffs,
     plannedSrpeAu: Math.round(estMinutes * (Number(workout?.expectedRpe) || expectedRpe)),
   };
 }
@@ -252,6 +269,7 @@ export function matchesTypeFilter(workout, filterId) {
   const types = (workout?.blocks || []).map((b) => b.type);
   if (filterId === 'light') return types.includes('moves') || isLightWorkout(rolesOf(workout));
   if (filterId === 'loaded') return (workout?.blocks || []).some((b) => stepsOf(b).some((s) => s.load) || (b.items || []).some((it) => it.loadMode === 'pct_bw' || it.measureMode === 'meters'));
+  if (['highJump', 'longJump', 'tripleJump'].includes(filterId)) return (workout?.blocks || []).some((b) => b.type === 'tech' && (b.items || []).some((it) => eventOfItem(it, b) === filterId));
   if (filterId === 'plyo_tech') return types.includes('plyo') || types.includes('tech');
   return types.includes(filterId);
 }

@@ -3,6 +3,7 @@
  * 步數讀動作的 approachSteps（「5」「6–8」「全程」）；沒填就不畫。
  * 路線形狀是示意，距離數字只用選手存好的步點，沒存就不寫、不推估。
  */
+import { EXERCISE_MAP } from '../../data/exerciseLibrary';
 import { computeApproach } from '../../engine/highJumpApproach';
 import { takeoffFootOf } from '../../engine/core/footPattern';
 
@@ -28,7 +29,9 @@ export function eventOfItem(item, block) {
   const id = String(item?.exerciseId || '');
   if (id.startsWith('hj-')) return 'highJump';
   if (id.startsWith('lj-')) return 'longJump';
-  return ['highJump', 'longJump'].includes(block?.discipline) ? block.discipline : null;
+  if (id.startsWith('tj-')) return 'tripleJump';
+  if (EXERCISE_MAP.get(id)?.pattern === 'drill') return null;
+  return ['highJump', 'longJump', 'tripleJump'].includes(block?.discipline) ? block.discipline : null;
 }
 
 /** 最後一步是起跳腳，往回一步換一腳 */
@@ -78,6 +81,13 @@ export function approachVisualOf(item, block, athlete = null) {
       split: steps.full && !(saved && positive(mark.curveSteps)) ? '' : path.straightSteps ? `直線 ${path.straightSteps} 步、弧線 ${path.curveSteps} 步` : '只跑弧線',
       missing: steps.full && !saved,
     };
+  }
+
+  if (event === 'tripleJump' && !item.noJump) {
+    const takeoff = foot ? (foot === 'left' ? 'L' : 'R') : 'T';
+    const other = { L: 'R', R: 'L', T: 'S' }[takeoff];
+    // 起跳腳踩板 → 同一腳落地 → 換腳落地 → 雙腳落坑；最後一步踩板，所以助跑最多畫 6 步
+    return { kind: 'triple', label: steps.label, foot, count: steps.count, feet: feetOf(Math.min(steps.count || 4, 6), foot), landings: [takeoff, other, 'B'], notes: [], drawn: steps.count > 6 ? '最後 6' : null, missing: false };
   }
 
   // 跳遠步點頁固定是 18 步；沒存就不假設全程幾步，只畫最後幾步

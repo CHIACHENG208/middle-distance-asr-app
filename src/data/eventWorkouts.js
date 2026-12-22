@@ -8,6 +8,7 @@ export const EVENT_SOURCES = {
   haugen2019: { label: 'Haugen 2019 短跑訓練論文', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6872694/' },
   grigg2012: { label: '美國教練協會 400m 訓練講義', url: 'https://www.ustfccca.org/assets/symposiums/2012/PDFs/Grigg-Ron-400-meter-training.pdf' },
   aaLongJump: { label: '澳洲田協跳遠教材', url: 'https://coachathletics.com.au/coaching-education/coaching-long-jump' },
+  tripleGuide: { label: '三級跳教材（4 步、6 步助跑）', url: 'https://assets.sportstg.com/assets/console/customitem/attachments/TripleJump.pdf' },
   aaHighJump: { label: '澳洲田協跳高教材', url: 'https://coachathletics.com.au/coaching-education/key-elements-of-the-high-jump-technique' },
   la84: { label: 'LA84 高中跳高教材', url: 'https://www.bozemantrack.com/uploads/9/8/1/1/98115980/la84_high_jump.pdf' },
   nsaHighJump: { label: 'Bora 2012 跳高賽前訓練', url: 'https://lida.sport-iat.de/ta/Record/4041428?lng=en' },
@@ -54,6 +55,10 @@ const W = [
   ['l04', '跳遠：8–12 步助跑', ['jumps'], ['SPP'], 'aaLongJump', moves('lj-cont:3x6', 'lj-mid:1x6', 'lj-land:2x6'), '每次跳完走回，休 3–5 分鐘', '助跑變慢了還繼續跳'],
   ['l05', '跳遠：助跑速度與步點', ['jumps'], ['SPP', 'COMP'], 'aaLongJump', [run('飛躍跑（前面 20m 加速）', 20, 3, 'MSS', 95, 98, 330, { fly: true }), ...moves('lj-run:1x6')], '最後 10m 要最快', '低頭看板、臨時調步'],
   ['l06', '跳遠：全程助跑', ['jumps'], ['COMP'], 'aaLongJump', moves('a-skip:2x20', 'lj-run:1x3', 'lj-full:1x5'), '照比賽的流程跳，每次休息夠', '跳太多次，後面越跳越差'],
+
+  ['t01', '三級跳：腳步與節奏', ['jumps'], ['GPP'], 'tripleGuide', moves('a-skip:2x20', 'tj-stand:1x6', 'tj-hopstep:1x6', 'tj-combo:1x6'), '三跳的節奏一樣，每一步都往前', '第一跳跳太高，第二跳就踩不出去'],
+  ['t02', '三級跳：4 步到 6 步助跑', ['jumps'], ['SPP'], 'tripleGuide', moves('tj-hopstep:1x4', 'tj-four:1x5', 'tj-six:1x5'), '助跑輕鬆，先把三跳跳完整', '為了跑快，第二跳變成小碎步'],
+  ['t03', '三級跳：全程助跑', ['jumps'], ['COMP'], 'tripleGuide', moves('a-skip:2x20', 'tj-run:1x4', 'tj-full:1x4'), '照比賽的流程跳，每次休息夠', '跳太多次，後面膝蓋撐不住'],
 
   ['h01', '跳高：弧線與剪式', ['jumps'], ['GPP'], 'la84', moves('hj-curve', 'hj-scissor:1x8', 'hj-back:1x8'), '身體往圓心傾，起跳往上跳', '太早轉身背對桿子'],
   ['h02', '跳高：起跳速度', ['jumps'], ['GPP', 'SPP'], 'aaHighJump', moves('hj-curve:1x5', 'hj-touch:1x8', 'single-hurdle:3x5', 'pogo:3x10'), '起跳要快，膝蓋不要彎太多', '蹲太深，腳在地上停太久'],

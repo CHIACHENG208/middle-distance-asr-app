@@ -7,6 +7,8 @@ import { footPatternText, resolveFootPattern } from '../../engine/core/footPatte
 import { restTextOf } from './workoutAdapter';
 import { resolveStrengthLoadLabel } from '../technical/rmTableModel';
 import { summarizeWorkoutPlan } from './workoutModel';
+import { eventOfItem } from './approachVisual';
+import { barTextOf, takeoffsOf, techDoseText, techRestText } from './jumpSession';
 import { moveText } from './moves';
 import { DOSE_UNIT, fixedLoadText } from './strengthLoad';
 import { loadTargetFor } from '../../engine/core/runLoad';
@@ -65,17 +67,18 @@ export function listMissingPb(workout, athletes = []) {
 export function resolveTechMarkHint(block, athlete) {
   if (!block || block.type !== 'tech' || !block.autoInjectTechMarks) return '';
   const marks = athlete?.specialtyMetrics?.techMarks || {};
-  if (block.discipline === 'hurdle' && marks.hurdle) {
+  // 一段裡可能混著不同項目的動作，用到哪個項目就給哪個步點
+  const used = new Set([block.discipline, ...(block.items || []).map((it) => eventOfItem(it, block))]);
+  const out = [];
+  if (used.has('hurdle') && marks.hurdle) {
     const sp = marks.hurdle.spacingMeters ? ` · 間距 ${Number(marks.hurdle.spacingMeters).toFixed(2)}m` : '';
-    return `欄架第 ${marks.hurdle.heightLevel} 格 (${marks.hurdle.heightCm}cm)${sp}`;
+    out.push(`欄架第 ${marks.hurdle.heightLevel} 格 (${marks.hurdle.heightCm}cm)${sp}`);
   }
-  if (block.discipline === 'highJump' && marks.highJump) {
-    return `跳高 ${highJumpMarkText(marks.highJump)}`;
+  if (used.has('highJump') && marks.highJump) out.push(`跳高 ${highJumpMarkText(marks.highJump)}`);
+  if (used.has('longJump') && marks.longJump) {
+    out.push(`跳遠 18 步全長 ${Number(marks.longJump.fullDistance).toFixed(2)}m · MARK ${Number(marks.longJump.markDistanceFromStart).toFixed(2)}m`);
   }
-  if (block.discipline === 'longJump' && marks.longJump) {
-    return `跳遠 18 步全長 ${Number(marks.longJump.fullDistance).toFixed(2)}m · MARK ${Number(marks.longJump.markDistanceFromStart).toFixed(2)}m`;
-  }
-  return '';
+  return out.join('；');
 }
 
 /** #13：選手全部已儲存的技術步點（不分課表區塊），供場邊總表與 LINE 文字使用 */
@@ -147,9 +150,16 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = 
     } else if (b.type === 'tech') {
       const hint = resolveTechMarkHint(b, athlete);
       if (hint) lines.push(`• 個人步點：${hint}`);
-      (b.items || []).filter((it) => it.name).forEach((it) =>
-        lines.push(`• ${it.name}${resolveGenderSpec(it, athlete?.sex)}：${it.sets}×${it.reps}${it.unit}${it.cue ? `｜${it.cue}` : ''}`)
-      );
+      const reduced = fatigued && b.fatigueRule === 'reduce';
+      (b.items || []).filter((it) => it.name).forEach((it) => {
+        const steps = eventOfItem(it, b) && it.approachSteps ? `助跑 ${it.approachSteps}${/\d$/.test(it.approachSteps) ? ' 步' : ''}` : '';
+        const detail = [steps, barTextOf(it, athlete, reduced), techRestText(it), it.cue].filter(Boolean).map((x) => `｜${x}`).join('');
+        lines.push(`• ${it.name}${resolveGenderSpec(it, athlete?.sex)}：${techDoseText(it, reduced)}${detail}`);
+        const foot = footPatternText(resolveFootPattern(it.footPattern, athlete));
+        if (foot) lines.push(`  腳步：${foot}`);
+      });
+      const takeoffs = takeoffsOf(b, reduced);
+      if (takeoffs) lines.push(`  這段起跳共 ${takeoffs} 次`);
     }
   });
 
