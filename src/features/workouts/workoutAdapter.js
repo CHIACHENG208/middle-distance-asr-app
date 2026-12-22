@@ -1,4 +1,5 @@
-import { formatSeconds as formatRest, isStepped, reduceRunBlock, runText, setsOf, stepText, stepsOf } from '../../engine/core/runSteps';
+import { formatSeconds as formatRest, isHiitMode, isInOutMode, isStepped, reduceRunBlock, runText, setsOf, stepText, stepsOf } from '../../engine/core/runSteps';
+import { computeMarkerGeometry, formatHiitRestEn, formatInOutRestEn } from '../../engine/core/markerAndInOut';
 import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { libraryBlocksOf } from './libraryBlocks';
 import { parseStrengthLines } from './workoutTextParser';
@@ -131,8 +132,10 @@ export function normalizeWorkoutToV2(workout) {
   };
 }
 
-/** 休息說明；複合課逐段列出 */
+/** 休息說明；In-and-Out 與 HIIT 同步顯示英文 REST / OFF / SET REST */
 export function restTextOf(block) {
+  if (isInOutMode(block)) return formatInOutRestEn(block);
+  if (isHiitMode(block)) return formatHiitRestEn(block);
   const setRest = setsOf(block) > 1 ? `組休 ${formatRest(block.setRestSec)}` : '';
   if (!isStepped(block)) {
     if (!(Number(block.reps) > 1)) return setRest || '連續跑';
@@ -171,7 +174,12 @@ export function compileV2WorkoutPayload(v2Workout) {
   const segments = blocks.flatMap((b, idx) => {
     if (b.type === 'run') {
       const ex = [];
-      if (!isStepped(b) && b.runMode !== 'standard' && b.compoundText) ex.push(b.compoundText);
+      if (isInOutMode(b) || isHiitMode(b)) ex.push(`${runText(b)} (${restTextOf(b)})`);
+      else if (!isStepped(b) && b.runMode !== 'standard' && b.compoundText) ex.push(b.compoundText);
+      if (b.markerSetup?.enabled) {
+        const geo = computeMarkerGeometry(b.markerSetup);
+        ex.push(`${geo.headline} · ${geo.layoutText}`);
+      }
       if (b.isNonMotorized) ex.push('無動力跑步機執行');
       // 複合課每一段各自換算目標
       if (isStepped(b)) {

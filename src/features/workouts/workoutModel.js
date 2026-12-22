@@ -1,4 +1,5 @@
-import { setsOf, stepsOf } from '../../engine/core/runSteps';
+import { isInOutMode, setsOf, stepsOf } from '../../engine/core/runSteps';
+import { computeMarkerGeometry, inferMarkerAutoIntensity, isHopMarkerDrill } from '../../engine/core/markerAndInOut';
 import { newMove, summarizeMoves } from './moves';
 import { isLightWorkout, rolesOf } from './roles';
 
@@ -158,11 +159,22 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
         // 沒有選手時以每秒 4 公尺粗估
         const meters = s.unit === 'time' ? s.durationSec * 4 : s.distanceM;
         plannedKm += (sets * s.reps * meters) / 1000;
-        if (s.mode === 'MSS' && s.kind === 'fast' && s.highPct >= 90) plannedHssd90 += sets * s.reps * meters;
+        if (isInOutMode(b) && Number(s.sprint90DistM) > 0) {
+          plannedHssd90 += sets * s.reps * Number(s.sprint90DistM);
+        } else if ((s.mode === 'MSS' || s.mode === 'PB_100m') && s.kind === 'fast' && s.highPct >= 90 && meters <= 120) {
+          plannedHssd90 += sets * s.reps * meters;
+        }
         // 每組最後一趟之後是組休，不算趟休
         const rests = s.reps - (i === steps.length - 1 ? 1 : 0);
         sec += sets * (s.reps * (s.unit === 'time' ? s.durationSec : s.distanceM / 4) + rests * s.restSec);
       });
+      if (b.markerSetup?.enabled && isHopMarkerDrill(b.markerSetup)) {
+        const geo = computeMarkerGeometry(b.markerSetup);
+        const auto = inferMarkerAutoIntensity(b.markerSetup);
+        const contacts = sets * (Number(b.reps) || 1) * geo.count;
+        totalContacts += contacts;
+        plannedPvl += Math.round(contacts * (auto.wf || 2.0));
+      }
       sec += (sets - 1) * (Number(b.setRestSec) || 0);
       estMinutes += Math.max(5, Math.round(sec / 60));
     } else if (b.type === 'strength') {
@@ -185,12 +197,37 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
         totalContacts += contacts;
         plannedPvl += Math.round(contacts * (Number(it.wf) || 1.0));
       }
+      if (b.markerSetup?.enabled) {
+        const geo = computeMarkerGeometry(b.markerSetup);
+        const auto = inferMarkerAutoIntensity(b.markerSetup);
+        const repFactor = (b.items || []).reduce((acc, it) => acc + (Number(it.sets) || 1), 0) || 3;
+        if (geo.isHop) {
+          const contacts = repFactor * geo.count;
+          totalContacts += contacts;
+          plannedPvl += Math.round(contacts * (auto.wf || 2.0));
+        }
+      }
       estMinutes += Math.max(10, (b.items || []).length * 4);
     } else if (b.type === 'moves') {
       const sum = summarizeMoves(b.items);
       plannedKm += sum.meters / 1000;
       estMinutes += sum.minutes;
     } else if (b.type === 'tech') {
+      if (b.markerSetup?.enabled) {
+        const geo = computeMarkerGeometry(b.markerSetup);
+        const auto = inferMarkerAutoIntensity(b.markerSetup);
+        const totalTrips = (b.items || []).reduce(
+          (acc, it) => acc + (Number(it.sets) || 1) * (Number(it.reps) || 1),
+          0
+        ) || 4;
+        if (geo.isHop) {
+          const contacts = totalTrips * geo.count;
+          totalContacts += contacts;
+          plannedPvl += Math.round(contacts * (auto.wf || 2.0));
+        } else {
+          plannedKm += (totalTrips * geo.totalDistM) / 1000;
+        }
+      }
       estMinutes += Math.max(15, (b.items || []).length * 6);
     }
   }

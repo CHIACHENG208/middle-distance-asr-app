@@ -411,6 +411,13 @@ export function normalizeAppConfig(raw) {
         : null,
     // 測驗日：教練自訂的測驗項目（內建項目在 cscsRules.BUILTIN_TESTS）
     test_day_items: normalizeTestDayItems(src.test_day_items),
+    // 小欄架／標誌物：教練自訂的器材名稱與訓練種類
+    custom_markers: Array.isArray(src.custom_markers)
+      ? src.custom_markers.map((s) => String(s || '').trim()).filter(Boolean)
+      : [],
+    custom_marker_drills: Array.isArray(src.custom_marker_drills)
+      ? src.custom_marker_drills.map((s) => String(s || '').trim()).filter(Boolean)
+      : [],
   };
 }
 

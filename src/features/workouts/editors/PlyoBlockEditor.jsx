@@ -1,5 +1,7 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
+import { computeMarkerGeometry, inferMarkerAutoIntensity } from '../../../engine/core/markerAndInOut';
+import MarkerSetupFields from './MarkerSetupFields';
 
 const WF_CHOICES = [
   { wf: 1.0, label: '衝擊低' },
@@ -23,6 +25,16 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
     const c = (Number(it.sets) || 0) * (Number(it.value) || 0);
     totalContacts += c;
     totalPvl += Math.round(c * (Number(it.wf) || 1.0));
+  }
+  if (block.markerSetup?.enabled) {
+    const geo = computeMarkerGeometry(block.markerSetup);
+    const auto = inferMarkerAutoIntensity(block.markerSetup);
+    if (geo.isHop) {
+      const repFactor = items.reduce((acc, it) => acc + (Number(it.sets) || 1), 0) || 3;
+      const c = repFactor * geo.count;
+      totalContacts += c;
+      totalPvl += Math.round(c * (auto.wf || 2.0));
+    }
   }
   const overCap = totalPvl > phvCapWu;
 
@@ -130,6 +142,11 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
       >
         <Plus className="h-3.5 w-3.5 text-track" />新增增強式動作
       </button>
+
+      <MarkerSetupFields
+        setup={block.markerSetup}
+        onChange={(markerSetup) => onChange({ ...block, markerSetup })}
+      />
     </div>
   );
 }

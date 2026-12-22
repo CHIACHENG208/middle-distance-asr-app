@@ -1,5 +1,6 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { Plus, Trash2 } from 'lucide-react';
+import MarkerSetupFields from './MarkerSetupFields';
 
 export default function TechBlockEditor({ block, onChange }) {
   const items = block.items || [];
@@ -122,6 +123,11 @@ export default function TechBlockEditor({ block, onChange }) {
       >
         <Plus className="h-3.5 w-3.5 text-track" />新增專項技術項目
       </button>
+
+      <MarkerSetupFields
+        setup={block.markerSetup}
+        onChange={(markerSetup) => patch({ markerSetup })}
+      />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { CheckSquare, Compass, Link2, Square, Timer } from 'lucide-react';
 import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
-import { formatSeconds, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
+import { formatSeconds, isHiitMode, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
 import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
+import { InOutZoneDiagram, MarkerTrackDiagram } from './TrackMiniDiagram';
 import {
   resolveGenderSpec,
   pctText,
@@ -50,7 +51,7 @@ function RunTarget({ rx, step, small = false }) {
 /** 休息時間做成醒目的小標籤，選手在操場一眼看得到 */
 export function RestChip({ text }) {
   if (!text) return null;
-  const continuous = /連續/.test(text);
+  const continuous = /連續|CONTINUOUS/i.test(text);
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-xs border px-2 py-0.5 font-mono text-[0.6875rem] font-bold ${
@@ -65,14 +66,18 @@ export function RestChip({ text }) {
   );
 }
 
-/** 跑步區塊：標準間歇一個目標，分段課每段各自的目標 */
+/** 跑步區塊：標準間歇一個目標，分段課每段各自的目標，支援 In-and-Out 色帶與標誌物示意圖 */
 function RunBlockBody({ block, athlete }) {
   const targets = resolveRunTargets(block, athlete);
   const stepped = isStepped(block);
+  const inout = isInOutMode(block);
+  const hiit = isHiitMode(block);
+  const hasMarkers = Boolean(block.markerSetup?.enabled);
+  const markerPaceExempt = hasMarkers && block.markerSetup?.paceExempt !== false;
   const noOne = !athlete?.id; // 沒指定選手：只寫內容，不寫目標秒數
   const [first] = targets;
   const unitOf = (step) => `${pctText(step)}${intensityUnit(step.mode, athlete)}`;
-  const pendingReasons = !noOne
+  const pendingReasons = !noOne && !markerPaceExempt && !inout
     ? [...new Set(targets.map((t) => t.rx?.isPendingBaseline && t.rx?.pendingReason).filter(Boolean))]
     : [];
   const restLabel = restTextOf(block);
@@ -82,11 +87,23 @@ function RunBlockBody({ block, athlete }) {
         <span className="text-sm font-extrabold text-ink">
           {runText(block)}
         </span>
-        {!stepped && !noOne && <RunTarget rx={first?.rx} step={first?.step} />}
+        {!stepped && !noOne && (
+          markerPaceExempt || inout ? (
+            first?.step ? (
+              <span className="font-mono text-xs font-extrabold text-track">
+                EFFORT {pctText(first.step)}%
+              </span>
+            ) : null
+          ) : (
+            <RunTarget rx={first?.rx} step={first?.step} />
+          )
+        )}
       </div>
+      {inout && <InOutZoneDiagram zones={block.zones} />}
+      {hasMarkers && <MarkerTrackDiagram setup={block.markerSetup} compact />}
       {!stepped && first && !first.step.load && (
         <div className="font-mono text-[0.6875rem] text-muted">
-          強度 {unitOf(first.step)}
+          {inout || hiit ? `INTENSITY ${unitOf(first.step)}` : `強度 ${unitOf(first.step)}`}
         </div>
       )}
       {stepped && (
@@ -102,7 +119,7 @@ function RunBlockBody({ block, athlete }) {
           ))}
         </ul>
       )}
-      {!stepped && first?.rx && !first.rx.loaded && !first.rx.isPendingBaseline && (
+      {!stepped && !markerPaceExempt && !inout && first?.rx && !first.rx.loaded && !first.rx.isPendingBaseline && (
         <div className="font-mono text-[0.6875rem] text-muted">
           {first.rx.sprintView ? (
             <strong className="text-track">{first.rx.speedMsText}</strong>
@@ -261,19 +278,23 @@ export default function V2BlockCardList({
                 })}
               </ul>
             ) : b.type === 'plyo' ? (
-              <ul className="space-y-0.5">
-                {(b.items || []).filter((it) => it.name).map((it, i) => (
-                  <li key={it.id || i} className="flex items-center justify-between text-[0.6875rem]">
-                    <span className="font-bold text-ink">{it.name}</span>
-                    <span className="font-mono text-muted">
-                      {it.sets}×{it.value}{it.unit === 'reps' ? ' 下' : it.unit === 'seconds' ? ' 秒' : it.unit}
-                      {Number(it.restSec) > 0 ? ` · 休 ${formatSeconds(it.restSec)}` : ''}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div className="space-y-1.5">
+                {b.markerSetup?.enabled && <MarkerTrackDiagram setup={b.markerSetup} compact />}
+                <ul className="space-y-0.5">
+                  {(b.items || []).filter((it) => it.name).map((it, i) => (
+                    <li key={it.id || i} className="flex items-center justify-between text-[0.6875rem]">
+                      <span className="font-bold text-ink">{it.name}</span>
+                      <span className="font-mono text-muted">
+                        {it.sets}×{it.value}{it.unit === 'reps' ? ' 下' : it.unit === 'seconds' ? ' 秒' : it.unit}
+                        {Number(it.restSec) > 0 ? ` · 休 ${formatSeconds(it.restSec)}` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : (
-              <div className="space-y-1">
+              <div className="space-y-1.5">
+                {b.markerSetup?.enabled && <MarkerTrackDiagram setup={b.markerSetup} compact />}
                 {techHint && (
                   <div className="inline-flex items-center gap-1 rounded-xs bg-track-tint px-2 py-0.5 font-mono text-[0.6875rem] font-bold text-track">
                     <Compass className="h-3 w-3 shrink-0" />

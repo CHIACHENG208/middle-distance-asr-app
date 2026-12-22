@@ -5,27 +5,75 @@
  */
 import { fatigueAdjustReps } from '../physiology';
 import { loadKindOf, loadText } from './runLoad';
+import {
+  computeMarkerGeometry,
+  formatHiitText,
+  formatInOutRunText,
+  summarizeInOutZones,
+} from './markerAndInOut';
 
 const num = (v, fallback = 0) => (v !== '' && v !== null && Number.isFinite(Number(v)) ? Number(v) : fallback);
 
+export const isInOutMode = (block) => block?.type === 'run' && block.runMode === 'inout';
+export const isHiitMode = (block) => block?.type === 'run' && block.runMode === 'hiit';
+
 export const isStepped = (block) =>
-  block?.type === 'run' && block.runMode !== 'standard' && Array.isArray(block.steps) && block.steps.length > 0;
+  block?.type === 'run' &&
+  block.runMode !== 'standard' &&
+  block.runMode !== 'inout' &&
+  block.runMode !== 'hiit' &&
+  Array.isArray(block.steps) &&
+  block.steps.length > 0;
 
 /** 舊的複合課只有文字描述、沒有分段，無法判讀，也不能假裝是標準間歇 */
 export const isTextOnlyCompound = (block) =>
-  block?.type === 'run' && Boolean(block.runMode) && block.runMode !== 'standard' && !isStepped(block);
+  block?.type === 'run' &&
+  Boolean(block.runMode) &&
+  !['standard', 'inout', 'hiit'].includes(block.runMode) &&
+  !isStepped(block);
 
 export function setsOf(block) {
   return Math.max(1, num(block?.sets, 1));
 }
 
-/** 一組內的分段；標準間歇也轉成同一種格式 */
+/** 一組內的分段；標準間歇、HIIT、In-and-Out 也轉成同一種格式供強度判讀與負荷統計 */
 export function stepsOf(block) {
   if (block?.type && block.type !== 'run') return [];
   if (isTextOnlyCompound(block)) return [];
+  if (isInOutMode(block)) {
+    const sum = summarizeInOutZones(block.zones);
+    if (!sum.zones.length) return [];
+    return [
+      {
+        unit: sum.isTime ? 'time' : 'dist',
+        hill: Boolean(block.hill),
+        load: null,
+        fly: true,
+        distanceM: sum.totalDistM,
+        durationSec: sum.totalSec,
+        sprint90DistM: sum.sprint90DistM,
+        reps: Math.max(1, num(block.reps, 1)),
+        mode: block.intensityMode || 'PB_100m',
+        lowPct: sum.weightedLowPct,
+        highPct: sum.weightedHighPct,
+        restSec: num(block.repRestSec),
+        restFloat: Boolean(block.restFloat),
+        kind: 'fast',
+      },
+    ];
+  }
+  const markerGeo = block?.markerSetup?.enabled ? computeMarkerGeometry(block.markerSetup) : null;
   const raw = isStepped(block)
     ? block.steps
-    : [{ ...block, mode: block?.intensityMode, restSec: block?.repRestSec, kind: 'fast' }];
+    : [
+        {
+          ...block,
+          ...(markerGeo ? { unit: 'dist', distanceM: markerGeo.totalDistM } : {}),
+          mode: block?.intensityMode,
+          restSec: block?.repRestSec,
+          kind: 'fast',
+        },
+      ];
   return raw
     .map((s) => ({
       unit: s.unit === 'time' ? 'time' : 'dist',
@@ -68,12 +116,18 @@ export function isContinuousSets(block) {
   return isStepped(block) && setsOf(block) > 1 && steps[steps.length - 1]?.kind === 'float' && !(num(block.setRestSec) > 0 && block.restAuto !== true);
 }
 
-/** 整個跑步區塊的文字，例如「3 組 ×（200m ＋ 200m）」 */
+/** 整個跑步區塊的文字，例如「3 組 ×（200m ＋ 200m）」「In-and-Out [...] × 3 × 2」「30m ON / 90s OFF × 3 × 2」 */
 export function runText(block) {
   if (isTextOnlyCompound(block)) return block.compoundText || '複合課（尚未填分段）';
+  if (isInOutMode(block)) return formatInOutRunText(block);
+  if (isHiitMode(block)) return formatHiitText(block);
   const steps = stepsOf(block);
   const sets = setsOf(block);
-  if (!isStepped(block)) return steps.length ? `${sets > 1 ? `${sets}×` : ''}${stepText(steps[0])}` : '';
+  const markerGeo = block?.markerSetup?.enabled ? computeMarkerGeometry(block.markerSetup) : null;
+  if (!isStepped(block)) {
+    const base = steps.length ? `${sets > 1 ? `${sets}×` : ''}${stepText(steps[0])}` : '';
+    return markerGeo ? `${base}（${markerGeo.headline}）` : base;
+  }
   const inner = steps.map(stepText).join(' ＋ ');
   return sets > 1 ? `${sets} 組 ×（${inner}）` : inner;
 }

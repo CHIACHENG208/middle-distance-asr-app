@@ -18,7 +18,7 @@ const seconds = (value, unit, extra) => Math.round(Number(value) * (unit === '�
 const REST = '(\\d+(?:\\.\\d+)?)\\s*(分|秒)(?:\\s*(\\d+)\\s*秒)?';
 
 function takeRest(text, label) {
-  const re = new RegExp(`(?:${label})\\s*(?:息)?\\s*[:：]?\\s*${REST}`);
+  const re = new RegExp(`(?:${label})\\s*(?:息)?\\s*[:：]?\\s*${REST}`, 'i');
   const hit = re.exec(text);
   return hit ? { sec: seconds(hit[1], hit[2], hit[3]), rest: text.replace(hit[0], ' ') } : { sec: null, rest: text };
 }
@@ -52,8 +52,63 @@ function parseStep(raw) {
 export function parseRunText(input) {
   let text = clean(input);
   if (!text) return { ok: false };
-  const set = takeRest(text, '組間休|組休|組間');
+  const set = takeRest(text, '組間休|組休|組間|set\\s*rest');
   text = set.rest;
+
+  // 支援教練快輸「30m×3×2」或「30m×3趟×2組」（單趟 × 每組趟數 × 組數）
+  const distCluster = /^(\d+(?:\.\d+)?)\s*(m|k|分|秒)\s*×\s*(\d{1,2})\s*趟?\s*×\s*(\d{1,2})\s*組?(?:\s+(.*))?$/i.exec(text);
+  if (distCluster) {
+    const val = Number(distCluster[1]);
+    const u = distCluster[2].toLowerCase();
+    const reps = Number(distCluster[3]);
+    const setsCount = Number(distCluster[4]);
+    const tail = distCluster[5] || '';
+    const repR = takeRest(tail, '趟間休|趟休|休|off|rest');
+    const isTime = u === '分' || u === '秒';
+    const distM = u === 'k' ? Math.round(val * 1000) : Math.round(val);
+    if (isTime || (distM >= 10 && distM <= 42195)) {
+      return {
+        ok: true,
+        sets: setsCount,
+        setRestSec: set.sec,
+        restGiven: repR.sec !== null,
+        steps: [
+          {
+            unit: isTime ? 'time' : 'dist',
+            ...(isTime ? { durationSec: seconds(val, u) } : { distanceM: distM }),
+            reps,
+            kind: 'fast',
+            ...(repR.sec !== null ? { restSec: repR.sec } : {}),
+          },
+        ],
+      };
+    }
+  }
+
+  // 支援 HIIT 快輸「20秒/10秒×8×2」或「30秒 ON / 15秒 OFF × 6 × 3」
+  const hiitCluster = /^(\d+(?:\.\d+)?)\s*(分|秒)\s*(?:on|快|衝)?\s*[/／]\s*(\d+(?:\.\d+)?)\s*(分|秒)\s*(?:off|休|float|慢)?\s*×\s*(\d{1,2})\s*趟?(?:\s*×\s*(\d{1,2})\s*組?)?$/i.exec(text);
+  if (hiitCluster) {
+    const workSec = seconds(hiitCluster[1], hiitCluster[2]);
+    const offSec = seconds(hiitCluster[3], hiitCluster[4]);
+    const reps = Number(hiitCluster[5]);
+    const setsCount = Number(hiitCluster[6] || 1);
+    return {
+      ok: true,
+      isHiit: true,
+      sets: setsCount,
+      setRestSec: set.sec,
+      restGiven: true,
+      steps: [
+        {
+          unit: 'time',
+          durationSec: workSec,
+          reps,
+          kind: 'fast',
+          restSec: offSec,
+        },
+      ],
+    };
+  }
 
   let sets = 1;
   let inner = text;

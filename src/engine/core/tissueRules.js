@@ -10,6 +10,7 @@
  * 這些是一般運動防護原則的保守預設，不是醫療診斷；實際處置以防護員與教練判斷為準。
  */
 import { isSprintPbSegment } from './pbIntensity';
+import { isHopMarkerDrill } from './markerAndInOut';
 import { BONE_CHECK_SITES } from '../../features/pain/painCatalog';
 
 // 部位 → 組織規則。match 比對 injuryStatus.part 或痛點紀錄的部位文字。
@@ -129,7 +130,14 @@ export function workoutLoadTags(workout = {}) {
   if (/起跑|block/i.test(text)) tags.add('block_start');
   if (modes.some((m) => /PLYO/i.test(m)) || /跳|plyo|bound/i.test(text)) tags.add('plyo');
   if (risk === 'high_lactate' || /速耐|speed endurance/i.test(text)) tags.add('speed_endurance');
-  const loads = (workout.blocks || []).flatMap((b) => [b.load, ...(b.steps || []).map((s) => s.load)]).filter((l) => l?.kind);
+  const blocks = Array.isArray(workout.blocks) ? workout.blocks : [];
+  if (blocks.some((b) => b?.runMode === 'inout' && (b.zones || []).some((z) => z.zoneKind === 'SPRINT' || Number(z.pct) >= 90))) {
+    tags.add('max_sprint');
+  }
+  if (blocks.some((b) => b?.markerSetup?.enabled && isHopMarkerDrill(b.markerSetup))) {
+    tags.add('plyo');
+  }
+  const loads = blocks.flatMap((b) => [b.load, ...(b.steps || []).map((s) => s.load)]).filter((l) => l?.kind);
   if (loads.some((l) => l.kind !== 'hill')) tags.add('loaded_run');
   if (loads.some((l) => l.kind === 'hill') || /坡|hill/i.test(text)) tags.add('hills');
   if (/下坡|downhill/i.test(text)) tags.add('downhill');

@@ -716,7 +716,7 @@ export const JUMP_WORKOUTS = [
   {
     id: 'j14',
     code: 'J14',
-    name: '助跑速度轉換與動態調整課（變速衝刺 / 恢復調整）',
+    name: '助跑速度轉換與動態調整課（In-and-Out / 恢復調整）',
     goal: 'speed',
     groupIds: ['jumps', 'sprint'],
     group_ids: ['jumps', 'sprint'],
@@ -727,9 +727,9 @@ export const JUMP_WORKOUTS = [
     structure: {
       sets: 4,
       reps: 1,
-      unitDesc: '小欄架轉衝刺／變速跑／圓盤空跑切換（另附週中動態調整組）',
-      standardText: '10m 加速-30m 全速-20m 放鬆-20m 加速 ×4 ｜ 或 小欄架 12h+30m 衝刺 ×8',
-      restText: '全力加速與變速趟間休 3–5 分鐘完全恢復',
+      unitDesc: '小欄架轉衝刺／In-and-Out／圓盤空跑切換（另附週中動態調整組）',
+      standardText: 'In-and-Out [10m ACC - 30m SPRINT - 20m FLOAT - 20m SPRINT] × 4 ｜ 或 Wicket Run 12h + 30m SPRINT × 8',
+      restText: 'REST 3m–5m 完全恢復',
       fatiguedTemplate: '自動切換至「調整版（5/13、6/10）」：慢跑 2 圈休 4 分×5 + 穿/走/側欄 + 大躬背',
     },
     segments: [
@@ -741,10 +741,10 @@ export const JUMP_WORKOUTS = [
         unitType: 'dist',
         unitVal: 80,
         exercises: [
-          '【7/28 變速】10m 加速 — 30m 全速 — 20m 放鬆 — 20m 加速 × 4',
-          '【7/29 節奏轉衝刺】小欄架抬腿跑 12h + 30m 衝刺 × 8',
-          '【7/29 圓盤空跑】30m 圓盤 + 10m 空跑 + 20m 圓盤 × 8',
-          '【7/29 延伸】30m 跨步跑 × 3 ＋ 200m 節奏跑',
+          '【In-and-Out】10m ACC - 30m SPRINT - 20m FLOAT - 20m SPRINT × 4 (REST 3m–5m)',
+          '【Wicket → Sprint】小欄架抬腿跑 12h + 30m SPRINT × 8',
+          '【Cones Float】30m Cones + 10m FLOAT + 20m Cones × 8',
+          '【延伸】30m 跨步跑 × 3 ＋ 200m 節奏跑',
         ],
       },
       {
