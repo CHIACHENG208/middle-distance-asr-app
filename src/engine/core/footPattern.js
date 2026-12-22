@@ -28,6 +28,7 @@ export const FOOT_PRESETS = [
   { id: 'hop-r', label: '右腳單腳跳', pattern: { steps: S('R') } },
   { id: 'rel-6', label: '正正正反反正', pattern: { steps: S('LLLRRL'), rel: true } },
   { id: 'five', label: '立定五步跳', pattern: { steps: S('LRLRB'), stand: true } },
+  { id: 'triple', label: '三級跳', pattern: { steps: S('LLRB'), rel: true } },
   { id: 'both', label: '雙腳跳', pattern: { steps: S('B') } },
 ];
 

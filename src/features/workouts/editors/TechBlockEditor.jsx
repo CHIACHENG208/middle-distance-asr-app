@@ -1,5 +1,7 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { Plus, Trash2 } from 'lucide-react';
+import { eventOfItem } from '../approachVisual';
+import ApproachDiagram from '../components/ApproachDiagram';
 import MarkerSetupFields from './MarkerSetupFields';
 
 export default function TechBlockEditor({ block, onChange }) {
@@ -105,6 +107,22 @@ export default function TechBlockEditor({ block, onChange }) {
                 className="h-10 min-w-0 rounded-xs border border-line bg-paper px-2 text-ink"
               />
             </div>
+            {eventOfItem(it, block) && (
+              <>
+                <label className="flex flex-wrap items-center gap-1.5 text-muted">
+                  助跑步數
+                  <input
+                    type="text"
+                    value={it.approachSteps || ''}
+                    onChange={(e) => updateItem(idx, { approachSteps: e.target.value })}
+                    placeholder="5、6–8 或 全程"
+                    className="h-10 w-32 rounded-xs border border-line bg-paper px-2 text-ink"
+                  />
+                  填了會出現助跑圖
+                </label>
+                <ApproachDiagram item={it} block={block} />
+              </>
+            )}
           </div>
         ))}
       </div>

@@ -3,23 +3,12 @@ import { Pause, Play } from 'lucide-react';
 import {
   MAX_DRAWN_STEPS, countFeet, expandFootPattern, footLabel, footPatternText, resolveFootPattern,
 } from '../../../engine/core/footPattern';
+import Shoe, { FOOT_COLOR } from './Shoe';
 
 const W = 340;
 const GROUND = 46;
 const ROW = { L: 64, R: 86 };
-// 藍＝左腳、橘＝右腳，全站固定；還不知道起跳腳時的正反腳用中性色，避免誤認成左右
-const ABS_COLOR = { L: 'rgb(var(--fg-sky))', R: 'rgb(var(--fg-sand))', B: 'rgb(var(--fg-ink))' };
-const REL_COLOR = { L: 'rgb(var(--fg-ink))', R: 'rgb(var(--fg-muted))', B: 'rgb(var(--fg-ink))' };
-
-/** 鞋印，腳尖朝右（前進方向）；右腳是左腳的鏡像 */
-function Shoe({ x, y, mirror, scale, color }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale} ${mirror ? -scale : scale})`} fill={color}>
-      <path d="M-3-5C3-7 13-7 14-1 15 5 6 6-2 4-5 3-5-4-3-5Z" />
-      <path d="M-14-4C-9-6-7-5-7-1-7 4-9 5-13 4-17 3-17-3-14-4Z" />
-    </g>
-  );
-}
+const REL_COLOR = { L: FOOT_COLOR.T, R: FOOT_COLOR.S, B: FOOT_COLOR.B };
 
 /** 跳步腳印圖：上排左腳、下排右腳；實線是大跳、虛線是小跳（墊步） */
 export default function FootPatternDiagram({ pattern: raw, contacts = 0, unit = 'reps', athlete = null }) {
@@ -39,7 +28,7 @@ export default function FootPatternDiagram({ pattern: raw, contacts = 0, unit = 
   }, [playing, count, nextSmall]);
 
   if (!pattern || !count) return null;
-  const color = pattern.rel ? REL_COLOR : ABS_COLOR;
+  const color = pattern.rel ? REL_COLOR : FOOT_COLOR;
   const lead = pattern.stand ? 1 : 0;
   const slots = count + lead;
   const dx = Math.min(64, (W - 44) / Math.max(1, slots - 0.5));

@@ -4,6 +4,7 @@ import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
 import { formatSeconds, isHiitMode, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
 import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
+import ApproachDiagram from './ApproachDiagram';
 import FootPatternDiagram from './FootPatternDiagram';
 import RunVisual from './RunVisual';
 import { InOutZoneDiagram, MarkerTrackDiagram } from './TrackMiniDiagram';
@@ -312,6 +313,7 @@ export default function V2BlockCardList({
                     <li key={it.id || i} className="text-[0.6875rem] text-ink">
                       • <strong>{it.name}</strong>{resolveGenderSpec(it, athlete?.sex)}：{it.sets}×{it.reps}{it.unit}
                       {it.cue ? <span className="text-muted">（{it.cue}）</span> : ''}
+                      <ApproachDiagram item={it} block={b} athlete={athlete} />
                     </li>
                   ))}
                 </ul>
