@@ -95,10 +95,15 @@ function viewStep(step, { scheme, athlete, curve }) {
   };
 }
 
+/** 畫圖用：一段的類別、速度與秒數；判讀不了回 null */
+export function viewRunStep(step, athlete = null) {
+  const scheme = schemesOf([athlete?.groupId || 'distance'])[0];
+  return viewStep(step, { scheme, athlete, curve: buildSpeedCurve(athlete) });
+}
+
 /** 單看一段屬於哪一類（不含休息）；判讀不了視為高強度以外的一般跑 */
 export function typeOfStep(step, athlete = null) {
-  const scheme = schemesOf([athlete?.groupId || 'distance'])[0];
-  return viewStep(step, { scheme, athlete, curve: buildSpeedCurve(athlete) })?.type || 'easy';
+  return viewRunStep(step, athlete)?.type || 'easy';
 }
 
 const suggestRest = (view, type = view.type) => {

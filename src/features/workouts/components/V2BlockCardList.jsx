@@ -5,6 +5,7 @@ import { formatSeconds, isHiitMode, isInOutMode, isStepped, reduceRunBlock, runT
 import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
 import FootPatternDiagram from './FootPatternDiagram';
+import RunVisual from './RunVisual';
 import { InOutZoneDiagram, MarkerTrackDiagram } from './TrackMiniDiagram';
 import {
   resolveGenderSpec,
@@ -100,6 +101,7 @@ function RunBlockBody({ block, athlete }) {
           )
         )}
       </div>
+      <RunVisual block={block} athlete={athlete} />
       {inout && <InOutZoneDiagram zones={block.zones} />}
       {hasMarkers && <MarkerTrackDiagram setup={block.markerSetup} compact />}
       {!stepped && first && !first.step.load && (
