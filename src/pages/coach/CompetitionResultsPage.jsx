@@ -41,9 +41,9 @@ import {
   parseMeetResultPaste,
 } from '../../features/results/meetResultPasteParser';
 import {
-  PRESET_TAIPEI_MEET_DEFAULT_NAME,
-  PRESET_TAIPEI_MEET_RESULTS_TEXT,
-} from '../../data/presetMeetResults';
+  SAMPLE_MEET_DEFAULT_NAME,
+  SAMPLE_MEET_RESULTS_TEXT,
+} from '../../data/sampleMeetResults';
 import { todayTaipei } from '../../utils/taipeiDate';
 
 const COMMON_EVENTS = [
@@ -123,7 +123,7 @@ export default function CompetitionResultsPage() {
 
   // 批次貼上官方成績單匯入狀態
   const [batchPasteText, setBatchPasteText] = useState('');
-  const [batchMeetName, setBatchMeetName] = useState(PRESET_TAIPEI_MEET_DEFAULT_NAME);
+  const [batchMeetName, setBatchMeetName] = useState('北市中正盃');
   const [batchMeetDate, setBatchMeetDate] = useState(() => todayTaipei());
   const [batchAutoCreate, setBatchAutoCreate] = useState(true);
   const [batchImporting, setBatchImporting] = useState(false);
@@ -327,9 +327,9 @@ export default function CompetitionResultsPage() {
     }
   };
 
-  const handleLoadPresetTaipeiMeet = () => {
-    setBatchPasteText(PRESET_TAIPEI_MEET_RESULTS_TEXT);
-    setBatchMeetName(PRESET_TAIPEI_MEET_DEFAULT_NAME);
+  const handleLoadSampleMeet = () => {
+    setBatchPasteText(SAMPLE_MEET_RESULTS_TEXT);
+    setBatchMeetName(SAMPLE_MEET_DEFAULT_NAME);
     setActiveTab('log_results');
   };
 
@@ -872,11 +872,11 @@ export default function CompetitionResultsPage() {
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={handleLoadPresetTaipeiMeet}
+                  onClick={handleLoadSampleMeet}
                   className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs border border-track bg-track-tint text-track font-bold hover:bg-track hover:text-white transition"
                 >
                   <ClipboardPaste className="w-3.5 h-3.5" />
-                  <span>帶入北市青年盃／中正盃成績單</span>
+                  <span>帶入範例格式（假資料）</span>
                 </button>
                 {batchPasteText && (
                   <button
