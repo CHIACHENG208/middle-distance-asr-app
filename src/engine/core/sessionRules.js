@@ -101,6 +101,7 @@ export const SUPPORT_RULES = {
   strength: { label: '肌力', shortLabel: '肌力', hours: 48, rpe: 6, source: 'thomas2018' },
   plyo: { label: '跳躍／增強式', shortLabel: '跳躍', hours: 48, rpe: 6, source: 'thomas2018' },
   circuit: { label: '核心／循環', shortLabel: '核心循環', hours: 24, rpe: 5, source: null },
+  tech_jump: { label: '助跑跳躍', shortLabel: '助跑跳躍', hours: 48, rpe: 5, source: null },
   tech: { label: '專項技術', shortLabel: '專項技術', hours: 24, rpe: 5, source: null },
 };
 

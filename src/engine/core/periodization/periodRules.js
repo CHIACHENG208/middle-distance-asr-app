@@ -1,8 +1,8 @@
 /**
- * 週期化排課規則表（period-1.1）。計算與「名詞說明」共用。
+ * 週期化排課規則表（period-1.2）。計算與「名詞說明」共用。
  * 比重以「份」計：1 份 = 該類課文獻建議量的下限（輕鬆跑 30 分鐘；肌力、跳躍、技術各 1 次）。
  */
-export const PERIOD_RULES_VERSION = 'period-1.1';
+export const PERIOD_RULES_VERSION = 'period-1.2';
 
 export const QUALITIES = {
   speed: { label: '速度', types: ['acceleration', 'max_velocity'], hard: true },
@@ -37,12 +37,14 @@ export const REFERENCE_WEEKS = {
   h100: { GPP: { speed: 1, spEnd: 1, tempo: 1.5, strength: 2, tech: 1 }, SPP: { speed: 1.5, spEnd: 0.5, tempo: 1, strength: 1.5, plyo: 1, tech: 1.5 }, COMP: { speed: 1, spEnd: 1, tempo: 1, strength: 1, plyo: 0.5, tech: 1.5 } },
   h400: { GPP: { speed: 0.5, spEnd: 1, tempo: 2, strength: 2, tech: 1 }, SPP: { speed: 0.5, spEnd: 0.5, lactate: 1, tempo: 1.5, strength: 1.5, tech: 1 }, COMP: { spEnd: 1, lactate: 1, tempo: 1, strength: 1, tech: 1 } },
   horizontal: { GPP: { speed: 1, tempo: 1.5, strength: 2, plyo: 1, tech: 1 }, SPP: { speed: 1.5, tempo: 1, strength: 1.5, plyo: 1.5, tech: 1.5 }, COMP: { speed: 1.5, tempo: 0.5, strength: 1, plyo: 1, tech: 2 } },
+  triple: { GPP: { speed: 1, tempo: 1.5, strength: 2, plyo: 1, tech: 1 }, SPP: { speed: 1.5, tempo: 1, strength: 1.5, plyo: 1.5, tech: 1.5 }, COMP: { speed: 1.5, tempo: 0.5, strength: 1, plyo: 1, tech: 2 } },
   vertical: { GPP: { speed: 0.5, tempo: 1.5, strength: 2, plyo: 1, tech: 1 }, SPP: { speed: 1, tempo: 0.5, strength: 2, plyo: 1.5, tech: 1.5 }, COMP: { speed: 1, tempo: 0.5, strength: 1, plyo: 1, tech: 2 } },
 };
-export const PROFILE_LABELS = { s100: '100m', s200: '200m', s400: '400m', m800: '800m', m1500: '1500m', d3000: '3000／5000m', h100: '100／110m 欄', h400: '400m 欄', horizontal: '跳遠、三級跳', vertical: '跳高' };
+export const PROFILE_LABELS = { s100: '100m', s200: '200m', s400: '400m', m800: '800m', m1500: '1500m', d3000: '3000／5000m', h100: '100／110m 欄', h400: '400m 欄', horizontal: '跳遠', triple: '三級跳', vertical: '跳高' };
 export const PROFILE_IDS = Object.keys(REFERENCE_WEEKS);
 /** 用短跑課型與 PB 強度的項目；其餘用中長跑課型 */
-export const SPRINT_PROFILES = new Set(['s100', 's200', 's400', 'h100', 'h400', 'horizontal', 'vertical']);
+export const SPRINT_PROFILES = new Set(['s100', 's200', 's400', 'h100', 'h400', 'horizontal', 'triple', 'vertical']);
+export const JUMP_PROFILES = new Set(['horizontal', 'triple', 'vertical']);
 
 export const LIMITS = {
   keySoft: 3, // 超過 3 堂先提醒，到教練設定的上限才視為過多

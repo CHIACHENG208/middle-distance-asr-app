@@ -1,5 +1,7 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { Plus, Trash2 } from 'lucide-react';
+import { jumpEventOf, switchJumpEvent, techUnit } from '../jumpSession';
+import JumpBlockEditor from './JumpBlockEditor';
 import MarkerSetupFields from './MarkerSetupFields';
 
 export default function TechBlockEditor({ block, onChange }) {
@@ -11,19 +13,22 @@ export default function TechBlockEditor({ block, onChange }) {
     patch({ items: next });
   };
 
+  if (jumpEventOf(block)) return <JumpBlockEditor block={block} onChange={onChange} />;
+
   return (
     <div className="space-y-2.5 text-xs num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="inline-flex items-center gap-1.5 font-bold text-ink">
           <span>項目：</span>
           <select
-            value={block.discipline || 'longJump'}
-            onChange={(e) => patch({ discipline: e.target.value })}
+            value={block.discipline || 'hurdle'}
+            onChange={(e) => (jumpEventOf({ type: 'tech', discipline: e.target.value }) ? onChange(switchJumpEvent(block, e.target.value)) : patch({ discipline: e.target.value }))}
             className="h-8 rounded-xs border border-line bg-surface px-2 text-ink"
           >
             <option value="hurdle">跨欄（欄架／欄間距）</option>
-            <option value="longJump">跳遠／三級跳（助跑／起跳）</option>
-            <option value="highJump">跳高（J 型弧線／起跳）</option>
+            <option value="highJump">跳高</option>
+            <option value="longJump">跳遠</option>
+            <option value="tripleJump">三級跳</option>
             <option value="sprint">短跑起跑架／加速技術</option>
           </select>
         </label>
@@ -47,7 +52,7 @@ export default function TechBlockEditor({ block, onChange }) {
                 type="text"
                 value={it.name}
                 onChange={(e) => updateItem(idx, { name: e.target.value })}
-                placeholder="技術練習名稱（如：走欄／短助跑 6 步起跳）"
+                placeholder="技術練習名稱（如：走欄／三步過欄）"
                 className="h-10 min-w-[11rem] max-w-sm flex-1 rounded-xs border border-line bg-paper px-2 font-bold text-ink"
               />
               <NumberInput
@@ -64,13 +69,11 @@ export default function TechBlockEditor({ block, onChange }) {
                 className="h-10 w-14 rounded-xs border border-line bg-paper px-1.5 text-center font-mono text-ink"
               />
               <select
-                value={it.unit || 'reps'}
+                value={techUnit(it.unit)}
                 onChange={(e) => updateItem(idx, { unit: e.target.value })}
                 className="h-10 rounded-xs border border-line bg-paper px-1.5 text-ink"
               >
-                <option value="reps">趟</option>
-                <option value="h">欄</option>
-                <option value="m">公尺</option>
+                {[...new Set(['次', '趟', '欄', 'm', techUnit(it.unit)])].map((u) => <option key={u} value={u}>{u === 'm' ? '公尺' : u}</option>)}
               </select>
               <button
                 type="button"
@@ -115,7 +118,7 @@ export default function TechBlockEditor({ block, onChange }) {
           patch({
             items: [
               ...items,
-              { id: `tc-${Date.now()}`, name: '', sets: 1, reps: 6, unit: 'reps', maleSpec: '', femaleSpec: '', cue: '' },
+              { id: `tc-${Date.now()}`, name: '', sets: 1, reps: 6, unit: '趟', maleSpec: '', femaleSpec: '', cue: '' },
             ],
           })
         }

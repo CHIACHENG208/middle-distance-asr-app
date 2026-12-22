@@ -173,7 +173,8 @@ describe('多種內容同一堂', () => {
 describe('各項目參考指標', () => {
   it('項目對應與別名', () => {
     expect(eventProfileOf('100公尺跨欄').id).toBe('h100');
-    expect(eventProfileOf('三級跳遠').id).toBe('horizontal');
+    expect(eventProfileOf('三級跳遠').id).toBe('triple');
+    expect(eventProfileOf('跳遠').id).toBe('horizontal');
     expect(eventProfileOf('4x400m').id).toBe('s400');
     expect(eventProfileOf('鉛球')).toBeNull();
   });

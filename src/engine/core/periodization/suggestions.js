@@ -6,7 +6,7 @@ import { getWorkoutGroupIds } from '../../../data/defaultGroups';
 import { itemsFromBlocks, nameOf, typeLabel } from './planReader';
 import { normalizeWorkoutToV2 } from '../../../features/workouts/workoutAdapter';
 import { EXERCISE_MAP } from '../../../data/exerciseLibrary';
-import { QUALITIES, SPRINT_PROFILES, qualityOf } from './periodRules';
+import { JUMP_PROFILES, QUALITIES, SPRINT_PROFILES, qualityOf } from './periodRules';
 import { contextOf, evaluate, hoursOfStart, menuFor, usable } from './weekPlanner';
 
 const DAY = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
@@ -15,9 +15,9 @@ const family = (items) => items.map((o) => qualityOf(o.type) || o.type).join();
 const keyOf = (items) => (items || []).map((o) => o.workoutId || o.key || o.name || o.type).join();
 const labelOf = (items) => (items || []).map(typeLabel).filter((x, i, all) => all.indexOf(x) === i).join('＋') || '這堂';
 
-const groupsFor = (profile) => (['horizontal', 'vertical'].includes(profile) ? ['jumps'] : [SPRINT_PROFILES.has(profile) ? 'sprint' : 'distance']);
+const groupsFor = (profile) => (JUMP_PROFILES.has(profile) ? ['jumps'] : [SPRINT_PROFILES.has(profile) ? 'sprint' : 'distance']);
 // 只有這些項目才看得到的技術課
-const TECH_ONLY = [[/^lj-/, ['horizontal']], [/^hj-/, ['vertical']], [/^(three-step-hurdle|lead-trail)$/, ['h100', 'h400']]];
+const TECH_ONLY = [[/^lj-/, ['horizontal']], [/^tj-/, ['triple']], [/^hj-/, ['vertical']], [/^(three-step-hurdle|lead-trail)$/, ['h100', 'h400']]];
 
 /** 課表庫裡適合這個項目與階段的課，換成和自動排課同一個單位 */
 export function libraryItems(workouts = [], { profile, phase, basic = false }) {

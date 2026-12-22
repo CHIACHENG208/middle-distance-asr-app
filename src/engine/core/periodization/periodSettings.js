@@ -59,9 +59,11 @@ export function normalizeSlots(slots) {
 export function normalizePeriodSettings(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const weights = {};
+  // 三級跳原本和跳遠共用比重；還沒單獨調過時，沿用教練調好的跳遠比重
+  const saved = src.weights?.horizontal && !src.weights.triple ? { ...src.weights, triple: src.weights.horizontal } : src.weights;
   for (const profile of PROFILE_IDS) {
     for (const { id: phase } of PHASES) {
-      const row = src.weights?.[profile]?.[phase];
+      const row = saved?.[profile]?.[phase];
       if (!row) continue;
       const clean = Object.fromEntries(QUALITY_IDS.map((q) => [q, clamp(Number(row[q]) || 0, 0, 100)]).filter(([, v]) => v > 0));
       if (sumOf(clean) > 0) weights[profile] = { ...weights[profile], [phase]: sumOf(clean) === 100 ? clean : toPercents(clean) };

@@ -3,32 +3,26 @@ import { Pause, Play } from 'lucide-react';
 import {
   MAX_DRAWN_STEPS, countFeet, expandFootPattern, footLabel, footPatternText, resolveFootPattern,
 } from '../../../engine/core/footPattern';
+import Shoe, { FOOT_COLOR } from './Shoe';
 
 const W = 340;
-const GROUND = 46;
-const ROW = { L: 64, R: 86 };
-// 藍＝左腳、橘＝右腳，全站固定；還不知道起跳腳時的正反腳用中性色，避免誤認成左右
-const ABS_COLOR = { L: 'rgb(var(--fg-sky))', R: 'rgb(var(--fg-sand))', B: 'rgb(var(--fg-ink))' };
-const REL_COLOR = { L: 'rgb(var(--fg-ink))', R: 'rgb(var(--fg-muted))', B: 'rgb(var(--fg-ink))' };
+const PER_ROW = 6;
+const ROW_H = 104;
+const LANE = { L: 24, R: 64 };
+const BEAT_Y = 94;
+const PAPER = 'rgb(var(--bg-paper))';
+const REL_COLOR = { L: FOOT_COLOR.T, R: FOOT_COLOR.S, B: FOOT_COLOR.B };
 
-/** 鞋印，腳尖朝右（前進方向）；右腳是左腳的鏡像 */
-function Shoe({ x, y, mirror, scale, color }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale} ${mirror ? -scale : scale})`} fill={color}>
-      <path d="M-3-5C3-7 13-7 14-1 15 5 6 6-2 4-5 3-5-4-3-5Z" />
-      <path d="M-14-4C-9-6-7-5-7-1-7 4-9 5-13 4-17 3-17-3-14-4Z" />
-    </g>
-  );
-}
-
-/** 跳步腳印圖：上排左腳、下排右腳；實線是大跳、虛線是小跳（墊步） */
+/** 跳步圖：主角是大鞋印，上排左腳、下排右腳；實心是大跳、虛線框是小跳（墊步）。下方小點是節奏 */
 export default function FootPatternDiagram({ pattern: raw, contacts = 0, unit = 'reps', athlete = null }) {
   const [playing, setPlaying] = useState(-1);
   const pattern = resolveFootPattern(raw, athlete);
   const byMeters = unit === 'm';
   const len = pattern?.steps.length || 1;
   const total = byMeters ? len * Math.max(1, Math.floor(8 / len)) : Number(contacts) || len;
-  const steps = expandFootPattern(pattern, Math.min(total, MAX_DRAWN_STEPS));
+  // 一排放完整的幾輪（左左右右一排一輪），最多兩排；加上站立那一下剛好 7 格時就擠在同一排
+  const perRow = pattern?.stand && len === PER_ROW ? PER_ROW + 1 : len > PER_ROW || pattern?.stand ? PER_ROW : Math.floor(PER_ROW / len) * len;
+  const steps = expandFootPattern(pattern, Math.min(total, len > PER_ROW ? MAX_DRAWN_STEPS : perRow * 2 - (pattern?.stand ? 1 : 0)));
   const count = steps.length;
   const nextSmall = Boolean(steps[playing + 1]?.small);
 
@@ -39,67 +33,66 @@ export default function FootPatternDiagram({ pattern: raw, contacts = 0, unit = 
   }, [playing, count, nextSmall]);
 
   if (!pattern || !count) return null;
-  const color = pattern.rel ? REL_COLOR : ABS_COLOR;
-  const lead = pattern.stand ? 1 : 0;
-  const slots = count + lead;
-  const dx = Math.min(64, (W - 44) / Math.max(1, slots - 0.5));
-  const x0 = (W - dx * (slots - 1)) / 2 + (lead ? 0 : dx / 8);
-  const X = (i) => x0 + dx * (i + lead);
-  const scale = Math.min(1, dx / 34);
+  const color = pattern.rel ? REL_COLOR : FOOT_COLOR;
+  // 站立那一下也佔一格
+  const cells = [...(pattern.stand ? [{ f: 'B', stand: true }] : []), ...steps.map((s, i) => ({ ...s, i }))];
+  const rows = Array.from({ length: Math.ceil(cells.length / perRow) }, (_, r) => cells.slice(r * perRow, (r + 1) * perRow));
+  const dx = Math.min(84, (W - 8) / Math.max(3, Math.min(cells.length, perRow)));
+  const x0 = (W - dx * Math.min(cells.length, perRow)) / 2 + dx / 2;
+  const big = Math.min(2.1, dx / 33);
   const text = footPatternText(pattern, { contacts, unit });
   const feet = countFeet(pattern, total);
   const totals = byMeters
     ? `照這個順序重複到 ${contacts} 公尺`
     : ['L', 'R', 'B'].filter((f) => feet[f]).map((f) => `${f === 'B' ? '雙腳' : `${footLabel(f, pattern.rel)}腳`} ${feet[f]} 次`).join('、');
   const notes = [
-    steps.some((s) => s.small) && '虛線是小跳',
+    steps.some((s) => s.small) && '虛線框是小跳',
     pattern.stand && '從雙腳站立開始',
     !byMeters && total > count && `圖畫前 ${count} 步`,
     pattern.rel && '正腳是起跳腳',
   ].filter(Boolean);
 
-  const shoes = (f, x, c) => (
-    <>
-      {f !== 'R' && <Shoe x={x} y={ROW.L} scale={scale} color={c} />}
-      {f !== 'L' && <Shoe x={x} y={ROW.R} scale={scale} mirror color={c} />}
-    </>
-  );
+  const shoe = (lane, x, cell) => {
+    const scale = cell.small ? big * 0.72 : big;
+    const c = cell.stand ? color.B : color[cell.f];
+    return (
+      <g key={lane}>
+        <Shoe x={x} y={LANE[lane]} scale={scale} mirror={lane === 'R'} color={c} outline={cell.small || cell.stand} />
+        {!cell.stand && (
+          <text x={x + 4.5 * scale} y={LANE[lane] + 5} textAnchor="middle" fontSize={cell.small ? 12 : 14} fontWeight="800" fill={cell.small ? c : PAPER}>{footLabel(cell.f, pattern.rel)}</text>
+        )}
+      </g>
+    );
+  };
 
   return (
     <div className="rounded-xs border border-line bg-paper px-2.5 py-2 text-[0.6875rem]">
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 break-words font-bold text-ink">{text}</span>
-        <button
-          type="button"
-          onClick={() => setPlaying(playing < 0 ? 0 : -1)}
-          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink"
-        >
-          {playing < 0 ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
-          {playing < 0 ? '播放節奏' : '停止'}
-        </button>
-      </div>
-      <svg viewBox={`0 0 ${W} 118`} className="mx-auto block h-auto w-full max-w-[460px] select-none" role="img" aria-label={`腳步圖：${text}`}>
-        <line x1="6" y1={GROUND} x2={W - 6} y2={GROUND} stroke="rgb(var(--bd-line))" strokeWidth="2" />
-        {pattern.stand && <g opacity="0.45">{shoes('B', X(-1), color.B)}</g>}
-        {steps.map((s, i) => {
-          const c = color[s.f];
-          const x = X(i);
-          const h = s.small ? 26 : 78; // 控制點高度，弧頂是一半
-          const mid = x - dx / 2;
-          const d = i || lead
-            ? `M ${x - dx + 3} ${GROUND - 2} Q ${mid} ${GROUND - h} ${x - 3} ${GROUND - 2}`
-            : `M ${mid} ${GROUND - h / 2 - 1} Q ${(mid + x) / 2} ${GROUND - h / 2 - 1} ${x - 3} ${GROUND - 2}`;
-          return (
-            <g key={i} data-foot={s.f} opacity={playing < 0 || playing === i ? 1 : 0.18}>
-              <path d={d} fill="none" stroke={c} strokeWidth={s.small ? 2 : 3} strokeDasharray={s.small ? '4 4' : undefined} />
-              {shoes(s.f, x, c)}
-              <text x={x} y="112" textAnchor="middle" fontSize={dx < 28 ? 12 : 14} fontWeight="700" fill={c}>{footLabel(s.f, pattern.rel)}</text>
-            </g>
-          );
-        })}
+      <svg viewBox={`0 0 ${W} ${rows.length * ROW_H}`} className="mx-auto block h-auto w-full max-w-[460px] select-none" role="img" aria-label={`腳步圖：${text}`}>
+        {rows.map((row, r) => (
+          <g key={r} transform={`translate(0 ${r * ROW_H})`}>
+            <line x1="4" y1="44" x2={W - 4} y2="44" stroke="rgb(var(--bd-line))" strokeWidth="1.5" strokeDasharray="2 6" />
+            {row.map((cell, k) => {
+              const x = x0 + dx * k;
+              const on = playing < 0 || playing === cell.i;
+              return (
+                <g key={k} data-foot={cell.stand ? undefined : cell.f} opacity={on ? 1 : 0.2}>
+                  {cell.f !== 'R' && shoe('L', x, cell)}
+                  {cell.f !== 'L' && shoe('R', x, cell)}
+                  {!cell.stand && <circle cx={x} cy={BEAT_Y} r={cell.small ? 2 : 4} fill={color[cell.f]} />}
+                </g>
+              );
+            })}
+          </g>
+        ))}
       </svg>
-      <div className="text-muted">
-        {totals}{notes.length > 0 && `（${notes.join('；')}）`}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 text-muted">
+          <strong className="break-words text-ink">{text}</strong>
+          <span className="block">{totals}{notes.length > 0 && `（${notes.join('；')}）`}</span>
+        </div>
+        <button type="button" aria-label={playing < 0 ? '播放節奏' : '停止播放'} title={playing < 0 ? '播放節奏' : '停止播放'} onClick={() => setPlaying(playing < 0 ? 0 : -1)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink">
+          {playing < 0 ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+        </button>
       </div>
     </div>
   );

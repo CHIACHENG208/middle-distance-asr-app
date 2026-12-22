@@ -4,6 +4,7 @@ import { DEFAULT_TRAINING_GROUPS, getWorkoutGroupIds } from '../data/defaultGrou
 import { GOAL_OPTIONS, PHASE_OPTIONS } from '../data/defaultWorkouts';
 import { BUILTIN_BLOCK_PRESETS, LOADED_BLOCK_PRESETS } from '../features/workouts/presets/actionPresets';
 import {
+  ADD_CHOICES,
   BLOCK_TYPES,
   FATIGUE_RULE_OPTIONS,
   createEmptyBlock,
@@ -204,7 +205,8 @@ export default function WorkoutEditorModal({
   const chip = (on) => `min-h-10 rounded-xs border px-3 font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`;
   const sprintOnly = groupIds.every((g) => g === 'sprint' || g === 'jumps');
   // 開熱身或收操時，活動動作排第一個
-  const blockTypes = light ? [...BLOCK_TYPES].sort((a, b) => Number(b.id === 'moves') - Number(a.id === 'moves')) : BLOCK_TYPES;
+  const top = light ? ['moves'] : groupIds.every((g) => g === 'jumps') ? ['highJump', 'longJump', 'tripleJump'] : []; // 只給跳部時，跳高、跳遠排最前面
+  const blockTypes = [...ADD_CHOICES].sort((a, b) => Number(top.includes(b.id)) - Number(top.includes(a.id)));
   const typeLabel = (type) => BLOCK_TYPES.find((t) => t.id === type)?.label;
 
   const panels = {
@@ -284,7 +286,7 @@ export default function WorkoutEditorModal({
     preview: { title: '預覽', icon: Eye, body: <WorkoutLivePreviewPanel draftWorkout={draftWorkout} athletes={athletes} defaultAthlete={currentAthlete} /> },
   };
   const saveButton = (cls) => <button type="button" disabled={!blocks.length} onClick={submit} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs bg-track px-4 font-bold text-white hover:bg-track-dark disabled:opacity-40 ${cls}`}><Check className="h-4 w-4" />{saveLabel}</button>;
-  const total = <p className="num-precision text-muted">約 <strong className="text-ink">{summary.estMinutes}</strong> 分{summary.plannedKm > 0 && <> · <strong className="text-ink">{summary.plannedKm}</strong> km</>} · 負荷 <strong className="text-ink">{summary.plannedSrpeAu}</strong></p>;
+  const total = <p className="num-precision text-muted">約 <strong className="text-ink">{summary.estMinutes}</strong> 分{summary.plannedKm > 0 && <> · <strong className="text-ink">{summary.plannedKm}</strong> km</>}{summary.takeoffs > 0 && <> · 起跳 <strong className="text-ink">{summary.takeoffs}</strong> 次</>} · 負荷 <strong className="text-ink">{summary.plannedSrpeAu}</strong></p>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 text-xs lg:items-center lg:p-4" role="dialog" aria-modal="true" aria-label={title || '課表編輯'}>
@@ -351,7 +353,7 @@ export default function WorkoutEditorModal({
                   </li>
                 );
               })}
-              {!blocks.length && <li className="px-3 py-5 leading-relaxed text-muted">還沒有內容。選一種開始，可以把跑步、肌力、跳躍放在同一堂。</li>}
+              {!blocks.length && <li className="px-3 py-5 leading-relaxed text-muted">還沒有內容。選一種開始，可以把跑步、肌力、跳高、跳遠放在同一堂。</li>}
             </ul>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-muted">{blocks.length ? '再加：' : '加入：'}</span>

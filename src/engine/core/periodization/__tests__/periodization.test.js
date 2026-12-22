@@ -204,7 +204,7 @@ describe('排課建議', () => {
 
   it('換課：不製造新的衝突、不超過上限、方向不同，也會列出課表庫的課', () => {
     let fromLibrary = 0;
-    for (const profile of ['s100', 's400', 'm1500', 'horizontal', 'vertical', 'h400']) for (const phase of ['GPP', 'SPP']) {
+    for (const profile of ['s100', 's400', 'm1500', 'horizontal', 'triple', 'vertical', 'h400']) for (const phase of ['GPP', 'SPP']) {
       const s = full({ profile, phase });
       const st = { slots: s.slots, env: s.env, contents: draftWeek(s).plan.map((p) => p || []) };
       s.slots.forEach((_, i) => {
@@ -222,7 +222,7 @@ describe('排課建議', () => {
   });
 
   it('從空白開始照「接下來」一堂一堂排，最後接近自動排的進度', () => {
-    for (const profile of ['s100', 'm800', 'horizontal']) {
+    for (const profile of ['s100', 'm800', 'horizontal', 'triple']) {
       const s = full({ profile });
       const st = { slots: s.slots, env: s.env, contents: s.slots.map(() => []) };
       for (let n = 0; n < 12; n += 1) {
@@ -257,6 +257,36 @@ describe('排課建議', () => {
     expect(names('vertical').some((id) => /h\d/.test(id))).toBe(true);
     expect(names('horizontal').some((id) => /-?h0\d$/.test(id))).toBe(false);
     expect(names('s100').some((id) => /-?[hl]0\d$/.test(id))).toBe(false);
+  });
+
+  it('三級跳選手排三級跳技術課，跳遠、跳高選手不會排到三級跳', () => {
+    const idsOf = (items) => items.flatMap((o) => (o.blocks || []).flatMap((b) => (b.items || []).map((it) => it.exerciseId || '')));
+    const libraryIds = (profile, phase) => libraryItems(workouts, { profile, phase }).flat().map((o) => o.workoutId);
+    for (const { id: phase } of PHASES) {
+      for (let weekInPhase = 1; weekInPhase <= 4; weekInPhase += 1) {
+        const week = (profile) => {
+          const s = full({ profile, phase, weekInPhase });
+          const { plan, issues } = draftWeek(s);
+          expect(issues, `${profile} ${phase} ${weekInPhase}`).toEqual([]);
+          return idsOf(plan.flatMap((p) => p || []));
+        };
+        const triple = week('triple');
+        expect(triple.some((id) => id.startsWith('tj-')), `${phase} ${weekInPhase}`).toBe(true);
+        expect(triple.some((id) => /^[lh]j-/.test(id))).toBe(false);
+        for (const other of ['horizontal', 'vertical']) expect(week(other).some((id) => id.startsWith('tj-'))).toBe(false);
+      }
+      for (const o of optionsFor('tech', { profile: 'triple', phase, maxMin: 40 })) expect(o.minutes).toBeLessThanOrEqual(40);
+      for (const other of ['horizontal', 'vertical']) expect(libraryIds(other, phase).some((id) => /t0\d$/.test(id))).toBe(false);
+    }
+    expect(PHASES.some(({ id }) => libraryIds('triple', id).some((w) => /t0\d$/.test(w)))).toBe(true);
+    expect(PHASES.flatMap(({ id }) => libraryIds('triple', id)).some((w) => /-?l0\d$/.test(w))).toBe(false);
+  });
+
+  it('三級跳沒單獨調過比重時，沿用教練調好的跳遠比重', () => {
+    const horizontal = { GPP: { speed: 40, tech: 60 } };
+    expect(normalizePeriodSettings({ weights: { horizontal } }).weights.triple).toEqual(horizontal);
+    const triple = { GPP: { speed: 70, tech: 30 } };
+    expect(normalizePeriodSettings({ weights: { horizontal, triple } }).weights.triple).toEqual(triple);
   });
 
   it('初學重訓不排上搏、硬舉與 %1RM，依年級自動判斷', () => {

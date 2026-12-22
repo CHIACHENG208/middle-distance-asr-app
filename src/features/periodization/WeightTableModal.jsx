@@ -18,7 +18,9 @@ export default function WeightTableModal({ settings, initialProfile, onSave, onC
       for (const [phase, values] of Object.entries(phases)) {
         const clean = toPercents(values);
         const same = JSON.stringify(clean) === JSON.stringify(defaultWeights(pid, phase));
-        if (same || !Object.keys(clean).length) delete next[phase];
+        // 三級跳沒存就會沿用跳遠的比重，所以還原成預設值時要存下來
+        const keep = pid === 'triple' && Boolean(weights.horizontal);
+        if ((same && !keep) || !Object.keys(clean).length) delete next[phase];
         else next[phase] = clean;
       }
       if (Object.keys(next).length) weights[pid] = next;

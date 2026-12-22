@@ -38,6 +38,11 @@ const TECH = {
     SPP: [['a-skip:2x20', 'lj-drill:3x4', 'lj-short:1x8'], ['lj-cont:3x6', 'lj-mid:1x6'], ['a-skip:2x20', 'lj-run:1x6', 'lj-short:1x5']],
     COMP: [['a-skip:2x20', 'lj-run:1x3', 'lj-full:1x5'], ['a-skip:2x20', 'lj-run:1x6', 'lj-cont:2x5']],
   },
+  triple: {
+    GPP: [['a-skip', 'tj-hopstep:1x5', 'tj-four:1x5'], ['b-skip', 'tj-stand:1x6', 'tj-combo:1x4']],
+    SPP: [['a-skip:2x20', 'tj-stand:1x4', 'tj-six:1x6'], ['a-skip:2x20', 'tj-combo:1x5', 'tj-four:1x6'], ['a-skip:2x20', 'tj-run:1x3', 'tj-six:1x5']],
+    COMP: [['a-skip:2x20', 'tj-run:1x3', 'tj-full:1x4'], ['a-skip:2x20', 'tj-run:1x4', 'tj-hopstep:1x4']],
+  },
   vertical: {
     GPP: [['a-skip', 'hj-curve', 'hj-scissor:1x8', 'hj-back:1x6'], ['a-skip', 'hj-curve:1x5', 'hj-touch:1x8', 'hj-back:1x6']],
     SPP: [['hj-curve:1x4', 'hj-back:1x6', 'hj-short:1x8'], ['hj-runby:1x4', 'hj-full:1x8'], ['hj-curve:1x5', 'hj-touch:1x8', 'hj-scissor:1x6']],
@@ -56,6 +61,7 @@ const minutesOf = (x) => {
   if (x.type === 'circuit') return x.sets * 0.9;
   if (x.type === 'plyo') return (x.sets * (15 + x.restSec * 0.8)) / 60;
   if (x.pattern === 'drill') return x.sets * 1.2;
+  if (x.pattern === 'triplejump') return (x.sets * x.reps * (15 + x.restSec)) / 60;
   return x.sets * x.reps * (/(full|mid|short|run)/.test(x.id) ? 2.4 : 1);
 };
 export const contactsOf = (items = []) => items.reduce((sum, it) => sum + (Number(it.sets) || 0) * (it.unit === 'm' ? Math.round((Number(it.value) || 0) / 2) : Number(it.value) || 0), 0);

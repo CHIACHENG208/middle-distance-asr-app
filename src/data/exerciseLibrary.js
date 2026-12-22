@@ -20,6 +20,7 @@ export const EXERCISE_PATTERNS = [
   { id: 'drill', label: '跑姿與欄架', type: 'tech' },
   { id: 'longjump', label: '跳遠技術', type: 'tech' },
   { id: 'highjump', label: '跳高技術', type: 'tech' },
+  { id: 'triplejump', label: '三級跳技術', type: 'tech' },
   { id: 'loaded', label: '負重移動', type: 'strength' },
   { id: 'warm', label: '熱身與活動度', type: 'moves' },
 ];
@@ -32,7 +33,14 @@ const S = (id, name, pattern, sets, reps, measure, pct, ref, restSec, cue = '', 
 const P = (id, name, pattern, sets, value, unit, wf, restSec, cue = '', level = 1, foot = '') =>
   ({ id, name, pattern, sets, reps: value, unit, wf, restSec, cue, level, ...(foot ? { footPattern: parseFootText(foot).pattern } : {}) });
 const C = (id, name, sets, reps, equip = '地墊', cue = '') => ({ id, name, pattern: 'core', sets, reps, equip, cue, level: 1 });
-const T = (id, name, pattern, sets, reps, unit, cue = '', approach = '') => ({ id, name, pattern, sets, reps, unit, cue, approach, level: 1 });
+const T = (id, name, pattern, sets, reps, unit, cue = '', approach = '', { foot = '', ...more } = {}) =>
+  ({ id, name, pattern, sets, reps, unit, cue, approach, level: 1, ...more, ...(foot ? { footPattern: parseFootText(foot).pattern } : {}) });
+// 每次休息：短程技術 2–3 分鐘、全程跳與步點丈量 4–5 分鐘（隊上 J16）
+const SHORT = { restSec: 120 };
+const MID = { restSec: 180 };
+const FULL = { restSec: 240 };
+const RUN_ONLY = { noJump: true };
+const BELOW_15 = { bar: { mode: 'below', cm: 15 } };
 // 負重移動：重量用公斤或體重百分比，量可以是公尺
 const L = (id, name, sets, reps, measure, loadMode, loadValue, restSec, cue = '', level = 1) => ({ id, name, pattern: 'loaded', sets, reps, measure, loadMode, loadValue, restSec, cue, level });
 const W = (id, name, sets, reps, unit, cue = '', run = false) => ({ id, name, pattern: 'warm', sets, reps, unit, cue, run, level: 1 });
@@ -104,22 +112,31 @@ const RAW = [
   T('a-skip', 'A Skip', 'drill', 3, 20, 'm', '腳踩在身體正下方'), T('b-skip', 'B Skip', 'drill', 3, 20, 'm'), T('straight-bound', '直膝跑', 'drill', 3, 20, 'm'),
   T('disc-run', '圓盤跑', 'drill', 6, 30, 'm', '前半慢、後半快'), T('three-step-hurdle', '三步過欄', 'drill', 5, 3, '欄', '節奏對了再拉開欄距'), T('lead-trail', '領腿與跟腿分解', 'drill', 4, 5, '欄'),
 
-  T('lj-drill', '推拉踏分解起跳', 'longjump', 4, 4, '次', '倒數第二步不要跨大'), T('lj-four', '4 步助跑起跳', 'longjump', 1, 8, '次', '起跳腳快速往下扒', '4'),
-  T('lj-short', '6–8 步助跑跳遠', 'longjump', 1, 8, '次', '不要減速，直接起跳', '6–8'), T('lj-mid', '8–12 步助跑跳遠', 'longjump', 1, 6, '次', '休息夠再跳', '8–12'),
-  T('lj-run', '全程助跑步點', 'longjump', 1, 6, '趟', '只跑步點不落坑', '全程'), T('lj-full', '全程助跑跳遠', 'longjump', 1, 5, '次', '每次休息夠再跳', '全程'),
-  T('lj-land', '落地動作分解', 'longjump', 3, 6, '次', '腳跟先到，臀部跟上'), T('lj-cont', '連續起跳', 'longjump', 4, 6, '次', '節奏 1-2-跳'),
+  T('lj-drill', '推拉踏分解起跳', 'longjump', 4, 4, '次', '倒數第二步不要跨大'), T('lj-four', '4 步助跑起跳', 'longjump', 1, 8, '次', '起跳腳快速往下扒', '4', SHORT),
+  T('lj-short', '6–8 步助跑跳遠', 'longjump', 1, 8, '次', '不要減速，直接起跳', '6–8', SHORT), T('lj-mid', '8–12 步助跑跳遠', 'longjump', 1, 6, '次', '休息夠再跳', '8–12', MID),
+  T('lj-run', '全程助跑步點', 'longjump', 1, 6, '趟', '只跑步點不落坑', '全程', { ...FULL, ...RUN_ONLY }), T('lj-full', '全程助跑跳遠', 'longjump', 1, 5, '次', '每次休息夠再跳', '全程', FULL),
+  T('lj-land', '落地動作分解', 'longjump', 3, 6, '次', '腳跟先到，臀部跟上', '', RUN_ONLY), T('lj-cont', '連續起跳', 'longjump', 4, 6, '次', '節奏 1-2-跳'),
 
-  T('hj-curve', '弧線跑', 'highjump', 1, 6, '趟', '沿半徑 5–7m 的圓跑半圈，整個人往圓心傾，不折腰'), T('hj-runby', '全程助跑不起跳', 'highjump', 1, 6, '趟', '看步點和最後三步的節奏', '全程'),
+  T('hj-curve', '弧線跑', 'highjump', 1, 6, '趟', '沿半徑 5–7m 的圓跑半圈，整個人往圓心傾，不折腰', '', RUN_ONLY), T('hj-runby', '全程助跑不起跳', 'highjump', 1, 6, '趟', '看步點和最後三步的節奏', '全程', { ...FULL, ...RUN_ONLY }),
   T('hj-scissor', '剪式跳', 'highjump', 1, 8, '次', '往上跳，擺動腿抬高', '3–5'), T('hj-back', '立定背向跳', 'highjump', 1, 8, '次', '肩膀先過、髖往上頂'),
-  T('hj-touch', '5 步助跑起跳摸高', 'highjump', 1, 8, '次', '起跳快，不蹲深', '5'), T('hj-short', '短助跑過桿', 'highjump', 1, 8, '次', '桿子比最佳成績低 15cm 以上', '5'),
-  T('hj-full', '全助跑過桿', 'highjump', 1, 10, '次', '桿子比最佳成績低 15cm，最多跳 15 次', '全程'),
-  T('hj-rhythm', '三步節奏跑跳', 'highjump', 1, 6, '趟', '最後兩步像快拍兩下地板', '3'), T('hj-snake', '蛇形跑', 'highjump', 1, 4, '趟', '繞角錐外側跑，進彎時加快'),
-  T('hj-transition', '直線轉弧線', 'highjump', 1, 5, '趟', '直線 2–4 步接弧線 5 步，從標記外側滑進彎道，不起跳', '7–9'), T('hj-curve5', '5 步弧線跑過', 'highjump', 1, 5, '趟', '不起跳，看起跳腳落在哪裡', '5'),
-  T('hj-pop', '5 步弧線輕跳', 'highjump', 1, 6, '次', '往天花板跳，不過桿；膝蓋會痛就只跑過', '5'),
-  T('hj-135', '1-3-5 步節奏起跳', 'highjump', 2, 5, '次', '踩快、往上彈，每次起跳前不要停', '1–5'), T('hj-short7', '7 步助跑過桿', 'highjump', 1, 6, '次', '直線 2 步接弧線 5 步，桿子比最佳成績低 15cm 以上', '7'),
-  T('hj-lowwalk', '低重心弓步慢走', 'highjump', 2, 6, '步/邊', '膝蓋保持彎曲，屁股不要忽高忽低'), T('hj-curverun', '弧線快跑', 'highjump', 1, 3, '趟', '彎道最快的一段 30m，每趟休 5 分鐘'),
-  T('hj-plant', '走步放腳', 'highjump', 2, 8, '次', '全腳掌踩在身體前面，腿撐直，提膝停 2 秒'), T('hj-drive', '墊步提膝定格', 'highjump', 2, 6, '次', '擺動腿膝蓋帶到水平，停在上面'),
+  T('hj-touch', '5 步助跑起跳摸高', 'highjump', 1, 8, '次', '起跳快，不蹲深', '5', SHORT), T('hj-short', '短助跑過桿', 'highjump', 1, 8, '次', '桿子下面要有餘裕，專心把動作做對', '5', { ...SHORT, ...BELOW_15 }),
+  T('hj-full', '全助跑過桿', 'highjump', 1, 10, '次', '最多跳 15 次', '全程', { ...FULL, ...BELOW_15 }),
+  T('hj-rhythm', '三步節奏跑跳', 'highjump', 1, 6, '趟', '最後兩步像快拍兩下地板', '3'), T('hj-snake', '蛇形跑', 'highjump', 1, 4, '趟', '繞角錐外側跑，進彎時加快', '', RUN_ONLY),
+  T('hj-transition', '直線轉弧線', 'highjump', 1, 5, '趟', '直線 2–4 步接弧線 5 步，從標記外側滑進彎道，不起跳', '7–9', RUN_ONLY), T('hj-curve5', '5 步弧線跑過', 'highjump', 1, 5, '趟', '不起跳，看起跳腳落在哪裡', '5', RUN_ONLY),
+  T('hj-pop', '5 步弧線輕跳', 'highjump', 1, 6, '次', '往天花板跳，不過桿；膝蓋會痛就只跑過', '5', SHORT),
+  T('hj-135', '1-3-5 步節奏起跳', 'highjump', 2, 5, '次', '踩快、往上彈，每次起跳前不要停', '1–5'), T('hj-short7', '7 步助跑過桿', 'highjump', 1, 6, '次', '直線 2 步接弧線 5 步', '7', { ...SHORT, ...BELOW_15 }),
+  T('hj-lowwalk', '低重心弓步慢走', 'highjump', 2, 6, '步/邊', '膝蓋保持彎曲，屁股不要忽高忽低', '', RUN_ONLY), T('hj-curverun', '弧線快跑', 'highjump', 1, 3, '趟', '彎道最快的一段 30m，每趟休 5 分鐘', '', { restSec: 300, ...RUN_ONLY }),
+  T('hj-plant', '走步放腳', 'highjump', 2, 8, '次', '全腳掌踩在身體前面，腿撐直，提膝停 2 秒', '', RUN_ONLY), T('hj-drive', '墊步提膝定格', 'highjump', 2, 6, '次', '擺動腿膝蓋帶到水平，停在上面'),
   T('hj-straight3', '3 步直線起跳', 'highjump', 1, 6, '次', '最後一步快快踩，往上跳，兩腳落地', '3'),
+
+  // 動作取自隊上 J16 與公開三級跳教材（4 步、6 步助跑）；J16 沒寫的次數從低量開始
+  T('tj-stand', '立定三級跳', 'triplejump', 1, 6, '次', '三跳的節奏一樣，不要第一跳太高', '', { ...SHORT, foot: '站正正反雙' }),
+  T('tj-hopstep', '單腳跳接跨步跳', 'triplejump', 1, 6, '次', '第二跳往前推，不要急著落地', '', { ...SHORT, foot: '正正反' }),
+  T('tj-combo', '正正正反反正', 'triplejump', 1, 8, '次', '每一步都往前，腳往下往後扒', '', { ...SHORT, foot: '正正正反反正' }),
+  T('tj-four', '4 步助跑三級跳', 'triplejump', 1, 6, '次', '輕鬆助跑，先把三跳節奏跳對', '4', SHORT),
+  T('tj-six', '6 步助跑三級跳', 'triplejump', 1, 6, '次', '第一跳往前不往上', '6', MID),
+  T('tj-run', '全程助跑步點（三級跳）', 'triplejump', 1, 6, '趟', '只跑步點不起跳', '全程', { ...FULL, ...RUN_ONLY }),
+  T('tj-full', '全程助跑三級跳', 'triplejump', 1, 4, '次', '每次休息夠再跳', '全程', FULL),
 
   L('bag-carry', '扛沙袋走', 3, 20, 'meters', 'pct_bw', 15, 90, '身體站直，步伐小而穩'), L('bag-hug', '抱沙袋走', 3, 20, 'meters', 'pct_bw', 15, 90, '沙袋貼緊胸口，不要往後仰'),
   L('farmer', '農夫走路', 3, 20, 'meters', 'pct_bw', 20, 90, '兩手提重物，肩膀不聳起'), L('suitcase', '單手提重物走', 3, 20, 'meters', 'pct_bw', 10, 60, '身體不要歪一邊，左右各做'),
@@ -158,12 +175,13 @@ export function toItem(ex, over = {}) {
   }
   if (x.type === 'circuit') return { id: uid('ci'), exerciseId: x.id, name: x.name, sets: x.sets, repsText: String(x.reps), equip: x.equip || '' };
   if (x.type === 'plyo') return { id: uid('pl'), exerciseId: x.id, name: x.name, sets: x.sets, value: x.reps, unit: x.unit, wf: x.wf, restSec: x.restSec, equip: '', cue: x.cue || '', ...(x.footPattern ? { footPattern: x.footPattern } : {}) };
-  return { id: uid('tc'), exerciseId: x.id, name: x.name, sets: x.sets, reps: x.reps, unit: x.unit, approachSteps: x.approach || '', maleSpec: '', femaleSpec: '', cue: x.cue || '' };
+  return { id: uid('tc'), exerciseId: x.id, name: x.name, sets: x.sets, reps: x.reps, unit: x.unit, approachSteps: x.approach || '', maleSpec: '', femaleSpec: '', cue: x.cue || '',
+    ...Object.fromEntries(['restSec', 'noJump', 'bar', 'footPattern'].filter((k) => x[k]).map((k) => [k, x[k]])) };
 }
 
 const TITLES = { strength: '肌力', circuit: '核心', plyo: '跳躍', tech: '專項技術', moves: '熱身動作' };
 const ORDER = ['moves', 'tech', 'plyo', 'strength', 'circuit'];
-const disciplineOf = (x) => (x.pattern === 'highjump' ? 'highJump' : x.pattern === 'drill' ? 'hurdle' : 'longJump');
+const DISCIPLINE = { highjump: 'highJump', longjump: 'longJump', triplejump: 'tripleJump' };
 
 /** 把選好的動作組成積木；同類放一起，已有同類積木就接在後面 */
 export function addExercises(blocks = [], picks = []) {
@@ -176,12 +194,12 @@ export function addExercises(blocks = [], picks = []) {
       next[at] = { ...next[at], items: [...(next[at].items || []).filter((it) => String(it.name || '').trim()), ...items] };
       continue;
     }
-    const first = picks.find((p) => p.type === type);
+    const jump = picks.find((p) => DISCIPLINE[p.pattern]); // 跑姿和跳躍技術排在一起時，以跳躍項目為準
     next.push({
       id: uid('blk'), type, title: TITLES[type], items,
       fatigueRule: type === 'plyo' ? 'skip_on_red' : type === 'circuit' || type === 'moves' ? 'keep' : 'reduce',
       ...(type === 'circuit' ? { mode: 'list', workSec: 30, stationRestSec: 15, rounds: 3, roundRestSec: 120 } : {}),
-      ...(type === 'tech' ? { discipline: disciplineOf(first), autoInjectTechMarks: first.pattern !== 'drill' || first.id === 'three-step-hurdle' } : {}),
+      ...(type === 'tech' ? { discipline: DISCIPLINE[jump?.pattern] || 'hurdle', autoInjectTechMarks: Boolean(jump) || picks.some((p) => p.id === 'three-step-hurdle') } : {}),
     });
   }
   return next;
