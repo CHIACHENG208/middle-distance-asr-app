@@ -14,6 +14,7 @@ import {
   getWeekStartMonday,
 } from '../utils/weeklySheetsEngine';
 import AnalyticsKpiRow from './analytics/AnalyticsKpiRow';
+import ServerSnapshotStrip from './analytics/ServerSnapshotStrip';
 import WeeklyVolumeTrendChart from './analytics/WeeklyVolumeTrendChart';
 import IntensityBreakdownCard from './analytics/IntensityBreakdownCard';
 import HrZoneOrSubjectiveCard from './analytics/HrZoneOrSubjectiveCard';
@@ -262,6 +263,8 @@ export default function AnalyticsPage({
           </div>
         }
       />
+
+      <ServerSnapshotStrip athleteId={currentAthlete?.id} />
 
       {/* 模組 D：圖表配置器快速列 (chart_presets) */}
       {showPresetBar && (

@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   clearPrecutoverToken,
   fetchMyCoachProfileDetailed,
@@ -343,26 +343,40 @@ export function AuthProvider({ children }) {
     return verifyAthletePinRpc(athleteId, pin);
   }, []);
 
-  const value = {
-    session,
-    setSession,
-    coachProfile,
-    setCoachProfile,
-    rememberDevice,
-    setRememberDevice,
-    cutoverPending,
-    authLoading: false,
-    loginAsCoach,
-    loginAsAthlete,
-    persistAthleteSession,
-    logout,
-    handleUpdateCoachPassword,
-    isDeviceTrustedForAthlete,
-    markDeviceTrustedForAthlete,
-    verifyAthletePin,
-    setAthletePinRpc,
-    coachResetAthletePinRpc,
-  };
+  const value = useMemo(
+    () => ({
+      session,
+      setSession,
+      coachProfile,
+      setCoachProfile,
+      rememberDevice,
+      setRememberDevice,
+      cutoverPending,
+      authLoading: false,
+      loginAsCoach,
+      loginAsAthlete,
+      persistAthleteSession,
+      logout,
+      handleUpdateCoachPassword,
+      isDeviceTrustedForAthlete,
+      markDeviceTrustedForAthlete,
+      verifyAthletePin,
+      setAthletePinRpc,
+      coachResetAthletePinRpc,
+    }),
+    [
+      session,
+      coachProfile,
+      rememberDevice,
+      cutoverPending,
+      loginAsCoach,
+      loginAsAthlete,
+      persistAthleteSession,
+      logout,
+      handleUpdateCoachPassword,
+      verifyAthletePin,
+    ]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

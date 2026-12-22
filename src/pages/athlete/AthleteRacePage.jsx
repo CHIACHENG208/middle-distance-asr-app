@@ -23,6 +23,7 @@ import { evaluateQualifyingGap } from '../../engine/seasonEngine';
 import { filterCompetitionsForScope } from '../../features/periodization/customPeriodBlocks';
 import { fetchRaceMeets, fetchRacePlans } from '../../services/raceDayService';
 import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
+import { PreMeetHmsTicker, RaceLiveTickerBanner } from '../../components/athlete/RaceLiveClock';
 import {
   DEFAULT_RACE_GEAR,
   nextMeetOf,
@@ -119,13 +120,6 @@ export default function AthleteRacePage() {
   const meet = useMemo(() => nextMeetOf(competitions, todayIso), [competitions, todayIso]);
   const schedule = useMemo(() => seasonSchedule(competitions, todayIso), [competitions, todayIso]);
   const phase = meet ? racePhaseOf(meet.daysLeft, meet.priority) : null;
-
-  // 秒級即時時鐘（支援賽前倒數 HH:MM:SS 與比賽當天 LIVE 檢錄倒數）
-  const [clock, setClock] = useState(() => getTaipeiNowParts());
-  useEffect(() => {
-    const id = window.setInterval(() => setClock(getTaipeiNowParts()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   // 讀取教練發布之 race_meets 與選手個人覆寫／離線自排賽程
   const [officialMeet, setOfficialMeet] = useState(null);
@@ -225,21 +219,6 @@ export default function AthleteRacePage() {
     () => buildPersonalDayTimeline(dayEntries),
     [dayEntries]
   );
-
-  const liveTicker = useMemo(
-    () => computeLiveRaceTicker(timelineNodes, clock.secOfDay),
-    [timelineNodes, clock.secOfDay]
-  );
-
-  // 賽前剩餘時:分:秒（距離比賽日 08:00 開賽）
-  const preMeetHms = useMemo(() => {
-    if (!meet || meet.daysLeft <= 0) return null;
-    const remSecInDay = Math.max(0, 86400 - clock.secOfDay);
-    const hh = String(Math.floor(remSecInDay / 3600)).padStart(2, '0');
-    const mm = String(Math.floor((remSecInDay % 3600) / 60)).padStart(2, '0');
-    const ss = String(remSecInDay % 60).padStart(2, '0');
-    return `${hh}:${mm}:${ss}`;
-  }, [meet, clock.secOfDay]);
 
   const handleAddSelfEntry = (e) => {
     e.preventDefault();
@@ -398,36 +377,17 @@ export default function AthleteRacePage() {
                         </span>
                         <span className="pb-1 text-xs font-bold text-white/75">天</span>
                       </div>
-                      {preMeetHms && (
-                        <div className="font-scoreboard text-sm font-bold tracking-wider text-white/75 tabular-nums">
-                          {preMeetHms}
-                        </div>
-                      )}
+                      <PreMeetHmsTicker daysLeft={meet.daysLeft} />
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* LIVE 下一場檢錄／起賽即時倒數橫條 */}
-              {liveTicker && (effectiveDate === todayIso || meet.daysLeft === 0) && (
-                <div
-                  className={`flex flex-wrap items-center justify-between gap-2 rounded-xs border px-3.5 py-2.5 ${
-                    liveTicker.imminent
-                      ? 'border-track bg-track text-white'
-                      : 'border-split/50 bg-black/50 text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 text-xs font-bold">
-                    <Radio className="h-4 w-4 shrink-0 animate-pulse text-split" />
-                    <span>
-                      下一節點：{liveTicker.node.time} {liveTicker.node.title}
-                    </span>
-                  </div>
-                  <span className="font-scoreboard text-2xl font-extrabold tracking-wider text-split tabular-nums">
-                    -{liveTicker.clockText}
-                  </span>
-                </div>
-              )}
+              {/* LIVE 下一場檢錄／起賽即時倒數橫條（獨立每秒重繪元件） */}
+              <RaceLiveTickerBanner
+                timelineNodes={timelineNodes}
+                active={effectiveDate === todayIso || meet.daysLeft === 0}
+              />
 
               {phase && (
                 <div className="rounded-xs border border-white/15 bg-black/35 p-3 text-xs">

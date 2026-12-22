@@ -1,318 +1,59 @@
-import { createClient } from '@supabase/supabase-js';
-import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroups';
-import { JUMP_WORKOUTS } from '../data/jumpWorkouts';
+import { normalizeTrainingGroup } from '../data/defaultGroups';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import { parseTimeToSec } from '../engine/physiology';
 import { mergeDailyCheck, toDbFields } from '../features/checkin/dailyChecks';
 import { toNumberOrNull } from '../utils/nullableNumber';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
+import {
+  isSchemaMissingError,
+  isSupabaseConfigured,
+  isUuid,
+  maskDisplayName,
+  supabase,
+} from './supabase/core';
 
-/**
- * 自動清理 Supabase Project URL 尾端誤填的 /rest/v1/ 或斜線，防止雙重路徑 404
- */
-export function sanitizeSupabaseUrl(rawUrl) {
-  return String(rawUrl || '')
-    .trim()
-    .replace(/\/rest\/v1\/?$/i, '')
-    .replace(/\/+$/, '');
-}
+export {
+  sanitizeSupabaseUrl,
+  isSupabaseConfigured,
+  supabase,
+  isSchemaMissingError,
+  isUuid,
+  maskDisplayName,
+  savePrecutoverToken,
+  getPrecutoverToken,
+  clearPrecutoverToken,
+  getAccessToken,
+  callProtectedApi,
+} from './supabase/core';
 
-const supabaseUrl = sanitizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL || '');
-const supabaseKey = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+export {
+  verifyCoachLogin,
+  updateCoachPassword,
+  fetchMyCoachProfileDetailed,
+  fetchMyCoachProfile,
+  fetchTeamBests,
+  fetchAthleteConsents,
+  fetchActiveConsentMap,
+  insertAthleteConsent,
+  revokeAthleteConsent,
+} from './supabase/consentsApi';
 
-export const isSupabaseConfigured = Boolean(
-  supabaseUrl &&
-    supabaseKey &&
-    !supabaseUrl.includes('your-project-id') &&
-    !supabaseKey.includes('your-supabase')
-);
-
-export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseKey)
-  : null;
-
-/**
- * 判斷錯誤是否為 Supabase 尚未執行 schema.sql 建表或建立 RPC 函式
- */
-export function isSchemaMissingError(err) {
-  const code = String(err?.code || '');
-  const msg = String(err?.message || '');
-  return (
-    code === 'PGRST205' ||
-    code === 'PGRST204' ||
-    code === 'PGRST202' ||
-    code === '42P01' ||
-    code === '42883' ||
-    code === '42703' ||
-    msg.includes('schema cache') ||
-    msg.includes('Could not find the table') ||
-    msg.includes('Could not find the function') ||
-    msg.includes('Could not find the')
-  );
-}
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function isUuid(val) {
-  return UUID_RE.test(String(val || ''));
-}
-
-// ==========================================
-// 1. v4.0 零信任後端認證、Bearer API 呼叫、脫敏登入名單與家長同意書 CRUD
-// ==========================================
-
-export function maskDisplayName(rawName) {
-  const s = String(rawName || '').trim();
-  const chars = Array.from(s);
-  if (chars.length >= 3) return `${chars[0]}○${chars[chars.length - 1]}`;
-  if (chars.length === 2) return `${chars[0]}○`;
-  return '選手';
-}
-
-const PRECUTOVER_TOKEN_KEY = 'mdjh_precutover_token';
-
-export function savePrecutoverToken(token) {
-  if (typeof window === 'undefined' || !token) return;
-  try {
-    window.sessionStorage.setItem(PRECUTOVER_TOKEN_KEY, String(token));
-    window.localStorage.setItem(PRECUTOVER_TOKEN_KEY, String(token));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-export function getPrecutoverToken() {
-  if (typeof window === 'undefined') return '';
-  try {
-    return (
-      window.sessionStorage.getItem(PRECUTOVER_TOKEN_KEY) ||
-      window.localStorage.getItem(PRECUTOVER_TOKEN_KEY) ||
-      ''
-    );
-  } catch {
-    return '';
-  }
-}
-
-export function clearPrecutoverToken() {
-  if (typeof window === 'undefined') return;
-  try {
-    window.sessionStorage.removeItem(PRECUTOVER_TOKEN_KEY);
-    window.localStorage.removeItem(PRECUTOVER_TOKEN_KEY);
-  } catch {
-    // ignore storage errors
-  }
-}
-
-export async function getAccessToken({ forceRefresh = false } = {}) {
-  if (supabase) {
-    try {
-      if (!forceRefresh) {
-        const { data } = await supabase.auth.getSession();
-        const sess = data?.session;
-        const expMs = Number(sess?.expires_at || 0) * 1000;
-        const stillFresh = Boolean(sess?.access_token) && (!expMs || expMs - Date.now() > 90_000);
-        if (stillFresh) {
-          return sess.access_token;
-        }
-      }
-      const { data: refreshed } = await supabase.auth.refreshSession();
-      if (refreshed?.session?.access_token) {
-        clearPrecutoverToken();
-        return refreshed.session.access_token;
-      }
-    } catch {
-      // 刷新失敗時退回檢查本機暫存憑證
-    }
-  }
-  return getPrecutoverToken();
-}
-
-export async function callProtectedApi(path, body = {}) {
-  const sendWithToken = async (token) => {
-    const headers = { 'Content-Type': 'application/json' };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-    const res = await fetch(path, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-    });
-    const data = await res.json().catch(() => ({}));
-    return { res, data };
-  };
-
-  let token = await getAccessToken();
-  let { res, data } = await sendWithToken(token);
-
-  // 若回傳 401（例如 JWT 剛過期），強制刷新一次 Supabase Token 後自動重試
-  if (res.status === 401 && supabase) {
-    const freshToken = await getAccessToken({ forceRefresh: true });
-    if (freshToken && freshToken !== token) {
-      token = freshToken;
-      ({ res, data } = await sendWithToken(token));
-    }
-  }
-
-  if (res.status === 401) {
-    return {
-      ok: false,
-      status: 401,
-      data: {
-        ...data,
-        error:
-          '登入憑證已過期，請先點右上角「登出」再重新登入一次，即可正常連線手錶與推播功能',
-      },
-    };
-  }
-  return { ok: res.ok, status: res.status, data };
-}
-
-function isLocalDevHost() {
-  return Boolean(
-    import.meta.env.DEV &&
-      typeof window !== 'undefined' &&
-      ['localhost', '127.0.0.1'].includes(window.location?.hostname)
-  );
-}
-
-function isFunctionsEndpointUnavailable(res, data) {
-  if (!res) return true;
-  if (res.status === 404) return true;
-  if (res.status === 503 && data?.code === 'V4_CUTOVER_PENDING') return true;
-  const ct = String(res.headers?.get?.('content-type') || '');
-  if (!ct.includes('application/json')) return true;
-  return false;
-}
-
-export async function verifyCoachLogin(username, password) {
-  const u = String(username || '').trim();
-  const p = String(password || '');
-  if (!u || !p) return { ok: false, error: '請輸入帳號與密碼' };
-
-  const tryLegacyOrLocalDev = async () => {
-    if (supabase) {
-      const { data: rpcOk, error } = await supabase.rpc('verify_coach_login', {
-        p_user: u,
-        p_pass: p,
-      });
-      if (!error) {
-        return {
-          ok: Boolean(rpcOk),
-          source: 'legacy_rpc_pre_cutover',
-          cutoverPending: true,
-          error: rpcOk ? null : '帳號或密碼錯誤',
-        };
-      }
-    }
-    // 僅限本機開發預覽 (localhost / 127.0.0.1 且 import.meta.env.DEV)，正式建置會完全移除此分支
-    if (import.meta.env.DEV && isLocalDevHost() && u.toLowerCase() === 'mdjh' && p === 'mdjh') {
-      return {
-        ok: true,
-        source: 'local_dev_preview',
-        cutoverPending: true,
-      };
-    }
-    return null;
-  };
-
-  try {
-    const res = await fetch('/api/auth-coach', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'login', username: u, password: p }),
-    });
-    const isJson = String(res.headers?.get?.('content-type') || '').includes('application/json');
-    const data = isJson ? await res.json().catch(() => ({})) : {};
-
-    if (res.ok && isJson && data?.access_token && data?.refresh_token) {
-      if (supabase) {
-        await supabase.auth.setSession({
-          access_token: data.access_token,
-          refresh_token: data.refresh_token,
-        });
-      }
-      return {
-        ok: true,
-        source: 'v4_jwt',
-        profile: data.profile || null,
-      };
-    }
-
-    if (res.ok && isJson && data?.precutover_token) {
-      savePrecutoverToken(data.precutover_token);
-      return {
-        ok: true,
-        source: 'v4_precutover_hmac',
-        cutoverPending: Boolean(data.cutoverPending),
-        profile: data.profile || null,
-      };
-    }
-
-    // 當本機 Vite 預覽未啟動 Netlify Functions (404 / 回傳 HTML) 或尚未完成 Cutover (503) 時，改走既有雲端 RPC
-    if (isFunctionsEndpointUnavailable(res, data)) {
-      const fallback = await tryLegacyOrLocalDev();
-      if (fallback) return fallback;
-    }
-
-    return {
-      ok: false,
-      status: res.status,
-      error: data?.error || '帳號或密碼錯誤',
-    };
-  } catch {
-    if (import.meta.env.DEV && isLocalDevHost()) {
-      const fallback = await tryLegacyOrLocalDev();
-      if (fallback) return fallback;
-    }
-    return {
-      ok: false,
-      source: 'network_unavailable',
-      error: '無法連線後端認證服務，請確認網路連線',
-    };
-  }
-}
-
-export async function updateCoachPassword(oldPass, newPass) {
-  const res = await callProtectedApi('/api/auth-coach', {
-    action: 'change_password',
-    currentPassword: String(oldPass || ''),
-    newPassword: String(newPass || ''),
-  });
-
-  if (res.ok && res.data?.ok) return true;
-
-  if (
-    (res.status === 404 || (res.status === 503 && res.data?.code === 'V4_CUTOVER_PENDING')) &&
-    supabase
-  ) {
-    const { data, error } = await supabase.rpc('update_coach_password', {
-      p_old_pass: String(oldPass || ''),
-      p_new_pass: String(newPass || ''),
-    });
-    if (error) throw error;
-    return Boolean(data);
-  }
-
-  throw new Error(res.data?.error || '更新密碼失敗');
-}
-
-export async function fetchMyCoachProfileDetailed() {
-  if (!supabase) return { profile: null, error: new Error('Supabase not configured') };
-  try {
-    const { data, error } = await supabase.rpc('get_my_coach_profile');
-    if (error) return { profile: null, error };
-    const profile = Array.isArray(data) ? data[0] || null : data || null;
-    return { profile, error: null };
-  } catch (err) {
-    return { profile: null, error: err };
-  }
-}
-
-export async function fetchMyCoachProfile() {
-  const { profile } = await fetchMyCoachProfileDetailed();
-  return profile;
-}
+export {
+  fetchSyncAuditLogs,
+  insertSyncAuditLog,
+  syncJumpWorkoutsToSupabase,
+  fetchWorkouts,
+  upsertWorkout,
+  deleteWorkoutDb,
+  fetchAppConfig,
+  updateAppConfig,
+  dbWeeklySheetToApp,
+  dbWeeklyAssignmentToApp,
+  fetchWeeklySheetsAndAssignments,
+  upsertWeeklyPlanSheetDb,
+  deleteWeeklyPlanSheetDb,
+  syncSheetAssignmentsDb,
+} from './supabase/workoutsSheetsApi';
 
 export async function fetchLoginRoster() {
   if (!supabase) return { roster: [], isMaskedRpc: false };
@@ -350,82 +91,8 @@ export async function fetchLoginRoster() {
   return { roster: [], isMaskedRpc: false };
 }
 
-/** v5.8 讀取全隊去識別化 PB 排行榜（未設定雲端或未執行遷移時回傳 null，讓畫面改用本機清單） */
-export async function fetchTeamBests() {
-  if (!isSupabaseConfigured || !supabase) return null;
-  const { data, error } = await supabase.rpc('get_team_bests');
-  if (error) {
-    if (isSchemaMissingError(error)) return null;
-    throw error;
-  }
-  if (!Array.isArray(data)) return [];
-  return data.map((r) => ({
-    athleteKey: r.athlete_key,
-    maskedName: r.masked_name || '選手',
-    groupId: r.group_id || '',
-    sex: r.sex || '',
-    grade: r.grade || '',
-    event: r.event || '',
-    mark: r.mark || '',
-    markDate: r.mark_date || '',
-    isMe: Boolean(r.is_me),
-  }));
-}
-
-export async function fetchAthleteConsents(athleteId) {
-  if (!supabase || !isUuid(athleteId)) return [];
-  const { data, error } = await supabase
-    .from('consent_logs')
-    .select('*')
-    .eq('athlete_id', athleteId)
-    .order('consented_at', { ascending: false });
-  if (error) {
-    if (isSchemaMissingError(error)) return [];
-    throw error;
-  }
-  return data || [];
-}
-
-export async function fetchActiveConsentMap() {
-  if (!supabase) return { schemaReady: false, map: {} };
-  const { data, error } = await supabase
-    .from('consent_logs')
-    .select('id, athlete_id, policy_version, allow_wearable_sync, post_graduation_action')
-    .is('revoked_at', null)
-    .order('consented_at', { ascending: true });
-  if (error) {
-    if (isSchemaMissingError(error)) return { schemaReady: false, map: {} };
-    return { schemaReady: true, map: {} };
-  }
-  const map = {};
-  for (const row of data || []) {
-    map[row.athlete_id] = row;
-  }
-  return { schemaReady: true, map };
-}
-
-export async function insertAthleteConsent(payload) {
-  if (!supabase) throw new Error('尚未連線 Supabase');
-  const { data, error } = await supabase
-    .from('consent_logs')
-    .insert(payload)
-    .select()
-    .single();
-  if (error) throw error;
-  return data;
-}
-
-export async function revokeAthleteConsent(consentId) {
-  if (!supabase || !isUuid(consentId)) return;
-  const { error } = await supabase
-    .from('consent_logs')
-    .update({ revoked_at: new Date().toISOString() })
-    .eq('id', consentId);
-  if (error) throw error;
-}
-
 // ==========================================
-// 2. 資料表與前端模型雙向映射 (athletes / training_logs / workouts)
+// 2. 資料表與前端模型雙向映射 (athletes / training_logs)
 // ==========================================
 
 function extractPbMark(personalBests, eventNames) {
@@ -1141,277 +808,5 @@ export async function fetchRecentDailyChecks(days = DEFAULT_TEAM_LOG_LOOKBACK_DA
     }
     rows.push(...(data || []));
     if (!data || data.length < PAGE) return rows;
-  }
-}
-
-export async function fetchSyncAuditLogs(athleteId = null, limit = 10) {
-  if (!supabase) return [];
-  let query = supabase
-    .from('sync_audit_logs')
-    .select('*')
-    .order('synced_at', { ascending: false })
-    .limit(limit);
-  if (athleteId && isUuid(athleteId)) {
-    query = query.eq('athlete_id', athleteId);
-  }
-  const { data, error } = await query;
-  if (error) {
-    if (isSchemaMissingError(error)) return [];
-    throw error;
-  }
-  return data || [];
-}
-
-export async function insertSyncAuditLog(entry) {
-  if (!supabase || !isUuid(entry?.athlete_id)) return null;
-  const { data, error } = await supabase
-    .from('sync_audit_logs')
-    .insert(entry)
-    .select()
-    .maybeSingle();
-  if (error) {
-    if (isSchemaMissingError(error)) return null;
-    throw error;
-  }
-  return data;
-}
-
-export async function syncJumpWorkoutsToSupabase() {
-  if (!supabase) throw new Error('尚未設定 Supabase 連線');
-  const rowsWithGroups = JUMP_WORKOUTS.map((w) => ({
-    id: w.id,
-    code: w.code,
-    name: w.name,
-    goal: w.goal,
-    phases: w.phases,
-    is_extended: Boolean(w.isExtended),
-    group_ids: w.group_ids,
-    payload: {
-      ...w,
-      groupIds: w.group_ids,
-    },
-    updated_at: new Date().toISOString(),
-  }));
-
-  // 只補缺少的課表；雲端已有的（可能是教練改過的）不覆蓋
-  let { error } = await supabase.from('workouts').upsert(rowsWithGroups, { onConflict: 'id', ignoreDuplicates: true });
-  if (error && isSchemaMissingError(error)) {
-    const fallbackRows = rowsWithGroups.map(({ group_ids: _ignored, ...rest }) => rest);
-    ({ error } = await supabase.from('workouts').upsert(fallbackRows, { onConflict: 'id', ignoreDuplicates: true }));
-  }
-  if (error) throw error;
-  return rowsWithGroups.length;
-}
-
-export async function fetchWorkouts() {
-  if (!supabase) return [];
-  let { data, error } = await supabase
-    .from('workouts')
-    .select('*')
-    .is('deleted_at', null)
-    .order('code', { ascending: true });
-  if (error && isSchemaMissingError(error)) {
-    ({ data, error } = await supabase
-      .from('workouts')
-      .select('*')
-      .order('code', { ascending: true }));
-  }
-  if (error) throw error;
-  return (data || []).map((row) => {
-    const merged = {
-      ...(row.payload || {}),
-      id: row.id,
-      code: row.code,
-      name: row.name,
-      goal: row.goal,
-      phases: Array.isArray(row.phases) ? row.phases : row.payload?.phases || [],
-      isExtended: Boolean(row.is_extended),
-    };
-    const gIds = Array.isArray(row.group_ids) && row.group_ids.length > 0
-      ? row.group_ids
-      : getWorkoutGroupIds(merged);
-    return { ...merged, groupIds: gIds };
-  });
-}
-
-export async function upsertWorkout(workout) {
-  if (!supabase) return;
-  const gIds = getWorkoutGroupIds(workout);
-  const basePayload = {
-    id: workout.id,
-    code: workout.code,
-    name: workout.name,
-    goal: workout.goal,
-    phases: workout.phases || [],
-    is_extended: Boolean(workout.isExtended),
-    payload: { ...workout, groupIds: gIds },
-    updated_at: new Date().toISOString(),
-  };
-
-  let { error } = await supabase
-    .from('workouts')
-    .upsert({ ...basePayload, group_ids: gIds }, { onConflict: 'id' });
-  if (error && isSchemaMissingError(error)) {
-    ({ error } = await supabase
-      .from('workouts')
-      .upsert(basePayload, { onConflict: 'id' }));
-  }
-  if (error) throw error;
-}
-
-export async function deleteWorkoutDb(workoutId) {
-  if (!supabase) return;
-  const { error } = await supabase.from('workouts').delete().eq('id', workoutId);
-  if (error) throw error;
-}
-
-export async function fetchAppConfig() {
-  if (!supabase) return {};
-  const { data, error } = await supabase.from('app_config').select('key, value');
-  if (error) throw error;
-  return Object.fromEntries((data || []).map((row) => [row.key, row.value]));
-}
-
-export async function updateAppConfig(key, value) {
-  if (!supabase) return;
-  const { error } = await supabase
-    .from('app_config')
-    .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-  if (error) throw error;
-}
-
-// ==========================================
-// 4. v3.0 任意多選對象週課表 CRUD (weekly_plan_sheets / weekly_plan_assignments)
-// ==========================================
-
-export function dbWeeklySheetToApp(row) {
-  return {
-    id: row.id,
-    weekStart: String(row.week_start || '').slice(0, 10),
-    title: row.title || '週訓練課表',
-    groupId: row.group_id || null,
-    targetPhase: row.target_phase || 'SPP',
-    phaseNote: row.phase_note || '',
-    payload: row.payload || null,
-    createdAt: row.created_at || null,
-    updatedAt: row.updated_at || null,
-  };
-}
-
-export function dbWeeklyAssignmentToApp(row) {
-  return {
-    athleteId: row.athlete_id,
-    weekStart: String(row.week_start || '').slice(0, 10),
-    sheetId: row.sheet_id,
-    assignedAt: row.assigned_at || null,
-  };
-}
-
-export async function fetchWeeklySheetsAndAssignments() {
-  if (!supabase) return { sheets: null, assignments: null, schemaReady: false };
-  let sheetsRes = await supabase
-    .from('weekly_plan_sheets')
-    .select('*')
-    .is('deleted_at', null)
-    .order('week_start', { ascending: false })
-    .order('created_at', { ascending: true });
-  if (sheetsRes.error && isSchemaMissingError(sheetsRes.error)) {
-    sheetsRes = await supabase
-      .from('weekly_plan_sheets')
-      .select('*')
-      .order('week_start', { ascending: false })
-      .order('created_at', { ascending: true });
-  }
-  const assignsRes = await supabase.from('weekly_plan_assignments').select('*');
-
-  if (sheetsRes.error || assignsRes.error) {
-    const err = sheetsRes.error || assignsRes.error;
-    if (isSchemaMissingError(err)) {
-      return { sheets: null, assignments: null, schemaReady: false };
-    }
-    throw err;
-  }
-
-  return {
-    sheets: (sheetsRes.data || []).map(dbWeeklySheetToApp),
-    assignments: (assignsRes.data || []).map(dbWeeklyAssignmentToApp),
-    schemaReady: true,
-  };
-}
-
-export async function upsertWeeklyPlanSheetDb(sheet) {
-  if (!supabase || !sheet) return null;
-  const row = {
-    week_start: sheet.weekStart,
-    title: sheet.title,
-    group_id: sheet.groupId || null,
-    target_phase: sheet.targetPhase || 'SPP',
-    phase_note: sheet.phaseNote || '',
-    payload: sheet.payload,
-    updated_at: new Date().toISOString(),
-  };
-  if (isUuid(sheet.id)) {
-    row.id = sheet.id;
-  }
-  const { data, error } = await supabase
-    .from('weekly_plan_sheets')
-    .upsert(row, { onConflict: 'id' })
-    .select()
-    .single();
-  if (error) {
-    if (isSchemaMissingError(error)) return null;
-    throw error;
-  }
-  return dbWeeklySheetToApp(data);
-}
-
-export async function deleteWeeklyPlanSheetDb(sheetId) {
-  if (!supabase || !isUuid(sheetId)) return;
-  const { error } = await supabase.from('weekly_plan_sheets').delete().eq('id', sheetId);
-  if (error && !isSchemaMissingError(error)) throw error;
-}
-
-export async function syncSheetAssignmentsDb(weekStart, sheetId, athleteIds = []) {
-  if (!supabase || !isUuid(sheetId)) return;
-  const validIds = (athleteIds || []).filter((id) => isUuid(id));
-
-  // 1. 先刪除原本指派至此 sheetId 但已取消勾選的關聯
-  const { data: existingForSheet, error: selErr } = await supabase
-    .from('weekly_plan_assignments')
-    .select('athlete_id')
-    .eq('week_start', weekStart)
-    .eq('sheet_id', sheetId);
-  if (selErr) {
-    if (isSchemaMissingError(selErr)) return;
-    throw selErr;
-  }
-  const keepSet = new Set(validIds);
-  const toDelete = (existingForSheet || [])
-    .map((r) => r.athlete_id)
-    .filter((id) => !keepSet.has(id));
-
-  if (toDelete.length > 0) {
-    const { error: delErr } = await supabase
-      .from('weekly_plan_assignments')
-      .delete()
-      .eq('week_start', weekStart)
-      .eq('sheet_id', sheetId)
-      .in('athlete_id', toDelete);
-    if (delErr && !isSchemaMissingError(delErr)) throw delErr;
-  }
-
-  // 2. 以複合主鍵 (athlete_id, week_start) Upsert 新勾選對象（覆蓋他表自動生效）
-  if (validIds.length > 0) {
-    const now = new Date().toISOString();
-    const rows = validIds.map((athleteId) => ({
-      athlete_id: athleteId,
-      week_start: weekStart,
-      sheet_id: sheetId,
-      assigned_at: now,
-    }));
-    const { error: upErr } = await supabase
-      .from('weekly_plan_assignments')
-      .upsert(rows, { onConflict: 'athlete_id,week_start' });
-    if (upErr && !isSchemaMissingError(upErr)) throw upErr;
   }
 }

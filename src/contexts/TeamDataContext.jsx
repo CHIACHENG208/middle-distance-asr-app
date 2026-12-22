@@ -276,8 +276,13 @@ export function TeamDataProvider({ initialState, children }) {
     const timer = window.setTimeout(() => {
       const snapshot = pendingLocalSaveRef.current;
       pendingLocalSaveRef.current = null;
-      if (snapshot) saveAppState(snapshot);
-    }, 800);
+      if (!snapshot) return;
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => saveAppState(snapshot), { timeout: 2000 });
+      } else {
+        saveAppState(snapshot);
+      }
+    }, 1400);
     return () => window.clearTimeout(timer);
   }, [
     trainingGroups,
@@ -873,44 +878,83 @@ export function TeamDataProvider({ initialState, children }) {
     [refreshFromCloud]
   );
 
-  const value = {
-    trainingGroups,
-    hasGroupsSchema,
-    currentGroup,
-    athletes,
-    loginRoster,
-    activeConsentMap,
-    consentSchemaReady,
-    handleAthleteLifecycleChanged,
-    workouts,
-    selectedAthleteId: effectiveAthleteId,
-    setSelectedAthleteId,
-    currentAthlete,
-    currentMetrics,
-    fullPhysiology,
-    teamSnapshots,
-    weeklyPlan,
-    setWeeklyPlan,
-    weeklyHistory,
-    competitionResults,
-    handleAddCompetitionResult,
-    handleBatchImportCompetitionResults,
-    handleDeleteCompetitionResult,
-    pendingOfflineCount,
-    flushPendingOfflineMutations,
-    loadFullHistoryForAthlete,
-    handleAddManualTrainingLog,
-    handleDeleteTrainingLog,
-    ...undoApi,
-    ...trashApi,
-    ...weeklySheetsApi,
-    ...checkinsApi,
-    ...crudApi,
-    ...garminApi,
-    ...backupApi,
-    refreshFromCloud,
-    claimAthleteIdentity,
-  };
+  const value = useMemo(
+    () => ({
+      trainingGroups,
+      hasGroupsSchema,
+      currentGroup,
+      athletes,
+      loginRoster,
+      activeConsentMap,
+      consentSchemaReady,
+      handleAthleteLifecycleChanged,
+      workouts,
+      selectedAthleteId: effectiveAthleteId,
+      setSelectedAthleteId,
+      currentAthlete,
+      currentMetrics,
+      fullPhysiology,
+      teamSnapshots,
+      weeklyPlan,
+      setWeeklyPlan,
+      weeklyHistory,
+      competitionResults,
+      handleAddCompetitionResult,
+      handleBatchImportCompetitionResults,
+      handleDeleteCompetitionResult,
+      pendingOfflineCount,
+      flushPendingOfflineMutations,
+      loadFullHistoryForAthlete,
+      handleAddManualTrainingLog,
+      handleDeleteTrainingLog,
+      ...undoApi,
+      ...trashApi,
+      ...weeklySheetsApi,
+      ...checkinsApi,
+      ...crudApi,
+      ...garminApi,
+      ...backupApi,
+      refreshFromCloud,
+      claimAthleteIdentity,
+    }),
+    [
+      trainingGroups,
+      hasGroupsSchema,
+      currentGroup,
+      athletes,
+      loginRoster,
+      activeConsentMap,
+      consentSchemaReady,
+      handleAthleteLifecycleChanged,
+      workouts,
+      effectiveAthleteId,
+      currentAthlete,
+      currentMetrics,
+      fullPhysiology,
+      teamSnapshots,
+      weeklyPlan,
+      setWeeklyPlan,
+      weeklyHistory,
+      competitionResults,
+      handleAddCompetitionResult,
+      handleBatchImportCompetitionResults,
+      handleDeleteCompetitionResult,
+      pendingOfflineCount,
+      flushPendingOfflineMutations,
+      loadFullHistoryForAthlete,
+      handleAddManualTrainingLog,
+      handleDeleteTrainingLog,
+      undoApi,
+      trashApi,
+      weeklySheetsApi,
+      checkinsApi,
+      crudApi,
+      garminApi,
+      backupApi,
+      refreshFromCloud,
+      claimAthleteIdentity,
+    ]
+  );
 
   return <TeamDataContext.Provider value={value}>{children}</TeamDataContext.Provider>;
 }

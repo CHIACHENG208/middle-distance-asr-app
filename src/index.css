@@ -693,16 +693,15 @@ html.dark .ios-tabbar,
 .liquid-glass {
   /* 定位交給元件自己的 class（fixed / relative），這裡不寫 position，免得蓋掉 fixed */
   isolation: isolate;
-  background-color: rgb(var(--bg-surface) / 0.55);
-  -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
-  backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+  contain: layout style;
+  transform: translateZ(0);
+  background-color: rgb(var(--bg-surface) / 0.68);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
   border: 1px solid rgb(255 255 255 / 0.6);
   box-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.9),
-    inset 0 -1px 1px rgb(255 255 255 / 0.3),
-    inset 0 0 14px rgb(255 255 255 / 0.28),
-    0 12px 32px -10px rgb(0 0 0 / 0.28),
-    0 2px 6px rgb(0 0 0 / 0.08);
+    inset 0 1px 0.5px rgb(255 255 255 / 0.85),
+    0 8px 22px -8px rgb(0 0 0 / 0.22);
 }
 .liquid-glass::before {
   content: '';
@@ -713,27 +712,23 @@ html.dark .ios-tabbar,
   pointer-events: none;
   background: linear-gradient(
     135deg,
-    rgb(255 255 255 / 0.5) 0%,
-    rgb(255 255 255 / 0) 35%,
-    rgb(255 255 255 / 0) 65%,
-    rgb(255 255 255 / 0.2) 100%
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(255 255 255 / 0) 40%,
+    rgb(255 255 255 / 0.16) 100%
   );
 }
 html.dark .liquid-glass {
-  background-color: rgb(var(--bg-surface) / 0.5);
+  background-color: rgb(var(--bg-surface) / 0.62);
   border-color: rgb(255 255 255 / 0.16);
   box-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.3),
-    inset 0 -1px 1px rgb(255 255 255 / 0.06),
-    inset 0 0 14px rgb(255 255 255 / 0.05),
-    0 12px 32px -10px rgb(0 0 0 / 0.7);
+    inset 0 1px 0.5px rgb(255 255 255 / 0.28),
+    0 10px 24px -10px rgb(0 0 0 / 0.62);
 }
 html.dark .liquid-glass::before {
   background: linear-gradient(
     135deg,
     rgb(255 255 255 / 0.14) 0%,
-    rgb(255 255 255 / 0) 40%,
-    rgb(255 255 255 / 0) 70%,
+    rgb(255 255 255 / 0) 45%,
     rgb(255 255 255 / 0.06) 100%
   );
 }
@@ -746,11 +741,7 @@ html.dark .glass-lens {
   background-color: rgb(255 255 255 / 0.12);
   box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.25);
 }
-/* ---------- 液態玻璃的動態 ----------
- * 1. 鏡片滑動：換分頁時鏡片沿彈簧曲線滑過去（會稍微衝過頭再回來）
- * 2. 水滴變形：滑動途中先橫向拉長、再回彈成原形
- * 3. 按壓回饋：按下時按鈕縮一下，放開時彈回
- * 4. 整條膠囊：手指按住時微微放大；往下捲時縮小、標籤淡出，往上捲再展開 */
+/* ---------- 液態玻璃的動態（GPU 加速輕量化：保留水滴回彈感但切換更快更跟手） ---------- */
 .glass-lens-slider {
   position: absolute;
   left: 0;
@@ -758,32 +749,30 @@ html.dark .glass-lens {
   z-index: 0;
   border-radius: 9999px;
   pointer-events: none;
+  will-change: transform;
   transition:
-    transform 0.55s cubic-bezier(0.34, 1.4, 0.5, 1),
-    width 0.55s cubic-bezier(0.34, 1.4, 0.5, 1),
-    height 0.3s ease;
+    transform 0.24s cubic-bezier(0.25, 1.25, 0.5, 1),
+    width 0.22s ease-out;
 }
 .glass-lens-slider.is-moving {
-  animation: glass-droplet 0.55s cubic-bezier(0.3, 0.7, 0.4, 1);
+  animation: glass-droplet 0.26s cubic-bezier(0.3, 0.7, 0.4, 1);
 }
 @keyframes glass-droplet {
   0% { scale: 1 1; }
-  25% { scale: 1.18 0.86; }
-  55% { scale: 0.95 1.05; }
-  80% { scale: 1.02 0.99; }
+  35% { scale: 1.12 0.9; }
+  70% { scale: 0.97 1.03; }
   100% { scale: 1 1; }
 }
 .glass-item {
-  transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.6, 1), color 0.2s ease;
+  transition: transform 0.18s cubic-bezier(0.34, 1.4, 0.6, 1), color 0.15s ease;
 }
 .glass-item:active {
-  transform: scale(0.9);
-  transition-duration: 0.12s;
+  transform: scale(0.93);
+  transition-duration: 0.08s;
 }
 .glass-bar {
-  transition:
-    transform 0.45s cubic-bezier(0.34, 1.3, 0.6, 1),
-    box-shadow 0.3s ease;
+  will-change: transform;
+  transition: transform 0.24s cubic-bezier(0.25, 1.15, 0.5, 1);
   transform-origin: 50% 100%;
 }
 .glass-bar:active {

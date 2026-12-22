@@ -18,10 +18,20 @@ export default function useGlassLens(activeIndex) {
     const measure = () => {
       const target = el.querySelectorAll('[data-lens-item]')[activeIndex];
       if (!target) {
-        setBox(null);
+        setBox((prev) => (prev === null ? prev : null));
         return;
       }
-      setBox({ x: target.offsetLeft, y: target.offsetTop, w: target.offsetWidth, h: target.offsetHeight });
+      const next = {
+        x: target.offsetLeft,
+        y: target.offsetTop,
+        w: target.offsetWidth,
+        h: target.offsetHeight,
+      };
+      setBox((prev) =>
+        prev && prev.x === next.x && prev.y === next.y && prev.w === next.w && prev.h === next.h
+          ? prev
+          : next
+      );
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return undefined;
@@ -36,7 +46,7 @@ export default function useGlassLens(activeIndex) {
       return undefined;
     }
     setMoving(true);
-    const t = setTimeout(() => setMoving(false), 560);
+    const t = setTimeout(() => setMoving(false), 270);
     return () => clearTimeout(t);
   }, [activeIndex]);
 
@@ -44,7 +54,7 @@ export default function useGlassLens(activeIndex) {
     <span
       aria-hidden="true"
       className={`glass-lens glass-lens-slider${moving ? ' is-moving' : ''}`}
-      style={{ transform: `translate(${box.x}px, ${box.y}px)`, width: box.w, height: box.h }}
+      style={{ transform: `translate3d(${box.x}px, ${box.y}px, 0)`, width: box.w, height: box.h }}
     />
   ) : null;
 
