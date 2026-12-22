@@ -256,57 +256,53 @@ html[data-theme='mono'] .field-sheet {
   border-color: rgb(var(--bd-line));
 }
 
-/* ==================== 專業（日／夜）・黑金 ====================
- * 金牌感：主色是有金屬光澤的金（上亮下深的漸層），金色按鈕上配深色字（白字在金色上讀不清）。
- * 日＝象牙白內容＋黑色導覽欄；夜＝純黑底。完成墨綠、注意鏽紅。
- * 不用常見的靛藍、紫、電光藍。版面：直角、細格線底、窄體標題、等寬數字、平面分頁。 */
+/* ==================== 專業版（白金 pro ／ 黑金 pro-night） ====================
+ * 設計語言：Swiss Precision × Luxury Sports Performance（霧面建築暖金，零金屬反光漸層）
+ * - pro（專業・白金）：暖白瓷畫布 (#F4F1EA) ＋ 珠光白側欄 (#FAF8F4) ＋ 純白立體精工卡片 ＋ 霧面香檳金 (#C89628)
+ * - pro-night（專業・黑金）：曜石碳黑分層 (#0C0C0B → #151412) ＋ 微金石墨框線 ＋ 霧面琥珀金 (#D6A63A)
+ * - 版面架構：移除陽春方格紙與 0px 死直角，改採 6–12px 精密微倒角、雙層立體卡片陰影、頂端 2px 霧金冠線與霧面浮片分頁塢。 */
 html[data-theme='pro'] {
   --bg-sky: 62 90 112;          /* #3E5A70 鋼灰藍（收操） */
-  --bg-sky-tint: 226 232 237;   /* #E2E8ED */
-  --fg-sky: 62 90 112;          /* #3E5A70 */
+  --bg-sky-tint: 228 235 240;   /* #E4EBF0 */
+  --fg-sky: 54 80 100;          /* #365064 */
   --bg-grape: 94 107 31;        /* #5E6B1F 橄欖（肌力） */
-  --bg-grape-tint: 233 236 216; /* #E9ECD8 */
-  --fg-grape: 86 98 28;         /* #56621C */
+  --bg-grape-tint: 235 238 220; /* #EBEEDC */
+  --fg-grape: 82 94 26;         /* #525E1A */
 
-  --bg-paper: 244 243 239;      /* #F4F3EF 象牙白 */
-  --bg-surface: 255 255 255;    /* #FFFFFF */
-  --bg-subtle: 232 230 223;     /* #E8E6DF */
-  --bg-ink: 20 20 18;           /* #141412 */
-  --bg-track: 201 162 39;       /* #C9A227 金 */
-  --bg-track-dark: 176 138 26;  /* #B08A1A */
-  --bg-track-tint: 250 241 214; /* #FAF1D6 */
-  --bg-turf: 31 111 92;         /* #1F6F5C 墨綠 */
-  --bg-turf-tint: 225 238 232;  /* #E1EEE8 */
-  --bg-sand: 161 64 28;         /* #A1401C 鏽紅 */
-  --bg-sand-tint: 245 227 218;  /* #F5E3DA */
-  --c-split: 212 175 55;        /* #D4AF37 */
+  --bg-paper: 244 241 234;      /* #F4F1EA 暖白瓷底 */
+  --bg-surface: 255 255 255;    /* #FFFFFF 純白精工卡片 */
+  --bg-subtle: 234 229 218;     /* #EAE5DA 香檳暖灰次層 */
+  --bg-ink: 25 24 22;           /* #191816 曜石炭黑 */
+  --bg-track: 200 150 40;       /* #C89628 純粹霧面香檳暖金（無金屬光澤） */
+  --bg-track-dark: 176 129 29;  /* #B0811D 按壓深霧金 */
+  --bg-track-tint: 251 244 225; /* #FBF4E1 柔光香檳底 */
+  --bg-turf: 29 107 87;         /* #1D6B57 沉穩松墨綠 */
+  --bg-turf-tint: 228 241 236;  /* #E4F1EC */
+  --bg-sand: 158 62 28;         /* #9E3E1C 赤陶棕紅 */
+  --bg-sand-tint: 247 231 223;  /* #F7E7DF */
+  --c-split: 212 162 52;        /* #D4A234 */
 
-  --fg-ink: 17 17 16;           /* #111110 */
-  --fg-muted: 87 85 79;         /* #57554F */
-  --fg-track: 128 98 8;         /* #806208 深金（白底上的金色字） */
-  --fg-turf: 31 111 93;         /* #1F6F5D */
-  --fg-sand: 161 64 29;         /* #A1401D */
-  --fg-split: 128 98 9;         /* #806209 */
-  --fg-on-track: 26 20 6;       /* #1A1406 金色按鈕上的字 */
-  --gold-hi: 240 212 110;       /* 金屬光澤：亮部 */
-  --gold-lo: 168 132 22;        /* 金屬光澤：暗部 */
+  --fg-ink: 22 21 19;           /* #161513 極深暖墨 */
+  --fg-muted: 92 87 78;         /* #5C574E 岩灰次文字 */
+  --fg-track: 133 94 16;        /* #855E10 醇厚琥珀金字（不發綠、高對比） */
+  --fg-turf: 29 107 87;         /* #1D6B57 */
+  --fg-sand: 158 62 28;         /* #9E3E1C */
+  --fg-split: 133 94 16;        /* #855E10 */
+  --fg-on-track: 23 18 6;       /* #171206 霧金按鈕上的深墨字 */
 
-  --bd-line: 217 213 202;       /* #D9D5CA */
-  --bd-strong: 17 17 16;        /* #111110 */
+  --bd-line: 223 217 204;       /* #DFD9CC 香檳石材細線 */
+  --bd-strong: 158 118 32;      /* #9E7620 精工霧金強調框 */
 }
-/* 日版的導覽欄是黑底金字 */
+
+/* 白金版側邊欄：溫潤珠光白分層，與主畫布和純白卡片形成三階白金立體層次 */
 html[data-theme='pro'] .app-chrome {
-  --bg-paper: 17 17 16;
-  --bg-surface: 28 27 24;
-  --bg-subtle: 38 36 32;
-  --bg-track-tint: 46 38 16;
-  --fg-ink: 242 238 228;
-  --fg-muted: 168 162 150;
-  --fg-track: 230 195 92;
-  --bd-line: 53 50 43;
-  --bd-strong: 242 238 228;
-  color-scheme: dark;
+  --bg-paper: 250 248 244;      /* #FAF8F4 珠光白導覽底 */
+  --bg-surface: 255 255 255;    /* #FFFFFF */
+  --bg-subtle: 239 234 224;     /* #EFEAE0 */
+  --bg-track-tint: 251 243 219; /* #FBF3DB */
+  --bd-line: 223 217 204;
 }
+
 html[data-theme='pro-night'] {
   --bg-sky: 91 124 149;         /* #5B7C95 */
   --bg-sky-tint: 24 34 42;      /* #18222A */
@@ -315,79 +311,174 @@ html[data-theme='pro-night'] {
   --bg-grape-tint: 30 34 16;    /* #1E2210 */
   --fg-grape: 188 203 106;      /* #BCCB6A */
 
-  --bg-paper: 11 11 10;         /* #0B0B0A 純黑 */
-  --bg-surface: 21 20 18;       /* #151412 */
-  --bg-subtle: 33 31 27;        /* #211F1B */
-  --bg-ink: 42 39 34;           /* #2A2722 */
-  --bg-track: 212 175 55;       /* #D4AF37 金牌金 */
-  --bg-track-dark: 184 149 42;  /* #B8952A */
-  --bg-track-tint: 42 35 18;    /* #2A2312 */
+  --bg-paper: 12 12 11;         /* #0C0C0B 深邃曜石底 */
+  --bg-surface: 21 20 18;       /* #151412 石墨碳黑卡面 */
+  --bg-subtle: 32 30 26;        /* #201E1A 暖碳次層 */
+  --bg-ink: 38 35 30;           /* #26231E 深碳金標頭 */
+  --bg-track: 214 166 58;       /* #D6A63A 溫潤霧面琥珀金（無金屬光澤） */
+  --bg-track-dark: 188 143 41;  /* #BC8F29 按壓深霧金 */
+  --bg-track-tint: 39 32 17;    /* #272011 黑金柔光底 */
   --bg-turf: 29 107 88;         /* #1D6B58 */
   --bg-turf-tint: 16 36 30;     /* #10241E */
   --bg-sand: 156 61 26;         /* #9C3D1A */
   --bg-sand-tint: 42 23 16;     /* #2A1710 */
-  --c-split: 243 215 116;       /* #F3D774 */
+  --c-split: 236 201 104;       /* #ECC968 */
 
-  --fg-ink: 242 238 228;        /* #F2EEE4 */
-  --fg-muted: 168 162 150;      /* #A8A296 */
-  --fg-track: 230 195 92;       /* #E6C35C */
+  --fg-ink: 244 240 230;        /* #F4F0E6 溫潤象牙白字 */
+  --fg-muted: 168 161 148;      /* #A8A194 暖銀灰次文字 */
+  --fg-track: 230 188 90;       /* #E6BC5A 霧面香檳金字 */
   --fg-turf: 91 196 166;        /* #5BC4A6 */
   --fg-sand: 240 138 93;        /* #F08A5D */
-  --fg-split: 243 215 117;      /* #F3D775 */
-  --fg-on-track: 26 20 6;       /* #1A1406 */
-  --gold-hi: 247 224 138;
-  --gold-lo: 176 141 37;
+  --fg-split: 236 201 104;      /* #ECC968 */
+  --fg-on-track: 23 18 6;       /* #171206 霧金按鈕上的深曜石字 */
 
-  --bd-line: 53 50 43;          /* #35322B */
-  --bd-strong: 242 238 228;     /* #F2EEE4 */
+  --bd-line: 45 42 36;          /* #2D2A24 石墨細線 */
+  --bd-strong: 200 155 50;      /* #C89B32 黑金強調線 */
   color-scheme: dark;
 }
-/* 金牌光澤：實心金色的地方加上亮下暗的金屬漸層，字改深色 */
+
+html[data-theme='pro-night'] .app-chrome {
+  --bg-paper: 15 14 12;         /* #0F0E0C 曜石側欄底 */
+  --bg-surface: 24 22 19;       /* #181613 */
+  --bg-subtle: 35 32 27;        /* #23201B */
+}
+
+/* 純粹霧面暖金按鈕與選中項：完全不使用金屬反光漸層，改用俐落微收邊與深墨高對比文字 */
 html[data-theme='pro'] body .bg-track,
 html[data-theme='pro-night'] body .bg-track {
-  background-image: linear-gradient(180deg, rgb(var(--gold-hi)) 0%, rgb(var(--bg-track)) 48%, rgb(var(--gold-lo)) 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(0 0 0 / 0.18);
+  background-image: none;
+  box-shadow: 0 1px 2px rgb(23 18 6 / 0.14);
 }
 html[data-theme='pro'] body .bg-track.text-white,
 html[data-theme='pro'] body .bg-track .text-white,
+html[data-theme='pro'] body .bg-track .text-white\/80,
+html[data-theme='pro'] body .bg-track .text-white\/85,
+html[data-theme='pro'] body .bg-track .text-white\/70,
 html[data-theme='pro-night'] body .bg-track.text-white,
 html[data-theme='pro-night'] body .bg-track .text-white,
+html[data-theme='pro-night'] body .bg-track .text-white\/80,
+html[data-theme='pro-night'] body .bg-track .text-white\/85,
+html[data-theme='pro-night'] body .bg-track .text-white\/70,
+html[data-theme='pro'] body .hover\:bg-track:hover,
+html[data-theme='pro-night'] body .hover\:bg-track:hover,
 html[data-theme='pro'] body .hover\:bg-track-dark.text-white,
 html[data-theme='pro-night'] body .hover\:bg-track-dark.text-white {
   color: rgb(var(--fg-on-track));
+}
+/* 霧金導覽列裡若有反白數字徽章，轉為曜石深底配香檳金字 */
+html[data-theme='pro'] body .bg-track .bg-white.text-track,
+html[data-theme='pro-night'] body .bg-track .bg-white.text-track {
+  background-color: #171206;
+  color: #f3d77e;
 }
 html[data-theme='pro'] body .bg-track[disabled],
 html[data-theme='pro-night'] body .bg-track[disabled],
 html[data-theme='pro'] body .bg-track:disabled,
 html[data-theme='pro-night'] body .bg-track:disabled {
-  background-image: none;
   box-shadow: none;
+  opacity: 0.55;
 }
 
-/* 兩版共用的版面規則 */
+/* ==================== 專業版精工版面架構（Architectural Pro Layout） ==================== */
 html[data-theme='pro'],
 html[data-theme='pro-night'] {
-  --r-xs: 0px;
-  --r-sm: 0px;
-  --r-md: 0px;
-  --r-lg: 0px;
-  --r-card: 0px;
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-card: 12px;
 }
-html[data-theme='pro'] body,
+
+/* 移除陽春方格紙，改用乾淨霧面空間底層與頂部極淡暖金環境柔光 */
+html[data-theme='pro'] body {
+  background-image: radial-gradient(110% 240px at 50% -60px, rgb(200 150 40 / 0.06), transparent 72%);
+  background-repeat: no-repeat;
+}
+html[data-theme='pro-night'] body {
+  background-image: radial-gradient(110% 260px at 50% -70px, rgb(214 166 58 / 0.08), transparent 72%);
+  background-repeat: no-repeat;
+}
 html[data-theme='pro'] main,
-html[data-theme='pro-night'] body,
 html[data-theme='pro-night'] main {
-  /* 製圖紙細格線：24px 一格 */
-  background-image:
-    linear-gradient(rgb(var(--bd-line) / 0.45) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--bd-line) / 0.45) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image: none;
 }
-html[data-theme='pro'] .field-sheet,
+
+/* 側邊欄頂端開啟 2px 實心霧面金冠線（俐落精品識別，無紅白格紋） */
+html[data-theme='pro'] .track-lane-bar,
+html[data-theme='pro-night'] .track-lane-bar {
+  display: block;
+  height: 2px;
+  background: rgb(var(--bg-track));
+}
+
+/* 精工卡片（.field-sheet）：雙層柔和建築陰影＋微金石材細框＋頂緣細微切光 */
+html[data-theme='pro'] .field-sheet {
+  background-color: rgb(var(--bg-surface));
+  border: 1px solid rgb(223 217 204 / 0.95);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(22 21 19 / 0.04),
+    0 10px 26px -12px rgb(22 21 19 / 0.08);
+}
 html[data-theme='pro-night'] .field-sheet {
-  border-color: rgb(var(--bd-line));
-  box-shadow: none;
+  background-color: rgb(var(--bg-surface));
+  border: 1px solid rgb(214 166 58 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 248 230 / 0.045),
+    0 2px 6px rgb(0 0 0 / 0.36),
+    0 14px 32px -14px rgb(0 0 0 / 0.72);
 }
+
+/* 主內容首張標題卡／頁首卡帶一道細緻霧金頂線，拉出儀表板視覺重心 */
+html[data-theme='pro'] main > div > header.field-sheet,
+html[data-theme='pro'] main > div > section.field-sheet:first-child,
+html[data-theme='pro-night'] main > div > header.field-sheet,
+html[data-theme='pro-night'] main > div > section.field-sheet:first-child {
+  border-top: 2px solid rgb(var(--bg-track) / 0.78);
+}
+
+/* 側邊欄選中選手列與霧金淡底區塊：左側 3px 實心霧金指標線，層次分明不刺眼 */
+html[data-theme='pro'] .app-chrome .bg-track-tint,
+html[data-theme='pro-night'] .app-chrome .bg-track-tint {
+  box-shadow: inset 3px 0 0 rgb(var(--bg-track));
+  border-color: rgb(var(--bg-track) / 0.28);
+}
+
+/* 側欄主選單選中項：柔和微立體霧金塊配細緻描邊 */
+html[data-theme='pro'] .app-chrome nav a[aria-current='page'] {
+  box-shadow:
+    0 2px 8px -2px rgb(200 150 40 / 0.32),
+    inset 0 0 0 1px rgb(158 118 32 / 0.35);
+}
+html[data-theme='pro-night'] .app-chrome nav a[aria-current='page'] {
+  box-shadow:
+    0 4px 12px -3px rgb(0 0 0 / 0.55),
+    inset 0 0 0 1px rgb(255 240 195 / 0.22);
+}
+
+/* 表格表頭與資料列精修 */
+html[data-theme='pro'] thead,
+html[data-theme='pro-night'] thead {
+  border-bottom: 1px solid rgb(var(--bd-line));
+}
+html[data-theme='pro'] thead th,
+html[data-theme='pro-night'] thead th {
+  letter-spacing: 0.04em;
+}
+
+/* 表單輸入框與選單：霧金柔光聚焦環，取代生硬方框 */
+html[data-theme='pro'] input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+html[data-theme='pro'] select:focus,
+html[data-theme='pro'] textarea:focus,
+html[data-theme='pro-night'] input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+html[data-theme='pro-night'] select:focus,
+html[data-theme='pro-night'] textarea:focus {
+  outline: none;
+  border-color: rgb(var(--bg-track));
+  box-shadow: 0 0 0 3px rgb(var(--bg-track) / 0.18);
+}
+
+/* 字體排印：現代精品黑體標題＋嚴格等寬計時數字 */
 html[data-theme='pro'] .font-mono,
 html[data-theme='pro'] .tabular-nums,
 html[data-theme='pro-night'] .font-mono,
@@ -400,33 +491,50 @@ html[data-theme='pro'] .font-editorial-title,
 html[data-theme='pro-night'] h1,
 html[data-theme='pro-night'] h2,
 html[data-theme='pro-night'] .font-editorial-title {
-  font-family: 'Barlow Condensed', 'Noto Sans TC', 'PingFang TC', sans-serif;
-  letter-spacing: 0.01em;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif;
+  letter-spacing: -0.015em;
 }
-/* 膠囊、圓鈕也一律變直角 */
-html[data-theme='pro'] .rounded-full,
-html[data-theme='pro-night'] .rounded-full {
-  border-radius: 2px;
+
+/* 霧面精工分頁塢（Pro Matte Segmented Dock）：立體凹槽底座＋浮起金邊分頁片 */
+html[data-theme='pro'] body .liquid-glass {
+  background-color: rgb(234 229 218 / 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(208 200 184 / 0.95);
+  box-shadow:
+    inset 0 1px 2px rgb(22 21 19 / 0.06),
+    0 6px 18px -8px rgb(22 21 19 / 0.1);
+  border-radius: 10px;
 }
-/* 不用玻璃：實心底、細線框、選中那格底下一條強調色線 */
-html[data-theme='pro'] body .liquid-glass,
 html[data-theme='pro-night'] body .liquid-glass {
-  background-color: rgb(var(--bg-surface));
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  border: 1px solid rgb(var(--bd-strong) / 0.85);
-  box-shadow: none;
-  border-radius: 0;
+  background-color: rgb(26 24 21 / 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(214 166 58 / 0.22);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.45),
+    0 10px 24px -10px rgb(0 0 0 / 0.72);
+  border-radius: 10px;
 }
 html[data-theme='pro'] body .liquid-glass::before,
 html[data-theme='pro-night'] body .liquid-glass::before {
   display: none;
 }
-html[data-theme='pro'] body .glass-lens,
+html[data-theme='pro'] body .glass-lens {
+  background-color: #ffffff;
+  border: 1px solid rgb(200 150 40 / 0.42);
+  box-shadow:
+    0 1px 3px rgb(22 21 19 / 0.08),
+    inset 0 -2px 0 rgb(var(--bg-track));
+  border-radius: 7px;
+}
 html[data-theme='pro-night'] body .glass-lens {
-  background-color: rgb(var(--bg-track-tint));
-  box-shadow: inset 0 -3px 0 rgb(var(--bg-track));
-  border-radius: 0;
+  background-color: #241f16;
+  border: 1px solid rgb(214 166 58 / 0.45);
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.5),
+    inset 0 -2px 0 rgb(var(--bg-track));
+  border-radius: 7px;
 }
 html[data-theme='pro'] body .glass-lens-slider.is-moving,
 html[data-theme='pro-night'] body .glass-lens-slider.is-moving {
@@ -434,8 +542,13 @@ html[data-theme='pro-night'] body .glass-lens-slider.is-moving {
 }
 html[data-theme='pro'] body .glass-lens-slider,
 html[data-theme='pro-night'] body .glass-lens-slider {
-  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
-  transition-duration: 0.25s;
+  border-radius: 7px;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-duration: 0.22s;
+}
+html[data-theme='pro'] body .liquid-glass .glass-item,
+html[data-theme='pro-night'] body .liquid-glass .glass-item {
+  border-radius: 7px;
 }
 
 /* ==================== 動態字體預設（三套高級字體組合） ==================== */
@@ -619,6 +732,12 @@ html[data-font-scale='xl'] {
 html.dark .bg-split.text-ink,
 [data-theme='stadium'] .bg-split.text-ink {
   color: #121211;
+}
+
+/* 深墨底徽章 (bg-ink) 搭配 text-split 時，一律使用亮琥珀／香檳金 (--c-split)，避免淺色主題下暗金配黑底失真 */
+.bg-ink.text-split,
+.bg-ink .text-split {
+  color: rgb(var(--c-split));
 }
 
 /* 向下相容少量殘留 slate class 在暗色與體育場模式下的可讀性 */

@@ -52,7 +52,7 @@ export default function ThemePicker({ placement = 'down', align = 'right', class
         <div
           role="menu"
           aria-label="選擇配色主題"
-          className={`absolute ${posCls} z-[85] w-64 rounded-xs border-2 border-ink bg-surface p-2 text-xs text-ink shadow-xl`}
+          className={`absolute ${posCls} z-[85] max-h-[76vh] w-72 overflow-y-auto rounded-xs border border-line bg-surface p-2 text-xs text-ink shadow-xl`}
         >
           <div className="mb-1.5 flex items-center justify-between border-b border-line px-1.5 pb-1.5">
             <span className="font-extrabold text-ink">介面配色主題</span>

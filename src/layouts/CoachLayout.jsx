@@ -59,7 +59,7 @@ export default function CoachLayout() {
   return (
     <div className="flex h-[100dvh] w-full overflow-hidden bg-paper text-ink">
       <aside
-        className={`no-print hidden shrink-0 border-r border-white/10 transition-all duration-150 lg:block ${sidebarWidthCls}`}
+        className={`no-print hidden shrink-0 border-r border-line transition-all duration-150 lg:block ${sidebarWidthCls}`}
       >
         <CoachSidebar />
       </aside>
@@ -67,7 +67,7 @@ export default function CoachLayout() {
       {mobileMenuOpen && (
         <div className="no-print fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-ink/60" onClick={closeMenu} />
-          <aside className="relative z-10 h-full w-64 max-w-[82vw] border-r border-white/10">
+          <aside className="relative z-10 h-full w-64 max-w-[82vw] border-r border-line">
             <CoachSidebar forceExpanded onNavigate={closeMenu} />
           </aside>
         </div>
