@@ -93,6 +93,22 @@ export default function AthleteBasicFields({
           </select>
         </div>
 
+        {groupId === 'jumps' && (
+          <div className="w-full sm:w-1/2">
+            <label htmlFor="athlete-takeoff-foot" className="block text-xs font-semibold text-muted mb-1">起跳腳（課表的正反腳會換成選手自己的左右腳）</label>
+            <select
+              id="athlete-takeoff-foot"
+              value={specialtyMetrics.takeoffFoot || ''}
+              onChange={(e) => setSpecialtyMetrics((prev) => ({ ...prev, takeoffFoot: e.target.value }))}
+              className="w-full h-10 px-2.5 rounded-xs border border-line bg-surface text-ink text-xs font-bold outline-none"
+            >
+              <option value="">還沒填（會先看跳高步點存的）</option>
+              <option value="left">左腳</option>
+              <option value="right">右腳</option>
+            </select>
+          </div>
+        )}
+
         {discipline.benchmarkFields.length > 0 && (
           <div className="p-3.5 rounded-xs bg-sand-tint border border-sand/35 space-y-2.5">
             <div className="text-xs font-extrabold text-sand">

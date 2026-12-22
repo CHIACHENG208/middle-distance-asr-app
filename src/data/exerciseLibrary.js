@@ -1,3 +1,5 @@
+import { parseFootText } from '../engine/core/footPattern';
+
 /**
  * 動作庫：每個動作都是獨立的一項訓練，可以單獨使用，也可以自由組合。
  * 劑量是起始值，教練可在課表裡改。主要由隊上原有的 J01–J16 課表拆出，跳高、跳遠與足踝動作依訓練文獻補齊。
@@ -27,8 +29,8 @@ const TYPE_OF = Object.fromEntries(EXERCISE_PATTERNS.map((p) => [p.id, p.type]))
 const S = (id, name, pattern, sets, reps, measure, pct, ref, restSec, cue = '', level = 1) =>
   ({ id, name, pattern, sets, reps, measure, pct, ref, restSec, cue, level });
 // 跳躍：wf 為衝擊加權（1 低、2 中、3 高）
-const P = (id, name, pattern, sets, value, unit, wf, restSec, cue = '', level = 1) =>
-  ({ id, name, pattern, sets, reps: value, unit, wf, restSec, cue, level });
+const P = (id, name, pattern, sets, value, unit, wf, restSec, cue = '', level = 1, foot = '') =>
+  ({ id, name, pattern, sets, reps: value, unit, wf, restSec, cue, level, ...(foot ? { footPattern: parseFootText(foot).pattern } : {}) });
 const C = (id, name, sets, reps, equip = '地墊', cue = '') => ({ id, name, pattern: 'core', sets, reps, equip, cue, level: 1 });
 const T = (id, name, pattern, sets, reps, unit, cue = '', approach = '') => ({ id, name, pattern, sets, reps, unit, cue, approach, level: 1 });
 // 負重移動：重量用公斤或體重百分比，量可以是公尺
@@ -93,8 +95,8 @@ const RAW = [
   P('double-broad', '立定兩次跳', 'jump', 3, 6, 'reps', 2, 120), P('split-jump', '分腿蹲跳', 'jump', 3, 8, 'reps', 2, 120),
   P('tuck-jump', '抱膝跳', 'jump', 3, 6, 'reps', 2, 120), P('seated-jump', '坐姿立定跳', 'jump', 3, 5, 'reps', 2, 120),
   P('kneel-jump', '跪姿提髖跳', 'jump', 3, 5, 'reps', 2, 120), P('hurdle-hop', '連續跳欄架', 'jump', 4, 6, 'reps', 2.5, 150, '欄架高度以彈得起來為準', 2),
-  P('single-hurdle', '單腳跳小欄架', 'jump', 3, 6, 'reps', 2.5, 150, '', 2), P('bound', '跨步跳', 'jump', 4, 8, 'reps', 2.5, 150, '腳往下往後扒', 2),
-  P('skip-jump', '墊步跳', 'jump', 4, 8, 'reps', 1.5, 90), P('five-bound', '立定五步跳', 'jump', 4, 5, 'reps', 2.5, 180, '', 2),
+  P('single-hurdle', '單腳跳小欄架', 'jump', 3, 6, 'reps', 2.5, 150, '', 2), P('bound', '跨步跳', 'jump', 4, 8, 'reps', 2.5, 150, '腳往下往後扒', 2, '左右'),
+  P('skip-jump', '墊步跳', 'jump', 4, 8, 'reps', 1.5, 90, '', 1, '左墊左右墊右'), P('five-bound', '立定五步跳', 'jump', 4, 5, 'reps', 2.5, 180, '', 2, '站左右左右雙'),
   P('drop-jump', '下落跳（20–30cm）', 'jump', 3, 5, 'reps', 3, 180, '一般跳躍都跳得穩了再做', 3),
   P('low-box', '低箱彈跳（15–20cm）', 'jump', 2, 5, 'reps', 2.5, 120, '落地就彈，膝蓋只彎一點', 2),
 
@@ -155,7 +157,7 @@ export function toItem(ex, over = {}) {
     };
   }
   if (x.type === 'circuit') return { id: uid('ci'), exerciseId: x.id, name: x.name, sets: x.sets, repsText: String(x.reps), equip: x.equip || '' };
-  if (x.type === 'plyo') return { id: uid('pl'), exerciseId: x.id, name: x.name, sets: x.sets, value: x.reps, unit: x.unit, wf: x.wf, restSec: x.restSec, equip: '', cue: x.cue || '' };
+  if (x.type === 'plyo') return { id: uid('pl'), exerciseId: x.id, name: x.name, sets: x.sets, value: x.reps, unit: x.unit, wf: x.wf, restSec: x.restSec, equip: '', cue: x.cue || '', ...(x.footPattern ? { footPattern: x.footPattern } : {}) };
   return { id: uid('tc'), exerciseId: x.id, name: x.name, sets: x.sets, reps: x.reps, unit: x.unit, approachSteps: x.approach || '', maleSpec: '', femaleSpec: '', cue: x.cue || '' };
 }
 
