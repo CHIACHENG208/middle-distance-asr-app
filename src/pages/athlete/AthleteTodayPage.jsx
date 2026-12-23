@@ -13,6 +13,8 @@ import PreCheckCard from '../../components/athlete/PreCheckCard';
 import CheckinFeedbackCard from '../../components/athlete/CheckinFeedbackCard';
 import RaceSoonCard from '../../features/race-day/athlete/RaceSoonCard';
 import { myDay } from '../../features/race-day/athlete/raceTodayModel';
+import { addWin } from '../../features/race-mind/mindModel';
+import useMind from '../../features/race-mind/useMind';
 import useMyMeet from '../../features/race-day/athlete/useMyMeet';
 import AthletePinModal from '../../components/modals/AthletePinModal';
 import {
@@ -56,7 +58,9 @@ export default function AthleteTodayPage() {
     handleSetAthletePin,
     toggleSessionCompleted,
     isSessionCompleted,
+    session,
   } = useApp();
+  const [mind, setMind] = useMind(currentAthlete?.id);
 
   const navigate = useNavigate();
   const [pinBannerDismissed, setPinBannerDismissed] = useState(() => pinSnoozed());
@@ -134,6 +138,7 @@ export default function AthleteTodayPage() {
           dailyAction={fullPhysiology?.dailyAction}
           trainingLog={currentAthlete?.trainingLog}
           hadPain={Boolean(location.state?.hadPain)}
+          onWin={session?.role === 'coach' ? null : (text) => setMind((prev) => addWin(prev, text, todayIso))}
           onClose={() => setFeedbackOpen(false)}
         />
       )}
@@ -175,6 +180,8 @@ export default function AthleteTodayPage() {
           <div className="[&>section]:shadow-none">{workoutCard}</div>
         </details>
       ) : workoutCard}
+
+      {!awayToday && mind.cue && <p className="field-sheet px-4 py-3 text-base text-ink"><span className="text-sm text-muted">練的時候對自己說　</span><strong>{mind.cue}</strong></p>}
 
       {hasTechMarks && (
         <section className="field-sheet overflow-hidden text-sm num-precision">

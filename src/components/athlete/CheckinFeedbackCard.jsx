@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { addDaysToDateKey, todayTaipei } from '../../utils/taipeiDate';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
@@ -17,8 +18,16 @@ export function countWeekCheckins(trainingLog = [], today = todayTaipei()) {
 
 // G1：送出回報後立刻讓選手看到「回報換到了什麼」——今天的建議、教練會怎麼用、本週累積。
 // 刻意不做「連續天數」：生病或考試中斷時會被歸零，反而讓人放棄。
-export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain, onClose }) {
+export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain, onWin = null, onClose }) {
   const weekCount = countWeekCheckins(trainingLog);
+  const [win, setWin] = useState('');
+  const [kept, setKept] = useState(false);
+  const keep = (e) => {
+    e.preventDefault();
+    if (!win.trim()) return;
+    onWin(win);
+    setKept(true);
+  };
   const usedFor =
     dailyAction?.action === 'refer' || dailyAction?.action === 'modify' || hadPain
       ? '教練和防護員會看到，今天的課表會換別的練法。'
@@ -44,6 +53,12 @@ export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain,
           <X className="mx-auto h-4 w-4" />
         </button>
       </div>
+      {onWin && (kept ? <p className="mt-3 text-sm font-bold text-ink">記下來了，在「比賽日」的「做到過的」。</p> : (
+        <form onSubmit={keep} className="mt-3 flex gap-2">
+          <input aria-label="今天做到的一件事" value={win} maxLength={40} onChange={(e) => setWin(e.target.value)} placeholder="今天做到的一件事" className="h-11 min-w-0 flex-1 rounded-xs border border-line bg-surface px-3 text-base text-ink outline-none focus:border-track placeholder:text-muted" />
+          <button type="submit" disabled={!win.trim()} className="h-11 shrink-0 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink disabled:opacity-40">記下來</button>
+        </form>
+      ))}
     </div>
   );
 }

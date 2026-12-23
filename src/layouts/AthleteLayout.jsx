@@ -81,7 +81,7 @@ export default function AthleteLayout() {
             <select
               value={currentAthlete?.id || ''}
               onChange={(e) => setSelectedAthleteId(e.target.value)}
-              className="h-10 px-2 rounded-xs bg-ink border border-white/25 text-white text-xs font-bold outline-none max-w-[230px]"
+              className="h-10 px-2 rounded-xs bg-surface border border-line text-ink text-xs font-bold outline-none max-w-[230px]"
             >
               {(trainingGroups || []).map((grp) => {
                 const members = athletes.filter((a) => (a.groupId || 'distance') === grp.id);

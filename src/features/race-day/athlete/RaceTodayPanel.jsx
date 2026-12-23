@@ -17,7 +17,7 @@ function readDone(key) {
 }
 
 /** 比賽當天：最大的字是下一件事和還有多久，下面是今天的順序 */
-export default function RaceTodayPanel({ title, steps, cue, storageKey, onRecord }) {
+export default function RaceTodayPanel({ title, steps, storageKey, onRecord }) {
   const [now, setNow] = useState(taipeiMinutes);
   const [done, setDone] = useState(() => readDone(storageKey));
   useEffect(() => setDone(readDone(storageKey)), [storageKey]);
@@ -61,8 +61,6 @@ export default function RaceTodayPanel({ title, steps, cue, storageKey, onRecord
       ) : next && next.kind !== 'race' && (
         <button type="button" onClick={() => toggle(next.id)} className="flex h-14 w-full items-center justify-center gap-2 rounded-md bg-track text-base font-bold text-white"><Check className="h-5 w-5" />做完了</button>
       )}
-
-      {cue && <p className="rounded-md border border-line bg-surface px-4 py-3 text-base font-bold text-ink">{cue}</p>}
 
       <ol className="field-sheet divide-y divide-line" aria-label="今天的順序">
         {steps.map((s) => {

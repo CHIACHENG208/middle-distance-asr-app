@@ -10,7 +10,6 @@ import {
 } from '../../features/team-bests/teamBestsModel';
 import {
   nextMeetOf,
-  racePhaseOf,
   seasonSchedule,
   weekdayOf,
 } from '../../features/race-day/raceCountdown';
@@ -73,7 +72,7 @@ describe('v5.8 全隊最佳成績', () => {
   });
 });
 
-describe('v5.8 比賽日倒數與階段', () => {
+describe('v5.8 比賽日倒數', () => {
   const comps = [
     { id: 'past', name: '過去賽', date: '2026-12-01', priority: 'B' },
     { id: 'b1', name: '春季盃', date: '2027-02-17', priority: 'B' },
@@ -87,13 +86,6 @@ describe('v5.8 比賽日倒數與階段', () => {
     expect(seasonSchedule(comps, '2026-12-18')).toHaveLength(3);
   });
 
-  it('依天數回傳正確賽前階段', () => {
-    expect(racePhaseOf(0, 'A').id).toBe('race');
-    expect(racePhaseOf(1, 'B').id).toBe('eve');
-    expect(racePhaseOf(10, 'A').id).toBe('taper');
-    expect(racePhaseOf(20, 'B').id).toBe('sharpen');
-    expect(racePhaseOf(60, 'A').id).toBe('build');
-  });
 });
 
 describe('v5.8 選手課表一定看得到趟數、秒數、休息', () => {
