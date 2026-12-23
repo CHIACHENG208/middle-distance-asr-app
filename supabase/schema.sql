@@ -170,23 +170,4 @@ DROP POLICY IF EXISTS "更新非帳密設定" ON app_config;
 CREATE POLICY "更新非帳密設定" ON app_config
   FOR ALL TO anon, authenticated USING (key <> 'coach_auth') WITH CHECK (key <> 'coach_auth');
 
--- 8. 匯入明德國中 5 位現役選手真實數據（以 3000m 為 MAS 校準基準，MSS 標記待補測，防重複匯入）
-INSERT INTO athletes (
-  name, grade, sex, age, main_event,
-  mas_method, mas_value, mss_method, mss_value, mss_status,
-  pb_800m, pb_1500m, pb_3000m, pb_2000msc,
-  target_800_sec, target_1500_sec, vdot_ref, notes
-)
-SELECT * FROM (VALUES
-  ('黃子橙', '國二', 'male',   14, '1500m', '3000m', 679.04, '30m_fly', 3.80, 'estimated', '2:40.15', '4:50',    '11:19.04', '-',       155.0, 285.0, 53.0, '1500m 表現優異，耐力優於爆發力。'),
-  ('何子浩', '國二', 'male',   14, '1500m', '3000m', 714.21, '30m_fly', 3.80, 'estimated', '-',       '4:50',    '11:54.21', '7:24.80', 152.0, 285.0, 56.0, '具備極佳的障礙跑潛力，1500m 是全隊最快。'),
-  ('黃奕睿', '國二', 'male',   14, '1500m', '3000m', 706.76, '30m_fly', 3.80, 'estimated', '-',       '5:08',    '11:46.76', '-',       158.0, 300.0, 53.0, '有氧基礎穩健，3000m 與 1500m 節奏穩定。'),
-  ('蔡幸研', '國二', 'female', 14, '1500m', '3000m', 721.54, '30m_fly', 4.20, 'estimated', '-',       '5:30.36', '12:01.54', '-',       168.0, 320.0, 46.0, '速度與耐力均衡，是典型的長跑型選手。'),
-  ('顏宇婕', '國一', 'female', 13, '1500m', '3000m', 736.65, '30m_fly', 4.20, 'estimated', '2:38',    '5:40',    '12:16.65', '-',       156.0, 330.0, 50.0, '作為國一新生，有氧基礎深厚，具長期發展潛力。')
-) AS seed(
-  name, grade, sex, age, main_event,
-  mas_method, mas_value, mss_method, mss_value, mss_status,
-  pb_800m, pb_1500m, pb_3000m, pb_2000msc,
-  target_800_sec, target_1500_sec, vdot_ref, notes
-)
-WHERE NOT EXISTS (SELECT 1 FROM athletes a WHERE a.name = seed.name);
+-- 8. 選手資料不放在程式碼裡，建好資料庫後從教練端新增或匯入

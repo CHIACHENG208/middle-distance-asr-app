@@ -65,15 +65,20 @@ export default function LoginPage() {
   );
 
   const rosterList = Array.isArray(loginRoster) ? loginRoster : [];
+  // 登入前讀不到教練自己加的組別，這些人先歸在「其他」，才篩得到
+  const inOther = (a) => !groupMap.has(a.groupId || 'distance');
+  const hasOther = rosterList.some(inOther);
 
   const visibleAthletes = useMemo(() => {
     const q = claimSearch.trim().toLowerCase();
     return rosterList.filter((a) => {
-      if (claimGroupFilter !== 'all' && (a.groupId || 'distance') !== claimGroupFilter) return false;
+      if (claimGroupFilter === 'other') {
+        if (groupMap.has(a.groupId || 'distance')) return false;
+      } else if (claimGroupFilter !== 'all' && (a.groupId || 'distance') !== claimGroupFilter) return false;
       if (!q) return true;
       return String(a.maskedName || a.name || '').toLowerCase().includes(q);
     });
-  }, [rosterList, claimGroupFilter, claimSearch]);
+  }, [rosterList, groupMap, claimGroupFilter, claimSearch]);
 
   const registerGroupEvents = useMemo(() => {
     const grp = groupMap.get(newAth.groupId) || trainingGroups[0];
@@ -241,19 +246,20 @@ export default function LoginPage() {
                   <select aria-label="組別" value={claimGroupFilter} onChange={(e) => setClaimGroupFilter(e.target.value)} className="h-11 rounded-xs border border-line bg-surface px-2 text-sm font-bold text-ink">
                     <option value="all">全部組別</option>
                     {trainingGroups.map((g) => <option key={g.id} value={g.id}>{g.short_name}</option>)}
+                    {hasOther && <option value="other">其他</option>}
                   </select>
                   <button type="button" aria-label="重新讀取名單" disabled={cloudSyncing} onClick={() => refreshFromCloud({ silent: false })} className="flex h-11 w-9 shrink-0 items-center justify-center text-muted"><RefreshCw className={`h-4 w-4 ${cloudSyncing ? 'animate-spin' : ''}`} /></button>
                 </div>
 
                 {visibleAthletes.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-muted">{rosterList.length ? '找不到，換個字試試。' : '讀取名單中…'}</p>
+                  <p className="py-6 text-center text-sm text-muted">{rosterList.length ? '找不到，換個字試試。' : ['loading', 'connected'].includes(cloudStatus) ? '讀取名單中…' : '讀不到名單，按右上角重新讀取。'}</p>
                 ) : (
                   <ul className="grid max-h-[50dvh] grid-cols-2 gap-2 overflow-y-auto">
                     {visibleAthletes.map((a) => (
                       <li key={a.id}>
                         <button type="button" onClick={() => handleSelectAthlete(a)} className="flex min-h-14 w-full items-center justify-between gap-2 rounded-xs border border-line bg-surface px-3 text-left hover:border-ink">
                           <span className="truncate text-base font-bold text-ink">{a.maskedName || a.name}</span>
-                          <span className="shrink-0 text-xs text-muted">{groupMap.get(a.groupId || 'distance')?.short_name}</span>
+                          <span className="shrink-0 text-xs text-muted">{groupMap.get(a.groupId || 'distance')?.short_name || '其他'}</span>
                         </button>
                       </li>
                     ))}

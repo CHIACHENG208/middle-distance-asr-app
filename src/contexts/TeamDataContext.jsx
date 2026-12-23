@@ -102,8 +102,9 @@ export function TeamDataProvider({ initialState, children }) {
   const [weeklyPlan, setWeeklyPlanState] = useState(initialState.weeklyPlan);
   const [weeklyHistory, setWeeklyHistory] = useState(initialState.weeklyHistory);
   const [competitionResults, setCompetitionResults] = useState(() => loadLocalCompetitionResults());
+  // 有接雲端時，本機的示範選手不先放進登入名單，免得還在讀取就被點到
   const [loginRoster, setLoginRoster] = useState(() =>
-    (initialState.athletes || []).map((a) => ({
+    (initialState.athletes || []).filter((a) => !isSupabaseConfigured || isUuid(a.id)).map((a) => ({
       id: a.id,
       name: maskDisplayName(a.name),
       maskedName: maskDisplayName(a.name),

@@ -15,8 +15,8 @@ import {
 import { formatWeeklyPlanForLine } from '../../utils/clipboardFormatter';
 import { validateBackupPayload } from '../../utils/storage';
 
-const HUANG = DEFAULT_ATHLETES[0]; // 林承翰 (3000m 11:19.04, 國二男)
-const YAN = DEFAULT_ATHLETES[4]; // 周芷晴 (3000m 12:16.65, 國一女)
+const HUANG = DEFAULT_ATHLETES[0]; // 林承翰 (3000m 11:20, 國二男)
+const YAN = DEFAULT_ATHLETES[4]; // 周芷晴 (3000m 12:15, 國一女)
 
 describe('週課表多區塊編排、訓練分析與文字匯出驗證', () => {
   it('明德國中選手具備個人最佳紀錄 (PB) 且週課表支援單次訓練多項內容（熱身、主課表、輔助等）', () => {

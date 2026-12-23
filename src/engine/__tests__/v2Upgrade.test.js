@@ -36,20 +36,20 @@ import {
 import { assignWorkoutToWeeklyPlan } from '../../utils/weeklyAssigner';
 import { unifyLoadRatio } from '../core/loadUnification';
 
-describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 同步驗算', () => {
-  it('1. 明德國中 5 位真實選手之性別、年齡 (13–14)、3000m 校準 MAS 與男女 TRIMP 係數零誤差', () => {
+describe('v2.0 Supabase 雲端架構、明德國中 5 位示範選手與 Garmin 同步驗算', () => {
+  it('1. 明德國中 5 位示範選手之性別、年齡 (13–14)、3000m 校準 MAS 與男女 TRIMP 係數零誤差', () => {
     const expectedNames = ['林承翰', '陳柏宇', '張庭睿', '王品妍', '周芷晴'];
     expect(DEFAULT_ATHLETES.map((a) => a.name)).toEqual(expectedNames);
 
-    const huang = DEFAULT_ATHLETES[0]; // 國二男 14歲, 3000m 679.04s
-    const he = DEFAULT_ATHLETES[1]; // 國二男 14歲, 2000m障礙 7:24.80
-    const cai = DEFAULT_ATHLETES[3]; // 國二女 14歲, 3000m 721.54s
-    const yan = DEFAULT_ATHLETES[4]; // 國一女 13歲, 3000m 736.65s
+    const huang = DEFAULT_ATHLETES[0]; // 國二男 14歲, 3000m 680s
+    const he = DEFAULT_ATHLETES[1]; // 國二男 14歲, 2000m障礙 7:25
+    const cai = DEFAULT_ATHLETES[3]; // 國二女 14歲, 3000m 720s
+    const yan = DEFAULT_ATHLETES[4]; // 國一女 13歲, 3000m 735s
 
     expect(huang.age).toBe(14);
     expect(yan.age).toBe(13);
     expect(yan.grade).toBe('國一');
-    expect(he.personalBests.some((p) => p.event === '2000m障礙' && p.mark === '7:24.80')).toBe(true);
+    expect(he.personalBests.some((p) => p.event === '2000m障礙' && p.mark === '7:25')).toBe(true);
 
     // 驗證 3000m 時長校準 MAS 與待補測 MSS 標記
     for (const ath of DEFAULT_ATHLETES) {
@@ -88,8 +88,8 @@ describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 
     expect(dbRow.name).toBe('陳柏宇');
     expect(dbRow.grade).toBe('國二');
     expect(dbRow.mss_status).toBe('estimated');
-    expect(dbRow.pb_2000msc).toBe('7:24.80');
-    expect(dbRow.mas_value).toBeCloseTo(714.21, 2);
+    expect(dbRow.pb_2000msc).toBe('7:25');
+    expect(dbRow.mas_value).toBeCloseTo(715, 2);
 
     const restored = dbAthleteToApp(
       { ...dbRow, id: '11111111-1111-1111-1111-111111111111' },
@@ -272,7 +272,7 @@ describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 
 
     const jumpAthlete = normalizeAthleteTelemetry({
       ...DEFAULT_ATHLETES[0],
-      name: '陳亭伃',
+      name: '測試選手',
       groupId: 'jumps',
       sex: 'female',
       mainEvent: '跳遠',
@@ -290,7 +290,7 @@ describe('v2.0 Supabase 雲端架構、明德國中 5 位真實選手與 Garmin 
       const lineOut = formatWorkoutForLine(rx);
       expect(lineOut).not.toContain('NaN');
       expect(lineOut).not.toContain('叮嚀');
-      expect(lineOut).toContain('【明德跳部／專項訓練課表】陳亭伃');
+      expect(lineOut).toContain('【明德跳部／專項訓練課表】測試選手');
     }
 
     // J01 包含 exercises 陣列，LINE 匯出應自動轉為條列式動作而不輸出 200m/400m 秒數

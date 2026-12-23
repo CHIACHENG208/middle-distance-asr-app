@@ -25,7 +25,7 @@ export default function AthleteAppTab() {
           <input id="team-announcement" value={text} onChange={(e) => setText(e.target.value)} placeholder="例：週三測 Flying 30m，早點來熱身" className="h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm text-ink" />
           <button type="button" disabled={text.trim() === (ui.announcement || '').trim()} onClick={() => patch({ announcement: text.trim() })} className="h-11 shrink-0 rounded-xs bg-track px-5 text-sm font-bold text-white disabled:opacity-40">{text.trim() || !ui.announcement ? '發布' : '撤下'}</button>
         </div>
-        <p className="text-xs text-muted">會出現在選手端最上面。沒登入也讀得到，不要寫姓名和受傷的事。</p>
+        <p className="text-xs text-muted">會出現在選手端最上面，全隊都看得到，不要寫誰受傷。</p>
       </section>
 
       <section className="field-sheet divide-y divide-line px-5">
