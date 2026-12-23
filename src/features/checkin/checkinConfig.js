@@ -28,8 +28,5 @@ export const SPRINT_FIELDS = [
 export const FIELD_CLASS =
   'w-full h-11 px-3 rounded-xs border border-line bg-surface text-base font-bold text-ink num-precision';
 
-export function cr10Tone(value) {
-  if (value >= 8) return 'border-track bg-track text-white';
-  if (value >= 5) return 'border-ink bg-ink text-white';
-  return 'border-turf bg-turf text-white';
-}
+/** 數字旁邊的字，選的時候才知道 6 和 8 差在哪 */
+export const CR10_WORDS = ['沒練', '非常輕鬆', '輕鬆', '還好', '有點累', '累', '累', '很累', '很累', '非常累', '完全沒力了'];

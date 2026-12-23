@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { CalendarOff, RefreshCw, X } from 'lucide-react';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
@@ -11,6 +11,10 @@ import { useApp } from '../../contexts/AppContext';
 import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkoutCard';
 import PreCheckCard from '../../components/athlete/PreCheckCard';
 import CheckinFeedbackCard from '../../components/athlete/CheckinFeedbackCard';
+import ProgressStrip from '../../features/athlete-progress/ProgressStrip';
+import { earnedText, headlineProgress, weekSessions } from '../../features/athlete-progress/progressModel';
+import { mergeResults } from '../../features/athlete-records/recordsModel';
+import { hasCheckedInToday } from '../coach/today/rosterModel';
 import RaceSoonCard from '../../features/race-day/athlete/RaceSoonCard';
 import { myDay } from '../../features/race-day/athlete/raceTodayModel';
 import { addWin } from '../../features/race-mind/mindModel';
@@ -58,6 +62,7 @@ export default function AthleteTodayPage() {
     handleSetAthletePin,
     toggleSessionCompleted,
     isSessionCompleted,
+    competitionResults,
     session,
   } = useApp();
   const [mind, setMind] = useMind(currentAthlete?.id);
@@ -112,6 +117,16 @@ export default function AthleteTodayPage() {
   const { meet, plans: racePlans } = useMyMeet(currentAthlete?.id);
   const awayToday = useMemo(() => Boolean(currentAthlete?.id && myDay(meet, todayIso, currentAthlete.id, racePlans)?.away), [meet, todayIso, currentAthlete?.id, racePlans]);
 
+  const myResults = useMemo(() => mergeResults(competitionResults, currentAthlete), [competitionResults, currentAthlete]);
+  const best = useMemo(() => headlineProgress(currentAthlete, myResults), [currentAthlete, myResults]);
+  const isDone = (dayKey, slotId) => isSessionCompleted(currentAthlete?.id, dayKey, slotId, currentWeekStart);
+  const week = weekSessions(myWeeklyPlan, isDone);
+  const todays = todayPlan?.sessions || [];
+  const checkedIn = hasCheckedInToday(currentAthlete || {}, todayIso);
+  const readyToReport = todays.length > 0 && todays.every((s) => isDone(todayKey, s.id)) && !checkedIn;
+  // 練完或回報完，又沒有要改課表，就不用再說一次「照課表練」
+  const showTone = !pacingTone.isReportPrompt && !awayToday && !((checkedIn || readyToReport) && ['turf', 'ink'].includes(pacingTone.tone));
+
   const spec = currentAthlete?.specialtyMetrics || {};
   const hasTechMarks = Boolean(spec.techMarks?.hurdle || spec.techMarks?.highJump || spec.techMarks?.longJump);
   const isBound = Boolean(currentAthlete?.hasGarminKey || currentAthlete?.intervalsApiKey);
@@ -128,6 +143,9 @@ export default function AthleteTodayPage() {
       workoutMap={workoutMap}
       isSessionCompleted={isSessionCompleted}
       toggleSessionCompleted={toggleSessionCompleted}
+      week={week}
+      todayIso={todayIso}
+      readyToReport={readyToReport}
     />
   );
 
@@ -137,13 +155,15 @@ export default function AthleteTodayPage() {
         <CheckinFeedbackCard
           dailyAction={fullPhysiology?.dailyAction}
           trainingLog={currentAthlete?.trainingLog}
+          earned={earnedText({ logs: currentAthlete?.trainingLog, today: todayIso, hadPain: Boolean(location.state?.hadPain) })}
           hadPain={Boolean(location.state?.hadPain)}
           onWin={session?.role === 'coach' ? null : (text) => setMind((prev) => addWin(prev, text, todayIso))}
           onClose={() => setFeedbackOpen(false)}
         />
       )}
 
-      <PreCheckCard athlete={currentAthlete} today={todayIso} />
+      {/* 練完了就不再問練前的問題；剛送出時上面那張卡已經說了 */}
+      {!feedbackOpen && !readyToReport && <PreCheckCard athlete={currentAthlete} today={todayIso} />}
 
       {todayLeave && (
         <div className="field-sheet bg-sand-tint px-4 py-3 text-sm text-ink">
@@ -164,7 +184,7 @@ export default function AthleteTodayPage() {
       )}
 
       {/* 「先花 20 秒回報」與上方練前快篩是同一件事，只留一個入口 */}
-      {!pacingTone.isReportPrompt && !awayToday && (
+      {showTone && (
       <div className={`field-sheet px-4 py-3 ${TONE_CARD[pacingTone.tone] || TONE_CARD.ink}`}>
         <div className="text-base font-black">{pacingTone.headline}</div>
         <div className="mt-0.5 text-sm text-ink">{pacingTone.detail}</div>
@@ -219,16 +239,7 @@ export default function AthleteTodayPage() {
         </section>
       )}
 
-      {/* 三個數字，點了看完整紀錄 */}
-      <Link to="/athlete/analytics" className="field-sheet grid grid-cols-3 divide-x divide-line text-center num-precision hover:bg-paper">
-        {statusItems.map((it) => (
-          <span key={it.id} className="min-w-0 px-2 py-3">
-            <span className="block text-xs text-muted">{it.label}</span>
-            <strong className={`mt-1 block text-ink ${/\d/.test(it.value) ? 'text-xl' : 'text-sm leading-7'}`}>{it.value}</strong>
-            <span className="mt-0.5 block text-xs leading-snug text-muted">{it.sub}</span>
-          </span>
-        ))}
-      </Link>
+      <ProgressStrip best={best} results={myResults} status={statusItems} />
 
       <div className="grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
         {!todayLeave && (

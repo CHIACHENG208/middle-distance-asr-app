@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { evaluateQualifyingGap } from '../../engine/seasonEngine';
+import Spark from '../athlete-progress/Spark';
+import { eventProgress } from '../athlete-progress/progressModel';
 import { bestMarks, resultRows } from './recordsModel';
 
 /** 我的成績：各項最佳、離標準多少、每一場 */
@@ -11,6 +13,7 @@ export default function ResultsTab({ athlete, results, standards }) {
     () => new Map(bests.map((b) => [b.event, evaluateQualifyingGap({ athlete, event: b.event, bestMarkValue: b.val, results, standards })])),
     [athlete, bests, results, standards]
   );
+  const progress = useMemo(() => new Map(bests.map((b) => [b.event, eventProgress(results, b.event)])), [bests, results]);
   const shown = event ? rows.filter((r) => r.event === event) : rows;
 
   return (
@@ -21,12 +24,15 @@ export default function ResultsTab({ athlete, results, standards }) {
         <ul className="divide-y divide-line">
           {bests.map((b) => {
             const gap = gaps.get(b.event);
+            const p = progress.get(b.event);
             return (
               <li key={b.event} className="flex items-center gap-3 px-4 py-3">
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold text-ink">{b.event}</span>
+                  {p?.gain && <span className="block text-sm font-bold text-turf">比第一場{p.gain}</span>}
                   {gap?.hasStandard && <span className={`block text-sm ${gap.qualified ? 'font-bold text-turf' : 'text-muted'}`}>{gap.gapText}</span>}
                 </span>
+                {p && <Spark event={b.event} series={p.series} />}
                 <span className="shrink-0 text-right">
                   <span className="block text-xl font-black tabular-nums text-ink">{b.mark}</span>
                   {b.date && <span className="block text-xs text-muted">{b.date}</span>}

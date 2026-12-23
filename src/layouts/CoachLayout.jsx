@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { FileText } from 'lucide-react';
 import { NON_MEDICAL_NOTICE } from '../constants/legalTexts';
 import { useApp } from '../contexts/AppContext';
@@ -55,6 +55,13 @@ export default function CoachLayout() {
     return () => window.removeEventListener('mdjh-sw-update-pending', onPending);
   }, []);
 
+  // 換頁就回到最上面
+  const mainRef = useRef(null);
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    mainRef.current?.scrollTo(0, 0);
+  }, [pathname]);
+
   const closeMenu = () => setMobileMenuOpen(false);
 
   return (
@@ -101,7 +108,7 @@ export default function CoachLayout() {
         <SectionTabs />
 
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
-          <main className={`min-w-0 flex-1 overflow-y-auto ${mainPadCls} safe-main-pb`}>
+          <main ref={mainRef} className={`min-w-0 flex-1 overflow-y-auto ${mainPadCls} safe-main-pb`}>
             <Outlet />
             <footer className="no-print mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[0.6875rem] text-muted">
               <span>{NON_MEDICAL_NOTICE}</span>

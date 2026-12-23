@@ -1,6 +1,7 @@
 /** 上場前的準備：要做到的動作、對自己說的話、固定順序、做到過的事。純函式，資料只留在選手自己的手機 */
-import { parseAthleticMark, isHigherBetterEvent, isWindAffectedEvent, normalizeEventKey } from '../../engine/seasonEngine';
+import { parseAthleticMark, isWindAffectedEvent, normalizeEventKey } from '../../engine/seasonEngine';
 import { addDaysToDateKey } from '../../utils/taipeiDate';
+import { gainText } from '../athlete-progress/progressModel';
 import { bestMarks, resultRows } from '../athlete-records/recordsModel';
 
 export const EMPTY_MIND = { focus: '', cue: '', steps: [], wins: [] };
@@ -62,17 +63,13 @@ export function progressText({ athlete, results = [], event, mark, wind = '' }) 
   const val = parseAthleticMark(mark, key);
   const w = Number(wind);
   if (!val || (isWindAffectedEvent(key) && String(wind).trim() && w > 2)) return '';
-  const up = isHigherBetterEvent(key);
-  const diff = (a, b) => (up ? a - b : b - a);
-  const size = (d) => (up ? `多了 ${Math.round(d * 100)} cm` : `快了 ${d.toFixed(2)} 秒`);
-  const points = /全能/.test(key);
   const best = bestMarks(athlete, results).find((b) => b.event === key);
   if (!best) return `${key} 的第一筆正式成績`;
-  if (diff(val, best.val) > 0.0001) return points ? '個人最佳' : `個人最佳，比之前${size(diff(val, best.val))}`;
+  const pb = gainText(key, val, best.val);
+  if (pb) return `個人最佳，比之前${pb}`;
   const last = resultRows(results).find((r) => r.event === key && !r.overWind);
-  const lastVal = last ? parseAthleticMark(last.mark, key) : null;
-  if (lastVal && !points && diff(val, lastVal) > 0.0001) return `比上一場${size(diff(val, lastVal))}`;
-  return '';
+  const step = gainText(key, val, last ? parseAthleticMark(last.mark, key) : null);
+  return step ? `比上一場${step}` : '';
 }
 
 /** 教練寫給一組選手的賽前幾句話，和當天提醒放在同一個設定裡 */

@@ -16,9 +16,9 @@ export function countWeekCheckins(trainingLog = [], today = todayTaipei()) {
   return days.size;
 }
 
-// G1：送出回報後立刻讓選手看到「回報換到了什麼」——今天的建議、教練會怎麼用、本週累積。
+// 送出回報後，第一眼看到的是這次真的做到了什麼（earned，查得到才有），再來才是教練會怎麼用。
 // 刻意不做「連續天數」：生病或考試中斷時會被歸零，反而讓人放棄。
-export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain, onWin = null, onClose }) {
+export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain, earned = '', onWin = null, onClose }) {
   const weekCount = countWeekCheckins(trainingLog);
   const [win, setWin] = useState('');
   const [kept, setKept] = useState(false);
@@ -30,10 +30,10 @@ export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain,
   };
   const usedFor =
     dailyAction?.action === 'refer' || dailyAction?.action === 'modify' || hadPain
-      ? '教練和防護員會看到，今天的課表會換別的練法。'
+      ? '教練和防護員會看到，課表會換別的練法。'
       : dailyAction?.action === 'reduce'
         ? '這幾天比較累，教練會看到，幫你調整。'
-        : '教練會看你的回報安排明天的課。';
+        : '教練會照你的回報安排接下來的課。';
 
   return (
     <div role="status" className="field-sheet bg-turf-tint px-4 py-3">
@@ -43,11 +43,9 @@ export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain,
             <CheckCircle2 className="h-4 w-4" />
             送出了
           </div>
-          {dailyAction && (
-            <div className="text-sm font-bold text-ink">{dailyAction.label}</div>
-          )}
+          {earned && <div className="text-xl font-black leading-snug text-ink">{earned}</div>}
           <div className="text-sm text-ink">{usedFor}</div>
-          <div className="text-sm text-muted">這週回報了 {weekCount} 天</div>
+          {weekCount > 1 && <div className="text-sm text-muted">這週回報了 {weekCount} 天</div>}
         </div>
         <button type="button" onClick={onClose} aria-label="關閉" className="h-11 w-11 shrink-0 rounded-xs text-muted hover:bg-surface">
           <X className="mx-auto h-4 w-4" />

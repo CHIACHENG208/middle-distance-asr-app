@@ -6,6 +6,7 @@ import { computeWeeklyCompliance } from '../../engine/analyticsEngine';
 import AboutTab from '../../features/athlete-records/AboutTab';
 import ResultsTab from '../../features/athlete-records/ResultsTab';
 import TrainingTab from '../../features/athlete-records/TrainingTab';
+import { mergeResults } from '../../features/athlete-records/recordsModel';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 
@@ -15,26 +16,15 @@ const TABS = [
   { id: 'about', label: '我的資料' },
 ];
 
-/** 正式成績表＋選手檔案裡的舊成績，同一筆只算一次 */
-function mergeResults(table, athlete) {
-  const byId = new Map();
-  const own = (table || []).filter((r) => r && (r.athlete_id === athlete?.id || r.athleteId === athlete?.id));
-  for (const r of [...own, ...(athlete?.specialtyMetrics?.competitionResults || [])]) {
-    if (!r || r.deleted_at || r.deletedAt) continue;
-    const key = r.id || `${r.meet_date || r.meetDate}-${r.event}-${r.mark_raw || r.markRaw}`;
-    if (!byId.has(key)) byId.set(key, r);
-  }
-  return [...byId.values()];
-}
-
 export default function AthleteRecordsPage() {
   const { currentAthlete, currentGroup, currentMetrics, fullPhysiology, competitionResults, getAthleteWeeklySheet, workouts, appConfig, showToast } = useApp();
   const [params, setParams] = useSearchParams();
-  const tab = TABS.some((x) => x.id === params.get('tab')) ? params.get('tab') : 'training';
   const weekStart = getWeekStartMonday(todayTaipei());
   const sheet = useMemo(() => getAthleteWeeklySheet(currentAthlete?.id, weekStart), [getAthleteWeeklySheet, currentAthlete?.id, weekStart]);
   const compliance = useMemo(() => computeWeeklyCompliance(sheet, currentAthlete?.trainingLog || [], currentAthlete, workouts, weekStart), [sheet, currentAthlete, workouts, weekStart]);
   const results = useMemo(() => mergeResults(competitionResults, currentAthlete), [competitionResults, currentAthlete]);
+  // 還沒有練習紀錄、但有比賽成績的人，先看到有東西的那一頁
+  const tab = TABS.some((x) => x.id === params.get('tab')) ? params.get('tab') : !currentAthlete?.trainingLog?.length && results.length ? 'results' : 'training';
   if (!currentAthlete) return null;
 
   return (

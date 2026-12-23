@@ -38,11 +38,7 @@ export default function CompetitionCountdownBanner({ competitions = [], compact 
 
   return (
     <div
-      className={`no-print px-3 sm:px-4 ${compact ? 'py-1.5' : 'py-2'} border-b text-xs flex flex-wrap items-center justify-between gap-2 num-precision ${
-        isTaper
-          ? 'bg-sand-tint border-sand/35 text-ink'
-          : 'bg-surface border-line text-ink'
-      }`}
+      className={`no-print flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 text-xs text-ink num-precision sm:px-4 ${compact ? 'py-1.5' : 'py-2'}`}
     >
       <div className="flex items-center gap-2 font-bold">
         <Flag className="w-3.5 h-3.5 shrink-0 text-track" />
@@ -56,14 +52,14 @@ export default function CompetitionCountdownBanner({ competitions = [], compact 
             isRaceDay
               ? 'bg-track text-white'
               : isTaper
-                ? 'bg-sand text-white'
+                ? 'border border-track text-track'
                 : 'text-ink'
           }`}
         >
           {isRaceDay ? '今天比賽' : `還有 ${nextMeet.daysLeft} 天`}
         </span>
         {isTaper && !isRaceDay && (
-          <span className="hidden sm:inline text-[0.6875rem] font-bold text-sand">
+          <span className="hidden sm:inline text-[0.6875rem] text-muted">
             量減少，速度保留
           </span>
         )}

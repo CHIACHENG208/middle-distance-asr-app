@@ -1,5 +1,9 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, ChevronRight } from 'lucide-react';
+import WeekBar from '../../features/athlete-progress/WeekBar';
+import { lastSame, lastSameText } from '../../features/athlete-progress/progressModel';
+import { sessionPlanOf } from '../../features/workouts/planBlocks';
 import { useCopy } from '../../features/site-copy/useCopy';
 import AthletePlanBlock from './AthletePlanBlock';
 
@@ -13,17 +17,16 @@ export default function AthleteTodayWorkoutCard({
   workoutMap,
   isSessionCompleted,
   toggleSessionCompleted,
+  week = null,
+  todayIso = '',
+  readyToReport = false,
 }) {
   const t = useCopy();
   return (
     <section className="field-sheet p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-lg font-black text-ink">
-            {t('athlete.card.title', { day: todayMeta.label })}
-          </h1>
-          {myWeeklyPlan && <p className="text-sm text-muted">秒數和重量已經照你的能力算好</p>}
-        </div>
+      <div className="space-y-2">
+        <h1 className="text-lg font-black text-ink">{t('athlete.card.title', { day: todayMeta.label })}</h1>
+        <WeekBar week={week} />
       </div>
 
       {!myWeeklyPlan || !todayPlan ? (
@@ -46,6 +49,7 @@ export default function AthleteTodayWorkoutCard({
         <div className="space-y-3">
           {todayPlan.sessions.map((slot) => {
             const done = isSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart);
+            const last = lastSameText(lastSame(currentAthlete.trainingLog, sessionPlanOf(slot, workoutMap, currentAthlete), todayIso));
             return (
               <div
                 key={slot.id}
@@ -68,6 +72,7 @@ export default function AthleteTodayWorkoutCard({
                     {done ? t('athlete.card.done') : t('athlete.card.markDone')}
                   </button>
                 </div>
+                {last && <p className="text-sm tabular-nums text-muted">{last}</p>}
 
                 <div className="space-y-2.5">
                   {(slot.blocks || []).map((blk) => (
@@ -83,6 +88,7 @@ export default function AthleteTodayWorkoutCard({
               </div>
             );
           })}
+          {readyToReport && <Link to="/athlete/checkin" className="flex h-14 w-full items-center justify-center gap-1 rounded-xs bg-track text-base font-bold text-white">填回報<ChevronRight className="h-5 w-5" /></Link>}
         </div>
       )}
     </section>

@@ -234,3 +234,16 @@ export function buildLeaderboards(rows = [], { sex = 'all', groupId = 'all', myA
       return { event, higher, isRelay: relay, entries, leader: entries[0] || null };
     });
 }
+
+/** 最近創下自己最佳的隊友，同組的排前面。看得到跟自己差不多的人在進步，比只看第一名有用 */
+export function recentBests(boards = [], { today, groupId = '', days = 45, limit = 5 } = {}) {
+  const from = new Date(Date.parse(`${today}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
+  return boards
+    .filter((b) => !b.isRelay)
+    .flatMap((b) => b.entries)
+    .map((e) => ({ ...e, markDate: String(e.markDate || '').slice(0, 10) }))
+    .filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.markDate) && e.markDate >= from && e.markDate <= today)
+    .sort((a, b) => (b.groupId === groupId) - (a.groupId === groupId) || b.markDate.localeCompare(a.markDate) || a.rank - b.rank)
+    .filter((e, i, all) => all.findIndex((x) => x.athleteKey === e.athleteKey) === i) // 一個人只列一次
+    .slice(0, limit);
+}

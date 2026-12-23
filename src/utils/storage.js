@@ -61,7 +61,7 @@ export const DEFAULT_APP_CONFIG = {
     show_sleep: true,
     allow_self_sync: true,
     allow_self_register: false,
-    announcement: '歡迎使用明德田徑訓練系統，練完請記得回報 CR-10 與 DOMS！',
+    announcement: '',
   },
   thresholds: {
     readiness_alert: 60,

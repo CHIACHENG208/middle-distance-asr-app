@@ -65,10 +65,10 @@ export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorag
       )}
 
       {blk.note && (
-        <div className="rounded-xs border border-sand/35 bg-sand-tint px-2.5 py-1.5 text-sm font-bold text-sand">
-          {t('athlete.plan.coachNoteLabel')}
+        <p className="text-base font-bold leading-relaxed text-ink">
+          <span className="font-normal text-muted">{t('athlete.plan.coachNoteLabel')}</span>
           {blk.note}
-        </div>
+        </p>
       )}
     </div>
   );

@@ -1,10 +1,8 @@
+import { choice } from '../../../components/athlete/choice';
 import NumberInput from '../../../components/common/NumberInput';
 import { INCOMPLETE_REASONS } from '../sessionResult';
 
-const chip = (active) =>
-  `min-h-11 min-w-11 rounded-xs border px-3 text-sm font-bold transition ${
-    active ? 'border-track bg-track text-white' : 'border-line bg-paper text-ink hover:bg-subtle'
-  }`;
+const chip = (active) => choice(active, 'min-w-11 px-3 text-base');
 
 /** 今天的主課做了幾趟。選填；不預先選好，避免照抄 */
 export default function SessionResultSection({ plans, draft, patch }) {
@@ -17,9 +15,9 @@ export default function SessionResultSection({ plans, draft, patch }) {
     patch({ completedReps, sessionPlanKey: plan.key, incompleteReason: completedReps < plan.plannedReps ? draft.incompleteReason : null });
 
   return (
-    <section className="space-y-3 rounded-xs border border-line bg-surface p-3">
+    <section className="space-y-2">
       <div>
-        <h3 className="text-sm font-bold text-ink">主課做了幾{unit}？可以不填</h3>
+        <h3 className="text-base font-bold text-ink">主課做了幾{unit}？可以不填</h3>
         {plan && <p className="text-sm text-muted">{plan.label}，課表是 {plan.plannedReps} {unit}</p>}
       </div>
       {withReps.length > 1 && (
@@ -49,7 +47,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
               onChange={(e) => (e.target.value === ''
                 ? patch({ completedReps: null, incompleteReason: null })
                 : pick(Math.min(plan.plannedReps, Math.max(0, Math.round(Number(e.target.value))))))}
-              className="h-11 w-32 rounded-xs border border-line bg-paper px-3 font-mono text-base font-bold text-ink" />
+              className="h-11 w-32 rounded-xs border border-line bg-paper px-3 text-base tabular-nums font-bold text-ink" />
           )}
           {done !== null && done < plan.plannedReps && (
             <div className="space-y-1.5">

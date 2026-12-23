@@ -18,16 +18,20 @@ export default function AthleteQuickCheckinPage() {
       <div className="space-y-6 p-4 sm:p-6">
         {isConsentLocked && <ConsentLockNotice />}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-          <div>
-            <h1 className="text-xl font-black text-ink">
-              {t('athlete.checkin.title')}
-            </h1>
-          </div>
+        <h1 className="text-xl font-black text-ink">{t('athlete.checkin.title')}</h1>
+
+        {/* key 讓切換選手時表單整個重置，避免 A 的數字寫進 B */}
+        <CheckinForm
+          key={currentAthlete?.id}
+          athlete={currentAthlete}
+          locked={isConsentLocked}
+        />
+
+        <div className="text-center">
           <button
             type="button"
             onClick={() => csvRef.current?.click()}
-            className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xs border border-line bg-paper px-4 text-sm font-bold text-ink hover:border-ink"
+            className="inline-flex h-11 items-center gap-1 px-3 text-sm text-muted underline underline-offset-4"
           >
             <Upload className="h-3.5 w-3.5" />
             {t('athlete.checkin.importCsv')}
@@ -46,13 +50,6 @@ export default function AthleteQuickCheckinPage() {
             }}
           />
         </div>
-
-        {/* key 讓切換選手時表單整個重置，避免 A 的數字寫進 B */}
-        <CheckinForm
-          key={currentAthlete?.id}
-          athlete={currentAthlete}
-          locked={isConsentLocked}
-        />
       </div>
     </div>
   );

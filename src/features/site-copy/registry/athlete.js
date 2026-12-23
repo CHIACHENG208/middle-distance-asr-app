@@ -49,14 +49,14 @@ export const ATHLETE_COPY = {
   'athlete.plan.markDone': { default: '練完了', max: 8, group: G_PLAN },
   'athlete.plan.done': { default: '練完', max: 8, group: G_PLAN },
   'athlete.plan.cautionLabel': { default: '注意事項：', max: 8, group: G_PLAN },
-  'athlete.plan.coachNoteLabel': { default: '教練備註：', max: 8, group: G_PLAN },
+  'athlete.plan.coachNoteLabel': { default: '教練：', max: 8, group: G_PLAN },
 
   // 填回報（不含紅旗與醫療警示）
-  'athlete.checkin.importCsv': { default: '匯入檔案', max: 10, group: G_CHECKIN },
+  'athlete.checkin.importCsv': { default: '從手錶檔案匯入', max: 10, group: G_CHECKIN },
   'athlete.checkin.step1Title': { default: '今天練了多久、多累', max: 16, group: G_CHECKIN },
   'athlete.checkin.durationLabel': { default: '訓練時間（分鐘）', max: 16, group: G_CHECKIN },
   'athlete.checkin.dateLabel': { default: '訓練日期', max: 10, group: G_CHECKIN },
-  'athlete.checkin.cr10Label': { default: '今天整堂有多累？0 不累，10 最累', max: 24, group: G_CHECKIN },
+  'athlete.checkin.cr10Label': { default: '今天整堂有多累？', max: 24, group: G_CHECKIN },
   'athlete.checkin.mainSessionLabel': { default: '今天練什麼，可以不寫', max: 20, group: G_CHECKIN },
   'athlete.checkin.distanceLabel': { default: '跑了幾公里', max: 16, group: G_CHECKIN },
   'athlete.checkin.distanceHint': { default: '沒有跑步就留空', max: 20, group: G_CHECKIN },
@@ -70,7 +70,6 @@ export const ATHLETE_COPY = {
   'athlete.checkin.hasPain': { default: '有地方痛', max: 10, group: G_CHECKIN },
   'athlete.checkin.shoeLabel': { default: '今天穿哪雙鞋', max: 12, group: G_CHECKIN },
   'athlete.checkin.sleepLabel': { default: '昨晚睡幾小時', max: 14, group: G_CHECKIN },
-  'athlete.checkin.missingRequired': { default: '還有 {count} 題沒填，往上看紅字的地方。', max: 40, group: G_CHECKIN },
   'athlete.checkin.submit': { default: '送出', max: 10, group: G_CHECKIN },
   'athlete.checkin.submitting': { default: '送出中…', max: 8, group: G_CHECKIN },
 

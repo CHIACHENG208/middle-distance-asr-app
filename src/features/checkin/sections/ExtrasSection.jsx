@@ -33,6 +33,10 @@ export default function ExtrasSection({ draft, patch, shoeChoices, onAddShoe }) 
             />
           </label>
           <label className="block space-y-1">
+            <span className="text-sm font-bold text-ink">{t('athlete.checkin.hrLabel')}</span>
+            <NumberInput min="60" max="220" placeholder={t('athlete.checkin.hrHint')} value={draft.avgHr} onChange={(e) => patch({ avgHr: e.target.value })} className={FIELD_CLASS} />
+          </label>
+          <label className="block space-y-1">
             <span className="text-sm font-bold text-ink">早上 HRV（ms）</span>
             <NumberInput
               min="15"

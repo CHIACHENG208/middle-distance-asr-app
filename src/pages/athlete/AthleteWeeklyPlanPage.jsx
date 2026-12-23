@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getTodayDayKey } from '../../utils/weeklyAssigner';
 import { formatWeekRangeLabel, getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { addDaysToDateKey } from '../../utils/taipeiDate';
 import AthletePlanBlock from '../../components/athlete/AthletePlanBlock';
 import AthleteMonthCalendarPanel from '../../components/athlete/AthleteMonthCalendarPanel';
+import WeekBar from '../../features/athlete-progress/WeekBar';
+import { weekSessions } from '../../features/athlete-progress/progressModel';
 import TextTabs from '../../components/common/TextTabs';
 import { useApp } from '../../contexts/AppContext';
 import { dayTitle } from '../../features/workouts/dayTitles';
@@ -46,6 +48,8 @@ export default function AthleteWeeklyPlanPage() {
     setOffset((o) => Math.max(-7, Math.min(0, o + delta)));
     setDayKey(offset + delta === 0 ? todayKey : DAYS_OF_WEEK[0].key);
   };
+  const week = weekSessions(plan, (key, slotId) => isSessionCompleted(currentAthlete?.id, key, slotId, weekStart));
+  const doneDays = new Set(DAYS_OF_WEEK.map((d) => d.key).filter((k) => { const own = week.list.filter((s) => s.dayKey === k); return own.length > 0 && own.every((s) => s.done); }));
   const rest = !day || day.sessionCount === 0 || !(day.sessions || []).length;
   const NAV = 'flex h-11 w-11 items-center justify-center rounded-xs text-ink disabled:opacity-25';
 
@@ -69,14 +73,15 @@ export default function AthleteWeeklyPlanPage() {
                 const active = d.key === dayKey;
                 const today = offset === 0 && d.key === todayKey;
                 return (
-                  <button key={d.key} type="button" aria-pressed={active} aria-label={`${d.label}${has ? '，有課' : '，休息'}${today ? '，今天' : ''}`} onClick={() => setDayKey(d.key)} className={`flex min-h-[3.75rem] flex-col items-center justify-center rounded-xs text-center ${active ? 'bg-track text-white' : today ? 'bg-track-tint text-track' : 'text-ink hover:bg-subtle'}`}>
+                  <button key={d.key} type="button" aria-pressed={active} aria-label={`${d.label}${doneDays.has(d.key) ? '，練完了' : has ? '，有課' : '，休息'}${today ? '，今天' : ''}`} onClick={() => setDayKey(d.key)} className={`flex min-h-[3.75rem] flex-col items-center justify-center rounded-xs text-center ${active ? 'bg-track text-white' : today ? 'bg-track-tint text-track' : 'text-ink hover:bg-subtle'}`}>
                     <span className="text-sm font-bold">{d.short}</span>
                     <span className={`text-xs ${active ? 'text-white' : 'text-muted'}`}>{dateOf(i)}</span>
-                    <span aria-hidden="true" className={`mt-1 h-1.5 w-1.5 rounded-full ${!has ? 'bg-transparent' : active ? 'bg-white' : 'bg-track'}`} />
+                    <span aria-hidden="true" className="mt-0.5 flex h-3.5 items-center">{doneDays.has(d.key) ? <Check strokeWidth={3} className={`h-3.5 w-3.5 ${active ? 'text-white' : 'text-turf'}`} /> : <span className={`h-1.5 w-1.5 rounded-full ${!has ? 'bg-transparent' : active ? 'bg-white' : 'bg-muted/50'}`} />}</span>
                   </button>
                 );
               })}
             </div>
+            {week.total > 0 && <div className="mt-3 px-1"><WeekBar week={week} /></div>}
           </section>
 
           {!plan ? (

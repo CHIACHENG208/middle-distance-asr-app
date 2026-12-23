@@ -27,6 +27,18 @@ export function resultRows(results = []) {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+/** 正式成績表＋選手檔案裡的舊成績，同一筆只算一次 */
+export function mergeResults(table, athlete) {
+  const byId = new Map();
+  const own = (table || []).filter((r) => r && (r.athlete_id === athlete?.id || r.athleteId === athlete?.id));
+  for (const r of [...own, ...(athlete?.specialtyMetrics?.competitionResults || [])]) {
+    if (!r || r.deleted_at || r.deletedAt) continue;
+    const key = r.id || `${r.meet_date || r.meetDate}-${r.event}-${r.mark_raw || r.markRaw}`;
+    if (!byId.has(key)) byId.set(key, r);
+  }
+  return [...byId.values()];
+}
+
 /** 每個項目最好的一次：檔案裡的最佳＋正式成績一起比 */
 export function bestMarks(athlete, results = []) {
   const best = new Map();

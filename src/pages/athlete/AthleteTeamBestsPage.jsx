@@ -2,8 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import TextTabs from '../../components/common/TextTabs';
 import { useApp } from '../../contexts/AppContext';
 import { fetchTeamBests } from '../../services/supabaseClient';
+import { eventProgress } from '../../features/athlete-progress/progressModel';
+import { mergeResults } from '../../features/athlete-records/recordsModel';
+import { todayTaipei } from '../../utils/taipeiDate';
 import {
   buildLeaderboards,
+  recentBests,
   rowsFromAthletes,
   rowsFromCompetitionResults,
   sexLabel,
@@ -36,7 +40,7 @@ function RankBadge({ rank }) {
   );
 }
 
-function BoardRow({ row, groupName }) {
+function BoardRow({ row, groupName, gain = '' }) {
   const isRelay = Boolean(row.isRelay && row.relayMembers?.length > 0);
   return (
     <li
@@ -88,6 +92,7 @@ function BoardRow({ row, groupName }) {
             .filter(Boolean)
             .join('　')}
         </div>
+        {row.isMe && gain && <div className="mt-0.5 text-sm font-bold text-turf">比第一場{gain}</div>}
       </div>
       <span
         className={`shrink-0 font-scoreboard text-xl font-extrabold tabular-nums ${
@@ -149,6 +154,9 @@ export default function AthleteTeamBestsPage() {
     return (id) => map.get(id) || '';
   }, [trainingGroups]);
 
+  const myResults = useMemo(() => mergeResults(competitionResults, currentAthlete), [competitionResults, currentAthlete]);
+  const recent = useMemo(() => recentBests(boards, { today: todayTaipei(), groupId: currentAthlete?.groupId }), [boards, currentAthlete?.groupId]);
+
   const groupOptions = useMemo(() => {
     const used = new Set(rows.map((r) => r.groupId).filter(Boolean));
     return trainingGroups.filter((g) => used.has(g.id));
@@ -168,6 +176,7 @@ export default function AthleteTeamBestsPage() {
 
   const topEntries = activeBoard ? activeBoard.entries.slice(0, TOP_N) : [];
   const myEntry = activeBoard ? activeBoard.entries.find((e) => e.isMe) : null;
+  const myGain = activeBoard && !activeBoard.isRelay ? eventProgress(myResults, activeBoard.event)?.gain || '' : '';
   const showMyRowBelow = Boolean(myEntry && !topEntries.some((e) => e.isMe));
 
   return (
@@ -212,19 +221,33 @@ export default function AthleteTeamBestsPage() {
                     key={row.athleteKey}
                     row={row}
                     groupName={groupName(row.groupId)}
+                    gain={myGain}
                   />
                 ))}
               </ul>
               {showMyRowBelow && myEntry && (
                 <div className="border-t-2 border-track">
-                  <div className="bg-track-tint px-3.5 py-1 text-xs font-extrabold text-track">
-                    我的排名
-                  </div>
                   <ul>
-                    <BoardRow row={myEntry} groupName={groupName(myEntry.groupId)} />
+                    <BoardRow row={myEntry} groupName={groupName(myEntry.groupId)} gain={myGain} />
                   </ul>
                 </div>
               )}
+            </section>
+          )}
+
+          {recent.length > 0 && (
+            <section className="field-sheet">
+              <h2 className="px-4 pt-4 text-base font-black text-ink">最近創下最佳的隊友</h2>
+              <ul className="divide-y divide-line">
+                {recent.map((r) => (
+                  <li key={`${r.athleteKey}-${r.event}`}>
+                    <button type="button" onClick={() => setEvent(r.event)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left">
+                      <span className="min-w-0 flex-1"><strong className="block truncate text-base text-ink">{r.maskedName}{r.isMe ? '（我）' : ''}</strong><span className="block text-sm text-muted">{Number(r.markDate.slice(5, 7))}/{Number(r.markDate.slice(8, 10))}　{r.event}</span></span>
+                      <span className="shrink-0 text-lg font-black tabular-nums text-ink">{r.display}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
         </>

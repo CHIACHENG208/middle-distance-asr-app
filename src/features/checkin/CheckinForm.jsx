@@ -19,7 +19,7 @@ import {
   validateDraft,
   withPreAnswers,
 } from './checkinModel';
-import TrainingSection from './sections/TrainingSection';
+import TrainingSection, { DistanceField } from './sections/TrainingSection';
 import HooperSection from './sections/HooperSection';
 import PreAnsweredSection from './sections/PreAnsweredSection';
 import PainSection from './sections/PainSection';
@@ -94,6 +94,7 @@ export default function CheckinForm({ athlete, locked }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const savedPain = useRef(new Set());
+  const formRef = useRef(null);
 
   const mergedGear = useMemo(
     () => mergeGearList({ legacyGear: athlete?.gear, athleteGear, trainingLog: athlete?.trainingLog }),
@@ -156,6 +157,8 @@ export default function CheckinForm({ athlete, locked }) {
     if (locked || saving) return;
     if (missingCount > 0) {
       setShowErrors(true);
+      // 直接捲到第一題還沒填的，不用自己往上找
+      requestAnimationFrame(() => formRef.current?.querySelector('fieldset [role="alert"]')?.parentElement?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
       return;
     }
     setSaving(true);
@@ -184,28 +187,28 @@ export default function CheckinForm({ athlete, locked }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
       {isUpdatingToday && (
-        <div className="rounded-xs border border-turf/40 bg-turf-tint px-3.5 py-2.5 text-sm font-bold text-turf">
-          今天填過了。改完再送出，會蓋掉原本那一筆。
-        </div>
+        <p className="text-sm text-muted">今天填過了。改完再送出，會蓋掉原本那一筆。</p>
       )}
       {isMergingGarmin && todayGarminLog && (
-        <div className="rounded-xs border border-turf/40 bg-turf-tint px-3.5 py-2.5 text-sm font-bold text-turf">
+        <div className="text-sm text-muted">
           手錶有今天的紀錄（{Math.round(Number(todayGarminLog.durationMin) || 0)} 分
           {todayGarminLog.distanceKm ? ` · ${todayGarminLog.distanceKm} km` : ''}），已經幫你填好，補上感覺就可以送出。
         </div>
       )}
 
       {/* 家長同意書未登錄時整區鎖定，包含所有輸入欄位 */}
-      <fieldset disabled={locked} className="min-w-0 space-y-6">
+      <fieldset disabled={locked} className="min-w-0 space-y-8">
         <TrainingSection
           draft={draft}
           patch={patch}
           errors={errors}
           showErrors={showErrors}
           plannedMinutes={plannedExternalRef?.plannedMinutes || 0}
+          plannedReps={sessionPlans.length === 1 ? sessionPlans[0].plannedReps : null}
           hasPlan={sessionPlans.length > 0}
+          showDistance={groupId === 'distance'}
         />
         <SessionResultSection plans={sessionPlans} draft={draft} patch={patch} />
         {isPreAnswered ? (
@@ -217,9 +220,10 @@ export default function CheckinForm({ athlete, locked }) {
 
         <details className="rounded-xs border border-line bg-paper px-3 text-sm">
           <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ink">
-            {hasExternal ? '跳了幾下、衝了多遠、鞋子、睡眠（可以不填）' : '鞋子、睡眠、手錶（可以不填）'}
+            {hasExternal ? '跳了幾下、衝了多遠、鞋子、睡眠（可以不填）' : '鞋子、睡眠、心率（可以不填）'}
           </summary>
           <div className="mt-2 space-y-6 pb-3">
+            {groupId !== 'distance' && <DistanceField draft={draft} patch={patch} />}
             <ExternalLoadSection
               draft={draft}
               patch={patch}
@@ -243,20 +247,14 @@ export default function CheckinForm({ athlete, locked }) {
         </p>
       )}
 
-      {showErrors && missingCount > 0 && (
-        <p role="alert" className="rounded-xs border-l-4 border-track bg-track-tint p-3 text-sm font-bold text-track">
-          {t('athlete.checkin.missingRequired', { count: missingCount })}
-        </p>
-      )}
-
       <div className="space-y-2">
         <button
           type="submit"
           disabled={locked || saving}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-xs bg-track text-base font-bold text-white transition hover:bg-track-dark disabled:cursor-not-allowed disabled:opacity-40"
+          className={`flex h-14 w-full items-center justify-center gap-2 rounded-xs border text-base font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${missingCount ? 'border-line bg-surface text-ink' : 'border-track bg-track text-white hover:bg-track-dark'}`}
         >
-          <Check className="h-5 w-5" />
-          {locked ? '交了家長同意書才能填' : saving ? t('athlete.checkin.submitting') : t('athlete.checkin.submit')}
+          {!missingCount && <Check className="h-5 w-5" />}
+          {locked ? '交了家長同意書才能填' : saving ? t('athlete.checkin.submitting') : missingCount ? `還差 ${missingCount} 題` : t('athlete.checkin.submit')}
         </button>
       </div>
     </form>

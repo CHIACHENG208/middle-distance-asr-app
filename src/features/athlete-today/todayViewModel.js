@@ -6,7 +6,7 @@ const ATHLETE_ACTION_COPY = {
   refer: { tone: 'track', headline: '今天先暫停跑跳', detail: '你說有地方痛。先休息，直接跟教練或防護員說。' },
   modify: { tone: 'sand', headline: '今天換個練法', detail: '避開會痛的地方，照教練給的練法練。' },
   reduce: { tone: 'sand', headline: '這幾天比較硬，今天練少一點', detail: '主課少練一點，多喝水、早點睡。' },
-  watch: { tone: 'ink', headline: '照課表練，注意身體感覺', detail: '有一點疲勞跡象，練的時候覺得不對就跟教練說。' },
+  watch: { tone: 'ink', headline: '照課表練', detail: '練的時候身體不對勁就停下來，跟教練說。' },
   checkin: { tone: 'ink', headline: '先花 20 秒回報', detail: '回報後教練才能幫你調整今天的課表。', isReportPrompt: true },
   normal: { tone: 'turf', headline: '狀態不錯，照課表練', detail: '照今天的秒數和重量練。' },
 };
@@ -15,8 +15,9 @@ export function describePacingTone(fullPhysiology) {
   const da = fullPhysiology?.dailyAction;
   if (da && ATHLETE_ACTION_COPY[da.action]) {
     const copy = ATHLETE_ACTION_COPY[da.action];
-    const why = da.action !== 'normal' && da.reasons?.[0] ? String(da.reasons[0]).replace(/（[^（）]*）$/, '') : '';
-    return { ...copy, why: [why, da.note].filter(Boolean).join('。') };
+    // 課表真的要改才說原因；照常練的日子只給教練看，選手看了只會擔心
+    const why = ['refer', 'modify', 'reduce'].includes(da.action) && da.reasons?.[0] ? String(da.reasons[0]).replace(/（[^（）]*）$/, '') : '';
+    return { ...copy, why };
   }
   const evalObj = fullPhysiology?.readinessEval || {};
   const score = Number(evalObj.readinessScore);
@@ -71,6 +72,8 @@ function loadWord(pmc) {
   return pmc.acwr <= 1.5 ? '比平常多' : '突然加太多';
 }
 
+const HOOPER_WORD = { green: '不錯', amber: '有點累', red: '很累' };
+
 export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
   const pmc = fullPhysiology?.pmc || {};
   const hooper = fullPhysiology?.hooper || {};
@@ -82,6 +85,7 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
       id: 'sleep',
       label: '昨晚睡眠',
       value: athlete?.sleep?.hours ? `${athlete.sleep.hours} 小時` : '還沒填',
+      empty: !athlete?.sleep?.hours,
       sub: athlete?.sleep?.score
         ? `${athlete.sleep.score} 分`
         : hooper.hasData
@@ -101,8 +105,9 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
     items.push({
       id: 'recovery',
       label: '身體恢復',
-      value: hooper.hasData ? `${hooper.total}/20` : '還沒填',
-      sub: hooper.hasData ? hooper.label : '填回報就會有',
+      value: hooper.hasData ? HOOPER_WORD[hooper.status] || '填好了' : '還沒填',
+      empty: !hooper.hasData,
+      sub: hooper.hasData ? '' : '填回報就會有',
     });
   }
 
@@ -110,14 +115,16 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
     items.push({
       id: 'load',
       label: '最近練的量',
-      value: formatLoadRatio(pmc),
-      sub: loadWord(pmc),
+      value: loadWord(pmc),
+      sub: '',
+      empty: formatLoadRatio(pmc) === '—',
     });
   } else {
     items.push({
       id: 'load',
       label: '上次練的量',
       value: pmc.primaryLoadSource === 'HR' ? `${pmc.latestTrimp || 0} AU` : `${pmc.latestSrpeLoad ?? '—'} AU`,
+      empty: !(Number(pmc.primaryLoadSource === 'HR' ? pmc.latestTrimp : pmc.latestSrpeLoad) > 0),
       sub: pmc.primaryLoadSource === 'HR' ? '手錶' : '自己回報',
     });
   }

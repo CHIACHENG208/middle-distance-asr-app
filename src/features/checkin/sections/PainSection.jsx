@@ -5,6 +5,7 @@ import { evaluateLocalRedFlags } from '../../../engine/core/youthSafety';
 import { REDFLAG_CHECKS } from '../checkinConfig';
 import { addPainEntry } from '../../pain/painModel';
 import { MAX_PAIN_ENTRIES, findSiteLabel, findTimingLabel, findTypeLabel, nrsBand } from '../../pain/painCatalog';
+import { choice } from '../../../components/athlete/choice';
 import PainEntryForm from './PainEntryForm';
 import { SectionHead, FieldError } from './formAtoms';
 import { useCopy } from '../../site-copy/useCopy';
@@ -44,7 +45,7 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
 
       <div role="radiogroup" aria-label="局部不適" className="grid grid-cols-2 gap-3">
         <AnswerButton active={hasPain === false} onClick={() => answer(false)}>{t('athlete.checkin.noPain')}</AnswerButton>
-        <AnswerButton active={hasPain === true} tone="track" onClick={() => answer(true)}>{t('athlete.checkin.hasPain')}</AnswerButton>
+        <AnswerButton active={hasPain === true} onClick={() => answer(true)}>{t('athlete.checkin.hasPain')}</AnswerButton>
       </div>
       <FieldError message={showErrors ? errors.hasPain : undefined} />
 
@@ -118,17 +119,14 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
   );
 }
 
-function AnswerButton({ active, tone = 'ink', onClick, children }) {
-  const activeClass = tone === 'track' ? 'border-track bg-track text-white' : 'border-ink bg-ink text-white';
+function AnswerButton({ active, onClick, children }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={active}
       onClick={onClick}
-      className={`h-12 rounded-xs border-2 text-sm font-bold transition ${
-        active ? activeClass : 'border-line bg-surface text-ink hover:bg-subtle'
-      }`}
+      className={choice(active, 'h-14 text-base')}
     >
       {children}
     </button>

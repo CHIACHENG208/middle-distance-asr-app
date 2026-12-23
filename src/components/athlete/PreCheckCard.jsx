@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { hasCheckedInToday } from '../../pages/coach/today/rosterModel';
 import { BONE_CHECK_SITES } from '../../features/pain/painCatalog';
 import { createPainEntry } from '../../features/pain/painModel';
 import { insertPainEntries } from '../../services/athleteSelfService';
 import { todayTaipei } from '../../utils/taipeiDate';
+import { choice } from './choice';
 
 const QUICK_SITES = [
   { code: 'hamstring', label: '大腿後側' },
@@ -32,10 +33,10 @@ export default function PreCheckCard({ athlete, today }) {
 
   const [mode, setMode] = useState(null); // null | 'tired' | 'pain'
   const [saving, setSaving] = useState(false);
-  const [fatigueLevel, setFatigueLevel] = useState(4);
-  const [domsLevel, setDomsLevel] = useState(4);
-  const [siteCode, setSiteCode] = useState('hamstring');
-  const [painNrs, setPainNrs] = useState(4);
+  const [fatigueLevel, setFatigueLevel] = useState(null); // 不先選好，沒問就不會存進假數字
+  const [domsLevel, setDomsLevel] = useState(null);
+  const [siteCode, setSiteCode] = useState('');
+  const [painNrs, setPainNrs] = useState(null);
 
   if (checkedIn || preDone) {
     return (
@@ -43,7 +44,7 @@ export default function PreCheckCard({ athlete, today }) {
         <span className="flex items-center gap-2 font-bold text-turf"><Check className="h-5 w-5" />{checkedIn ? '今天的回報填好了' : '練前填好了'}</span>
         {checkedIn
           ? <Link to="/athlete/checkin" className="inline-flex h-11 items-center px-3 font-bold text-muted underline underline-offset-4">要改</Link>
-          : <Link to="/athlete/checkin" className="inline-flex h-11 items-center gap-1 rounded-xs bg-track px-4 font-bold text-white">練完填回報<ChevronRight className="h-4 w-4" /></Link>}
+          : <Link to="/athlete/checkin" className="inline-flex h-11 items-center px-3 font-bold text-muted underline underline-offset-4">填回報</Link>}
       </div>
     );
   }
@@ -118,9 +119,10 @@ export default function PreCheckCard({ athlete, today }) {
         <Link to="/athlete/checkin" className="inline-flex h-11 items-center font-bold text-muted underline underline-offset-4">已經練完了</Link>
       </div>
       <div className="grid grid-cols-3 gap-2">
-        <button type="button" disabled={saving} onClick={handleQuickGreen} className="h-14 rounded-xs bg-turf px-1 text-base font-bold text-white disabled:opacity-50">可以練</button>
-        <button type="button" disabled={saving} aria-pressed={mode === 'tired'} onClick={() => setMode(mode === 'tired' ? null : 'tired')} className={`h-14 rounded-xs border px-1 text-base font-bold ${mode === 'tired' ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`}>有點累</button>
-        <button type="button" disabled={saving} aria-pressed={mode === 'pain'} onClick={() => setMode(mode === 'pain' ? null : 'pain')} className={`h-14 rounded-xs border px-1 text-base font-bold ${mode === 'pain' ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink'}`}>有地方痛</button>
+        {/* 三個一樣大、一樣顏色：哪個比較亮，就會有人為了省事按哪個 */}
+        <button type="button" disabled={saving} onClick={handleQuickGreen} className={choice(false, 'h-14 px-1 text-base')}>可以練</button>
+        <button type="button" disabled={saving} aria-pressed={mode === 'tired'} onClick={() => setMode(mode === 'tired' ? null : 'tired')} className={choice(mode === 'tired', 'h-14 px-1 text-base')}>有點累</button>
+        <button type="button" disabled={saving} aria-pressed={mode === 'pain'} onClick={() => setMode(mode === 'pain' ? null : 'pain')} className={choice(mode === 'pain', 'h-14 px-1 text-base')}>有地方痛</button>
       </div>
 
       {mode === 'tired' && (
@@ -133,9 +135,7 @@ export default function PreCheckCard({ athlete, today }) {
                   key={n}
                   type="button"
                   onClick={() => setFatigueLevel(n)}
-                  className={`h-11 w-11 rounded-xs border font-bold ${
-                    fatigueLevel === n ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
-                  }`}
+                  className={choice(fatigueLevel === n, 'h-11 w-11')} aria-pressed={fatigueLevel === n}
                 >
                   {n}
                 </button>
@@ -150,9 +150,7 @@ export default function PreCheckCard({ athlete, today }) {
                   key={n}
                   type="button"
                   onClick={() => setDomsLevel(n)}
-                  className={`h-11 w-11 rounded-xs border font-bold ${
-                    domsLevel === n ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
-                  }`}
+                  className={choice(domsLevel === n, 'h-11 w-11')} aria-pressed={domsLevel === n}
                 >
                   {n}
                 </button>
@@ -162,9 +160,9 @@ export default function PreCheckCard({ athlete, today }) {
           <div className="flex justify-end">
             <button
               type="button"
-              disabled={saving}
+              disabled={saving || !fatigueLevel || !domsLevel}
               onClick={handleSubmitTired}
-              className="h-11 rounded-xs bg-ink px-6 font-bold text-white disabled:opacity-50"
+              className="h-11 rounded-xs bg-track px-6 font-bold text-white disabled:opacity-40"
             >
               {saving ? '送出中…' : '送出'}
             </button>
@@ -181,11 +179,7 @@ export default function PreCheckCard({ athlete, today }) {
                 key={s.code}
                 type="button"
                 onClick={() => setSiteCode(s.code)}
-                className={`min-h-11 rounded-xs border px-3 text-left font-bold ${
-                  siteCode === s.code
-                    ? 'border-track bg-track text-white'
-                    : 'border-line bg-surface text-ink'
-                }`}
+                className={choice(siteCode === s.code, 'px-3 text-left')} aria-pressed={siteCode === s.code}
               >
                 {s.label}
               </button>
@@ -199,9 +193,7 @@ export default function PreCheckCard({ athlete, today }) {
                   key={n}
                   type="button"
                   onClick={() => setPainNrs(n)}
-                  className={`h-11 w-11 rounded-xs border font-bold ${
-                    painNrs === n ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
-                  }`}
+                  className={choice(painNrs === n, 'h-11 w-11')} aria-pressed={painNrs === n}
                 >
                   {n}
                 </button>
@@ -211,9 +203,9 @@ export default function PreCheckCard({ athlete, today }) {
           <div className="flex justify-end">
             <button
               type="button"
-              disabled={saving}
+              disabled={saving || !siteCode || !painNrs}
               onClick={handleSubmitPain}
-              className="h-11 rounded-xs bg-track px-6 font-bold text-white disabled:opacity-50"
+              className="h-11 rounded-xs bg-track px-6 font-bold text-white disabled:opacity-40"
             >
               {saving ? '送出中…' : '送出'}
             </button>

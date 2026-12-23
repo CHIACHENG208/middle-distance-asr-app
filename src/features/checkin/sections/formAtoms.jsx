@@ -8,9 +8,7 @@ export function SectionHead({ step, title, required = false, hint }) {
           <span className="mr-1.5 text-sm text-muted">{step}</span>
           {title}
         </h2>
-        <span className={`shrink-0 text-xs font-bold ${required ? 'text-track' : 'text-muted'}`}>
-          {required ? '必填' : '可以不填'}
-        </span>
+        {!required && <span className="shrink-0 text-sm text-muted">可以不填</span>}
       </div>
       {hint && <p className="text-sm text-muted">{hint}</p>}
     </div>

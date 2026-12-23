@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -39,7 +39,7 @@ export default function AthleteLayout() {
   } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
-  const isRacePage = location?.pathname?.startsWith('/athlete/race');
+  const isTodayPage = location.pathname.startsWith('/athlete/today');
   const t = useCopy();
   const [swUpdatePending, setSwUpdatePending] = useState(false);
 
@@ -50,9 +50,14 @@ export default function AthleteLayout() {
     return () => window.removeEventListener('mdjh-sw-update-pending', onPending);
   }, []);
 
+  // 換頁就回到最上面，不然從很下面按「填回報」會直接落在表單中間
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0); // 不能直接 return：新版 Chrome 會回傳 Promise，React 會當成清理函式
+  }, [location.pathname]);
+
   const isCoachPreview = session?.role === 'coach';
   // 公告只放在「今天」，不要每一頁都占一塊
-  const announcement = location.pathname.startsWith('/athlete/today') ? appConfig?.athlete_ui?.announcement?.trim() : '';
+  const announcement = isTodayPage ? appConfig?.athlete_ui?.announcement?.trim() : '';
   useFontScale('athlete', appConfig?.font_scale, { apply: true });
 
   // 頂部單行 6 等分主導覽（避開 iOS 底部 Home Indicator 與右下角浮水印遮蔽）
@@ -131,7 +136,7 @@ export default function AthleteLayout() {
             <div className="flex items-center gap-1.5 shrink-0">
               <Link
                 to="/athlete/glossary"
-                className="w-10 h-10 rounded-full bg-surface hover:bg-subtle flex items-center justify-center"
+                className="w-10 h-10 rounded-xs bg-surface hover:bg-subtle flex items-center justify-center"
                 title={t('athlete.nav.glossary')}
                 aria-label={t('athlete.nav.glossary')}
               >
@@ -145,7 +150,7 @@ export default function AthleteLayout() {
                   logout();
                   navigate('/login');
                 }}
-                className="h-10 px-3 rounded-full bg-surface hover:bg-track hover:text-white flex items-center justify-center gap-1 text-xs font-bold text-ink transition-colors"
+                className="h-10 px-3 rounded-xs bg-surface hover:bg-subtle flex items-center justify-center gap-1 text-xs font-bold text-ink transition-colors"
                 title="切換身分 / 登出"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
@@ -196,8 +201,8 @@ export default function AthleteLayout() {
       {/* 離線與待同步紀錄提示條 */}
       <OfflineSyncBar />
 
-      {/* 賽季目標賽事倒數橫幅（僅顯示適用於本選手的目標賽事；比賽日分頁已有大計分板，不重複顯示） */}
-      {!isRacePage && (
+      {/* 倒數只放在「今天」，其他頁不要每頁都占一條 */}
+      {isTodayPage && (
         <CompetitionCountdownBanner
           competitions={filterCompetitionsForScope(appConfig?.competitions || [], {
             groupId: currentAthlete?.groupId || 'all',
@@ -208,8 +213,8 @@ export default function AthleteLayout() {
 
       {/* 教練公告橫幅（置於 sticky 外，進頁可見、下滑自然捲走） */}
       {announcement && (
-        <div className="bg-sand-tint border-b border-sand/35">
-          <div className="max-w-3xl mx-auto px-4 py-2 flex items-start gap-2 text-xs text-sand font-bold">
+        <div className="border-b border-line bg-surface">
+          <div className="max-w-3xl mx-auto px-4 py-2 flex items-start gap-2 text-sm text-ink">
             <Megaphone className="w-4 h-4 text-track shrink-0 mt-0.5" />
             <span>{announcement}</span>
           </div>

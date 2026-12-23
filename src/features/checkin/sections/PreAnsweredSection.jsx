@@ -10,7 +10,7 @@ export default function PreAnsweredSection({ hooper }) {
         {HOOPER_ITEMS.map((item) => (
           <div key={item.key} className="rounded-xs border border-line bg-paper px-3 py-2">
             <dt className="text-xs text-muted">{item.label}</dt>
-            <dd className="font-mono text-sm font-bold text-ink">{hooper[item.key]} / 5</dd>
+            <dd className="text-base tabular-nums font-bold text-ink">{hooper[item.key]}/5</dd>
           </div>
         ))}
       </dl>

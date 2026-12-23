@@ -478,13 +478,7 @@ html[data-theme='pro-night'] textarea:focus {
   box-shadow: 0 0 0 3px rgb(var(--bg-track) / 0.18);
 }
 
-/* 字體排印：現代精品黑體標題＋嚴格等寬計時數字 */
-html[data-theme='pro'] .font-mono,
-html[data-theme='pro'] .tabular-nums,
-html[data-theme='pro-night'] .font-mono,
-html[data-theme='pro-night'] .tabular-nums {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, 'Noto Sans TC', monospace;
-}
+/* 字體排印：標題用系統黑體；數字和其他主題同一套字，中文夾數字才不會忽寬忽窄 */
 html[data-theme='pro'] h1,
 html[data-theme='pro'] h2,
 html[data-theme='pro'] .font-editorial-title,
@@ -643,8 +637,8 @@ html[data-font-scale='xl'] {
 /* ==================== Linear 啟發：等寬數字與易辨識字元 ==================== */
 .tabular-nums,
 .num-precision {
-  font-variant-numeric: tabular-nums slashed-zero;
-  font-feature-settings: 'tnum' 1, 'cv05' 1, 'zero' 1;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'cv05' 1;
 }
 
 .font-editorial-title {

@@ -1,14 +1,8 @@
 import { useState } from 'react';
 import { CUSTOM_SITE, INJURY_SITE_GROUPS, MAX_PAIN_ENTRIES, PAIN_SIDES, PAIN_TIMINGS, PAIN_TYPES, nrsBand } from '../../pain/painCatalog';
 import { createPainEntry, validatePainEntry } from '../../pain/painModel';
+import { choice } from '../../../components/athlete/choice';
 import { useCopy } from '../../site-copy/useCopy';
-
-const NRS_TONE = {
-  none: 'border-turf bg-turf text-white',
-  mild: 'border-sand bg-sand text-white',
-  moderate: 'border-track bg-track-tint text-track',
-  severe: 'border-track bg-track text-white',
-};
 
 // 新增一個痛點：部位 → 哪一側 → 痛的感覺 → 程度 → 時機。一次只填一個部位
 export default function PainEntryForm({ disabled, onAdd }) {
@@ -50,10 +44,10 @@ export default function PainEntryForm({ disabled, onAdd }) {
   return (
     <div className="space-y-4 rounded-xs border border-line bg-paper p-3">
       <div className="space-y-2">
-        <div className="text-xs font-bold text-ink">{t('athlete.pain.whereLabel')}</div>
+        <div className="text-sm font-bold text-ink">{t('athlete.pain.whereLabel')}</div>
         {INJURY_SITE_GROUPS.map((group) => (
           <div key={group.id} className="space-y-1">
-            <div className="text-[0.6875rem] font-bold text-muted">{group.label}</div>
+            <div className="text-sm text-muted">{group.label}</div>
             <div className="flex flex-wrap gap-1.5">
               {group.sites.map((s) => (
                 <Chip key={s.code} active={siteCode === s.code} disabled={disabled} onClick={() => setSiteCode(s.code)}>
@@ -73,7 +67,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
             value={customLabel}
             placeholder="輸入部位名稱，例：髂脛束上方"
             onChange={(e) => setCustomLabel(e.target.value)}
-            className="h-10 w-full rounded-xs border border-ink/70 bg-surface px-3 text-sm text-ink"
+            className="h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm text-ink"
           />
         )}
         {errors.siteCode && <Err>{errors.siteCode}</Err>}
@@ -81,7 +75,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
       </div>
 
       <div className="space-y-1.5">
-        <div className="text-xs font-bold text-ink">{t('athlete.pain.sideLabel')}</div>
+        <div className="text-sm font-bold text-ink">{t('athlete.pain.sideLabel')}</div>
         <div className="flex flex-wrap gap-1.5">
           {PAIN_SIDES.map((s) => (
             <Chip key={s.id} active={side === s.id} disabled={disabled} onClick={() => setSide(s.id)}>
@@ -92,7 +86,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
       </div>
 
       <div className="space-y-1.5">
-        <div className="text-xs font-bold text-ink">{t('athlete.pain.typeLabel')}</div>
+        <div className="text-sm font-bold text-ink">{t('athlete.pain.typeLabel')}</div>
         <div className="flex flex-wrap gap-1.5">
           {PAIN_TYPES.map((t) => (
             <Chip key={t.id} active={types.includes(t.id)} disabled={disabled} onClick={() => toggleType(t.id)}>
@@ -105,8 +99,8 @@ export default function PainEntryForm({ disabled, onAdd }) {
 
       <div className="space-y-1.5">
         <div className="flex items-baseline justify-between">
-          <span className="text-xs font-bold text-ink">{t('athlete.pain.scoreLabel')}</span>
-          <span className="font-mono text-xs font-bold text-track">{band ? `${nrs} 分 · ${band.label}` : '未選'}</span>
+          <span className="text-sm font-bold text-ink">{t('athlete.pain.scoreLabel')}</span>
+          <span className="text-sm font-bold text-track">{band ? band.label : ''}</span>
         </div>
         <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-11">
           {Array.from({ length: 11 }, (_, n) => (
@@ -116,9 +110,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
               disabled={disabled}
               aria-pressed={nrs === n}
               onClick={() => setNrs(n)}
-              className={`h-10 rounded-xs border font-mono text-sm font-bold ${
-                nrs === n ? NRS_TONE[nrsBand(n).id] : 'border-line bg-surface text-ink hover:bg-subtle'
-              }`}
+              className={choice(nrs === n, 'h-12 text-base tabular-nums')}
             >
               {n}
             </button>
@@ -128,7 +120,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
       </div>
 
       <div className="space-y-1.5">
-        <div className="text-xs font-bold text-ink">{t('athlete.pain.timingLabel')}</div>
+        <div className="text-sm font-bold text-ink">{t('athlete.pain.timingLabel')}</div>
         <div className="flex flex-wrap gap-1.5">
           {PAIN_TIMINGS.map((t) => (
             <Chip key={t.id} active={timing === t.id} disabled={disabled} onClick={() => setTiming(t.id)}>
@@ -142,7 +134,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
         type="button"
         onClick={submit}
         disabled={disabled}
-        className="h-10 w-full rounded-xs border border-ink bg-ink text-sm font-bold text-white disabled:opacity-40"
+        className="h-12 w-full rounded-xs border border-ink bg-surface text-base font-bold text-ink disabled:opacity-40"
       >
         {t('athlete.pain.addButton')}
       </button>
@@ -158,9 +150,7 @@ function Chip({ active, disabled, onClick, children }) {
       disabled={disabled}
       aria-pressed={active}
       onClick={onClick}
-      className={`h-8 rounded-xs border px-2.5 text-xs font-bold transition ${
-        active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
-      } disabled:opacity-40`}
+      className={choice(active, 'px-3 text-sm')}
     >
       {children}
     </button>
