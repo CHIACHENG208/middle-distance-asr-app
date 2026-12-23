@@ -88,6 +88,29 @@ export async function upsertCompetitionResultCloud(entry) {
   }
 }
 
+/**
+ * 選手自己填成績。這張表只有教練能直接寫，選手走資料庫函式。
+ * 回傳 { ok, id, keptCoach, missing }；missing＝資料庫還沒更新，只存在這支手機。
+ */
+export async function submitOwnResult(row) {
+  const keepLocal = () => saveLocalCompetitionResults([row, ...loadLocalCompetitionResults().filter((x) => x.id !== row.id)]);
+  if (!isSupabaseConfigured || !supabase) {
+    keepLocal();
+    return { ok: true, id: row.id };
+  }
+  const { data, error } = await supabase.rpc('athlete_submit_result', {
+    p_athlete_id: row.athlete_id, p_meet_name: row.meet_name, p_meet_date: row.meet_date, p_event: row.event,
+    p_round: row.round, p_mark_raw: row.mark_raw, p_mark_value: row.mark_value, p_wind: row.wind,
+  });
+  if (error) {
+    const missing = isSchemaMissingError(error);
+    if (missing) keepLocal();
+    return { ok: false, missing, message: error.message };
+  }
+  const saved = Array.isArray(data) ? data[0] : data;
+  return { ok: true, id: saved?.id || row.id, keptCoach: Boolean(saved?.kept_coach) };
+}
+
 export async function upsertCompetitionResultsBatchCloud(entries = []) {
   const rows = (Array.isArray(entries) ? entries : []).map((entry) => ({
     id: entry.id,

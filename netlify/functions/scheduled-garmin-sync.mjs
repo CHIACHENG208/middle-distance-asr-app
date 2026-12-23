@@ -7,6 +7,7 @@
  */
 import { decryptSecret } from './_lib/cryptoBox.mjs';
 import { getAdminDb, hasServiceRoleConfig } from './_lib/verifyCaller.mjs';
+import { mergeWellness } from '../../src/engine/core/morningReading.js';
 import { todayTaipeiServer } from './_lib/webPushHelper.mjs';
 import {
   buildDbTrainingLogRows,
@@ -31,7 +32,7 @@ export default async function handler() {
   const [{ data: athletes }, secretsRes, consentsRes, { data: rulesCfg }] = await Promise.all([
     supabase
       .from('athletes')
-      .select('id, intervals_athlete_id, wearable_sync_enabled, account_status, telemetry')
+      .select('id, intervals_athlete_id, wearable_sync_enabled, account_status')
       .eq('account_status', 'active')
       .eq('wearable_sync_enabled', true)
       .is('deleted_at', null),
@@ -126,37 +127,16 @@ export default async function handler() {
         totalImported += records.length;
       }
 
-      // 同步落盤每日晨間 Wellness（含沒運動的休息日 HRV / RHR / 睡眠）
+      // 晨間 HRV、安靜心率、睡眠（沒練的日子也有）。寫入前重讀一次，免得把選手剛送出的回報蓋回舊的
       if (latestWellness) {
-        const prevTel = ath.telemetry && typeof ath.telemetry === 'object' ? ath.telemetry : {};
-        const prevHist = Array.isArray(prevTel.hrv?.wellnessHistory) ? prevTel.hrv.wellnessHistory : [];
-        const mergedMap = new Map(prevHist.map((x) => [String(x.date), x]));
-        for (const w of latestWellness.hrvHistory || []) {
-          mergedMap.set(String(w.date), { ...(mergedMap.get(String(w.date)) || {}), ...w });
-        }
-        const mergedHist = [...mergedMap.values()]
-          .sort((a, b) => String(a.date).localeCompare(String(b.date)))
-          .slice(-90);
-        await supabase
+        const { data: fresh, error: readError } = await supabase.from('athletes').select('telemetry').eq('id', ath.id).single();
+        if (readError) throw readError;
+        const tel = fresh?.telemetry && typeof fresh.telemetry === 'object' ? fresh.telemetry : {};
+        const { error: writeError } = await supabase
           .from('athletes')
-          .update({
-            telemetry: {
-              ...prevTel,
-              lastGarminSyncAt: new Date().toISOString(),
-              hrv: {
-                ...(prevTel.hrv || {}),
-                ...(latestWellness.hrvMs != null ? { todayRmssd: latestWellness.hrvMs } : {}),
-                ...(latestWellness.rhrBpm != null ? { todayRhr: latestWellness.rhrBpm } : {}),
-                wellnessHistory: mergedHist,
-              },
-              sleep: {
-                ...(prevTel.sleep || {}),
-                ...(latestWellness.sleepHours != null ? { hours: latestWellness.sleepHours } : {}),
-                ...(latestWellness.sleepScore != null ? { score: latestWellness.sleepScore } : {}),
-              },
-            },
-          })
+          .update({ telemetry: { ...tel, ...mergeWellness({ hrv: tel.hrv || {}, sleep: tel.sleep || {} }, latestWellness), lastGarminSyncAt: new Date().toISOString() } })
           .eq('id', ath.id);
+        if (writeError) throw writeError;
       }
       syncedAthletes += 1;
     } catch {

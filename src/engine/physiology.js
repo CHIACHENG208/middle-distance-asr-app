@@ -56,7 +56,7 @@ export function calcMas(method, value) {
 
 /**
  * 計算最大衝刺速度 MSS (m/s)
- * v3.0 實證修正：移除 30m 飛躍跑錯誤的 +0.20s 校正（手持碼錶在飛躍段反因預判略慢），
+ * v3.0 實證修正：移除 Flying 30m 錯誤的 +0.20s 校正（手持碼錶在飛躍段反因預判略慢），
  * 改以 timingSource ('FAT' | 'VIDEO_240' | 'HAND_RAW') 標記誤差警示。
  * @param {'30m_fly' | '200m' | '400m'} method
  * @param {number} value - 秒數
@@ -104,7 +104,7 @@ export function diagnoseProfile(
 
   let autoProfile = 'endurance';
   let autoLabel = '耐力型';
-  let shortCue = '有氧好、恢復快；整年都要固定排飛躍跑和陡坡衝刺，提高速度。';
+  let shortCue = '有氧好、恢復快；整年都要固定排 Flying Run 和陡坡衝刺，提高速度。';
 
   if (srr >= 1.58) {
     autoProfile = 'speed';
@@ -124,13 +124,13 @@ export function diagnoseProfile(
     warnings.push('MSS 數值超出常見範圍（4.5–12.5 m/s），請確認秒數輸入。');
   }
   if (mssMethod === '400m') {
-    warnings.push('用 400m 推算最高速度不太準，最好實測 30m 飛躍跑。');
+    warnings.push('用 400m 推算最高速度不太準，最好實測 Flying 30m。');
   } else if (mssMethod === '200m') {
-    warnings.push('200m 為生物力學經驗估算（誤差約 ±3–4%），實測 30m 飛躍跑可獲最高精度。');
+    warnings.push('200m 為生物力學經驗估算（誤差約 ±3–4%），實測 Flying 30m 可獲最高精度。');
   }
   if (mssMethod === '30m_fly' && mssTimingSource === 'HAND_RAW') {
     warnings.push(
-      '30m 飛躍跑採手持碼錶（已移除 +0.20s 偏差校正），誤差約 ±5.2%，最好用手機 240fps 或光電閘。'
+      'Flying 30m 採手持碼錶（已移除 +0.20s 偏差校正），誤差約 ±5.2%，最好用手機 240fps 或光電閘。'
     );
   }
   if (mainEvent === '1500m' && srr >= 1.58) {
@@ -162,7 +162,7 @@ export function computeAthleteMetrics(athlete) {
   const safeMasMethod = safeAth.masMethod || '3000m';
   const safeMssMethod = safeAth.mssMethod || '30m_fly';
 
-  // S6：未測就是未測，不再以 3000m 12:00、30m 飛躍 3.8/4.2 秒補假基準
+  // S6：未測就是未測，不再以 3000m 12:00、Flying 30m 3.8/4.2 秒補假基準
   const rawMas = safeSpeed(() => calcMas(safeMasMethod, safeAth.masValue));
   const rawMss = safeSpeed(() => calcMss(safeMssMethod, safeAth.mssValue, timingSource));
   // S6：MSS ≤ MAS 時不再靜默改寫為 MAS+0.5，兩者都標記為需重測

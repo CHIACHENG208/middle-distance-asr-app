@@ -1,133 +1,87 @@
-/** 一行文字快建跑步課表：支援 `5x600 3000配速`、`2x4x200 800配速`、`4x60 全速`、`200-400-600-400-200` 等 */
+/**
+ * 打一行字變成一段跑步課：5x600 3000配速、2x(4x200) 800配速 休75秒 組休3分、Flying 20m x 5、3x8分 閾值。
+ * 看不懂回 { ok: false }；看得懂但少了強度，回 needsPace 或 needsBase，由畫面請教練點一下，不自己猜。
+ */
+import { parseRunText } from './runTextParser';
 import { createEmptyBlock } from './workoutModel';
 
-const PACE_MATCHERS = [
-  { re: /3000\s*m?\s*配速|攝氧|vo2/i, mode: 'PB_3000m', low: 98, high: 102, group: 'distance', label: '3000m 配速' },
-  { re: /1500\s*m?\s*配速/i, mode: 'PB_1500m', low: 98, high: 102, group: 'distance', label: '1500m 配速' },
-  { re: /800\s*m?\s*配速/i, mode: 'PB_800m', low: 98, high: 102, group: 'distance', label: '800m 配速' },
-  { re: /400\s*m?\s*配速/i, mode: 'PB_400m', low: 96, high: 100, group: 'sprint', label: '400m 配速' },
-  { re: /200\s*m?\s*配速/i, mode: 'PB_200m', low: 95, high: 98, group: 'sprint', label: '200m 配速' },
-  { re: /閾值|門檻|lt/i, mode: 'MAS', low: 85, high: 90, group: 'distance', label: '閾值' },
-  { re: /輕鬆|恢復|慢跑|easy/i, mode: 'MAS', low: 68, high: 75, group: 'distance', label: '輕鬆跑' },
-  { re: /節奏|tempo/i, mode: 'PB_200m', low: 65, high: 72, group: 'sprint', label: '節奏跑' },
-  { re: /全速|全力|最高速|flying|衝刺/i, mode: 'MSS', low: 96, high: 100, group: 'sprint', label: '全速' },
+const PB_GROUP = { 100: 'sprint', 200: 'sprint', 400: 'sprint', 800: 'distance', 1500: 'distance', 3000: 'distance', 5000: 'distance' };
+const PACE = /@?\s*(?<!\d)(100|200|400|800|1500|3000|5000)\s*m?\s*(?:比賽)?配速/i;
+const ZONES = [
+  { re: /速度耐力/, mode: 'PB_100m', low: 90, high: 94, group: 'sprint', label: '速度耐力' },
+  { re: /閾值|門檻|(?<![a-z])lt(?![a-z])/i, mode: 'MAS', low: 85, high: 90, group: 'distance', label: '閾值' },
+  { re: /輕鬆跑?|恢復跑?|慢跑|easy/i, mode: 'MAS', low: 65, high: 75, group: 'distance', label: '輕鬆跑' },
+  { re: /節奏跑?|tempo/i, mode: 'PB_200m', low: 65, high: 72, group: 'sprint', label: '節奏跑' },
+  { re: /全速|全力|最高速度?|衝刺/i, mode: 'MSS', low: 96, high: 100, group: 'sprint', label: '全速' },
+];
+const FLY = /(?:飛躍跑?|fly(?:ing)?)(?:\s*run)?/i;
+
+/** 「85% 是什麼的 85%？」與「照什麼配速跑？」的選項 */
+export const BASE_CHOICES = [
+  { mode: 'PB_100m', label: '100m 成績' }, { mode: 'PB_200m', label: '200m 成績' }, { mode: 'PB_400m', label: '400m 成績' },
+  { mode: 'PB_800m', label: '800m 成績' }, { mode: 'PB_1500m', label: '1500m 成績' }, { mode: 'PB_3000m', label: '3000m 成績' }, { mode: 'MSS', label: '最高速度' },
+];
+export const PACE_CHOICES = ['800配速', '1500配速', '3000配速', '閾值', '節奏跑', '輕鬆跑', '全速'];
+
+/** 常用的八種，點了就填進輸入框，數字可以再改 */
+export const QUICK_TEMPLATES = [
+  { label: '起跑衝刺', text: '4x30m 全速' },
+  { label: 'Flying Run', text: 'Flying 20m x 4' },
+  { label: '速度耐力', text: '2x(3x60m) 速度耐力 休2分 組休8分' },
+  { label: '800m 專項', text: '2x(4x200) 800配速' },
+  { label: '間歇', text: '5x600 3000配速' },
+  { label: '閾值', text: '3x8分 閾值 休1分' },
+  { label: '節奏跑', text: '8x100 節奏跑 休1分' },
+  { label: '輕鬆跑', text: '30分 輕鬆跑' },
 ];
 
-function parseRestSec(raw) {
-  const mMin = raw.match(/休\s*(\d+(?:\.\d+)?)\s*分/);
-  if (mMin) return Math.round(Number(mMin[1]) * 60);
-  const mSec = raw.match(/休\s*(\d+)\s*秒/);
-  if (mSec) return Number(mSec[1]);
-  return null;
-}
+const amount = (s) => (s.unit === 'time' ? (s.durationSec % 60 ? `${s.durationSec} 秒` : `${s.durationSec / 60} 分`) : `${s.distanceM}m`);
+const groupOf = (mode) => (mode === 'MSS' ? 'sprint' : PB_GROUP[Number(/PB_(\d+)m/.exec(mode)?.[1])] || 'distance');
 
-function parsePercent(raw) {
-  const mRange = raw.match(/(\d{2,3})\s*[-–~]\s*(\d{2,3})\s*%/);
-  if (mRange) return { low: Number(mRange[1]), high: Number(mRange[2]) };
-  const mSingle = raw.match(/(\d{2,3})\s*%/);
-  if (mSingle) {
-    const p = Number(mSingle[1]);
-    return { low: p, high: p };
+export function parseQuickEntry(input, { base = '' } = {}) {
+  let text = String(input || '').normalize('NFKC').trim();
+  if (!text) return { ok: false };
+
+  const fly = FLY.test(text);
+  if (fly) text = text.replace(FLY, ' ');
+  const pace = PACE.exec(text);
+  let zone = null;
+  if (pace) {
+    zone = { mode: `PB_${pace[1]}m`, low: 98, high: 102, group: PB_GROUP[pace[1]], label: `${pace[1]}m 配速` };
+    text = text.replace(pace[0], ' ');
+  } else {
+    zone = ZONES.find((z) => z.re.test(text)) || null;
+    if (zone) text = text.replace(zone.re, ' ');
   }
-  return null;
-}
+  if (fly && !pace) zone = { mode: 'MSS', low: 96, high: 100, group: 'sprint', label: '' };
+  // 「Flying 20m x 5」助跑距離可以寫在括號裡，不算進全速段
+  const parsed = parseRunText(text.replace(/\((?:助跑|前面)[^)]*\)/g, ' ').replace(/(?:趟|次)(?=\s|$)/g, ''));
+  if (!parsed.ok || parsed.steps.some((s) => s.unit === 'dist' && s.distanceM > 10000)) return { ok: false };
 
-/**
- * 解析一行文字成跑步積木。無法辨識回傳 null。
- * @param {string} input
- */
-export function parseQuickEntry(input) {
-  const text = String(input || '').trim();
-  if (!text) return null;
+  const hasPct = parsed.steps.some((s) => s.lowPct !== undefined);
+  const mode = base || zone?.mode || '';
+  const needsBase = hasPct && !mode;
+  const needsPace = !hasPct && !mode;
+  const usedMode = mode || 'MAS';
+  const low = zone?.low ?? 100;
+  const high = zone?.high ?? 100;
+  const group = zone?.group || groupOf(usedMode);
+  const block = createEmptyBlock('run', { sprint: group === 'sprint' });
 
-  const restSec = parseRestSec(text);
-  const pct = parsePercent(text);
-  const paceHit = PACE_MATCHERS.find((p) => p.re.test(text));
-  const isFly = /flying|助跑/i.test(text);
+  const steps = parsed.steps.map((s) => ({
+    unit: s.unit, distanceM: s.distanceM ?? 400, durationSec: s.durationSec ?? 60, reps: s.reps, kind: s.kind, mode: usedMode,
+    lowPct: s.lowPct ?? low, highPct: s.highPct ?? high, restSec: s.restSec ?? null,
+  }));
+  const { sets } = parsed;
+  const body = steps.length > 1 ? steps.map((s) => `${s.reps > 1 ? `${s.reps}×` : ''}${amount(s)}`).join('-') : `${steps[0].reps > 1 ? `${steps[0].reps}×` : ''}${amount(steps[0])}`;
+  const suggestedName = `${fly ? 'Flying ' : ''}${sets > 1 ? `${sets} 組 ` : ''}${body}${zone?.label ? ` ${zone.label}` : ''}`;
+  const common = { ...block, title: suggestedName, fly, sets, intensityMode: usedMode, setRestSec: parsed.setRestSec ?? (sets > 1 ? block.setRestSec : 0) };
+  const meta = { ok: true, suggestedName, groupIds: [group], needsBase, needsPace };
 
-  // 1. 金字塔／變距離格式：例如 200-400-600-400-200
-  const ladder = text.match(/(\d{2,4}(?:\s*[-–]\s*\d{2,4}){2,})/);
-  if (ladder) {
-    const dists = ladder[1]
-      .split(/[-–]/)
-      .map((s) => Number(s.trim()))
-      .filter((n) => n >= 20 && n <= 5000);
-    if (dists.length >= 3) {
-      const mode = paceHit?.mode || 'PB_1500m';
-      const lowPct = pct?.low ?? paceHit?.low ?? 96;
-      const highPct = pct?.high ?? paceHit?.high ?? 100;
-      const base = createEmptyBlock('run');
-      return {
-        suggestedName: `${dists.join('-')}m ${paceHit?.label || '變距離'}`,
-        groupIds: [paceHit?.group || 'distance'],
-        block: {
-          ...base,
-          id: `blk-q-${Date.now().toString(36)}`,
-          title: `${dists.join('-')}m`,
-          runMode: 'compound',
-          intensityMode: mode,
-          lowPct,
-          highPct,
-          restAuto: restSec === null,
-          repRestSec: restSec ?? 90,
-          steps: dists.map((d) => ({
-            unit: 'dist',
-            distanceM: d,
-            reps: 1,
-            mode,
-            lowPct,
-            highPct,
-            restSec: restSec ?? Math.round(d * 0.25),
-            kind: 'fast',
-          })),
-        },
-      };
-    }
+  if (steps.length === 1) {
+    const [s] = steps;
+    const given = s.restSec !== null;
+    return { ...meta, block: { ...common, unit: s.unit, distanceM: s.distanceM, durationSec: s.durationSec, reps: s.reps, lowPct: s.lowPct, highPct: s.highPct, restAuto: !given && s.reps * sets > 1, repRestSec: given ? s.restSec : s.reps * sets > 1 ? block.repRestSec : 0 } };
   }
-
-  // 2. 多組格式：例如 2x4x200 或 2組 4x200
-  let sets = 1;
-  let reps = 0;
-  let distanceM = 0;
-  const mMulti = text.match(/(\d+)\s*(?:組\s*)?[x×*]\s*(\d+)\s*[x×*]\s*(\d+)\s*m?/i);
-  const mSimple = !mMulti && text.match(/(\d+)\s*[x×*]\s*(\d+)\s*m?/i);
-  if (mMulti) {
-    sets = Math.max(1, Number(mMulti[1]));
-    reps = Math.max(1, Number(mMulti[2]));
-    distanceM = Number(mMulti[3]);
-  } else if (mSimple) {
-    reps = Math.max(1, Number(mSimple[1]));
-    distanceM = Number(mSimple[2]);
-  }
-
-  if (!(reps > 0 && distanceM >= 10 && distanceM <= 10000)) return null;
-
-  const inferSprint = distanceM <= 150;
-  const mode = paceHit?.mode || (inferSprint ? 'PB_100m' : distanceM <= 400 ? 'PB_800m' : 'PB_3000m');
-  const lowPct = pct?.low ?? paceHit?.low ?? (inferSprint ? 95 : 98);
-  const highPct = pct?.high ?? paceHit?.high ?? (inferSprint ? 98 : 102);
-  const group = paceHit?.group || (inferSprint ? 'sprint' : 'distance');
-
-  const base = createEmptyBlock('run', { sprint: group === 'sprint' });
-  const namePrefix = sets > 1 ? `${sets} 組 ${reps}×${distanceM}m` : `${reps}×${distanceM}m`;
-
-  return {
-    suggestedName: `${namePrefix}${paceHit ? ` ${paceHit.label}` : ''}`,
-    groupIds: [group],
-    block: {
-      ...base,
-      id: `blk-q-${Date.now().toString(36)}`,
-      title: isFly ? `Flying ${distanceM}m` : namePrefix,
-      distanceM,
-      sets,
-      reps,
-      fly: isFly,
-      intensityMode: mode,
-      lowPct,
-      highPct,
-      restAuto: restSec === null,
-      repRestSec: restSec ?? (inferSprint ? 180 : 90),
-      setRestSec: sets > 1 ? (inferSprint ? 480 : 180) : 0,
-    },
-  };
+  return { ...meta, block: { ...common, runMode: 'compound', distanceM: steps[0].distanceM, reps: 1, lowPct: steps[0].lowPct, highPct: steps[0].highPct, restAuto: !parsed.restGiven, steps } };
 }

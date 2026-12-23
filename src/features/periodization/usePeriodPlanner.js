@@ -5,6 +5,7 @@ import { contextOf, draftWeek, evaluate, weekTarget } from '../../engine/core/pe
 import { applyChanges, mergeSlots, nameOf, readWeek, typeLabel, writeDraft } from '../../engine/core/periodization/planReader';
 import { amount, boardOf, fixFor, isBasicLevel, libraryItems, moveOptions, nextSteps, swapOptions, whenOf } from '../../engine/core/periodization/suggestions';
 import { examIn, fracOf, groupIdsFor, historyOf, phaseForWeek, previousSheets, profileFromAthletes, weekInPhaseOf } from '../../engine/core/periodization/periodContext';
+import { levelsOfType, overlapOf } from '../../engine/core/fatigueModel';
 import { isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
 import {
   detectAthletePeriodDivergence,
@@ -197,6 +198,12 @@ function missingPbOf(contents, workoutMap, athletes) {
 }
 
 /** 要注意的事，重要的在前面；problem 交給 fixFor 找解法 */
+/** 為什麼要隔開：兩堂都很操同一個地方才說，不然只講時數 */
+function whyClose(a, b) {
+  const both = overlapOf({ levels: levelsOfType(a.type) }, { levels: levelsOfType(b.type) }).map((k) => k.label);
+  return both.length ? `兩堂都很操${both.join('、')}。` : '';
+}
+
 function notesOf(review, { env, slots }) {
   const out = [];
   const seen = new Set();
@@ -204,7 +211,7 @@ function notesOf(review, { env, slots }) {
     const from = `${i.from.i === undefined ? '上週' : ''}${whenOf(i.from.i === undefined ? pastSlot(i.from.at) : slots[i.from.i])}「${typeLabel(i.from.o)}」`;
     const text = i.to.race
       ? `${from}離比賽只有 ${Math.round(i.gap)} 小時，建議至少 ${i.need} 小時。`
-      : `${from}到${whenOf(slots[i.to.i])}「${typeLabel(i.to.o)}」只隔 ${Math.round(i.gap)} 小時，建議 ${i.need} 小時。`;
+      : `${from}到${whenOf(slots[i.to.i])}「${typeLabel(i.to.o)}」只隔 ${Math.round(i.gap)} 小時，建議 ${i.need} 小時。${whyClose(i.from.o, i.to.o)}`;
     const key = `${i.from.i}-${i.to.i}`;
     if (seen.has(key)) continue;
     seen.add(key);

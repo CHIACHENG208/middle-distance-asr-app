@@ -6,7 +6,7 @@ import { addExercises, pick } from './exerciseLibrary';
 
 export const EVENT_SOURCES = {
   haugen2019: { label: 'Haugen 2019 短跑訓練論文', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6872694/' },
-  haugen2021: { label: 'Haugen 2021 中長跑訓練論文', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8384776/' },
+  haugen2021: { label: 'Haugen 2021 中長跑訓練論文', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8363530/' },
   grigg2012: { label: '美國教練協會 400m 訓練講義', url: 'https://www.ustfccca.org/assets/symposiums/2012/PDFs/Grigg-Ron-400-meter-training.pdf' },
   aaLongJump: { label: '澳洲田協跳遠教材', url: 'https://coachathletics.com.au/coaching-education/coaching-long-jump' },
   tripleGuide: { label: '三級跳教材（4 步、6 步助跑）', url: 'https://assets.sportstg.com/assets/console/customitem/attachments/TripleJump.pdf' },

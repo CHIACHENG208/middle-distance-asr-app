@@ -125,7 +125,7 @@ function GroupedAthleteSidebar({
                 <div className="pl-1">
                   {group.members.length === 0 ? (
                     <div className="px-2.5 py-1.5 text-[0.6875rem] text-muted">
-                      尚無此組選手
+                      這組還沒有人
                     </div>
                   ) : (
                     group.members.map(({ athlete, phys }) => {

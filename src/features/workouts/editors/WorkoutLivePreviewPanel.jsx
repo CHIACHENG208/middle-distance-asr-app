@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy } from 'lucide-react';
 import { getWorkoutGroupIds } from '../../../data/defaultGroups';
 import { copyTextToClipboard } from '../../../utils/clipboardFormatter';
+import { useTrackLength } from '../useTrackLength';
 import { formatV2WorkoutForLine, listMissingPb } from '../workoutFormatter';
 import { listImpossibleTargets } from '../../../engine/core/sessionInsight';
 import { summarizeWorkoutPlan } from '../workoutModel';
@@ -11,6 +12,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
   const [previewAthId, setPreviewAthId] = useState(defaultAthlete?.id || athletes[0]?.id || '');
   const [simFatigued, setSimFatigued] = useState(false);
   const [copied, setCopied] = useState(false);
+  const trackM = useTrackLength();
 
   const previewAthlete = useMemo(
     () => athletes.find((a) => a.id === previewAthId) || defaultAthlete || athletes[0] || null,
@@ -19,8 +21,8 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
 
   const summary = useMemo(() => summarizeWorkoutPlan(draftWorkout), [draftWorkout]);
   const lineText = useMemo(
-    () => formatV2WorkoutForLine(draftWorkout, previewAthlete, { fatigued: simFatigued }),
-    [draftWorkout, previewAthlete, simFatigued]
+    () => formatV2WorkoutForLine(draftWorkout, previewAthlete, { fatigued: simFatigued, trackM }),
+    [draftWorkout, previewAthlete, simFatigued, trackM]
   );
 
   // 只檢查這份課表適用組別的選手

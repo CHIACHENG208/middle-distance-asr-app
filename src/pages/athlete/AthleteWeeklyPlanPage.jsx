@@ -1,221 +1,115 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarDays, CalendarRange, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getTodayDayKey } from '../../utils/weeklyAssigner';
-import {
-  formatWeekRangeLabel,
-  getWeekStartMonday,
-} from '../../utils/weeklySheetsEngine';
+import { formatWeekRangeLabel, getWeekStartMonday } from '../../utils/weeklySheetsEngine';
+import { addDaysToDateKey } from '../../utils/taipeiDate';
 import AthletePlanBlock from '../../components/athlete/AthletePlanBlock';
 import AthleteMonthCalendarPanel from '../../components/athlete/AthleteMonthCalendarPanel';
+import TextTabs from '../../components/common/TextTabs';
 import { useApp } from '../../contexts/AppContext';
+import { dayTitle } from '../../features/workouts/dayTitles';
 import { useCopy } from '../../features/site-copy/useCopy';
+
+const TABS = [
+  { id: 'week', label: '課表' },
+  { id: 'calendar', label: '月曆和請假' },
+];
+// 下週的課表教練可能還在改，這裡只給這週和上週
+const WEEK_NAME = { '-7': '上週', 0: '這週' };
 
 export default function AthleteWeeklyPlanPage() {
   const t = useCopy();
-  const {
-    currentAthlete,
-    getAthleteWeeklySheet,
-    workouts,
-    appConfig,
-    toggleSessionCompleted,
-    isSessionCompleted,
-    showToast,
-  } = useApp();
+  const { currentAthlete, getAthleteWeeklySheet, workouts, appConfig, toggleSessionCompleted, isSessionCompleted, showToast } = useApp();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'calendar' ? 'calendar' : 'week';
 
-  const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'calendar' ? 'calendar' : 'week';
-  const initialLeaveOpen = searchParams.get('leave') === '1';
-  const [tab, setTab] = useState(initialTab); // 'week' | 'calendar'
-
-  const currentWeekStart = useMemo(() => getWeekStartMonday(), []);
-  const { rangeText } = useMemo(
-    () => formatWeekRangeLabel(currentWeekStart),
-    [currentWeekStart]
-  );
-  const assignedSheet = useMemo(
-    () => getAthleteWeeklySheet(currentAthlete?.id, currentWeekStart),
-    [getAthleteWeeklySheet, currentAthlete?.id, currentWeekStart]
-  );
-  const weeklyPlan = assignedSheet?.payload || null;
-
+  const thisWeek = useMemo(() => getWeekStartMonday(), []);
+  const [offset, setOffset] = useState(0);
+  const weekStart = addDaysToDateKey(thisWeek, offset);
   const todayKey = useMemo(() => getTodayDayKey(), []);
-  const [activeDayKey, setActiveDayKey] = useState(todayKey);
+  const [dayKey, setDayKey] = useState(todayKey);
 
-  const workoutMap = useMemo(
-    () => new Map(workouts.map((w) => [w.id, w])),
-    [workouts]
+  const plan = useMemo(
+    () => getAthleteWeeklySheet(currentAthlete?.id, weekStart)?.payload || null,
+    [getAthleteWeeklySheet, currentAthlete?.id, weekStart]
   );
-
-  const selectedDay = useMemo(
-    () =>
-      weeklyPlan?.days?.find((d) => d.dayKey === activeDayKey) ||
-      weeklyPlan?.days?.[0] ||
-      null,
-    [weeklyPlan, activeDayKey]
-  );
-
-  const selectedMeta =
-    DAYS_OF_WEEK.find((d) => d.key === activeDayKey) || DAYS_OF_WEEK[0];
+  const workoutMap = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
+  const day = plan?.days?.find((d) => d.dayKey === dayKey) || null;
+  const meta = DAYS_OF_WEEK.find((d) => d.key === dayKey) || DAYS_OF_WEEK[0];
+  const dateOf = (i) => {
+    const iso = addDaysToDateKey(weekStart, i);
+    return `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+  };
+  const move = (delta) => {
+    setOffset((o) => Math.max(-7, Math.min(0, o + delta)));
+    setDayKey(offset + delta === 0 ? todayKey : DAYS_OF_WEEK[0].key);
+  };
+  const rest = !day || day.sessionCount === 0 || !(day.sessions || []).length;
+  const NAV = 'flex h-11 w-11 items-center justify-center rounded-xs text-ink disabled:opacity-25';
 
   return (
     <div className="space-y-4">
-      {/* 頂部切換：本週課表 ／ 月曆與請假 */}
-      <div className="grid grid-cols-2 gap-0.5 rounded-lg bg-subtle p-0.5 text-[0.8125rem]">
-        <button
-          type="button"
-          onClick={() => setTab('week')}
-          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-sm transition ${
-            tab === 'week' ? 'bg-surface font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'font-medium text-ink/70'
-          }`}
-        >
-          <CalendarDays className="h-3.5 w-3.5" />
-          本週課表
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('calendar')}
-          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-sm transition ${
-            tab === 'calendar' ? 'bg-surface font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'font-medium text-ink/70'
-          }`}
-        >
-          <CalendarRange className="h-3.5 w-3.5" />
-          月曆＆請假
-        </button>
-      </div>
+      <TextTabs label="課表和請假" items={TABS} value={tab} onChange={(id) => setParams(id === 'week' ? {} : { tab: id }, { replace: true })} />
 
       {tab === 'calendar' ? (
-        <AthleteMonthCalendarPanel
-          athlete={currentAthlete}
-          appConfig={appConfig}
-          defaultLeaveOpen={initialLeaveOpen}
-          showToast={showToast}
-        />
-      ) : !weeklyPlan || !selectedDay ? (
-        <div className="field-sheet border-dashed p-8 text-center space-y-2">
-          <CalendarDays className="w-8 h-8 text-muted mx-auto" />
-          <h1 className="font-editorial-title text-base font-bold text-ink">
-            {t('athlete.plan.notPublished')}
-          </h1>
-          <p className="text-xs text-muted">
-            {t('athlete.plan.notPublishedHint', { range: rangeText })}
-          </p>
-        </div>
+        <AthleteMonthCalendarPanel athlete={currentAthlete} appConfig={appConfig} defaultLeaveOpen={params.get('leave') === '1'} showToast={showToast} />
       ) : (
         <>
-          <div className="field-sheet p-4 space-y-3">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="w-5 h-5 text-track" />
-              <div>
-                <h1 className="font-editorial-title text-base font-bold text-ink">
-                  {weeklyPlan.title}
-                </h1>
-                {weeklyPlan.phaseNote && (
-                  <p className="text-[0.6875rem] text-muted">{weeklyPlan.phaseNote}</p>
-                )}
-              </div>
+          <section className="field-sheet p-3">
+            <div className="flex items-center justify-between">
+              <button type="button" aria-label="前一週" disabled={offset <= -7} onClick={() => move(-7)} className={NAV}><ChevronLeft className="h-5 w-5" /></button>
+              <h1 className="text-center text-base font-black text-ink">{WEEK_NAME[offset]}<span className="block text-xs font-normal text-muted">{formatWeekRangeLabel(weekStart).rangeText}</span></h1>
+              <button type="button" aria-label="後一週" disabled={offset >= 0} onClick={() => move(7)} className={NAV}><ChevronRight className="h-5 w-5" /></button>
             </div>
-
-            {/* 一週七天快選列 */}
-            <div className="grid grid-cols-7 gap-1">
-              {DAYS_OF_WEEK.map((d) => {
-                const dayObj = weeklyPlan.days.find((x) => x.dayKey === d.key);
-                const isRest = !dayObj || dayObj.sessionCount === 0;
-                const active = activeDayKey === d.key;
-                const isToday = todayKey === d.key;
-
+            <div className="mt-1 grid grid-cols-7 gap-1">
+              {DAYS_OF_WEEK.map((d, i) => {
+                const has = plan?.days?.find((x) => x.dayKey === d.key)?.sessionCount > 0;
+                const active = d.key === dayKey;
+                const today = offset === 0 && d.key === todayKey;
                 return (
-                  <button
-                    key={d.key}
-                    type="button"
-                    onClick={() => setActiveDayKey(d.key)}
-                    className={`py-2 rounded-xs border text-center transition flex flex-col items-center gap-0.5 ${
-                      active
-                        ? 'bg-track text-white border-track'
-                        : isToday
-                          ? 'bg-track-tint text-track border-track/45'
-                          : 'bg-paper text-ink border-transparent hover:bg-subtle'
-                    }`}
-                  >
-                    <span className="text-xs font-bold">{d.short}</span>
-                    <span
-                      className={`font-mono text-[0.625rem] font-semibold ${
-                        active ? 'text-white/85' : 'text-muted'
-                      }`}
-                    >
-                      {isRest ? '休' : `${dayObj.sessionCount}練`}
-                    </span>
+                  <button key={d.key} type="button" aria-pressed={active} aria-label={`${d.label}${has ? '，有課' : '，休息'}${today ? '，今天' : ''}`} onClick={() => setDayKey(d.key)} className={`flex min-h-[3.75rem] flex-col items-center justify-center rounded-xs text-center ${active ? 'bg-track text-white' : today ? 'bg-track-tint text-track' : 'text-ink hover:bg-subtle'}`}>
+                    <span className="text-sm font-bold">{d.short}</span>
+                    <span className={`text-xs ${active ? 'text-white' : 'text-muted'}`}>{dateOf(i)}</span>
+                    <span aria-hidden="true" className={`mt-1 h-1.5 w-1.5 rounded-full ${!has ? 'bg-transparent' : active ? 'bg-white' : 'bg-track'}`} />
                   </button>
                 );
               })}
             </div>
-          </div>
+          </section>
 
-          {/* 選中星期之訓練內容 */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <span className="font-editorial-title text-sm font-bold text-ink">
-                {t('athlete.plan.dayTitle', { day: selectedMeta.label })}
-              </span>
-              <span className="font-mono text-xs text-muted">
-                {selectedDay.sessionCount === 0
-                  ? t('athlete.plan.restDay')
-                  : `共 ${selectedDay.sessionCount} 場訓練`}
-              </span>
+          {!plan ? (
+            <div className="field-sheet space-y-1 p-6 text-center">
+              <p className="text-base font-bold text-ink">{offset < 0 ? '上週沒有課表' : t('athlete.plan.notPublished')}</p>
+              {offset === 0 && <p className="text-sm text-muted">{t('athlete.plan.notPublishedHint', { range: formatWeekRangeLabel(weekStart).rangeText })}</p>}
             </div>
-
-            {selectedDay.sessionCount === 0 || selectedDay.sessions.length === 0 ? (
-              <div className="p-6 field-sheet text-center space-y-1">
-                <div className="text-sm font-bold text-ink">{t('athlete.plan.restTitle')}</div>
-                <div className="text-xs text-muted">
-                  {selectedDay.restNote || t('athlete.plan.restNote')}
-                </div>
-              </div>
-            ) : (
-              selectedDay.sessions.map((slot) => {
-                const done = isSessionCompleted(currentAthlete.id, selectedDay.dayKey, slot.id);
+          ) : rest ? (
+            <div className="field-sheet space-y-1 p-6 text-center">
+              <p className="text-base font-bold text-ink">{t('athlete.plan.restTitle')}</p>
+              <p className="text-sm text-muted">{day?.restNote || t('athlete.plan.restNote')}</p>
+            </div>
+          ) : (
+            <>
+              <h2 className="px-1 text-lg font-black text-ink">{t('athlete.plan.dayTitle', { day: meta.label })}<span className="ml-2 text-sm font-normal text-muted">{dayTitle(day, workoutMap)}</span></h2>
+              {day.sessions.map((slot) => {
+                const done = isSessionCompleted(currentAthlete.id, day.dayKey, slot.id, weekStart);
                 return (
-                  <div
-                    key={slot.id}
-                    className={`field-sheet p-4 space-y-3 ${
-                      done ? 'border-turf/40 bg-turf-tint/40' : ''
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-base font-bold text-ink">{slot.periodLabel}</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          toggleSessionCompleted(currentAthlete.id, selectedDay.dayKey, slot.id)
-                        }
-                        className={`inline-flex items-center gap-1 px-3 h-8 rounded-xs text-xs font-bold border transition ${
-                          done
-                            ? 'bg-turf text-white border-turf'
-                            : 'bg-paper text-ink border-transparent hover:bg-subtle'
-                        }`}
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        {done ? t('athlete.plan.done') : t('athlete.plan.markDone')}
+                  <section key={slot.id} className={`field-sheet space-y-4 p-4 ${done ? 'bg-turf-tint/60' : ''}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-base font-black text-ink">{slot.periodLabel}</h3>
+                      <button type="button" aria-pressed={done} onClick={() => toggleSessionCompleted(currentAthlete.id, day.dayKey, slot.id, weekStart)} className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${done ? 'border-turf bg-turf text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>
+                          <CheckCircle2 className="h-4 w-4" />{done ? t('athlete.plan.done') : t('athlete.plan.markDone')}
                       </button>
                     </div>
-
-                    <div className="space-y-4">
-                      {(slot.blocks || []).map((blk) => (
-                        <AthletePlanBlock
-                          key={blk.id}
-                          blk={blk}
-                          workoutMap={workoutMap}
-                          athlete={currentAthlete}
-                          checkStorageKey={`mdjh_blk_chk_${currentWeekStart}_${selectedDay.dayKey}_${currentAthlete?.id}_${blk.id}`}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                    {(slot.blocks || []).map((blk) => (
+                      <AthletePlanBlock key={blk.id} blk={blk} workoutMap={workoutMap} athlete={currentAthlete} checkStorageKey={`mdjh_blk_chk_${weekStart}_${day.dayKey}_${currentAthlete?.id}_${blk.id}`} />
+                    ))}
+                  </section>
                 );
-              })
-            )}
-          </div>
+              })}
+            </>
+          )}
         </>
       )}
     </div>

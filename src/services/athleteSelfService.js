@@ -67,7 +67,7 @@ export async function fetchAthleteGear(athleteId) {
 
 /** 新增鞋款。同名由資料庫唯一索引擋下，錯誤會往上丟 */
 export async function createAthleteGear(athleteId, { kind, name, maxKm }, createdBy = 'athlete') {
-  if (!ready(athleteId)) throw new Error('尚未連線到雲端，無法新增鞋款');
+  if (!ready(athleteId)) throw new Error('現在沒網路，加不了鞋子');
   const { data, error } = await supabase
     .from('athlete_gear')
     .insert({
@@ -93,7 +93,7 @@ export async function createAthleteGear(athleteId, { kind, name, maxKm }, create
 /** 寫入一天的痛點（一次多筆）。資料表缺失時丟出 PAIN_TABLE_MISSING，絕不靜默略過 */
 export async function insertPainEntries(athleteId, date, entries = []) {
   if (entries.length === 0) return [];
-  if (!ready(athleteId)) throw new Error('尚未連線到雲端，痛點紀錄未送出');
+  if (!ready(athleteId)) throw new Error('現在沒網路，痛點沒有送出');
   const rows = entries.map((e) => painEntryToRow(athleteId, date, e));
   const { data, error } = await supabase.from('athlete_pain_logs').insert(rows).select(PAIN_COLUMNS);
   if (error) {

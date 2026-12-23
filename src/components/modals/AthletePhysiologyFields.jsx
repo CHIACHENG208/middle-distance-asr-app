@@ -47,7 +47,7 @@ export default function AthletePhysiologyFields({
       {/* 身體與生理監控基準參數 */}
       <div className="p-4 rounded-xs bg-paper border border-line space-y-3">
         <div className="text-xs font-extrabold text-ink">
-          身高、體重、心率等基本資料（計算負荷用）
+          身體資料
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
           <div>
@@ -87,7 +87,7 @@ export default function AthletePhysiologyFields({
             />
           </div>
           <div>
-            <label className="block text-[0.6875rem] text-muted mb-1">平常安靜心率 (bpm)</label>
+            <label className="block text-[0.6875rem] text-muted mb-1">平常安靜心率</label>
             <NumberInput
               value={rhrBaseline}
               onChange={(e) => setRhrBaseline(e.target.value)}
@@ -96,7 +96,7 @@ export default function AthletePhysiologyFields({
           </div>
           <div>
             <label className="block text-[0.6875rem] text-muted mb-1">
-              實測 HRmax (預設 {calcTanakaHrMax(age)})
+              測過的最大心率
             </label>
             <NumberInput
               placeholder={String(calcTanakaHrMax(age))}
@@ -106,7 +106,7 @@ export default function AthletePhysiologyFields({
             />
           </div>
           <div>
-            <label className="block text-[0.6875rem] text-muted mb-1">HRV 60天均值 (ms)</label>
+            <label className="block text-[0.6875rem] text-muted mb-1">HRV 平常值 (ms)</label>
             <NumberInput
               value={hrvMean60}
               onChange={(e) => setHrvMean60(e.target.value)}
@@ -123,7 +123,7 @@ export default function AthletePhysiologyFields({
           </div>
         </div>
         <div className="w-1/2 sm:w-1/4 text-xs">
-          <label className="block text-[0.6875rem] text-muted mb-1">臨界功率 CP (W)</label>
+          <label className="block text-[0.6875rem] text-muted mb-1">臨界功率 (W)</label>
           <NumberInput
             value={cpWatts}
             onChange={(e) => setCpWatts(e.target.value)}
@@ -136,10 +136,10 @@ export default function AthletePhysiologyFields({
       <div className="p-4 rounded-xs bg-paper border border-line space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-bold text-ink">
-            有氧基準測驗（MAS 換算{requiresDistanceTargets ? '' : '，非中長跑選填'}）
+            有氧測驗{requiresDistanceTargets ? '' : '（可以不填）'}
           </span>
           <span className="text-[0.6875rem] font-semibold text-turf bg-turf-tint border border-turf/30 px-2 py-0.5 rounded-xs">
-            依測驗時間修正
+            MAS
           </span>
         </div>
         <div className="grid grid-cols-3 gap-1.5">
@@ -165,8 +165,8 @@ export default function AthletePhysiologyFields({
         <div>
           <label className="block text-xs text-muted mb-1">
             {masMethod === '6min'
-              ? '6 分鐘跑距（公尺，例如 1960）'
-              : `${masMethod} 測驗成績（mm:ss.s 或秒數）`}
+              ? '6 分鐘跑幾公尺，例 1960'
+              : `${masMethod} 成績，例 10:35`}
           </label>
           <input
             type="text"
@@ -176,7 +176,7 @@ export default function AthletePhysiologyFields({
             className="w-full h-11 px-3 rounded-xs border border-line bg-surface text-ink font-mono text-base font-bold tabular-nums outline-none focus:border-turf"
           />
           <p className="text-[0.6875rem] text-muted mt-1.5">
-            注意：長期追蹤同一選手時，建議固定採用相同測驗距離。
+            每次都用同一種測驗，才看得出進步。
           </p>
         </div>
       </div>
@@ -184,14 +184,14 @@ export default function AthletePhysiologyFields({
       {/* 速度基準 MSS */}
       <div className="p-4 rounded-xs bg-paper border border-line space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-bold text-ink">速度測驗（推算 MSS）</span>
+          <span className="text-sm font-bold text-ink">速度測驗</span>
           <span className="text-[0.6875rem] font-semibold text-track bg-track-tint border border-track/30 px-2 py-0.5 rounded-xs">
-            建議採 30m 飛躍跑
+            最準的是 Flying 30m
           </span>
         </div>
         <div className="grid grid-cols-3 gap-1.5">
           {[
-            { id: '30m_fly', label: '30m 飛躍跑' },
+            { id: '30m_fly', label: 'Flying 30m' },
             { id: '200m', label: '200m 成績' },
             { id: '400m', label: '400m 成績' },
           ].map((opt) => (
@@ -211,7 +211,7 @@ export default function AthletePhysiologyFields({
         </div>
         <div>
           <label className="block text-xs text-muted mb-1">
-            {mssMethod === '30m_fly' ? '30m 飛躍區秒數（例如 3.20）' : `${mssMethod} 成績（秒數）`}
+            {mssMethod === '30m_fly' ? 'Flying 30m 秒數，例 3.20' : `${mssMethod} 成績，例 25.10`}
           </label>
           <input
             type="text"
@@ -224,12 +224,12 @@ export default function AthletePhysiologyFields({
         <div className="space-y-2">
           {mssMethod === '30m_fly' && (
             <div className="space-y-1.5">
-              <div className="text-[0.6875rem] font-bold text-muted">計時方式</div>
+              <div className="text-[0.6875rem] font-bold text-muted">怎麼計時</div>
               <div className="grid grid-cols-3 gap-1.5">
                 {[
-                  { id: 'FAT', label: '光電閘 FAT' },
-                  { id: 'VIDEO_240', label: '240fps 攝影' },
-                  { id: 'HAND_RAW', label: '手持碼錶' },
+                  { id: 'FAT', label: '電動計時' },
+                  { id: 'VIDEO_240', label: '手機慢動作' },
+                  { id: 'HAND_RAW', label: '碼錶' },
                 ].map((src) => (
                   <button
                     key={src.id}
@@ -249,7 +249,7 @@ export default function AthletePhysiologyFields({
               </div>
               {mssTimingSource === 'HAND_RAW' && (
                 <p className="text-[0.6875rem] text-sand bg-sand-tint border border-sand/35 rounded-xs px-2.5 py-1.5">
-                  30m 飛躍跑手持碼錶不加計 +0.20s（預判按錶反而略慢），但具 5.2% MDC95 誤差；10–20m 嚴禁使用碼錶。
+                  碼錶誤差約 5%，兩次差不到 5% 不能當作進步。10–20m 不要用碼錶。
                 </p>
               )}
             </div>
@@ -263,7 +263,7 @@ export default function AthletePhysiologyFields({
                   mssStatus === 'measured' ? 'bg-turf text-white' : 'text-muted'
                 }`}
               >
-                已實測
+                測過
               </button>
               <button
                 type="button"
@@ -272,7 +272,7 @@ export default function AthletePhysiologyFields({
                   mssStatus === 'estimated' ? 'bg-sand text-white' : 'text-muted'
                 }`}
               >
-                估計值（待補測）
+                用估的，還沒測
               </button>
             </div>
           </div>
@@ -283,7 +283,7 @@ export default function AthletePhysiologyFields({
       {requiresDistanceTargets && (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-muted mb-1">800m 配速目標 *</label>
+            <label className="block text-xs font-semibold text-muted mb-1">800m 目標</label>
             <input
               type="text"
               value={target800Raw}
@@ -292,7 +292,7 @@ export default function AthletePhysiologyFields({
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-muted mb-1">1500m 配速目標 *</label>
+            <label className="block text-xs font-semibold text-muted mb-1">1500m 目標</label>
             <input
               type="text"
               value={target1500Raw}
@@ -306,7 +306,7 @@ export default function AthletePhysiologyFields({
       {preview.ok ? (
         <div className="p-4 rounded-xs bg-ink text-white space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-white/75">生理參數計算結果</span>
+            <span className="text-white/75">算出來</span>
             <span className="font-mono font-bold px-2.5 py-0.5 rounded-xs bg-white/10 text-split">
               SRR {fmtRatio(preview.metrics.srr, preview.metrics.pendingLabel)}（{preview.metrics.autoLabel}）
             </span>

@@ -99,7 +99,7 @@ export function formatWeeklyPlanForLine(rawWeeklyPlan, athlete, workouts) {
     groupId === 'jumps'
       ? `專項基準：深蹲 1RM ${spec.rmSquat ? `${spec.rmSquat} kg` : '待測'}｜上搏 ${spec.rmClean ? `${spec.rmClean} kg` : '待測'}｜助跑 MSS ${fmtSpeedWithUnit(metrics.mss, metrics.pendingLabel)}`
       : groupId === 'sprint'
-        ? `專項基準：30m 飛躍 ${spec.fly30m || athlete.mssValue ? `${spec.fly30m || athlete.mssValue}s` : '待測'}｜MSS ${fmtSpeedWithUnit(metrics.mss, metrics.pendingLabel)}｜主項 ${athlete.mainEvent}`
+        ? `專項基準：Flying 30m ${spec.fly30m || athlete.mssValue ? `${spec.fly30m || athlete.mssValue}s` : '待測'}｜MSS ${fmtSpeedWithUnit(metrics.mss, metrics.pendingLabel)}｜主項 ${athlete.mainEvent}`
         : `生理基準：MAS ${fmtSpeedWithUnit(metrics.mas, metrics.pendingLabel)}${Number.isFinite(metrics.mas) ? ` (${metrics.masPaceKm})` : ''}｜MSS ${fmtSpeedWithUnit(metrics.mss, metrics.pendingLabel)}｜ASR ${fmtSpeedWithUnit(metrics.asr, metrics.pendingLabel)}`;
 
   const lines = [

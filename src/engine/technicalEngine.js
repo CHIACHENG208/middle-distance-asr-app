@@ -43,7 +43,7 @@ export function lookupHurdleSpacing({ speedPct = 96, stridePattern = 15, practic
       stridePattern: Number(stridePattern),
       practiceSteps: Number(practiceSteps),
       meters: null,
-      note: `${speedKey}% 比賽速度欄間距表尚待補齊（原檔僅為空白底圖），目前提供 96% 與 94% 精確查表。`,
+      note: `還沒有 ${speedKey}% 的數據，先用 96% 或 94%。`,
     };
   }
   if (!table) {
@@ -215,7 +215,7 @@ export function getLongJumpApproachPlan(targetLjMeters = 6.2) {
 }
 
 /**
- * 透過 10 公尺飛躍跑秒數 (Fly 10) 反查跳遠／三級跳理論潛力級距
+ * 透過 Flying 10m 秒數 反查跳遠／三級跳理論潛力級距
  */
 export function getJumpTierByFly10(fly10Seconds) {
   const sec = Number(fly10Seconds);
@@ -233,7 +233,7 @@ export function getJumpTierByFly10(fly10Seconds) {
 }
 
 /**
- * 串接本系統既有之 30m 飛躍跑 MSS (m/s)，換算等效 Fly 10 並推估跳遠／三級跳潛力
+ * 串接本系統既有之 Flying 30m MSS (m/s)，換算等效 Fly 10 並推估跳遠／三級跳潛力
  */
 export function getJumpPotentialFromMss(mssMs, actualLjMeters = null) {
   const mss = Number(mssMs);

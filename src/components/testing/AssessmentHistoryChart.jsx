@@ -12,7 +12,7 @@ export default function AssessmentHistoryChart({ title, unit = '', points = [], 
   if (valid.length === 0) {
     return (
       <div className="p-4 rounded-xs bg-paper border border-dashed border-line text-center text-xs text-muted">
-        尚無「{title}」歷史測驗紀錄，批次登錄儲存後將自動繪製成長曲線。
+        還沒有{title}的紀錄。
       </div>
     );
   }
@@ -65,11 +65,11 @@ export default function AssessmentHistoryChart({ title, unit = '', points = [], 
       </div>
 
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-32 overflow-visible">
-        <line x1="20" y1={H - 22} x2={W - 20} y2={H - 22} stroke="#DDD8CE" strokeWidth="1" />
-        <path d={pathD} fill="none" stroke="#C83E2B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="20" y1={H - 22} x2={W - 20} y2={H - 22} stroke="rgb(var(--bd-line))" strokeWidth="1" />
+        <path d={pathD} fill="none" stroke="rgb(var(--fg-track))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         {coords.map((c, idx) => (
           <g key={`${c.date}-${idx}`}>
-            <circle cx={c.x} cy={c.y} r="4" fill="#C83E2B" stroke="#FFFFFF" strokeWidth="1.5" />
+            <circle cx={c.x} cy={c.y} r="4" fill="rgb(var(--fg-track))" stroke="rgb(var(--bg-surface))" strokeWidth="1.5" />
             <text x={c.x} y={c.y - 8} textAnchor="middle" className="fill-ink font-mono text-[0.5625rem] font-bold">
               {c.value}
             </text>

@@ -85,7 +85,9 @@ export function barTextOf(item, athlete = null, reduced = false) {
 export function techMinutes(block) {
   const total = (block?.items || []).reduce((sum, it) => {
     if (!(num(it.restSec) > 0) || it.unit === 'm') return sum + 6;
-    return sum + (num(it.sets) * num(it.reps) * (num(it.restSec) + 20)) / 60;
+    // 「6 趟×6 欄」一趟才休一次，不是每過一欄就休
+    const trips = it.unit === '欄' ? num(it.sets) : num(it.sets) * num(it.reps);
+    return sum + (trips * (num(it.restSec) + 20)) / 60;
   }, 0);
   return Math.max(15, Math.round(total));
 }

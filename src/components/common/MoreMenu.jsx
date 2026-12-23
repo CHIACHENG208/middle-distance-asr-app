@@ -3,9 +3,9 @@ import { MoreHorizontal } from 'lucide-react';
 
 /**
  * 「⋯」選單：偶爾才用的動作收在這裡，不佔頁首最顯眼的位置。
- * items: [{ label, icon?, onClick, disabled?, hint? }]
+ * items: [{ label, icon?, onClick, disabled?, hint? }]；up＝選單往上開（按鈕在畫面底部時）
  */
-export default function MoreMenu({ items = [], label = '更多動作' }) {
+export default function MoreMenu({ items = [], label = '更多動作', up = false }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -32,14 +32,14 @@ export default function MoreMenu({ items = [], label = '更多動作' }) {
         aria-label={label}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xs border border-line bg-surface text-ink hover:border-ink"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-xs border border-line bg-surface text-ink hover:border-ink"
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-30 mt-1 w-60 overflow-hidden rounded-xs border border-line bg-surface shadow-lg"
+          className={`absolute right-0 z-30 w-60 ${up ? 'bottom-full mb-1' : 'mt-1'} overflow-hidden rounded-xs border border-line bg-surface shadow-lg`}
         >
           {items.map((item) => {
             const Icon = item.icon;

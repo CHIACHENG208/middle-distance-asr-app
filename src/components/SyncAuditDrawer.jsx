@@ -169,7 +169,7 @@ export default function SyncAuditDrawer({
   ).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-ink/60">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end bg-ink/60">
       <div className="w-full max-w-3xl bg-paper h-full border-l-2 border-ink flex flex-col">
         <div className="track-lane-bar shrink-0" />
         {/* Header */}
@@ -178,14 +178,14 @@ export default function SyncAuditDrawer({
             <div className="flex items-center gap-2">
               <FileCheck2 className="w-5 h-5 text-split" />
               <h2 className="font-editorial-title text-base font-bold">
-                Garmin 匯入明細與檢查結果
+                手錶匯入檢查
               </h2>
             </div>
             <p className="font-mono text-xs text-white/70 mt-1">
-              選手：<strong className="text-white">{auditReport?.athleteName || '當前選手'}</strong>
-              {auditReport?.dateRange ? ` ｜ 檢索區間：${auditReport.dateRange}` : ''}
+              <strong className="text-white">{auditReport?.athleteName || '這位選手'}</strong>
+              {auditReport?.dateRange ? `　${auditReport.dateRange}` : ''}
               {auditReport?.syncedAt
-                ? ` ｜ 同步時間：${new Date(auditReport.syncedAt).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false })}`
+                ? `　${new Date(auditReport.syncedAt).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false })}`
                 : ''}
             </p>
           </div>
@@ -198,7 +198,7 @@ export default function SyncAuditDrawer({
                 className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xs text-xs font-bold bg-track hover:bg-track-dark disabled:opacity-50 text-white whitespace-nowrap"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
-                {syncing ? '同步中...' : '重新同步'}
+                {syncing ? '同步中…' : '重新同步'}
               </button>
             )}
             <button
@@ -216,25 +216,25 @@ export default function SyncAuditDrawer({
         <div className="px-5 py-3 bg-paper border-b border-line space-y-2.5 num-precision">
           <div className="grid grid-cols-4 gap-2">
             <div className="rounded-xs bg-surface border border-line px-3 py-2">
-              <div className="text-[0.6875rem] font-semibold text-muted">新增匯入</div>
+              <div className="text-[0.6875rem] font-semibold text-muted">新增</div>
               <div className="font-scoreboard text-xl font-extrabold text-turf">
                 {importedCount} 筆
               </div>
             </div>
             <div className="rounded-xs bg-surface border border-line px-3 py-2">
-              <div className="text-[0.6875rem] font-semibold text-muted">覆蓋更新</div>
+              <div className="text-[0.6875rem] font-semibold text-muted">更新</div>
               <div className="font-scoreboard text-xl font-extrabold text-ink">
                 {updatedCount} 筆
               </div>
             </div>
             <div className="rounded-xs bg-surface border border-line px-3 py-2">
-              <div className="text-[0.6875rem] font-semibold text-muted">類型略過</div>
+              <div className="text-[0.6875rem] font-semibold text-muted">略過</div>
               <div className="font-scoreboard text-xl font-extrabold text-muted">
                 {skippedCount} 筆
               </div>
             </div>
             <div className="rounded-xs bg-surface border border-line px-3 py-2">
-              <div className="text-[0.6875rem] font-semibold text-muted">注意 / 異常</div>
+              <div className="text-[0.6875rem] font-semibold text-muted">要看一下</div>
               <div
                 className={`font-scoreboard text-xl font-extrabold ${
                   issueCount > 0 ? 'text-sand' : 'text-ink'
@@ -248,9 +248,9 @@ export default function SyncAuditDrawer({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               {[
-                { id: 'all', label: `全部檔案 (${items.length})` },
-                { id: 'issues', label: `需留意 / 異常 (${issueCount})` },
-                { id: 'skipped', label: `已略過 (${skippedCount})` },
+                { id: 'all', label: `全部 ${items.length}` },
+                { id: 'issues', label: `要看一下 ${issueCount}` },
+                { id: 'skipped', label: `略過 ${skippedCount}` },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -292,7 +292,7 @@ export default function SyncAuditDrawer({
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xs text-xs font-bold bg-track hover:bg-track-dark text-white"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  刪除勾選錯誤匯入 ({selectedExtIds.length})
+                  刪掉勾選的 {selectedExtIds.length} 筆
                 </button>
               )}
             </div>
@@ -307,10 +307,10 @@ export default function SyncAuditDrawer({
               <div className="text-sm font-bold text-ink">
                 {items.length === 0
                   ? '這次還沒有同步紀錄'
-                  : '此篩選條件下無對應活動檔案'}
+                  : '這裡沒有紀錄'}
               </div>
               <p className="text-xs text-muted">
-                點擊右上角「重新同步」會抓 Intervals.icu / Garmin 的活動，並檢查資料有沒有問題。
+                按「重新同步」抓手錶的活動。
               </p>
             </div>
           ) : (
@@ -334,11 +334,11 @@ export default function SyncAuditDrawer({
                       </button>
                     </th>
                     <th className="py-2.5 px-2.5 font-bold whitespace-nowrap">日期</th>
-                    <th className="py-2.5 px-2.5 font-bold">手錶檔案標題 / 類型</th>
-                    <th className="py-2.5 px-2.5 font-bold whitespace-nowrap">距離 / 時間 / 均心 / HRV</th>
+                    <th className="py-2.5 px-2.5 font-bold">活動</th>
+                    <th className="py-2.5 px-2.5 font-bold whitespace-nowrap">距離、時間、心率、HRV</th>
                     <th className="py-2.5 px-2.5 font-bold whitespace-nowrap">狀態</th>
                     <th className="py-2.5 px-2.5 font-bold">檢查結果</th>
-                    <th className="py-2.5 px-2.5 font-bold text-right whitespace-nowrap">修正操作</th>
+                    <th className="py-2.5 px-2.5 font-bold text-right whitespace-nowrap">修改</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -514,7 +514,7 @@ export default function SyncAuditDrawer({
                                 </div>
                                 <div className="w-24">
                                   <label className="block text-[0.6875rem] font-bold text-ink mb-1">
-                                    均心 (bpm)
+                                    平均心率
                                   </label>
                                   <NumberInput
                                     value={editForm.avg_hr}

@@ -1,389 +1,179 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Copy, FileSpreadsheet, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { FileSpreadsheet, Plus, Trash2 } from 'lucide-react';
+import TextTabs from '../../../components/common/TextTabs';
+import MoreMenu from '../../../components/common/MoreMenu';
 import { useApp } from '../../../contexts/AppContext';
+import { deleteRaceMeet, fetchRacePlans, saveAthleteRacePlan } from '../../../services/raceDayService';
 import { todayTaipei } from '../../../utils/taipeiDate';
-import { DEFAULT_CHECKIN_MINS, formatOfficialLeaveList } from '../raceDayModel';
-import { buildAthleteRosterRows } from '../raceRosterModel';
-import {
-  deleteRaceMeet,
-  fetchRaceMeets,
-  fetchRacePlans,
-  saveAthleteRacePlan,
-  saveRaceMeet,
-} from '../../../services/raceDayService';
-import ExcelImportModal from './ExcelImportModal';
-import AthleteRosterMatrix from './AthleteRosterMatrix';
-import MeetEntryEditor from './MeetEntryEditor';
-import CoachTimelineBoard from './CoachTimelineBoard';
+import { getWeekStartMonday } from '../../../utils/weeklySheetsEngine';
+import { resolvePlanWorkout } from '../../workouts/planBlocks';
+import { isRelayEvent } from '../../results/relayUtils';
 import MeetBoard from '../meet-board/MeetBoard';
+import { syncCompetitions, unlinkCompetition } from '../meetCalendarSync';
+import { DEFAULT_CHECKIN_MINS } from '../raceDayModel';
+import { buildAthleteRosterRows } from '../raceRosterModel';
+import { weekdayOf } from '../raceCountdown';
+import AthleteRosterMatrix from './AthleteRosterMatrix';
+import CoachTimelineBoard from './CoachTimelineBoard';
+import ExcelImportModal from './ExcelImportModal';
+import MeetEntryEditor from './MeetEntryEditor';
+import MeetSaveStatus from './MeetSaveStatus';
+import useMeetStore from './useMeetStore';
+
+const TABS = [{ id: 'board', label: '每天安排' }, { id: 'entries', label: '賽程' }, { id: 'roster', label: '名單' }, { id: 'timeline', label: '熱身' }];
+const DAY_KEYS = { 週一: 'mon', 週二: 'tue', 週三: 'wed', 週四: 'thu', 週五: 'fri', 週六: 'sat', 週日: 'sun' };
+const field = 'h-11 rounded-xs border border-line bg-surface px-3 text-sm text-ink outline-none focus:border-track';
+
+/** 課表時段算上午還是下午：有填時間照時間，沒填看名稱 */
+const isAm = (s) => (s.startTime ? s.startTime < '12:00' : /晨|早|上午/.test(s.periodLabel || ''));
 
 export default function CoachRaceRosterPage() {
-  const { athletes, trainingGroups, coachProfile, appConfig, updateAppConfig, showToast } = useApp();
-  const [meets, setMeets] = useState([]);
-  const [activeMeetId, setActiveMeetId] = useState('');
+  const { athletes, trainingGroups, coachProfile, appConfig, updateAppConfig, workouts, getAthleteWeeklySheet, handleAddCompetitionResult, showToast } = useApp();
+  const config = useRef({});
+  config.current = { list: appConfig?.competitions || [], update: updateAppConfig };
+  const store = useMeetStore({
+    editor: coachProfile?.username || 'coach',
+    onSaved: (meet) => {
+      const next = syncCompetitions(config.current.list, meet);
+      if (next) config.current.update?.({ competitions: next }, { silent: true });
+    },
+  });
+  const { meets, loading, status, update } = store;
+  const [activeId, setActiveId] = useState('');
   const [plans, setPlans] = useState([]);
-  const [tab, setTab] = useState('board'); // 'board' | 'roster' | 'entries' | 'timeline'
+  const [tab, setTab] = useState('board');
   const [importOpen, setImportOpen] = useState(false);
-  const [leaveDate, setLeaveDate] = useState('');
-  const [loading, setLoading] = useState(true);
-  const debounceRef = useRef(null);
+  const [infoOpen, setInfoOpen] = useState(false);
 
-  const canEditRace =
-    coachProfile?.role === 'super_admin' ||
-    (coachProfile?.role === 'coach' && Boolean(coachProfile?.permissions?.can_edit_plans));
+  const canEdit = coachProfile?.role === 'super_admin' || (coachProfile?.role === 'coach' && Boolean(coachProfile?.permissions?.can_edit_plans));
+  const today = todayTaipei();
+  // 沒指定就開最近的一場：正在比的，或下一場，都沒有才開最後一場
+  const nearest = useMemo(() => {
+    const dated = meets.filter((m) => m.start_date && m.status !== 'archived').sort((a, b) => a.start_date.localeCompare(b.start_date));
+    return dated.find((m) => (m.end_date || m.start_date) >= today) || dated[dated.length - 1] || meets[0] || null;
+  }, [meets, today]);
+  const meet = meets.find((m) => m.id === activeId) || nearest;
+  const meetId = meet?.id || '';
 
   useEffect(() => {
+    if (!meetId) return undefined;
     let alive = true;
-    fetchRaceMeets()
-      .then((list) => {
-        if (!alive) return;
-        setMeets(list);
-        if (list.length > 0) setActiveMeetId(list[0].id);
-      })
-      .finally(() => alive && setLoading(false));
+    setPlans([]);
+    fetchRacePlans(meetId).then((list) => alive && setPlans(list));
     return () => { alive = false; };
-  }, []);
+  }, [meetId]);
 
-  useEffect(() => {
-    if (!activeMeetId) {
-      setPlans([]);
+  const rosterRows = useMemo(() => (meet ? buildAthleteRosterRows(meet, athletes, plans) : []), [meet, athletes, plans]);
+  const workoutMap = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
+  const planText = useCallback((athleteId, date, half) => {
+    if (!date || date === 'all') return '';
+    const day = getAthleteWeeklySheet(athleteId, getWeekStartMonday(date))?.payload?.days?.find((d) => d.dayKey === DAY_KEYS[weekdayOf(date)]);
+    const blocks = (day?.sessions || []).filter((s) => isAm(s) === (half === 'am')).flatMap((s) => s.blocks || []);
+    const main = blocks.find((b) => b.category === 'main') || blocks[0];
+    const name = main && (resolvePlanWorkout(main, workoutMap)?.name || main.customTitle);
+    return name ? `課表：${name}` : '';
+  }, [getAthleteWeeklySheet, workoutMap]);
+
+  const create = (extra, message) => {
+    const next = { id: `meet-${Date.now()}`, name: '新賽會', start_date: today, end_date: today, status: 'published', default_checkin_mins: { ...DEFAULT_CHECKIN_MINS }, assemblies: [], entries: [], notices: [], ...extra };
+    update(next, { now: true });
+    setActiveId(next.id);
+    setInfoOpen(!extra.name);
+    setTab('board');
+    showToast?.(message);
+  };
+  const remove = async () => {
+    if (!window.confirm(`確定刪除「${meet.name}」嗎？賽程、名單和每天的安排都會刪掉。`)) return;
+    try {
+      await deleteRaceMeet(meet.id);
+    } catch (err) {
+      showToast?.(`沒有刪掉：${err.message}`, 'error');
       return;
     }
-    let alive = true;
-    fetchRacePlans(activeMeetId).then((list) => {
-      if (alive) setPlans(list);
-    });
-    return () => { alive = false; };
-  }, [activeMeetId]);
-
-  const activeMeet = useMemo(
-    () => meets.find((m) => m.id === activeMeetId) || meets[0] || null,
-    [meets, activeMeetId]
-  );
-
-  const rosterRows = useMemo(
-    () => (activeMeet ? buildAthleteRosterRows(activeMeet, athletes, plans) : []),
-    [activeMeet, athletes, plans]
-  );
-
-  const meetDates = useMemo(
-    () => [...new Set((activeMeet?.entries || []).map((e) => e.date).filter(Boolean))].sort(),
-    [activeMeet]
-  );
-
-  const persistMeet = useCallback(
-    async (nextMeet, toastMsg = '') => {
-      const saved = await saveRaceMeet({
-        ...nextMeet,
-        updated_by: coachProfile?.username || 'coach',
-      });
-      setMeets((prev) => [saved, ...prev.filter((m) => m.id !== saved.id)]);
-      setActiveMeetId(saved.id);
-      // 單向同步至行事曆目標賽事（僅公開基本賽事名稱與日期，不把選手行蹤寫進 app_config）
-      if (saved.start_date && saved.name && updateAppConfig) {
-        const list = Array.isArray(appConfig?.competitions) ? appConfig.competitions : [];
-        const existingIdx = list.findIndex((c) => c.raceMeetId === saved.id);
-        const entry = {
-          ...(existingIdx >= 0 ? list[existingIdx] : { id: `comp-${saved.id}`, priority: 'A', scopeType: 'all' }),
-          raceMeetId: saved.id,
-          name: saved.name,
-          dateIso: saved.start_date,
-          endDateIso: saved.end_date || saved.start_date,
-        };
-        const changed =
-          existingIdx < 0 ||
-          list[existingIdx].name !== entry.name ||
-          list[existingIdx].dateIso !== entry.dateIso ||
-          list[existingIdx].endDateIso !== entry.endDateIso;
-        if (changed) {
-          const nextComps = existingIdx >= 0
-            ? list.map((c, i) => (i === existingIdx ? entry : c))
-            : [...list, entry];
-          updateAppConfig({ competitions: nextComps }, { silent: true });
-        }
-      }
-      if (toastMsg) showToast?.(toastMsg);
-    },
-    [coachProfile?.username, showToast, appConfig?.competitions, updateAppConfig]
-  );
-
-  // 800ms 防抖儲存，避免打字逐字寫資料庫
-  const persistMeetDebounced = useCallback(
-    (nextMeet) => {
-      setMeets((prev) => prev.map((m) => (m.id === nextMeet.id ? nextMeet : m)));
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-      debounceRef.current = setTimeout(() => {
-        persistMeet(nextMeet);
-      }, 800);
-    },
-    [persistMeet]
-  );
-
-  useEffect(() => () => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-  }, []);
-
-  const handleCreateEmptyMeet = async () => {
-    if (!canEditRace) return;
-    const today = todayTaipei();
-    const blank = {
-      id: `meet-${Date.now()}`,
-      name: `新賽會 (${today})`,
-      start_date: today,
-      end_date: today,
-      status: 'published',
-      default_checkin_mins: { ...DEFAULT_CHECKIN_MINS },
-      assemblies: [],
-      entries: [],
-      notices: [],
-    };
-    await persistMeet(blank, '已建立空白賽會');
+    const next = unlinkCompetition(config.current.list, meet.id);
+    if (next) updateAppConfig?.({ competitions: next }, { silent: true });
+    store.forget(meet.id);
+    setActiveId('');
+    showToast?.('已刪除');
   };
-
-  const handleImportExcel = async (parsed) => {
-    const today = todayTaipei();
-    const imported = {
-      id: `meet-${Date.now()}`,
-      name: parsed.meetName,
-      start_date: parsed.startDate || today,
-      end_date: parsed.endDate || parsed.startDate || today,
-      status: 'published',
-      default_checkin_mins: { ...DEFAULT_CHECKIN_MINS },
-      assemblies: parsed.assemblies,
-      entries: parsed.entries,
-      notices: parsed.notices,
-    };
-    await persistMeet(imported, `已匯入「${imported.name}」`);
-    setImportOpen(false);
-  };
-
-  const handleDeleteActiveMeet = async () => {
-    if (!canEditRace || !activeMeet) return;
-    if (!window.confirm(`確定刪除賽會「${activeMeet.name}」與其所有出賽計畫嗎？`)) return;
-    await deleteRaceMeet(activeMeet.id);
-    const remaining = meets.filter((m) => m.id !== activeMeet.id);
-    setMeets(remaining);
-    setActiveMeetId(remaining[0]?.id || '');
-    showToast?.('已刪除賽會');
-  };
-
-  const handleSavePlan = async (planPayload) => {
-    const saved = await saveAthleteRacePlan(planPayload);
-    setPlans((prev) => [...prev.filter((p) => p.id !== saved.id), saved]);
-    showToast?.('已儲存選手熱身計畫與教練提醒');
-  };
-
-  const handleCopyText = async (text, msg) => {
+  const copy = async (text, message) => {
     try {
       await navigator.clipboard.writeText(text);
-      showToast?.(msg || '已複製到剪貼簿');
+      showToast?.(message || '已複製');
     } catch {
-      showToast?.('瀏覽器未授權剪貼簿，請手動複製');
+      showToast?.('瀏覽器不讓網頁複製，請自己選取文字', 'error');
     }
+  };
+  const savePlan = async (payload) => {
+    try {
+      const saved = await saveAthleteRacePlan(payload);
+      setPlans((prev) => [...prev.filter((p) => p.id !== saved.id), saved]);
+      showToast?.('已儲存熱身安排');
+    } catch (err) {
+      showToast?.(`沒有存到：${err.message}`, 'error');
+      throw err;
+    }
+  };
+  const saveResult = (entry, ids, mark) => {
+    const relay = isRelayEvent(entry.eventName);
+    return handleAddCompetitionResult({ athleteId: ids[0], relayAthleteIds: relay ? ids : undefined, meetName: meet.name, meetDate: entry.date, event: entry.eventName, round: entry.round || '決賽', markRaw: mark, sameRace: true });
   };
 
   return (
     <div className="space-y-4">
-      <header className="field-sheet p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="font-editorial-title text-lg font-bold text-ink">出賽名單與比賽日中心</h1>
-            <p className="text-xs text-muted">
-              匯入賽程、安排項目、算檢錄和熱身時間，延誤時可以順延
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            {!canEditRace && (
-              <span className="inline-flex items-center gap-1 rounded bg-paper px-2.5 py-1 font-bold text-muted">
-                <ShieldCheck className="h-3.5 w-3.5" />唯讀檢視模式
-              </span>
-            )}
-            {canEditRace && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setImportOpen(true)}
-                  className="inline-flex h-8 items-center gap-1 rounded bg-track px-3 font-bold text-white hover:bg-track-dark"
-                >
-                  <FileSpreadsheet className="h-3.5 w-3.5" />
-                  Excel 匯入／下載範本
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCreateEmptyMeet}
-                  className="inline-flex h-8 items-center gap-1 rounded border border-line bg-surface px-3 font-bold text-ink hover:bg-subtle"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  新建空賽會
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {meets.length > 0 && activeMeet && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={activeMeet.id}
-                onChange={(e) => setActiveMeetId(e.target.value)}
-                className="h-8 rounded border border-line bg-surface px-2.5 font-bold text-ink"
-              >
-                {meets.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}（{m.start_date || '未定'}）
-                  </option>
-                ))}
-              </select>
-              {canEditRace && (
-                <>
-                  <input
-                    type="text"
-                    value={activeMeet.name}
-                    onChange={(e) => persistMeetDebounced({ ...activeMeet, name: e.target.value })}
-                    className="h-8 w-44 rounded border border-line bg-surface px-2 text-ink"
-                    aria-label="賽會名稱"
-                  />
-                  <select
-                    value={activeMeet.status || 'published'}
-                    onChange={(e) => persistMeet({ ...activeMeet, status: e.target.value }, '已更新發佈狀態')}
-                    className="h-8 rounded border border-line bg-surface px-2 text-ink"
-                  >
-                    <option value="published">已發佈（選手可見）</option>
-                    <option value="draft">草稿（僅教練）</option>
-                    <option value="archived">已封存</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={handleDeleteActiveMeet}
-                    className="inline-flex h-8 items-center gap-1 rounded border border-line bg-surface px-2.5 text-muted hover:text-track"
-                    title="刪除賽會"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <select
-                value={leaveDate}
-                onChange={(e) => setLeaveDate(e.target.value)}
-                className="h-8 rounded border border-line bg-surface px-2 text-ink"
-              >
-                <option value="">全賽期公假</option>
-                {meetDates.map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
-              <button
-                type="button"
-                onClick={() =>
-                  handleCopyText(
-                    formatOfficialLeaveList(activeMeet, leaveDate || null, rosterRows),
-                    '已複製當日出賽公假名單'
-                  )
-                }
-                className="inline-flex h-8 items-center gap-1 rounded border border-line bg-surface px-3 font-bold text-ink hover:bg-subtle"
-              >
-                <Copy className="h-3.5 w-3.5" />
-                複製公假名單
-              </button>
-            </div>
+      <header className="flex flex-wrap items-center gap-2">
+        {meet && (
+          <select aria-label="選比賽" value={meet.id} onChange={(e) => setActiveId(e.target.value)} className={`${field} w-full min-w-0 text-base font-bold sm:w-auto sm:max-w-md`}>
+            {meets.map((m) => <option key={m.id} value={m.id}>{m.name}{m.start_date ? `（${m.start_date.slice(5).replace('-', '/')}）` : ''}{m.status === 'draft' ? '　草稿' : ''}</option>)}
+          </select>
+        )}
+        {meet && <MeetSaveStatus meet={meet} status={status[meet.id]} onRetry={() => store.retry(meet.id)} onResolve={(mine) => store.resolve(meet.id, mine)} />}
+        {canEdit && (
+          <div className="flex items-center gap-2 sm:ml-auto">
+            <button type="button" onClick={() => create({}, '已新增，先填名稱和日期')} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink"><Plus className="h-4 w-4" />新增比賽</button>
+            <button type="button" onClick={() => setImportOpen(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink"><FileSpreadsheet className="h-4 w-4" />Excel 匯入</button>
           </div>
         )}
       </header>
 
-      {loading ? (
-        <div className="field-sheet p-8 text-center text-xs text-muted">賽會資料載入中…</div>
-      ) : !activeMeet ? (
-        <div className="field-sheet p-8 text-center text-xs text-muted space-y-2">
-          <div>尚未建立任何賽會，請點擊上方「Excel 匯入／下載範本」或「新建空賽會」。</div>
-        </div>
+      {loading ? <p className="field-sheet p-8 text-center text-sm text-muted">讀取中…</p> : !meet ? (
+        <p className="field-sheet p-8 text-center text-sm text-muted">還沒有比賽。可以按「新增比賽」，或用 Excel 匯入大會賽程。</p>
       ) : (
         <>
-          {canEditRace && (
-            <details className="field-sheet p-3 text-xs">
-              <summary className="cursor-pointer font-bold text-ink">
-                全隊注意事項（{(activeMeet.notices || []).length} 則，點擊編輯）
-              </summary>
-              <textarea
-                rows={3}
-                value={(activeMeet.notices || []).join('\n')}
-                onChange={(e) =>
-                  persistMeetDebounced({
-                    ...activeMeet,
-                    notices: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
-                  })
-                }
-                placeholder="每行一則注意事項，例如：請攜帶比賽服、號碼布、別針、學生證、健保卡與釘鞋"
-                className="mt-2 w-full rounded border border-line bg-surface p-2 text-ink"
-              />
+          {canEdit && (
+            <details className="field-sheet px-4 py-3 text-sm" open={infoOpen} onToggle={(e) => setInfoOpen(e.currentTarget.open)}>
+              <summary className="flex min-h-8 cursor-pointer items-center font-bold text-ink">比賽資料<span className="ml-2 text-xs font-medium text-muted">{meet.start_date}{meet.end_date && meet.end_date !== meet.start_date ? ` 到 ${meet.end_date}` : ''}{(meet.notices || []).length ? `，提醒 ${meet.notices.length} 則` : ''}</span></summary>
+              <div className="flex flex-wrap items-end gap-3 pt-3">
+                <label className="min-w-[12rem] flex-1 space-y-1"><span className="block text-xs font-bold text-muted">名稱</span><input value={meet.name} onChange={(e) => update({ ...meet, name: e.target.value })} className={`${field} w-full`} /></label>
+                <label className="space-y-1"><span className="block text-xs font-bold text-muted">第一天</span><input type="date" value={meet.start_date || ''} onChange={(e) => e.target.value && update({ ...meet, start_date: e.target.value, end_date: (meet.end_date || '') < e.target.value ? e.target.value : meet.end_date })} className={field} /></label>
+                <label className="space-y-1"><span className="block text-xs font-bold text-muted">最後一天</span><input type="date" min={meet.start_date || undefined} value={meet.end_date || meet.start_date || ''} onChange={(e) => e.target.value && update({ ...meet, end_date: e.target.value })} className={field} /></label>
+                <label className="space-y-1"><span className="block text-xs font-bold text-muted">誰看得到</span>
+                  <select value={meet.status || 'published'} onChange={(e) => update({ ...meet, status: e.target.value }, { now: true })} className={field}><option value="published">選手看得到</option><option value="draft">草稿</option><option value="archived">已結束，收起來</option></select>
+                </label>
+                <MoreMenu items={[{ label: '刪除這場比賽', icon: Trash2, onClick: remove, danger: true }]} />
+              </div>
+              <label className="block space-y-1 pt-3"><span className="block text-xs font-bold text-muted">給全隊的提醒，一行一則</span>
+                <textarea key={meet.id} rows={3} defaultValue={(meet.notices || []).join('\n')} onChange={(e) => update({ ...meet, notices: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean) })} placeholder="例：帶比賽服、號碼布、別針、學生證、釘鞋" className="w-full rounded-xs border border-line bg-surface p-3 text-sm text-ink outline-none focus:border-track" />
+              </label>
             </details>
           )}
 
-          <div className="flex flex-wrap gap-2 text-xs">
-            {[
-              { id: 'board', label: '1. 多日總表與車次' },
-              { id: 'roster', label: '2. 出賽名單' },
-              { id: 'entries', label: '3. 賽程與熱身設定' },
-              { id: 'timeline', label: '4. 比賽日時間軸' },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`h-10 rounded-xs border px-4 font-bold ${
-                  tab === t.id ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <TextTabs label="比賽管理" items={TABS} value={tab} onChange={setTab} />
 
-          {tab === 'board' && (
-            <MeetBoard
-              meet={activeMeet}
-              athletes={athletes}
-              canEditRace={canEditRace}
-              onUpdateMeet={persistMeetDebounced}
-              onCopyText={handleCopyText}
-            />
-          )}
-
-          {tab === 'roster' && (
-            <AthleteRosterMatrix
-              meet={activeMeet}
-              rosterRows={rosterRows}
-              trainingGroups={trainingGroups}
-              canEditRace={canEditRace}
-              onUpdateMeet={persistMeet}
-              onCopyText={handleCopyText}
-            />
-          )}
-          {tab === 'entries' && (
-            <MeetEntryEditor
-              meet={activeMeet}
-              athletes={athletes}
-              canEditRace={canEditRace}
-              onUpdateMeet={persistMeet}
-              showToast={showToast}
-            />
-          )}
-          {tab === 'timeline' && (
-            <CoachTimelineBoard
-              meet={activeMeet}
-              rosterRows={rosterRows}
-              canEditRace={canEditRace}
-              onSavePlan={handleSavePlan}
-            />
-          )}
+          {tab === 'board' && <MeetBoard key={meet.id} meet={meet} athletes={athletes} plans={plans} workouts={workouts} planText={planText} canEdit={canEdit} onUpdate={update} onCopy={copy} onSaveResult={saveResult} />}
+          {tab === 'entries' && <MeetEntryEditor meet={meet} athletes={athletes} canEditRace={canEdit} onUpdateMeet={update} showToast={showToast} />}
+          {tab === 'roster' && <AthleteRosterMatrix meet={meet} rosterRows={rosterRows} trainingGroups={trainingGroups} canEditRace={canEdit} onUpdateMeet={update} onCopyText={copy} />}
+          {tab === 'timeline' && <CoachTimelineBoard meet={meet} rosterRows={rosterRows} canEditRace={canEdit} onSavePlan={savePlan} />}
         </>
       )}
 
       {importOpen && (
         <ExcelImportModal
           athletes={athletes}
-          onImport={handleImportExcel}
+          onImport={(parsed) => {
+            create({ name: parsed.meetName, start_date: parsed.startDate || today, end_date: parsed.endDate || parsed.startDate || today, assemblies: parsed.assemblies, entries: parsed.entries, notices: parsed.notices }, `已匯入「${parsed.meetName}」`);
+            setImportOpen(false);
+          }}
           onClose={() => setImportOpen(false)}
         />
       )}

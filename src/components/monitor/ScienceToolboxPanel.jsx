@@ -244,7 +244,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
               ）
             </div>
             <div className="text-white/70">
-              實測 MAS 配速：{fmtPaceKm(masMetrics.mas)}｜本系統巡航閾值 (85–89% MAS)：
+              實測 MAS 配速：{fmtPaceKm(masMetrics.mas)}｜本系統閾值 (85–89% MAS)：
               {fmtPaceKm(masMetrics.mas * 0.89).replace('/km', '')}–{fmtPaceKm(masMetrics.mas * 0.85)}
             </div>
           </div>

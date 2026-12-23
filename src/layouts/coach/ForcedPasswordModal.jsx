@@ -45,7 +45,7 @@ export default function ForcedPasswordModal() {
 
   if (!coachProfile?.must_change_password) return null;
   return (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/80 p-4">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/80 p-4">
           <div className="w-full max-w-md bg-surface border-2 border-track rounded-xs overflow-hidden">
             <div className="track-lane-bar" />
             <div className="px-5 py-4 bg-ink text-white border-b-2 border-track">
@@ -54,7 +54,7 @@ export default function ForcedPasswordModal() {
               </div>
               <h2 className="font-editorial-title text-lg font-bold mt-0.5 flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-split shrink-0" />
-                請先變更預設或臨時密碼
+                先換掉臨時密碼
               </h2>
             </div>
             <form onSubmit={handleForcedPasswordSubmit} className="p-5 space-y-3.5 text-xs">

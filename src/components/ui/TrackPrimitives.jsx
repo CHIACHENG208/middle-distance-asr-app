@@ -19,7 +19,7 @@ export function TrackOvalCadMark({ className = 'w-14 h-7 text-track' }) {
         strokeOpacity="0.65"
       />
       <rect x="16" y="16" width="88" height="24" rx="12" stroke="currentColor" strokeWidth="1.25" />
-      <line x1="88" y1="4" x2="88" y2="16" stroke="#111110" strokeWidth="1.5" />
+      <line x1="88" y1="4" x2="88" y2="16" stroke="rgb(var(--fg-ink))" strokeWidth="1.5" />
       <line
         x1="32"
         y1="40"
@@ -40,7 +40,7 @@ export function JumpPitCadMark({ className = 'w-14 h-7 text-sand' }) {
   return (
     <svg viewBox="0 0 120 40" fill="none" aria-hidden="true" className={className}>
       <line x1="4" y1="20" x2="48" y2="20" stroke="currentColor" strokeWidth="1.25" />
-      <rect x="48" y="12" width="4" height="16" fill="#111110" />
+      <rect x="48" y="12" width="4" height="16" fill="rgb(var(--fg-ink))" />
       <rect x="56" y="8" width="60" height="24" stroke="currentColor" strokeWidth="1.25" />
       <line x1="72" y1="8" x2="72" y2="14" stroke="currentColor" strokeWidth="0.9" />
       <line x1="88" y1="8" x2="88" y2="14" stroke="currentColor" strokeWidth="0.9" />
@@ -55,11 +55,11 @@ export function JumpPitCadMark({ className = 'w-14 h-7 text-sand' }) {
 export function StartingBlockCadMark({ className = 'w-14 h-7 text-track' }) {
   return (
     <svg viewBox="0 0 120 40" fill="none" aria-hidden="true" className={className}>
-      <line x1="6" y1="32" x2="114" y2="32" stroke="#111110" strokeWidth="1.4" />
+      <line x1="6" y1="32" x2="114" y2="32" stroke="rgb(var(--fg-ink))" strokeWidth="1.4" />
       <line x1="18" y1="29" x2="96" y2="29" stroke="currentColor" strokeWidth="1.2" />
       <polygon points="30,29 42,14 46,29" stroke="currentColor" strokeWidth="1.25" fill="none" />
       <polygon points="56,29 70,12 74,29" stroke="currentColor" strokeWidth="1.25" fill="none" />
-      <line x1="98" y1="8" x2="98" y2="35" stroke="#111110" strokeWidth="1.5" strokeDasharray="2 2" />
+      <line x1="98" y1="8" x2="98" y2="35" stroke="rgb(var(--fg-ink))" strokeWidth="1.5" strokeDasharray="2 2" />
     </svg>
   );
 }
@@ -70,8 +70,8 @@ export function StartingBlockCadMark({ className = 'w-14 h-7 text-track' }) {
 export function HurdleCadMark({ className = 'w-14 h-7 text-track' }) {
   return (
     <svg viewBox="0 0 120 40" fill="none" aria-hidden="true" className={className}>
-      <line x1="8" y1="34" x2="112" y2="34" stroke="#111110" strokeWidth="1.1" strokeDasharray="3 2" />
-      <path d="M 24 34 L 44 34 L 44 10 M 76 10 L 76 34 L 96 34" stroke="#111110" strokeWidth="1.35" />
+      <line x1="8" y1="34" x2="112" y2="34" stroke="rgb(var(--fg-ink))" strokeWidth="1.1" strokeDasharray="3 2" />
+      <path d="M 24 34 L 44 34 L 44 10 M 76 10 L 76 34 L 96 34" stroke="rgb(var(--fg-ink))" strokeWidth="1.35" />
       <rect x="38" y="8" width="44" height="5" stroke="currentColor" strokeWidth="1.3" />
       <line x1="48" y1="8" x2="45" y2="13" stroke="currentColor" strokeWidth="1.1" />
       <line x1="60" y1="8" x2="57" y2="13" stroke="currentColor" strokeWidth="1.1" />
@@ -86,11 +86,11 @@ export function HurdleCadMark({ className = 'w-14 h-7 text-track' }) {
 export function FinishTimerCadMark({ className = 'w-14 h-7 text-track' }) {
   return (
     <svg viewBox="0 0 120 40" fill="none" aria-hidden="true" className={className}>
-      <circle cx="38" cy="22" r="13" stroke="#111110" strokeWidth="1.3" />
-      <line x1="38" y1="6" x2="38" y2="9" stroke="#111110" strokeWidth="1.6" />
-      <line x1="34" y1="6" x2="42" y2="6" stroke="#111110" strokeWidth="1.4" />
+      <circle cx="38" cy="22" r="13" stroke="rgb(var(--fg-ink))" strokeWidth="1.3" />
+      <line x1="38" y1="6" x2="38" y2="9" stroke="rgb(var(--fg-ink))" strokeWidth="1.6" />
+      <line x1="34" y1="6" x2="42" y2="6" stroke="rgb(var(--fg-ink))" strokeWidth="1.4" />
       <line x1="38" y1="22" x2="45" y2="15" stroke="currentColor" strokeWidth="1.4" />
-      <line x1="66" y1="8" x2="66" y2="34" stroke="#111110" strokeWidth="1.4" />
+      <line x1="66" y1="8" x2="66" y2="34" stroke="rgb(var(--fg-ink))" strokeWidth="1.4" />
       <rect x="66" y="9" width="38" height="14" stroke="currentColor" strokeWidth="1.2" />
       <line x1="78" y1="9" x2="78" y2="23" stroke="currentColor" strokeWidth="1" />
       <line x1="91" y1="9" x2="91" y2="23" stroke="currentColor" strokeWidth="1" />
@@ -166,10 +166,10 @@ export function WindGaugeBadge({ wind }) {
           ? 'bg-sand-tint text-sand border-sand/45'
           : 'bg-paper text-ink border-line'
       }`}
-      title={illegal ? '順風超過 +2.0 m/s（超風速輔助成績 w）' : '合規風速（≤ +2.0 m/s）'}
+      title={illegal ? '順風超過 +2.0 m/s，不能算最佳成績' : '風速合規'}
     >
-      <span>WIND {formatted}</span>
-      {illegal && <span className="text-track font-extrabold">(w)</span>}
+      <span>風 {formatted}</span>
+      {illegal && <span className="font-extrabold text-track">超風</span>}
     </span>
   );
 }
@@ -178,8 +178,8 @@ export function WindGaugeBadge({ wind }) {
  * 2. 賽事公報式標頭 (NYT 襯線大標 + Stripe 導引網格 + 跑道磚紅道次線 + 專項 CAD 圖記)
  */
 export function TrackMasthead({
-  eyebrow,
-  kicker,
+  eyebrow: _eyebrow, // 頂端已經有分頁名稱，標題上面不再放一行小字
+  kicker: _kicker,
   title,
   subtitle,
   metaRight,
@@ -187,7 +187,6 @@ export function TrackMasthead({
   rightSlot,
   mark: _mark = 'track', // 保留參數相容，已不再畫圖記
 }) {
-  const eyebrowText = eyebrow || kicker || '明德田徑隊';
   const actionContent = actions || rightSlot;
 
   // 2026-12 介面翻新：頁首不再是一張有格線、紅色分道線與圖記的卡片，改成單純的標題列（參考 Linear），
@@ -195,7 +194,6 @@ export function TrackMasthead({
   return (
     <header className="flex flex-wrap items-end justify-between gap-3 pb-1">
       <div className="min-w-0">
-        {eyebrowText && <div className="text-[0.75rem] text-muted">{eyebrowText}</div>}
         <h1 className="mt-0.5 break-words text-xl font-black text-ink sm:text-2xl">{title}</h1>
         {subtitle && <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-muted">{subtitle}</p>}
       </div>
@@ -378,7 +376,7 @@ export function TripleJumpRatioRuler({ pHop = null, pStep = null, pJump = null, 
           三級跳三跳比例（參考 35-30-35%）
         </span>
         <span className="text-muted">
-          尚未登錄實測（請至「測驗日批次登錄 → 跳部專項評估」輸入三段距離）
+          還沒測。到「測驗」的「跳部詳細測驗」填三段距離
         </span>
       </div>
     );
@@ -455,7 +453,7 @@ export function SprintVelocityLossBar({
             </span>
           )}
           <span className={stopHit ? 'text-track font-bold' : 'text-white/80'}>
-            {hasVl ? `VL ${pct.toFixed(1)}%${stopHit ? ' · STOP' : ''}` : 'VL 尚未登錄實測'}
+            {hasVl ? `VL ${pct.toFixed(1)}%${stopHit ? ' · STOP' : ''}` : '還沒有數據'}
           </span>
         </div>
       </div>

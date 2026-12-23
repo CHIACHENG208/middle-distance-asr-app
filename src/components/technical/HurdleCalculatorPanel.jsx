@@ -112,7 +112,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
                 {spacingRes.available
                   ? `全程 ${stridePattern} 步基準 ${spacingRes.fullRaceRefM?.toFixed(2)} m`
                   : spacingRes.pendingData
-                    ? '98% 原表缺漏待補齊'
+                    ? '還沒有 98% 的數據'
                     : '請調整練習步數 ≤ 步幅模式'}
               </div>
             </div>
@@ -145,7 +145,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
                 className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
               >
                 <Save className="w-3.5 h-3.5" />
-                存為 {athlete.name} 個人標記
+                存給 {athlete.name}
               </button>
             )}
           </div>
@@ -237,15 +237,12 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
       <section className="field-sheet p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
-              欄間練習距離表
-            </div>
             <h3 className="font-editorial-title text-base font-bold text-ink">
-              {speedPct}% 比賽速度練習欄間距總表（單位：公尺，點一格就套用）
+              {speedPct}% 比賽速度的欄間距（公尺，點一格就套用）
             </h3>
           </div>
           <span className="font-mono text-[0.6875rem] text-muted">
-            96% 全程 33.60m · 94% 全程 32.90m · 98% 待補
+            96% 全程 33.60m · 94% 全程 32.90m
           </span>
         </div>
 
@@ -299,8 +296,8 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
           </div>
         ) : (
           <div className="p-6 text-center bg-paper border border-dashed border-line text-xs text-muted space-y-1">
-            <div className="font-bold text-ink">98% 比賽速度欄間距表尚待補齊</div>
-            <p>這一頁的原始表格是空白的，補上資料後就能使用。</p>
+            <div className="font-bold text-ink">還沒有 98% 的數據</div>
+            <p>先用 96% 或 94%。</p>
           </div>
         )}
       </section>
@@ -309,7 +306,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className="field-sheet p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-bold text-sm text-ink">欄架 1–5 格高度換算表（修正第 2、4 格）</h3>
+            <h3 className="font-bold text-sm text-ink">欄架 1–5 格高度換算表</h3>
             <span className="font-mono text-[0.625rem] text-muted">1 in = 2.54 cm</span>
           </div>
           <table className="w-full text-xs border-collapse border border-line num-precision">

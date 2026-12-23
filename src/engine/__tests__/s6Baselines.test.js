@@ -117,10 +117,10 @@ describe('S6：資料庫讀寫不再補 720／3.8／4.2', () => {
 });
 
 describe('S6：短跑選手的 LINE 文字', () => {
-  it('未測 30m 飛躍時顯示待測，不出現 null', () => {
+  it('未測 Flying 30m 時顯示待測，不出現 null', () => {
     const sprinter = { ...untested, groupId: 'sprint', mainEvent: '100m' };
     const txt = formatWeeklyPlanForLine(buildWeeklyTemplate('SPP'), sprinter, DEFAULT_WORKOUTS);
     expect(txt).not.toMatch(/NaN|null|undefined/);
-    expect(txt).toContain('30m 飛躍 待測');
+    expect(txt).toContain('Flying 30m 待測');
   });
 });

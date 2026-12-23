@@ -38,7 +38,7 @@ const runMinutes = (reps, v) => (v.workSec * reps + v.restSec * (reps - 1)) / 60
 function buildRun(type, shape, { frac, maxMin, scheme }) {
   const { mode, phase: _phase, ...size } = shape;
   const base = {
-    id: 'auto', type: 'run', title: size.fly ? '飛躍跑（前面 20–30m 加速，不計距離）' : size.hill ? '上坡衝刺' : SESSION_TYPES[type].label, fatigueRule: 'reduce', runMode: 'standard', distanceM: 400, durationSec: 60, steps: [],
+    id: 'auto', type: 'run', title: size.fly ? 'Flying Run（前面 20–30m 加速，不計距離）' : size.hill ? '上坡衝刺' : SESSION_TYPES[type].label, fatigueRule: 'reduce', runMode: 'standard', distanceM: 400, durationSec: 60, steps: [],
     sets: 1, reps: 1, restAuto: true, repRestSec: 60, setRestSec: 0, fixedSec: '', compoundText: '', isNonMotorized: false, cue: '', ...size, intensityMode: mode,
   };
   const view = (reps) => {

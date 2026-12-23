@@ -680,15 +680,6 @@ html[data-font-scale='xl'] {
     border-color: rgb(var(--bd-line));
   }
 
-  .track-guide-bg {
-    background-image: linear-gradient(
-      to right,
-      rgb(var(--bg-track) / 0.08) 1px,
-      transparent 1px
-    );
-    background-size: 25% 100%;
-  }
-
   /* 介面翻新：紅色分道格紋只是裝飾，會搶走注意力，預設不畫 */
   .track-lane-bar {
     display: none;
@@ -925,3 +916,20 @@ html.dark .glass-lens {
     backdrop-filter: none;
   }
 }
+
+/* 卡片式的收合區：右邊固定一個箭頭，看得出來可以打開 */
+details.field-sheet > summary { position: relative; list-style: none; padding-right: 2.25rem; }
+details.field-sheet > summary::-webkit-details-marker { display: none; }
+details.field-sheet > summary::after {
+  content: '';
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.4rem;
+  border-right: 2px solid rgb(var(--fg-muted));
+  border-bottom: 2px solid rgb(var(--fg-muted));
+  transform: rotate(45deg);
+}
+details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rotate(-135deg); }

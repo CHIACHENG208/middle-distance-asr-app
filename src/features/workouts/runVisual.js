@@ -88,7 +88,7 @@ function totalOf(steps, sets) {
   const byTime = steps.every((s) => s.unit === 'time');
   if (!byTime && steps.some((s) => s.unit === 'time')) return { reps, amount: '' };
   const sum = sets * steps.reduce((n, s) => n + s.reps * (byTime ? s.durationSec : s.distanceM), 0);
-  if (byTime) return { reps, amount: sum < 60 ? `${Math.round(sum)} 秒` : `${Math.round((sum / 60) * 10) / 10} 分鐘` };
+  if (byTime) return { reps, amount: sum < 180 ? `${Math.round(sum)} 秒` : `${Math.round((sum / 60) * 10) / 10} 分鐘` };
   return { reps, amount: sum >= 1000 ? `${Math.round(sum / 100) / 10} km` : `${sum} m` };
 }
 

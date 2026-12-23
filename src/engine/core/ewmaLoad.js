@@ -215,7 +215,7 @@ export function calcSprintExternalLoad({
   const warnings = [];
   if (doubleMaxV48h) warnings.push('48 小時內排了 2 堂以上全速跑，腿後很容易拉傷！');
   if (spikeOver100m) warnings.push(`本週 ≥95% 全速跑距離多了 ${weekD95Delta}m（> +100m 紅線），請控制衝刺總量。`);
-  if (detrainingAlert) warnings.push(`已連續 ${daysSinceLast95} 天沒有全速跑，先跑 1–2 趟不用全力的飛躍跑，再恢復全速。`);
+  if (detrainingAlert) warnings.push(`已連續 ${daysSinceLast95} 天沒有全速跑，先跑 1–2 趟不用全力的 Flying Run，再恢復全速。`);
 
   const status = doubleMaxV48h || spikeOver100m ? 'red' : detrainingAlert ? 'amber' : 'green';
   return {
@@ -238,6 +238,20 @@ function nextDateKey(key) {
   const d = new Date(`${key}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
+}
+
+/** 一天一個值、沒紀錄的日子補 0，再算 7/28 天。rows：[{ date, value }] */
+export function calcDailyTrack(rows = [], { endDate = '', ...options } = {}) {
+  const byDate = new Map();
+  for (const { date, value } of rows) {
+    const d = String(date || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) byDate.set(d, (byDate.get(d) || 0) + (Number(value) || 0));
+  }
+  const days = [...byDate.keys()].sort();
+  const values = [];
+  const end = days.length && endDate > days[days.length - 1] ? endDate : days[days.length - 1];
+  for (let d = days[0]; d && d <= end && values.length < 4000; d = nextDateKey(d)) values.push(byDate.get(d) || 0);
+  return calcEwmaTrack(values, options);
 }
 
 export function computeThreeTrackEwma(trainingLogs = [], options = {}) {

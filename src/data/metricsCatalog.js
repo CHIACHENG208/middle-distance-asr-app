@@ -302,7 +302,7 @@ const CORE_METRICS_CATALOG = [
       '一隻腳從碰地到離地的時間。越短代表腳踝彈性越好。',
     formula: '足部觸地瞬間至完全離地之毫秒數',
     benchmark: '長距離好的選手低於 205 ms；中距離快跑時常到 150–190 ms。',
-    tip: '固定練標誌盤步頻跑和少量跳躍，腳踝會比較有彈性，觸地就會變短。',
+    tip: '固定練 Wicket Run 和少量跳躍，腳踝會比較有彈性，觸地就會變短。',
     getLive: (an) => ({
       value: `${an.biomechanics.gctMs} ms`,
       sub: `滯空 ${an.biomechanics.tfMs} ms`,
@@ -457,7 +457,7 @@ const CORE_METRICS_CATALOG = [
       '重的課或離心訓練後 24–48 小時的痠痛和緊繃程度。看腿的狀況，比 HRV 更直接。',
     formula: '1（無痠痛）至 5（嚴重壓痛且影響正常步態）',
     benchmark: '1–2 分：正常；3 分：有點痠，不要衝刺；4–5 分：容易拉傷，要小心。',
-    tip: '3 分以上，不要排飛躍跑、跳欄架或很重的無氧課。',
+    tip: '3 分以上，不要排 Flying Run、跳欄架或很重的無氧課。',
     getLive: (an) => ({
       value: `${an.subjective.doms ?? '—'} / 5`,
       sub: an.subjective.domsLabel,

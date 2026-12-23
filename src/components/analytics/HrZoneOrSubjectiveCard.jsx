@@ -132,7 +132,7 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
 
       {hrZoneDistribution.totalMin === 0 ? (
         <div className="p-6 rounded-xs bg-paper border border-line text-center text-xs text-muted">
-          尚無實測心率訓練紀錄，可於「生理監控」頁面新增或匯入 CSV 活動資料。
+          還沒有心率紀錄。接手錶，或在個人頁自己加。
         </div>
       ) : (
         <div className="space-y-3 tabular-nums">

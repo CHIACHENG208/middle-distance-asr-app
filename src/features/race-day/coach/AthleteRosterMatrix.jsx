@@ -49,7 +49,7 @@ export default function AthleteRosterMatrix({
               key={tab.id}
               type="button"
               onClick={() => setMode(tab.id)}
-              className={`h-8 rounded border px-3 font-bold ${
+              className={`h-10 rounded border px-3 font-bold ${
                 mode === tab.id ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
               }`}
             >
@@ -62,7 +62,7 @@ export default function AthleteRosterMatrix({
           <select
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
-            className="h-8 rounded border border-line bg-surface px-2.5 text-ink"
+            className="h-10 rounded border border-line bg-surface px-2.5 text-ink"
           >
             <option value="all">全部組別</option>
             {trainingGroups.map((g) => (
@@ -70,13 +70,13 @@ export default function AthleteRosterMatrix({
             ))}
           </select>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-muted" />
+            <Search className="pointer-events-none absolute left-2.5 top-3 h-3.5 w-3.5 text-muted" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜尋姓名、座號或項目"
-              className="h-8 w-44 rounded border border-line bg-surface pl-8 pr-2.5 text-ink"
+              className="h-10 w-44 rounded border border-line bg-surface pl-8 pr-2.5 text-ink"
             />
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function AthleteRosterMatrix({
                       <button
                         type="button"
                         onClick={() => onCopyText(formatParentSummary(meet, row.athlete, packet), `已複製 ${row.athlete.name} 個人通知`)}
-                        className="inline-flex h-7 items-center gap-1 rounded border border-line bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
+                        className="inline-flex h-10 items-center gap-1 rounded border border-line bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
                       >
                         <Copy className="h-3 w-3" />
                         複製個人通知
@@ -136,7 +136,7 @@ export default function AthleteRosterMatrix({
                       <button
                         type="button"
                         onClick={() => setEditingAthleteId(isEditing ? null : row.athlete.id)}
-                        className={`inline-flex h-7 items-center gap-1 rounded border px-2.5 font-bold ${
+                        className={`inline-flex h-10 items-center gap-1 rounded border px-2.5 font-bold ${
                           isEditing ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
                         }`}
                       >
@@ -167,7 +167,7 @@ export default function AthleteRosterMatrix({
                     <div>
                       <div className="mb-1.5 font-bold text-ink">指派比賽場次</div>
                       <div className="flex flex-wrap gap-2">
-                        {(meet.entries || []).length === 0 && <span className="text-muted">尚無場次，請先至「賽程與熱身設定」新增</span>}
+                        {(meet.entries || []).length === 0 && <span className="text-muted">還沒有賽程，先到「賽程」加</span>}
                         {(meet.entries || []).map((e) => {
                           const checked = (e.athleteIds || []).includes(row.athlete.id);
                           return (

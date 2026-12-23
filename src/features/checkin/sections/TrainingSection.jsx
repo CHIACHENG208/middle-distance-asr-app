@@ -2,13 +2,11 @@ import NumberInput from '../../../components/common/NumberInput';
 import { GovAccessibleField } from '../../../components/ui/TrackPrimitives';
 import { NO_MEDICAL_RECORD_PLACEHOLDER } from '../../../constants/legalTexts';
 import { CR10_VALUES, FIELD_CLASS, cr10Tone } from '../checkinConfig';
-import { sessionSrpe } from '../checkinModel';
 import { SectionHead, FieldError } from './formAtoms';
 import { useCopy } from '../../site-copy/useCopy';
 
 export default function TrainingSection({ draft, patch, errors, showErrors, plannedMinutes = 0, hasPlan = false }) {
   const t = useCopy();
-  const srpe = sessionSrpe(draft);
   const errorFor = (key) => (showErrors ? errors[key] : undefined);
 
   return (
@@ -21,13 +19,13 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
           type="button"
           onClick={() => patch({ durationMin: String(plannedMinutes) })}
           aria-pressed={String(draft.durationMin) === String(plannedMinutes)}
-          className={`h-10 w-full rounded-xs border text-sm font-bold transition ${
+          className={`h-12 w-full rounded-xs border text-sm font-bold transition ${
             String(draft.durationMin) === String(plannedMinutes)
               ? 'border-turf bg-turf text-white'
               : 'border-turf/45 bg-turf-tint text-turf hover:bg-turf hover:text-white'
           }`}
         >
-          照課表完成（約 {plannedMinutes} 分鐘）
+          照課表練完，{plannedMinutes} 分鐘
         </button>
       )}
 
@@ -59,8 +57,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-bold text-ink">{t('athlete.checkin.cr10Label')}</span>
           <span className="font-mono text-sm font-bold text-track">
-            {draft.cr10 === null ? '未選' : `${draft.cr10} / 10`}
-            {srpe !== null && ` · sRPE ${srpe}`}
+            {draft.cr10 === null ? '' : `${draft.cr10} / 10`}
           </span>
         </div>
         <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-11">
@@ -88,7 +85,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
           <input
             id="chk-title"
             type="text"
-            placeholder="例：400m × 6 間歇"
+            placeholder="例：6×400m"
             value={draft.title}
             onChange={(e) => patch({ title: e.target.value })}
             className={`${FIELD_CLASS} font-sans`}
@@ -111,7 +108,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
               id="chk-hr"
               min="60"
               max="220"
-              placeholder="無錶留空"
+              placeholder="例：150"
               value={draft.avgHr}
               onChange={(e) => patch({ avgHr: e.target.value })}
               className={FIELD_CLASS}

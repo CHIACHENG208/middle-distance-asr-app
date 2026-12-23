@@ -1,30 +1,29 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Search, Wrench } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import {
   DISCIPLINE_THEMES,
-  METRIC_CATEGORIES,
   METRICS_CATALOG,
 } from '../data/metricsCatalog';
 import { computeFullAthleteAnalytics } from '../engine/metricsEngine';
 import SessionRulesStandard from '../features/session-plan/SessionRulesStandard';
 import PeriodRulesStandard from '../features/periodization/PeriodRulesStandard';
 import TrainingStandardsGuide from '../features/standards/TrainingStandardsGuide';
-import { TrackMasthead } from './ui/TrackPrimitives';
+import TextTabs from './common/TextTabs';
 import StatusScoreStandard from '../features/status-score/StatusScoreStandard';
 
-const STATUS_BADGE = {
-  green: 'bg-turf-tint text-turf border-turf/35',
-  amber: 'bg-sand-tint text-sand border-sand/35',
-  red: 'bg-track-tint text-track border-track/35',
-  pending: 'bg-subtle text-muted border-line',
-};
+const TONE = { green: 'text-turf', amber: 'text-sand', red: 'text-track', pending: 'text-muted' };
+
+/** 沒有資料就寫「還沒有」，不要用 0 或 -- 讓人以為真的是 0 */
+const tidy = (live) =>
+  live.status === 'pending' || /^(0(\.0+)?(\s*(%|\/\s*10|[a-zA-Z/]+))?|[-–—]+|待.*)$/.test(String(live.value ?? '').trim())
+    ? { value: '還沒有', sub: '', status: 'pending' }
+    : live;
 
 const DISCIPLINE_ORDER = ['distance', 'sprint', 'jumps', 'strength', 'common', 'safety'];
 
 // showScoreStandard、showSessionRules 只給教練端；選手看不到分數，也不公開配分，避免為了分數改答案
 export default function MetricsGlossary({ athlete, thresholds = {}, showScoreStandard = false, showSessionRules = false }) {
-  const [selectedDiscipline, setSelectedDiscipline] = useState('all');
-  const [selectedCat, setSelectedCat] = useState('all');
+  const [discipline, setDiscipline] = useState('all');
   const [query, setQuery] = useState('');
 
   const analytics = useMemo(
@@ -43,9 +42,8 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return METRICS_CATALOG.filter((m) => {
-      if (selectedDiscipline !== 'all' && m.discipline !== selectedDiscipline) return false;
-      if (selectedCat !== 'all' && m.category !== selectedCat) return false;
-      if (!q) return true;
+      // 有打字就找全部，不會因為停在某個分頁而找不到
+      if (!q) return discipline === 'all' || m.discipline === discipline;
       return (
         m.code.toLowerCase().includes(q) ||
         m.name.toLowerCase().includes(q) ||
@@ -54,207 +52,78 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
         m.tip.toLowerCase().includes(q)
       );
     });
-  }, [selectedDiscipline, selectedCat, query]);
+  }, [discipline, query]);
 
-  const athleteGroupId = athlete?.groupId || 'distance';
+  const ownGroup = DISCIPLINE_THEMES[athlete?.groupId] ? athlete.groupId : null;
+  const tabs = [
+    { id: 'all', label: '全部' },
+    ...[ownGroup, ...DISCIPLINE_ORDER.filter((id) => id !== ownGroup)]
+      .filter((id) => id && disciplineCounts[id])
+      .map((id) => ({ id, label: DISCIPLINE_THEMES[id].label })),
+  ];
 
   return (
     <div className="space-y-4">
-      <TrackMasthead
-        kicker={`運動科學指標說明（共 ${METRICS_CATALOG.length} 項）`}
-        title="田徑運動科學指標手冊"
-        subtitle={`目前顯示 ${athlete.name} 的數字 · 可搜尋名稱、代碼或器材`}
-        mark={athleteGroupId === 'jumps' ? 'jump' : 'track'}
-        rightSlot={
-          <div className="flex items-center gap-2">
-            {DISCIPLINE_THEMES[athleteGroupId] && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedDiscipline(
-                    selectedDiscipline === athleteGroupId ? 'all' : athleteGroupId
-                  );
-                  setSelectedCat('all');
-                }}
-                className="px-3 h-8 rounded-xs text-xs font-bold border border-line bg-surface hover:bg-subtle text-ink transition"
-              >
-                {selectedDiscipline === athleteGroupId
-                  ? '顯示全項目'
-                  : `只看選手組別（${DISCIPLINE_THEMES[athleteGroupId].short}）`}
-              </button>
-            )}
-            <span className="text-xs font-mono text-muted">
-              {filtered.length}/{METRICS_CATALOG.length}
-            </span>
-          </div>
-        }
-      />
-      {showSessionRules && <SessionRulesStandard />}
-      {showSessionRules && <PeriodRulesStandard />}
-      {showSessionRules && <TrainingStandardsGuide />}
-
-      {showScoreStandard && <StatusScoreStandard />}
-
-      <div className="field-sheet p-4 space-y-3">
-        <div className="relative">
-          <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-black text-ink">名詞說明</h1>
+          <p className="mt-0.5 text-sm text-muted">右邊是{athlete.name}現在的數字，點開看意思和用法。</p>
+        </div>
+        <label className="relative block w-full sm:w-80">
+          <span className="sr-only">找名詞</span>
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
-            type="text"
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜尋指標代碼、器材或關鍵字（如 ACWR、F-V、RSI、FAT、PVL、SEL、Wathen、PHV、紅旗）"
-            className="w-full h-10 pl-9 pr-3 rounded-xs border border-line bg-paper text-sm text-ink outline-none focus:border-ink focus:bg-surface"
+            placeholder="例：HRV、步頻、痠痛"
+            className="h-11 w-full rounded-xs border border-line bg-surface pl-9 pr-3 text-sm text-ink"
           />
-        </div>
-
-        {/* 依項目分色篩選膠囊 */}
-        <div className="space-y-1.5">
-          <div className="text-[0.6875rem] font-bold text-muted">依項目組別分色篩選</div>
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedDiscipline('all')}
-              className={`px-3 h-8 rounded-xs text-xs font-bold border transition ${
-                selectedDiscipline === 'all'
-                  ? 'bg-ink text-white border-ink'
-                  : 'bg-paper text-ink border-line hover:bg-subtle'
-              }`}
-            >
-              全部項目 ({METRICS_CATALOG.length})
-            </button>
-            {DISCIPLINE_ORDER.map((id) => {
-              const theme = DISCIPLINE_THEMES[id];
-              const isActive = selectedDiscipline === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedDiscipline(id);
-                    setSelectedCat('all');
-                  }}
-                  className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-xs text-xs font-bold border transition ${
-                    isActive
-                      ? theme.pillActive
-                      : 'bg-surface text-ink border-line hover:bg-subtle'
-                  }`}
-                >
-                  <span
-                    className={`w-2 h-2 rounded-xs ${isActive ? 'bg-white' : theme.dot}`}
-                  />
-                  {theme.label} ({disciplineCounts[id] || 0})
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 次級細分主題篩選 */}
-        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-line">
-          <button
-            type="button"
-            onClick={() => setSelectedCat('all')}
-            className={`px-2.5 h-7 rounded-xs text-[0.6875rem] font-bold border transition ${
-              selectedCat === 'all'
-                ? 'bg-ink text-white border-ink'
-                : 'bg-paper text-muted border-line hover:text-ink'
-            }`}
-          >
-            全部分類
-          </button>
-          {METRIC_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCat(cat.id)}
-              className={`px-2.5 h-7 rounded-xs text-[0.6875rem] font-bold border transition ${
-                selectedCat === cat.id
-                  ? 'bg-track text-white border-track'
-                  : 'bg-surface text-muted border-line hover:text-ink'
-              }`}
-            >
-              {cat.short} ({cat.count})
-            </button>
-          ))}
-        </div>
+        </label>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <TextTabs label="項目" items={tabs} value={discipline} onChange={setDiscipline} />
+
+      <div className="field-sheet divide-y divide-line">
         {filtered.map((metric) => {
-          const catMeta = METRIC_CATEGORIES.find((c) => c.id === metric.category);
-          const theme = DISCIPLINE_THEMES[metric.discipline] || DISCIPLINE_THEMES.common;
-          const live = metric.getLive(analytics);
-
+          const live = tidy(metric.getLive(analytics));
+          const zh = metric.name.replace(/\s*\([^)]*[A-Za-z][^)]*\)\s*$/, '');
           return (
-            <article
-              key={metric.id}
-              className={`field-sheet p-4 space-y-3 flex flex-col justify-between ${theme.border}`}
-            >
-              <div className="space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-base font-extrabold text-ink">{metric.code}</span>
-                      <span
-                        className={`text-[0.625rem] font-extrabold px-2 py-0.5 rounded-xs border ${theme.badge}`}
-                      >
-                        {theme.short}
-                      </span>
-                      <span className="font-mono text-[0.6875rem] font-semibold px-2 py-0.5 rounded-xs bg-subtle text-muted">
-                        {metric.unit}
-                      </span>
-                    </div>
-                    <h3 className="text-xs font-bold text-ink mt-1">{metric.name}</h3>
-                    <div className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-muted mt-0.5">
-                      <span>{catMeta?.label}</span>
-                      {metric.equipment && (
-                        <span className="inline-flex items-center gap-1 text-muted font-semibold">
-                          <Wrench className="w-3 h-3" />
-                          {metric.equipment}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div
-                    className={`shrink-0 text-right px-2.5 py-1.5 rounded-xs border font-mono tabular-nums ${
-                      STATUS_BADGE[live.status] || STATUS_BADGE.green
-                    }`}
-                  >
-                    <div className="text-xs font-extrabold leading-tight">{live.value}</div>
-                    {live.sub && (
-                      <div className="text-[0.625rem] font-medium opacity-85 mt-0.5 max-w-[140px] truncate">
-                        {live.sub}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-2 text-xs leading-relaxed">
-                  <div>
-                    <div className="font-bold text-ink">指標定義</div>
-                    <p className="text-muted mt-0.5">{metric.definition}</p>
-                  </div>
-                  <div className="p-2.5 rounded-xs bg-paper border border-line">
-                    <div className="font-bold text-ink">計算公式</div>
-                    <p className="text-ink font-mono text-[0.6875rem] mt-0.5 break-words">
-                      {metric.formula}
-                    </p>
-                  </div>
-                  <div>
-                    <div className="font-bold text-turf">參考值</div>
-                    <p className="text-muted mt-0.5">{metric.benchmark}</p>
-                  </div>
-                  <div className="p-2.5 rounded-xs bg-paper border border-line">
-                    <div className="font-bold text-ink">怎麼用</div>
-                    <p className="text-muted mt-0.5">{metric.tip}</p>
-                  </div>
-                </div>
+            <details key={metric.id} className="group">
+              <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center gap-3 px-4 py-2 hover:bg-paper [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold text-ink">{zh}</span>
+                  <span className="block truncate text-xs text-muted">{metric.code}</span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className={`block text-sm font-bold tabular-nums ${TONE[live.status] || 'text-ink'}`}>{live.value}</span>
+                  {live.sub && <span className="block max-w-[11rem] truncate text-xs text-muted">{live.sub}</span>}
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180" />
+              </summary>
+              <div className="space-y-2 px-4 pb-4 text-sm leading-relaxed text-ink">
+                <p>{metric.definition}</p>
+                <p><strong>一般範圍：</strong>{metric.benchmark}</p>
+                <p><strong>怎麼用：</strong>{metric.tip}</p>
+                <p className="break-words text-xs text-muted">
+                  單位 {metric.unit}{metric.equipment ? `；需要 ${metric.equipment}` : ''}；算法 {metric.formula}
+                </p>
               </div>
-            </article>
+            </details>
           );
         })}
+        {!filtered.length && <p className="p-4 text-sm text-muted">找不到「{query}」，換個字試試。</p>}
       </div>
+
+      {(showSessionRules || showScoreStandard) && (
+        <section className="space-y-3 pt-2">
+          <h2 className="text-base font-black text-ink">系統怎麼判斷</h2>
+          {showScoreStandard && <StatusScoreStandard />}
+          {showSessionRules && <SessionRulesStandard />}
+          {showSessionRules && <PeriodRulesStandard />}
+          {showSessionRules && <TrainingStandardsGuide />}
+        </section>
+      )}
     </div>
   );
 }

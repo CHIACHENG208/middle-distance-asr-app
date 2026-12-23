@@ -79,7 +79,7 @@ export function stepsOf(block) {
       unit: s.unit === 'time' ? 'time' : 'dist',
       hill: Boolean(block.hill || s.hill || s.load?.kind === 'hill'),
       load: loadKindOf(s.load) ? s.load : null,
-      fly: Boolean(block.fly || s.fly), // 飛躍跑：距離只算加速後的全速段
+      fly: Boolean(block.fly || s.fly), // Flying Run：距離只算加速後的全速段
       distanceM: num(s.distanceM),
       durationSec: num(s.durationSec),
       reps: Math.max(1, num(s.reps, 1)),

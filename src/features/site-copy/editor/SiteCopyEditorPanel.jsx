@@ -8,7 +8,7 @@ import CopyFieldRow from './CopyFieldRow';
 export default function SiteCopyEditorPanel({
   keyPrefix = '',
   title = '介面文字自訂',
-  description = '留空或點「還原預設」會退回系統預設字。修改完按一次「儲存」。',
+  description = '清空就會用回原本的字。',
 }) {
   const { appConfig, updateAppConfig, cloudStatus } = useConfig();
   const { draft, dirty, saving, setField, resetField, resetAll, save } = useCopyDraft(
@@ -41,12 +41,12 @@ export default function SiteCopyEditorPanel({
     setNotice(null);
     const ok = await save();
     if (!ok) {
-      setNotice({ tone: 'error', text: '雲端儲存失敗，請檢查網路後重試。' });
+      setNotice({ tone: 'error', text: '沒有存到雲端，檢查網路後再存一次。' });
       return;
     }
     setNotice({
       tone: isOffline ? 'warn' : 'ok',
-      text: isOffline ? '目前為離線模式，僅暫存於本機；恢復連線後請再儲存一次。' : '已儲存並同步至全隊。',
+      text: isOffline ? '現在沒有網路，先存在這台裝置。連上網後再存一次。' : '存好了，全隊都會看到。',
     });
   };
 
@@ -62,16 +62,16 @@ export default function SiteCopyEditorPanel({
             <button
               type="button"
               onClick={() => resetAll(keyPrefix)}
-              className="h-9 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-muted hover:text-ink"
+              className="h-11 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-muted hover:text-ink"
             >
-              全部還原預設
+              全部用回原本的字
             </button>
           )}
           <button
             type="button"
             onClick={handleSave}
             disabled={!dirty || saving || tooLong}
-            className="h-9 rounded-xs bg-track px-4 text-xs font-bold text-white hover:bg-track-dark disabled:opacity-40"
+            className="h-11 rounded-xs bg-track px-4 text-xs font-bold text-white hover:bg-track-dark disabled:opacity-40"
           >
             {saving ? '儲存中…' : '儲存文字'}
           </button>
@@ -97,8 +97,8 @@ export default function SiteCopyEditorPanel({
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="搜尋畫面上的字、預設值或代碼…"
-        className="w-full rounded-xs border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-track"
+        placeholder="找畫面上的字"
+        className="w-full rounded-xs border border-line bg-surface h-11 px-3 text-sm text-ink outline-none focus:border-track"
       />
 
       {Object.entries(groups).map(([group, rows]) => (

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Footprints } from 'lucide-react';
 import { useAthleteGear } from './useAthleteGear';
 import { mergeGearList, SHOE_KINDS, usagePct } from './gearModel';
 import ShoeAddForm from './ShoeAddForm';
@@ -20,10 +19,9 @@ export default function AthleteGearCard({ athlete, showToast }) {
   const kindLabel = (id) => SHOE_KINDS.find((k) => k.id === id)?.label || '其他';
 
   return (
-    <section className="field-sheet space-y-3 p-4 sm:p-5">
+    <section className="field-sheet space-y-3 p-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
-          <Footprints className="h-4 w-4 text-track" />
+        <h2 className="text-base font-black text-ink">
           {t('athlete.gear.title')}
         </h2>
         {!adding && (
@@ -31,36 +29,36 @@ export default function AthleteGearCard({ athlete, showToast }) {
             type="button"
             onClick={() => setAdding(true)}
             disabled={missing}
-            className="h-8 rounded-xs border border-ink bg-paper px-3 text-xs font-bold text-ink disabled:opacity-40"
+            className="h-11 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink disabled:opacity-40"
           >
             {t('athlete.gear.addButton')}
           </button>
         )}
       </div>
 
-      {missing && <p className="text-xs text-muted">鞋款功能尚未啟用，請告訴教練。</p>}
-      {error && <p className="text-xs font-bold text-track">{error}</p>}
+      {missing && <p className="text-sm text-muted">現在還不能加，跟教練說一聲。</p>}
+      {error && <p className="text-sm font-bold text-track">{error}</p>}
 
       {!loading && merged.length === 0 && !adding && (
-        <p className="text-xs text-muted">{t('athlete.gear.empty')}</p>
+        <p className="text-sm text-muted">{t('athlete.gear.empty')}</p>
       )}
 
-      <ul className="space-y-2">
+      <ul className="divide-y divide-line">
         {merged.map((g) => {
           const pct = usagePct(g.distanceKm, g.maxKm);
           return (
-            <li key={`${g.source}-${g.id}`} className="space-y-1 rounded-xs border border-line bg-surface p-2.5">
-              <div className="flex items-center justify-between gap-2 text-xs">
+            <li key={`${g.source}-${g.id}`} className="space-y-1.5 py-3">
+              <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="truncate font-bold text-ink">{g.name}</span>
-                <span className="shrink-0 text-[0.6875rem] text-muted">
-                  {kindLabel(g.kind)} · {g.source === 'coach' ? '教練建立' : '我新增'}
+                <span className="shrink-0 text-xs text-muted">
+                  {kindLabel(g.kind)}
                 </span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-xs bg-subtle">
                 <div className={`h-full ${pct >= 85 ? 'bg-track' : 'bg-turf'}`} style={{ width: `${pct}%` }} />
               </div>
-              <div className="font-mono text-[0.6875rem] text-muted">
-                {g.distanceKm.toFixed(1)} / {g.maxKm} km（{pct}%）
+              <div className="font-mono text-xs text-muted">
+                跑了 {Math.round(g.distanceKm)} km，大概能穿 {g.maxKm} km{pct >= 85 ? '，該換了' : ''}
               </div>
             </li>
           );
@@ -74,7 +72,7 @@ export default function AthleteGearCard({ athlete, showToast }) {
           onSubmit={async (input) => {
             await addShoe(input);
             setAdding(false);
-            showToast?.(`已新增鞋款「${input.name}」`);
+            showToast?.(`加了「${input.name}」`);
           }}
         />
       )}

@@ -160,7 +160,8 @@ export function buildAnnualRecordsBoard({
         groupId: ath.groupId || 'distance',
         event: evt,
         record: bestRec,
-        qualifying: gap,
+        // 超風的成績不能拿來報名，也不算達標
+        qualifying: bestRec.isWindLegal === false && gap?.hasStandard ? { ...gap, qualified: false, shortBadge: '超風，不算' } : gap,
       });
       eventBuckets.set(evt, list);
     }
@@ -208,11 +209,8 @@ export function buildAnnualRecordsBoard({
         }))
       : rawEntries;
     const higherBetter = isHigherBetterEvent(evt);
-    entries.sort((a, b) =>
-      higherBetter
-        ? b.record.markValue - a.record.markValue
-        : a.record.markValue - b.record.markValue
-    );
+    const legal = (e) => (e.record.isWindLegal === false ? 1 : 0); // 合規的排前面
+    entries.sort((a, b) => legal(a) - legal(b) || (higherBetter ? b.record.markValue - a.record.markValue : a.record.markValue - b.record.markValue));
 
     if (entries.length > 0) recordedEvents += 1;
     for (const e of entries) {

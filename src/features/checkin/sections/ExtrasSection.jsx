@@ -1,31 +1,17 @@
 import NumberInput from '../../../components/common/NumberInput';
-import { useState } from 'react';
 import { FIELD_CLASS } from '../checkinConfig';
 import ShoeSelect from '../../gear/ShoeSelect';
-import { SectionHead } from './formAtoms';
 import { useCopy } from '../../site-copy/useCopy';
 
-// 補充資料預設收合；有手錶的選手預設展開
-export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, onAddShoe, hasWearable }) {
+// 不是每天都要填的項目
+export default function ExtrasSection({ draft, patch, shoeChoices, onAddShoe }) {
   const t = useCopy();
-  const [open, setOpen] = useState(Boolean(hasWearable));
 
   return (
     <section className="space-y-3">
-      <SectionHead step={step} title={t('athlete.checkin.extrasTitle')} hint={t('athlete.checkin.extrasHint')} />
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="text-xs font-bold text-muted hover:text-track"
-      >
-        {open ? t('athlete.checkin.extrasClose') : t('athlete.checkin.extrasOpen')}
-      </button>
-
-      {open && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block space-y-1">
-            <span className="text-xs font-bold text-ink">{t('athlete.checkin.shoeLabel')}</span>
+            <span className="text-sm font-bold text-ink">{t('athlete.checkin.shoeLabel')}</span>
             <ShoeSelect
               value={draft.shoeName}
               onChange={(name) => patch({ shoeName: name })}
@@ -35,7 +21,7 @@ export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, o
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-xs font-bold text-ink">{t('athlete.checkin.sleepLabel')}</span>
+            <span className="text-sm font-bold text-ink">{t('athlete.checkin.sleepLabel')}</span>
             <NumberInput
               step="0.5"
               min="2"
@@ -47,29 +33,28 @@ export default function ExtrasSection({ step = '5', draft, patch, shoeChoices, o
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-xs font-bold text-ink">晨間 HRV (ms)</span>
+            <span className="text-sm font-bold text-ink">早上 HRV（ms）</span>
             <NumberInput
               min="15"
               max="200"
-              placeholder="手錶沒有數值就留空"
+              placeholder="沒有就留空"
               value={draft.hrvMs}
               onChange={(e) => patch({ hrvMs: e.target.value })}
               className={FIELD_CLASS}
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-xs font-bold text-ink">靜息心率 (bpm)</span>
+            <span className="text-sm font-bold text-ink">早上安靜心率</span>
             <NumberInput
               min="30"
               max="110"
-              placeholder="選填"
+              placeholder="沒有就留空"
               value={draft.rhrBpm}
               onChange={(e) => patch({ rhrBpm: e.target.value })}
               className={FIELD_CLASS}
             />
           </label>
         </div>
-      )}
     </section>
   );
 }

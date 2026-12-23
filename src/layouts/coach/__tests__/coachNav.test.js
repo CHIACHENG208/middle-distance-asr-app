@@ -36,13 +36,13 @@ describe('總管專屬頁面', () => {
 });
 
 describe('版面設定', () => {
-  it('預設：展開側欄、顯示狀態條', () => {
+  it('預設：展開側欄', () => {
     const ls = readLayoutSettings({});
     expect(ls.sidebarWidthCls).toBe('w-64');
-    expect(ls.showAthleteStrip).toBe(true);
     expect(ls.isCollapsed).toBe(false);
   });
-  it('headerDensity = hidden 時隱藏狀態條', () => {
-    expect(readLayoutSettings({ coach_ui_layout: { headerDensity: 'hidden' } }).showAthleteStrip).toBe(false);
+  it('只留圖示、間距', () => {
+    const ls = readLayoutSettings({ coach_ui_layout: { sidebarMode: 'collapsed', tableDensity: 'comfortable' } });
+    expect([ls.isCollapsed, ls.sidebarWidthCls, ls.mainPadCls]).toEqual([true, 'w-16', 'p-5 lg:p-7']);
   });
 });

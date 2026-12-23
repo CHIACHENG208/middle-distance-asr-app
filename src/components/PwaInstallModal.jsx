@@ -21,7 +21,7 @@ export default function PwaInstallModal({
   onClose,
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
       <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-surface rounded-t-sm sm:rounded-sm shadow-2xl border border-line">
         <div className="track-lane-bar" />
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-ink text-white border-b border-white/10">
@@ -31,10 +31,10 @@ export default function PwaInstallModal({
             </div>
             <div>
               <h2 className="font-editorial-title text-base sm:text-lg font-bold leading-tight">
-                安裝桌面與手機主畫面捷徑
+                裝到手機或電腦桌面
               </h2>
               <p className="text-[0.6875rem] text-white/70">
-                支援離線開啟與本機資料儲存
+                裝了以後像 App 一樣打開，沒網路也看得到課表
               </p>
             </div>
           </div>
@@ -42,7 +42,7 @@ export default function PwaInstallModal({
             type="button"
             onClick={onClose}
             className="p-2 rounded-xs text-white/70 hover:bg-white/10"
-            aria-label="關閉視窗"
+            aria-label="關閉"
           >
             <X className="w-5 h-5" />
           </button>
@@ -51,7 +51,7 @@ export default function PwaInstallModal({
         <div className="p-5 space-y-4 text-sm">
           <div className="p-3.5 rounded-xs bg-paper border border-line space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-muted">網路狀態</span>
+              <span className="font-medium text-muted">網路</span>
               <span
                 className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-xs ${
                   isOnline
@@ -60,12 +60,12 @@ export default function PwaInstallModal({
                 }`}
               >
                 {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
-                {isOnline ? '已連線' : '離線運作'}
+                {isOnline ? '已連線' : '沒有網路'}
               </span>
             </div>
 
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-muted">離線快取狀態</span>
+              <span className="font-medium text-muted">沒網路時能不能用</span>
               <span
                 className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-xs ${
                   offlineReady
@@ -74,14 +74,14 @@ export default function PwaInstallModal({
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                {offlineReady ? '已就緒' : '初始化中'}
+                {offlineReady ? '可以' : '準備中'}
               </span>
             </div>
 
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-muted">目前視窗模式</span>
+              <span className="font-medium text-muted">現在是</span>
               <span className="font-bold text-ink">
-                {isStandalone ? '獨立應用程式視窗' : '一般瀏覽器分頁'}
+                {isStandalone ? '已經裝好的 App' : '瀏覽器'}
               </span>
             </div>
           </div>
@@ -110,14 +110,14 @@ export default function PwaInstallModal({
                 iPhone / iPad（Safari）
                 {isIos && (
                   <span className="text-[0.625rem] px-1.5 py-0.5 rounded-xs bg-track text-white">
-                    目前裝置
+                    你現在用這個
                   </span>
                 )}
               </div>
               <ol className="list-decimal list-inside text-xs text-muted space-y-1 leading-relaxed">
-                <li>點擊 Safari 底部或右上角的「分享」按鈕。</li>
-                <li>選擇「加入主畫面」。</li>
-                <li>點擊右上角「新增」完成安裝。</li>
+                <li>按 Safari 的「分享」。</li>
+                <li>選「加入主畫面」。</li>
+                <li>按右上角「新增」。</li>
               </ol>
             </div>
 
@@ -127,7 +127,7 @@ export default function PwaInstallModal({
                 Android（Chrome / Edge）
               </div>
               <p className="text-xs text-muted leading-relaxed">
-                點擊上方安裝按鈕，或開啟右上角「⋮」選單選擇「安裝應用程式 / 加到主畫面」。
+                按上面的安裝，或從右上角「⋮」選「安裝應用程式」。
               </p>
             </div>
 
@@ -137,8 +137,8 @@ export default function PwaInstallModal({
                 電腦桌面（Mac / Windows）
               </div>
               <p className="text-xs text-muted leading-relaxed">
-                Chrome / Edge：點擊網址列右側安裝圖示。<br />
-                macOS Safari：上方選單列「檔案 → 加入 Dock…」。
+                Chrome / Edge：按網址列右邊的安裝圖示。<br />
+                macOS Safari：上方選單「檔案」，選「加入 Dock」。
               </p>
             </div>
           </div>

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { CheckSquare, Compass, Link2, Square, Timer } from 'lucide-react';
-import { useOptionalConfig } from '../../../contexts/ConfigContext';
 import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
-import { formatSeconds, isHiitMode, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
+import { formatSeconds, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
 import { DEFAULT_TRACK_M, normalizeTrackLength } from '../../../engine/core/trackLaps';
+import { useTrackLength } from '../useTrackLength';
 import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
 import FootPatternDiagram from './FootPatternDiagram';
@@ -42,6 +42,16 @@ export function effortTextOf(step) {
   return a >= b ? `約 ${a} 成力` : `約 ${a}–${b} 成力`;
 }
 
+const SPEED_NAME = { MSS: '最快速度', MAS: '有氧速度', ASR: '速度儲備' };
+
+/** 強度寫成一般人看得懂的話：最快速度的 90–98% */
+export function plainIntensity(step, athlete) {
+  const unit = intensityUnit(step.mode, athlete).replace(/^%\s*/, '');
+  const pct = pctText(step);
+  if (!pct) return '';
+  return `${SPEED_NAME[unit] || unit.replace(/ PB$/, ' 最佳成績')}的 ${pct}%`;
+}
+
 function RunTarget({ rx, step, small = false }) {
   if (!rx) return null;
   if (rx.isPendingBaseline) {
@@ -61,7 +71,7 @@ export function RestChip({ text }) {
   const continuous = /連續|CONTINUOUS/i.test(text);
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-xs border px-2 py-0.5 font-mono text-[0.6875rem] font-bold ${
+      className={`inline-flex items-center gap-1 rounded-xs border px-2 py-0.5 font-mono text-xs font-bold ${
         continuous
           ? 'border-turf/35 bg-turf-tint text-turf'
           : 'border-line bg-surface text-ink'
@@ -78,12 +88,10 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
   const targets = resolveRunTargets(block, athlete);
   const stepped = isStepped(block);
   const inout = isInOutMode(block);
-  const hiit = isHiitMode(block);
   const hasMarkers = Boolean(block.markerSetup?.enabled);
   const markerPaceExempt = hasMarkers && block.markerSetup?.paceExempt !== false;
   const noOne = !athlete?.id; // 沒指定選手：只寫內容，不寫目標秒數
   const [first] = targets;
-  const unitOf = (step) => `${pctText(step)}${intensityUnit(step.mode, athlete)}`;
   const pendingReasons = !noOne && !markerPaceExempt && !inout
     ? [...new Set(targets.map((t) => t.rx?.isPendingBaseline && t.rx?.pendingReason).filter(Boolean))]
     : [];
@@ -98,7 +106,7 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
           markerPaceExempt || inout ? (
             first?.step ? (
               <span className="font-mono text-xs font-extrabold text-track">
-                EFFORT {pctText(first.step)}%
+                用力 {pctText(first.step)}%
               </span>
             ) : null
           ) : (
@@ -110,8 +118,8 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
       {inout && <InOutZoneDiagram zones={block.zones} />}
       {hasMarkers && <MarkerTrackDiagram setup={block.markerSetup} compact />}
       {!stepped && first && !first.step.load && (
-        <div className="font-mono text-[0.6875rem] text-muted">
-          {inout || hiit ? `INTENSITY ${unitOf(first.step)}` : `強度 ${unitOf(first.step)}`}
+        <div className="font-mono text-xs text-muted">
+          {plainIntensity(first.step, athlete)}
         </div>
       )}
       {stepped && (
@@ -120,25 +128,24 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
             <li key={i} className="flex flex-wrap items-baseline justify-between gap-1 border-b border-line/50 pb-1 last:border-b-0 last:pb-0">
               <span className="text-ink">
                 <strong className="font-bold">{i + 1}. {stepText(step)}</strong>{' '}
-                {!step.load && <span className="font-mono text-[0.6875rem] text-muted">{unitOf(step)}</span>}
+                {!step.load && <span className="text-xs text-muted">{plainIntensity(step, athlete)}</span>}
               </span>
               {!noOne && <RunTarget rx={rx} step={step} small />}
+              {!noOne && !markerPaceExempt && !inout && step.kind !== 'float' && <div className="w-full"><LapStrip rx={rx} step={step} trackM={trackM} small /></div>}
             </li>
           ))}
         </ul>
       )}
-      {!markerPaceExempt && !inout && !noOne && targets.map(({ step, rx }, i) => (
-        step.kind === 'float' ? null : <LapStrip key={i} rx={rx} step={step} trackM={trackM} />
-      ))}
+      {!stepped && !markerPaceExempt && !inout && !noOne && first && <LapStrip rx={first.rx} step={first.step} trackM={trackM} />}
       {pendingReasons.length > 0 && (
-        <div className="rounded-xs border border-sand/35 bg-sand-tint px-2 py-1 text-[0.6875rem] text-sand">
-          你還沒有 {pendingReasons.map((r) => r.replace(/^缺\s*/, '')).join('／')} 成績，先照「幾成力」跑；請教練補上就會算出每趟秒數。
+        <div className="rounded-xs border border-sand/35 bg-sand-tint px-2 py-1 text-xs text-sand">
+          還沒有 {pendingReasons.map((r) => r.replace(/^缺\s*/, '')).join('、')}，先照幾成力跑。補上成績就會算出秒數。
         </div>
       )}
       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
         <RestChip text={restLabel} />
         {block.isNonMotorized && (
-          <span className="rounded-xs border border-line bg-paper px-1.5 py-0.5 text-[0.625rem] text-muted">
+          <span className="rounded-xs border border-line bg-paper px-1.5 py-0.5 text-xs text-muted">
             無動力跑步機
           </span>
         )}
@@ -154,14 +161,18 @@ export default function V2BlockCardList({
   checkStorageKey = '',
   trackM: trackMProp = null,
 }) {
-  const cfg = useOptionalConfig();
-  const trackM = normalizeTrackLength(trackMProp ?? cfg?.appConfig?.track_length_m);
+  const ownTrackM = useTrackLength();
+  const trackM = trackMProp ? normalizeTrackLength(trackMProp) : ownTrackM;
   const v2 = normalizeWorkoutToV2(workout);
   const fatigued = readiness === 'fatigued';
   const [checkedMap, setCheckedMap] = useState(() => readBlockChecks(checkStorageKey));
+  // 只有選手自己的課表能打勾；只有一段的課，上面已經有「練完了」，不再放第二個勾
 
   if (!v2 || !Array.isArray(v2.blocks) || v2.blocks.length === 0) return null;
   const sum = summarizeWorkoutPlan(v2);
+  const single = v2.blocks.length === 1;
+  const canTick = Boolean(checkStorageKey) && !single;
+  const canTickMoves = Boolean(checkStorageKey);
 
   const toggleBlock = (blockId) => {
     const next = { ...checkedMap, [blockId]: !checkedMap[blockId] };
@@ -176,7 +187,7 @@ export default function V2BlockCardList({
   };
 
   return (
-    <div className="space-y-2 text-xs num-precision">
+    <div className="space-y-2 text-sm num-precision">
       {v2.blocks.map((b, idx) => {
         const skipped = fatigued && b.fatigueRule === 'skip_on_red';
         const done = Boolean(checkedMap[b.id || idx]);
@@ -186,36 +197,28 @@ export default function V2BlockCardList({
         return (
           <div
             key={b.id || idx}
-            className={`rounded-xs border p-2.5 space-y-1.5 transition ${
+            className={`space-y-1.5 ${single && !skipped ? '' : 'rounded-xs border p-3'} ${
               skipped
                 ? 'border-sand/40 bg-sand-tint/50 opacity-75'
                 : done
                   ? 'border-turf/40 bg-turf-tint/40'
-                  : 'border-line bg-paper/70'
+                  : single ? '' : 'border-line bg-paper/70'
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => toggleBlock(b.id || idx)}
-                className="flex items-center gap-1.5 text-left font-bold text-ink"
-              >
-                {done ? (
-                  <CheckSquare className="h-3.5 w-3.5 shrink-0 text-turf" />
-                ) : (
-                  <Square className="h-3.5 w-3.5 shrink-0 text-muted" />
-                )}
-                <span className={done ? 'line-through text-muted' : ''}>
-                  {idx + 1}. {b.title}
-                </span>
-              </button>
-              <span className="rounded-xs border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.625rem] text-muted">
-                {typeLabel}
-              </span>
-            </div>
+            {!single && (
+              <div className="flex items-center justify-between gap-2">
+                {canTick ? (
+                  <button type="button" aria-pressed={done} onClick={() => toggleBlock(b.id || idx)} className="-my-1 flex min-h-11 flex-1 items-center gap-2 text-left font-bold text-ink">
+                    {done ? <CheckSquare className="h-5 w-5 shrink-0 text-turf" /> : <Square className="h-5 w-5 shrink-0 text-muted" />}
+                    <span className={done ? 'text-muted line-through' : ''}>{idx + 1}. {b.title}</span>
+                  </button>
+                ) : <span className="font-bold text-ink">{idx + 1}. {b.title}</span>}
+                {typeLabel !== b.title && <span className="shrink-0 text-xs text-muted">{typeLabel}</span>}
+              </div>
+            )}
 
             {skipped ? (
-              <div className="text-[0.6875rem] font-bold text-sand">
+              <div className="text-xs font-bold text-sand">
                 今天比較累，這段跳躍先不做，改做輕的腳踝動作。
               </div>
             ) : b.type === 'run' ? (
@@ -236,11 +239,11 @@ export default function V2BlockCardList({
                         </span>
                       </span>
                       <span className="flex flex-wrap items-center gap-1">
-                        <span className="rounded-xs bg-surface border border-line px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold text-track">
+                        <span className="rounded-xs bg-surface border border-line px-1.5 py-0.5 font-mono text-xs font-bold text-track">
                           {resolveStrengthLoadLabel(it, athlete)}
                         </span>
                         {Number(it.restSec) > 0 && (
-                          <span className="rounded-xs bg-paper border border-line px-1.5 py-0.5 font-mono text-[0.625rem] text-muted">
+                          <span className="rounded-xs bg-paper border border-line px-1.5 py-0.5 font-mono text-xs text-muted">
                             休 {formatSeconds(it.restSec)}
                           </span>
                         )}
@@ -252,13 +255,13 @@ export default function V2BlockCardList({
             ) : b.type === 'circuit' ? (
               <div className="space-y-1">
                 {b.mode === 'timed' && (
-                  <div className="font-mono text-[0.6875rem] font-bold text-track">
-                    每站 {b.workSec}s / 休 {b.stationRestSec}s × {b.rounds} 循環（組休 {b.roundRestSec}s）
+                  <div className="font-mono text-xs font-bold text-track">
+                    每站 {b.workSec} 秒，休 {b.stationRestSec} 秒，做 {b.rounds} 圈，圈間休 {formatSeconds(b.roundRestSec)}
                   </div>
                 )}
                 <div className="flex flex-wrap gap-1.5">
                   {(b.items || []).filter((it) => it.name).map((it, i) => (
-                    <span key={it.id || i} className="rounded-xs border border-line bg-surface px-2 py-0.5 text-[0.6875rem] text-ink">
+                    <span key={it.id || i} className="rounded-xs border border-line bg-surface px-2 py-0.5 text-xs text-ink">
                       {b.mode === 'timed'
                         ? `${i + 1}. ${it.name}${it.equip ? ` (${it.equip})` : ''}`
                         : `${it.name} ${it.sets}×${it.repsText}`}
@@ -273,8 +276,8 @@ export default function V2BlockCardList({
                   const ticked = done || Boolean(checkedMap[key]);
                   return (
                     <li key={key}>
-                      <button type="button" aria-pressed={ticked} onClick={() => toggleBlock(key)} className="flex min-h-9 w-full items-start gap-2 py-1 text-left">
-                        {ticked ? <CheckSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-turf" /> : <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" />}
+                      <button type="button" disabled={!canTickMoves} aria-pressed={canTickMoves ? ticked : undefined} onClick={() => toggleBlock(key)} className="flex min-h-11 w-full items-start gap-2 py-2 text-left">
+                        {canTickMoves && (ticked ? <CheckSquare className="mt-0.5 h-5 w-5 shrink-0 text-turf" /> : <Square className="mt-0.5 h-5 w-5 shrink-0 text-muted" />)}
                         <span className="min-w-0 flex-1"><strong className={ticked ? 'text-muted line-through' : 'text-ink'}>{it.name}</strong>{it.cue && <span className="block text-muted">{it.cue}</span>}</span>
                         <span className="shrink-0 font-mono text-ink">{moveDose(it)}</span>
                       </button>
@@ -287,7 +290,7 @@ export default function V2BlockCardList({
                 {b.markerSetup?.enabled && <MarkerTrackDiagram setup={b.markerSetup} compact />}
                 <ul className="space-y-2">
                   {(b.items || []).filter((it) => it.name).map((it, i) => (
-                    <li key={it.id || i} className="space-y-1 text-[0.6875rem]">
+                    <li key={it.id || i} className="space-y-1 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-ink">{it.name}</span>
                         <span className="font-mono text-muted">
@@ -304,7 +307,7 @@ export default function V2BlockCardList({
               <div className="space-y-1.5">
                 {b.markerSetup?.enabled && <MarkerTrackDiagram setup={b.markerSetup} compact />}
                 {techHint && (
-                  <div className="inline-flex items-center gap-1 rounded-xs bg-track-tint px-2 py-0.5 font-mono text-[0.6875rem] font-bold text-track">
+                  <div className="inline-flex items-center gap-1 rounded-xs bg-track-tint px-2 py-0.5 font-mono text-xs font-bold text-track">
                     <Compass className="h-3 w-3 shrink-0" />
                     {techHint}
                   </div>
@@ -317,11 +320,11 @@ export default function V2BlockCardList({
       })}
 
       {(sum.plannedKm > 0 || sum.plannedPvl > 0 || sum.takeoffs > 0) && (
-        <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-[0.625rem] text-muted">
-          <span>預估 {sum.estMinutes} 分鐘</span>
-          {sum.plannedKm > 0 && <span>跑量 {sum.plannedKm} km</span>}
+        <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-xs text-muted">
+          <span>大約 {sum.estMinutes} 分鐘</span>
+          {sum.plannedKm > 0 && <span>{sum.plannedKm} km</span>}
           {sum.takeoffs > 0 && <span>起跳 {sum.takeoffs} 次</span>}
-          {sum.plannedPvl > 0 && <span>觸地 {sum.totalContacts} 次 · PVL {sum.plannedPvl} WU</span>}
+          {sum.plannedPvl > 0 && <span>觸地 {sum.totalContacts} 次</span>}
         </div>
       )}
     </div>

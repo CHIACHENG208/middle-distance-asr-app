@@ -3,7 +3,7 @@ export const NAV_COPY = {
   'coach.nav.workouts':  { default: '課表庫',   max: 8, group: '教練端・側欄導覽' },
   'coach.nav.weekly':    { default: '週課表',   max: 8, group: '教練端・側欄導覽' },
   'coach.nav.calendar':  { default: '賽季行事曆', max: 8, group: '教練端・側欄導覽' },
-  'coach.nav.testing':   { default: '批次測驗', max: 8, group: '教練端・側欄導覽' },
+  'coach.nav.testing':   { default: '測驗', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.technical': { default: '技術分析', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.raceday':   { default: '出賽名單', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.results':   { default: '成績與紀錄', max: 8, group: '教練端・側欄導覽' },

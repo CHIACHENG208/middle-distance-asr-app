@@ -8,7 +8,7 @@ import { computeNonPaceSegmentTarget } from './jumps';
 
 export const SPRINT_BENCHMARK_FIELDS = [
   { key: 'acc10m', label: '10m 加速秒數 (s，限電計/240fps)', type: 'number', step: '0.01', placeholder: '如 1.85' },
-  { key: 'fly30m', label: '30m 飛躍區秒數 (s)', type: 'number', step: '0.01', placeholder: '如 3.25' },
+  { key: 'fly30m', label: 'Flying 30m 秒數 (s)', type: 'number', step: '0.01', placeholder: '如 3.25' },
   { key: 'pb100', label: '100m 參考成績 (s)', type: 'text', placeholder: '如 11.45' },
   { key: 'pb200', label: '200m 參考成績 (s)', type: 'text', placeholder: '如 23.20' },
   { key: 'pb400', label: '400m 參考成績 (s)', type: 'text', placeholder: '如 52.50' },
@@ -67,7 +67,7 @@ export function calcSprintProfile({
   if (ser200_100 != null && ser200_100 < 1.97) {
     profileCode = 'speed_endurance';
     profileLabel = '速耐維持優勢型';
-    cue = '後段撐得住。100m 卡住的話，多練飛躍跑和爆發力。';
+    cue = '後段撐得住。100m 卡住的話，多練 Flying Run 和爆發力。';
   } else if (ser200_100 != null && ser200_100 > 2.05) {
     profileCode = 'pure_speed';
     profileLabel = '純速／前段爆發型';
@@ -80,7 +80,7 @@ export function calcSprintProfile({
     } else if (zAi30 - zMss >= 0.5) {
       profileCode = 'acceleration';
       profileLabel = '起跑加速優勢型';
-      cue = '起跑快，多練標誌盤步頻跑和 30m 飛躍跑，提高最高速度。';
+      cue = '起跑快，多練 Wicket Run 和 Flying 30m，提高最高速度。';
     }
   }
 

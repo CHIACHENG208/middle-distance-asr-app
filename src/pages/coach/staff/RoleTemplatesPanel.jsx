@@ -38,12 +38,12 @@ export default function RoleTemplatesPanel({ templates = [], coaches = [], loadi
             maxLength={20}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="角色名稱，例：助理教練"
-            className="sm:col-span-2 h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
+            className="sm:col-span-2 h-11 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
           />
           <select
             value={newBase}
             onChange={(e) => setNewBase(e.target.value)}
-            className="h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
+            className="h-11 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
             aria-label="資料層級"
           >
             {BASE_LEVELS.map((l) => (
@@ -56,7 +56,7 @@ export default function RoleTemplatesPanel({ templates = [], coaches = [], loadi
             type="button"
             disabled={loading || !newName.trim()}
             onClick={create}
-            className="inline-flex items-center justify-center gap-1 h-9 px-3 rounded-xs bg-track hover:bg-track-dark text-white font-bold disabled:opacity-45"
+            className="inline-flex items-center justify-center gap-1 h-11 px-3 rounded-xs bg-track hover:bg-track-dark text-white font-bold disabled:opacity-45"
           >
             <Plus className="w-3.5 h-3.5" />
             新增角色
@@ -90,7 +90,7 @@ export default function RoleTemplatesPanel({ templates = [], coaches = [], loadi
                           `已更新「${tpl.name}」的資料層級`
                         )
                       }
-                      className="h-7 px-2 rounded-xs border border-line bg-paper font-bold text-ink"
+                      className="h-11 px-2 rounded-xs border border-line bg-paper font-bold text-ink"
                       aria-label={`${tpl.name} 的資料層級`}
                     >
                       {BASE_LEVELS.map((l) => (
@@ -103,7 +103,7 @@ export default function RoleTemplatesPanel({ templates = [], coaches = [], loadi
                       type="button"
                       disabled={loading}
                       onClick={() => remove(tpl)}
-                      className="inline-flex items-center gap-1 px-2.5 h-7 rounded-xs border border-track/40 bg-track-tint text-track font-bold hover:bg-track hover:text-white"
+                      className="inline-flex items-center gap-1 px-2.5 h-11 rounded-xs border border-track/40 bg-track-tint text-track font-bold hover:bg-track hover:text-white"
                     >
                       <Trash2 className="w-3 h-3" />
                       刪除

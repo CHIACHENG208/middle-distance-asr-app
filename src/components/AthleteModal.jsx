@@ -242,11 +242,11 @@ export default function AthleteModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/55 p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/55 p-0 sm:p-4">
       <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-surface rounded-t-xs sm:rounded-xs shadow-2xl border border-line">
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-ink text-white border-b-2 border-track">
           <h2 className="font-editorial-title text-lg font-bold">
-            {isEdit ? `選手個人資料：${base.name}` : '新增選手資料'}
+            {isEdit ? base.name : '新增選手'}
           </h2>
           <button type="button" onClick={onClose} className="p-2 rounded-xs text-white/75 hover:bg-white/10 hover:text-white" aria-label="關閉">
             <X className="w-5 h-5" />
@@ -329,7 +329,7 @@ export default function AthleteModal({
             <div className="p-3.5 rounded-xs bg-paper border border-line flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 text-ink font-bold">
                 <FileCheck2 className="w-4 h-4 text-track shrink-0" />
-                <span>家長同意書、PIN 重設與離隊個資管理</span>
+                <span>同意書、離隊後的資料</span>
               </div>
               <button
                 type="button"
@@ -339,7 +339,7 @@ export default function AthleteModal({
                 }}
                 className="px-3 h-8 rounded-xs bg-ink hover:bg-track text-white font-bold transition-colors"
               >
-                開啟同意書與個資管理
+                打開
               </button>
             </div>
           )}
@@ -348,13 +348,13 @@ export default function AthleteModal({
             <div className="p-3.5 rounded-xs bg-sand-tint border border-sand/35 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 text-sand font-semibold">
                 <KeyRound className="w-4 h-4 text-sand shrink-0" />
-                <span>此選手已設定 4 碼 PIN（忘記可以清除）</span>
+                <span>有設 PIN，忘記可以清掉</span>
               </div>
               <button
                 type="button"
                 disabled={resettingPin}
                 onClick={async () => {
-                  if (!window.confirm(`確定要重設（清除）「${base.name}」的 4 碼密碼嗎？`)) return;
+                  if (!window.confirm(`清掉「${base.name}」的 PIN？`)) return;
                   setResettingPin(true);
                   try {
                     const ok = await onResetPin(base.id);
@@ -367,7 +367,7 @@ export default function AthleteModal({
                 }}
                 className="px-3 h-8 rounded-xs bg-sand hover:bg-sand/90 text-white font-bold disabled:opacity-50"
               >
-                {resettingPin ? '重設中...' : '重設（清除）此選手 4 碼密碼'}
+                {resettingPin ? '清除中…' : '清掉 PIN'}
               </button>
             </div>
           )}
@@ -395,7 +395,7 @@ export default function AthleteModal({
                 className="inline-flex items-center gap-1.5 px-5 h-11 rounded-xs bg-track text-white text-sm font-bold hover:bg-track-dark disabled:opacity-40"
               >
                 <Check className="w-4 h-4" />
-                {saving ? (intervalsApiKey.trim() ? '驗證金鑰並儲存中…' : '儲存中…') : '儲存資料'}
+                {saving ? (intervalsApiKey.trim() ? '確認金鑰中…' : '儲存中…') : '儲存'}
               </button>
             </div>
           </div>

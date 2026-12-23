@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroups';
 import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
@@ -94,7 +94,7 @@ export function useTeamCrud({
             }
           }
         } catch (err) {
-          if (!isSchemaMissingError(err)) showToast(`雲端儲存失敗：${err.message}`, 'error');
+          if (!isSchemaMissingError(err)) showToast(`沒有存到雲端：${err.message}`, 'error');
         }
       }
       setAthletes((prev) => {
@@ -137,16 +137,47 @@ export function useTeamCrud({
     [athletes, cloudStatus, setAthletes, setSelectedAthleteId, setAthleteModalState, pushUndo, showToast]
   );
 
+  // 打字時每個字都寫一次資料庫，會卡也可能後寫的先到。停 0.8 秒再寫最後的版本；離開頁面前一定寫完
+  const pending = useRef(new Map());
+  const writeRef = useRef(null);
+  // 寫的時候拿當下最新的資料，中間登錄過成績或改過別欄也不會被舊的蓋掉
+  writeRef.current = (athlete) => upsertAthlete(athletes.find((a) => a.id === athlete.id) || athlete).catch(reportCloudWriteFailure('選手資料'));
+  const queueWrite = useCallback((athlete) => {
+    clearTimeout(pending.current.get(athlete.id)?.timer);
+    const timer = setTimeout(() => {
+      pending.current.delete(athlete.id);
+      writeRef.current(athlete);
+    }, 800);
+    pending.current.set(athlete.id, { timer, athlete });
+  }, []);
+  useEffect(() => {
+    const flush = () => {
+      for (const { timer, athlete } of pending.current.values()) {
+        clearTimeout(timer);
+        writeRef.current(athlete);
+      }
+      pending.current.clear();
+    };
+    const onHide = () => document.visibilityState === 'hidden' && flush();
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onHide);
+      flush();
+    };
+  }, []);
+
   const handleInlineUpdateAthlete = useCallback(
     async (updated) => {
       const normalized = normalizeAthleteTelemetry(updated);
       setAthletes((prev) => prev.map((a) => (a.id === normalized.id ? normalized : a)));
       // 選手身分無權直接 UPDATE athletes 列（穿戴開關與金鑰由 athlete-secrets.mjs 透過 service_role 持久化）
       if (!isAthleteSession && isSupabaseConfigured && cloudStatus === 'connected' && isUuid(normalized.id)) {
-        upsertAthlete(normalized).catch(reportCloudWriteFailure('選手資料'));
+        queueWrite(normalized);
       }
     },
-    [cloudStatus, isAthleteSession, setAthletes]
+    [cloudStatus, isAthleteSession, setAthletes, queueWrite]
   );
 
   const handleDeleteAthlete = useCallback(
@@ -348,7 +379,7 @@ export function useTeamCrud({
           : updateCloudAppConfig('custom_groups', nextGroups)
         ).catch(reportCloudWriteFailure('訓練組別'));
       }
-      showToast(`已儲存訓練組別：${norm.name}`);
+      showToast(`${norm.name}存好了`);
     },
     [trainingGroups, setTrainingGroups, cloudStatus, hasGroupsSchema, showToast]
   );
@@ -396,7 +427,7 @@ export function useTeamCrud({
       if (!ok) return false;
       markDeviceTrustedForAthlete(athleteId);
       setAthletes((prev) => prev.map((a) => (a.id === athleteId ? { ...a, hasPin: true } : a)));
-      showToast('已設定 4 碼個人專屬密碼');
+      showToast('PIN 設好了');
       return true;
     },
     [setAthletes, showToast]
@@ -408,7 +439,7 @@ export function useTeamCrud({
       if (!ok) return false;
       clearDeviceTrustForAthlete(athleteId);
       setAthletes((prev) => prev.map((a) => (a.id === athleteId ? { ...a, hasPin: false } : a)));
-      showToast('已重設該選手 4 碼密碼，選手現在可重新免密進入');
+      showToast('PIN 清掉了，他下次登入可以重新設');
       return true;
     },
     [setAthletes, showToast]

@@ -16,9 +16,9 @@ function Progress({ target, got }) {
           <span className="text-ink">{QUALITIES[q].label}</span>
           <span className="relative h-2.5 rounded-xs bg-subtle">
             <span className="absolute inset-y-0 left-0 rounded-xs bg-turf" style={{ width: `${((got[q] || 0) / scale) * 100}%` }} />
-            <span className="absolute -inset-y-0.5 w-0.5 bg-ink" style={{ left: `calc(${((target[q] || 0) / scale) * 100}% - 1px)` }} />
+            {(target[q] || 0) >= 0.1 && <span className="absolute -inset-y-0.5 w-0.5 bg-mark" style={{ left: `calc(${((target[q] || 0) / scale) * 100}% - 1px)` }} />}
           </span>
-          <span className="text-right font-mono text-ink">{round(got[q] || 0)}<span className="text-muted">/{round(target[q] || 0)}</span></span>
+          <span className="text-right font-mono text-ink">{round(got[q] || 0)}{(target[q] || 0) >= 0.1 && <span className="text-muted">/{round(target[q])}</span>}</span>
         </li>
       ))}
     </ul>

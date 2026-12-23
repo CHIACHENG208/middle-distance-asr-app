@@ -13,7 +13,7 @@ import {
 } from './customPeriodBlocks';
 
 const INPUT_CLS =
-  'h-9 w-full rounded-xs border border-line bg-surface px-2 text-xs font-bold text-ink';
+  'mt-1 h-11 w-full rounded-xs border border-line bg-surface px-2 text-xs font-bold text-ink';
 
 export default function PeriodBlockManagerModal({
   settings,
@@ -52,9 +52,9 @@ export default function PeriodBlockManagerModal({
     const ids = Array.isArray(b.athleteIds) ? b.athleteIds : [];
     if (ids.length > 0) {
       const names = ids.map((id) => athleteNameMap.get(String(id)) || '選手').slice(0, 3);
-      return `指定 ${ids.length} 人：${names.join('、')}${ids.length > 3 ? '…' : ''}`;
+      return `${ids.length} 人：${names.join('、')}${ids.length > 3 ? '…' : ''}`;
     }
-    return BLOCK_GROUP_OPTIONS.find((g) => g.id === b.groupId)?.label || '全隊通用';
+    return BLOCK_GROUP_OPTIONS.find((g) => g.id === b.groupId)?.label || '全隊';
   };
 
   const targetAthleteIdsForNew = applyToSelectedAthletes ? selectedAthleteIds : [];
@@ -144,28 +144,26 @@ export default function PeriodBlockManagerModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="管理年度週期區塊"
+        aria-label="安排訓練階段"
         className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/70 p-3 sm:p-5"
       >
-        <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xs border-2 border-ink bg-paper text-xs text-ink shadow-xl">
+        <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xs border-2 border-ink bg-paper text-sm text-ink shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-track" />
             <div>
               <h2 className="text-sm font-extrabold text-ink">
-                年度訓練週期區塊管理（多高峰／組別／個人專屬）
+                安排訓練階段
               </h2>
-              <p className="text-[0.6875rem] text-muted">
-                優先順序：個人專屬區塊 &gt; 組別區塊 &gt; 全隊通用；與賽季行事曆及週課表即時連動
-              </p>
+              <p className="text-xs text-muted">同一天有好幾段時，先看指定的選手，再看組別，最後才是全隊。</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="關閉視窗"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-line bg-paper text-ink hover:bg-subtle"
+            aria-label="關閉"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xs border border-line bg-paper text-ink hover:bg-subtle"
           >
             <X className="h-4 w-4" />
           </button>
@@ -178,8 +176,7 @@ export default function PeriodBlockManagerModal({
               <div className="flex items-center gap-2 font-bold text-ink">
                 <Users className="h-4 w-4 shrink-0 text-track" />
                 <span>
-                  已帶入行事曆選取之{' '}
-                  <strong className="text-track">{selectedAthleteIds.length} 位選手</strong>（
+                  你選了 <strong className="text-track">{selectedAthleteIds.length} 人</strong>（
                   {selectedAthleteIds
                     .slice(0, 4)
                     .map((id) => athleteNameMap.get(id) || '選手')
@@ -194,7 +191,7 @@ export default function PeriodBlockManagerModal({
                   onChange={(e) => setApplyToSelectedAthletes(e.target.checked)}
                   className="accent-track"
                 />
-                <span>新增／套用範本僅針對這 {selectedAthleteIds.length} 位選手（不影響他人）</span>
+                <span>只排給這 {selectedAthleteIds.length} 人</span>
               </label>
             </div>
           )}
@@ -211,15 +208,15 @@ export default function PeriodBlockManagerModal({
               }`}
             >
               <div className="flex items-center justify-between font-extrabold">
-                <span>自訂週期區塊優先（推薦）</span>
+                <span>自己排</span>
                 {phaseMode === 'custom' && (
                   <span className="rounded-xs bg-track px-1.5 py-0.5 text-[0.625rem] text-white">
-                    啟用中
+                    使用中
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-[0.6875rem] text-muted">
-                可同時設定全隊基礎週期與個別達標選手專屬週期，切週絕不被系統重算覆蓋。
+              <p className="mt-1 text-xs text-muted">
+                照下面的清單走，系統不會改。
               </p>
             </button>
 
@@ -233,32 +230,32 @@ export default function PeriodBlockManagerModal({
               }`}
             >
               <div className="flex items-center justify-between font-extrabold">
-                <span>依個人目標賽事自動倒推</span>
+                <span>照比賽日期自動排</span>
                 {phaseMode === 'auto' && (
                   <span className="rounded-xs bg-ink px-1.5 py-0.5 text-[0.625rem] text-white">
-                    啟用中
+                    使用中
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-[0.6875rem] text-muted">
-                每位選手自動依指派給他的 A 級主賽倒推（雙高峰 ≤ 8 週不退 GPP、B 級賽前 48–72h 避峰）。
+              <p className="mt-1 text-xs text-muted">
+                從每個人的 A 級比賽往回推。B 級比賽只在前 2–3 天減量。
               </p>
             </button>
           </div>
 
-          {/* 智慧快速套用區 */}
+          {/* 快速套用區 */}
           <section className="space-y-3 rounded-xs border border-line bg-surface p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-extrabold text-ink">
-                快速產生賽季區塊（套用後每一格皆可自由修改）
+                先產生一份再改
               </div>
               {!applyToSelectedAthletes && (
                 <label className="flex items-center gap-1.5 font-bold text-muted">
-                  套用組別
+                  給誰
                   <select
                     value={templateGroup}
                     onChange={(e) => setTemplateGroup(e.target.value)}
-                    className="h-8 rounded-xs border border-line bg-paper px-2 font-bold text-ink"
+                    className="h-11 rounded-xs border border-line bg-paper px-2 font-bold text-ink"
                   >
                     {BLOCK_GROUP_OPTIONS.map((g) => (
                       <option key={g.id} value={g.id}>
@@ -272,12 +269,12 @@ export default function PeriodBlockManagerModal({
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="space-y-2 rounded-xs border border-line bg-paper p-3">
-                <div className="font-bold text-ink">A. 接續目前已進行週數（不從第 1 週重來）</div>
+                <div className="font-bold text-ink">接著現在的進度</div>
                 <div className="grid grid-cols-3 gap-2">
-                  <label className="text-[0.6875rem] font-bold text-muted">
-                    目前階段
+                  <label className="text-xs font-bold text-muted">
+                    現在是
                     <select
-                      aria-label="目前進行階段"
+                      aria-label="現在的階段"
                       value={contPhase}
                       onChange={(e) => setContPhase(e.target.value)}
                       className={INPUT_CLS}
@@ -289,8 +286,8 @@ export default function PeriodBlockManagerModal({
                       ))}
                     </select>
                   </label>
-                  <label className="text-[0.6875rem] font-bold text-muted">
-                    已完成幾週
+                  <label className="text-xs font-bold text-muted">
+                    練了幾週
                     <input
                       type="number"
                       aria-label="已完成幾週"
@@ -301,8 +298,8 @@ export default function PeriodBlockManagerModal({
                       className={`${INPUT_CLS} font-mono`}
                     />
                   </label>
-                  <label className="text-[0.6875rem] font-bold text-muted">
-                    還剩幾週
+                  <label className="text-xs font-bold text-muted">
+                    還要幾週
                     <input
                       type="number"
                       aria-label="還剩幾週"
@@ -317,28 +314,28 @@ export default function PeriodBlockManagerModal({
                 <button
                   type="button"
                   onClick={handleApplyContinue}
-                  className="min-h-9 w-full rounded-xs bg-ink px-3 font-bold text-white hover:opacity-90"
+                  className="min-h-11 w-full rounded-xs bg-ink px-3 font-bold text-white hover:opacity-90"
                 >
                   從本週（第 {Math.max(0, Number(completedWeeks) || 0) + 1}/
-                  {Math.max(0, Number(completedWeeks) || 0) + Math.max(1, Number(remainingWeeks) || 1)} 週）接續展開
+                  {Math.max(0, Number(completedWeeks) || 0) + Math.max(1, Number(remainingWeeks) || 1)} 週）往後排
                 </button>
               </div>
 
               <div className="flex flex-col justify-between space-y-2 rounded-xs border border-line bg-paper p-3">
                 <div>
                   <div className="font-bold text-ink">
-                    B. 雙高峰賽季範本（例：市中運 → 全中運）
+                    同一季有兩場大比賽
                   </div>
-                  <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
-                    兩場大賽中間先排 1 週恢復，接著直接進入專項調整與賽前減量，不退回一般準備期。
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    例如市中運到全中運。中間休 1 週，接著練專項再減量，不重頭打基礎。
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleApplyDualPeak}
-                  className="min-h-9 w-full rounded-xs border border-track bg-track-tint px-3 font-bold text-track hover:opacity-90"
+                  className="min-h-11 w-full rounded-xs border border-track bg-track-tint px-3 font-bold text-track hover:opacity-90"
                 >
-                  一鍵產生雙高峰週期表
+                  照兩場比賽排
                 </button>
               </div>
             </div>
@@ -349,21 +346,21 @@ export default function PeriodBlockManagerModal({
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-1.5 font-extrabold text-ink">
                 <CalendarRange className="h-3.5 w-3.5 text-track" />
-                <span>自訂週期區塊清單（共 {blocks.length} 段）</span>
+                <span>訓練階段（{blocks.length} 段）</span>
               </h3>
               <button
                 type="button"
                 onClick={handleAddBlock}
-                className="inline-flex min-h-8 items-center gap-1 rounded-xs border border-ink bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
+                className="inline-flex min-h-11 items-center gap-1 rounded-xs border border-ink bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
               >
                 <Plus className="h-3.5 w-3.5" />
-                新增一段週期
+                加一段
               </button>
             </div>
 
             {blocks.length === 0 ? (
               <div className="rounded-xs border border-dashed border-line bg-surface p-5 text-center text-muted">
-                目前尚未建立自訂週期區塊。可點選上方「快速產生」或按「新增一段週期」自由規劃。
+                還沒有排。用上面兩個按鈕先產生一份，或按「加一段」。
               </div>
             ) : (
               <div className="space-y-2">
@@ -379,17 +376,17 @@ export default function PeriodBlockManagerModal({
                           : 'border-line bg-surface'
                       }`}
                     >
-                      <div className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
-                        適用對象
+                      <div className="min-w-0 lg:col-span-2 text-xs font-bold text-muted">
+                        給誰
                         {hasSpecificAthletes ? (
-                          <div className="mt-1 flex h-9 items-center justify-between gap-1 rounded-xs border border-track/40 bg-surface px-2 text-[0.6875rem] font-bold text-track">
+                          <div className="mt-1 flex h-11 items-center justify-between gap-1 rounded-xs border border-track/40 bg-surface px-2 text-xs font-bold text-track">
                             <span className="truncate" title={formatTargetLabel(b)}>
                               {formatTargetLabel(b)}
                             </span>
                             <button
                               type="button"
                               onClick={() => handlePatchBlock(b.id, { athleteIds: [] })}
-                              title="改為組別／全隊通用"
+                              aria-label="改成整組或全隊"
                               className="shrink-0 text-muted hover:text-ink"
                             >
                               <X className="h-3 w-3" />
@@ -410,7 +407,7 @@ export default function PeriodBlockManagerModal({
                         )}
                       </div>
 
-                      <label className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
+                      <label className="min-w-0 lg:col-span-2 text-xs font-bold text-muted">
                         階段
                         <select
                           value={b.phase}
@@ -432,8 +429,8 @@ export default function PeriodBlockManagerModal({
                         </select>
                       </label>
 
-                      <label className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
-                        顯示名稱
+                      <label className="min-w-0 lg:col-span-2 text-xs font-bold text-muted">
+                        名稱
                         <input
                           type="text"
                           value={b.label}
@@ -442,7 +439,7 @@ export default function PeriodBlockManagerModal({
                         />
                       </label>
 
-                      <label className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
+                      <label className="min-w-0 lg:col-span-2 text-xs font-bold text-muted">
                         開始日
                         <input
                           type="date"
@@ -452,7 +449,7 @@ export default function PeriodBlockManagerModal({
                         />
                       </label>
 
-                      <label className="min-w-0 lg:col-span-2 text-[0.6875rem] font-bold text-muted">
+                      <label className="min-w-0 lg:col-span-2 text-xs font-bold text-muted">
                         結束日（{weeksCount} 週）
                         <input
                           type="date"
@@ -463,8 +460,8 @@ export default function PeriodBlockManagerModal({
                       </label>
 
                       <div className="flex min-w-0 items-end gap-1.5 lg:col-span-2">
-                        <label className="min-w-0 flex-1 text-[0.6875rem] font-bold text-muted">
-                          週量節奏
+                        <label className="min-w-0 flex-1 text-xs font-bold text-muted">
+                          加減量
                           <select
                             value={b.wavePattern}
                             onChange={(e) => handlePatchBlock(b.id, { wavePattern: e.target.value })}
@@ -472,7 +469,7 @@ export default function PeriodBlockManagerModal({
                           >
                             {Object.values(WAVE_PATTERNS).map((w) => (
                               <option key={w.id} value={w.id}>
-                                {w.id}
+                                {w.id === 'flat' ? '每週一樣' : `練 ${w.id[0]} 週減 1 週`}
                               </option>
                             ))}
                           </select>
@@ -481,7 +478,7 @@ export default function PeriodBlockManagerModal({
                           type="button"
                           onClick={() => handleDeleteBlock(b.id)}
                           aria-label={`刪除 ${b.label}`}
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xs border border-line bg-paper text-muted hover:border-track hover:text-track"
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xs border border-line bg-paper text-muted hover:border-track hover:text-track"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -499,16 +496,16 @@ export default function PeriodBlockManagerModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-9 rounded-xs border border-line bg-paper px-4 font-bold text-ink hover:bg-subtle"
+            className="min-h-11 rounded-xs border border-line bg-paper px-4 font-bold text-ink hover:bg-subtle"
           >
             取消
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="min-h-9 rounded-xs bg-track px-5 font-bold text-white hover:bg-track-dark"
+            className="min-h-11 rounded-xs bg-track px-5 font-bold text-white hover:bg-track-dark"
           >
-            儲存並同步至週課表與行事曆
+            儲存
           </button>
         </div>
       </div>

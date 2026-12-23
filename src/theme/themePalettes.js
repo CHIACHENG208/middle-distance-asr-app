@@ -3,7 +3,7 @@
  * 原版保留：
  * - light：紅土紀錄紙（預設，Track Field Paper）
  * - dark：夜跑暗色（Track Night）
- * - stadium：體育場夜賽（Stadium Arena，於 /athlete/race 自動啟用，亦可手動常駐）
+ * - stadium：體育場夜賽（Stadium Arena，自己選了才會用）
  * 新增可選：
  * - olympic：奧運藍跑道（淺色，Mondo Blue Track）
  * - forest：森林越野（淺色，Hayward Pine）

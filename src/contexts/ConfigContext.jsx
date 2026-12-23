@@ -193,7 +193,7 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
         }
       }
       if (!silent && !nextPartial.coach_ui_layout && nextPartial.competitions === undefined) {
-        showToast('已更新系統設定');
+        showToast('存好了');
       }
       return true;
     },

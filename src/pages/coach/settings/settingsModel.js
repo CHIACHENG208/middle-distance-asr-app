@@ -1,14 +1,18 @@
 export const SETTINGS_TABS = [
-  { id: 'team', label: '隊伍與顯示' },
-  { id: 'copy', label: '文字與同意書' },
-  { id: 'season', label: '賽事與鞋款' },
-  { id: 'thresholds', label: '門檻與手錶' },
-  { id: 'system', label: '帳號與備份' },
+  { id: 'team', label: '隊伍' },
+  { id: 'athlete', label: '選手端' },
+  { id: 'look', label: '外觀' },
+  { id: 'thresholds', label: '提醒和手錶' },
+  { id: 'copy', label: '文字和同意書' },
+  { id: 'system', label: '帳號和備份' },
 ];
 
 export const WATCH_ACTIVITY_TYPES = [
   'Run', 'Track', 'WeightTraining', 'Workout', 'VirtualRun', 'TrailRun', 'Other',
 ];
+export const WATCH_ACTIVITY_LABELS = {
+  Run: '路跑', Track: '田徑場', WeightTraining: '重訓', Workout: '一般運動', VirtualRun: '跑步機', TrailRun: '越野跑', Other: '其他',
+};
 
 export function resolveSettingsTab(rawTab) {
   return SETTINGS_TABS.some((t) => t.id === rawTab) ? rawTab : 'team';

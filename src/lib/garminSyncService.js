@@ -3,6 +3,7 @@
  * 呼叫 Netlify Function (/api/sync-garmin)，支援依運動類型篩選、檢查結果報告與 externalId 去重合併
  */
 
+import { mergeWellness } from '../engine/core/morningReading';
 import { callProtectedApi } from '../services/supabaseClient';
 
 export async function requestGarminSync(
@@ -85,24 +86,7 @@ export function mergeSyncedGarminData(athlete, syncResult) {
   const nextLogs = nextLogsList.sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
   const well = syncResult?.latestWellness;
-  const nextHrv = well
-    ? {
-        ...athlete.hrv,
-        todayRmssd: well.hrvMs ?? athlete.hrv?.todayRmssd,
-        todayRhr: well.rhrBpm ?? athlete.hrv?.todayRhr,
-        wellnessHistory: Array.isArray(well.hrvHistory)
-          ? well.hrvHistory
-          : athlete.hrv?.wellnessHistory,
-      }
-    : athlete.hrv;
-
-  const nextSleep = well
-    ? {
-        ...athlete.sleep,
-        hours: well.sleepHours ?? athlete.sleep?.hours,
-        score: well.sleepScore ?? athlete.sleep?.score,
-      }
-    : athlete.sleep;
+  const { hrv: nextHrv, sleep: nextSleep } = mergeWellness(athlete, well);
 
   return {
     addedCount,

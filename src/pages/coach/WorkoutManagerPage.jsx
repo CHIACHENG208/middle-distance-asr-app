@@ -1,34 +1,25 @@
-import { formatLoadRatio } from '../../engine/core/loadUnification';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Activity,
   BatteryCharging,
-  CalendarPlus,
-  FileCheck2,
   Filter,
-  HeartPulse,
   LayoutGrid,
   Plus,
-  RefreshCw,
   Search,
   ShieldAlert,
   Table2,
-  Zap,
 } from 'lucide-react';
 import {
   GOAL_OPTIONS,
   PHASE_OPTIONS,
   READINESS_OPTIONS,
 } from '../../data/defaultWorkouts';
-import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getWorkoutGroupIds } from '../../data/defaultGroups';
 import {
   calculateWorkoutPrescription,
   filterWorkouts,
 } from '../../engine/paceCalculator';
 import { useApp } from '../../contexts/AppContext';
-import { fmtSpeedWithUnit } from '../../engine/core/baselineStatus';
 import CompactWorkoutTable from '../../components/CompactWorkoutTable';
 import FocusBar from '../../features/team-first/FocusBar';
 import GroupTabs from '../../features/team-first/GroupTabs';
@@ -36,8 +27,6 @@ import { NO_ATHLETE } from '../../features/team-first/noAthlete';
 import { personPath, useFocusAthlete } from '../../features/team-first/useFocusAthlete';
 import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
 import { WORKOUT_TYPE_FILTERS, matchesTypeFilter } from '../../features/workouts/workoutModel';
-import { formatTaipeiDateTime } from '../../utils/taipeiDate';
-import { formatHrvBand } from '../../engine/core/hrvMonitor';
 
 const PHASE_TEXT = { GPP: '一般準備', SPP: '專項準備', COMP: '比賽期' };
 const GRID_COL_CLASS = {
@@ -55,8 +44,6 @@ export default function WorkoutManagerPage() {
     weeklyAssignments,
     trainingGroups,
     currentAthlete,
-    currentGroup,
-    currentMetrics,
     fullPhysiology,
     appConfig,
     updateAppConfig,
@@ -66,10 +53,6 @@ export default function WorkoutManagerPage() {
     setWorkoutEditorState,
     handleDeleteWorkout,
     handleAssignWorkoutToWeekly,
-    syncAthleteGarmin,
-    syncingAthleteId,
-    openSyncAuditDrawer,
-    activeSyncAuditReport,
     setLayoutStudioOpen,
     showToast,
   } = useApp();
@@ -85,8 +68,6 @@ export default function WorkoutManagerPage() {
   const [onlyExtended, setOnlyExtended] = useState(false);
   const [typeFilter, setTypeFilter] = useState('all');
   const [searchText, setSearchText] = useState('');
-  const [quickDay, setQuickDay] = useState('tue');
-  const [quickWorkoutId, setQuickWorkoutId] = useState('');
 
   const layout = appConfig?.coach_ui_layout || {};
   const viewMode = layout.workoutViewMode === 'grid' ? 'grid' : 'table';
@@ -147,291 +128,24 @@ export default function WorkoutManagerPage() {
     searchText,
   ]);
 
-  const isAdvancedMode = appConfig?.ui_mode === 'advanced';
-  const orderedWidgets = useMemo(
-    () =>
-      [...(layout.dashboardWidgets || [])]
-        .filter((w) => {
-          if (w.enabled === false || w.id === 'athlete_strip') return false;
-          if (!isAdvancedMode) return w.id === 'readiness_banner';
-          return true;
-        })
-        .sort((a, b) => a.order - b.order),
-    [layout.dashboardWidgets, isAdvancedMode]
-  );
-
-  const renderModularWidget = (w) => {
-    const { pmc, hrv, biomechanics, subjective, readinessEval } = fullPhysiology;
-    const spec = currentAthlete?.specialtyMetrics || {};
-
-    if (w.id === 'readiness_banner') {
-      // 嚴格低於警示線（預設 60 分）才彈出紅燈警示條
-      if (!readinessEval.isAlert || readiness === 'fatigued') return null;
-      return (
-        <div
-          key={w.id}
-          className="col-span-full p-3.5 rounded-xs bg-track-tint border-l-4 border-l-track border border-track/35 flex flex-wrap items-center justify-between gap-3"
-        >
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-track">
-              <ShieldAlert className="w-4 h-4 text-track shrink-0" />
-              <span>
-                準備度紅燈警戒（{currentAthlete.name} {readinessEval.readinessScore}/100 &lt;{' '}
-                {readinessEval.alertLine} 分）：建議切換偏疲勞減量或恢復課表
-              </span>
-            </div>
-            {readinessEval.alerts.length > 0 && (
-              <div className="text-xs text-ink space-y-0.5 pl-6">
-                {readinessEval.alerts.map((al, idx) => (
-                  <div key={idx}>
-                    • [{al.source}] {al.message}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setReadiness('fatigued');
-                showToast('已啟用「偏疲勞」減量調節模式');
-              }}
-              className="px-3 h-8 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
-            >
-              套用偏疲勞減量
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(personPath('/coach/monitor', currentAthlete.id))}
-              className="px-3 h-8 rounded-xs border border-line bg-surface text-ink hover:bg-subtle text-xs font-bold"
-            >
-              檢視監控明細
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    if (w.id === 'watch_sync_audit') {
-      const reportForCurrent =
-        activeSyncAuditReport?.athleteId === currentAthlete?.id ? activeSyncAuditReport : null;
-      const count = reportForCurrent?.items?.length || 0;
-      return (
-        <div
-          key={w.id}
-          className="field-sheet p-3 flex items-center justify-between gap-2 text-xs"
-        >
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 font-bold text-ink">
-              <FileCheck2 className="w-3.5 h-3.5 text-track shrink-0" />
-              <span>手錶匯入檢查</span>
-            </div>
-            <div className="text-[0.6875rem] text-muted mt-0.5 truncate">
-              {reportForCurrent
-                ? `最近檢查 ${count} 筆檔案（${reportForCurrent.dateRange}）`
-                : currentAthlete?.lastGarminSyncAt
-                  ? `上次同步：${formatTaipeiDateTime(currentAthlete.lastGarminSyncAt, { withSeconds: false, shortDate: true })}`
-                  : '尚未執行手錶同步檢查'}
-            </div>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => openSyncAuditDrawer(currentAthlete.id)}
-              className="px-2.5 h-7 rounded-xs border border-line bg-surface hover:bg-subtle font-bold text-ink"
-            >
-              檢核表
-            </button>
-            <button
-              type="button"
-              disabled={syncingAthleteId === currentAthlete?.id}
-              onClick={() => syncAthleteGarmin(currentAthlete.id)}
-              className="px-2.5 h-7 rounded-xs bg-track hover:bg-track-dark text-white font-bold inline-flex items-center gap-1 disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`w-3 h-3 ${
-                  syncingAthleteId === currentAthlete?.id ? 'animate-spin' : ''
-                }`}
-              />
-              同步
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    if (w.id === 'pmc_chart') {
-      return (
-        <div
-          key={w.id}
-          className="field-sheet p-3 flex items-center justify-between gap-2 text-xs num-precision"
-        >
-          <div>
-            <div className="flex items-center gap-1.5 font-bold text-ink">
-              <Activity className="w-3.5 h-3.5 text-track" />
-              <span>PMC 體能與疲勞負荷</span>
-            </div>
-            <div className="font-mono text-[0.6875rem] text-muted mt-0.5">
-              CTL <strong className="text-ink">{pmc.ctl}</strong> · ATL{' '}
-              <strong className="text-ink">{pmc.atl}</strong> · TSB{' '}
-              <strong className={pmc.tsb < -25 ? 'text-track' : 'text-ink'}>
-                {pmc.tsb >= 0 ? '+' : ''}
-                {pmc.tsb}
-              </strong>{' '}
-              · ACWR <strong className="text-ink">{formatLoadRatio(pmc)}</strong>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate(personPath('/coach/monitor', currentAthlete.id))}
-            className="px-2.5 h-7 rounded-xs border border-line bg-paper hover:bg-subtle text-ink font-bold shrink-0"
-          >
-            趨勢圖
-          </button>
-        </div>
-      );
-    }
-
-    if (w.id === 'hrv_personal_band') {
-      return (
-        <div
-          key={w.id}
-          className="field-sheet p-3 flex items-center justify-between gap-2 text-xs num-precision"
-        >
-          <div>
-            <div className="flex items-center gap-1.5 font-bold text-ink">
-              <HeartPulse className="w-3.5 h-3.5 text-track" />
-              <span>HRV 個人範圍</span>
-            </div>
-            <div className="font-mono text-[0.6875rem] text-muted mt-0.5">
-              今日{' '}
-              <strong className="text-ink">
-                {hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}
-              </strong>{' '}
-              ｜正常綠區{' '}
-              <strong className="text-turf">
-                {formatHrvBand(hrv)}
-              </strong>
-              {hrv.rolling7d ? `｜7日均 ${hrv.rolling7d}` : ''}
-            </div>
-          </div>
-          <span className="font-mono text-[0.625rem] px-2 py-0.5 rounded-xs bg-paper border border-line text-muted font-bold shrink-0">
-            {hrv.useAutoPersonal ? `近${hrv.sampleCount}筆` : '預設範圍'}
-          </span>
-        </div>
-      );
-    }
-
-    if (w.id === 'specialty_metrics') {
-      return (
-        <div
-          key={w.id}
-          className="field-sheet p-3 flex items-center justify-between gap-2 text-xs num-precision"
-        >
-          <div>
-            <div className="flex items-center gap-1.5 font-bold text-ink">
-              <Zap className="w-3.5 h-3.5 text-sand" />
-              <span>分組專項指標（{currentGroup?.short_name || '中長跑'}）</span>
-            </div>
-            <div className="font-mono text-[0.6875rem] text-muted mt-0.5">
-              {activeGroupId === 'jumps' ? (
-                <>
-                  助跑 MSS <strong className="text-ink">{spec.approachMss ? `${spec.approachMss} m/s` : fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}</strong> ·
-                  LSS <strong className="text-ink">{biomechanics.effectiveLss ?? '--'} kN/m</strong> · DOMS{' '}
-                  <strong className="text-ink">{subjective.doms ?? '—'}/5</strong>
-                </>
-              ) : activeGroupId === 'sprint' ? (
-                <>
-                  MSS <strong className="text-ink">{fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}</strong> · 30m飛躍{' '}
-                  <strong className="text-ink">{spec.fly30m || currentAthlete.mssValue ? `${spec.fly30m || currentAthlete.mssValue}s` : '待測'}</strong> · GCT{' '}
-                  <strong className="text-ink">{biomechanics.gctMs || '--'} ms</strong>
-                </>
-              ) : (
-                <>
-                  MAS <strong className="text-ink">{fmtSpeedWithUnit(currentMetrics.mas, currentMetrics.pendingLabel)}</strong> · MSS{' '}
-                  <strong className="text-ink">{fmtSpeedWithUnit(currentMetrics.mss, currentMetrics.pendingLabel)}</strong> · ASR{' '}
-                  <strong className="text-ink">{fmtSpeedWithUnit(currentMetrics.asr, currentMetrics.pendingLabel)}</strong>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (w.id === 'quick_assign') {
-      const targetId = quickWorkoutId || visibleWorkouts[0]?.id || '';
-      return (
-        <div
-          key={w.id}
-          className="field-sheet p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
-        >
-          <div className="flex items-center gap-1.5 font-bold text-ink">
-            <CalendarPlus className="w-3.5 h-3.5 text-track" />
-            <span>快速指派週課表</span>
-          </div>
-          <div className="flex items-center gap-1.5 flex-1 min-w-[220px] justify-end">
-            <select
-              value={quickDay}
-              onChange={(e) => setQuickDay(e.target.value)}
-              className="h-7 px-2 rounded-xs border border-line bg-surface font-bold text-ink"
-            >
-              {DAYS_OF_WEEK.map((d) => (
-                <option key={d.key} value={d.key}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
-            <select
-              value={targetId}
-              onChange={(e) => setQuickWorkoutId(e.target.value)}
-              className="h-7 px-2 rounded-xs border border-line bg-surface text-ink max-w-[160px] truncate"
-            >
-              {visibleWorkouts.map((wk) => (
-                <option key={wk.id} value={wk.id}>
-                  #{wk.code} {wk.name}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              disabled={!targetId}
-              onClick={() =>
-                targetId &&
-                handleAssignWorkoutToWeekly({
-                  dayKey: quickDay,
-                  periodLabel: '下午',
-                  category: 'main',
-                  workoutId: targetId,
-                  readiness,
-                })
-              }
-              className="px-2.5 h-7 rounded-xs bg-track hover:bg-track-dark text-white font-bold shrink-0 disabled:opacity-40"
-            >
-              排入
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    return null;
-  };
+  const alert = person && focus.ready && readiness !== 'fatigued' && fullPhysiology.readinessEval.isAlert ? fullPhysiology.readinessEval : null;
 
   return (
     <div className="space-y-4">
       {person && <FocusBar athlete={person} athletes={athletes} groups={trainingGroups} backLabel="全部課表" onBack={focus.backToTeam} onSwitch={focus.switchAthlete} />}
 
-      {/* 教練自訂積木化工作區元件（可於「自訂工作區」自由隱藏或上下調整順序） */}
-      {person && focus.ready && orderedWidgets.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 empty:hidden">
-          {orderedWidgets.map(renderModularWidget)}
+      {/* 身體狀況的細節在選手頁，這裡只提醒要不要減量 */}
+      {alert && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xs border border-track/35 bg-track-tint p-3.5">
+          <p className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink"><ShieldAlert className="h-4 w-4 shrink-0 text-track" /><span><strong>{person.name}今天比較累，建議減量。</strong>{alert.alerts[0]?.message}</span></p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setReadiness('fatigued')} className="h-11 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark">改看減量版</button>
+            <button type="button" onClick={() => navigate(personPath('/coach/monitor', person.id))} className="h-11 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink">看身體狀況</button>
+          </div>
         </div>
       )}
 
       <section className="field-sheet overflow-hidden text-xs">
-        <div className="track-lane-bar" />
         <GroupTabs
           groups={trainingGroups}
           allLabel="全部課表"
@@ -500,7 +214,7 @@ export default function WorkoutManagerPage() {
               </label>
             )}
             <div className="ml-auto flex items-center gap-1.5">
-              {person && <button type="button" onClick={() => setLayoutStudioOpen(true)} className="min-h-9 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink">欄位 / 字體</button>}
+              <button type="button" onClick={() => setLayoutStudioOpen(true)} className="min-h-9 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink">選欄位</button>
               <div className="flex rounded-xs border border-line bg-surface p-0.5">
                 {[['table', '表格', Table2], ['grid', '卡片', LayoutGrid]].map(([id, label, Icon]) => (
                   <button key={id} type="button" aria-pressed={viewMode === id} onClick={() => setViewMode(id)} className={`inline-flex min-h-9 items-center gap-1 rounded-xs px-2.5 font-bold ${viewMode === id ? 'bg-ink text-white' : 'text-muted'}`}><Icon className="h-3.5 w-3.5" />{label}</button>
@@ -524,14 +238,14 @@ export default function WorkoutManagerPage() {
             onClick={() =>
               setDetailState({ workoutId: activeGroupId === 'jumps' ? 'j11' : 'w14' })
             }
-            className="px-3 h-7 rounded-xs bg-sand text-white font-bold hover:opacity-90"
+            className="h-10 rounded-xs bg-sand px-4 font-bold text-white hover:opacity-90"
           >
-            檢視恢復/調整課表
+            看恢復課表
           </button>
         </div>
       )}
 
-      {/* 課表清單主體：高密度精簡表格 或 2–4 欄自訂卡片網格 */}
+      {/* 課表清單：表格或卡片 */}
       {visibleWorkouts.length === 0 ? (
         <div className="field-sheet space-y-3 p-8 text-center text-xs">
           <p className="text-sm font-bold text-ink">沒有符合的課表</p>

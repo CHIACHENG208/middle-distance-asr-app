@@ -5,14 +5,14 @@ export function SectionHead({ step, title, required = false, hint }) {
     <div className="space-y-1">
       <div className="flex items-baseline justify-between gap-2 border-b border-line pb-1.5">
         <h2 className="text-base font-bold text-ink">
-          <span className="mr-1.5 font-mono text-[0.6875rem] text-muted">{step}</span>
+          <span className="mr-1.5 text-sm text-muted">{step}</span>
           {title}
         </h2>
-        <span className={`shrink-0 text-[0.6875rem] font-bold ${required ? 'text-track' : 'text-muted'}`}>
-          {required ? '必填' : '選填'}
+        <span className={`shrink-0 text-xs font-bold ${required ? 'text-track' : 'text-muted'}`}>
+          {required ? '必填' : '可以不填'}
         </span>
       </div>
-      {hint && <p className="text-[0.75rem] text-muted">{hint}</p>}
+      {hint && <p className="text-sm text-muted">{hint}</p>}
     </div>
   );
 }
@@ -20,7 +20,7 @@ export function SectionHead({ step, title, required = false, hint }) {
 export function FieldError({ message }) {
   if (!message) return null;
   return (
-    <p role="alert" className="mt-1 text-[0.75rem] font-bold text-track">
+    <p role="alert" className="mt-1 text-sm font-bold text-track">
       {message}
     </p>
   );

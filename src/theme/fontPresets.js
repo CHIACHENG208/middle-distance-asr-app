@@ -1,21 +1,21 @@
 export const FONT_PRESETS = [
   {
     id: 'editorial',
-    name: '清爽黑體（預設）',
-    subtitle: '系統黑體標題與內文 · 等寬數字對齊 · Barlow 計時數字',
-    tag: '易讀',
+    name: '清爽黑體',
+    subtitle: '一般情況用這個',
+    tag: '預設',
   },
   {
     id: 'precision',
     name: '清楚黑體',
-    subtitle: '昭源黑體 · Barlow 計時數字 · JetBrains 讀秒',
-    tag: '高密度專注',
+    subtitle: '字比較粗，太陽下比較好認',
+    tag: '較粗',
   },
   {
     id: 'instant',
-    name: '零延遲原生系統字',
-    subtitle: '不載入外部字體，操場弱網環境極速渲染',
-    tag: 'McMaster 極速',
+    name: '手機內建字',
+    subtitle: '不用下載字體，網路慢的時候用',
+    tag: '最快',
   },
 ];
 

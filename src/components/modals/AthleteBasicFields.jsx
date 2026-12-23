@@ -23,18 +23,18 @@ export default function AthleteBasicFields({
     <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-muted mb-1">姓名 *</label>
+          <label className="block text-xs font-semibold text-muted mb-1">姓名</label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="輸入選手姓名"
+            placeholder="姓名"
             className="w-full h-11 px-3 rounded-xs border border-line bg-surface text-ink focus:border-track outline-none text-sm font-bold"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-muted mb-1">所屬組別</label>
+          <label className="block text-xs font-semibold text-muted mb-1">組別</label>
           <select
             value={groupId}
             onChange={(e) => onGroupChange(e.target.value)}
@@ -62,7 +62,7 @@ export default function AthleteBasicFields({
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-muted mb-1">專項主項</label>
+          <label className="block text-xs font-semibold text-muted mb-1">主項</label>
           <select
             value={mainEvent}
             onChange={(e) => setMainEvent(e.target.value)}
@@ -86,23 +86,23 @@ export default function AthleteBasicFields({
             onChange={(e) => setProfileOverride(e.target.value)}
             className="w-full h-10 px-2.5 rounded-xs border border-line bg-surface text-ink text-xs font-bold outline-none"
           >
-            <option value="auto">依 SRR 自動判定</option>
-            <option value="speed">手動：速度型</option>
-            <option value="hybrid">手動：均衡型</option>
-            <option value="endurance">手動：耐力型</option>
+            <option value="auto">照測驗自動判斷</option>
+            <option value="speed">速度型</option>
+            <option value="hybrid">均衡型</option>
+            <option value="endurance">耐力型</option>
           </select>
         </div>
 
         {groupId === 'jumps' && (
           <div className="w-full sm:w-1/2">
-            <label htmlFor="athlete-takeoff-foot" className="block text-xs font-semibold text-muted mb-1">起跳腳（課表的正反腳會換成選手自己的左右腳）</label>
+            <label htmlFor="athlete-takeoff-foot" className="block text-xs font-semibold text-muted mb-1">起跳腳</label>
             <select
               id="athlete-takeoff-foot"
               value={specialtyMetrics.takeoffFoot || ''}
               onChange={(e) => setSpecialtyMetrics((prev) => ({ ...prev, takeoffFoot: e.target.value }))}
               className="w-full h-10 px-2.5 rounded-xs border border-line bg-surface text-ink text-xs font-bold outline-none"
             >
-              <option value="">還沒填（會先看跳高步點存的）</option>
+              <option value="">還沒填</option>
               <option value="left">左腳</option>
               <option value="right">右腳</option>
             </select>
@@ -112,7 +112,7 @@ export default function AthleteBasicFields({
         {discipline.benchmarkFields.length > 0 && (
           <div className="p-3.5 rounded-xs bg-sand-tint border border-sand/35 space-y-2.5">
             <div className="text-xs font-extrabold text-sand">
-              {discipline.label}專項基準與 1RM 槽位（用於重訓配重與專項負荷換算）
+              {discipline.label}測驗和重訓最大重量
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {discipline.benchmarkFields.map((field) => (

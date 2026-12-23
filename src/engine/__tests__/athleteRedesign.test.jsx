@@ -140,7 +140,7 @@ describe('v5.8 選手課表一定看得到趟數、秒數、休息', () => {
       <V2BlockCardList workout={workout} athlete={{ id: 'a2', personalBests: [] }} />
     );
     expect(html).toContain('約 7–8 成力');
-    expect(html).toContain('請教練補上就會算出每趟秒數');
+    expect(html).toContain('補上成績就會算出秒數');
     expect(html).toContain('趟休 2 分');
   });
 });

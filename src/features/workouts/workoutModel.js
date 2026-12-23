@@ -156,8 +156,24 @@ export function createEmptyBlock(type, { sprint = false } = {}) {
 }
 
 /** 彙算整張多區塊課表的計畫負荷：跑量、全速衝刺、觸地數、PVL (WU)、預估分鐘、sRPE AU 與 PHV 預警 */
-export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 } = {}) {
+// 一次重訓最多算 60 分鐘。國中生重訓抓 60 分以內，隊上課表也常把替代動作一起列出來
+const STRENGTH_MAX_MIN = 60;
+/** 隊上 J 系列把不同做法（○○版）和不同項目（跳遠／三級跳／跳高）放在同一份，實際只會做其中一種，時間和量只算第一種 */
+export function countedBlocks(workout) {
   const blocks = Array.isArray(workout?.blocks) ? workout.blocks : [];
+  if (!/^j\d\d$/.test(workout?.id || '')) return blocks;
+  let used = false;
+  return blocks.filter((b) => {
+    if (!/版(本)?(（|$)|^(跳遠|三級跳|跳高)（/.test(b.title || '')) return true;
+    const first = !used;
+    used = true;
+    return first;
+  });
+}
+
+export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 } = {}) {
+  const blocks = countedBlocks(workout);
+  let strengthMin = 0;
   let plannedKm = 0;
   let plannedHssd90 = 0;
   let totalContacts = 0;
@@ -194,7 +210,7 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
       estMinutes += Math.max(5, Math.round(sec / 60));
     } else if (b.type === 'strength') {
       const setsSum = (b.items || []).reduce((s, it) => s + (Number(it.sets) || 0), 0);
-      estMinutes += Math.round(setsSum * 2.5);
+      strengthMin += setsSum * 2.5;
     } else if (b.type === 'circuit') {
       if (b.mode === 'timed') {
         const n = (b.items || []).length;
@@ -248,8 +264,10 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
     }
   }
 
+  estMinutes += Math.min(STRENGTH_MAX_MIN, Math.round(strengthMin));
+
   return {
-    blockCount: blocks.length,
+    blockCount: (workout?.blocks || []).length,
     types: [...new Set(blocks.map((b) => b.type))],
     plannedKm: Math.round(plannedKm * 10) / 10,
     plannedMeters: Math.round(plannedKm * 1000),

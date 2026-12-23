@@ -21,7 +21,8 @@ export function seasonSchedule(competitions = [], todayIso = todayTaipei()) {
     .map((c) => ({
       ...c,
       dateIso: String(c.date).slice(0, 10),
-      daysLeft: daysBetween(todayIso, c.date),
+      // 多日賽比到一半還是「今天」，比完最後一天才算過去
+      daysLeft: c.endDate && todayIso > String(c.date).slice(0, 10) && todayIso <= String(c.endDate).slice(0, 10) ? 0 : daysBetween(todayIso, c.date),
     }))
     .filter((c) => c.daysLeft !== null)
     .sort((a, b) => a.dateIso.localeCompare(b.dateIso));

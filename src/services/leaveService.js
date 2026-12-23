@@ -174,7 +174,7 @@ export async function createLeaveLog({
       return {
         record: draft,
         synced: false,
-        errorMessage: '雲端請假資料表尚未建立，已暫存手機（請通知教練執行 v6.0 SQL）',
+        errorMessage: '請假先存在手機，教練那邊還看不到。跟教練說一聲',
       };
     }
     return {

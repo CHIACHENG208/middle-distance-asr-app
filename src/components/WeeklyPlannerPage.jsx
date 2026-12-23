@@ -24,7 +24,7 @@ const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id
 export default function WeeklyPlannerPage({
   weekStart: propWeekStart, onChangeWeekStart, trainingGroups = [], athletes = [], workouts = [], weeklySheets = [], weeklyAssignments = [], competitions = [],
   onSaveSheetAndAssignments, onDeleteSheet, onSplitAthlete, onOpenNewAthlete, onOpenEditAthlete, onOpenWorkoutDetail, onOpenCreateCustomWorkout, onGoAnalytics, onGoSettings,
-  appConfig = null, onUpdateConfig, onSaveWorkout, showToast,
+  appConfig = null, onUpdateConfig, onSaveWorkout, showToast, focusAthleteId = '', onFocusDone,
 }) {
   const [localWeek, setLocalWeek] = useState(() => getWeekStartMonday());
   const weekStart = propWeekStart || localWeek;
@@ -53,6 +53,26 @@ export default function WeeklyPlannerPage({
     root.setProperty('--page-bar', '3.75rem');
     return () => root.removeProperty('--page-bar');
   }, []);
+
+  // 從選手側欄按「改課表」進來：直接打開他這週那一份；還沒有課表就幫他開新的
+  useEffect(() => {
+    if (!focusAthleteId) return;
+    const now = getWeekStartMonday();
+    if (weekStart !== now) {
+      setWeekStart(now);
+      return;
+    }
+    const own = weekSheets.find((s) => s.id === assignedTo.get(focusAthleteId));
+    const name = athletes.find((a) => a.id === focusAthleteId)?.name || '這位選手';
+    if (own) draft.openSheet(own);
+    else if (draft.draftOf(null)) showToast?.(`${name}這週還沒有課表。你有一份新課表還沒發布，先處理那份`);
+    else {
+      draft.resetNew([focusAthleteId]);
+      setTab('period');
+      showToast?.(`${name}這週還沒有課表，已幫他開一份新的`);
+    }
+    onFocusDone?.();
+  }, [focusAthleteId, weekStart]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const empty = planIsEmpty(plan);
   const phaseLabel = PHASES.find((p) => p.id === planner.phase).label;

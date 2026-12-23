@@ -42,7 +42,7 @@ function speedOf(mode, pct, curve) {
   return mas * pct;
 }
 
-/** 這個距離的全力速度。MSS 指助跑後的飛躍跑，上限比站立起跑高；60m 以後逐漸下降 */
+/** 這個距離的全力速度。MSS 指助跑後的 Flying Run，上限比站立起跑高；60m 以後逐漸下降 */
 function ceilingOf(mode, distanceM, curve) {
   const standing = curve.speedAt(distanceM);
   if (mode !== 'MSS' || distanceM > 150) return standing;
@@ -339,12 +339,17 @@ export function analyzeBlock(block, { groupIds = [], athletes = [] } = {}) {
 const HARD_JUMP = /^(lj-(full|mid|short)|hj-(full|short)|tj-(stand|hopstep|combo|four|six|full))/;
 export const isHardJumpItem = (it) => HARD_JUMP.test(it?.exerciseId || '') || (!it?.noJump && !it?.exerciseId && Boolean(it?.bar || String(it?.approachSteps || '').trim() === '全程'));
 
+/** 全速的接棒和跨欄：負擔和最高速度跑一樣，不能當成一般技術課 */
+const HARD_SPEED = /^(relay-(full|bend)|hurdle-(start|three|five|seven|400))$/;
+export const isHardSpeedItem = (it) => HARD_SPEED.test(it?.exerciseId || '') || (!it?.exerciseId && /全速|全力/.test(it?.name || ''));
+
 function supportRuleOf(block) {
   if (block.type === 'strength') {
     const heavy = (block.items || []).some((it) => it.loadMode === 'pct_1rm' && num(it.loadValue) >= 80);
     return heavy ? SUPPORT_RULES.strength_heavy : SUPPORT_RULES.strength;
   }
   if (block.type === 'tech' && (block.items || []).some(isHardJumpItem)) return SUPPORT_RULES.tech_jump;
+  if (block.type === 'tech' && (block.items || []).some(isHardSpeedItem)) return SUPPORT_RULES.tech_speed;
   return SUPPORT_RULES[block.type] || null;
 }
 

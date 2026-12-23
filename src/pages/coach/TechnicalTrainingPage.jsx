@@ -1,53 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Compass, Dumbbell, Footprints, Layers, Medal, Ruler, UserCheck } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Ruler } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
-import { TrackMasthead } from '../../components/ui/TrackPrimitives';
+import TextTabs from '../../components/common/TextTabs';
 import HurdleCalculatorPanel from '../../components/technical/HurdleCalculatorPanel';
 import HighJumpCalculatorPanel from '../../components/technical/HighJumpCalculatorPanel';
 import LongJumpCalculatorPanel from '../../components/technical/LongJumpCalculatorPanel';
 import RmConversionTableTab from '../../features/technical/RmConversionTableTab';
 import { LIFT_DEFINITIONS } from '../../features/technical/rmTableModel';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
-import { fmtSpeedWithUnit } from '../../engine/core/baselineStatus';
 import CombinedEventsPanel from '../../features/combined/CombinedEventsPanel';
 
-const TECH_TABS = [
-  {
-    id: 'hurdle',
-    label: '欄架高度與欄間距',
-    desc: '5 格高度換算 · 110m 欄 9.14m · 96% / 94% 速度步幅查表',
-    icon: Layers,
-    mark: 'track',
-  },
-  {
-    id: 'highJump',
-    label: '跳高助跑與起跳',
-    desc: '自動算助跑距離與角度 · 節奏 · 助跑訓練 · 起跳訓練',
-    icon: Compass,
-    mark: 'jump',
-  },
-  {
-    id: 'longJump',
-    label: '跳遠／三級跳 18 步',
-    desc: '10 組 18 步累積尺規 · MARK / COACHES CHECK · Fly 10m 速度潛力與步頻推估',
-    icon: Footprints,
-    mark: 'jump',
-  },
-  {
-    id: 'rm_table',
-    label: '重訓處方與 1RM',
-    desc: '估 1RM、查配重、訓練目標表、加重規則與重訓規範',
-    icon: Dumbbell,
-    mark: 'track',
-  },
-  {
-    id: 'combined',
-    label: '全能計分換算',
-    desc: '國男／國女五項 · 高女七項 · 高男十項 · 國際田總計分 · 目標反推與換算表',
-    icon: Medal,
-    mark: 'track',
-  },
-];
+const TECH_TABS = [{ id: 'hurdle', label: '欄架' }, { id: 'highJump', label: '跳高' }, { id: 'longJump', label: '跳遠和三級跳' }, { id: 'rm_table', label: '重訓' }, { id: 'combined', label: '全能' }];
 
 function inferDefaultTabForAthlete(athlete) {
   if (!athlete) return 'hurdle';
@@ -89,11 +52,6 @@ export default function TechnicalTrainingPage() {
     setActiveTab(inferDefaultTabForAthlete(currentAthlete));
   }, [currentAthlete?.id]);
 
-  const groupMap = useMemo(
-    () => new Map((trainingGroups || []).map((g) => [g.id, g.short_name || g.name])),
-    [trainingGroups]
-  );
-
   const savedMarks = currentAthlete?.specialtyMetrics?.techMarks || {};
 
   const handleSaveTechMark = async (domainKey, payload) => {
@@ -117,7 +75,7 @@ export default function TechnicalTrainingPage() {
         : domainKey === 'highJump'
           ? '跳高弧線標記'
           : '跳遠 18 步標記';
-    showToast(`已儲存 ${currentAthlete.name} 的${domainLabel}，選手手機首頁已同步更新`);
+    showToast(`已儲存 ${currentAthlete.name} 的${domainLabel}，選手手機看得到`);
   };
 
   const handleSaveBenchmark = async (liftKey, kgVal) => {
@@ -134,50 +92,24 @@ export default function TechnicalTrainingPage() {
     showToast(`已更新 ${currentAthlete.name} 的 ${def?.label || liftKey} 1RM = ${kgVal} kg`);
   };
 
-  const activeTabMeta = TECH_TABS.find((t) => t.id === activeTab) || TECH_TABS[0];
 
   return (
     <div className="space-y-4">
-      {/* 賽事公報式標頭 + 選手快速綁定切換器 */}
-      <TrackMasthead
-        kicker="技術分析 · 欄架 · 跳高 · 跳遠 · 全能"
-        title="技術分析"
-        subtitle="查欄高和欄間距、跳高弧線、跳遠步點、重訓處方與 1RM、全能分數；量好的步點可以傳到選手手機。"
-        mark={activeTabMeta.mark}
-        metaRight={
-          currentAthlete
-            ? `MSS ${fmtSpeedWithUnit(currentMetrics?.mss, currentMetrics?.pendingLabel)} · Fly10 ≈ ${
-                currentMetrics?.mss > 4 ? `${(10 / currentMetrics.mss).toFixed(2)}s` : '--'
-              }`
-            : undefined
-        }
-        rightSlot={
-          <div className="flex items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
-              <UserCheck className="w-3.5 h-3.5 text-track shrink-0" />
-              <span className="hidden sm:inline">套用選手：</span>
-              <select
-                value={currentAthlete?.id || ''}
-                onChange={(e) => setSelectedAthleteId(e.target.value)}
-                className="h-9 px-2.5 rounded-xs border border-line bg-surface text-xs font-bold text-ink outline-none focus:border-track max-w-[220px]"
-              >
-                {(athletes || []).map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}（{groupMap.get(a.groupId) || '隊員'} · {a.mainEvent || '田徑'}）
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        }
-      />
+      <TextTabs label="技術分析" items={TECH_TABS} value={activeTab} onChange={setActiveTab}>
+        <select aria-label="哪一位選手" value={currentAthlete?.id || ''} onChange={(e) => setSelectedAthleteId(e.target.value)} className="h-11 max-w-[16rem] rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink">
+          {trainingGroups.map((g) => {
+            const own = athletes.filter((a) => (a.groupId || 'distance') === g.id);
+            return own.length ? <optgroup key={g.id} label={g.name}>{own.map((a) => <option key={a.id} value={a.id}>{a.name}　{a.mainEvent}</option>)}</optgroup> : null;
+          })}
+        </select>
+      </TextTabs>
 
       {/* 目前選手已儲存之場邊標記摘要條（有紀錄才顯示，方便教練一眼檢視） */}
       {currentAthlete && (savedMarks.hurdle || savedMarks.highJump || savedMarks.longJump) && (
         <section className="field-sheet px-4 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs num-precision">
           <div className="inline-flex items-center gap-1.5 font-mono text-[0.625rem] font-bold uppercase tracking-widest text-track">
             <Ruler className="w-3.5 h-3.5" />
-            <span>{currentAthlete.name} 已同步至手機的專屬標記</span>
+            <span>{currentAthlete.name}手機上看得到的</span>
           </div>
           {savedMarks.hurdle && (
             <button
@@ -212,47 +144,10 @@ export default function TechnicalTrainingPage() {
         </section>
       )}
 
-      {/* 四大專項技術與重訓分頁切換列（Track Editorial 1px 實線結構） */}
-      <div className="field-sheet grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-line overflow-hidden">
-        {TECH_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-3 text-left transition flex items-start gap-3 ${
-                active
-                  ? 'bg-ink text-white'
-                  : 'bg-surface hover:bg-subtle text-ink'
-              }`}
-            >
-              <div
-                className={`w-8 h-8 rounded-xs flex items-center justify-center shrink-0 mt-0.5 ${
-                  active ? 'bg-track text-white' : 'bg-paper border border-line text-track'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-bold leading-snug mt-0.5">{tab.label}</div>
-                <div
-                  className={`text-[0.6875rem] mt-0.5 leading-snug ${
-                    active ? 'text-white/70' : 'text-muted'
-                  }`}
-                >
-                  {tab.desc}
-                </div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
       {/* 主計算面板 */}
       {activeTab === 'hurdle' && (
         <HurdleCalculatorPanel
+          key={currentAthlete?.id || 'none'}
           athlete={currentAthlete}
           onSaveTechMark={handleSaveTechMark}
           showToast={showToast}
@@ -271,6 +166,7 @@ export default function TechnicalTrainingPage() {
 
       {activeTab === 'longJump' && (
         <LongJumpCalculatorPanel
+          key={currentAthlete?.id || 'none'}
           athlete={currentAthlete}
           athleteMss={currentMetrics?.mss}
           onSaveTechMark={handleSaveTechMark}
@@ -278,7 +174,7 @@ export default function TechnicalTrainingPage() {
         />
       )}
 
-      {activeTab === 'combined' && <CombinedEventsPanel athlete={currentAthlete} showToast={showToast} />}
+      {activeTab === 'combined' && <CombinedEventsPanel key={currentAthlete?.id || 'none'} athlete={currentAthlete} showToast={showToast} />}
 
       {activeTab === 'rm_table' && (
         <RmConversionTableTab

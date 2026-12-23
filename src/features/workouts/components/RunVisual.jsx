@@ -124,7 +124,7 @@ function Route({ visual }) {
   );
 }
 
-/** 飛躍跑的距離只算全速段；一般起跑整段都在加速 */
+/** Flying Run 的距離只算全速段；一般起跑整段都在加速 */
 function SpeedCurve({ visual }) {
   const { fly, size, reps, sets, total } = visual;
   const label = { fontSize: 13, fontWeight: 700, textAnchor: 'middle' };

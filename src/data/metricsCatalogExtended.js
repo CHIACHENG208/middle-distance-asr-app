@@ -344,14 +344,14 @@ export const EXTENDED_METRICS_CATALOG = [
   {
     id: 'fat_conv',
     code: '手計換電計',
-    name: '手計換電計與 30m 飛躍跑的誤差',
+    name: '手計換電計與 Flying 30m 的誤差',
     discipline: 'sprint',
     category: 'sprint_eval',
     unit: '秒 (s)',
     equipment: '光電閘 / 240fps / 碼錶',
     definition:
-      '碼錶和電動計時的換算。靜止起跑手計會偏快，要加時間；30m 飛躍跑手計反而偏慢 1.6–2.5%，不可以再加 0.20 或 0.24 秒。',
-    formula: '靜止 50–300m: ceil(10·T)/10 + 0.24s；400m: +0.14s；30m 飛躍: 不加秒 (MDC95 5.2%)',
+      '碼錶和電動計時的換算。靜止起跑手計會偏快，要加時間；Flying 30m 手計反而偏慢 1.6–2.5%，不可以再加 0.20 或 0.24 秒。',
+    formula: '靜止 50–300m: ceil(10·T)/10 + 0.24s；400m: +0.14s；Flying 30m: 不加秒 (MDC95 5.2%)',
     benchmark: '10–20m 不要用碼錶；30m 以上測極速，最好用手機 240fps 或光電閘。',
     tip: '每筆成績都會標明怎麼計時，不同方式的成績不要拿來比較進退步。',
     getLive: (an) => {

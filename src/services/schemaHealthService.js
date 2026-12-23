@@ -71,6 +71,12 @@ const PROBES = [
     sqlHint: 'migration_v4_01_security_core.sql',
     run: () => supabase.rpc('get_login_roster'),
   },
+  {
+    id: 'v6_2_race_day_plan',
+    label: '多天比賽安排、選手自己填成績',
+    sqlHint: 'migration_v6_2_race_day_plan.sql',
+    run: () => supabase.from('race_meets').select('day_plan').limit(1),
+  },
 ];
 
 export async function runSchemaHealthCheck() {

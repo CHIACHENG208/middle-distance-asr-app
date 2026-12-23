@@ -1,20 +1,19 @@
 import { useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { CalendarOff, Compass, KeyRound, RefreshCw, Watch, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { CalendarOff, RefreshCw, X } from 'lucide-react';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
-import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
+import { addDaysToDateKey, getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { STEP_OPTIONS } from '../../engine/highJumpPreset';
 import HighJumpRhythmPlayer from '../../components/technical/HighJumpRhythmPlayer';
 import { useApp } from '../../contexts/AppContext';
 import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkoutCard';
-import AthleteTodayChartsRow from '../../components/athlete/AthleteTodayChartsRow';
 import PreCheckCard from '../../components/athlete/PreCheckCard';
 import CheckinFeedbackCard from '../../components/athlete/CheckinFeedbackCard';
-import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
-import AthleteGearCard from '../../features/gear/AthleteGearCard';
-import PushNotificationCard from '../../components/athlete/PushNotificationCard';
+import RaceSoonCard from '../../features/race-day/athlete/RaceSoonCard';
+import { myDay } from '../../features/race-day/athlete/raceTodayModel';
+import useMyMeet from '../../features/race-day/athlete/useMyMeet';
 import AthletePinModal from '../../components/modals/AthletePinModal';
 import {
   evaluateReturnToLoadBuffer,
@@ -28,10 +27,20 @@ import {
 import { useCopy } from '../../features/site-copy/useCopy';
 
 const TONE_CARD = {
-  track: 'border-l-4 border-l-track bg-track-tint text-track',
-  sand: 'border-l-4 border-l-sand bg-sand-tint text-sand',
-  turf: 'border-l-4 border-l-turf bg-turf-tint text-turf',
-  ink: 'border-l-4 border-l-ink bg-surface text-ink',
+  track: 'bg-track-tint text-track',
+  sand: 'bg-sand-tint text-sand',
+  turf: 'bg-turf-tint text-turf',
+  ink: 'bg-surface text-ink',
+};
+
+const ACTION = 'inline-flex h-12 items-center justify-center gap-2 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink disabled:opacity-45';
+const PIN_KEY = 'mdjh_pin_snooze_until';
+const pinSnoozed = () => {
+  try {
+    return (window.localStorage.getItem(PIN_KEY) || '') > todayTaipei();
+  } catch {
+    return false;
+  }
 };
 
 export default function AthleteTodayPage() {
@@ -47,15 +56,21 @@ export default function AthleteTodayPage() {
     handleSetAthletePin,
     toggleSessionCompleted,
     isSessionCompleted,
-    showToast,
   } = useApp();
 
   const navigate = useNavigate();
-  const [pinBannerDismissed, setPinBannerDismissed] = useState(false);
+  const [pinBannerDismissed, setPinBannerDismissed] = useState(() => pinSnoozed());
   const [pinModalOpen, setPinModalOpen] = useState(false);
 
+  // 按叉叉就一週後再問，不要每次打開都跳
+  const dismissPin = () => {
+    setPinBannerDismissed(true);
+    try {
+      window.localStorage.setItem(PIN_KEY, addDaysToDateKey(todayTaipei(), 7));
+    } catch { /* 無痕模式存不了，這次先關 */ }
+  };
+
   const ui = appConfig.athlete_ui;
-  const thresholds = appConfig.thresholds;
   const todayIso = useMemo(() => todayTaipei(), []);
   const todayKey = useMemo(() => getTaipeiDayKey(), []);
   const currentWeekStart = useMemo(() => getWeekStartMonday(todayIso), [todayIso]);
@@ -89,10 +104,28 @@ export default function AthleteTodayPage() {
     [currentAthlete, fullPhysiology, ui]
   );
 
+  // 今天去比賽：不叫他照課表練，課表收起來，要看再打開
+  const { meet, plans: racePlans } = useMyMeet(currentAthlete?.id);
+  const awayToday = useMemo(() => Boolean(currentAthlete?.id && myDay(meet, todayIso, currentAthlete.id, racePlans)?.away), [meet, todayIso, currentAthlete?.id, racePlans]);
+
   const spec = currentAthlete?.specialtyMetrics || {};
   const hasTechMarks = Boolean(spec.techMarks?.hurdle || spec.techMarks?.highJump || spec.techMarks?.longJump);
   const isBound = Boolean(currentAthlete?.hasGarminKey || currentAthlete?.intervalsApiKey);
   const isSyncing = syncingAthleteId === currentAthlete?.id;
+
+  const workoutCard = (
+    <AthleteTodayWorkoutCard
+      currentAthlete={currentAthlete}
+      currentWeekStart={currentWeekStart}
+      todayMeta={todayMeta}
+      todayKey={todayKey}
+      myWeeklyPlan={myWeeklyPlan}
+      todayPlan={todayPlan}
+      workoutMap={workoutMap}
+      isSessionCompleted={isSessionCompleted}
+      toggleSessionCompleted={toggleSessionCompleted}
+    />
+  );
 
   return (
     <div className="space-y-4">
@@ -108,60 +141,50 @@ export default function AthleteTodayPage() {
       <PreCheckCard athlete={currentAthlete} today={todayIso} />
 
       {todayLeave && (
-        <div className="field-sheet border-l-4 border-l-sand bg-sand-tint px-4 py-3 text-xs text-ink">
-          <div className="text-sm font-extrabold text-sand">
-            今日已登記請假（{todayLeave.fullLabel}）
+        <div className="field-sheet bg-sand-tint px-4 py-3 text-sm text-ink">
+          <div className="font-bold text-sand">
+            今天請假（{todayLeave.fullLabel}）
           </div>
           <div className="mt-0.5 text-ink">
-            期間：{todayLeave.startDate} 至 {todayLeave.endDate}
-            {todayLeave.reason ? ` · ${todayLeave.reason}` : ''}（自動免除回報催填與週完成率扣分）
+            {todayLeave.startDate === todayLeave.endDate ? '只有今天' : `${todayLeave.startDate} 到 ${todayLeave.endDate}`}{todayLeave.reason ? `，${todayLeave.reason}` : ''}。這幾天不用填回報。
           </div>
         </div>
       )}
 
       {returnBuffer && (
-        <div className="field-sheet border-l-4 border-l-track bg-track-tint px-4 py-3 text-xs text-ink">
-          <div className="text-sm font-extrabold text-track">{returnBuffer.headline}</div>
+        <div className="field-sheet bg-track-tint px-4 py-3 text-sm text-ink">
+          <div className="font-bold text-track">{returnBuffer.headline}</div>
           <div className="mt-0.5 leading-relaxed text-ink">{returnBuffer.detail}</div>
         </div>
       )}
 
       {/* 「先花 20 秒回報」與上方練前快篩是同一件事，只留一個入口 */}
-      {!pacingTone.isReportPrompt && (
+      {!pacingTone.isReportPrompt && !awayToday && (
       <div className={`field-sheet px-4 py-3 ${TONE_CARD[pacingTone.tone] || TONE_CARD.ink}`}>
-        <div className="text-sm font-bold">{pacingTone.headline}</div>
-        <div className="mt-0.5 text-xs text-ink/80">{pacingTone.detail}</div>
-        {pacingTone.note && <div className="mt-0.5 text-[0.6875rem] text-muted">{pacingTone.note}</div>}
+        <div className="text-base font-black">{pacingTone.headline}</div>
+        <div className="mt-0.5 text-sm text-ink">{pacingTone.detail}</div>
+        {pacingTone.why && <div className="mt-0.5 text-sm text-muted">{pacingTone.why}</div>}
       </div>
       )}
 
-      <AthleteRaceDayCard athlete={currentAthlete} showToast={showToast} />
+      <RaceSoonCard athlete={currentAthlete} meet={meet} plans={racePlans} />
 
-      {/* 【卡 1】今日課表 */}
-      <AthleteTodayWorkoutCard
-        currentAthlete={currentAthlete}
-        currentWeekStart={currentWeekStart}
-        todayMeta={todayMeta}
-        todayKey={todayKey}
-        myWeeklyPlan={myWeeklyPlan}
-        todayPlan={todayPlan}
-        workoutMap={workoutMap}
-        isSessionCompleted={isSessionCompleted}
-        toggleSessionCompleted={toggleSessionCompleted}
-      />
+      {awayToday ? (
+        <details className="field-sheet">
+          <summary className="flex min-h-14 cursor-pointer items-center px-4 text-base font-bold text-ink">今天的課表</summary>
+          <div className="[&>section]:shadow-none">{workoutCard}</div>
+        </details>
+      ) : workoutCard}
 
       {hasTechMarks && (
-        <section className="field-sheet overflow-hidden text-xs num-precision">
-          <div className="flex items-center gap-1.5 border-b border-line bg-paper px-3.5 py-2 font-bold text-ink">
-            <Compass className="h-3.5 w-3.5 text-track" />
-            {t('athlete.today.marksTitle')}
-          </div>
-          <div className="divide-y divide-line px-3.5">
+        <section className="field-sheet overflow-hidden text-sm num-precision">
+          <h2 className="px-4 pt-4 text-base font-black text-ink">{t('athlete.today.marksTitle')}</h2>
+          <div className="divide-y divide-line px-4">
             {spec.techMarks?.hurdle && (
               <div className="flex items-center justify-between py-2.5">
-                <span className="font-bold text-ink">欄架：第 {spec.techMarks.hurdle.heightLevel} 格 ({spec.techMarks.hurdle.heightCm} cm)</span>
+                <span className="font-bold text-ink">欄架第 {spec.techMarks.hurdle.heightLevel} 格（{spec.techMarks.hurdle.heightCm} cm）</span>
                 <span className="font-mono font-bold text-track">
-                  {spec.techMarks.hurdle.spacingMeters ? `${Number(spec.techMarks.hurdle.spacingMeters).toFixed(2)} m` : '9.14 m'}
+                  {spec.techMarks.hurdle.spacingMeters ? `欄距 ${Number(spec.techMarks.hurdle.spacingMeters).toFixed(2)} m` : ''}
                 </span>
               </div>
             )}
@@ -179,9 +202,9 @@ export default function AthleteTodayPage() {
             )}
             {spec.techMarks?.longJump && (
               <div className="flex items-center justify-between py-2.5">
-                <span className="font-bold text-ink">跳遠 18 步（{spec.techMarks.longJump.bracket}m）</span>
+                <span className="font-bold text-ink">跳遠 18 步</span>
                 <span className="font-mono font-bold text-track">
-                  全長 {Number(spec.techMarks.longJump.fullDistance).toFixed(2)}m · MARK {Number(spec.techMarks.longJump.markDistanceFromStart).toFixed(2)}m
+                  起跑 {Number(spec.techMarks.longJump.fullDistance).toFixed(2)} m　中間標記 {Number(spec.techMarks.longJump.markDistanceFromStart).toFixed(2)} m
                 </span>
               </div>
             )}
@@ -189,75 +212,37 @@ export default function AthleteTodayPage() {
         </section>
       )}
 
-      {/* 【卡 2】近期體能與負荷趨勢 */}
-      <AthleteTodayChartsRow fullPhysiology={fullPhysiology} ui={ui} thresholds={thresholds} />
-
-      {/* 【卡 3】精簡 3 格今日狀態 */}
-      <section className="field-sheet overflow-hidden">
-        <div className="grid grid-cols-3 divide-x divide-line text-center text-xs num-precision">
-          {statusItems.map((it) => (
-            <div key={it.id} className="p-3">
-              <div className="text-[0.6875rem] text-muted">{it.label}</div>
-              <div className="mt-1 font-scoreboard text-xl font-bold text-ink">{it.value}</div>
-              <div className="mt-0.5 truncate text-[0.625rem] text-muted">{it.sub}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {ui.allow_self_sync !== false && isBound && (
-        <div className="field-sheet flex items-center justify-between gap-2 px-4 py-2.5 text-xs">
-          <span className="flex items-center gap-1.5 font-bold text-ink">
-            <Watch className="h-4 w-4 text-track" />
-            {t('athlete.today.garminTitle')}
+      {/* 三個數字，點了看完整紀錄 */}
+      <Link to="/athlete/analytics" className="field-sheet grid grid-cols-3 divide-x divide-line text-center num-precision hover:bg-paper">
+        {statusItems.map((it) => (
+          <span key={it.id} className="min-w-0 px-2 py-3">
+            <span className="block text-xs text-muted">{it.label}</span>
+            <strong className={`mt-1 block text-ink ${/\d/.test(it.value) ? 'text-xl' : 'text-sm leading-7'}`}>{it.value}</strong>
+            <span className="mt-0.5 block text-xs leading-snug text-muted">{it.sub}</span>
           </span>
-          <button
-            type="button"
-            disabled={isSyncing || !currentAthlete.wearableSyncEnabled}
-            onClick={() => syncAthleteGarmin(currentAthlete.id)}
-            className="inline-flex h-8 items-center gap-1 rounded border border-line bg-surface px-3 font-bold text-ink hover:bg-subtle disabled:opacity-45"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            {isSyncing ? t('athlete.today.syncing') : t('athlete.today.syncNow')}
-          </button>
-        </div>
-      )}
+        ))}
+      </Link>
 
-      {/* 偶爾才用的設定放最下面：請假、PIN、推播、鞋款 */}
-      {!todayLeave && (
-        <div className="flex items-center justify-end">
-          <button
-            type="button"
-            onClick={() => navigate('/athlete/plan?tab=calendar&leave=1')}
-            className="inline-flex h-8 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-ink hover:border-track hover:text-track"
-          >
-            <CalendarOff className="h-3.5 w-3.5 text-track" />
-            我要請假（公假／病假／傷休）
+      <div className="grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
+        {!todayLeave && (
+          <button type="button" onClick={() => navigate('/athlete/plan?tab=calendar&leave=1')} className={ACTION}>
+            <CalendarOff className="h-4 w-4 text-track" />我要請假
           </button>
-        </div>
-      )}
+        )}
+        {ui.allow_self_sync !== false && isBound && currentAthlete.wearableSyncEnabled && (
+          <button type="button" disabled={isSyncing} onClick={() => syncAthleteGarmin(currentAthlete.id)} className={ACTION}>
+            <RefreshCw className={`h-4 w-4 text-track ${isSyncing ? 'animate-spin' : ''}`} />{isSyncing ? t('athlete.today.syncing') : t('athlete.today.syncNow')}
+          </button>
+        )}
+      </div>
 
       {!currentAthlete?.hasPin && !pinBannerDismissed && (
-        <div className="field-sheet flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
-          <span className="flex items-center gap-2 font-bold text-ink">
-            <KeyRound className="h-4 w-4 shrink-0 text-track" />
-            {t('athlete.today.pinBanner')}
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => setPinModalOpen(true)} className="h-7 rounded bg-track px-2.5 font-bold text-white">
-              {t('athlete.today.pinButton')}
-            </button>
-            <button type="button" onClick={() => setPinBannerDismissed(true)} aria-label="關閉" className="p-1 text-muted">
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
+        <div className="field-sheet flex items-center gap-2 py-1.5 pl-4 pr-1.5 text-sm">
+          <span className="min-w-0 flex-1 font-bold text-ink">{t('athlete.today.pinBanner')}</span>
+          <button type="button" onClick={() => setPinModalOpen(true)} className="h-11 shrink-0 rounded-xs border border-line bg-surface px-4 font-bold text-ink hover:border-ink">{t('athlete.today.pinButton')}</button>
+          <button type="button" onClick={dismissPin} aria-label="這週先不要提醒" className="flex h-11 w-9 shrink-0 items-center justify-center text-muted"><X className="h-4 w-4" /></button>
         </div>
       )}
-
-      <PushNotificationCard showToast={showToast} />
-
-      <AthleteGearCard athlete={currentAthlete} showToast={showToast} />
-
 
       {pinModalOpen && (
         <AthletePinModal

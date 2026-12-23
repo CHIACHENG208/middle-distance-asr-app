@@ -60,7 +60,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
   };
 
   if (groupedByDate.length === 0) {
-    return <div className="field-sheet p-6 text-center text-xs text-muted">目前尚無已指派選手之比賽時間軸。</div>;
+    return <div className="field-sheet p-6 text-center text-xs text-muted">還沒有人排項目。</div>;
   }
 
   return (
@@ -110,7 +110,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                   <button
                     type="button"
                     onClick={() => openEditor(item)}
-                    className="inline-flex h-8 items-center gap-1 rounded border border-line bg-surface px-3 font-bold text-ink hover:bg-subtle"
+                    className="inline-flex h-10 items-center gap-1 rounded border border-line bg-surface px-3 font-bold text-ink hover:bg-subtle"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     {canEditRace ? '編輯／看熱身表' : '檢視熱身表'}
@@ -123,7 +123,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
       ))}
 
       {editing && draft && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
           <div className="field-sheet w-full max-w-lg max-h-[90vh] overflow-y-auto bg-surface p-5 space-y-3.5">
             <div className="flex items-center justify-between border-b border-line pb-2.5">
               <div className="font-bold text-sm text-ink">
@@ -142,7 +142,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                   disabled={!canEditRace}
                   value={draft.custom_race_time}
                   onChange={(e) => setDraft({ ...draft, custom_race_time: e.target.value })}
-                  className="w-full h-8 rounded border border-line bg-surface px-2 font-mono text-ink"
+                  className="w-full h-10 rounded border border-line bg-surface px-2 font-mono text-ink"
                 />
               </label>
               <label className="space-y-1">
@@ -152,7 +152,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                   disabled={!canEditRace}
                   value={draft.custom_checkin_time}
                   onChange={(e) => setDraft({ ...draft, custom_checkin_time: e.target.value })}
-                  className="w-full h-8 rounded border border-line bg-surface px-2 font-mono text-ink"
+                  className="w-full h-10 rounded border border-line bg-surface px-2 font-mono text-ink"
                 />
               </label>
               <label className="space-y-1">
@@ -161,7 +161,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                   disabled={!canEditRace}
                   value={draft.status}
                   onChange={(e) => setDraft({ ...draft, status: e.target.value })}
-                  className="w-full h-8 rounded border border-line bg-surface px-2 text-ink"
+                  className="w-full h-10 rounded border border-line bg-surface px-2 text-ink"
                 >
                   {PLAN_STATUS_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                 </select>
@@ -192,13 +192,13 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                         warmup_items: [...draft.warmup_items, { id: `w-${Date.now()}`, time: '', text: '', done: false }],
                       })
                     }
-                    className="inline-flex h-7 items-center gap-1 rounded border border-line bg-paper px-2 font-bold text-ink"
+                    className="inline-flex h-10 items-center gap-1 rounded border border-line bg-paper px-2 font-bold text-ink"
                   >
                     <Plus className="h-3 w-3" />新增步驟
                   </button>
                 )}
               </div>
-              {draft.warmup_items.length === 0 && <div className="text-muted">選手尚未建立個人熱身步驟</div>}
+              {draft.warmup_items.length === 0 && <div className="text-muted">這位還沒有熱身步驟</div>}
               {draft.warmup_items.map((w, idx) => (
                 <div key={w.id || idx} className="flex items-center gap-1.5">
                   <input
@@ -210,7 +210,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                       next[idx] = { ...w, time: e.target.value };
                       setDraft({ ...draft, warmup_items: next });
                     }}
-                    className="w-28 h-8 rounded border border-line bg-surface px-2 font-mono text-ink"
+                    className="w-28 h-10 rounded border border-line bg-surface px-2 font-mono text-ink"
                   />
                   <input
                     type="text"
@@ -222,7 +222,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                       setDraft({ ...draft, warmup_items: next });
                     }}
                     placeholder="熱身內容"
-                    className="flex-1 h-8 rounded border border-line bg-surface px-2 text-ink"
+                    className="flex-1 h-10 rounded border border-line bg-surface px-2 text-ink"
                   />
                   {canEditRace && (
                     <button
@@ -244,7 +244,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
             )}
 
             <div className="flex justify-end gap-2 border-t border-line pt-3">
-              <button type="button" onClick={() => setEditing(null)} className="h-8 rounded border border-line bg-surface px-3 font-bold text-ink">
+              <button type="button" onClick={() => setEditing(null)} className="h-10 rounded border border-line bg-surface px-3 font-bold text-ink">
                 關閉
               </button>
               {canEditRace && (
@@ -252,7 +252,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                   type="button"
                   disabled={saving}
                   onClick={handleSave}
-                  className="inline-flex h-8 items-center gap-1 rounded bg-track px-4 font-bold text-white hover:bg-track-dark disabled:opacity-50"
+                  className="inline-flex h-10 items-center gap-1 rounded bg-track px-4 font-bold text-white hover:bg-track-dark disabled:opacity-50"
                 >
                   <Check className="h-3.5 w-3.5" />
                   {saving ? '儲存中…' : '儲存並同步選手'}

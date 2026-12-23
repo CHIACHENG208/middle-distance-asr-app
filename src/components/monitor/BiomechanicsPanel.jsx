@@ -1,137 +1,30 @@
-import NumberInput from '../common/NumberInput';
-import React from 'react';
 import { formatSecForInput, parseTimeToSec } from '../../engine/physiology';
+import NumberInput from '../common/NumberInput';
 
-const STATUS_PILL = {
-  green: 'bg-turf-tint text-turf border-turf/35',
-  amber: 'bg-sand-tint text-sand border-sand/35',
-  red: 'bg-track-tint text-track border-track/35',
-};
+const TONE = { red: 'text-track', amber: 'text-sand', green: 'text-turf' };
+const field = 'h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm font-bold tabular-nums text-ink outline-none focus:border-track';
+const FIELDS = [['cadenceSpm', '步頻（步／分）', 1], ['gctMs', '觸地時間（毫秒）', 1], ['voCm', '上下起伏（公分）', 0.1], ['gctBalanceLeftPct', '左腳觸地（%）', 0.1], ['powerW', '跑步功率（瓦）', 1]];
 
+/** 手錶的跑姿數據。沒有量的就空著，不顯示算出來的假數字 */
 export default function BiomechanicsPanel({ analytics, onUpdateField }) {
-  const { biomechanics } = analytics;
-  const bio = analytics.athlete.biomechanics;
-
+  const { biomechanics: b, athlete } = analytics;
+  const bio = athlete.biomechanics;
+  const set = (key, value) => onUpdateField({ biomechanics: { ...bio, [key]: value } });
+  const out = [
+    bio.paceSecPerKm > 0 && bio.cadenceSpm > 0 && ['步幅', `${b.strideM} 公尺`, ''],
+    bio.voCm > 0 && bio.cadenceSpm > 0 && bio.paceSecPerKm > 0 && ['起伏佔步幅', `${b.vrPct}%`, b.vrLabel, b.vrStatus],
+    b.kLegKnM && ['腿部剛性', `${b.kLegKnM} kN/m`, '跑起來腿有多「硬」，越高越有彈性'],
+    bio.gctMs > 0 && bio.gctBalanceLeftPct > 0 && ['左右觸地', `${b.gctBalanceLeftPct}／${b.gctBalanceRightPct}`, b.gctBalStatus === 'green' ? '左右差不多' : '左右差比較多', b.gctBalStatus],
+    bio.powerW > 0 && ['每公斤功率', `${b.wPerKg} 瓦`, b.pctCp ? `臨界功率的 ${b.pctCp}%` : ''],
+  ].filter(Boolean);
   return (
-    <section className="field-sheet p-4 sm:p-5 space-y-4">
-      <div>
-        <h3 className="font-editorial-title text-base font-bold text-ink">
-          跑姿數據
-        </h3>
-        <p className="text-xs text-muted font-mono">
-          身高 {analytics.athlete.heightCm} cm｜體重 {analytics.athlete.weightKg} kg｜臨界功率{' '}
-          {analytics.athlete.cpWatts} W
-        </p>
+    <section className="space-y-3">
+      <h3 className="text-sm font-bold text-ink">跑姿</h3>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <label className="block space-y-1"><span className="text-xs text-muted">每公里配速</span><input key={bio.paceSecPerKm} defaultValue={bio.paceSecPerKm > 0 ? formatSecForInput(bio.paceSecPerKm, 0) : ''} placeholder="例：4:30" onBlur={(e) => { const sec = parseTimeToSec(e.target.value); if (sec > 60 && sec !== bio.paceSecPerKm) set('paceSecPerKm', sec); }} className={field} /></label>
+        {FIELDS.map(([key, label, step]) => <label key={key} className="block space-y-1"><span className="text-xs text-muted">{label}</span><NumberInput step={step} value={bio[key] || ''} onChange={(e) => set(key, e.target.value === '' ? null : Number(e.target.value))} className={field} /></label>)}
       </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-xs">
-        <div>
-          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">測試配速 (mm:ss)</label>
-          <input
-            key={bio.paceSecPerKm}
-            type="text"
-            defaultValue={formatSecForInput(bio.paceSecPerKm, 0)}
-            onBlur={(e) => {
-              const sec = parseTimeToSec(e.target.value);
-              if (sec > 60) onUpdateField({ biomechanics: { ...bio, paceSecPerKm: sec } });
-            }}
-            className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
-          />
-        </div>
-        <div>
-          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">步頻 (spm)</label>
-          <NumberInput
-            value={bio.cadenceSpm ?? ''}
-            placeholder="未測"
-            onChange={(e) => {
-              const raw = e.target.value;
-              onUpdateField({ biomechanics: { ...bio, cadenceSpm: raw === '' ? null : Number(raw) } });
-            }}
-            className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
-          />
-        </div>
-        <div>
-          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">觸地 GCT (ms)</label>
-          <NumberInput
-            value={bio.gctMs ?? ''}
-            placeholder="未測"
-            onChange={(e) => {
-              const raw = e.target.value;
-              onUpdateField({ biomechanics: { ...bio, gctMs: raw === '' ? null : Number(raw) } });
-            }}
-            className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
-          />
-        </div>
-        <div>
-          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">左腳觸地 (%)</label>
-          <NumberInput
-            step="0.1"
-            value={bio.gctBalanceLeftPct ?? ''}
-            placeholder="未測"
-            onChange={(e) => {
-              const raw = e.target.value;
-              onUpdateField({ biomechanics: { ...bio, gctBalanceLeftPct: raw === '' ? null : Number(raw) } });
-            }}
-            className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
-          />
-        </div>
-        <div>
-          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">垂直振幅 VO (cm)</label>
-          <NumberInput
-            step="0.1"
-            value={bio.voCm ?? ''}
-            placeholder="未測"
-            onChange={(e) => {
-              const raw = e.target.value;
-              onUpdateField({ biomechanics: { ...bio, voCm: raw === '' ? null : Number(raw) } });
-            }}
-            className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
-          />
-        </div>
-        <div>
-          <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">跑步功率 (W)</label>
-          <NumberInput
-            value={bio.powerW ?? ''}
-            placeholder="未測"
-            onChange={(e) => {
-              const raw = e.target.value;
-              onUpdateField({ biomechanics: { ...bio, powerW: raw === '' ? null : Number(raw) } });
-            }}
-            className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums outline-none focus:border-track"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
-        <div className="p-3 rounded-xs bg-paper border border-line">
-          <div className="text-[0.6875rem] text-muted font-bold">自動換算步幅 Stride</div>
-          <div className="font-scoreboard text-xl font-extrabold text-ink">{biomechanics.strideM} m</div>
-          <div className="font-mono text-[0.6875rem] text-muted">步頻 {biomechanics.cadenceSpm} spm</div>
-        </div>
-        <div className={`p-3 rounded-xs border ${STATUS_PILL[biomechanics.vrStatus]}`}>
-          <div className="text-[0.6875rem] font-bold">VR % 垂直步幅比</div>
-          <div className="font-scoreboard text-xl font-extrabold">{biomechanics.vrPct}%</div>
-          <div className="text-[0.6875rem] font-semibold">{biomechanics.vrLabel}</div>
-        </div>
-        <div className="p-3 rounded-xs bg-ink text-white border border-ink">
-          <div className="text-[0.6875rem] font-bold text-white/75">LSS / k_leg 下肢剛度</div>
-          <div className="font-scoreboard text-xl font-extrabold text-split">
-            {biomechanics.kLegKnM ? `${biomechanics.kLegKnM} kN/m` : '--'}
-          </div>
-          <div className="font-mono text-[0.6875rem] text-white/75">
-            峰值力 {biomechanics.fMaxN ?? '--'} N｜滯空 {biomechanics.tfMs} ms
-          </div>
-        </div>
-        <div className={`p-3 rounded-xs border ${STATUS_PILL[biomechanics.gctBalStatus]}`}>
-          <div className="text-[0.6875rem] font-bold">觸地平衡 & 相對功率</div>
-          <div className="font-mono text-sm font-extrabold">
-            {biomechanics.gctBalanceLeftPct}% / {biomechanics.gctBalanceRightPct}%
-          </div>
-          <div className="font-mono text-[0.6875rem] font-semibold">
-            {biomechanics.wPerKg} W/kg{biomechanics.pctCp ? ` (${biomechanics.pctCp}% CP)` : ''}
-          </div>
-        </div>
-      </div>
+      {out.length > 0 && <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">{out.map(([label, value, sub, tone]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className={`text-lg font-bold tabular-nums ${TONE[tone] || 'text-ink'}`}>{value}</dd>{sub && <dd className="text-xs text-muted">{sub}</dd>}</div>)}</dl>}
     </section>
   );
 }

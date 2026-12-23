@@ -12,21 +12,21 @@ export const REDFLAG_CHECKS = [
 ];
 
 export const PVL_PRESETS = [
-  { id: 'low', label: '低衝擊原地跳 / 跳繩', wf: 1.0, defaultContacts: 20 },
-  { id: 'med', label: '跨步跳 / 欄架連跳', wf: 2.0, defaultContacts: 10 },
-  { id: 'dj', label: '下落跳 DJ / 單腳增強跳', wf: 3.0, defaultContacts: 6 },
-  { id: 'tj', label: '全程三級跳 (3觸地×4=12WU)', wf: 4.0, defaultContacts: 3 },
+  { id: 'low', label: '原地小跳、跳繩', wf: 1.0, defaultContacts: 20 },
+  { id: 'med', label: '跨步跳、連續跳欄架', wf: 2.0, defaultContacts: 10 },
+  { id: 'dj', label: '下落跳、單腳跳', wf: 3.0, defaultContacts: 6 },
+  { id: 'tj', label: '全程三級跳', wf: 4.0, defaultContacts: 3 },
 ];
 
 export const SPRINT_FIELDS = [
-  { key: 'd60_79', label: '60–79% 節奏 (m)' },
-  { key: 'd80_89', label: '80–89% 次極速 (m)' },
-  { key: 'd90_94', label: '90–94% 速耐 (m)' },
-  { key: 'd95Plus', label: '≥95% 極速 (m)' },
+  { key: 'd60_79', label: '六到八成（m）' },
+  { key: 'd80_89', label: '八到九成（m）' },
+  { key: 'd90_94', label: '九成以上（m）' },
+  { key: 'd95Plus', label: '全速（m）' },
 ];
 
 export const FIELD_CLASS =
-  'w-full h-11 px-3 rounded-xs border-2 border-ink/80 bg-surface text-base font-mono font-bold text-ink num-precision';
+  'w-full h-11 px-3 rounded-xs border border-line bg-surface text-base font-bold text-ink num-precision';
 
 export function cr10Tone(value) {
   if (value >= 8) return 'border-track bg-track text-white';

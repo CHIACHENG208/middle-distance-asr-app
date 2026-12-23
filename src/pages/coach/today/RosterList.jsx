@@ -12,43 +12,46 @@ const DOT = {
 };
 const DOT_LABEL = { done: '有練習紀錄', leave: '請假', today: '今天還沒紀錄', none: '沒有紀錄' };
 
-// 全隊名單：一人一列。左邊是誰，中間是近 7 天練了沒（圓點），右邊是今天的建議與回報。
-// 詳細指標（負荷曲線、HRV、手錶）在選手個人頁，不擠在這裡
-export default function RosterList({ rows, thresholds, onOpenAthlete, onQuickCheckin }) {
+const COLS = 'lg:grid-cols-[minmax(7rem,0.9fr)_minmax(12rem,1.8fr)_8.5rem_minmax(9rem,1.1fr)_minmax(8rem,0.9fr)_6.5rem_1rem]';
+// 右邊側欄打開時畫面變窄，只留是誰、今天的課、身體
+const NARROW = 'lg:grid-cols-[minmax(7rem,0.8fr)_minmax(9rem,1.5fr)_minmax(8rem,1fr)]';
+
+// 全隊名單：一人一列。是誰、今天練什麼、近 7 天練了沒、今天的身體狀況。點一下開右邊的課表。
+// 負荷曲線、HRV、手錶在選手個人頁，不擠在這裡
+export default function RosterList({ rows, thresholds, activeId = null, onOpenAthlete, onQuickCheckin }) {
   if (rows.length === 0) {
     return <p className="px-4 py-10 text-center text-sm text-muted">沒有符合篩選條件的選手</p>;
   }
   return (
     <ul className="divide-y divide-line">
-      <li className="hidden grid-cols-[minmax(9rem,1.2fr)_8.5rem_minmax(10rem,1.4fr)_minmax(8rem,1fr)_7rem_1.5rem] items-center gap-4 px-4 py-2 text-[0.75rem] text-muted lg:grid">
+      <li className={`hidden items-center gap-4 px-4 py-2 text-[0.75rem] text-muted lg:grid ${activeId ? NARROW : COLS}`}>
         <span>選手</span>
-        <span>近 7 天</span>
-        <span>今日建議</span>
-        <span>狀態分（試行，不影響課表）</span>
-        <span>本週負荷</span>
-        <span />
+        <span>今天的課</span>
+        {!activeId && <span>近 7 天</span>}
+        <span>身體</span>
+        {!activeId && <><span title="還在試行，不會改到課表">狀態分（試行）</span><span>本週</span><span /></>}
       </li>
       {rows.map((row) => (
-        <RosterRow key={row.athlete.id} row={row} thresholds={thresholds} onOpenAthlete={onOpenAthlete} onQuickCheckin={onQuickCheckin} />
+        <RosterRow key={row.athlete.id} row={row} narrow={Boolean(activeId)} active={activeId === row.athlete.id} thresholds={thresholds} onOpenAthlete={onOpenAthlete} onQuickCheckin={onQuickCheckin} />
       ))}
     </ul>
   );
 }
 
-const RosterRow = memo(function RosterRow({ row, thresholds, onOpenAthlete, onQuickCheckin }) {
+const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onOpenAthlete, onQuickCheckin }) {
   const { athlete, phys, compliance, checkedIn } = row;
   const reported = checkedIn || row.preChecked;
   return (
     <li
-      className={`group grid cursor-pointer grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-subtle/60 lg:grid-cols-[minmax(9rem,1.2fr)_8.5rem_minmax(10rem,1.4fr)_minmax(8rem,1fr)_7rem_1.5rem] lg:gap-4 ${
-        row.attention ? 'bg-track-tint/30' : ''
+      className={`group grid cursor-pointer grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-subtle/60 lg:gap-4 ${narrow ? NARROW : COLS} ${
+        active ? 'bg-subtle' : row.attention ? 'bg-track-tint/30' : ''
       }`}
       onClick={() => onOpenAthlete(athlete.id)}
     >
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           {row.attention && <span className="h-2 w-2 shrink-0 rounded-full bg-track" aria-label="需要留意" />}
-          <span className="truncate text-[0.9375rem] font-bold text-ink">{athlete.name}</span>
+          <button type="button" aria-pressed={active} className="-my-1.5 truncate py-1.5 text-left text-[0.9375rem] font-bold text-ink">{athlete.name}</button>
         </div>
         <div className="text-[0.75rem] text-muted">
           {[athlete.mainEvent, athlete.grade].filter(Boolean).join(' · ')}
@@ -56,22 +59,24 @@ const RosterRow = memo(function RosterRow({ row, thresholds, onOpenAthlete, onQu
         </div>
       </div>
 
-      <RecentDots days={row.recentDays} />
+      <p className={`order-3 col-span-2 line-clamp-2 min-w-0 text-sm lg:order-none lg:col-span-1 ${row.todayPlan ? 'text-ink' : 'text-muted'}`}>{row.todayPlan || (row.hasSheet ? '今天沒課' : '還沒排課表')}</p>
 
-      <div className="col-span-2 min-w-0 lg:col-span-1">
+      <div className={narrow ? 'lg:hidden' : ''}><RecentDots days={row.recentDays} /></div>
+
+      <div className="order-4 col-span-2 min-w-0 lg:order-none lg:col-span-1">
         {row.leaveInfo ? (
           <span className="text-sm font-bold text-sand">請假 · {row.leaveInfo.label}</span>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
-            <DailyActionChip action={phys.dailyAction} compact fallbackScore={phys.readinessEval.scoreText ?? phys.readinessEval.readinessScore} />
+            {phys.dailyAction?.action !== 'checkin' && <DailyActionChip action={phys.dailyAction} compact fallbackScore={phys.readinessEval.scoreText ?? phys.readinessEval.readinessScore} />}
             {reported ? (
               <span className="inline-flex items-center gap-1 text-[0.75rem] font-bold text-turf">
                 <Check className="h-3.5 w-3.5" />
                 已回報
               </span>
             ) : (
-              <span className="inline-flex items-center gap-2 text-[0.75rem] text-muted">
-                未回報
+              <span className="inline-flex items-center gap-2 text-sm text-muted">
+                沒回報
                 {onQuickCheckin && (
                   <button
                     type="button"
@@ -79,7 +84,8 @@ const RosterRow = memo(function RosterRow({ row, thresholds, onOpenAthlete, onQu
                       e.stopPropagation();
                       onQuickCheckin(athlete);
                     }}
-                    className="rounded-full border border-line bg-surface px-2.5 py-0.5 font-bold text-track hover:border-track"
+                    aria-label={`幫${athlete.name}填回報`}
+                    className="h-9 rounded-xs border border-line bg-surface px-3 font-bold text-ink hover:border-ink"
                   >
                     代填
                   </button>
@@ -91,18 +97,18 @@ const RosterRow = memo(function RosterRow({ row, thresholds, onOpenAthlete, onQu
         {row.reason && <div className="mt-1 text-[0.75rem] text-track">{row.reason}</div>}
       </div>
 
-      <div className="hidden lg:block" onClick={(e) => e.stopPropagation()}>
-        <TrialScore {...row.trial} />
+      <div className={narrow ? 'hidden' : 'hidden lg:block'} onClick={(e) => e.stopPropagation()}>
+        {row.trial.result?.score != null || ['STOP', 'BONE', 'PAIN'].includes(row.trial.result?.band) ? <TrialScore {...row.trial} /> : <span className="text-muted" title={row.trial.missing || undefined}>—</span>}
       </div>
 
-      <div className="hidden text-[0.8125rem] lg:block">
+      <div className={narrow ? 'hidden' : 'hidden text-[0.8125rem] lg:block'}>
         <div className="font-bold text-ink tabular-nums">
-          {compliance.hasPlan && compliance.compliancePct !== null ? `完成 ${compliance.compliancePct}%` : <span className="font-normal text-muted">未排課表</span>}
+          {compliance.hasPlan && compliance.compliancePct !== null ? `完成 ${compliance.compliancePct}%` : <span className="font-normal text-muted">—</span>}
         </div>
         <div className={`text-[0.75rem] ${loadTone(phys.pmc, thresholds)}`}>{loadLabel(phys.pmc)}</div>
       </div>
 
-      <ChevronRight className="hidden h-4 w-4 text-muted/60 group-hover:text-ink lg:block" />
+      {!narrow && <ChevronRight className="hidden h-4 w-4 text-muted/60 group-hover:text-ink lg:block" />}
     </li>
   );
 });
@@ -124,8 +130,8 @@ function RecentDots({ days = [] }) {
 }
 
 function loadLabel(pmc) {
-  if (pmc.buildingPhase) return '負荷建立期';
-  if (pmc.loadUnreadable) return '強度資料不足';
+  if (pmc.buildingPhase) return '紀錄還不夠';
+  if (pmc.loadUnreadable) return '沒填吃力程度';
   return `負荷變化 ${pmc.acwr.toFixed(2)}`;
 }
 

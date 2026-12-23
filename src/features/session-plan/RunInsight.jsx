@@ -46,7 +46,7 @@ export default function RunInsight({ insight, block, onUseSuggestion }) {
         <div>段間休息短或只是慢跑，連起來看約為全力的 {Math.round(insight.boutRel * 100)}%</div>
       )}
       {short && <div>休息和運動時間差不多，短間歇能累積高攝氧量的時間</div>}
-      {small && <div>量少又沒接近全力，當作喚醒或點綴，不必等 48 小時</div>}
+      {small && <div>量少又沒接近全力，不必等 48 小時</div>}
       {adjusted && (
         <div className="text-sand">
           只看強度是{adjusted.label}，依你設定的休息改判為{insight.label}。要練{adjusted.label}，建議休 {formatRest(adjusted.restSec)}。
@@ -58,7 +58,7 @@ export default function RunInsight({ insight, block, onUseSuggestion }) {
       )}
       {insight.restSec > 0 && !insight.continuous && (
         <div>
-          {multi ? '快段之間建議休 ' : '建議趟休 '}<strong>{formatRest(insight.restSec)}</strong>{!short && `（文獻 ${formatRest(rule.rest[0])}–${formatRest(rule.rest[1])}）`}
+          {multi ? '快段之間建議休 ' : '建議趟休 '}<strong>{formatRest(insight.restSec)}</strong>{!short && insight.restSec >= rule.rest[0] && insight.restSec <= rule.rest[1] && `（文獻 ${formatRest(rule.rest[0])}–${formatRest(rule.rest[1])}）`}
           {insight.setRestSec > 0 && <>、組休 <strong>{formatRest(insight.setRestSec)}</strong></>}
           {insight.restRange && insight.restRange.max - insight.restRange.min >= 30 && (
             <span className="block text-muted">

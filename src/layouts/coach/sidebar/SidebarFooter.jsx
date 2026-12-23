@@ -21,7 +21,7 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
               onNavigate?.();
               setTrashDrawerOpen(true);
             }}
-            title="開啟垃圾桶（軟刪除 30 天還原）"
+            title="垃圾桶，30 天內可以救回來"
             className={`w-full h-8 ${
               collapsedView ? 'px-0 justify-center' : 'px-2.5 justify-between'
             } rounded-xs bg-surface hover:bg-subtle border border-line text-[0.6875rem] font-bold text-ink/80 flex items-center gap-1.5 transition`}
@@ -61,9 +61,9 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
                 type="button"
                 onClick={handleInstallClick}
                 className="h-8 rounded-xs bg-surface hover:bg-subtle text-ink/80 flex items-center justify-center font-mono text-[0.6875rem] font-bold"
-                title="安裝離線捷徑"
+                title="把系統加到桌面"
               >
-                PWA
+                安裝
               </button>
             )}
             <button
@@ -73,7 +73,8 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
                 navigate('/login');
               }}
               className="h-8 rounded-xs bg-surface hover:bg-track text-ink/80 hover:text-white flex items-center justify-center"
-              title="切換身分 / 登出"
+              title="登出"
+              aria-label="登出"
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>

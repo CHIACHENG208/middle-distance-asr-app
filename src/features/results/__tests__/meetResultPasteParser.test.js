@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRESET_TAIPEI_MEET_RESULTS_TEXT } from '../../../data/presetMeetResults';
+import { PRESET_TAIPEI_MEET_RESULTS_TEXT } from './presetMeetResults';
 import {
   matchParsedResultsToAthletes,
   normalizeMeetEventName,

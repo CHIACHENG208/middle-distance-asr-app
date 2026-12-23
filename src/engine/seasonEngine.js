@@ -409,7 +409,7 @@ export function computeRaceDayTimeline({
       offsetMin: -(callLead + 50),
       clock: formatMinutesToClock(gunMinutes - (callLead + 50)),
       tag: `T-${callLead + 50}m`,
-      title: '進場喚醒與滾筒動態伸展',
+      title: '進場、滾筒和動態伸展',
       detail: '確認號碼布四角別妥、釘鞋釘長合規、補充小口電解質水並活動髖踝關節。',
       critical: false,
     },
@@ -698,7 +698,7 @@ export function evaluateAthleteResults(results = [], athlete = null, seasonYear 
         bestByEvent[evt] = {
           id: `static-pb-${athlete.id}-${evt}`,
           athleteId: athlete.id,
-          meetName: pb.date ? `檔案紀錄 (${pb.date})` : '選手檔案 PB',
+          meetName: '選手資料裡填的',
           meetDate: pb.date || '',
           event: evt,
           markRaw: pb.mark,

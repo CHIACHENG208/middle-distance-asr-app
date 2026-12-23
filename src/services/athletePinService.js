@@ -169,7 +169,7 @@ export async function setAthletePinRpc(athleteId, newPin, oldPin = null) {
     throw new Error('PIN 碼須為 4 至 6 位純數字');
   }
   if (!supabase || !isUuid(athleteId)) {
-    throw new Error('需連線雲端資料庫後始可設定專屬 PIN');
+    throw new Error('要有網路才能設 PIN');
   }
   const { data, error } = await supabase.rpc('set_athlete_pin', {
     p_athlete_id: athleteId,
@@ -178,7 +178,7 @@ export async function setAthletePinRpc(athleteId, newPin, oldPin = null) {
   });
   if (error) {
     if (isSchemaMissingError(error)) {
-      throw new Error('若需更換個人 PIN 碼，請先請教練於後台清除舊 PIN 後再於登入頁重新設定');
+      throw new Error('要換 PIN，先請教練清掉舊的，再到登入頁重新設');
     }
     throw error;
   }

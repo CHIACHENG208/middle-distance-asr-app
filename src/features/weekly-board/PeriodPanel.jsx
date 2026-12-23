@@ -56,7 +56,7 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
   };
   const meet = season.meet;
   const why = customBlock
-    ? `自訂週期：${customBlock.label}（${customBlock.progressText}）`
+    ? `自己排的：${customBlock.label}（${customBlock.progressText}）`
     : !meet
       ? '還沒填比賽，先沿用上週的階段。'
       : season.afterMeet
@@ -85,48 +85,48 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
         <div className="min-w-0">
           <div className="font-bold text-ink">
             {customBlock
-              ? `自訂週期：${customBlock.label} · ${customBlock.progressText}`
+              ? `自己排的：${customBlock.label} · ${customBlock.progressText}`
               : settings.phaseMode === 'custom'
-                ? '自訂週期模式（本週尚未涵蓋區塊）'
-                : '目前採目標賽事自動推導'}
+                ? '自己排的階段沒有包含這一週'
+                : '照比賽日期自動排'}
           </div>
           <div className="text-[0.6875rem] text-muted">
             {customBlock
-              ? `節奏 ${customBlock.wavePattern} · 建議訓練量 ${Math.round(customBlock.waveMultiplier * 100)}%`
-              : '若已進行數週或有兩場重點比賽，可自行設定年度週期'}
+              ? `這週練平常的 ${Math.round(customBlock.waveMultiplier * 100)}%`
+              : '已經練了幾週，或有兩場大比賽，可以自己排'}
           </div>
         </div>
         <button
           type="button"
           onClick={() => setBlocksModalOpen(true)}
-          className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-xs border border-ink bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xs border border-ink bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
         >
           <Layers className="h-3.5 w-3.5 text-track" />
-          管理年度週期
+          自己排
         </button>
       </div>
 
       {periodDivergence?.hasDivergence && (
         <div className="rounded-xs border border-track/45 bg-track-tint px-3 py-2 leading-relaxed text-ink">
-          <strong className="text-track">勾選選手的個人目標賽事／週期不同：</strong>
+          <strong className="text-track">勾選的人要比的比賽不一樣：</strong>
           {periodDivergence.groups
             .map((g) => `${g.label}（${g.names.slice(0, 3).join('、')}${g.names.length > 3 ? ` 等${g.names.length}人` : ''}）`)
             .join('；')}
-          ，建議分開排課，讓各自的減量時間對準自己的比賽。
+          。分開排，減量的時間才對得上。
         </div>
       )}
 
       {weekMeets?.secondaryBMeets?.length > 0 && (
         <div className="rounded-xs border border-sand/50 bg-sand-tint px-3 py-2 leading-relaxed text-ink">
-          <strong className="text-sand">B 級賽微週期避峰：</strong>
-          本週含 {weekMeets.secondaryBMeets.map((m) => `${m.name} (${m.dateIso.slice(5)})`).join('、')}，排課自動避開賽前 48–72 小時高強度與最大肌力課。
+          <strong className="text-sand">這週有 B 級比賽：</strong>
+          {weekMeets.secondaryBMeets.map((m) => `${m.name} (${m.dateIso.slice(5)})`).join('、')}。前 2–3 天不排高強度和最重的重訓。
         </div>
       )}
 
       {stopPractice?.events?.length > 0 && (
         <div className="rounded-xs border border-line bg-subtle px-3 py-2 leading-relaxed text-ink">
-          <strong>行事曆停練日連動：</strong>
-          已自動排除 {stopPractice.events.map((e) => e.title || '停練日').join('、')} 之訓練時段。
+          <strong>這週有停練：</strong>
+          {stopPractice.events.map((e) => e.title || '停練日').join('、')}，那幾個時段不排課。
         </div>
       )}
 
@@ -172,7 +172,7 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
             </>
           )}
           {same(weights, saved) && !same(saved, defaultWeights(profile, phase)) && <span className="self-center text-muted">使用你存的比重</span>}
-          <button type="button" onClick={() => setTableOpen(true)} className="min-h-10 rounded-xs border border-line bg-surface px-3 font-bold text-ink">編輯各項目比重表</button>
+          <button type="button" onClick={() => setTableOpen(true)} className="min-h-10 rounded-xs border border-line bg-surface px-3 font-bold text-ink">看各項目的比重表</button>
         </div>
       </Fold>
 
@@ -211,7 +211,7 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
           onClose={() => setBlocksModalOpen(false)}
           onSave={(patch) => {
             setPeriod({ phase: undefined, weekInPhase: undefined });
-            save(patch, patch.phaseMode === 'custom' ? '已啟用自訂年度週期區塊' : '已切換為目標賽事自動推導');
+            save(patch, patch.phaseMode === 'custom' ? '改用你自己排的階段' : '改成照比賽日期自動排');
             setBlocksModalOpen(false);
           }}
         />

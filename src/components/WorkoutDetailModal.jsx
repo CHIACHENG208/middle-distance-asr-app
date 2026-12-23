@@ -16,6 +16,7 @@ import { GOAL_OPTIONS } from '../data/defaultWorkouts';
 import { fmtSpeedWithUnit } from '../engine/core/baselineStatus';
 import { copyTextToClipboard, formatWorkoutForLine } from '../utils/clipboardFormatter';
 import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
+import { useTrackLength } from '../features/workouts/useTrackLength';
 import { formatV2WorkoutForLine } from '../features/workouts/workoutFormatter';
 import GroupPrescriptionMatrixView from '../features/workouts/components/GroupPrescriptionMatrixView';
 import V2BlockCardList from '../features/workouts/components/V2BlockCardList';
@@ -32,6 +33,7 @@ export default function WorkoutDetailModal({
 }) {
   const [copied, setCopied] = useState(false);
   const [viewTab, setViewTab] = useState('single'); // 'single' | 'matrix'
+  const trackM = useTrackLength();
   const team = !prescription?.athlete?.id; // 從全部課表點進來，沒有指定選手
 
   if (!prescription) return null;
@@ -54,7 +56,7 @@ export default function WorkoutDetailModal({
     const text =
       team || workout.schemaVersion === 2
         ? formatV2WorkoutForLine(normalizeWorkoutToV2(workout), athlete, {
-            fatigued: readiness === 'fatigued',
+            fatigued: readiness === 'fatigued', trackM,
           })
         : formatWorkoutForLine(prescription);
     await copyTextToClipboard(text);
@@ -63,7 +65,7 @@ export default function WorkoutDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
       <div className="w-full max-w-2xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] flex flex-col field-sheet overflow-hidden">
         <div className="track-lane-bar shrink-0" />
         {/* Header */}
@@ -184,7 +186,7 @@ export default function WorkoutDetailModal({
             </div>
             {workout.lactateRef && (
               <div className="text-xs text-muted pt-0.5">
-                {workout.sourceRef?.url ? <a href={workout.sourceRef.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{workout.lactateRef}</a> : <>強度指標參考：{workout.lactateRef}</>}
+                {workout.sourceRef?.url ? <a href={workout.sourceRef.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{workout.lactateRef}</a> : workout.sourceRef ? workout.lactateRef : <>強度指標參考：{workout.lactateRef}</>}
               </div>
             )}
           </div>

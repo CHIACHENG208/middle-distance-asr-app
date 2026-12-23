@@ -11,39 +11,30 @@ export default function CopyAndLegalTab() {
 
   return (
     <div className="space-y-5">
-      {canEdit ? (
-        <>
-          <Link
-            to="/coach/athlete-copy"
-            className="field-sheet flex items-center justify-between gap-2 p-4 text-sm font-bold text-ink hover:bg-subtle"
-          >
-            <span>選手端文字（各頁標題、按鈕、說明）</span>
-            <ExternalLink className="h-4 w-4 text-track" />
-          </Link>
-          <SiteCopyEditorPanel keyPrefix="coach." title="教練端文字" />
-        </>
-      ) : (
-        <div className="field-sheet p-5 text-xs text-muted">只有總管可以修改介面文字。</div>
-      )}
-
-      <section className="field-sheet space-y-2.5 p-5 text-xs">
+      <section className="field-sheet space-y-2.5 p-5 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-bold text-ink">
             <FileText className="h-4 w-4 text-track" />
-            <span>家長同意書與個資告知條款（版本 {LEGAL_POLICY_VERSION}）</span>
+            <span>家長同意書（{LEGAL_POLICY_VERSION} 版）</span>
           </div>
           <Link
             to="/legal"
-            className="inline-flex h-8 items-center gap-1 rounded border border-line bg-surface px-3 font-bold text-ink hover:bg-subtle"
+            className="inline-flex h-11 items-center gap-1 rounded-xs border border-line bg-surface px-3 font-bold text-ink hover:bg-subtle"
           >
-            開啟列印範本
+            打開來印
             <ExternalLink className="h-3.5 w-3.5 text-track" />
           </Link>
         </div>
         <p className="leading-relaxed text-muted">
-          法規文字固定，不會被上面的文字設定改到。個別學生的同意書登錄與撤回請由該生「選手工具 → 同意書與個資管理」操作。
+          同意書的內容不能在這裡改。要登記或撤回某位學生的同意書，到他的個人頁右上角的選單。
         </p>
       </section>
+
+      {canEdit ? (
+        <SiteCopyEditorPanel keyPrefix="coach." title="教練端的字" />
+      ) : (
+        <div className="field-sheet p-5 text-xs text-muted">只有總管可以改畫面上的字。</div>
+      )}
     </div>
   );
 }

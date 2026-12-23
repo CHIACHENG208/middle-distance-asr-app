@@ -9,12 +9,12 @@ describe('todayViewModel', () => {
   it('3 天內賽事命中', () => {
     expect(findImminentMeet([{ name: '市中運', date: '2026-12-16' }], '2026-12-14', 3)?.name).toBe('市中運');
   });
-  it('缺資料誠實顯示尚未填寫', () => {
+  it('缺資料誠實顯示還沒填', () => {
     const items = summarizeAthleteStatus(
       { sleep: {} },
       { hasWearableData: false, hooper: { hasData: false }, pmc: { acwr: 1.0 } },
       { show_sleep: true, show_acwr: true }
     );
-    expect(items.find((i) => i.id === 'sleep').value).toBe('尚未填寫');
+    expect(items.find((i) => i.id === 'sleep').value).toBe('還沒填');
   });
 });

@@ -2,22 +2,16 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Download,
   Flag,
-  Layers,
   Plus,
-  Search,
   Trash2,
-  UserCheck,
   UserMinus,
-  Users,
-  X,
 } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
-import { TrackMasthead } from '../../components/ui/TrackPrimitives';
+import CalendarScopeBar from '../../features/calendar/CalendarScopeBar';
+import { buildDayPlans } from '../../features/calendar/dayPlans';
 import { buildSeasonMacrocycle } from '../../engine/seasonEngine';
 import { normalizePeriodSettings } from '../../engine/core/periodization/periodSettings';
 import {
@@ -53,12 +47,15 @@ const PHASE_BADGE_TONE = {
 };
 
 const INPUT_CLS =
-  'mt-1 h-9 w-full rounded-xs border border-line bg-surface px-2 text-xs font-bold text-ink';
+  'mt-1 h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm font-medium text-ink';
 
 export default function CoachCalendarPage() {
   const {
     athletes,
     weeklySheets,
+    weeklyAssignments,
+    workouts,
+    trainingGroups,
     appConfig,
     updateAppConfig,
     setActiveWeekStart,
@@ -79,8 +76,6 @@ export default function CoachCalendarPage() {
 
   // 個別選手選取工作列（支援多選或單人檢視，直接連動週期、目標賽事、事務與批次請假）
   const [selectedAthleteIds, setSelectedAthleteIds] = useState([]);
-  const [athletePickerOpen, setAthletePickerOpen] = useState(false);
-  const [athleteSearch, setAthleteSearch] = useState('');
 
   // 新增行程／停練／段考／個別事務表單
   const [evCategory, setEvCategory] = useState('stop_practice');
@@ -101,9 +96,9 @@ export default function CoachCalendarPage() {
 
   const { leaves: leaveLogs, reload: reloadLeaves } = useLeaveLogs();
 
-  const competitions = appConfig?.competitions || [];
-  const examWeeks = appConfig?.exam_weeks || [];
-  const teamEvents = appConfig?.team_calendar_events || [];
+  const competitions = useMemo(() => appConfig?.competitions || [], [appConfig?.competitions]);
+  const examWeeks = useMemo(() => appConfig?.exam_weeks || [], [appConfig?.exam_weeks]);
+  const teamEvents = useMemo(() => appConfig?.team_calendar_events || [], [appConfig?.team_calendar_events]);
   const periodSettings = useMemo(
     () => normalizePeriodSettings(appConfig?.period_settings),
     [appConfig?.period_settings]
@@ -113,27 +108,6 @@ export default function CoachCalendarPage() {
     () => new Map((athletes || []).map((a) => [String(a.id), a])),
     [athletes]
   );
-
-  const selectedSet = useMemo(
-    () => new Set(selectedAthleteIds.map(String)),
-    [selectedAthleteIds]
-  );
-
-  const filteredPickerAthletes = useMemo(() => {
-    const q = athleteSearch.trim().toLowerCase();
-    return (athletes || []).filter((a) => {
-      if (groupId !== 'all' && (a.groupId || 'distance') !== groupId) return false;
-      if (!q) return true;
-      return `${a.name || ''} ${a.grade || ''} ${a.mainEvent || ''}`.toLowerCase().includes(q);
-    });
-  }, [athletes, groupId, athleteSearch]);
-
-  const toggleAthleteId = (id) => {
-    const strId = String(id);
-    setSelectedAthleteIds((prev) =>
-      prev.includes(strId) ? prev.filter((x) => x !== strId) : [...prev, strId]
-    );
-  };
 
   const scopedCompetitions = useMemo(
     () =>
@@ -174,6 +148,11 @@ export default function CoachCalendarPage() {
     ]
   );
 
+  const dayPlans = useMemo(
+    () => buildDayPlans({ sheets: weeklySheets || [], assignments: weeklyAssignments || [], athletes: athletes || [], groups: trainingGroups, workouts, weekStarts: grid.weeks.map((w) => w.weekStart), groupId, athleteIds: selectedAthleteIds }),
+    [weeklySheets, weeklyAssignments, athletes, trainingGroups, workouts, grid, groupId, selectedAthleteIds]
+  );
+
   const customResolver = useMemo(
     () =>
       periodSettings.phaseMode === 'custom'
@@ -204,6 +183,9 @@ export default function CoachCalendarPage() {
     return grid.weeks[0]?.days[0] ? { ...grid.weeks[0].days[0], weekRow: grid.weeks[0] } : null;
   }, [grid, selectedDate]);
 
+  const selectedDayIndex = selectedCell ? selectedCell.weekRow.days.findIndex((d) => d.dateIso === selectedCell.dateIso) : -1;
+  const selectedPlans = selectedCell ? (dayPlans.get(selectedCell.weekRow.weekStart) || []).filter((x) => x.titles[selectedDayIndex]) : [];
+
   const scopeBadgeText = useMemo(() => {
     if (selectedAthleteIds.length > 0) {
       const names = selectedAthleteIds
@@ -213,7 +195,7 @@ export default function CoachCalendarPage() {
         selectedAthleteIds.length > 3 ? '…' : ''
       }`;
     }
-    return BLOCK_GROUP_OPTIONS.find((g) => g.id === groupId)?.label || '全隊通用';
+    return BLOCK_GROUP_OPTIONS.find((g) => g.id === groupId)?.label || '全隊';
   }, [selectedAthleteIds, athleteMap, groupId]);
 
   const formatTargetScopeTag = (item) => {
@@ -261,7 +243,7 @@ export default function CoachCalendarPage() {
       stampIso: todayIso,
     });
     downloadIcsFile(ics, `mdjh-season-${formatYearMonth(year, month)}.ics`);
-    showToast?.('已匯出 .ics 行事曆，可直接匯入 iPhone 或 Google 行事曆');
+    showToast?.('已匯出，用手機打開檔案就會加進行事曆');
   };
 
   const handleAddEventOrExam = async (e) => {
@@ -272,7 +254,7 @@ export default function CoachCalendarPage() {
       const label = evTitle.trim() || '段考週';
       const nextExams = [...examWeeks, { start, end, label }];
       await updateAppConfig({ exam_weeks: nextExams });
-      showToast?.(`已新增「${label}」，該週排課總量將自動調降為 70%`);
+      showToast?.(`已新增「${label}」，那週的量會自動減三成`);
     } else {
       const meta = TEAM_EVENT_TYPE_MAP[evCategory] || TEAM_EVENT_TYPE_MAP.note;
       const title = evTitle.trim() || meta.label;
@@ -292,8 +274,8 @@ export default function CoachCalendarPage() {
       await updateAppConfig({ team_calendar_events: nextEvents });
       showToast?.(
         evCategory === 'stop_practice'
-          ? `已標記停練日「${title}」（${scopeBadgeText}），週課表將自動避開`
-          : `已新增行事曆事務「${title}」（${scopeBadgeText}）`
+          ? `已加入停練「${title}」（${scopeBadgeText}），排課會避開`
+          : `已加入「${title}」（${scopeBadgeText}）`
       );
     }
     setEvTitle('');
@@ -304,14 +286,14 @@ export default function CoachCalendarPage() {
     await updateAppConfig({
       team_calendar_events: teamEvents.filter((ev) => ev.id !== eventId),
     });
-    showToast?.('已移除行事曆事件');
+    showToast?.('已刪除');
   };
 
   const handleDeleteExam = async (startIso, label) => {
     await updateAppConfig({
       exam_weeks: examWeeks.filter((ex) => !(ex.start === startIso && ex.label === label)),
     });
-    showToast?.('已移除考試週標記');
+    showToast?.('已刪除');
   };
 
   const handleAddMeet = async (e) => {
@@ -332,7 +314,7 @@ export default function CoachCalendarPage() {
     await updateAppConfig({ competitions: nextComps });
     setMeetName('');
     setMeetLocation('');
-    showToast?.(`已新增 ${meetPriority} 級賽事（${scopeBadgeText}）並連動週期與倒數`);
+    showToast?.(`已加入比賽（${scopeBadgeText}），週期和倒數會跟著改`);
   };
 
   const handleAssignMeetToSelected = async (meetId) => {
@@ -346,14 +328,14 @@ export default function CoachCalendarPage() {
         : c
     );
     await updateAppConfig({ competitions: nextComps });
-    showToast?.(`已將賽事適用對象更新為「${scopeBadgeText}」`);
+    showToast?.(`改成給 ${scopeBadgeText}`);
   };
 
   const handleDeleteMeet = async (meetId) => {
     await updateAppConfig({
       competitions: competitions.filter((c) => c.id !== meetId),
     });
-    showToast?.('已移除賽事');
+    showToast?.('已刪除');
   };
 
   const handleCreateLeave = async (e) => {
@@ -379,7 +361,7 @@ export default function CoachCalendarPage() {
     setLeaveReason('');
     showToast?.(
       targetIds.length > 1
-        ? `已批次登記 ${targetIds.length} 位選手請假（自動扣除完成率分母與免催填）`
+        ? `已登記 ${targetIds.length} 人請假`
         : `已登記 ${athleteMap.get(String(targetIds[0]))?.name || '選手'} 請假`
     );
   };
@@ -387,13 +369,13 @@ export default function CoachCalendarPage() {
   const handleApproveLeave = async (leaveId) => {
     await updateLeaveStatus(leaveId, 'approved');
     await reloadLeaves();
-    showToast?.('已核准請假申請');
+    showToast?.('已同意請假');
   };
 
   const handleCancelLeave = async (leaveId) => {
     await cancelLeaveLog(leaveId);
     await reloadLeaves();
-    showToast?.('已撤銷請假紀錄');
+    showToast?.('已取消請假');
   };
 
   const sheetsByWeek = useMemo(() => {
@@ -406,195 +388,11 @@ export default function CoachCalendarPage() {
 
   return (
     <div className="space-y-4">
-      <TrackMasthead
-        eyebrow={`賽季行事曆 · ${formatYearMonth(year, month)}`}
-        title="全隊賽季行事曆與週期規劃"
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xs border border-ink bg-paper p-0.5 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setViewMode('month')}
-                className={`px-2.5 py-1 rounded-xs transition ${
-                  viewMode === 'month' ? 'bg-ink text-white' : 'text-ink hover:bg-subtle'
-                }`}
-              >
-                月曆總覽
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('gantt')}
-                className={`px-2.5 py-1 rounded-xs transition ${
-                  viewMode === 'gantt' ? 'bg-ink text-white' : 'text-ink hover:bg-subtle'
-                }`}
-              >
-                32 週大週期甘特圖
-              </button>
-            </div>
-
-            <select
-              aria-label="篩選組別行事曆"
-              value={groupId}
-              onChange={(e) => setGroupId(e.target.value)}
-              className="h-9 rounded-xs border border-line bg-surface px-2.5 text-xs font-bold text-ink"
-            >
-              {BLOCK_GROUP_OPTIONS.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.label}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              onClick={() => setBlocksModalOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-track bg-track-tint px-3 text-xs font-bold text-track hover:bg-track hover:text-white"
-            >
-              <Layers className="h-3.5 w-3.5" />
-              {selectedAthleteIds.length > 0
-                ? `設定所選 ${selectedAthleteIds.length} 人週期`
-                : '管理年度週期區塊'}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportIcs}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-ink hover:bg-subtle"
-            >
-              <Download className="h-3.5 w-3.5 text-track" />
-              匯出 .ics
-            </button>
-          </div>
-        }
-      />
-
-      {/* 選取選手工作列：支援勾選 1～多位選手，直接套用於週期、目標賽事、個別事務與批次請假 */}
-      <section className="field-sheet p-3 text-xs space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 font-extrabold text-ink">
-              <Users className="h-4 w-4 text-track" />
-              目前檢視與操作對象：
-            </span>
-            <span
-              className={`rounded-xs border px-2 py-0.5 font-bold ${
-                selectedAthleteIds.length > 0
-                  ? 'border-track/45 bg-track-tint text-track'
-                  : 'border-line bg-paper text-ink'
-              }`}
-            >
-              {scopeBadgeText}
-            </span>
-            {selectedAthleteIds.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setSelectedAthleteIds([])}
-                className="inline-flex items-center gap-0.5 rounded-xs border border-line bg-paper px-2 py-0.5 font-bold text-muted hover:text-ink"
-              >
-                <X className="h-3 w-3" />
-                切回全隊
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setAthletePickerOpen((v) => !v)}
-              className="inline-flex h-8 items-center gap-1 rounded-xs border border-ink bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
-            >
-              <UserCheck className="h-3.5 w-3.5 text-track" />
-              {athletePickerOpen ? '收合選手名單' : '選取指定選手（改個人週期／賽事／事務）'}
-            </button>
-          </div>
-        </div>
-
-        {athletePickerOpen && (
-          <div className="space-y-2 border-t border-line pt-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="relative flex-1 min-w-[200px]">
-                <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-muted" />
-                <input
-                  type="text"
-                  value={athleteSearch}
-                  onChange={(e) => setAthleteSearch(e.target.value)}
-                  placeholder="搜尋選手姓名、年級或主項..."
-                  className="h-8 w-full rounded-xs border border-line bg-paper pl-8 pr-2.5 text-xs text-ink"
-                />
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedAthleteIds(filteredPickerAthletes.map((a) => String(a.id)))
-                  }
-                  className="h-8 rounded-xs border border-line bg-paper px-2.5 font-bold text-ink hover:bg-subtle"
-                >
-                  全選目前列表 ({filteredPickerAthletes.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedAthleteIds([])}
-                  className="h-8 rounded-xs border border-line bg-paper px-2.5 font-bold text-muted hover:text-ink"
-                >
-                  全部取消
-                </button>
-              </div>
-            </div>
-
-            <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto py-1">
-              {filteredPickerAthletes.map((a) => {
-                const active = selectedSet.has(String(a.id));
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={() => toggleAthleteId(a.id)}
-                    className={`rounded-xs border px-2.5 py-1 text-xs font-bold transition ${
-                      active
-                        ? 'border-track bg-track text-white'
-                        : 'border-line bg-paper text-ink hover:border-ink'
-                    }`}
-                  >
-                    {a.name}
-                    <span className={`ml-1 font-mono text-[0.625rem] ${active ? 'text-white/80' : 'text-muted'}`}>
-                      {a.grade || a.mainEvent || ''}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </section>
+      <CalendarScopeBar view={viewMode} onView={setViewMode} groups={BLOCK_GROUP_OPTIONS} groupId={groupId} onGroup={setGroupId} athletes={athletes || []} picked={selectedAthleteIds} onPick={setSelectedAthleteIds} onOpenBlocks={() => setBlocksModalOpen(true)} onExport={handleExportIcs} />
 
       {viewMode === 'gantt' ? (
         <section className="field-sheet space-y-4 p-4 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-            <div>
-              <h2 className="text-sm font-extrabold text-ink">
-                全學年 32 週週期總覽（對象：{scopeBadgeText}）
-              </h2>
-              <p className="text-[0.6875rem] text-muted">
-                模式：
-                <strong className="text-ink">
-                  {periodSettings.phaseMode === 'custom'
-                    ? '自訂週期區塊優先（個人專屬 > 組別 > 全隊）'
-                    : '依適用目標賽事自動倒推（雙高峰不退 GPP）'}
-                </strong>
-                ｜點擊任一週直接進入該週排課
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setBlocksModalOpen(true)}
-              className="inline-flex h-8 items-center gap-1 rounded-xs border border-ink bg-paper px-3 font-bold text-ink hover:bg-subtle"
-            >
-              <Layers className="h-3.5 w-3.5 text-track" />
-              {selectedAthleteIds.length > 0 ? '編輯所選選手專屬週期' : '編輯自訂週期'}
-            </button>
-          </div>
-
+          <p className="text-sm text-muted">32 週，{periodSettings.phaseMode === 'custom' ? '照你設定的週期' : '照比賽日期往回推'}。點一週去排課。</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
             {ganttMacro.weeks.map((wk) => {
               const sheetCount = sheetsByWeek.get(wk.weekStart) || 0;
@@ -614,7 +412,7 @@ export default function CoachCalendarPage() {
                   <div className="flex items-center justify-between font-mono text-[0.6875rem] font-bold">
                     <span>{wk.shortDate} 週</span>
                     {wk.isCurrentActive && (
-                      <span className="rounded-xs bg-ink px-1 py-0.5 text-[0.5625rem] text-split">
+                      <span className="rounded-xs bg-ink px-1 py-0.5 text-[0.625rem] text-white">
                         本週
                       </span>
                     )}
@@ -625,7 +423,7 @@ export default function CoachCalendarPage() {
                       {wk.meets.length > 0 ? wk.meets[0].name : wk.shortLabel}
                     </div>
                     {wk.customBlock?.block?.athleteIds?.length > 0 && (
-                      <div className="text-[0.625rem] font-bold opacity-90">個人專屬週期</div>
+                      <div className="text-[0.625rem] font-bold opacity-90">個人週期</div>
                     )}
                     {wk.isLightWeek && wk.meets.length === 0 && (
                       <div className="text-[0.625rem] font-bold opacity-85">減量週</div>
@@ -633,7 +431,7 @@ export default function CoachCalendarPage() {
                   </div>
 
                   <div className="flex items-center justify-between border-t border-current/20 pt-1 font-mono text-[0.625rem]">
-                    <span>{sheetCount > 0 ? `課表 ${sheetCount} 份` : '尚未排課'}</span>
+                    <span>{sheetCount > 0 ? `${sheetCount} 份課表` : '還沒排'}</span>
                     <ArrowRight className="h-3 w-3" />
                   </div>
                 </button>
@@ -651,50 +449,39 @@ export default function CoachCalendarPage() {
                   type="button"
                   onClick={() => handleShiftMonth(-1)}
                   aria-label="上個月"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-line bg-paper text-ink hover:bg-subtle"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <h2 className="font-mono text-base font-extrabold text-ink">
+                <h2 className="min-w-[8.5rem] text-center text-base font-bold tabular-nums text-ink">
                   {year} 年 {month} 月
                 </h2>
                 <button
                   type="button"
                   onClick={() => handleShiftMonth(1)}
                   aria-label="下個月"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-line bg-paper text-ink hover:bg-subtle"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={handleJumpToday}
-                  className="h-8 rounded-xs border border-line bg-paper px-2.5 text-xs font-bold text-ink hover:bg-subtle"
+                  className="h-11 px-3 text-sm font-bold text-track"
                 >
-                  回到今天
+                  今天
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-muted">
-                <span className="inline-flex items-center gap-1">
-                  <span className="inline-block h-2.5 w-2.5 rounded-xs bg-track" /> 賽事／高峰
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="inline-block h-2.5 w-2.5 rounded-xs bg-sand" /> 停練／考試／專項
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="inline-block h-2.5 w-2.5 rounded-xs bg-turf" /> 基礎／集訓／防護
-                </span>
-              </div>
             </div>
 
             <div className="overflow-x-auto">
-              <div className="min-w-[680px]">
-                <div className="grid grid-cols-8 border-b border-line bg-paper text-[0.6875rem] font-extrabold text-muted">
-                  <div className="border-r border-line px-2 py-2">週期／課表</div>
+              <div className="sm:min-w-[680px]">
+                <div className="grid grid-cols-7 border-b border-line bg-paper text-xs text-muted sm:grid-cols-8">
+                  <div className="hidden border-r border-line px-2 py-2 sm:block">週期</div>
                   {WEEKDAY_HEADERS.map((w) => (
                     <div key={w} className="px-2 py-2 text-center">
-                      {w}
+                      <span className="hidden sm:inline">週</span>{w.slice(1)}
                     </div>
                   ))}
                 </div>
@@ -704,44 +491,42 @@ export default function CoachCalendarPage() {
                     const phaseTone =
                       PHASE_BADGE_TONE[wk.phaseInfo.tone] || PHASE_BADGE_TONE.sand;
                     return (
-                      <div key={wk.weekStart} className="grid grid-cols-8">
+                      <div key={wk.weekStart} className="grid grid-cols-7 sm:grid-cols-8">
                         <button
                           type="button"
                           onClick={() => handleOpenWeeklyPlanner(wk.weekStart)}
-                          title="點擊直接開啟此週課表排程"
-                          className="flex flex-col justify-between border-r border-line bg-paper p-2 text-left transition hover:bg-subtle"
+                          title="去排這週的課"
+                          className="hidden flex-col justify-between border-r border-line bg-paper p-2 text-left transition hover:bg-subtle sm:flex"
                         >
                           <div>
                             <span
-                              className={`inline-block rounded-xs border px-1.5 py-0.5 text-[0.625rem] font-extrabold ${phaseTone}`}
+                              className={`inline-block rounded-xs border px-1.5 py-0.5 text-[0.6875rem] font-bold ${phaseTone}`}
                             >
                               {wk.phaseInfo.shortLabel}
                             </span>
                             {wk.phaseInfo.isAthleteSpecific && (
                               <div className="mt-0.5 text-[0.5625rem] font-extrabold text-track">
-                                ★ 個人專屬
+                                個人週期
                               </div>
                             )}
-                            <div className="mt-1 font-mono text-[0.625rem] text-muted">
-                              {wk.weekStart.slice(5)} 起
-                            </div>
                           </div>
-                          <div className="mt-2 inline-flex items-center gap-0.5 text-[0.625rem] font-bold text-track">
+                          <div className="mt-2 inline-flex items-center gap-0.5 text-xs font-bold text-ink">
                             <span>
-                              {wk.sheetCount > 0 ? `${wk.sheetCount} 份課表` : '去排課'}
+                              {wk.sheetCount > 0 ? '看課表' : '去排課'}
                             </span>
                             <ArrowRight className="h-3 w-3" />
                           </div>
                         </button>
 
-                        {wk.days.map((d) => {
+                        {wk.days.map((d, dayIndex) => {
+                          const plans = (dayPlans.get(wk.weekStart) || []).filter((x) => x.titles[dayIndex]);
                           const isSelected = d.dateIso === selectedDate;
                           return (
                             <button
                               key={d.dateIso}
                               type="button"
                               onClick={() => handleSelectDay(d.dateIso)}
-                              className={`flex min-h-[96px] flex-col items-stretch border-r border-line p-1.5 text-left transition last:border-r-0 ${
+                              className={`flex min-h-[64px] min-w-0 flex-col items-stretch border-r border-line p-1 text-left transition last:border-r-0 sm:min-h-[104px] sm:p-1.5 ${
                                 isSelected
                                   ? 'bg-track-tint/60 ring-2 ring-inset ring-track'
                                   : d.inCurrentMonth
@@ -772,16 +557,16 @@ export default function CoachCalendarPage() {
                                 {d.meets.map((m) => (
                                   <div
                                     key={m.id || m.name}
-                                    className="truncate rounded-xs bg-track px-1 py-0.5 text-[0.625rem] font-bold text-white"
+                                    className="truncate rounded-xs bg-track px-1 py-0.5 text-[0.6875rem] font-bold text-white"
                                   >
-                                    [{m.priority || 'A'}] {m.name}
+                                    {m.name}
                                     {m.athleteIds?.length > 0 ? `(${m.athleteIds.length}人)` : ''}
                                   </div>
                                 ))}
                                 {d.exams.map((ex) => (
                                   <div
                                     key={`${ex.start}-${ex.label}`}
-                                    className="truncate rounded-xs border border-sand/45 bg-sand-tint px-1 py-0.5 text-[0.625rem] font-bold text-sand"
+                                    className="truncate rounded-xs border border-sand/45 bg-sand-tint px-1 py-0.5 text-[0.6875rem] font-bold text-sand"
                                   >
                                     {ex.label}
                                   </div>
@@ -789,7 +574,7 @@ export default function CoachCalendarPage() {
                                 {d.events.map((ev) => (
                                   <div
                                     key={ev.id}
-                                    className={`truncate rounded-xs border px-1 py-0.5 text-[0.625rem] font-bold ${
+                                    className={`truncate rounded-xs border px-1 py-0.5 text-[0.6875rem] font-bold ${
                                       ev.type === 'stop_practice'
                                         ? 'border-sand/50 bg-sand-tint text-sand'
                                         : ev.type === 'camp' || ev.type === 'physio'
@@ -800,6 +585,11 @@ export default function CoachCalendarPage() {
                                     {ev.title}
                                   </div>
                                 ))}
+                                {plans.length > 0 && <span className="mx-auto mt-1 block h-1.5 w-1.5 rounded-full bg-mark/40 sm:hidden" />}
+                                {plans.slice(0, 2).map((x) => (
+                                  <div key={x.id} className="hidden text-xs leading-snug text-ink sm:line-clamp-2">{plans.length > 1 && <span className="text-muted">{x.label} </span>}{x.titles[dayIndex]}</div>
+                                ))}
+                                {plans.length > 2 && <div className="hidden text-xs text-muted sm:block">還有 {plans.length - 2} 份</div>}
                               </div>
                             </button>
                           );
@@ -813,38 +603,22 @@ export default function CoachCalendarPage() {
           </section>
 
           {/* 右側：選取日詳情、新增事件／目標賽事、批次請假與排課直通車 */}
-          <aside className="field-sheet space-y-4 p-4 text-xs xl:col-span-4">
+          <aside className="field-sheet space-y-4 p-4 text-xs xl:col-span-4" id="calendar-day">
             {selectedCell && (
               <>
-                <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
-                  <div>
-                    <div className="font-mono text-[0.6875rem] font-bold text-muted">
-                      選取日期 · {selectedCell.weekRow.phaseInfo.shortLabel}
-                    </div>
-                    <h3 className="font-mono text-lg font-extrabold text-ink">
-                      {selectedCell.dateIso}
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenWeeklyPlanner(selectedCell.weekStart)}
-                    className="inline-flex h-8 items-center gap-1 rounded-xs bg-ink px-3 font-bold text-white hover:opacity-90"
-                  >
-                    <CalendarDays className="h-3.5 w-3.5 text-split" />
-                    開啟此週課表
-                  </button>
+                <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
+                  <h3 className="text-lg font-bold tabular-nums text-ink">{Number(selectedCell.dateIso.slice(5, 7))}/{Number(selectedCell.dateIso.slice(8, 10))}（{WEEKDAY_HEADERS[selectedCell.weekRow.days.findIndex((d) => d.dateIso === selectedCell.dateIso)]?.slice(1)}）<span className="ml-2 text-sm font-normal text-muted">{selectedCell.weekRow.phaseInfo.shortLabel}</span></h3>
+                  <button type="button" onClick={() => handleOpenWeeklyPlanner(selectedCell.weekRow.weekStart)} className="h-11 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink">排這週的課</button>
                 </div>
 
                 {/* 當日已安排項目清單 */}
                 <div className="space-y-1.5">
-                  <div className="font-extrabold text-ink">當日行程、目標賽與請假動態</div>
+                  {selectedPlans.map((x) => <p key={x.id} className="text-sm text-ink">{selectedPlans.length > 1 && <span className="mr-2 text-muted">{x.label}</span>}{x.titles[selectedDayIndex]}</p>)}
                   {selectedCell.meets.length === 0 &&
                     selectedCell.exams.length === 0 &&
                     selectedCell.events.length === 0 &&
-                    selectedCell.leaves.length === 0 && (
-                      <p className="rounded-xs border border-dashed border-line bg-paper p-3 text-muted">
-                        此日尚無特殊賽事、事務或請假紀錄。
-                      </p>
+                    selectedCell.leaves.length === 0 && selectedPlans.length === 0 && (
+                      <p className="text-sm text-muted">這天沒有安排</p>
                     )}
 
                   {selectedCell.meets.map((m) => {
@@ -857,8 +631,9 @@ export default function CoachCalendarPage() {
                         <div className="flex items-center justify-between gap-2">
                           <span className="flex items-center gap-1.5 font-bold text-track">
                             <Flag className="h-3.5 w-3.5 shrink-0" />
-                            [{m.priority || 'A'}級賽] {m.name}
-                            {m.location ? ` · ${m.location}` : ''}
+                            {m.name}
+                            {m.location ? `　${m.location}` : ''}
+                            <span className="font-normal text-muted">{m.priority || 'A'} 級</span>
                           </span>
                           {m.id && (
                             <button
@@ -873,7 +648,7 @@ export default function CoachCalendarPage() {
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-1 text-[0.6875rem]">
                           <span className="text-ink">
-                            對象：{scopeTag || '全隊通用'}
+                            {scopeTag || '全隊'}
                           </span>
                           {m.id && (
                             <button
@@ -881,7 +656,7 @@ export default function CoachCalendarPage() {
                               onClick={() => handleAssignMeetToSelected(m.id)}
                               className="rounded-xs border border-track/40 bg-surface px-2 py-0.5 font-bold text-track hover:bg-track hover:text-white"
                             >
-                              改套用為「{selectedAthleteIds.length > 0 ? `已選 ${selectedAthleteIds.length} 人` : scopeBadgeText}」
+                              改成給 {selectedAthleteIds.length > 0 ? `已選的 ${selectedAthleteIds.length} 人` : scopeBadgeText}
                             </button>
                           )}
                         </div>
@@ -895,7 +670,7 @@ export default function CoachCalendarPage() {
                       className="flex items-center justify-between rounded-xs border border-sand/45 bg-sand-tint px-2.5 py-2"
                     >
                       <span className="font-bold text-sand">
-                        [學業降量 70%] {ex.label}（{ex.start} ~ {ex.end}）
+                        {ex.label}，{ex.start.slice(5).replace('-', '/')} 到 {ex.end.slice(5).replace('-', '/')}，量減三成
                       </span>
                       <button
                         type="button"
@@ -917,7 +692,7 @@ export default function CoachCalendarPage() {
                       >
                         <div>
                           <div className="font-bold text-ink">
-                            [{TEAM_EVENT_TYPE_MAP[ev.type]?.short || '行程'}] {ev.title}
+                            {ev.title}<span className="ml-2 font-normal text-muted">{TEAM_EVENT_TYPE_MAP[ev.type]?.short || '行程'}</span>
                           </div>
                           {scopeTag && (
                             <div className="text-[0.6875rem] font-bold text-track">{scopeTag}</div>
@@ -952,12 +727,11 @@ export default function CoachCalendarPage() {
                           </span>
                           {lv.status === 'pending' && (
                             <span className="ml-1 rounded-xs bg-sand-tint px-1.5 py-0.5 text-[0.625rem] font-bold text-sand">
-                              待核准
+                              等你同意
                             </span>
                           )}
                           <div className="mt-0.5 text-[0.6875rem] text-muted">
-                            {lv.startDate} ~ {lv.endDate}
-                            {lv.reason ? ` · ${lv.reason}` : ''}
+                            {lv.startDate} 到 {lv.endDate}{lv.reason ? `　${lv.reason}` : ''}
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
@@ -967,7 +741,7 @@ export default function CoachCalendarPage() {
                               onClick={() => handleApproveLeave(lv.id)}
                               className="rounded-xs bg-turf px-2 py-1 text-[0.6875rem] font-bold text-white hover:opacity-90"
                             >
-                              核准
+                              同意
                             </button>
                           )}
                           <button
@@ -975,7 +749,7 @@ export default function CoachCalendarPage() {
                             onClick={() => handleCancelLeave(lv.id)}
                             className="rounded-xs border border-line bg-surface px-2 py-1 text-[0.6875rem] font-bold text-muted hover:border-track hover:text-track"
                           >
-                            {lv.status === 'pending' ? '駁回' : '撤銷'}
+                            {lv.status === 'pending' ? '不同意' : '取消'}
                           </button>
                         </div>
                       </div>
@@ -985,44 +759,42 @@ export default function CoachCalendarPage() {
 
                 {/* 新增動作切換列 */}
                 <div className="space-y-3 border-t border-line pt-3">
-                  <div className="rounded-xs border border-line bg-paper px-2.5 py-1.5 text-[0.6875rem] font-bold text-muted">
-                    新增項目將套用至：<strong className="text-track">{scopeBadgeText}</strong>
-                  </div>
+                  <h4 className="text-sm font-bold text-ink">加到這天<span className="ml-2 font-normal text-muted">給 {scopeBadgeText}</span></h4>
 
                   <div className="grid grid-cols-3 gap-1 rounded-xs border border-line bg-paper p-0.5 font-bold">
                     <button
                       type="button"
                       onClick={() => setActionTab('event')}
-                      className={`py-1.5 rounded-xs ${
+                      className={`min-h-10 rounded-xs text-sm ${
                         actionTab === 'event' ? 'bg-ink text-white' : 'text-ink'
                       }`}
                     >
-                      事務／停練
+                      停練和行程
                     </button>
                     <button
                       type="button"
                       onClick={() => setActionTab('meet')}
-                      className={`py-1.5 rounded-xs ${
+                      className={`min-h-10 rounded-xs text-sm ${
                         actionTab === 'meet' ? 'bg-ink text-white' : 'text-ink'
                       }`}
                     >
-                      目標賽事
+                      比賽
                     </button>
                     <button
                       type="button"
                       onClick={() => setActionTab('leave')}
-                      className={`py-1.5 rounded-xs ${
+                      className={`min-h-10 rounded-xs text-sm ${
                         actionTab === 'leave' ? 'bg-ink text-white' : 'text-ink'
                       }`}
                     >
-                      登記請假
+                      請假
                     </button>
                   </div>
 
                   {actionTab === 'event' && (
                     <form onSubmit={handleAddEventOrExam} className="space-y-2">
                       <label className="block font-bold text-muted">
-                        事務／行程類型
+                        種類
                         <select
                           value={evCategory}
                           onChange={(e) => setEvCategory(e.target.value)}
@@ -1033,7 +805,7 @@ export default function CoachCalendarPage() {
                               {opt.label}
                             </option>
                           ))}
-                          <option value="exam_week">段考／會考週（課表自動降量 70%）</option>
+                          <option value="exam_week">考試週（量自動減三成）</option>
                         </select>
                       </label>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1043,12 +815,12 @@ export default function CoachCalendarPage() {
                             type="text"
                             value={evTitle}
                             onChange={(e) => setEvTitle(e.target.value)}
-                            placeholder="例：物理治療、移訓、測驗"
+                            placeholder="例：移地訓練、測驗"
                             className={INPUT_CLS}
                           />
                         </label>
                         <label className="block font-bold text-muted">
-                          結束日期
+                          到哪一天
                           <input
                             type="date"
                             min={selectedDate}
@@ -1060,22 +832,23 @@ export default function CoachCalendarPage() {
                       </div>
                       {evCategory !== 'exam_week' && (
                         <label className="block font-bold text-muted">
-                          備註（選填）
+                          說明，可以不填
                           <input
                             type="text"
                             value={evNote}
                             onChange={(e) => setEvNote(e.target.value)}
-                            placeholder="集合時間、防護重點或補充說明"
+                            placeholder="例：7:00 校門口集合"
                             className={INPUT_CLS}
                           />
+                          <span className="mt-1 block text-xs font-normal">不要寫姓名和受傷原因，請假的原因請填在「請假」</span>
                         </label>
                       )}
                       <button
                         type="submit"
-                        className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark"
                       >
                         <Plus className="h-3.5 w-3.5" />
-                        加入行事曆（{selectedAthleteIds.length > 0 ? `已選 ${selectedAthleteIds.length} 人` : scopeBadgeText}）
+                        加入行事曆
                       </button>
                     </form>
                   )}
@@ -1083,7 +856,7 @@ export default function CoachCalendarPage() {
                   {actionTab === 'meet' && (
                     <form onSubmit={handleAddMeet} className="space-y-2">
                       <label className="block font-bold text-muted">
-                        賽事名稱
+                        比賽名稱
                         <input
                           type="text"
                           required
@@ -1095,15 +868,15 @@ export default function CoachCalendarPage() {
                       </label>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <label className="min-w-0 block font-bold text-muted">
-                          賽事等級
+                          重要程度
                           <select
                             value={meetPriority}
                             onChange={(e) => setMeetPriority(e.target.value)}
                             className={INPUT_CLS}
                           >
-                            <option value="A">A 級目標主賽（雙週減量）</option>
-                            <option value="B">B 級以賽代練（48h 避峰）</option>
-                            <option value="C">C 級測驗／熱身賽</option>
+                            <option value="A">A 最重要，賽前兩週減量</option>
+                            <option value="B">B 練習性質，前兩天不排重的</option>
+                            <option value="C">C 測驗或熱身賽</option>
                           </select>
                         </label>
                         <label className="block font-bold text-muted">
@@ -1119,10 +892,10 @@ export default function CoachCalendarPage() {
                       </div>
                       <button
                         type="submit"
-                        className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark"
                       >
                         <Flag className="h-3.5 w-3.5" />
-                        設為目標賽事（{selectedAthleteIds.length > 0 ? `已選 ${selectedAthleteIds.length} 人` : scopeBadgeText}）
+                        加入比賽
                       </button>
                     </form>
                   )}
@@ -1131,7 +904,7 @@ export default function CoachCalendarPage() {
                     <form onSubmit={handleCreateLeave} className="space-y-2">
                       {selectedAthleteIds.length > 0 ? (
                         <div className="rounded-xs border border-track/40 bg-track-tint px-2.5 py-2 font-bold text-ink">
-                          將批次為已選 <strong className="text-track">{selectedAthleteIds.length} 位選手</strong>登記請假
+                          幫已選的 {selectedAthleteIds.length} 位選手一起登記
                         </div>
                       ) : (
                         <label className="block font-bold text-muted">
@@ -1165,7 +938,7 @@ export default function CoachCalendarPage() {
                           </select>
                         </label>
                         <label className="block font-bold text-muted">
-                          結束日期
+                          到哪一天
                           <input
                             type="date"
                             min={selectedDate}
@@ -1176,23 +949,23 @@ export default function CoachCalendarPage() {
                         </label>
                       </div>
                       <label className="block font-bold text-muted">
-                        事由／傷病部位（選填）
+                        原因，可以不填
                         <input
                           type="text"
                           value={leaveReason}
                           onChange={(e) => setLeaveReason(e.target.value)}
-                          placeholder="例：外縣市參賽公假、右腳踝扭傷復健"
+                          placeholder="例：外縣市比賽"
                           className={INPUT_CLS}
                         />
                       </label>
                       <button
                         type="submit"
-                        className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-xs bg-ink px-3 font-bold text-white hover:opacity-90"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xs bg-ink px-3 font-bold text-white hover:opacity-90"
                       >
                         <UserMinus className="h-3.5 w-3.5 text-split" />
                         {selectedAthleteIds.length > 1
-                          ? `批次登記 ${selectedAthleteIds.length} 人請假`
-                          : '登記請假（自動連動點名與合規分母）'}
+                          ? `登記 ${selectedAthleteIds.length} 人請假`
+                          : '登記請假'}
                       </button>
                     </form>
                   )}
@@ -1219,8 +992,8 @@ export default function CoachCalendarPage() {
             setBlocksModalOpen(false);
             showToast?.(
               selectedAthleteIds.length > 0
-                ? `已更新所選 ${selectedAthleteIds.length} 位選手之專屬週期並同步至行事曆與排課`
-                : '已更新年度週期區塊並同步至行事曆與排課'
+                ? `已更新這 ${selectedAthleteIds.length} 位選手的週期`
+                : '已更新週期'
             );
           }}
         />

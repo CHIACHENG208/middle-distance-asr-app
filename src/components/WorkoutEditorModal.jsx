@@ -151,6 +151,7 @@ export default function WorkoutEditorModal({
       insight,
       manual,
       pickedRoles,
+      roles,
       light,
     ]
   );
@@ -309,6 +310,7 @@ export default function WorkoutEditorModal({
 
           <div className="min-w-0 flex-1 space-y-3 overflow-y-auto bg-paper p-3 sm:p-4">
             <QuickEntryBar
+              athletes={athletes}
               onApply={(parsed) => {
                 if (!name.trim() && parsed.suggestedName) setName(parsed.suggestedName);
                 if (parsed.groupIds?.length && rawBlocks.length === 0) setGroupIds(parsed.groupIds);
@@ -364,7 +366,8 @@ export default function WorkoutEditorModal({
               })}
               {!blocks.length && <li className="px-3 py-5 leading-relaxed text-muted">還沒有內容。選一種開始，可以把跑步、肌力、跳高、跳遠放在同一堂。</li>}
             </ul>
-            <div className="flex flex-wrap items-center gap-1.5">
+            {/* 左邊正開著「加內容」時，這一排是重複的，就不顯示 */}
+            <div className={`flex flex-wrap items-center gap-1.5 ${tab === 'add' ? 'lg:hidden' : ''}`}>
               <span className="text-muted">{blocks.length ? '再加：' : '加入：'}</span>
               {blockTypes.map((bt) => <button key={bt.id} type="button" onClick={() => addBlock(createEmptyBlock(bt.id, { sprint: sprintOnly }))} className="min-h-10 rounded-xs border border-dashed border-line bg-surface px-2.5 font-bold text-ink hover:border-track">＋{bt.label.split('／')[0]}</button>)}
             </div>

@@ -76,7 +76,7 @@ export function buildNewAthleteDraft({
     target800Sec,
     target1500Sec,
     personalBests,
-    notes: '新隊員自助註冊建立，30m 飛躍跑待補測。',
+    notes: '新隊員自助註冊建立，Flying 30m 待補測。',
   });
 }
 
@@ -203,12 +203,16 @@ export function buildAthleteCheckinMutation(target, payload) {
     hooper: nextHooper,
     hrv: {
       ...target.hrv,
-      todayRmssd: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : target.hrv?.todayRmssd,
-      todayRhr: Number(payload.rhrBpm) > 30 ? Number(payload.rhrBpm) : target.hrv?.todayRhr,
+      // 補填前幾天的回報，不能改到今天的數字
+      ...(logDate === todayTaipei() && (Number(payload.hrvMs) > 10 || Number(payload.rhrBpm) > 30) ? {
+        todayRmssd: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : target.hrv?.todayRmssd,
+        todayRhr: Number(payload.rhrBpm) > 30 ? Number(payload.rhrBpm) : target.hrv?.todayRhr,
+        measuredOn: logDate,
+      } : {}),
     },
     sleep: {
       ...target.sleep,
-      hours: Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : target.sleep?.hours,
+      ...(logDate === todayTaipei() && Number(payload.sleepHours) > 0 ? { hours: Number(payload.sleepHours), measuredOn: logDate } : {}),
     },
     subjective: { borg, cr10, durationMin, doms, avgHr },
     injuryStatus: Array.isArray(payload.injuryStatus) ? payload.injuryStatus : target.injuryStatus,

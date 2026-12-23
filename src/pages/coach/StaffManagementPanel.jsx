@@ -159,24 +159,24 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
           <ShieldCheck className="w-4 h-4 text-track" />
           <div>
             <h2 className="font-editorial-title text-sm font-bold text-ink">
-              教練與防護員帳號、權限和操作紀錄
+              教練和防護員的帳號
             </h2>
             <p className="text-xs text-muted">
-              設定每個人看得到哪些組別、能做哪些事；所有操作都有紀錄，不能修改
+              設定每個人看得到哪些組別、能做哪些事。
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
           {[
-            { id: 'staff', label: `人員與權限 (${coaches.length})` },
-            { id: 'roles', label: `角色設定 (${roleTemplates.length})` },
-            { id: 'audit', label: `資安稽核日誌 (${auditLogs.length})` },
+            { id: 'staff', label: `帳號 ${coaches.length}` },
+            { id: 'roles', label: `角色 ${roleTemplates.length}` },
+            { id: 'audit', label: `操作紀錄` },
           ].map((tb) => (
             <button
               key={tb.id}
               type="button"
               onClick={() => setTab(tb.id)}
-              className={`px-2.5 h-8 rounded-xs font-bold border ${
+              className={`px-2.5 h-11 rounded-xs font-bold border ${
                 tab === tb.id ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line'
               }`}
             >
@@ -187,8 +187,8 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
             type="button"
             disabled={loading}
             onClick={fetchStaffList}
-            className="p-2 rounded-xs border border-line bg-surface hover:bg-subtle text-ink"
-            title="重新整理"
+            className="flex h-11 w-11 items-center justify-center rounded-xs border border-line bg-surface text-ink hover:border-ink"
+            aria-label="重新整理"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -199,12 +199,11 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
         <div className="p-3.5 rounded-xs bg-sand-tint border-l-4 border-sand text-sand space-y-1">
           <div className="font-bold flex items-center gap-1.5">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>v4.0 後端鑑權待完成上線切換（Cutover Step 1–5）</span>
+            <span>這一區還沒開通</span>
           </div>
-          <p className="text-[0.6875rem] leading-relaxed">
-            請於 Netlify 設定 <code className="font-mono font-bold">SUPABASE_SERVICE_ROLE_KEY</code>，並依序在 Supabase SQL Editor 執行{' '}
-            <code className="font-mono font-bold">migration_v4_01_security_core.sql</code> 與{' '}
-            <code className="font-mono font-bold">migration_v4_02_rls_lockdown.sql</code> 後重新登入，即可啟用完整人員分權與稽核日誌。
+          <p className="text-xs leading-relaxed">
+            到 Netlify 設定 <code className="font-bold">SUPABASE_SERVICE_ROLE_KEY</code>，再到 Supabase 依序執行{' '}
+            <code className="font-bold">migration_v4_01_security_core.sql</code>、<code className="font-bold">migration_v4_02_rls_lockdown.sql</code>，重新登入就能用。
           </p>
         </div>
       )}
@@ -213,7 +212,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
         <div className="p-3.5 rounded-xs bg-ink text-white flex flex-wrap items-center justify-between gap-3 font-mono">
           <div>
             <div className="text-[0.6875rem] text-split font-sans font-bold">
-              臨時初始密碼（僅顯示本次，請複製交付當事人）
+              臨時密碼，只會顯示這一次，請複製給本人
             </div>
             <div className="mt-1 text-sm">
               帳號：<strong>{issuedCred.username}</strong> ｜ 臨時密碼：
@@ -231,7 +230,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                 );
                 showToast?.('已複製帳號與臨時密碼');
               }}
-              className="inline-flex items-center gap-1 px-3 h-8 rounded-xs bg-track hover:bg-track-dark text-white font-sans font-bold"
+              className="inline-flex items-center gap-1 px-3 h-11 rounded-xs bg-track hover:bg-track-dark text-white font-sans font-bold"
             >
               <Copy className="w-3.5 h-3.5" />
               複製帳密
@@ -239,7 +238,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
             <button
               type="button"
               onClick={() => setIssuedCred(null)}
-              className="px-2.5 h-8 rounded-xs bg-white/10 text-white/80 font-sans font-bold"
+              className="px-2.5 h-11 rounded-xs bg-white/10 text-white/80 font-sans font-bold"
             >
               關閉
             </button>
@@ -305,7 +304,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                         type="button"
                         disabled={loading}
                         onClick={() => handleUnlock(c)}
-                        className="inline-flex items-center gap-1 px-2.5 h-7 rounded-xs border border-line bg-paper hover:bg-subtle text-ink font-bold"
+                        className="inline-flex items-center gap-1 px-2.5 h-11 rounded-xs border border-line bg-paper hover:bg-subtle text-ink font-bold"
                         title="解除錯誤鎖定"
                       >
                         <Unlock className="w-3 h-3" />
@@ -315,7 +314,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                         type="button"
                         disabled={loading}
                         onClick={() => handleResetPassword(c)}
-                        className="inline-flex items-center gap-1 px-2.5 h-7 rounded-xs border border-line bg-paper hover:bg-subtle text-ink font-bold"
+                        className="inline-flex items-center gap-1 px-2.5 h-11 rounded-xs border border-line bg-paper hover:bg-subtle text-ink font-bold"
                       >
                         <KeyRound className="w-3 h-3 text-sand" />
                         重設密碼
@@ -331,7 +330,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                               `已變更 ${c.username} 的角色`
                             )
                           }
-                          className="h-7 px-2 rounded-xs border border-line bg-paper font-bold text-ink"
+                          className="h-11 px-2 rounded-xs border border-line bg-paper font-bold text-ink"
                           aria-label={`${c.username} 的角色`}
                         >
                           {roleOptions(roleTemplates).map((o) => (
@@ -352,7 +351,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                               c.is_active ? `已停用 ${c.username} 並踢出連線` : `已重新啟用 ${c.username}`
                             )
                           }
-                          className={`inline-flex items-center gap-1 px-2.5 h-7 rounded-xs font-bold ${
+                          className={`inline-flex items-center gap-1 px-2.5 h-11 rounded-xs font-bold ${
                             c.is_active
                               ? 'bg-track-tint text-track border border-track/40 hover:bg-track hover:text-white'
                               : 'bg-turf text-white'

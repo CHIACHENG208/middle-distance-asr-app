@@ -6,7 +6,7 @@ import {
   computeSrpeDistribution,
   detectHasWearableData,
 } from './loadEngine';
-import { computeThreeTrackEwma } from './core/ewmaLoad';
+import { calcDailyTrack, computeThreeTrackEwma } from './core/ewmaLoad';
 import { unifyLoadRatio } from './core/loadUnification';
 import { decideDailyAction, hasRecentReport } from './core/dailyAction';
 import { mergeTrainingSessions, summarizeRpeCoverage } from './core/sessionMerge';
@@ -53,6 +53,7 @@ export function normalizeAthleteTelemetry(athlete) {
     sleep: {
       score: athlete.sleep?.score ?? null,
       hours: athlete.sleep?.hours ?? null,
+      measuredOn: athlete.sleep?.measuredOn || '',
     },
     environment: {
       tempC: athlete.environment?.tempC ?? 23.0,
@@ -63,6 +64,7 @@ export function normalizeAthleteTelemetry(athlete) {
       sd60: Number(athlete.hrv?.sd60) > 0 ? Number(athlete.hrv.sd60) : null,
       todayRmssd: athlete.hrv?.todayRmssd ?? null,
       todayRhr: athlete.hrv?.todayRhr ?? null,
+      measuredOn: athlete.hrv?.measuredOn || '',
       wellnessHistory: Array.isArray(athlete.hrv?.wellnessHistory)
         ? athlete.hrv.wellnessHistory
         : [],
@@ -134,6 +136,9 @@ export function calcTrimp(durationMin, avgHr, rhr, hrMax, sex = 'male') {
   return dur * deltaHr * a * Math.exp(b * deltaHr);
 }
 
+const CROSS_SPORT = /^(Ride|VirtualRide|Swim|Walk|Hike)$/i;
+const CROSS_SPORT_CAP = 180;
+
 /**
  * 精確指數衰減 PMC 模擬器（CTL tau=42d, ATL tau=7d）
  */
@@ -164,12 +169,9 @@ export function simulatePmc(
 
   const loadsByEntry = sorted.map((entry) => {
     const load = computeSessionLoad(entry, calcTrimp, { rhr, hrMax, sex, loadMode });
-    // 跨項非跑步長時活動（如 114km 自行車 Ride）封頂單日 TRIMP，避免把田徑跑步負荷炸高 20 倍
-    const isCrossNonRun = /^(Ride|VirtualRide|Swim|Walk|Hike)$/i.test(String(entry?.activityType || ''));
-    const cappedEffective =
-      isCrossNonRun && load.loadSource === 'HR' && Number(load.effectiveLoad) > 180
-        ? 180
-        : load.effectiveLoad;
+    // 騎車、游泳、走路對跑步的負擔不同，一次最多算 180，免得一趟長途單車蓋過整週跑步（起始值）
+    const crossOver = CROSS_SPORT.test(String(entry?.activityType || '')) && load.loadSource === 'HR' && Number(load.effectiveLoad) > CROSS_SPORT_CAP;
+    const cappedEffective = crossOver ? CROSS_SPORT_CAP : load.effectiveLoad;
     if (load.loadSource === 'HR') hrSessions += 1;
     else if (cappedEffective > 0) srpeSessions += 1;
     return { ...load, effectiveLoad: cappedEffective };
@@ -269,39 +271,24 @@ export function simulatePmc(
   }
 
   let tsbStatus = 'green';
-  let tsbLabel = '理想訓練適應區';
+  let tsbLabel = '體能和疲勞差不多，可以正常練';
   if (latest.tsb < -25) {
     tsbStatus = 'red';
     tsbLabel = '太累了 (<-25)';
   } else if (latest.tsb < -12) {
     tsbStatus = 'amber';
-    tsbLabel = '累積疲勞適應期';
+    tsbLabel = '比較累，注意恢復';
   } else if (latest.tsb >= 5 && latest.tsb <= 20) {
     tsbStatus = 'green';
-    tsbLabel = '賽前減量超補償區 (+5~+20)';
+    tsbLabel = '疲勞退了，適合比賽';
+  }
+  if (buildingPhase) {
+    tsbStatus = 'pending';
+    tsbLabel = '紀錄還不夠，先不判斷';
   }
 
   const primaryLoadSource =
     loadMode === 'srpe' ? 'sRPE' : hrSessions > 0 ? 'HR' : 'sRPE';
-
-  const weekStartKey = endKey ? addDaysToDateKey(endKey, -6) : null;
-  const prevWeekStartKey = endKey ? addDaysToDateKey(endKey, -13) : null;
-  const weekTrimp = weekStartKey
-    ? Number(
-        history
-          .filter((h) => String(h.date).slice(0, 10) >= weekStartKey && String(h.date).slice(0, 10) <= endKey)
-          .reduce((s, h) => s + (Number(h.trimp) || 0), 0)
-          .toFixed(1)
-      )
-    : 0;
-  const prevWeekTrimp = prevWeekStartKey && weekStartKey
-    ? Number(
-        history
-          .filter((h) => String(h.date).slice(0, 10) >= prevWeekStartKey && String(h.date).slice(0, 10) < weekStartKey)
-          .reduce((s, h) => s + (Number(h.trimp) || 0), 0)
-          .toFixed(1)
-      )
-    : 0;
 
   return {
     history,
@@ -316,8 +303,6 @@ export function simulatePmc(
     primaryLoadSource,
     hrSessions,
     srpeSessions,
-    weekTrimp,
-    prevWeekTrimp,
     weeklyCtlDelta,
     daysOfData,
     buildingPhase,
@@ -357,7 +342,7 @@ export function calcKarvonenZones(hrMax, rhr) {
 
 export function calcEfAndDecoupling(half1PaceSec, half1Hr, half2PaceSec, half2Hr) {
   if (!(half1PaceSec > 0) || !(half1Hr > 0) || !(half2PaceSec > 0) || !(half2Hr > 0)) {
-    return { ef1: 0, ef2: 0, overallEf: 0, paHrPct: 0, status: 'amber', label: '數據不足' };
+    return { ef1: 0, ef2: 0, overallEf: 0, paHrPct: 0, status: 'pending', label: '數據不足' };
   }
   const v1Mpm = 60000 / half1PaceSec;
   const v2Mpm = 60000 / half2PaceSec;
@@ -506,6 +491,7 @@ export function calcHrvSwc(
   const rhr = evaluateRhr(readings.rhr, {
     measuredBaseline: rhrBaseline,
     todayBpm: hrvConfig?.todayRhr,
+    todayKey,
   });
   return { ...hrv, ...rhr };
 }
@@ -1079,9 +1065,15 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     athlete.sex,
     { loadMode, endDate }
   );
-  // A2：「近期負荷變化」統一採 EWMA 7/28 天（純問卷或自動混合心率）
+  // A2：「近期負荷變化」統一採 EWMA 7/28 天。自動模式用同一套公式，只是每堂課的負荷可以來自心率
   const threeTrackEwma = computeThreeTrackEwma(sessions, { endDate });
-  const pmc = unifyLoadRatio(rawPmc, threeTrackEwma, thresholds, rpeCoverage, { loadMode });
+  const useHr = loadMode === 'auto' && rawPmc.hrSessions > 0;
+  const recentLoads = rawPmc.history.filter((h) => Number(h.durationMin) > 0 && String(h.date).slice(0, 10) >= addDaysToDateKey(endDate, -27) && String(h.date).slice(0, 10) <= endDate);
+  const readable = recentLoads.filter((h) => Number(h.effectiveLoad) > 0).length;
+  const pmc = unifyLoadRatio(rawPmc, threeTrackEwma, thresholds, rpeCoverage, useHr ? {
+    autoTrack: calcDailyTrack(rawPmc.history.map((h) => ({ date: h.date, value: h.effectiveLoad })), { endDate, weeklyRampCapPct: 25, lowChronicFloor: 20 }),
+    autoCoverage: { sessions: recentLoads.length, withRpe: readable, ratio: recentLoads.length ? readable / recentLoads.length : null },
+  } : {});
 
   const ef = calcEfAndDecoupling(
     athlete.aerobicTest.half1PaceSec,

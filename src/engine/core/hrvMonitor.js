@@ -77,7 +77,8 @@ export function evaluateHrvTrend(
   }
 
   const lastKey = series.length ? series[series.length - 1][0] : null;
-  const lastMs = lastKey ? dateKeyToMs(lastKey) : null;
+  // 從今天往回看 7 天、60 天。上次量是兩個月前的話，不能還說「落在正常範圍」
+  const lastMs = dateKeyToMs(todayKey && lastKey && todayKey > lastKey ? todayKey : lastKey || '');
   const inWindow = (key, days) => {
     const ms = dateKeyToMs(key);
     return ms != null && lastMs != null && lastMs - ms < days * DAY_MS;
@@ -103,6 +104,8 @@ export function evaluateHrvTrend(
     weeklyReady,
     hasMeasuredHrv,
     todayRmssd: latestMs,
+    latestDate: lastKey,
+    isToday: Boolean(todayKey) && lastKey === todayKey,
     lnRmssd: latestMs ? round(Math.log(latestMs), 2) : null,
     rolling7d: weeklyCount ? round(Math.exp(mean(lnRecent))) : null,
     lnRolling7d: weeklyCount ? round(mean(lnRecent), 3) : null,
@@ -177,10 +180,13 @@ export function evaluateHrvTrend(
 /**
  * RHR 判讀。measuredBaseline 為實測登錄值（沒有就傳 null）。
  */
-export function evaluateRhr(readings = [], { measuredBaseline = null, todayBpm = null } = {}) {
+export function evaluateRhr(readings = [], { measuredBaseline = null, todayBpm = null, todayKey = null } = {}) {
   const values = readings.map(([, v]) => v);
+  // 最近一筆超過兩天前，就不能拿來說今天的狀況
+  const lastDay = readings.length ? dateKeyToMs(readings[readings.length - 1][0]) : null;
+  const recentEnough = !todayKey || lastDay === null || dateKeyToMs(todayKey) - lastDay <= 2 * DAY_MS;
   const explicitToday = Number(todayBpm) > 0 ? Number(todayBpm) : null;
-  const todayRhr = explicitToday ?? (values.length ? values[values.length - 1] : null);
+  const todayRhr = explicitToday ?? (values.length && recentEnough ? values[values.length - 1] : null);
   const hasMeasuredRhr = todayRhr != null;
 
   let rhrBaseline = Number(measuredBaseline) > 0 ? Number(measuredBaseline) : null;
@@ -228,6 +234,13 @@ export function evaluateRhr(readings = [], { measuredBaseline = null, todayBpm =
     rhrLabel = `比平常略高（+${rhrDelta} bpm）`;
   }
   return { todayRhr, hasMeasuredRhr, rhrBaseline, rhrBaselineSource, rhrDelta, rhrStatus, rhrLabel };
+}
+
+/** 顯示用：最近一次 HRV。不是今天量的就把日期寫出來 */
+export function formatHrvLatest(hrv) {
+  if (!hrv || hrv.hasMeasuredHrv === false || hrv.todayRmssd == null) return '還沒量';
+  const d = hrv.isToday === false && hrv.latestDate ? `（${Number(hrv.latestDate.slice(5, 7))}/${Number(hrv.latestDate.slice(8, 10))} 量的）` : '';
+  return `${hrv.todayRmssd} ms${d}`;
 }
 
 /** 顯示用：個人正常範圍文字；基線未建立時回傳建立進度 */

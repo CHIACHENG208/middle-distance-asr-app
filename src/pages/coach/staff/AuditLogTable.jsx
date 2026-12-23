@@ -16,18 +16,18 @@ export default function AuditLogTable({ auditLogs = [], athletes = [], trainingG
       <table className="w-full text-left border-collapse text-[0.6875rem]">
         <thead>
           <tr className="bg-ink text-white">
-            <th className="py-2 px-2.5 whitespace-nowrap">時間（台北）</th>
+            <th className="py-2 px-2.5 whitespace-nowrap">時間</th>
             <th className="py-2 px-2.5">事件</th>
             <th className="py-2 px-2.5">操作者</th>
             <th className="py-2 px-2.5">對象</th>
-            <th className="py-2 px-2.5 whitespace-nowrap">來源 IP 雜湊</th>
+            <th className="py-2 px-2.5 whitespace-nowrap">來源</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line bg-surface">
           {rows.length === 0 ? (
             <tr>
               <td colSpan={5} className="py-6 text-center text-muted">
-                尚無資安稽核紀錄
+                還沒有操作紀錄
               </td>
             </tr>
           ) : (

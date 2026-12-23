@@ -49,7 +49,7 @@ export default function CoachPushCenterModal({
       const data = await coachFetchPushSummary({ groupId: targetMode === 'athletes' ? 'all' : groupId });
       setSummary(data);
     } catch (err) {
-      setLoadError(err?.message || '無法連線推播服務');
+      setLoadError(err?.message || '現在連不上通知服務');
       setSummary(null);
     } finally {
       setLoading(false);
@@ -95,13 +95,13 @@ export default function CoachPushCenterModal({
       const res = await coachRemindUncheckedPush({ groupId });
       if (res.sent > 0) {
         showToast?.(
-          `已提醒 ${res.targetCount || res.sent} 位未回報選手（成功送達 ${res.sent} 台裝置）`
+          `提醒了 ${res.targetCount || res.sent} 人，送到 ${res.sent} 台手機`
         );
       } else {
-        showToast?.(res.message || '目前沒有已開啟通知且尚未回報的選手');
+        showToast?.(res.message || '開了通知的人都回報了');
       }
     } catch (err) {
-      showToast?.(err?.message || '發送提醒失敗', 'error');
+      showToast?.(err?.message || '沒有送出去', 'error');
     } finally {
       setSendingRemind(false);
     }
@@ -111,7 +111,7 @@ export default function CoachPushCenterModal({
     e.preventDefault();
     if (!title.trim() || !body.trim()) return;
     if (targetMode === 'athletes' && selectedAthleteIds.length === 0) {
-      showToast?.('請至少選取 1 位要通知的選手', 'error');
+      showToast?.('先選要通知誰', 'error');
       return;
     }
     setSendingBroadcast(true);
@@ -126,16 +126,16 @@ export default function CoachPushCenterModal({
       });
       if (res.sent > 0) {
         const parts = [];
-        if (res.targetCount > 0) parts.push(`已通知 ${res.targetCount} 位選手`);
-        else parts.push('所選選手尚未開啟手機通知');
-        if (res.coachCopyCount > 0) parts.push('已傳送副本到你的裝置');
-        showToast?.(`${parts.join('，')}（共送達 ${res.sent} 台裝置）`);
+        if (res.targetCount > 0) parts.push(`通知了 ${res.targetCount} 人`);
+        else parts.push('選的人都還沒開通知');
+        if (res.coachCopyCount > 0) parts.push('你自己也收到一份');
+        showToast?.(`${parts.join('，')}，送到 ${res.sent} 台手機`);
         setBody('');
       } else {
-        showToast?.(res.message || '範圍內目前尚無裝置開啟通知');
+        showToast?.(res.message || '這些人都還沒開通知');
       }
     } catch (err) {
-      showToast?.(err?.message || '發送通知失敗', 'error');
+      showToast?.(err?.message || '沒有送出去', 'error');
     } finally {
       setSendingBroadcast(false);
     }
@@ -146,7 +146,7 @@ export default function CoachPushCenterModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="手機推播通知中心"
+        aria-label="手機通知"
         className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/70 p-3 sm:p-5"
       >
         <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xs border-2 border-ink bg-paper text-xs text-ink shadow-xl">
@@ -154,9 +154,9 @@ export default function CoachPushCenterModal({
           <div className="flex items-center gap-2 min-w-0">
             <Bell className="h-4 w-4 shrink-0 text-track" />
             <div className="min-w-0">
-              <h2 className="truncate text-sm font-extrabold text-ink">手機推播通知中心</h2>
+              <h2 className="truncate text-sm font-extrabold text-ink">手機通知</h2>
               <p className="text-[0.6875rem] text-muted">
-                支援指定單一選手、分組或全隊推播，並可同步傳送副本到教練自己的手機
+                傳給全隊、一組或幾個人
               </p>
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function CoachPushCenterModal({
           {/* 系統診斷 */}
           <section className="space-y-2.5 rounded-xs border border-line bg-surface p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-extrabold text-ink">推播系統狀態</div>
+              <div className="font-extrabold text-ink">現在的狀況</div>
               <button
                 type="button"
                 disabled={loading}
@@ -194,21 +194,21 @@ export default function CoachPushCenterModal({
             ) : summary ? (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div className="rounded-xs border border-line bg-paper p-2.5">
-                  <div className="text-[0.6875rem] text-muted">推播金鑰 (VAPID)</div>
+                  <div className="text-[0.6875rem] text-muted">通知金鑰</div>
                   <div className={`mt-0.5 flex items-center gap-1 font-extrabold ${summary.configured ? 'text-turf' : 'text-track'}`}>
                     {summary.configured ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
-                    {summary.configured ? '已設定就緒' : '尚未設定'}
+                    {summary.configured ? '設好了' : '還沒設定'}
                   </div>
                 </div>
                 <div className="rounded-xs border border-line bg-paper p-2.5">
-                  <div className="text-[0.6875rem] text-muted">雲端訂閱表</div>
+                  <div className="text-[0.6875rem] text-muted">資料表</div>
                   <div className={`mt-0.5 flex items-center gap-1 font-extrabold ${!summary.tableMissing ? 'text-turf' : 'text-track'}`}>
                     {!summary.tableMissing ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
-                    {!summary.tableMissing ? '已建立就緒' : '待執行 SQL'}
+                    {!summary.tableMissing ? '建好了' : '要先執行 SQL'}
                   </div>
                 </div>
                 <div className="rounded-xs border border-line bg-paper p-2.5">
-                  <div className="text-[0.6875rem] text-muted">已開啟通知選手</div>
+                  <div className="text-[0.6875rem] text-muted">開了通知的人</div>
                   <div className="mt-0.5 flex items-center gap-1 font-mono text-sm font-extrabold text-ink">
                     <Users className="h-3.5 w-3.5 text-track" />
                     {summary.subscribedCount} / {summary.totalAthletes} 人
@@ -216,12 +216,12 @@ export default function CoachPushCenterModal({
                 </div>
               </div>
             ) : (
-              <div className="text-muted">檢查推播狀態中...</div>
+              <div className="text-muted">檢查中…</div>
             )}
 
             {summary?.subscribedAthletes?.length > 0 && (
               <div className="text-[0.6875rem] text-muted">
-                已開通選手：
+                開了通知：
                 <span className="font-bold text-ink">
                   {summary.subscribedAthletes.map((a) => a.name).join('、')}
                 </span>
@@ -232,9 +232,9 @@ export default function CoachPushCenterModal({
           {/* 一鍵提醒未回報 */}
           <section className="flex flex-wrap items-center justify-between gap-3 rounded-xs border border-line bg-surface p-3.5">
             <div className="min-w-0 flex-1">
-              <div className="font-extrabold text-ink">提醒今日尚未回報選手</div>
+              <div className="font-extrabold text-ink">提醒還沒回報的人</div>
               <p className="mt-0.5 text-[0.6875rem] text-muted">
-                自動跳過今天已填回報或已請假的選手，只傳給還沒填的人（每晚 20:00 也會自動提醒）。
+                填過的和請假的不會收到。每天晚上 8 點也會自動提醒一次。
               </p>
             </div>
             <button
@@ -244,16 +244,16 @@ export default function CoachPushCenterModal({
               className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xs bg-ink px-3.5 font-bold text-white hover:opacity-90 disabled:opacity-40"
             >
               <Send className="h-3.5 w-3.5 text-split" />
-              {sendingRemind ? '發送中...' : '立即提醒未回報'}
+              {sendingRemind ? '傳送中…' : '現在提醒'}
             </button>
           </section>
 
-          {/* 發送通知（支援全隊／分組／單一或多位選手） */}
+          {/* 發送通知（支援全隊或一組／單一或多位選手） */}
           <form onSubmit={handleBroadcast} className="space-y-3 rounded-xs border border-line bg-surface p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 font-extrabold text-ink">
                 <Megaphone className="h-4 w-4 text-track" />
-                發送即時推播通知
+                傳一則通知
               </div>
               <div className="inline-flex rounded-xs border border-line bg-paper p-0.5 font-bold">
                 <button
@@ -263,7 +263,7 @@ export default function CoachPushCenterModal({
                     targetMode === 'group' ? 'bg-ink text-white' : 'text-ink'
                   }`}
                 >
-                  全隊／分組
+                  全隊或一組
                 </button>
                 <button
                   type="button"
@@ -273,20 +273,20 @@ export default function CoachPushCenterModal({
                   }`}
                 >
                   <UserCheck className="h-3.5 w-3.5" />
-                  指定個人 ({selectedAthleteIds.length})
+                  選人 {selectedAthleteIds.length || ''}
                 </button>
               </div>
             </div>
 
             {targetMode === 'group' ? (
               <label className="block font-bold text-muted">
-                選擇通知組別
+                傳給誰
                 <select
                   value={groupId}
                   onChange={(e) => setGroupId(e.target.value)}
                   className="mt-1 h-9 w-full rounded-xs border border-line bg-paper px-2.5 text-xs font-bold text-ink"
                 >
-                  <option value="all">全隊所有已開通選手</option>
+                  <option value="all">全隊</option>
                   {trainingGroups.map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.name}
@@ -303,7 +303,7 @@ export default function CoachPushCenterModal({
                       type="text"
                       value={athleteSearch}
                       onChange={(e) => setAthleteSearch(e.target.value)}
-                      placeholder="搜尋選手姓名..."
+                      placeholder="找名字"
                       className="h-8 w-full rounded-xs border border-line bg-surface pl-8 pr-2 text-xs text-ink"
                     />
                   </div>
@@ -313,7 +313,7 @@ export default function CoachPushCenterModal({
                       onClick={() => setSelectedAthleteIds([])}
                       className="h-8 rounded-xs border border-line bg-surface px-2 font-bold text-muted hover:text-ink"
                     >
-                      清空已選
+                      全部取消
                     </button>
                   )}
                 </div>
@@ -336,7 +336,7 @@ export default function CoachPushCenterModal({
                       >
                         <span>{a.name}</span>
                         <span className={`text-[0.625rem] ${active ? 'text-white/85' : ''}`}>
-                          {hasPush ? '已開通知' : '未開'}
+                          {hasPush ? '開了' : '沒開'}
                         </span>
                       </button>
                     );
@@ -346,7 +346,7 @@ export default function CoachPushCenterModal({
             )}
 
             <label className="block font-bold text-muted">
-              通知標題
+              標題
               <input
                 type="text"
                 required
@@ -357,7 +357,7 @@ export default function CoachPushCenterModal({
               />
             </label>
             <label className="block font-bold text-muted">
-              通知內容
+              內容
               <textarea
                 rows={2}
                 required
@@ -375,7 +375,7 @@ export default function CoachPushCenterModal({
                 onChange={(e) => setIncludeSelf(e.target.checked)}
                 className="accent-track"
               />
-              <span>同時傳送一份到我自己的手機／裝置（確認已送出）</span>
+              <span>我自己也收一份</span>
             </label>
 
             <button
@@ -385,10 +385,10 @@ export default function CoachPushCenterModal({
             >
               <Send className="h-3.5 w-3.5" />
               {sendingBroadcast
-                ? '推播發送中...'
+                ? '傳送中…'
                 : targetMode === 'athletes'
-                  ? `發送給已選 ${selectedAthleteIds.length} 位選手`
-                  : '送出手機推播通知'}
+                  ? `傳給這 ${selectedAthleteIds.length} 人`
+                  : '傳出去'}
             </button>
           </form>
 

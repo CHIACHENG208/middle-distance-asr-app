@@ -47,7 +47,7 @@ export default function AthleteWarmupPlanner({
         };
       });
     if (tpl.length === 0) {
-      showToast?.('請先新增至少一個熱身步驟');
+      showToast?.('至少要有一個步驟');
       return;
     }
     saveWarmupTemplate(athleteId, tpl);
@@ -57,7 +57,7 @@ export default function AthleteWarmupPlanner({
   const handleApplyTemplate = () => {
     const tpl = loadWarmupTemplate(athleteId);
     if (!tpl || tpl.length === 0) {
-      showToast?.('尚未儲存慣用熱身範本');
+      showToast?.('還沒有存過常用的熱身');
       return;
     }
     setWarmups(sortWarmupItems(applyWarmupTemplate(tpl, times.checkinTime)));
@@ -86,7 +86,7 @@ export default function AthleteWarmupPlanner({
   const slots = entry.timeSlots || [];
 
   return (
-    <div className="rounded border border-line bg-surface p-3 space-y-2.5 text-xs">
+    <div className="space-y-3 pb-2 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="font-bold text-sm text-ink">
           {entry.date} · {entry.eventName}（{entry.round}）
@@ -94,7 +94,7 @@ export default function AthleteWarmupPlanner({
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="h-7 rounded border border-line bg-paper px-2 font-bold text-ink"
+          className="h-11 rounded border border-line bg-paper px-2 font-bold text-ink"
         >
           {PLAN_STATUS_OPTIONS.map((o) => (
             <option key={o.id} value={o.id}>{o.label}</option>
@@ -116,13 +116,13 @@ export default function AthleteWarmupPlanner({
 
       {slots.length > 1 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-muted">選擇波次：</span>
+          <span className="text-muted">我在哪一組：</span>
           {slots.map((s) => (
             <button
               key={s.time}
               type="button"
               onClick={() => setRaceTime(s.time)}
-              className={`h-7 rounded border px-2 font-mono font-bold ${
+              className={`h-11 rounded border px-2 font-mono font-bold ${
                 times.raceTime === s.time
                   ? 'border-track bg-track text-white'
                   : 'border-line bg-paper text-ink'
@@ -141,7 +141,7 @@ export default function AthleteWarmupPlanner({
             type="time"
             value={raceTime || times.raceTime}
             onChange={(e) => setRaceTime(e.target.value)}
-            className="w-full h-8 rounded border border-line bg-paper px-2 font-mono font-bold text-track"
+            className="w-full h-11 rounded border border-line bg-paper px-2 font-mono font-bold text-track"
           />
         </label>
         <div className="space-y-1">
@@ -161,7 +161,7 @@ export default function AthleteWarmupPlanner({
             type="time"
             value={checkinTime || times.checkinTime}
             onChange={(e) => setCheckinTime(e.target.value)}
-            className="w-full h-8 rounded border border-line bg-paper px-2 font-mono font-bold text-ink"
+            className="w-full h-11 rounded border border-line bg-paper px-2 font-mono font-bold text-ink"
           />
         </div>
       </div>
@@ -173,14 +173,14 @@ export default function AthleteWarmupPlanner({
             <button
               type="button"
               onClick={handleApplyTemplate}
-              className="inline-flex h-7 items-center gap-1 rounded border border-line bg-paper px-2 font-bold text-ink"
+              className="inline-flex h-11 items-center gap-1 rounded border border-line bg-paper px-2 font-bold text-ink"
             >
               <ListChecks className="h-3 w-3 text-track" />套用慣用
             </button>
             <button
               type="button"
               onClick={handleSaveTemplate}
-              className="inline-flex h-7 items-center gap-1 rounded border border-line bg-paper px-2 font-bold text-ink"
+              className="inline-flex h-11 items-center gap-1 rounded border border-line bg-paper px-2 font-bold text-ink"
             >
               <Bookmark className="h-3 w-3" />存成慣用
             </button>
@@ -189,7 +189,7 @@ export default function AthleteWarmupPlanner({
               onClick={() =>
                 setWarmups([...warmups, { id: `w-${Date.now()}`, time: '', text: '', done: false }])
               }
-              className="inline-flex h-7 items-center gap-1 rounded border border-track bg-track-tint px-2 font-bold text-track"
+              className="inline-flex h-11 items-center gap-1 rounded border border-track bg-track-tint px-2 font-bold text-track"
             >
               <Plus className="h-3 w-3" />新增
             </button>
@@ -215,7 +215,7 @@ export default function AthleteWarmupPlanner({
                 next[idx] = { ...w, time: e.target.value };
                 setWarmups(next);
               }}
-              className="w-24 h-7 rounded border border-line bg-paper px-1.5 font-mono text-ink"
+              className="w-24 h-11 rounded border border-line bg-paper px-1.5 font-mono text-ink"
             />
             <input
               type="text"
@@ -226,7 +226,7 @@ export default function AthleteWarmupPlanner({
                 setWarmups(next);
               }}
               placeholder="熱身內容（例：慢跑 10 分）"
-              className={`flex-1 h-7 rounded border border-line bg-paper px-2 text-ink ${w.done ? 'line-through opacity-60' : ''}`}
+              className={`flex-1 h-11 rounded border border-line bg-paper px-2 text-ink ${w.done ? 'line-through opacity-60' : ''}`}
             />
             <button
               type="button"
@@ -246,13 +246,13 @@ export default function AthleteWarmupPlanner({
           value={athleteNote}
           onChange={(e) => setAthleteNote(e.target.value)}
           placeholder="個人備註（給自己或教練看）"
-          className="flex-1 h-8 rounded border border-line bg-paper px-2.5 text-ink"
+          className="flex-1 h-11 rounded border border-line bg-paper px-2.5 text-ink"
         />
         <button
           type="button"
           disabled={saving}
           onClick={handleSavePlan}
-          className="inline-flex h-8 shrink-0 items-center gap-1 rounded bg-track px-3 font-bold text-white hover:bg-track-dark disabled:opacity-50"
+          className="inline-flex h-11 shrink-0 items-center gap-1 rounded bg-track px-3 font-bold text-white hover:bg-track-dark disabled:opacity-50"
         >
           <Check className="h-3.5 w-3.5" />
           {saving ? '儲存中…' : '儲存'}

@@ -53,17 +53,17 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
           {painEntries.length > 0 && (
             <ul className="space-y-2">
               {painEntries.map((e) => (
-                <li key={e.uid} className="flex items-start justify-between gap-2 rounded-xs border border-line bg-surface p-2.5 text-xs">
+                <li key={e.uid} className="flex items-start justify-between gap-2 rounded-xs border border-line bg-surface p-2.5 text-sm">
                   <div className="min-w-0 space-y-0.5">
                     <div className="font-bold text-ink">
                       {e.siteLabel || findSiteLabel(e.siteCode)}
-                      <span className="ml-1.5 font-mono text-track">{e.nrs} 分 · {nrsBand(e.nrs).label}</span>
+                      <span className="ml-1.5 font-mono text-track">{e.nrs} 分，{nrsBand(e.nrs).label}</span>
                     </div>
                     <div className="text-muted">
-                      {e.painTypes.map(findTypeLabel).join('、')} · {findTimingLabel(e.timing)}
+                      {e.painTypes.map(findTypeLabel).join('、')}，{findTimingLabel(e.timing)}
                     </div>
                   </div>
-                  <button type="button" onClick={() => removeEntry(e.uid)} className="shrink-0 font-bold text-muted hover:text-track">
+                  <button type="button" onClick={() => removeEntry(e.uid)} className="h-11 shrink-0 px-2 font-bold text-muted hover:text-track">
                     {t('athlete.pain.remove')}
                   </button>
                 </li>
@@ -78,16 +78,16 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
           <div className="space-y-2 border-l-4 border-track bg-track-tint p-3.5">
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 shrink-0 text-track" />
-              <span className="text-sm font-bold text-ink">有以下情形嗎？（可複選）</span>
+              <span className="text-sm font-bold text-ink">有這些情形嗎？可以選很多個</span>
             </div>
-            <p className="text-xs text-muted">只供調整訓練參考，請勿輸入醫院病歷內容。</p>
+            <p className="text-xs text-muted">只用來調整訓練，不要寫病歷內容。</p>
             <div className="space-y-1.5">
               {REDFLAG_CHECKS.map((rf) => {
                 const checked = Boolean(redflags[rf.key]);
                 return (
                   <label
                     key={rf.key}
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-xs border p-2.5 text-sm ${
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-xs border min-h-11 p-2.5 text-sm ${
                       checked ? 'border-track bg-track font-bold text-white' : 'border-line bg-surface text-ink hover:bg-subtle/60'
                     }`}
                   >
@@ -95,7 +95,7 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
                       type="checkbox"
                       checked={checked}
                       onChange={(e) => toggleFlag(rf.key, e.target.checked)}
-                      className="h-4 w-4 shrink-0 accent-[#111110]"
+                      className="h-5 w-5 shrink-0 accent-track"
                     />
                     <span>{rf.label}</span>
                   </label>

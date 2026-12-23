@@ -1,0 +1,25 @@
+import useGlassLens from './useGlassLens';
+
+/** 液態玻璃分段切換鈕。items：[{ id, label, sub }]。選項太多時可以左右滑 */
+export default function GlassTabs({ items, value, onChange, label, className = '' }) {
+  const { containerRef, lens } = useGlassLens(items.findIndex((x) => x.id === value));
+  return (
+    <div ref={containerRef} role="tablist" aria-label={label} className={`liquid-glass glass-bar no-print relative no-scrollbar inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 ${className}`}>
+      {lens}
+      {items.map((x) => (
+        <button
+          key={x.id}
+          type="button"
+          role="tab"
+          aria-selected={x.id === value}
+          data-lens-item
+          onClick={() => onChange(x.id)}
+          className={`glass-item relative z-10 flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[0.8125rem] ${x.id === value ? 'font-bold text-ink' : 'font-medium text-ink/70 hover:text-ink'}`}
+        >
+          {x.label}
+          {x.sub && <span className="text-xs font-medium text-muted">{x.sub}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}

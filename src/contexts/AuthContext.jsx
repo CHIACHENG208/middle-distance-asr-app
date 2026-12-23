@@ -177,7 +177,7 @@ export function AuthProvider({ children }) {
       setSession(null);
       setCoachProfile(null);
       if (idle) {
-        showToast('公用裝置閒置逾 30 分鐘，系統已自動登出', 'error');
+        showToast('超過 30 分鐘沒用，已經登出', 'error');
       }
     },
     [showToast]
@@ -234,9 +234,9 @@ export function AuthProvider({ children }) {
         });
 
         if (profile.must_change_password) {
-          showToast('首次登入或重設密碼後，請先設定至少 10 碼強密碼', 'error');
+          showToast('第一次登入要先改密碼，至少 10 碼', 'error');
         } else if (res.cutoverPending) {
-          showToast('已登入後台（提醒：請完成 SUPABASE_SERVICE_ROLE_KEY 與 v4.0 SQL 切換）');
+          showToast('登入了。後台還有設定沒完成，看「帳號和備份」');
         } else {
           showToast(
             keep
@@ -302,7 +302,7 @@ export function AuthProvider({ children }) {
         });
         showToast(
           action === 'claim_and_set_pin'
-            ? '已完成開通並設定專屬 PIN！'
+            ? 'PIN 設好了'
             : keep
               ? '驗證成功（已記憶此裝置 14 天）'
               : '驗證成功，歡迎進入個人訓練中心'

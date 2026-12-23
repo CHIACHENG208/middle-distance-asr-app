@@ -217,7 +217,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                 className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
               >
                 <Save className="w-3.5 h-3.5" />
-                存為 {athlete.name} 個人標記
+                存給 {athlete.name}
               </button>
             )}
           </div>
@@ -288,7 +288,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-bold text-ink text-sm">
               <Zap className="w-4 h-4 text-track" />
-              <span>用 10m 飛躍跑估跳遠距離</span>
+              <span>用 Flying 10m 估跳遠距離</span>
             </div>
             {athleteMss > 4 && (
               <button
@@ -438,7 +438,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
 
         <section className="lg:col-span-2 field-sheet p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-bold text-sm text-ink">Fly 10m 飛躍跑速度對照表</h3>
+            <h3 className="font-bold text-sm text-ink">Flying 10m 速度對照表</h3>
             <span className="font-mono text-[0.625rem] text-muted">12 組級距 · 點列套用</span>
           </div>
           <div className="overflow-x-auto">

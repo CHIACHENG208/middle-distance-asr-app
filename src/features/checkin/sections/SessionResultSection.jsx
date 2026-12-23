@@ -19,8 +19,8 @@ export default function SessionResultSection({ plans, draft, patch }) {
   return (
     <section className="space-y-3 rounded-xs border border-line bg-surface p-3">
       <div>
-        <h3 className="text-sm font-bold text-ink">主課完成幾{unit}？（選填）</h3>
-        {plan && <p className="text-xs text-muted">{plan.label}，預定 {plan.plannedReps} {unit}</p>}
+        <h3 className="text-sm font-bold text-ink">主課做了幾{unit}？可以不填</h3>
+        {plan && <p className="text-sm text-muted">{plan.label}，課表是 {plan.plannedReps} {unit}</p>}
       </div>
       {withReps.length > 1 && (
         <div className="flex flex-wrap gap-1.5">
@@ -39,7 +39,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
             <div className="flex flex-wrap gap-1.5">
               {Array.from({ length: plan.plannedReps + 1 }, (_, n) => (
                 <button key={n} type="button" aria-pressed={done === n} onClick={() => pick(n)} className={chip(done === n)}>
-                  {n === plan.plannedReps ? `${n} 全部完成` : n}
+                  {n === plan.plannedReps ? `${n} 都做完` : n}
                 </button>
               ))}
             </div>
@@ -53,7 +53,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
           )}
           {done !== null && done < plan.plannedReps && (
             <div className="space-y-1.5">
-              <p className="text-xs font-bold text-ink">沒有做完的主要原因</p>
+              <p className="text-sm font-bold text-ink">為什麼沒做完</p>
               <div className="flex flex-wrap gap-1.5">
                 {INCOMPLETE_REASONS.map((r) => (
                   <button key={r.id} type="button" aria-pressed={draft.incompleteReason === r.id}

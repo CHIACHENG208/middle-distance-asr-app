@@ -1,7 +1,6 @@
-import { useMemo, useRef } from 'react';
-import { ClipboardCheck, Upload } from 'lucide-react';
+import { useRef } from 'react';
+import { Upload } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
-import { detectHasWearableData } from '../../engine/loadEngine';
 import CheckinForm from '../../features/checkin/CheckinForm';
 import ConsentLockNotice from '../../features/checkin/ConsentLockNotice';
 import { useCopy } from '../../features/site-copy/useCopy';
@@ -11,28 +10,24 @@ export default function AthleteQuickCheckinPage() {
   const { currentAthlete, activeConsentMap, consentSchemaReady, importAthleteCsvLogs } = useApp();
   const t = useCopy();
   const csvRef = useRef(null);
-  const hasWearable = useMemo(() => detectHasWearableData(currentAthlete), [currentAthlete]);
   const hasValidConsent = Boolean(activeConsentMap?.[currentAthlete?.id]);
   const isConsentLocked = Boolean(consentSchemaReady && !hasValidConsent);
 
   return (
     <div className="field-sheet overflow-hidden">
-      <div className="track-lane-bar" />
       <div className="space-y-6 p-4 sm:p-6">
         {isConsentLocked && <ConsentLockNotice />}
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
           <div>
-            <div className="text-[0.6875rem] font-bold text-muted">{t('athlete.checkin.dailyLabel')}</div>
-            <h1 className="font-editorial-title mt-0.5 flex items-center gap-2 text-xl font-bold text-ink">
-              <ClipboardCheck className="h-5 w-5 shrink-0 text-track" />
+            <h1 className="text-xl font-black text-ink">
               {t('athlete.checkin.title')}
             </h1>
           </div>
           <button
             type="button"
             onClick={() => csvRef.current?.click()}
-            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xs border border-line bg-paper px-3 text-xs font-bold text-ink hover:bg-subtle"
+            className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xs border border-line bg-paper px-4 text-sm font-bold text-ink hover:border-ink"
           >
             <Upload className="h-3.5 w-3.5" />
             {t('athlete.checkin.importCsv')}
@@ -57,7 +52,6 @@ export default function AthleteQuickCheckinPage() {
           key={currentAthlete?.id}
           athlete={currentAthlete}
           locked={isConsentLocked}
-          hasWearable={hasWearable}
         />
       </div>
     </div>

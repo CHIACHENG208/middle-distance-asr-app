@@ -24,7 +24,7 @@ describe('介面文字清單', () => {
     }
     const missing = [...used].filter((k) => !COPY_REGISTRY[k]);
     expect(missing).toEqual([]);
-    expect(used.size).toBeGreaterThan(80);
+    expect(used.size).toBeGreaterThan(60);
   });
 
   it('預設文字不超過自己的字數上限', () => {

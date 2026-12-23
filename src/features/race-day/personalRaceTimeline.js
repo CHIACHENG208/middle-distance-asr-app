@@ -1,9 +1,7 @@
 /**
- * v6.0 選手個人多項目比賽日時間軸與空窗／兼項運動科學引擎
- * 科學依據：
- * - McGowan et al. (2015), Warm-Up Strategies for Sport and Exercise, Sports Medicine:
- *   主動熱身結束至起賽空窗超過 15–20 分鐘會導致肌肉溫度下降與爆發力流失；
- *   大型賽會檢錄提前 45–90+ 分鐘時，須配置被動保溫與上場前 5 分鐘神經再喚醒（Re-warm-up）。
+ * 選手比賽當天的時間順序：熱身、檢錄、比賽，兩項之間怎麼休息。
+ * 依據：McGowan 等 2015（Sports Medicine）熱身回顧——熱身完到上場隔超過 15–20 分鐘，肌肉溫度會下降，
+ * 所以檢錄提早很多時，等待要保溫，上場前再短短動一下。
  */
 import {
   formatHHMM,
@@ -144,8 +142,8 @@ export function buildPersonalDayTimeline(dayEntries = []) {
           type: 'warmup',
           time: formatHHMM(checkinMin - 40),
           minutes: checkinMin - 40,
-          title: `${item.eventName}（${item.round}）主熱身開始`,
-          detail: '慢跑 10 分 → 動態關節與馬克操 → 穿釘鞋 2–3 趟漸速／試助跑',
+          title: `${item.eventName}（${item.round}）開始熱身`,
+          detail: '慢跑 10 分、動態伸展和馬克操，再穿釘鞋跑 2–3 趟漸速',
         });
       }
     } else if (prevRaceMin !== null && checkinMin !== null) {
@@ -170,8 +168,8 @@ export function buildPersonalDayTimeline(dayEntries = []) {
           type: 'recovery',
           time: formatHHMM(prevRaceMin + 15),
           minutes: prevRaceMin + 15,
-          title: '賽間完整緩和、補水補醣與陰涼處休息',
-          detail: `距離下一項檢錄超過 2 小時，先換乾衣保暖，於 ${formatHHMM(checkinMin - 30)} 重新啟動熱身`,
+          title: '休息、補水',
+          detail: `換乾的衣服，吃一點東西，找陰涼的地方坐。${formatHHMM(checkinMin - 30)} 再開始熱身`,
         });
         nodes.push({
           id: `wu-${item.id}`,
@@ -179,8 +177,8 @@ export function buildPersonalDayTimeline(dayEntries = []) {
           type: 'warmup',
           time: formatHHMM(checkinMin - 30),
           minutes: checkinMin - 30,
-          title: `${item.eventName}（${item.round}）二次熱身`,
-          detail: '慢跑 6–8 分 ＋ 動態喚醒 ＋ 2 趟專項節奏漸速',
+          title: `${item.eventName}（${item.round}）再熱身一次`,
+          detail: '慢跑 6–8 分、動態伸展、2 趟漸速',
         });
       } else if (gapToNextCheckin >= 20) {
         nodes.push({
@@ -189,8 +187,8 @@ export function buildPersonalDayTimeline(dayEntries = []) {
           type: 'rewarmup',
           time: formatHHMM(Math.max(prevRaceMin + 10, checkinMin - 15)),
           minutes: Math.max(prevRaceMin + 10, checkinMin - 15),
-          title: `${item.eventName}（${item.round}）上場前 5 分鐘熱身維持`,
-          detail: '兩項間隔較近，勿重頭做長熱身以免消耗體力；補充水分與小口碳水，做輕快動態與 2 次短加速即可',
+          title: `${item.eventName}（${item.round}）保持熱度`,
+          detail: '兩項很近，不用重新熱身。喝水、吃一小口，做點動態伸展和 2 次短加速',
         });
       }
     }
@@ -205,8 +203,8 @@ export function buildPersonalDayTimeline(dayEntries = []) {
         minutes: checkinMin,
         title: `檢錄報到 · ${item.eventName}（${item.round}）`,
         detail: longTransition
-          ? `提前 ${item.leadMins} 分檢錄（空窗 >20 分肌肉易降溫）：檢錄等待請穿外套長褲保溫，上場前 5 分鐘做原地高抬腿／小跳喚醒`
-          : `提前 ${item.leadMins} 分檢錄 · 確認號碼布、釘鞋與道次`,
+          ? `號碼布、釘鞋、道次再看一次。等待時穿外套長褲保溫，上場前 5 分鐘原地高抬腿、小跳`
+          : '號碼布、釘鞋、道次再看一次',
         status: item.status,
       });
     }

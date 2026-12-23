@@ -1,6 +1,6 @@
 /** 一堂課累在哪裡：四種，各 0–4 級。等級是依文獻排的起始值，教練可以調整。 */
 import { getWorkoutGroupIds } from '../../data/defaultGroups';
-import { analyzeSession, isHardJumpItem } from './sessionInsight';
+import { analyzeSession, isHardJumpItem, isHardSpeedItem } from './sessionInsight';
 import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
 
 export const FATIGUE_KINDS = [
@@ -30,6 +30,7 @@ const LEVELS = {
   strength:            [1, 3, 1, 0],
   plyo:                [4, 2, 1, 0],
   tech_jump:           [4, 2, 1, 0],
+  tech_speed:          [3, 3, 1, 1],
   tech:                [1, 1, 0, 0],
   circuit:             [0, 2, 2, 0],
 };
@@ -38,10 +39,11 @@ const EMPTY = [0, 0, 0, 0];
 function fromBlocks(blocks, groupIds) {
   const session = analyzeSession(blocks, { groupIds });
   if (!session) return null;
-  // 判讀把所有技術課都叫 tech；全程助跑和過桿的跳躍要另外算
-  const jumps = blocks.some((b) => b.type === 'tech' && (b.items || []).some(isHardJumpItem)) ? ['tech_jump'] : [];
+  // 判讀把所有技術課都叫 tech；全程助跑的跳躍、全速接棒和跨欄要另外算
+  const has = (test) => blocks.some((b) => b.type === 'tech' && (b.items || []).some(test));
+  const extra = [...(has(isHardJumpItem) ? ['tech_jump'] : []), ...(has(isHardSpeedItem) ? ['tech_speed'] : [])];
   const small = new Set(session.runs.filter((r) => r.insight.small).flatMap((r) => r.insight.types));
-  return [...session.types, ...jumps].reduce((acc, type) => {
+  return [...session.types, ...extra].reduce((acc, type) => {
     const row = LEVELS[type] || EMPTY;
     return acc.map((v, i) => Math.max(v, small.has(type) ? Math.min(2, row[i]) : row[i]));
   }, EMPTY);
@@ -86,6 +88,9 @@ export function fatigueOf(workout, groupId = '') {
   mine.set(groupId, out);
   return out;
 }
+
+/** 只知道課的類型時（排課引擎用），各累到哪裡 */
+export const levelsOfType = (type) => LEVELS[type] || EMPTY;
 
 /** 前後兩堂都高的那幾種；用來說明為什麼要隔開 */
 export function overlapOf(a, b) {

@@ -1,471 +1,116 @@
-import NumberInput from '../common/NumberInput';
-import { toNumberOrNull } from '../../utils/nullableNumber';
-import React, { useRef, useState } from 'react';
-import { Plus, ShieldAlert, TrendingUp, Upload } from 'lucide-react';
-import { parseExternalCsvActivities } from '../../engine/metricsEngine';
+import { useState } from 'react';
+import { formatLoadRatio } from '../../engine/core/loadUnification';
 import { PVL_DAILY_CAPS } from '../../engine/core/ewmaLoad';
+import { parseExternalCsvActivities } from '../../engine/metricsEngine';
+import { daysBetween } from '../../features/race-day/raceCountdown';
 import { todayTaipei } from '../../utils/taipeiDate';
+import AddLogForm from './AddLogForm';
+import LoadChart from './LoadChart';
 import PmcActivityTable from './PmcActivityTable';
 
-const STATUS_PILL = {
-  green: 'bg-turf-tint text-turf border-turf/35',
-  amber: 'bg-sand-tint text-sand border-sand/35',
-  red: 'bg-track-tint text-track border-track/35',
-  pending: 'bg-subtle text-muted border-line',
-};
+const TONE = { red: 'text-track', amber: 'text-sand', green: 'text-turf' };
+const WINDOWS = [7, 14, 30];
+const TRACKS = [{ id: 'srpe', label: '整體' }, { id: 'pvl', label: '跳躍' }, { id: 'sel', label: '全速跑' }];
+const seg = (on) => `h-10 px-3 text-sm font-bold ${on ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`;
+const signed = (n) => `${n > 0 ? '+' : ''}${n}`;
 
-export default function PmcLoadPanel({
-  analytics,
-  loadMode = 'auto',
-  onChangeLoadMode,
-  chartPresets = {},
-  onUpdateChartPresets,
-  onUpdateField,
-  onAddTrainingLog,
-  onDeleteTrainingLog,
-  onImportCsvLogs,
-  onInspectDynamics,
-  showToast,
-}) {
-  const { pmc, subjective } = analytics;
-  const csvInputRef = useRef(null);
+function Stat({ label, value, sub, tone = '' }) {
+  return <div className="p-4"><div className="text-xs text-muted">{label}</div><div className={`mt-0.5 text-2xl font-bold tabular-nums ${TONE[tone] || 'text-ink'}`}>{value}</div><div className="text-xs text-muted">{sub}</div></div>;
+}
 
-  const [logDate, setLogDate] = useState(() => todayTaipei());
-  const [logSource, setLogSource] = useState(analytics.hasWearableData ? 'Garmin' : '手動登錄');
-  const [logShoeId, setLogShoeId] = useState(analytics.athlete.gear?.[0]?.id || '');
-  const [logNote, setLogNote] = useState('專項間歇 / 有氧訓練');
-  const [logDistKm, setLogDistKm] = useState(8.5);
-  const [logDur, setLogDur] = useState(45);
-  const [logAvgHr, setLogAvgHr] = useState('');
-  const [logCr10, setLogCr10] = useState('');
-  const [logDoms, setLogDoms] = useState('');
-  const [ewmaTrack, setEwmaTrack] = useState(() =>
-    analytics.athlete.groupId === 'jumps'
-      ? 'pvl'
-      : analytics.athlete.groupId === 'sprint'
-        ? 'sel'
-        : 'srpe'
+/** 三種負荷分開看：整體、跳躍、全速跑。哪一種在增加，一看就知道 */
+function TrackDetail({ analytics }) {
+  const { threeTrackEwma: tracks, orchestratedReadiness: ready, athlete } = analytics;
+  const [id, setId] = useState(athlete.groupId === 'jumps' ? 'pvl' : athlete.groupId === 'sprint' ? 'sel' : 'srpe');
+  if (!tracks) return null;
+  const t = tracks[id] || tracks.srpe;
+  const maturity = ready?.maturityOffset;
+  const mult = ready?.plyoCapMultiplier ?? 1;
+  const cap = Math.round((PVL_DAILY_CAPS[maturity?.stage || 'circa'] || PVL_DAILY_CAPS.circa) * mult);
+  const lastFast = (athlete.trainingLog || []).filter((l) => Number(l.sprintHssd90) > 0 || Number(l.sprintSel) > 0).map((l) => l.date).sort().pop();
+  const since = lastFast ? Math.max(0, daysBetween(lastFast, todayTaipei())) : null;
+  const ramp = t.weeklyRampPct ?? 0;
+  const [rampText, rampTone] = ramp > 25 ? ['增加太快', 'red'] : ramp > 10 ? ['增加偏快', 'amber'] : ramp < -25 ? ['少很多', ''] : ['變化不大', ''];
+  const empty = !(t.acute > 0) && !(t.chronic > 0);
+  return (
+    <section className="field-sheet overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+        <h3 className="text-base font-bold text-ink">分開看</h3>
+        <div className="flex overflow-hidden rounded-xs border border-line">{TRACKS.map((x) => <button key={x.id} type="button" aria-pressed={id === x.id} onClick={() => setId(x.id)} className={seg(id === x.id)}>{x.label}</button>)}</div>
+      </div>
+      {empty ? <p className="p-4 text-sm text-muted">{id === 'pvl' ? '還沒有跳躍紀錄' : id === 'sel' ? '還沒有全速跑紀錄' : '還沒有負荷紀錄'}</p> : (
+        <div className="grid grid-cols-2 divide-x divide-line sm:grid-cols-3">
+          <Stat label="最近 7 天平均" value={Math.round(t.acute)} sub={`最近 28 天平均 ${Math.round(t.chronic)}`} />
+          <Stat label="比上週" value={`${signed(ramp)}%`} sub={rampText} tone={rampTone} />
+          {id === 'srpe' && <Stat label="每天差多少" value={t.monotony ?? '—'} sub={t.monotonyAlert ? '每天都差不多重，要有輕有重' : '2 以上代表每天都一樣重'} tone={t.monotonyAlert ? 'red' : ''} />}
+          {id === 'sel' && <Stat label="上次全速跑" value={since === null ? '沒有紀錄' : since === 0 ? '今天' : `${since} 天前`} sub="超過 10 天會提醒" tone={since >= 10 ? 'red' : ''} />}
+          {id === 'pvl' && <Stat label="一天跳躍上限" value={cap} sub={mult < 1 ? '正在快速長高，上限先打 75 折' : maturity?.valid ? maturity.stageLabel : '量身高後會更準'} />}
+        </div>
+      )}
+      {empty && id === 'pvl' && mult < 1 && <p className="border-t border-line px-4 py-3 text-sm text-track">正在快速長高，一天跳躍上限先降到 {cap}。</p>}
+    </section>
   );
+}
 
-  const threeTrack = analytics.threeTrackEwma;
-  const maturity = analytics.orchestratedReadiness?.maturityOffset;
-  const plyoCapMult = analytics.orchestratedReadiness?.plyoCapMultiplier ?? 1.0;
-  const pvlBaseCap = PVL_DAILY_CAPS[maturity?.stage || 'circa'] || PVL_DAILY_CAPS.circa;
-  const pvlEffCap = Math.round(pvlBaseCap * plyoCapMult);
-  const activeEwma = threeTrack?.[ewmaTrack] || threeTrack?.srpe;
+/** 訓練負荷：這週多少、和平常比、走勢、每一筆紀錄 */
+export default function PmcLoadPanel({ analytics, loadMode = 'auto', onChangeLoadMode, chartPresets = {}, onUpdateChartPresets, onUpdateField, onAddTrainingLog, onDeleteTrainingLog, onImportCsvLogs, onInspectDynamics, showToast }) {
+  const { pmc, athlete } = analytics;
+  const [days, setDays] = useState(Number(chartPresets?.pmcWindowDays) || 14);
+  const logs = pmc.history.slice(-Math.max(7, days));
+  const hasLogs = pmc.history.length > 0;
+  const unread = pmc.buildingPhase || pmc.loadUnreadable;
 
-  const sprintLogs = (analytics.athlete.trainingLog || []).filter(
-    (l) => Number(l.sprintHssd90) > 0 || Number(l.sprintSel) > 0
-  );
-  const lastSprintDate = sprintLogs[sprintLogs.length - 1]?.date || null;
-  const daysSinceHighSprint = lastSprintDate
-    ? Math.max(
-        0,
-        Math.round((Date.now() - new Date(`${lastSprintDate}T12:00:00`).getTime()) / 86400000)
-      )
-    : null;
-
-  const [pmcWindowDays, setPmcWindowDays] = useState(Number(chartPresets?.pmcWindowDays) || 14);
-  const handleSelectPmcWindow = (days) => {
-    setPmcWindowDays(days);
-    onUpdateChartPresets?.({ pmcWindowDays: days });
-  };
-
-  const chartLogs = pmc.history.slice(-Math.max(7, pmcWindowDays));
-  const maxLoad = Math.max(
-    100,
-    ...chartLogs.map((d) => Math.max(d.ctl, d.atl, (d.effectiveLoad ?? d.trimp ?? 0) / 2))
-  );
-
-  const handleAddDailyLog = async (e) => {
-    e.preventDefault();
-    const distNum = Number(logDistKm) || 0;
-    const durNum = Number(logDur) || 0;
-    const cr10Num = toNumberOrNull(logCr10); // 沒填就是沒有資料
-    const matchedShoe = (analytics.athlete.gear || []).find((g) => g.id === logShoeId);
-    const newEntry = {
-      id: `log-${Date.now()}`,
-      date: logDate,
-      source: logSource,
-      shoeId: logShoeId || undefined,
-      shoeName: matchedShoe?.name || undefined,
-      note: logNote.trim() || '日常訓練',
-      distanceKm: distNum > 0 ? distNum : undefined,
-      durationMin: durNum,
-      avgHr: Number(logAvgHr) || 0,
-      cr10: cr10Num,
-      srpeLoad: cr10Num === null ? null : Number((cr10Num * durNum).toFixed(1)),
-      borg: cr10Num === null ? null : Math.min(20, Math.max(6, Math.round(6 + cr10Num * 1.4))),
-      doms: toNumberOrNull(logDoms),
-    };
-
-    const updatedGear = (analytics.athlete.gear || []).map((g) =>
-      g.id === logShoeId && distNum > 0
-        ? { ...g, distanceKm: Number((g.distanceKm + distNum).toFixed(1)) }
-        : g
-    );
-    const updatedSubjective = {
-      borg: newEntry.borg,
-      cr10: newEntry.cr10,
-      durationMin: newEntry.durationMin,
-      doms: newEntry.doms,
-      avgHr: newEntry.avgHr,
-    };
-
-    // BUG-P0-4：優先透過 TeamDataContext 寫入 training_logs 表並支援 Undo
+  const add = async (entry, { shoeId, km }) => {
+    const gear = (athlete.gear || []).map((g) => (g.id === shoeId && km > 0 ? { ...g, distanceKm: Number((g.distanceKm + km).toFixed(1)) } : g));
+    const subjective = { borg: entry.borg, cr10: entry.cr10, durationMin: entry.durationMin, doms: entry.doms, avgHr: entry.avgHr };
     if (onAddTrainingLog) {
-      await onAddTrainingLog(analytics.athlete.id, newEntry, {
-        updatedGear,
-        updatedSubjective,
-      });
+      await onAddTrainingLog(athlete.id, entry, { updatedGear: gear, updatedSubjective: subjective });
       return;
     }
-
-    onUpdateField({
-      trainingLog: [...analytics.athlete.trainingLog, newEntry],
-      gear: updatedGear,
-      subjective: updatedSubjective,
-    });
-    showToast?.('已新增訓練紀錄並更新 PMC 與跑鞋里程');
+    onUpdateField({ trainingLog: [...athlete.trainingLog, entry], gear, subjective });
+    showToast?.('已加入');
   };
-
-  const handleDeleteLog = async (id) => {
-    if (onDeleteTrainingLog) {
-      await onDeleteTrainingLog(analytics.athlete.id, id);
-      return;
-    }
-    onUpdateField({
-      trainingLog: analytics.athlete.trainingLog.filter((item) => item.id !== id),
-    });
-  };
-
-  const handleImportCsv = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const importCsv = async (text) => {
     try {
-      const text = await file.text();
       if (onImportCsvLogs) {
-        await onImportCsvLogs(analytics.athlete.id, text);
+        await onImportCsvLogs(athlete.id, text);
         return;
       }
-      const parsed = parseExternalCsvActivities(text);
-      if (parsed.length === 0) {
-        showToast?.('未能解析有效紀錄，請確認 CSV 包含日期、時間或距離欄位', 'error');
+      const rows = parseExternalCsvActivities(text);
+      if (!rows.length) {
+        showToast?.('讀不到紀錄，檔案要有日期、時間或距離', 'error');
         return;
       }
-      onUpdateField({ trainingLog: [...analytics.athlete.trainingLog, ...parsed] });
-      showToast?.(`已成功匯入 ${parsed.length} 筆活動紀錄並重算 PMC`);
+      onUpdateField({ trainingLog: [...athlete.trainingLog, ...rows] });
+      showToast?.(`已匯入 ${rows.length} 筆`);
     } catch {
-      showToast?.('CSV 檔案讀取失敗', 'error');
-    } finally {
-      e.target.value = '';
+      showToast?.('這個檔案讀不出來', 'error');
     }
   };
+  const remove = (id) => (onDeleteTrainingLog ? onDeleteTrainingLog(athlete.id, id) : onUpdateField({ trainingLog: athlete.trainingLog.filter((x) => x.id !== id) }));
 
   return (
-    <div className="space-y-5">
-      <section className="field-sheet p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-editorial-title text-base font-bold text-ink">
-            體能與疲勞走勢 (PMC)
-          </h3>
-          <div className="flex flex-wrap items-center gap-2">
-            {onChangeLoadMode && (
-              <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line text-[0.6875rem] font-bold">
-                <button
-                  type="button"
-                  onClick={() => onChangeLoadMode('auto')}
-                  className={`px-2.5 py-1 rounded-xs transition ${
-                    loadMode === 'auto'
-                      ? 'bg-ink text-white'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  自動混合 (Auto)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeLoadMode('srpe')}
-                  className={`px-2.5 py-1 rounded-xs transition ${
-                    loadMode === 'srpe'
-                      ? 'bg-track text-white'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  只用問卷
-                </button>
-              </div>
-            )}
-            <span className="font-mono text-[0.6875rem] font-bold px-2.5 py-1 rounded-xs bg-paper border border-line text-muted">
-              {pmc.primaryLoadSource === 'HR' ? '目前以心率計算' : '目前以問卷計算'}
-            </span>
+    <div className="space-y-4">
+      {!hasLogs ? <p className="field-sheet p-6 text-center text-sm text-muted">還沒有訓練紀錄。選手練後回報或同步手錶之後，這裡會出現負荷走勢。</p> : (
+        <section className="field-sheet overflow-hidden">
+          <div className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
+            <Stat label="這 7 天" value={Math.round(pmc.weekLoad ?? 0)} sub={`前 7 天 ${Math.round(pmc.prevWeekLoad ?? 0)}`} />
+            <Stat label="和平常比" value={formatLoadRatio(pmc)} sub={pmc.acwrLabel} tone={unread || (pmc.acwr >= 0.8 && pmc.acwr <= 1.3) ? '' : pmc.acwrStatus} />
+            <Stat label="體能（6 週累積）" value={pmc.ctl} sub={`這週 ${signed(pmc.weeklyCtlDelta)}`} />
+            <Stat label="體能減疲勞" value={unread ? '—' : signed(pmc.tsb)} sub={pmc.tsbLabel} tone={unread ? '' : pmc.tsbStatus} />
           </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
-          <div className="rounded-xs bg-paper border border-line p-3">
-            <div className="text-[0.6875rem] font-bold text-muted">CTL 長期體能 (42d)</div>
-            <div className="font-scoreboard text-2xl font-extrabold text-ink mt-0.5">{pmc.ctl}</div>
-            <div className="font-mono text-[0.6875rem] text-muted">
-              週變動 {pmc.weeklyCtlDelta >= 0 ? '+' : ''}
-              {pmc.weeklyCtlDelta} AU
-            </div>
-          </div>
-          <div className="rounded-xs bg-paper border border-line p-3">
-            <div className="text-[0.6875rem] font-bold text-muted">ATL 短期疲勞 (7d)</div>
-            <div className="font-scoreboard text-2xl font-extrabold text-track mt-0.5">{pmc.atl}</div>
-            <div className="font-mono text-[0.6875rem] text-muted">急性負荷 AU</div>
-          </div>
-          <div className={`rounded-xs border p-3 ${STATUS_PILL[pmc.tsbStatus]}`}>
-            <div className="text-[0.6875rem] font-bold opacity-85">TSB 壓力平衡</div>
-            <div className="font-scoreboard text-2xl font-extrabold mt-0.5">
-              {pmc.tsb >= 0 ? '+' : ''}
-              {pmc.tsb}
-            </div>
-            <div className="text-[0.6875rem] font-semibold truncate">{pmc.tsbLabel}</div>
-          </div>
-          <div className="rounded-xs bg-ink text-white p-3">
-            <div className="text-[0.6875rem] text-white/75">
-              {pmc.primaryLoadSource === 'HR' ? '最近單次 TRIMP' : '最近一次負荷'}
-            </div>
-            <div className="font-scoreboard text-2xl font-extrabold text-split mt-0.5">
-              {pmc.latestEffectiveLoad ?? '—'}
-            </div>
-            <div className="font-mono text-[0.6875rem] text-white/70">
-              {pmc.primaryLoadSource === 'HR' ? '心率訓練衝量 pts' : `sRPE ${pmc.latestSrpeLoad ?? '—'} / 4`}
-            </div>
-          </div>
-        </div>
-
-        {chartLogs.length >= 2 && (
-          <div className="rounded-sm bg-paper border border-line p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-[0.6875rem] font-medium text-muted">
-              <span className="flex items-center gap-1.5 font-bold text-ink">
-                <TrendingUp className="w-3.5 h-3.5 text-track" />
-                近 {chartLogs.length} 筆紀錄 PMC 走勢（炭黑實線 CTL / 磚紅虛線 ATL / 暖灰柱單日負荷）
-              </span>
-              <div className="flex items-center gap-2">
-                <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line font-mono text-[0.625rem] font-bold">
-                  {[7, 14, 30].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => handleSelectPmcWindow(d)}
-                      className={`px-2 py-0.5 rounded-xs ${
-                        pmcWindowDays === d ? 'bg-ink text-white' : 'text-muted hover:text-ink'
-                      }`}
-                    >
-                      {d}d
-                    </button>
-                  ))}
-                </div>
-                <span className="font-mono">最新：{chartLogs[chartLogs.length - 1].date}</span>
-              </div>
-            </div>
-            <svg viewBox="0 0 600 130" className="w-full h-32 overflow-visible">
-              {[0.25, 0.5, 0.75, 1].map((r) => (
-                <line
-                  key={r}
-                  x1="20"
-                  y1={108 - r * 95}
-                  x2="580"
-                  y2={108 - r * 95}
-                  stroke="#DDD8CE"
-                  strokeWidth="0.75"
-                  strokeDasharray="2 3"
-                />
-              ))}
-              {chartLogs.map((d, i) => {
-                const x = 24 + (i / Math.max(1, chartLogs.length - 1)) * 552;
-                const barH = Math.min(95, ((d.effectiveLoad ?? d.trimp ?? 0) / 2 / maxLoad) * 95);
-                return (
-                  <g key={d.id || i}>
-                    <rect x={x - 7} y={108 - barH} width="14" height={barH} rx="1" fill="#DDD8CE" />
-                    <text x={x} y="124" textAnchor="middle" fontSize="9" fill="#5C5852" fontFamily="JetBrains Mono, monospace">
-                      {d.date.slice(5)}
-                    </text>
-                  </g>
-                );
-              })}
-              <polyline
-                fill="none"
-                stroke="#111110"
-                strokeWidth="2.2"
-                points={chartLogs
-                  .map((d, i) => `${24 + (i / Math.max(1, chartLogs.length - 1)) * 552},${108 - (d.ctl / maxLoad) * 95}`)
-                  .join(' ')}
-              />
-              <polyline
-                fill="none"
-                stroke="#C83E2B"
-                strokeWidth="2.4"
-                strokeDasharray="4 2"
-                points={chartLogs
-                  .map((d, i) => `${24 + (i / Math.max(1, chartLogs.length - 1)) * 552},${108 - (d.atl / maxLoad) * 95}`)
-                  .join(' ')}
-              />
-            </svg>
-          </div>
-        )}
-
-        {/* 模組 B：三軌獨立 EWMA (sRPE / 跳部 PVL / 短跑 SEL) ＋ 青少年 PHV 安全保護線 */}
-        {threeTrack && (
-          <div className="rounded-sm bg-paper border border-line p-3.5 space-y-3 text-xs">
+          <div className="space-y-3 border-t border-line p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-bold text-ink">
-                近 7 天和近 28 天的負荷比較
-              </div>
-              <div className="inline-flex rounded-xs bg-subtle p-0.5 border border-line font-bold text-[0.6875rem]">
-                {[
-                  { id: 'srpe', label: 'sRPE 內部負荷' },
-                  { id: 'pvl', label: '跳部 PVL 觸地' },
-                  { id: 'sel', label: '短跑 SEL / HSSD_90' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setEwmaTrack(t.id)}
-                    className={`px-2.5 py-1 rounded-xs transition ${
-                      ewmaTrack === t.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
+              <div className="flex overflow-hidden rounded-xs border border-line">{WINDOWS.map((d) => <button key={d} type="button" aria-pressed={days === d} onClick={() => { setDays(d); onUpdateChartPresets?.({ pmcWindowDays: d }); }} className={seg(days === d)}>{d} 筆</button>)}</div>
+              {onChangeLoadMode && (athlete.trainingLog || []).some((l) => Number(l.avgHr) > 0) ? <div className="flex overflow-hidden rounded-xs border border-line">{[['srpe', '用吃力程度算'], ['auto', '有心率就用心率']].map(([id, label]) => <button key={id} type="button" aria-pressed={loadMode === id} onClick={() => onChangeLoadMode(id)} className={seg(loadMode === id)}>{label}</button>)}</div> : null}
             </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 num-precision">
-              <div className="p-2.5 rounded-xs bg-surface border border-line">
-                <div className="text-[0.625rem] font-mono text-muted">急性 7d EWMA</div>
-                <div className="font-scoreboard text-xl font-bold text-ink">{activeEwma?.acute ?? 0}</div>
-              </div>
-              <div className="p-2.5 rounded-xs bg-surface border border-line">
-                <div className="text-[0.625rem] font-mono text-muted">慢性 28d EWMA</div>
-                <div className="font-scoreboard text-xl font-bold text-ink">{activeEwma?.chronic ?? 0}</div>
-              </div>
-              <div className="p-2.5 rounded-xs bg-surface border border-line">
-                <div className="text-[0.625rem] font-mono text-muted">EWMA 比值 / 週增幅</div>
-                <div className={`font-scoreboard text-xl font-bold ${activeEwma?.status === 'red' ? 'text-track' : activeEwma?.status === 'amber' ? 'text-sand' : 'text-turf'}`}>
-                  {activeEwma?.ratio ?? 1} ({activeEwma?.weeklyRampPct >= 0 ? '+' : ''}{activeEwma?.weeklyRampPct ?? 0}%)
-                </div>
-              </div>
-              <div className="p-2.5 rounded-xs bg-ink text-white">
-                {ewmaTrack === 'pvl' ? (
-                  <>
-                    <div className="text-[0.625rem] font-mono text-white/70">
-                      PHV 單日安全上限 {plyoCapMult < 1 ? '(×0.75保護)' : ''}
-                    </div>
-                    <div className="font-scoreboard text-xl font-bold text-split">{pvlEffCap} WU</div>
-                    <div className="text-[0.625rem] text-white/70">
-                      {maturity?.valid ? `${maturity.stageLabel}（成熟偏移 ${maturity.intervalLabel}）` : '成熟度待量測'}
-                    </div>
-                  </>
-                ) : ewmaTrack === 'sel' ? (
-                  <>
-                    <div className="text-[0.625rem] font-mono text-white/70">距上次 ≥90% 全速衝刺</div>
-                    <div className={`font-scoreboard text-xl font-bold ${daysSinceHighSprint >= 10 ? 'text-track' : 'text-split'}`}>
-                      {daysSinceHighSprint != null ? `${daysSinceHighSprint} 天` : '待登錄'}
-                    </div>
-                    <div className="text-[0.625rem] text-white/70">超過 10 天沒全速跑會提醒</div>
-                  </>
-                ) : (
-                  <>
-                    <div className="text-[0.625rem] font-mono text-white/70">7 天單調度 (Monotony)</div>
-                    <div className={`font-scoreboard text-xl font-bold ${activeEwma?.monotonyAlert ? 'text-track' : 'text-split'}`}>
-                      {activeEwma?.monotony ?? 0}
-                    </div>
-                    <div className="text-[0.625rem] text-white/70">≥ 2.0 提醒高低交替</div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {ewmaTrack === 'pvl' && plyoCapMult < 1 && (
-              <div className="p-2.5 rounded-xs bg-track-tint border-l-4 border-track text-track font-bold flex items-center gap-1.5">
-                <ShieldAlert className="w-4 h-4 shrink-0" />
-                <span>
-                  青少年高速生長／PHV 保護啟動：原上限 {pvlBaseCap} WU 已自動乘以 0.75 調降至 {pvlEffCap} WU 紅線。
-                </span>
-              </div>
-            )}
+            {logs.length >= 2 ? <LoadChart logs={logs} /> : <p className="text-sm text-muted">再多一筆紀錄就會畫出走勢</p>}
           </div>
-        )}
-
-        <form onSubmit={handleAddDailyLog} className="rounded-xs bg-paper border border-line p-3.5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-extrabold text-ink">
-              登錄訓練活動紀錄（自動更新 PMC 與跑鞋里程）
-            </span>
-            <div>
-              <button
-                type="button"
-                onClick={() => csvInputRef.current?.click()}
-                className="inline-flex items-center gap-1 px-3 h-8 rounded-xs bg-surface border border-line text-xs font-bold text-ink hover:bg-subtle"
-              >
-                <Upload className="w-3.5 h-3.5 text-track" />
-                匯入 Garmin / Strava / Intervals.icu CSV
-              </button>
-              <input ref={csvInputRef} type="file" accept=".csv,text/csv" onChange={handleImportCsv} className="hidden" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
-            <div>
-              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">日期</label>
-              <input type="date" value={logDate} onChange={(e) => setLogDate(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-semibold" />
-            </div>
-            <div>
-              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">距離 (km)</label>
-              <NumberInput step="0.1" min="0" value={logDistKm} onChange={(e) => setLogDistKm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
-            </div>
-            <div>
-              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">時間 (分)</label>
-              <NumberInput min="1" value={logDur} onChange={(e) => setLogDur(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
-            </div>
-            <div>
-              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">平均心率</label>
-              <NumberInput min="60" max="220" value={logAvgHr} onChange={(e) => setLogAvgHr(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
-            </div>
-            <div>
-              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">CR-10 (0–10)</label>
-              <NumberInput min="0" max="10" value={logCr10} onChange={(e) => setLogCr10(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
-            </div>
-            <div>
-              <label className="block text-[0.6875rem] text-muted font-bold mb-0.5">DOMS (1–5)</label>
-              <NumberInput min="1" max="5" value={logDoms} onChange={(e) => setLogDoms(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line bg-surface text-ink font-mono font-bold tabular-nums" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <select value={logSource} onChange={(e) => setLogSource(e.target.value)} className="h-9 px-2 rounded-xs border border-line bg-surface text-ink font-semibold">
-              <option value="手動登錄">來源：手動登錄</option>
-              <option value="Garmin">來源：Garmin</option>
-              <option value="COROS">來源：COROS</option>
-              <option value="Strava">來源：Strava</option>
-              <option value="Apple Watch">來源：Apple Watch</option>
-            </select>
-            <select value={logShoeId} onChange={(e) => setLogShoeId(e.target.value)} className="h-9 px-2 rounded-xs border border-line bg-surface text-ink font-semibold">
-              <option value="">不指定鞋款</option>
-              {(analytics.athlete.gear || []).map((g) => (
-                <option key={g.id} value={g.id}>鞋款：{g.name}</option>
-              ))}
-            </select>
-            <input type="text" value={logNote} onChange={(e) => setLogNote(e.target.value)} placeholder="課表內容說明" className="col-span-2 sm:col-span-1 h-9 px-2.5 rounded-xs border border-line bg-surface text-ink" />
-            <button type="submit" className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1 px-4 h-9 rounded-xs bg-track text-white font-bold hover:bg-track-dark">
-              <Plus className="w-4 h-4" />
-              新增紀錄
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <PmcActivityTable
-        history={pmc.history}
-        gear={analytics.athlete.gear}
-        onInspectRow={onInspectDynamics}
-        onDeleteRow={handleDeleteLog}
-      />
+        </section>
+      )}
+      {hasLogs && <TrackDetail analytics={analytics} />}
+      <AddLogForm gear={athlete.gear || []} onAdd={add} onImport={importCsv} />
+      {hasLogs && <PmcActivityTable mode={loadMode} history={pmc.history} gear={athlete.gear} onInspectRow={onInspectDynamics} onDeleteRow={remove} />}
     </div>
   );
 }

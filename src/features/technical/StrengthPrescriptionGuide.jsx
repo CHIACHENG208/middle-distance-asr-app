@@ -93,7 +93,7 @@ export default function StrengthPrescriptionGuide({ base1Rm, plateStep = 2.5 }) 
             </tbody>
           </table>
         </div>
-        <p className="text-muted">爆發力的百分比是指上搏、抓舉、借力推這類舉重動作自己的 1RM。這張表給一般運動員，國中生的重量由教練斟酌。課表編輯的重訓段落可以選目標，一鍵帶入組數、次數、休息和 %1RM，不在範圍內會提醒。</p>
+        <p className="text-muted">爆發力的百分比是指上搏、抓舉、借力推這類舉重動作自己的 1RM。這張表給一般運動員，國中生的重量由教練斟酌。排重訓時選目標，組數、次數、休息和重量會先填好，超出範圍會提醒。</p>
         <Src>教練規範（CSCS 第四版第 17 章）</Src>
       </div>
 

@@ -26,7 +26,7 @@ export const HOOPER_ITEMS = [
   {
     key: 'doms',
     logKey: 'doms',
-    label: '肌肉痠痛 (DOMS)',
+    label: '肌肉痠痛',
     lowLabel: '1 無痠痛',
     highLabel: '5 劇痛限制',
   },
@@ -226,10 +226,10 @@ export function computeHooperReadinessPenalty(hooper) {
  */
 export function computeSrpeDistribution(history = []) {
   const zones = [
-    { id: 'easy', label: '輕鬆恢復 (CR-10 0–3)', color: 'bg-turf', badge: 'bg-turf-tint text-turf border border-turf/30', minutes: 0, au: 0, sessions: 0 },
-    { id: 'steady', label: '有氧穩定 (CR-10 4–5)', color: 'bg-split', badge: 'bg-sand-tint text-sand border border-sand/30', minutes: 0, au: 0, sessions: 0 },
-    { id: 'threshold', label: '中高強度 (CR-10 6–7)', color: 'bg-sand', badge: 'bg-sand-tint text-sand border border-sand/40', minutes: 0, au: 0, sessions: 0 },
-    { id: 'max', label: '高強度專項 (CR-10 8–10)', color: 'bg-track', badge: 'bg-track-tint text-track border border-track/40', minutes: 0, au: 0, sessions: 0 },
+    { id: 'easy', label: '輕鬆（0–3 分）', color: 'bg-turf', badge: 'bg-turf-tint text-turf border border-turf/30', minutes: 0, au: 0, sessions: 0 },
+    { id: 'steady', label: '穩定（4–5 分）', color: 'bg-split', badge: 'bg-sand-tint text-sand border border-sand/30', minutes: 0, au: 0, sessions: 0 },
+    { id: 'threshold', label: '偏強（6–7 分）', color: 'bg-sand', badge: 'bg-sand-tint text-sand border border-sand/40', minutes: 0, au: 0, sessions: 0 },
+    { id: 'max', label: '很強（8–10 分）', color: 'bg-track', badge: 'bg-track-tint text-track border border-track/40', minutes: 0, au: 0, sessions: 0 },
   ];
 
   for (const log of Array.isArray(history) ? history : []) {

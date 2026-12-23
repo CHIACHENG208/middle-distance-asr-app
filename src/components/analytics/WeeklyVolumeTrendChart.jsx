@@ -2,7 +2,7 @@ import NumberInput from '../common/NumberInput';
 import React from 'react';
 
 /**
- * NYT 降噪規則圖表：三層堆疊採暖灰階 (#DDD8CE / #8C877E / #111110)，唯一重點折線與目標線採跑道磚紅 (#C83E2B)
+ * 三層堆疊用灰階，只有要看的折線和目標線用紅色；顏色都走主題變數，深色主題也看得到
  * 無實測心率數據之 EF 點位誠實留空並顯示「待實測」，絕不虛構點位
  */
 export default function WeeklyVolumeTrendChart({
@@ -125,15 +125,15 @@ export default function WeeklyVolumeTrendChart({
       {/* NYT 單一重點色圖例（灰階三層 ＋ 唯一跑道磚紅重點） */}
       <div className="flex flex-wrap items-center gap-3 font-mono text-[0.6875rem] font-bold text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 bg-[#DDD8CE] border border-[#C6C0B4]" />
+          <span className="w-2.5 h-2.5 bg-line border border-line" />
           {isStrengthOrSpeed ? '恢復／活動度' : 'Z1–Z2 低強度'}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 bg-[#8C877E]" />
+          <span className="w-2.5 h-2.5 bg-muted" />
           {isStrengthOrSpeed ? '技術／循環肌力' : 'Z3 閾值'}
         </span>
         <span className="inline-flex items-center gap-1.5 text-ink">
-          <span className="w-2.5 h-2.5 bg-[#111110]" />
+          <span className="w-2.5 h-2.5 bg-[rgb(var(--fg-ink))]" />
           {isStrengthOrSpeed ? '肌力／跳躍' : 'Z4+ 專項／極速'}
         </span>
         <span className="inline-flex items-center gap-1.5 text-track">
@@ -158,11 +158,11 @@ export default function WeeklyVolumeTrendChart({
                   y1={y}
                   x2={rightX}
                   y2={y}
-                  stroke={idx === 0 ? '#111110' : '#DDD8CE'}
+                  stroke={idx === 0 ? 'rgb(var(--fg-ink))' : 'rgb(var(--bd-line))'}
                   strokeWidth={idx === 0 ? '1' : '0.75'}
                   strokeDasharray={idx === 0 ? undefined : '2 3'}
                 />
-                <text x="38" y={y + 4} textAnchor="end" className="fill-[#5C5852] text-[0.625rem] font-mono">
+                <text x="38" y={y + 4} textAnchor="end" className="fill-muted text-[0.625rem] font-mono">
                   {isStrengthOrSpeed ? axisVal : `${axisVal}k`}
                 </text>
               </g>
@@ -174,7 +174,7 @@ export default function WeeklyVolumeTrendChart({
             y1={targetLineY}
             x2={rightX}
             y2={targetLineY}
-            stroke="#C83E2B"
+            stroke="rgb(var(--fg-track))"
             strokeWidth="1.25"
             strokeDasharray="5 4"
           />
@@ -182,7 +182,7 @@ export default function WeeklyVolumeTrendChart({
             x={rightX - 4}
             y={Math.max(14, targetLineY - 4)}
             textAnchor="end"
-            className="fill-[#C83E2B] text-[0.625rem] font-mono font-bold"
+            className="fill-[rgb(var(--fg-track))] text-[0.625rem] font-mono font-bold"
           >
             TARGET {safeTarget} {isStrengthOrSpeed ? 'AU' : 'km'}
           </text>
@@ -217,28 +217,28 @@ export default function WeeklyVolumeTrendChart({
                     y="24"
                     width={barW + 12}
                     height="196"
-                    fill="#FDF3F1"
-                    stroke="#C83E2B"
+                    fill="rgb(var(--bg-track-tint))"
+                    stroke="rgb(var(--fg-track))"
                     strokeWidth="1"
                   />
                 )}
-                <rect x={x} y={yLow} width={barW} height={Math.max(0, hLow)} fill="#DDD8CE" />
-                <rect x={x} y={yMod} width={barW} height={Math.max(0, hMod)} fill="#8C877E" />
-                <rect x={x} y={yHigh} width={barW} height={Math.max(0, hHigh)} fill="#111110" />
-                <text x={cx} y={Math.max(16, yHigh - 6)} textAnchor="middle" className="fill-[#111110] text-[0.6875rem] font-mono font-bold">
+                <rect x={x} y={yLow} width={barW} height={Math.max(0, hLow)} fill="rgb(var(--bd-line))" />
+                <rect x={x} y={yMod} width={barW} height={Math.max(0, hMod)} fill="rgb(var(--fg-muted))" />
+                <rect x={x} y={yHigh} width={barW} height={Math.max(0, hHigh)} fill="rgb(var(--fg-ink))" />
+                <text x={cx} y={Math.max(16, yHigh - 6)} textAnchor="middle" className="fill-[rgb(var(--fg-ink))] text-[0.6875rem] font-mono font-bold">
                   {isStrengthOrSpeed ? `${item.analytics.totalLoadAu} AU` : `${item.analytics.totalDistKm} km`}
                 </text>
                 <text
                   x={cx}
                   y="208"
                   textAnchor="middle"
-                  className={`text-[0.6875rem] ${isSelected ? 'fill-[#C83E2B] font-bold' : 'fill-[#5C5852] font-medium'}`}
+                  className={`text-[0.6875rem] ${isSelected ? 'fill-[rgb(var(--fg-track))] font-bold' : 'fill-muted font-medium'}`}
                 >
                   {item.label}
                 </text>
-                <text x={cx} y="222" textAnchor="middle" className="text-[0.625rem] font-mono font-bold fill-[#C83E2B]">
+                <text x={cx} y="222" textAnchor="middle" className="text-[0.625rem] font-mono font-bold fill-[rgb(var(--fg-track))]">
                   {isStrengthOrSpeed
-                    ? `高強度 ${item.analytics.highCnsDays || 0} 天`
+                    ? `重的課 ${item.analytics.highCnsDays || 0} 天`
                     : chartLineMode === 'load'
                       ? `${item.analytics.totalLoadAu} AU`
                       : Number.isFinite(item.efValue)
@@ -252,7 +252,7 @@ export default function WeeklyVolumeTrendChart({
           {validPolylinePoints.length > 1 && (
             <polyline
               fill="none"
-              stroke="#C83E2B"
+              stroke="rgb(var(--fg-track))"
               strokeWidth="2.25"
               points={validPolylinePoints.join(' ')}
             />
@@ -267,8 +267,8 @@ export default function WeeklyVolumeTrendChart({
                 cx={44 + step * idx + step / 2}
                 cy={y}
                 r="4"
-                fill="#FFFFFF"
-                stroke="#C83E2B"
+                fill="rgb(var(--bg-surface))"
+                stroke="rgb(var(--fg-track))"
                 strokeWidth="2.25"
               />
             );

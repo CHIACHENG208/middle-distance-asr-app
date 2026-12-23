@@ -79,7 +79,7 @@ export default function SeasonMacrocycleBanner({
             </span>
           ) : (
             <span className="text-muted">
-              尚未設定目標賽事日期
+              還沒有設定比賽日期
               {onGoSettings && (
                 <button
                   type="button"

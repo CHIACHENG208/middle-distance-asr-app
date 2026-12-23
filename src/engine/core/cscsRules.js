@@ -144,7 +144,7 @@ export const BUILTIN_TESTS = [
   { id: 'squat-rm', name: '深蹲 1RM 或 5RM', tier: 3, unit: 'kg' },
   { id: 'clean-rm', name: '上搏 1–3RM', tier: 3, unit: 'kg' },
   { id: 'sprint30', name: '30m 衝刺', tier: 4, unit: '秒' },
-  { id: 'fly30', name: '30m 飛躍跑', tier: 4, unit: '秒' },
+  { id: 'fly30', name: 'Flying 30m', tier: 4, unit: '秒' },
   { id: 'pushup', name: '伏地挺身', tier: 5, unit: '下' },
   { id: 'crunch', name: '捲腹', tier: 5, unit: '下' },
   { id: 'shuttle300', name: '300 碼來回跑', tier: 6, unit: '秒' },

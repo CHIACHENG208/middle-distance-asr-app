@@ -17,7 +17,7 @@ export default function ExcelImportModal({ athletes = [], onImport, onClose }) {
     setError('');
     const files = mode === 'single' ? [singleFile].filter(Boolean) : [scheduleFile, assemblyFile].filter(Boolean);
     if (files.length === 0) {
-      setError('請先選擇要上傳的 Excel 檔案（.xlsx / .xls）');
+      setError('先選一個 Excel 檔（.xlsx 或 .xls）');
       return;
     }
     setParsing(true);
@@ -45,7 +45,7 @@ export default function ExcelImportModal({ athletes = [], onImport, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
       <div className="field-sheet w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2 font-bold text-ink">
@@ -94,7 +94,7 @@ export default function ExcelImportModal({ athletes = [], onImport, onClose }) {
         {mode === 'single' ? (
           <label className="block rounded border border-dashed border-line bg-paper p-4 text-center text-xs cursor-pointer hover:border-track">
             <Upload className="mx-auto mb-1.5 h-5 w-5 text-track" />
-            <div className="font-bold text-ink">{singleFile ? singleFile.name : '點此選擇含「賽程表／集合通知單」之 Excel 檔'}</div>
+            <div className="font-bold text-ink">{singleFile ? singleFile.name : '選有賽程表和集合通知單的 Excel 檔'}</div>
             <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => setSingleFile(e.target.files?.[0] || null)} />
           </label>
         ) : (

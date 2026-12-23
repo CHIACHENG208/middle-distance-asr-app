@@ -109,7 +109,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
       {/* 1. 短跑基準輸入 */}
       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
         <label className="space-y-1">
-          <span className="text-muted font-medium">30m 飛躍 (s)</span>
+          <span className="text-muted font-medium">Flying 30m (s)</span>
           <NumberInput step="0.01" value={fly30} onChange={(e) => setFly30(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">

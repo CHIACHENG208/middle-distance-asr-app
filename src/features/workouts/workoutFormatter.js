@@ -1,7 +1,7 @@
 import { computeAthleteMetrics } from '../../engine/physiology';
 import { calculateSegment } from '../../engine/paceCalculator';
 import { intensityUnit, isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
-import { formatSeconds as formatRest, isStepped, reduceRunBlock, runText, stepText, stepsOf } from '../../engine/core/runSteps';
+import { isStepped, reduceRunBlock, runText, stepText, stepsOf } from '../../engine/core/runSteps';
 import { DEFAULT_TRACK_M, lapPlan } from '../../engine/core/trackLaps';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { footPatternText, resolveFootPattern } from '../../engine/core/footPattern';

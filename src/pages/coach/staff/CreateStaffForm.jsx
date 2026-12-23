@@ -36,28 +36,28 @@ export default function CreateStaffForm({ trainingGroups = [], roleTemplates = [
     <div className="p-4 rounded-xs border border-line bg-paper space-y-3">
       <div className="font-bold text-ink flex items-center gap-1.5">
         <UserPlus className="w-4 h-4 text-track" />
-        <span>新增教練、防護員或其他人員帳號</span>
+        <span>新增帳號</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
         <label className="space-y-1">
-          <span className="text-muted font-bold">登入帳號（英數）*</span>
+          <span className="text-muted font-bold">登入帳號（英文和數字）</span>
           <input
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="如 coach_jumps"
-            className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-mono font-bold text-ink"
+            placeholder="例：coach_jumps"
+            className="w-full h-11 px-2.5 rounded-xs border border-line bg-surface font-mono font-bold text-ink"
           />
         </label>
         <label className="space-y-1">
-          <span className="text-muted font-bold">顯示姓名／職稱 *</span>
+          <span className="text-muted font-bold">姓名或職稱</span>
           <input
             type="text"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="如 李教練（跳部）"
-            className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
+            placeholder="例：李教練（跳部）"
+            className="w-full h-11 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
           />
         </label>
         <label className="space-y-1">
@@ -65,7 +65,7 @@ export default function CreateStaffForm({ trainingGroups = [], roleTemplates = [
           <select
             value={roleChoice}
             onChange={(e) => setRoleChoice(e.target.value)}
-            className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
+            className="w-full h-11 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
           >
             {roleOptions(roleTemplates).map((o) => (
               <option key={o.value} value={o.value}>
@@ -79,15 +79,15 @@ export default function CreateStaffForm({ trainingGroups = [], roleTemplates = [
             type="button"
             disabled={!canSubmit}
             onClick={submit}
-            className="w-full h-9 px-3 rounded-xs bg-track hover:bg-track-dark text-white font-bold disabled:opacity-45"
+            className="w-full h-11 px-3 rounded-xs bg-track hover:bg-track-dark text-white font-bold disabled:opacity-45"
           >
-            建立並配發臨時密碼
+            建立帳號
           </button>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 pt-1">
-        <span className="font-bold text-muted">授權可存取組別：</span>
+        <span className="font-bold text-muted">看得到哪些組別</span>
         <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-surface border border-line cursor-pointer font-bold">
           <input
             type="checkbox"
@@ -95,7 +95,7 @@ export default function CreateStaffForm({ trainingGroups = [], roleTemplates = [
             onChange={(e) => setScopeAll(e.target.checked)}
             className="accent-track"
           />
-          <span>全隊所有組別</span>
+          <span>全隊</span>
         </label>
         {!scopeAll &&
           trainingGroups.map((g) => {

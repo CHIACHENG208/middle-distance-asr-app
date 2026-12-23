@@ -15,7 +15,7 @@ const SHAPE = [
 ];
 // 沒有成績時用來估計單趟時間，約等於 400m 62 秒
 const DEFAULT_V400 = 6.4;
-// 最高速度與 400m 平均速度的比（飛躍跑，不含起跑加速）
+// 最高速度與 400m 平均速度的比（Flying Run，不含起跑加速）
 export const MAX_VELOCITY_RATIO = 1.3;
 
 function interpolateLog(points, d) {

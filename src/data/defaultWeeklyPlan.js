@@ -558,7 +558,7 @@ export function buildWeeklyTemplate(templateId = 'clean_empty') {
                     mode: 'workout',
                     workoutId: 'w08',
                     readiness: 'fatigued',
-                    note: '低量極速喚醒，組間休滿 5 分鐘',
+                    note: '量少，跑快就好，組間休滿 5 分鐘',
                   }),
                   makeTrainingBlock({
                     category: 'cooldown',
@@ -764,7 +764,7 @@ export function buildWeeklyTemplate(templateId = 'clean_empty') {
                   mode: 'workout',
                   workoutId: 'w07',
                   readiness: 'fatigued',
-                  note: '晨間輕鬆慢跑喚醒',
+                  note: '早上輕鬆慢跑',
                 }),
               ],
             },
@@ -953,7 +953,7 @@ export function buildWeeklyTemplate(templateId = 'clean_empty') {
                   category: 'main',
                   mode: 'workout',
                   workoutId: 'w05',
-                  note: '穩定閾值巡航，RPE 不超過 7',
+                  note: '速度穩定，吃力程度不超過 7',
                 }),
                 makeTrainingBlock({
                   category: 'cooldown',

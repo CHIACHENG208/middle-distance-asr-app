@@ -285,7 +285,7 @@ export default function SpecialtyAssessmentDrawer({
         },
       ]).catch(reportCloudWriteFailure('專項測驗'));
 
-      showToast?.(`已寫入 ${athlete.name} 之 ${testType} 專項檢測結果`);
+      showToast?.(`${athlete.name}的測驗存好了`);
       onClose?.();
     } finally {
       setSaving(false);
@@ -293,7 +293,7 @@ export default function SpecialtyAssessmentDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-ink/60">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end bg-ink/60">
       <div className="w-full max-w-2xl h-full bg-paper border-l border-line flex flex-col overflow-hidden">
         <div className="track-lane-bar" />
         <div className="px-5 safe-top pb-3.5 bg-ink text-white flex items-center justify-between gap-2 shrink-0">

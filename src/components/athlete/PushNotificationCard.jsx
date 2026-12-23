@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Bell, BellOff, Send, Smartphone } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   detectPushSupport,
   fetchPushStatus,
@@ -9,7 +8,9 @@ import {
   unsubscribeBrowserPush,
 } from '../../services/pushNotificationService';
 
-export default function PushNotificationCard({ showToast }) {
+const BTN = 'h-11 rounded-xs border border-line bg-surface px-4 font-bold text-ink hover:border-ink disabled:opacity-40';
+
+export default function PushNotificationCard({ showToast, quiet = false }) {
   const [support] = useState(() => detectPushSupport());
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -31,7 +32,7 @@ export default function PushNotificationCard({ showToast }) {
           publicKey: '',
           tableMissing: false,
           subscribedCount: 0,
-          error: err?.message || '無法連線推播服務',
+          error: err?.message || '現在連不上',
         })),
         getCurrentBrowserSubscription().catch(() => null), // 唯讀檢查瀏覽器 SW 訂閱狀態，無支援時視同未訂閱
       ]);
@@ -48,7 +49,7 @@ export default function PushNotificationCard({ showToast }) {
 
   const handleEnable = async () => {
     if (!serverState.publicKey) {
-      showToast?.('系統尚未完成推播金鑰設定，請通知教練', 'error');
+      showToast?.('通知還沒設定好，跟教練說一聲', 'error');
       return;
     }
     setBusy(true);
@@ -56,7 +57,7 @@ export default function PushNotificationCard({ showToast }) {
       await subscribeBrowserPush(serverState.publicKey);
       setHasBrowserSub(true);
       await load();
-      showToast?.('已開啟手機推播通知！每天未回報或賽務更新時將自動提醒');
+      showToast?.('通知開好了');
     } catch (err) {
       showToast?.(err?.message || '開啟通知失敗', 'error');
     } finally {
@@ -70,7 +71,7 @@ export default function PushNotificationCard({ showToast }) {
       await unsubscribeBrowserPush();
       setHasBrowserSub(false);
       await load();
-      showToast?.('已關閉此裝置的手機推播通知');
+      showToast?.('這台裝置的通知關掉了');
     } catch (err) {
       showToast?.(err?.message || '關閉通知失敗', 'error');
     } finally {
@@ -83,96 +84,50 @@ export default function PushNotificationCard({ showToast }) {
     try {
       const res = await sendSelfTestPush();
       if (res.sent > 0) {
-        showToast?.('已送出測試通知，請留意手機上方通知列！');
+        showToast?.('傳出去了，看一下手機上方');
       } else {
-        showToast?.('推播未送達，請嘗試重新開啟通知', 'error');
+        showToast?.('沒有送到，把通知關掉再開一次', 'error');
       }
     } catch (err) {
-      showToast?.(err?.message || '測試通知發送失敗', 'error');
+      showToast?.(err?.message || '沒有送出去，等一下再試', 'error');
     } finally {
       setBusy(false);
     }
   };
 
+  // 選手端用 quiet：系統還沒開通或手機不支援時，選手也做不了什麼，就不顯示
+  const blocked = support.needsIosInstall ? '' : !support.supported ? '這台裝置不支援通知。' : serverState.error ? '' : !serverState.configured ? '還沒在 Netlify 設定通知金鑰。' : serverState.tableMissing ? '還沒在 Supabase 建立通知用的資料表。' : '';
+  if (quiet && (loading || blocked)) return null;
+
   return (
-    <section className="field-sheet space-y-2.5 p-4 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 font-bold text-ink">
-          <Bell className="h-4 w-4 text-track" />
-          手機推播通知（PWA）
-        </span>
-
-        {loading ? (
-          <span className="font-mono text-[0.6875rem] text-muted">檢查狀態中...</span>
-        ) : !support.supported ? (
-          <span className="rounded-xs border border-line bg-paper px-2 py-0.5 text-[0.6875rem] font-bold text-muted">
-            {support.needsIosInstall ? '需先加入主畫面' : '此裝置不支援'}
-          </span>
-        ) : serverState.error ? (
-          <button
-            type="button"
-            onClick={load}
-            className="inline-flex h-8 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-2.5 text-[0.6875rem] font-bold text-track"
-          >
-            重試連線
-          </button>
-        ) : !serverState.configured || serverState.tableMissing ? (
-          <span className="rounded-xs border border-sand/40 bg-sand-tint px-2 py-0.5 text-[0.6875rem] font-bold text-sand">
-            {serverState.tableMissing ? '請先執行推播資料表 SQL' : '後端尚未設定推播金鑰'}
-          </span>
-        ) : hasBrowserSub ? (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleTest}
-              className="inline-flex h-8 items-center gap-1 rounded-xs border border-line bg-paper px-2.5 font-bold text-ink hover:border-track disabled:opacity-50"
-            >
-              <Send className="h-3.5 w-3.5 text-track" />
-              測試通知
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleDisable}
-              className="inline-flex h-8 items-center gap-1 rounded-xs border border-line px-2.5 font-bold text-muted hover:text-track disabled:opacity-50"
-            >
-              <BellOff className="h-3.5 w-3.5" />
-              關閉通知
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleEnable}
-            className="inline-flex h-8 items-center gap-1.5 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark disabled:opacity-50"
-          >
-            <Bell className="h-3.5 w-3.5" />
-            {busy ? '啟用中...' : '開啟手機通知'}
-          </button>
-        )}
-      </div>
-
-      {serverState.error && (
-        <div className="rounded-xs border border-track/40 bg-track-tint px-2.5 py-1.5 text-[0.6875rem] font-bold text-track">
-          {serverState.error}
-        </div>
-      )}
-
-      {support.needsIosInstall ? (
-        <div className="flex items-start gap-2 rounded-xs border border-line bg-paper p-2.5 text-[0.6875rem] text-muted leading-relaxed">
-          <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-track" />
-          <span>
-            iPhone 需先於 Safari 點選下方 <strong>「分享」→「加入主畫面」</strong>，再從桌面「明德田徑」圖示開啟，即可開啟手機鎖屏推播通知。
-          </span>
-        </div>
-      ) : (
-        <p className="text-[0.6875rem] text-muted leading-relaxed">
-          {hasBrowserSub
-            ? '此裝置已開啟推播通知：晚上 20:00 若尚未填寫今日 20 秒回報，或教練發布比賽提醒時會通知你。'
-            : '開啟後，手機可直接收到每日 20 秒回報提醒與教練發送的課表／比賽日通知（完全免費，免下載商店 App）。'}
+    <section className="field-sheet space-y-3 p-4 text-sm">
+      <div>
+        <h2 className="text-base font-black text-ink">手機通知</h2>
+        <p className="text-muted">
+          {support.needsIosInstall
+            ? 'iPhone 要先加到主畫面：用 Safari 打開，按「分享」，再按「加入主畫面」，從桌面的圖示打開就能開通知。'
+            : loading
+              ? '讀取中…'
+              : blocked || (serverState.error
+                ? '現在連不上，晚一點再試。'
+                : hasBrowserSub
+                  ? '已經開了。晚上 8 點還沒填回報，或教練發比賽提醒時會通知你。'
+                  : '晚上 8 點還沒填回報，或教練發比賽提醒時，手機會跳出來。')}
         </p>
+      </div>
+      {!loading && !blocked && !support.needsIosInstall && (
+        <div className="flex flex-wrap gap-2">
+          {serverState.error ? (
+            <button type="button" onClick={load} className={BTN}>再試一次</button>
+          ) : hasBrowserSub ? (
+            <>
+              <button type="button" disabled={busy} onClick={handleTest} className={BTN}>傳一則試試看</button>
+              <button type="button" disabled={busy} onClick={handleDisable} className="h-11 px-3 font-bold text-muted hover:text-track disabled:opacity-40">關掉</button>
+            </>
+          ) : (
+            <button type="button" disabled={busy} onClick={handleEnable} className="h-11 rounded-xs bg-track px-6 font-bold text-white disabled:opacity-40">{busy ? '開啟中…' : '開啟通知'}</button>
+          )}
+        </div>
       )}
     </section>
   );

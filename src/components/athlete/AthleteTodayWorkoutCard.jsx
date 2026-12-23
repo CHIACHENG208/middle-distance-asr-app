@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, ClipboardCheck } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useCopy } from '../../features/site-copy/useCopy';
 import AthletePlanBlock from './AthletePlanBlock';
 
@@ -13,47 +13,32 @@ export default function AthleteTodayWorkoutCard({
   workoutMap,
   isSessionCompleted,
   toggleSessionCompleted,
-  onGoCheckin,
 }) {
   const t = useCopy();
   return (
     <section className="field-sheet p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="font-editorial-title text-base font-bold text-ink">
+          <h1 className="text-lg font-black text-ink">
             {t('athlete.card.title', { day: todayMeta.label })}
           </h1>
-          <p className="text-[0.6875rem] text-muted">
-            {myWeeklyPlan
-              ? `${myWeeklyPlan.title} · 已自動換算本人配速／配重／步點`
-              : `本週（${currentWeekStart} 起）尚未發布個人專屬課表`}
-          </p>
+          {myWeeklyPlan && <p className="text-sm text-muted">秒數和重量已經照你的能力算好</p>}
         </div>
-        {onGoCheckin && (
-        <button
-            type="button"
-            onClick={onGoCheckin}
-            className="inline-flex items-center gap-1 px-3 h-8 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
-          >
-            <ClipboardCheck className="w-3.5 h-3.5" />
-            {t('athlete.card.checkinButton')}
-          </button>
-        )}
       </div>
 
       {!myWeeklyPlan || !todayPlan ? (
-        <div className="p-5 rounded-xs bg-paper border border-dashed border-line text-center space-y-1">
-          <div className="text-sm font-bold text-ink">
+        <div className="space-y-1 rounded-xs bg-paper p-5 text-center">
+          <div className="text-base font-bold text-ink">
             {t('athlete.card.notPublished')}
           </div>
-          <div className="text-xs text-muted">
+          <div className="text-sm text-muted">
             {t('athlete.card.notPublishedHint')}
           </div>
         </div>
       ) : todayPlan.sessionCount === 0 || todayPlan.sessions.length === 0 ? (
-        <div className="p-5 rounded-xs bg-paper border border-line text-center space-y-1">
-          <div className="text-sm font-bold text-ink">{t('athlete.card.restTitle')}</div>
-          <div className="text-xs text-muted">
+        <div className="space-y-1 rounded-xs bg-paper p-5 text-center">
+          <div className="text-base font-bold text-ink">{t('athlete.card.restTitle')}</div>
+          <div className="text-sm text-muted">
             {todayPlan.restNote || t('athlete.card.restNote')}
           </div>
         </div>
@@ -64,18 +49,16 @@ export default function AthleteTodayWorkoutCard({
             return (
               <div
                 key={slot.id}
-                className={`rounded-xs border p-3.5 space-y-2.5 transition ${
-                  done ? 'bg-turf-tint/60 border-turf/40' : 'bg-paper border-line'
-                }`}
+                className={`-mx-4 space-y-2.5 border-t px-4 pt-3 ${done ? 'border-turf/40 bg-turf-tint/60 pb-3' : 'border-line'}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-xs bg-ink text-white">
+                  <span className="text-base font-black text-ink">
                     {slot.periodLabel}
                   </span>
                   <button
                     type="button"
                     onClick={() => toggleSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart)}
-                    className={`inline-flex items-center gap-1 px-2.5 h-7 rounded-xs text-xs font-bold border transition ${
+                    className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${
                       done
                         ? 'bg-turf text-white border-turf'
                         : 'bg-surface text-ink border-line hover:bg-subtle'

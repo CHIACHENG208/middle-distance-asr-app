@@ -1,7 +1,7 @@
 import React from 'react';
 
 const S = 30; // 1 公尺畫 30 單位
-const COLORS = { straight: '#5C5852', curve: '#B45309', last: '#C83E2B' };
+const COLORS = { straight: 'rgb(var(--fg-muted))', curve: 'rgb(var(--fg-sand))', last: 'rgb(var(--fg-track))' };
 
 /**
  * 跳高助跑俯視圖：直線段垂直橫桿，接弧線到起跳點。
@@ -29,30 +29,30 @@ export default function HighJumpApproachDiagram({ geometry: g, takeoffFoot = 'le
   return (
     <figure className="space-y-2">
       <svg viewBox={`0 0 ${width.toFixed(0)} ${((bottom + 1.9) * S).toFixed(0)}`} role="img" aria-label="跳高助跑俯視圖：先垂直橫桿直跑，再沿弧線跑到起跳點" className="w-full max-w-[420px] mx-auto block bg-paper border border-line">
-        <rect x={Math.min(X(0.3), X(-4.3))} y={Y(-1.6)} width={4.6 * S} height={1.35 * S} fill="#EFECE4" stroke="#111110" />
-        <text x={X(-2)} y={Y(-0.8)} textAnchor="middle" fill="#111110" {...text}>海綿墊</text>
-        <line x1={X(0)} y1={Y(0)} x2={X(-4)} y2={Y(0)} stroke="#C83E2B" strokeWidth="3" />
-        <circle cx={X(0)} cy={Y(0)} r="4" fill="#111110" />
-        <text x={X(0.45)} y={Y(-0.15)} textAnchor={anchorOut} fill="#111110" {...text}>立柱</text>
+        <rect x={Math.min(X(0.3), X(-4.3))} y={Y(-1.6)} width={4.6 * S} height={1.35 * S} fill="#EFECE4" stroke="rgb(var(--fg-ink))" />
+        <text x={X(-2)} y={Y(-0.8)} textAnchor="middle" fill="rgb(var(--fg-ink))" {...text}>海綿墊</text>
+        <line x1={X(0)} y1={Y(0)} x2={X(-4)} y2={Y(0)} stroke="rgb(var(--fg-track))" strokeWidth="3" />
+        <circle cx={X(0)} cy={Y(0)} r="4" fill="rgb(var(--fg-ink))" />
+        <text x={X(0.45)} y={Y(-0.15)} textAnchor={anchorOut} fill="rgb(var(--fg-ink))" {...text}>立柱</text>
 
         {polar ? (
           <>
-            <g stroke="#1E6B45" strokeWidth="1.2" strokeDasharray="4 3" fill="none">
+            <g stroke="rgb(var(--fg-turf))" strokeWidth="1.2" strokeDasharray="4 3" fill="none">
               <line x1={X(0)} y1={Y(0)} x2={X(g.startX)} y2={Y(g.startY)} />
               <line x1={X(0)} y1={Y(0)} x2={X(g.startX)} y2={Y(0)} />
               <path d={`M ${X(1.5)} ${Y(0)} A ${1.5 * S} ${1.5 * S} 0 0 ${flip > 0 ? 1 : 0} ${X((1.5 * g.startX) / polar.distance)} ${Y((1.5 * g.startY) / polar.distance)}`} />
             </g>
-            <text x={X(1.7)} y={Y(0.55)} textAnchor={anchorOut} fill="#1E6B45" {...text}>{Math.round(polar.angleDeg)}°</text>
-            <text x={X(g.startX * 0.7 - 0.3)} y={Y(g.startY * 0.7)} textAnchor={anchorIn} fill="#1E6B45" {...text}>{polar.distance.toFixed(1)} m</text>
+            <text x={X(1.7)} y={Y(0.55)} textAnchor={anchorOut} fill="rgb(var(--fg-turf))" {...text}>{Math.round(polar.angleDeg)}°</text>
+            <text x={X(g.startX * 0.7 - 0.3)} y={Y(g.startY * 0.7)} textAnchor={anchorIn} fill="rgb(var(--fg-turf))" {...text}>{polar.distance.toFixed(1)} m</text>
           </>
         ) : (
           <>
-            <g stroke="#1E6B45" strokeWidth="1.2" strokeDasharray="4 3">
+            <g stroke="rgb(var(--fg-turf))" strokeWidth="1.2" strokeDasharray="4 3">
               <line x1={X(origin.x)} y1={Y(origin.y)} x2={X(origin.x)} y2={Y(g.startY)} />
               <line x1={X(origin.x)} y1={Y(g.startY)} x2={X(g.startX)} y2={Y(g.startY)} />
             </g>
-            <text x={X(origin.x - 0.2)} y={Y(g.startY * 0.72)} textAnchor={anchorIn} fill="#1E6B45" {...text}>{backLabel}</text>
-            <text x={X((origin.x + g.startX) / 2)} y={Y(g.startY + 0.6)} textAnchor="middle" fill="#1E6B45" {...text}>{outLabel}</text>
+            <text x={X(origin.x - 0.2)} y={Y(g.startY * 0.72)} textAnchor={anchorIn} fill="rgb(var(--fg-turf))" {...text}>{backLabel}</text>
+            <text x={X((origin.x + g.startX) / 2)} y={Y(g.startY + 0.6)} textAnchor="middle" fill="rgb(var(--fg-turf))" {...text}>{outLabel}</text>
           </>
         )}
 
@@ -61,16 +61,16 @@ export default function HighJumpApproachDiagram({ geometry: g, takeoffFoot = 'le
 
         {g.contacts.map((c, i) => {
           const color = i >= total - 3 ? COLORS.last : COLORS[c.part];
-          return <circle key={i} cx={X(c.x)} cy={Y(c.y)} r="5" fill={isTakeoffFoot(i) ? color : '#F6F3EC'} stroke={color} strokeWidth="2" />;
+          return <circle key={i} cx={X(c.x)} cy={Y(c.y)} r="5" fill={isTakeoffFoot(i) ? color : 'rgb(var(--bg-paper))'} stroke={color} strokeWidth="2" />;
         })}
         {g.contacts.slice(0, -1).map((c, i) => (
-          <text key={i} x={X(c.x + 0.4)} y={Y(c.y) + 4} textAnchor={anchorOut} fill="#5C5852" fontSize="11" fontFamily="inherit">{i + 1}</text>
+          <text key={i} x={X(c.x + 0.4)} y={Y(c.y) + 4} textAnchor={anchorOut} fill="rgb(var(--fg-muted))" fontSize="11" fontFamily="inherit">{i + 1}</text>
         ))}
-        <rect x={X(g.curveX) - 6} y={Y(g.curveY) - 6} width="12" height="12" fill="none" stroke="#111110" strokeWidth="2" />
-        {g.guide && <path d={`M ${X(g.guide.x)} ${Y(g.guide.y) - 6} l 6 11 h -12 z`} fill="#1E6B45" />}
-        {g.startY > g.curveY && <rect x={X(g.startX) - 6} y={Y(g.startY) - 6} width="12" height="12" fill="#111110" />}
+        <rect x={X(g.curveX) - 6} y={Y(g.curveY) - 6} width="12" height="12" fill="none" stroke="rgb(var(--fg-ink))" strokeWidth="2" />
+        {g.guide && <path d={`M ${X(g.guide.x)} ${Y(g.guide.y) - 6} l 6 11 h -12 z`} fill="rgb(var(--fg-turf))" />}
+        {g.startY > g.curveY && <rect x={X(g.startX) - 6} y={Y(g.startY) - 6} width="12" height="12" fill="rgb(var(--fg-ink))" />}
         {total === 0 && <circle cx={X(g.takeoff.x)} cy={Y(g.takeoff.y)} r="5" fill={COLORS.last} />}
-        {curveLabel && <text paintOrder="stroke" stroke="#F6F3EC" strokeWidth="4" x={X(g.curveX - 0.45)} y={Y(g.curveY) + 4} textAnchor={anchorIn} fill="#111110" {...text}>{curveLabel}</text>}
+        {curveLabel && <text paintOrder="stroke" stroke="rgb(var(--bg-paper))" strokeWidth="4" x={X(g.curveX - 0.45)} y={Y(g.curveY) + 4} textAnchor={anchorIn} fill="rgb(var(--fg-ink))" {...text}>{curveLabel}</text>}
       </svg>
       <figcaption className="text-[0.6875rem] text-muted leading-relaxed text-center">
         {total > 0 && '實心是起跳腳，空心是擺動腳；紅色是最後三步。'}

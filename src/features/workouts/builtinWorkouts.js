@@ -11,11 +11,11 @@ import { compileV2WorkoutPayload } from './workoutAdapter';
 import { WARMUP_SPECS } from '../../data/warmupWorkouts';
 import { lightPlanOf } from './roles';
 
-function buildEventWorkout({ ref, ...spec }) {
+function buildEventWorkout({ ref, light, ...spec }) {
   const insight = analyzeSession(spec.blocks, { groupIds: spec.groupIds });
   const lead = spec.blocks[0]?.type;
-  const hours = HOURS[spec.id] || insight?.nextHardHours || 24;
-  const source = EVENT_SOURCES[ref] || { label: '田徑實務起始值', url: '' };
+  const hours = light ? 24 : HOURS[spec.id] || insight?.nextHardHours || 24;
+  const source = EVENT_SOURCES[ref] || { label: '起始值，沒有直接對應的文獻', url: '' };
   const { label, url } = source;
   return compileV2WorkoutPayload({
     ...spec,
@@ -24,15 +24,15 @@ function buildEventWorkout({ ref, ...spec }) {
     builtin: true,
     isExtended: false,
     goal: insight?.goal || SUPPORT_GOAL[lead] || 'speed',
-    fatigueRisk: insight?.fatigueRisk || (hours >= 48 ? 'high_cns' : 'moderate'),
+    fatigueRisk: light || insight?.fatigueRisk || (hours >= 48 ? 'high_cns' : 'moderate'),
     typeLabel: insight?.label || '',
     expectedRpe: insight?.expectedRpe ?? null,
     nextHardHours: hours,
     restPlanned: true,
     manualPlan: {},
     sourceRef: { label, url },
-    lactateRef: `參考：${label}`,
-    benefits: TRAINS[spec.id],
+    lactateRef: url ? `參考：${label}` : label,
+    benefits: TRAINS[spec.id] || insight?.primary?.trains || TRAINS[spec.id.slice(0, 2)],
     recoveryHours: { endurance: `${hours} 小時`, speed: `${hours} 小時` },
     structure: {},
   });
@@ -55,6 +55,7 @@ export function splitJumpWorkouts() {
 }
 
 const TRAINS = {
+  fr: '練接棒的時機和口令', fu: '練跨欄的節奏和過欄動作', fj: '練助跑和起跳的動作', fd: '沒有場地時維持體能和動作', fd03: '考試週保持速度感', fd04: '比賽前保持速度感，不累積疲勞',
   s01: '練起跑和前 30m 加速', s02: '練推蹬力量，落地衝擊比平地小', s03: '練最高速度', s09: '第一次練最高速度，從短距離開始', s10: '賽前保持速度感，不累積疲勞',
   s04: '練 100m 後段撐住速度', s05: '練連續多趟都跑得快', s06: '恢復，順便練跑姿和基礎體能', s07: '恢復，順便練基礎體能', s08: '練起跑和腿的彈性',
   s21: '練彎道速度', s22: '練 200m 後段撐住速度', s41: '練 400m 比賽速度', s42: '練 400m 的體能和節奏', s43: '練 400m 最後 100m 撐住', s44: '練 400m 的基礎體能',

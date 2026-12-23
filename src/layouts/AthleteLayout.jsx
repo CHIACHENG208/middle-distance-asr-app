@@ -12,8 +12,6 @@ import {
   HelpCircle,
   LogOut,
   Megaphone,
-  Moon,
-  Sun,
   Trophy,
 } from 'lucide-react';
 import { NON_MEDICAL_NOTICE } from '../constants/legalTexts';
@@ -37,13 +35,11 @@ export default function AthleteLayout() {
     setSelectedAthleteId,
     session,
     appConfig,
-    darkMode,
-    setDarkMode,
     logout,
   } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
-  const isStadiumRoute = location?.pathname?.startsWith('/athlete/race');
+  const isRacePage = location?.pathname?.startsWith('/athlete/race');
   const t = useCopy();
   const [swUpdatePending, setSwUpdatePending] = useState(false);
 
@@ -55,7 +51,8 @@ export default function AthleteLayout() {
   }, []);
 
   const isCoachPreview = session?.role === 'coach';
-  const announcement = appConfig?.athlete_ui?.announcement?.trim();
+  // 公告只放在「今天」，不要每一頁都占一塊
+  const announcement = location.pathname.startsWith('/athlete/today') ? appConfig?.athlete_ui?.announcement?.trim() : '';
   useFontScale('athlete', appConfig?.font_scale, { apply: true });
 
   // 頂部單行 6 等分主導覽（避開 iOS 底部 Home Indicator 與右下角浮水印遮蔽）
@@ -72,7 +69,6 @@ export default function AthleteLayout() {
 
   return (
     <div
-      data-theme={isStadiumRoute ? 'stadium' : undefined}
       className="min-h-[100dvh] bg-paper text-ink flex flex-col"
     >
       {/* 教練預覽提示條（僅教練預覽可見，選手無法看到隊友切換） */}
@@ -85,7 +81,7 @@ export default function AthleteLayout() {
             <select
               value={currentAthlete?.id || ''}
               onChange={(e) => setSelectedAthleteId(e.target.value)}
-              className="h-8 px-2 rounded-xs bg-ink border border-white/25 text-white text-xs font-bold outline-none max-w-[230px]"
+              className="h-10 px-2 rounded-xs bg-ink border border-white/25 text-white text-xs font-bold outline-none max-w-[230px]"
             >
               {(trainingGroups || []).map((grp) => {
                 const members = athletes.filter((a) => (a.groupId || 'distance') === grp.id);
@@ -106,7 +102,7 @@ export default function AthleteLayout() {
           <button
             type="button"
             onClick={() => navigate('/coach/overview')}
-            className="inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-xs bg-surface text-ink font-bold hover:bg-paper"
+            className="inline-flex h-10 items-center gap-1 px-3 rounded-xs bg-surface text-ink font-bold hover:bg-paper"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             {t('athlete.layout.backToCoach')}
@@ -127,37 +123,29 @@ export default function AthleteLayout() {
                 <Gauge className="w-4 h-4 text-white" />
               </div>
               <div className="min-w-0">
-                <div className="text-[0.9375rem] font-bold leading-tight truncate">
-                  {siteTitle}
-                </div>
-                <div className="flex items-center gap-1.5 mt-0.5 text-[0.75rem] text-muted truncate">
-                  <span className="font-semibold text-ink">{currentAthlete?.name}</span>
-                  <span className="px-1.5 py-0 rounded-full bg-track-tint text-[0.625rem] font-bold text-track">
-                    {currentGroup?.short_name || '中長跑'}
-                  </span>
-                  <span>{currentAthlete?.mainEvent}</span>
-                </div>
+                <div className="truncate text-base font-black leading-tight">{currentAthlete?.name || siteTitle}</div>
+                <div className="mt-0.5 truncate text-xs text-muted">{[currentGroup?.short_name, currentAthlete?.mainEvent].filter(Boolean).join('　')}</div>
               </div>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
               <Link
                 to="/athlete/glossary"
-                className="w-9 h-9 min-h-[36px] rounded-full bg-surface hover:bg-subtle flex items-center justify-center"
+                className="w-10 h-10 rounded-full bg-surface hover:bg-subtle flex items-center justify-center"
                 title={t('athlete.nav.glossary')}
                 aria-label={t('athlete.nav.glossary')}
               >
                 <HelpCircle className="w-4 h-4 text-ink/80" />
               </Link>
-              <FontScalePicker side="athlete" fontScaleConfig={appConfig?.font_scale} className="w-9 h-9" light />
-              <ThemePicker placement="down" align="right" className="w-9 h-9 min-h-[36px]" light />
+              <FontScalePicker side="athlete" fontScaleConfig={appConfig?.font_scale} className="w-10 h-10" light />
+              <ThemePicker placement="down" align="right" className="w-10 h-10" light />
               <button
                 type="button"
                 onClick={() => {
                   logout();
                   navigate('/login');
                 }}
-                className="min-h-[36px] h-9 px-2.5 rounded-full bg-surface hover:bg-track hover:text-white flex items-center justify-center gap-1 text-xs font-bold text-ink transition-colors"
+                className="h-10 px-3 rounded-full bg-surface hover:bg-track hover:text-white flex items-center justify-center gap-1 text-xs font-bold text-ink transition-colors"
                 title="切換身分 / 登出"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
@@ -209,7 +197,7 @@ export default function AthleteLayout() {
       <OfflineSyncBar />
 
       {/* 賽季目標賽事倒數橫幅（僅顯示適用於本選手的目標賽事；比賽日分頁已有大計分板，不重複顯示） */}
-      {!isStadiumRoute && (
+      {!isRacePage && (
         <CompetitionCountdownBanner
           competitions={filterCompetitionsForScope(appConfig?.competitions || [], {
             groupId: currentAthlete?.groupId || 'all',
@@ -237,7 +225,7 @@ export default function AthleteLayout() {
               window.__MDJH_FORM_DIRTY__ = false;
               window.location.reload();
             }}
-            className="px-2.5 h-7 rounded-xs bg-ink text-white font-bold shrink-0"
+            className="h-10 rounded-xs bg-ink px-4 text-white font-bold shrink-0"
           >
             {t('athlete.layout.applyUpdate')}
           </button>
@@ -254,7 +242,7 @@ export default function AthleteLayout() {
             className="inline-flex items-center gap-1 font-bold text-ink hover:text-track underline"
           >
             <FileText className="w-3 h-3 text-track" />
-            個人資料蒐集告知事項與非醫療聲明
+            個人資料和使用說明
           </Link>
         </footer>
       </main>

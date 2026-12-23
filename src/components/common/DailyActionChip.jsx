@@ -23,10 +23,13 @@ export default function DailyActionChip({ action, fallbackScore = null, compact 
       {!compact && action.reasons.length > 0 && (
         <div className="mt-0.5 text-[0.6875rem] font-bold text-ink/80">{action.reasons.join('；')}</div>
       )}
-      <div className={`mt-0.5 text-[0.625rem] font-bold ${CONF[action.confidence?.level] || 'text-muted'}`} title={action.confidence?.detail}>
-        {action.confidence?.label}
-        {action.note ? `・${action.note}` : ''}
-      </div>
+      {/* 名單上只有資料不夠時才提醒，資料夠就不佔位置 */}
+      {(!compact || action.confidence?.level !== 'high' || action.note) && (
+        <div className={`mt-0.5 text-[0.6875rem] ${CONF[action.confidence?.level] || 'text-muted'}`} title={action.confidence?.detail}>
+          {action.confidence?.label}
+          {action.note ? `・${action.note}` : ''}
+        </div>
+      )}
     </div>
   );
 }

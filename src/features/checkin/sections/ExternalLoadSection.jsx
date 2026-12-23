@@ -1,5 +1,5 @@
 import NumberInput from '../../../components/common/NumberInput';
-import { FIELD_CLASS, PVL_PRESETS, SPRINT_FIELDS } from '../checkinConfig';
+import { PVL_PRESETS, SPRINT_FIELDS } from '../checkinConfig';
 import { SectionHead } from './formAtoms';
 
 // 只有跳部組與短跑組會出現；其他組別不渲染任何內容
@@ -25,33 +25,33 @@ function JumpsLoad({ draft, patch, external, plannedRef }) {
   };
   return (
     <section className="space-y-3">
-      <SectionHead step="4" title="今日跳躍衝擊量 (PVL)" hint="沒有做這類練習就留 0" />
+      <SectionHead step="4" title="今天跳了多少" hint="填做了幾組，沒做就留 0" />
       <div className="flex flex-wrap items-center gap-2 ">
         <span
           className={`inline-block rounded-xs border px-2 py-0.5 font-mono text-xs font-bold ${
             pvlEval.exceedsDailyCap ? 'border-track bg-track text-white' : 'border-line bg-paper text-ink'
           }`}
         >
-          {pvlEval.dailyPvl} / 上限 {pvlEval.effectiveCap} WU
-          {maturityEval.plyoCapMultiplier < 1 ? '（PHV ×0.75）' : ''}
+          {pvlEval.dailyPvl}，今天最多 {pvlEval.effectiveCap}
+          {maturityEval.plyoCapMultiplier < 1 ? '（長高期，上限比較低）' : ''}
         </span>
         {plannedRef?.plannedPvl > 0 && (
           <button
             type="button"
             onClick={applyPlannedPvl}
-            className="h-7 rounded-xs border border-track bg-track-tint px-2.5 text-xs font-bold text-track hover:bg-track hover:text-white"
+            className="h-11 rounded-xs border border-track bg-track-tint px-4 text-sm font-bold text-track hover:bg-track hover:text-white"
           >
-            從今日課表帶入參考值（約 {plannedRef.plannedPvl} WU）
+            照課表填
           </button>
         )}
       </div>
-      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
         {PVL_PRESETS.map((p) => (
           <div key={p.id} className="flex items-center justify-between gap-2 rounded-xs border border-line bg-paper p-2.5">
             <div className="min-w-0">
               <div className="font-bold text-ink">{p.label}</div>
-              <div className="font-mono text-[0.625rem] text-muted">
-                每組 {p.defaultContacts} 觸地 × WF {p.wf}
+              <div className="text-xs text-muted">
+                一組 {p.defaultContacts} 下
               </div>
             </div>
             <NumberInput
@@ -62,7 +62,7 @@ function JumpsLoad({ draft, patch, external, plannedRef }) {
               onChange={(e) =>
                 patch({ pvlSets: { ...draft.pvlSets, [p.id]: Math.max(0, Number(e.target.value) || 0) } })
               }
-              className="h-9 w-16 rounded-xs border border-ink/70 bg-surface px-2 text-center font-mono font-bold"
+              className="h-11 w-16 rounded-xs border border-ink/70 bg-surface px-2 text-center font-mono font-bold"
             />
           </div>
         ))}
@@ -87,32 +87,32 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
   };
   return (
     <section className="space-y-3">
-      <SectionHead step="4" title="今日短跑全速衝刺距離 (m)" hint="沒有做短跑衝刺就留空" />
+      <SectionHead step="4" title="今天衝了多少公尺" hint="照快慢分開填，沒有就留空" />
       <div className="flex flex-wrap items-center gap-2 ">
         <span className="inline-block rounded-xs bg-ink px-2 py-0.5 font-mono text-xs font-bold text-split">
-          HSSD_90 {sprintLoadEval.hssd90} m · SEL {sprintLoadEval.sel}
+          全速和接近全速 {sprintLoadEval.hssd90} m
         </span>
         {plannedRef?.plannedHssd90 > 0 && (
           <button
             type="button"
             onClick={applyPlannedSprint}
-            className="h-7 rounded-xs border border-track bg-track-tint px-2.5 text-xs font-bold text-track hover:bg-track hover:text-white"
+            className="h-11 rounded-xs border border-track bg-track-tint px-4 text-sm font-bold text-track hover:bg-track hover:text-white"
           >
-            從今日課表帶入參考值（{plannedRef.plannedHssd90} m）
+            照課表填 {plannedRef.plannedHssd90} m
           </button>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
         {SPRINT_FIELDS.map((f) => (
           <label key={f.key} className="space-y-1">
-            <span className="text-[0.6875rem] font-bold text-muted">{f.label}</span>
+            <span className="text-xs font-bold text-muted">{f.label}</span>
             <NumberInput
               min="0"
               step="10"
               placeholder="0"
               value={draft.sprintDist[f.key]}
               onChange={(e) => patch({ sprintDist: { ...draft.sprintDist, [f.key]: e.target.value } })}
-              className="h-10 w-full rounded-xs border-2 border-ink/70 bg-surface px-2.5 font-mono font-bold text-ink"
+              className="h-11 w-full rounded-xs border border-ink/70 bg-surface px-2.5 font-mono font-bold text-ink"
             />
           </label>
         ))}
@@ -120,7 +120,7 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
       {sprintLoadEval.warnings.length > 0 && (
         <div className="space-y-0.5 rounded-xs border-l-4 border-track bg-track-tint p-2.5 text-xs font-bold text-track">
           {sprintLoadEval.warnings.map((w, i) => (
-            <div key={i}>• {w}</div>
+            <div key={i}>{w}</div>
           ))}
         </div>
       )}

@@ -70,7 +70,7 @@ export default function ConsentStatusModal({
     const url = `${window.location.origin}/legal?athleteId=${encodeURIComponent(athlete.id)}`;
     try {
       await navigator.clipboard.writeText(url);
-      showToast?.(`已複製 ${athlete.name} 的家長線上簽署連結，可直接貼到 LINE`);
+      showToast?.(`已複製給${athlete.name}家長簽的連結，貼到 LINE 就好`);
     } catch {
       showToast?.(url, 'info');
     }
@@ -84,7 +84,7 @@ export default function ConsentStatusModal({
       .map((s) => s.trim())
       .filter(Boolean);
     if (items.length === 0) {
-      showToast?.('請至少填寫一條同意書條款', 'error');
+      showToast?.('至少要有一條條款', 'error');
       return;
     }
     setSavingTpl(true);
@@ -99,9 +99,9 @@ export default function ConsentStatusModal({
         },
       });
       setEditTemplateOpen(false);
-      showToast?.('已更新全隊家長同意書文字，線上簽署頁已即時生效');
+      showToast?.('同意書存好了，家長打開的就是新版');
     } catch {
-      showToast?.('同意書文字儲存失敗，請稍後再試', 'error');
+      showToast?.('沒有存到，等一下再試', 'error');
     } finally {
       setSavingTpl(false);
     }
@@ -139,7 +139,7 @@ export default function ConsentStatusModal({
   const handleSaveConsent = async (e) => {
     e.preventDefault();
     if (!guardianName.trim()) {
-      showToast?.('請填寫法定代理人姓名', 'error');
+      showToast?.('請填家長姓名', 'error');
       return;
     }
     setLoading(true);
@@ -164,16 +164,16 @@ export default function ConsentStatusModal({
         hasConsent: true,
         allowWearableSync: Boolean(allowWearableSync),
       });
-      showToast?.(`已登錄 ${athlete.name} 之紙本法定代理人同意書`);
+      showToast?.(`${athlete.name}的紙本同意書登記好了`);
     } catch (err) {
-      showToast?.(err?.message || '登錄同意書失敗，請確認已執行 v4.0 SQL 腳本', 'error');
+      showToast?.(err?.message || '沒有登記成功，等一下再試', 'error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleRevoke = async (consentId) => {
-    if (!window.confirm(`確定要撤回「${athlete.name}」的家長同意狀態嗎？撤回後該生將鎖定生理回報與穿戴同步。`)) {
+    if (!window.confirm(`撤回「${athlete.name}」的家長同意？撤回後他不能填回報，也不能同步手錶。`)) {
       return;
     }
     setLoading(true);
@@ -186,16 +186,16 @@ export default function ConsentStatusModal({
         hasConsent: false,
         allowWearableSync: false,
       });
-      showToast?.(`已撤回 ${athlete.name} 之同意紀錄`);
+      showToast?.(`${athlete.name}的同意撤回了`);
     } catch (err) {
-      showToast?.(err?.message || '撤回同意紀錄失敗', 'error');
+      showToast?.(err?.message || '沒有撤回成功，再試一次', 'error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleResetPin = async () => {
-    if (!window.confirm(`確定要重設「${athlete.name}」的登入 PIN 並登出所有裝置嗎？`)) return;
+    if (!window.confirm(`清掉「${athlete.name}」的 PIN，並登出他所有的手機？`)) return;
     setLoading(true);
     try {
       const res = await callProtectedApi('/api/athlete-lifecycle', {
@@ -204,7 +204,7 @@ export default function ConsentStatusModal({
       });
       if (!res.ok) throw new Error(res.data?.error || '重設 PIN 失敗');
       onAthleteLifecycleChanged?.({ type: 'pin_reset', athleteId: athlete.id });
-      showToast?.(`已重設 ${athlete.name} 之 PIN 並撤銷舊連線`);
+      showToast?.(`${athlete.name}的 PIN 清掉了，下次登入自己設一組新的`);
     } catch (err) {
       showToast?.(err?.message || '重設 PIN 失敗', 'error');
     } finally {
@@ -229,7 +229,7 @@ export default function ConsentStatusModal({
       a.download = `mdjh-athlete-export-${athlete.name}-${todayTaipei()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast?.(`已匯出 ${athlete.name} 完整個人資料 JSON 並寫入資安稽核日誌`);
+      showToast?.(`${athlete.name}的資料下載好了，這次下載有留紀錄`);
     } catch (err) {
       showToast?.(err?.message || '匯出個人資料失敗', 'error');
     } finally {
@@ -245,19 +245,19 @@ export default function ConsentStatusModal({
         action: confirmLifecycleMode,
         athleteId: athlete.id,
       });
-      if (!res.ok) throw new Error(res.data?.error || '處置失敗');
+      if (!res.ok) throw new Error(res.data?.error || '沒有完成');
       onAthleteLifecycleChanged?.({
         type: confirmLifecycleMode,
         athleteId: athlete.id,
       });
       showToast?.(
         confirmLifecycleMode === 'anonymize'
-          ? `已完成 ${athlete.name} 去識別化封存並撤銷登入身分`
-          : `已完整硬刪除 ${athlete.name} 所有個人紀錄`
+          ? `${athlete.name}的姓名和帳號已經清除，只留沒有名字的統計`
+          : `${athlete.name}的資料全部刪除了`
       );
       onClose?.();
     } catch (err) {
-      showToast?.(err?.message || '離隊處置執行失敗', 'error');
+      showToast?.(err?.message || '沒有完成，再試一次', 'error');
     } finally {
       setLoading(false);
     }
@@ -265,23 +265,23 @@ export default function ConsentStatusModal({
 
   return (
     <ModalPortal>
-      <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
+      <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
         <div className="w-full max-w-2xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] bg-surface border border-line rounded-xs flex flex-col overflow-hidden">
         <div className="track-lane-bar shrink-0" />
         <div className="px-5 safe-top sm:pt-4 pb-3.5 bg-ink text-white flex items-center justify-between gap-2 shrink-0 border-b-2 border-track">
           <div>
             <div className="text-[0.6875rem] font-bold text-split">
-              家長同意書與個資管理（{LEGAL_POLICY_VERSION}）
+              同意書和個資（{LEGAL_POLICY_VERSION} 版）
             </div>
             <h2 className="font-editorial-title text-base sm:text-lg font-bold mt-0.5">
-              家長同意書、PIN 重設與離隊個資管理：{athlete.name}
+              {athlete.name}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-white/75 hover:text-white hover:bg-white/10 flex items-center justify-center"
-            aria-label="關閉視窗"
+            aria-label="關閉"
           >
             <X className="w-5 h-5" />
           </button>
@@ -293,7 +293,7 @@ export default function ConsentStatusModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-sm text-ink">
                 <FileCheck2 className="w-4 h-4 text-track" />
-                <span>法定代理人同意書狀態</span>
+                <span>家長同意書</span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
@@ -302,7 +302,7 @@ export default function ConsentStatusModal({
                   className="inline-flex h-7 items-center gap-1 rounded-xs border border-track/50 bg-track-tint px-2 text-[0.6875rem] font-bold text-track hover:bg-track hover:text-white"
                 >
                   <Copy className="h-3 w-3" />
-                  複製家長線上簽署連結
+                  複製連結給家長簽
                 </button>
                 {canManageConsent && (
                   <button
@@ -311,7 +311,7 @@ export default function ConsentStatusModal({
                     className="inline-flex h-7 items-center gap-1 rounded-xs border border-line bg-surface px-2 text-[0.6875rem] font-bold text-ink hover:bg-subtle"
                   >
                     <PenLine className="h-3 w-3" />
-                    {editTemplateOpen ? '收合文字編輯' : '編輯同意書文字'}
+                    {editTemplateOpen ? '收起來' : '改同意書內容'}
                   </button>
                 )}
               </div>
@@ -319,7 +319,7 @@ export default function ConsentStatusModal({
 
             {editTemplateOpen && canManageConsent && (
               <form onSubmit={handleSaveTemplate} className="space-y-2.5 rounded-xs border border-ink/30 bg-surface p-3">
-                <div className="font-bold text-ink">自訂全隊家長同意書文字（儲存後線上簽署頁即時更新）</div>
+                <div className="font-bold text-ink">全隊用同一份，存了家長那邊就會更新</div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <label className="sm:col-span-2 block space-y-1 font-bold text-muted">
                     <span>同意書標題</span>
@@ -331,7 +331,7 @@ export default function ConsentStatusModal({
                     />
                   </label>
                   <label className="block space-y-1 font-bold text-muted">
-                    <span>條款版本號</span>
+                    <span>版本</span>
                     <input
                       type="text"
                       value={tplVersion}
@@ -350,7 +350,7 @@ export default function ConsentStatusModal({
                   />
                 </label>
                 <label className="block space-y-1 font-bold text-muted">
-                  <span>同意書條款內容（每行一條）</span>
+                  <span>條款，一行一條</span>
                   <textarea
                     rows={5}
                     value={tplItemsText}
@@ -359,7 +359,7 @@ export default function ConsentStatusModal({
                   />
                 </label>
                 <label className="block space-y-1 font-bold text-muted">
-                  <span>頁尾附註</span>
+                  <span>最下面的附註</span>
                   <input
                     type="text"
                     value={tplFooter}
@@ -381,7 +381,7 @@ export default function ConsentStatusModal({
                     className="inline-flex h-8 items-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark disabled:opacity-50"
                   >
                     <Save className="h-3.5 w-3.5" />
-                    {savingTpl ? '儲存中...' : '儲存同意書文字'}
+                    {savingTpl ? '儲存中…' : '儲存'}
                   </button>
                 </div>
               </form>
@@ -391,12 +391,12 @@ export default function ConsentStatusModal({
               {activeConsent ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xs bg-turf-tint text-turf border border-turf/35 font-mono font-extrabold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  已取得有效同意（{activeConsent.policy_version}）
+                  家長已經同意（{activeConsent.policy_version} 版）
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono font-extrabold">
                   <AlertTriangle className="w-3.5 h-3.5" />
-                  尚未登錄同意書（已鎖定生理回報寫入）
+                  還沒有同意書，這位選手現在不能填回報
                 </span>
               )}
             </div>
@@ -406,11 +406,11 @@ export default function ConsentStatusModal({
                 <div className="space-y-0.5 font-mono text-[0.6875rem] text-ink">
                   <div>
                     法定代理人：<strong>{activeConsent.guardian_name}</strong>（{activeConsent.guardian_relation}）
-                    {activeConsent.paper_ref_no ? ` ｜ 紙本編號：${activeConsent.paper_ref_no}` : ''}
+                    {activeConsent.paper_ref_no ? `，紙本編號 ${activeConsent.paper_ref_no}` : ''}
                   </div>
                   <div className="text-muted">
-                    穿戴同步授權：{activeConsent.allow_wearable_sync ? '允許主動開啟' : '未授權同步'} ｜ 畢業處置：
-                    {activeConsent.post_graduation_action === 'hard_delete' ? '完整刪除' : '去識別化封存'}
+                    手錶同步：{activeConsent.allow_wearable_sync ? '可以' : '不可以'}；畢業後資料：
+                    {activeConsent.post_graduation_action === 'hard_delete' ? '全部刪除' : '清掉姓名，只留統計'}
                   </div>
                 </div>
                 {isSuperAdmin && (
@@ -430,16 +430,16 @@ export default function ConsentStatusModal({
           {/* 2. 登錄新紙本家長同意書 */}
           {canManageConsent && (
             <form onSubmit={handleSaveConsent} className="p-4 rounded-xs border border-line bg-surface space-y-3">
-              <div className="font-bold text-ink">登錄已收回之紙本法定代理人同意書</div>
+              <div className="font-bold text-ink">登記收回來的紙本</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <label className="space-y-1">
-                  <span className="text-muted font-semibold">法定代理人姓名 *</span>
+                  <span className="text-muted font-semibold">家長（法定代理人）姓名</span>
                   <input
                     type="text"
                     required
                     value={guardianName}
                     onChange={(e) => setGuardianName(e.target.value)}
-                    placeholder="例如：王大明"
+                    placeholder="例：王大明"
                     className="w-full h-9 px-2.5 rounded-xs border border-line bg-paper text-ink font-bold"
                   />
                 </label>
@@ -453,12 +453,12 @@ export default function ConsentStatusModal({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-muted font-semibold">紙本歸檔編號（選填）</span>
+                  <span className="text-muted font-semibold">紙本編號，可以不填</span>
                   <input
                     type="text"
                     value={paperRefNo}
                     onChange={(e) => setPaperRefNo(e.target.value)}
-                    placeholder="如 MD-115-012"
+                    placeholder="例：MD-115-012"
                     className="w-full h-9 px-2.5 rounded-xs border border-line bg-paper text-ink font-mono"
                   />
                 </label>
@@ -473,19 +473,19 @@ export default function ConsentStatusModal({
                     className="accent-track w-4 h-4"
                   />
                   <span className="font-semibold text-ink">
-                    家長已勾選同意「穿戴裝置數據同步」（Opt-in）
+                    家長有勾選同意手錶同步
                   </span>
                 </label>
 
                 <label className="flex items-center justify-between gap-2 p-2 rounded-xs bg-paper border border-line">
-                  <span className="font-semibold text-muted shrink-0">畢業離隊處置：</span>
+                  <span className="font-semibold text-muted shrink-0">畢業後資料</span>
                   <select
                     value={postGradAction}
                     onChange={(e) => setPostGradAction(e.target.value)}
                     className="h-7 px-2 rounded-xs border border-line bg-surface font-bold text-ink"
                   >
-                    <option value="anonymize">去識別化統計封存</option>
-                    <option value="hard_delete">完整硬刪除</option>
+                    <option value="anonymize">清掉姓名，只留統計</option>
+                    <option value="hard_delete">全部刪除</option>
                   </select>
                 </label>
               </div>
@@ -496,7 +496,7 @@ export default function ConsentStatusModal({
                   disabled={loading}
                   className="px-4 h-9 rounded-xs bg-turf hover:opacity-90 text-white font-bold disabled:opacity-50"
                 >
-                  登錄紙本同意紀錄
+                  登記
                 </button>
               </div>
             </form>
@@ -506,10 +506,10 @@ export default function ConsentStatusModal({
           <section className="p-4 rounded-xs border border-line bg-paper space-y-3">
             <div className="font-bold text-ink flex items-center gap-1.5">
               <KeyRound className="w-4 h-4 text-track" />
-              <span>選手 PIN 碼安全重設</span>
+              <span>忘記 PIN</span>
             </div>
             <p className="text-[0.6875rem] text-muted">
-              若選手忘記個人 PIN 碼或遺失手機，可由此清除舊 PIN 並登出所有裝置，之後選手於登入頁點選自己名字即可重新自訂新 PIN 碼。
+              忘記或手機掉了，清掉後他登入時重新設一組。
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -519,16 +519,16 @@ export default function ConsentStatusModal({
                 className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink font-bold"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-sand" />
-                清除舊 PIN 並登出所有裝置
+                清掉 PIN，登出所有手機
               </button>
             </div>
           </section>
 
-          {/* 4. 個資匯出、畢業去識別化封存與硬刪除 */}
+          {/* 4. 個資匯出、清掉姓名，只留統計與硬刪除 */}
           <section className="p-4 rounded-xs border border-track/35 bg-track-tint/40 space-y-3">
             <div className="font-bold text-ink flex items-center gap-1.5">
               <ShieldAlert className="w-4 h-4 text-track" />
-              <span>當事人個資匯出與畢業／退隊處置（個資法第 3、11 條）</span>
+              <span>個人資料：下載、畢業或退隊後刪除（個資法第 3、11 條）</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -540,7 +540,7 @@ export default function ConsentStatusModal({
                   className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink font-bold"
                 >
                   <Download className="w-3.5 h-3.5 text-turf" />
-                  匯出個人資料 JSON 副本
+                  下載他的資料
                 </button>
               )}
 
@@ -556,7 +556,7 @@ export default function ConsentStatusModal({
                     className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-sand text-white font-bold hover:opacity-90"
                   >
                     <UserX className="w-3.5 h-3.5" />
-                    畢業去識別化封存
+                    清掉姓名，只留統計
                   </button>
                   <button
                     type="button"
@@ -568,7 +568,7 @@ export default function ConsentStatusModal({
                     className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track text-white font-bold hover:bg-track-dark"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    完整硬刪除紀錄
+                    全部刪除
                   </button>
                 </>
               )}
@@ -578,15 +578,15 @@ export default function ConsentStatusModal({
               <div className="p-3.5 rounded-xs bg-surface border-2 border-track space-y-2.5">
                 <div className="font-bold text-track">
                   {confirmLifecycleMode === 'anonymize'
-                    ? '確認執行「去識別化統計封存」：將永久抹除選手真實姓名、座號、備註、金鑰與登入帳號（僅留匿名訓練統計）。'
-                    : '確認執行「完整硬刪除」：將永久清除此選手之基本檔、全部訓練日誌、測驗、同意書與影子帳號，不可復原！'}
+                    ? '姓名、座號、備註、手錶金鑰和帳號都會永久清除，只留下沒有名字的訓練統計。'
+                    : '基本資料、訓練紀錄、測驗、同意書和帳號全部刪除，沒辦法救回來。'}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="text"
                     value={confirmText}
                     onChange={(e) => setConfirmText(e.target.value)}
-                    placeholder={`請輸入選手姓名「${athlete.name}」確認`}
+                    placeholder={`打「${athlete.name}」確認`}
                     className="flex-1 min-w-[200px] h-9 px-3 rounded-xs border border-line bg-paper font-bold text-ink"
                   />
                   <button
@@ -595,7 +595,7 @@ export default function ConsentStatusModal({
                     onClick={handleExecuteLifecycle}
                     className="px-4 h-9 rounded-xs bg-track text-white font-bold disabled:opacity-40"
                   >
-                    確認執行
+                    確定
                   </button>
                   <button
                     type="button"

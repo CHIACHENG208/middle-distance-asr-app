@@ -36,22 +36,22 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-xs border border-line bg-paper p-3">
+    <form onSubmit={submit} className="space-y-3 border-t border-line pt-3">
       <label className="block space-y-1">
-        <span className="text-xs font-bold text-ink">{t('athlete.gear.nameLabel')}</span>
+        <span className="text-sm font-bold text-ink">{t('athlete.gear.nameLabel')}</span>
         <input
           type="text"
           maxLength={SHOE_NAME_MAX}
           value={name}
           placeholder="例：Nike Pegasus 41"
           onChange={(e) => setName(e.target.value)}
-          className="h-10 w-full rounded-xs border border-ink/70 bg-surface px-3 text-sm text-ink"
+          className="h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm text-ink"
         />
-        {errors.name && <p role="alert" className="text-[0.75rem] font-bold text-track">{errors.name}</p>}
+        {errors.name && <p role="alert" className="text-sm font-bold text-track">{errors.name}</p>}
       </label>
 
       <div className="space-y-1">
-        <span className="text-xs font-bold text-ink">{t('athlete.gear.kindLabel')}</span>
+        <span className="text-sm font-bold text-ink">{t('athlete.gear.kindLabel')}</span>
         <div className="flex flex-wrap gap-1.5">
           {SHOE_KINDS.map((k) => (
             <button
@@ -59,7 +59,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
               type="button"
               aria-pressed={kind === k.id}
               onClick={() => pickKind(k.id)}
-              className={`h-8 rounded-xs border px-2.5 text-xs font-bold ${
+              className={`h-11 rounded-xs border px-3 text-sm font-bold ${
                 kind === k.id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
               }`}
             >
@@ -70,7 +70,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
       </div>
 
       <label className="block space-y-1">
-        <span className="text-xs font-bold text-ink">{t('athlete.gear.lifeLabel')}</span>
+        <span className="text-sm font-bold text-ink">{t('athlete.gear.lifeLabel')}</span>
         <NumberInput
           inputMode="numeric"
           min="100"
@@ -80,13 +80,13 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
             setMaxTouched(true);
             setMaxKm(e.target.value);
           }}
-          className="h-10 w-full rounded-xs border border-ink/70 bg-surface px-3 font-mono text-sm text-ink"
+          className="h-11 w-full rounded-xs border border-line bg-surface px-3 font-mono text-sm text-ink"
         />
-        <span className="block text-[0.6875rem] text-muted">{t('athlete.gear.lifeHint')}</span>
-        {errors.maxKm && <p role="alert" className="text-[0.75rem] font-bold text-track">{errors.maxKm}</p>}
+        <span className="block text-xs text-muted">{t('athlete.gear.lifeHint')}</span>
+        {errors.maxKm && <p role="alert" className="text-sm font-bold text-track">{errors.maxKm}</p>}
       </label>
 
-      {saveError && <p role="alert" className="text-[0.75rem] font-bold text-track">{saveError}</p>}
+      {saveError && <p role="alert" className="text-sm font-bold text-track">{saveError}</p>}
 
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className="h-9 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-muted">
@@ -106,7 +106,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
 
 /** 把技術錯誤翻成選手看得懂的話 */
 export function describeGearError(err) {
-  if (err?.code === 'PAIN_TABLE_MISSING') return '鞋款功能尚未啟用，請告訴教練';
+  if (err?.code === 'PAIN_TABLE_MISSING') return '現在還不能加，跟教練說一聲';
   if (err?.code === '23505') return '已經有同名的鞋款';
   if (String(err?.message || '').includes('row-level security')) {
     return '目前無法新增鞋款，請確認家長同意書已登錄，或告訴教練';

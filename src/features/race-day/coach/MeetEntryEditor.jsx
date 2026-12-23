@@ -85,7 +85,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
               <select
                 value={delayDate}
                 onChange={(e) => setDelayDate(e.target.value)}
-                className="h-7 rounded border border-line bg-surface px-2 text-ink"
+                className="h-10 rounded border border-line bg-surface px-2 text-ink"
               >
                 <option value="">全部日期</option>
                 {dates.map((d) => <option key={d} value={d}>{d}</option>)}
@@ -95,7 +95,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                   key={m}
                   type="button"
                   onClick={() => handleDelay(m)}
-                  className="h-7 rounded border border-sand bg-sand-tint px-2.5 font-bold text-sand hover:opacity-85"
+                  className="h-10 rounded border border-sand bg-sand-tint px-2.5 font-bold text-sand hover:opacity-85"
                 >
                   +{m}分
                 </button>
@@ -105,7 +105,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
             <button
               type="button"
               onClick={handleAddEntry}
-              className="inline-flex h-8 items-center gap-1 rounded bg-track px-3 font-bold text-white hover:bg-track-dark"
+              className="inline-flex h-10 items-center gap-1 rounded bg-track px-3 font-bold text-white hover:bg-track-dark"
             >
               <Plus className="h-3.5 w-3.5" />
               新增場次
@@ -132,7 +132,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                       default_checkin_mins: { ...defaults, [k]: Number(e.target.value) || DEFAULT_CHECKIN_MINS[k] },
                     })
                   }
-                  className="w-14 h-7 rounded border border-line bg-surface px-2 text-center font-mono text-ink"
+                  className="w-14 h-10 rounded border border-line bg-surface px-2 text-center font-mono text-ink"
                 />
               </label>
             ))}
@@ -141,7 +141,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
       )}
 
       {entries.length === 0 ? (
-        <div className="field-sheet p-6 text-center text-muted">尚無賽程場次，請使用「Excel 匯入」或「新增場次」。</div>
+        <div className="field-sheet p-6 text-center text-muted">還沒有賽程。從 Excel 匯入，或按「新增場次」。</div>
       ) : (
         <div className="space-y-2.5">
           {entries.map((entry) => {
@@ -161,7 +161,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                     disabled={!canEditRace}
                     value={entry.date || ''}
                     onChange={(e) => updateEntry(entry.id, { date: e.target.value })}
-                    className="h-8 rounded border border-line bg-surface px-2 text-ink disabled:bg-paper"
+                    className="h-10 rounded border border-line bg-surface px-2 text-ink disabled:bg-paper"
                   />
                   <input
                     type="text"
@@ -169,7 +169,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                     value={entry.eventName || ''}
                     onChange={(e) => updateEntry(entry.id, { eventName: e.target.value })}
                     placeholder="項目（如 1500m）"
-                    className="h-8 rounded border border-line bg-surface px-2 font-bold text-ink disabled:bg-paper"
+                    className="h-10 rounded border border-line bg-surface px-2 font-bold text-ink disabled:bg-paper"
                   />
                   <input
                     type="text"
@@ -177,7 +177,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                     value={entry.round || ''}
                     onChange={(e) => updateEntry(entry.id, { round: e.target.value })}
                     placeholder="預賽／決賽"
-                    className="h-8 rounded border border-line bg-surface px-2 text-ink disabled:bg-paper"
+                    className="h-10 rounded border border-line bg-surface px-2 text-ink disabled:bg-paper"
                   />
                   <input
                     type="text"
@@ -186,7 +186,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                     key={`${entry.id}-${slotStr}`}
                     onBlur={(e) => updateEntry(entry.id, { timeSlots: parseSlotsInput(e.target.value) })}
                     placeholder="10:30 / 10:48"
-                    className="h-8 rounded border border-line bg-surface px-2 font-mono text-ink disabled:bg-paper"
+                    className="h-10 rounded border border-line bg-surface px-2 font-mono text-ink disabled:bg-paper"
                   />
                   <div className="flex items-center gap-1">
                     <span className="text-muted shrink-0">檢錄</span>
@@ -197,7 +197,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                       onChange={(e) =>
                         updateEntry(entry.id, { checkinBeforeMin: e.target.value === '' ? null : Number(e.target.value) })
                       }
-                      className="w-16 h-8 rounded border border-line bg-surface px-2 text-center font-mono text-ink disabled:bg-paper"
+                      className="w-16 h-10 rounded border border-line bg-surface px-2 text-center font-mono text-ink disabled:bg-paper"
                     />
                     <span className="text-muted">分</span>
                   </div>
@@ -205,7 +205,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                     <button
                       type="button"
                       onClick={() => setPickingEntryId(isPicking ? null : entry.id)}
-                      className={`inline-flex h-8 items-center gap-1 rounded border px-2.5 font-bold ${
+                      className={`inline-flex h-10 items-center gap-1 rounded border px-2.5 font-bold ${
                         isPicking ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
                       }`}
                     >
@@ -231,7 +231,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                   value={entry.coachWarmupNote || ''}
                   onChange={(e) => updateEntry(entry.id, { coachWarmupNote: e.target.value })}
                   placeholder="教練準備／熱身建議（選手看得到，例如：賽前 50 分慢跑 12 分＋4x80m 漸速）"
-                  className="w-full h-8 rounded border border-line bg-paper px-2.5 text-ink disabled:opacity-75"
+                  className="w-full h-10 rounded border border-line bg-paper px-2.5 text-ink disabled:opacity-75"
                 />
 
                 {isPicking && (

@@ -163,7 +163,7 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
                   className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  存為 {athlete.name} 個人標記
+                  存給 {athlete.name}
                 </button>
               )}
             </div>

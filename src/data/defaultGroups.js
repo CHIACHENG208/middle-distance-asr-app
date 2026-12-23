@@ -29,12 +29,12 @@ export const DEFAULT_TRAINING_GROUPS = [
 ];
 
 export const GROUP_COLOR_OPTIONS = [
-  { id: 'blue', label: '內場草綠（耐力／中長跑）' },
-  { id: 'rose', label: '跑道磚紅（短跑／欄架）' },
-  { id: 'amber', label: '沙坑赭金（跳部／爆發）' },
-  { id: 'emerald', label: '深森草綠（全能／體能）' },
-  { id: 'violet', label: '炭黑公報（專項／投擲）' },
-  { id: 'cyan', label: '計時琥珀（技術／測驗）' },
+  { id: 'blue', label: '綠色' },
+  { id: 'rose', label: '紅色' },
+  { id: 'amber', label: '土黃色' },
+  { id: 'emerald', label: '深綠色' },
+  { id: 'violet', label: '黑色' },
+  { id: 'cyan', label: '琥珀色' },
 ];
 
 export const GROUP_BADGE_DARK = {

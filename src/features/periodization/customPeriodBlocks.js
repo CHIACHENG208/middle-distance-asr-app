@@ -16,26 +16,26 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86400000;
 
 export const CUSTOM_BLOCK_PHASES = [
-  { id: 'GPP', label: '一般準備期 (GPP)', shortLabel: '一般準備', plannerPhase: 'GPP', tone: 'turf' },
-  { id: 'SPP', label: '專項準備期 (SPP)', shortLabel: '專項準備', plannerPhase: 'SPP', tone: 'sand' },
-  { id: 'COMP', label: '競賽高峰期 (COMP)', shortLabel: '競賽高峰', plannerPhase: 'COMP', tone: 'track' },
-  { id: 'TAPER', label: '賽前減量期 (TAPER)', shortLabel: '賽前減量', plannerPhase: 'COMP', tone: 'track' },
-  { id: 'REC', label: '賽後過渡恢復 (REC)', shortLabel: '過渡恢復', plannerPhase: 'SPP', tone: 'turf' },
+  { id: 'GPP', label: '打基礎', shortLabel: '一般準備', plannerPhase: 'GPP', tone: 'turf' },
+  { id: 'SPP', label: '練專項', shortLabel: '專項準備', plannerPhase: 'SPP', tone: 'sand' },
+  { id: 'COMP', label: '比賽期', shortLabel: '競賽高峰', plannerPhase: 'COMP', tone: 'track' },
+  { id: 'TAPER', label: '賽前減量', shortLabel: '賽前減量', plannerPhase: 'COMP', tone: 'track' },
+  { id: 'REC', label: '賽後恢復', shortLabel: '過渡恢復', plannerPhase: 'SPP', tone: 'turf' },
 ];
 
 export const BLOCK_PHASE_MAP = Object.fromEntries(CUSTOM_BLOCK_PHASES.map((p) => [p.id, p]));
 
 export const BLOCK_GROUP_OPTIONS = [
-  { id: 'all', label: '全隊通用' },
-  { id: 'sprint', label: '短跑／欄架組' },
+  { id: 'all', label: '全隊' },
+  { id: 'sprint', label: '短跑組' },
   { id: 'distance', label: '中長跑組' },
-  { id: 'jumps', label: '跳部／田賽組' },
+  { id: 'jumps', label: '跳部' },
 ];
 
 export const WAVE_PATTERNS = {
-  '3:1': { id: '3:1', label: '3:1 節奏（練 3 週＋減量 1 週）', factors: [0.9, 1.0, 1.08, 0.65] },
-  '2:1': { id: '2:1', label: '2:1 節奏（練 2 週＋減量 1 週）', factors: [0.95, 1.06, 0.68] },
-  flat: { id: 'flat', label: '等量穩定推進', factors: [1.0] },
+  '3:1': { id: '3:1', label: '練 3 週減 1 週', factors: [0.9, 1.0, 1.08, 0.65] },
+  '2:1': { id: '2:1', label: '練 2 週減 1 週', factors: [0.95, 1.06, 0.68] },
+  flat: { id: 'flat', label: '每週一樣', factors: [1.0] },
 };
 
 function parseUtcMs(iso) {
@@ -362,7 +362,7 @@ function makeBlock({
 }
 
 /**
- * 智慧範本 1：接續目前已進行週數（解決「其實已練了好幾週，不想從第 1 週重算」）
+ * 範本 1：接續目前已進行週數（解決「其實已練了好幾週，不想從第 1 週重算」）
  */
 export function buildContinueProgressTemplate({
   currentWeekStart = todayTaipei(),
@@ -411,7 +411,7 @@ export function buildContinueProgressTemplate({
 }
 
 /**
- * 智慧範本 2：雙高峰賽季範本（如：市中運 + 全中運，兩場主賽間隔 <= 8 週時不退回 GPP）
+ * 範本 2：雙高峰賽季範本（如：市中運 + 全中運，兩場主賽間隔 <= 8 週時不退回 GPP）
  */
 export function buildDualPeakSeasonTemplate({
   anchorWeekStart = todayTaipei(),

@@ -47,7 +47,7 @@ const SECTIONS = [
       { id: 'monitor', to: '/coach/monitor', fallback: '選手狀態', icon: HeartPulse },
       { id: 'analytics', to: '/coach/analytics', fallback: '訓練紀錄', icon: BarChart3 },
       { id: 'technical', to: '/coach/technical', fallback: '技術分析', icon: Compass },
-      { id: 'testing', to: '/coach/testing', fallback: '批次測驗', icon: ClipboardList },
+      { id: 'testing', to: '/coach/testing', fallback: '測驗', icon: ClipboardList },
     ],
   },
   {

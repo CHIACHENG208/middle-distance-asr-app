@@ -16,7 +16,8 @@ export default {
         focus: '#FFDD00',
       },
       backgroundColor: {
-        ink: 'rgb(var(--bg-ink) / <alpha-value>)',
+        ink: 'rgb(var(--bg-ink) / <alpha-value>)', // 深色底（深色主題也是深的），上面放白字
+        mark: 'rgb(var(--fg-ink) / <alpha-value>)', // 刻度、指針、小點：跟文字同色，深色主題會變淺
         track: {
           DEFAULT: 'rgb(var(--bg-track) / <alpha-value>)',
           dark: 'rgb(var(--bg-track-dark) / <alpha-value>)',

@@ -25,9 +25,7 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
                   {siteTitle}
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-surface text-ink/80 border border-line">
-                    COACH
-                  </span>
+                  <span className="text-[0.6875rem] text-muted">教練端</span>
                   {!pwa.isOnline && (
                     <span className="inline-flex items-center gap-0.5 font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded-xs bg-split/20 text-track">
                       <WifiOff className="w-2.5 h-2.5" />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { hasCheckedInToday } from '../../pages/coach/today/rosterModel';
 import { BONE_CHECK_SITES } from '../../features/pain/painCatalog';
@@ -9,23 +9,23 @@ import { insertPainEntries } from '../../services/athleteSelfService';
 import { todayTaipei } from '../../utils/taipeiDate';
 
 const QUICK_SITES = [
-  { code: 'hamstring', label: '大腿後側（膕繩肌）' },
-  { code: 'shin_front', label: '小腿前側（脛骨）' },
+  { code: 'hamstring', label: '大腿後側' },
+  { code: 'shin_front', label: '小腿前側' },
   { code: 'achilles', label: '阿基里斯腱' },
-  { code: 'knee_front', label: '膝前（髕腱）' },
+  { code: 'knee_front', label: '膝蓋前面' },
   { code: 'calf', label: '小腿後側' },
-  { code: 'heel_plantar', label: '腳跟／足底' },
-  { code: 'ankle', label: '踝關節' },
+  { code: 'heel_plantar', label: '腳跟、腳底' },
+  { code: 'ankle', label: '腳踝' },
   { code: 'low_back', label: '下背' },
 ];
 
 /**
  * 雙層日訊號：
- * 1. 開練前 3 秒快篩（寫入 timing: 'pre'，點「正常開練」1 秒完成；點「有點累」或「有局部痛」展開快選並即時連動課表調整）
+ * 1. 練前（寫入 timing: 'pre'）：「可以練」按一下就好；「有點累」「有地方痛」再多選一兩個，課表會跟著調
  * 2. 練後 15 秒回報（導向 /athlete/checkin，練前已答的 Hooper 不會重複再問）
  */
 export default function PreCheckCard({ athlete, today }) {
-  const { submitPreCheck } = useApp();
+  const { submitPreCheck, showToast } = useApp();
   const dateKey = today || todayTaipei();
   const checkedIn = hasCheckedInToday(athlete || {}, dateKey);
   const preDone = athlete?.todayCheck?.date === dateKey && athlete?.todayCheck?.timing === 'pre';
@@ -37,34 +37,13 @@ export default function PreCheckCard({ athlete, today }) {
   const [siteCode, setSiteCode] = useState('hamstring');
   const [painNrs, setPainNrs] = useState(4);
 
-  if (checkedIn) {
+  if (checkedIn || preDone) {
     return (
-      <div className="field-sheet flex items-center justify-between gap-2 px-4 py-2.5 text-xs">
-        <span className="flex items-center gap-1.5 font-bold text-turf">
-          <Check className="h-4 w-4" />
-          今日練後回報已完成
-        </span>
-        <Link to="/athlete/checkin" className="font-bold text-muted underline underline-offset-2 hover:text-track">
-          修改今日回報
-        </Link>
-      </div>
-    );
-  }
-
-  if (preDone) {
-    return (
-      <div className="field-sheet flex flex-wrap items-center justify-between gap-2 border-l-4 border-l-turf px-4 py-2.5 text-xs">
-        <span className="flex items-center gap-1.5 font-bold text-turf">
-          <Check className="h-4 w-4" />
-          練前快篩已完成，開練順利！
-        </span>
-        <Link
-          to="/athlete/checkin"
-          className="inline-flex items-center gap-1 rounded-xs bg-track px-2.5 py-1 font-bold text-white hover:bg-track-dark"
-        >
-          練完填回報
-          <ChevronRight className="h-3.5 w-3.5" />
-        </Link>
+      <div className="field-sheet flex min-h-14 items-center justify-between gap-2 py-1.5 pl-4 pr-1.5 text-sm">
+        <span className="flex items-center gap-2 font-bold text-turf"><Check className="h-5 w-5" />{checkedIn ? '今天的回報填好了' : '練前填好了'}</span>
+        {checkedIn
+          ? <Link to="/athlete/checkin" className="inline-flex h-11 items-center px-3 font-bold text-muted underline underline-offset-4">要改</Link>
+          : <Link to="/athlete/checkin" className="inline-flex h-11 items-center gap-1 rounded-xs bg-track px-4 font-bold text-white">練完填回報<ChevronRight className="h-4 w-4" /></Link>}
       </div>
     );
   }
@@ -113,7 +92,8 @@ export default function PreCheckCard({ athlete, today }) {
         nrs: painNrs,
         timing: 'during',
       });
-      await insertPainEntries(athlete.id, dateKey, [entry]).catch(() => null); // 表尚未建立時不阻擋練前問卷
+      // 部位沒存到雲端也不擋住問卷，但要讓選手知道，才會記得當面講
+      await insertPainEntries(athlete.id, dateKey, [entry]).catch(() => showToast?.('痛的部位沒有存到，記得直接跟教練說', 'error'));
       const redflags = {};
       if (BONE_CHECK_SITES.has(siteCode) || painNrs >= 6) {
         if (siteCode === 'hamstring') redflags.hamstringAcutePull = true;
@@ -132,60 +112,28 @@ export default function PreCheckCard({ athlete, today }) {
   };
 
   return (
-    <section className="field-sheet space-y-2.5 border-l-4 border-l-track px-4 py-3 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-bold text-ink">練前 3 秒快篩：今天身體狀況？</span>
-        <Link to="/athlete/checkin" className="text-[0.6875rem] font-bold text-muted underline underline-offset-2 hover:text-track">
-          練完直接填回報 →
-        </Link>
+    <section className="field-sheet space-y-3 p-4 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-black text-ink">今天身體怎麼樣？</h2>
+        <Link to="/athlete/checkin" className="inline-flex h-11 items-center font-bold text-muted underline underline-offset-4">已經練完了</Link>
       </div>
-
-      <div className="grid grid-cols-3 gap-1.5">
-        <button
-          type="button"
-          disabled={saving}
-          onClick={handleQuickGreen}
-          className="min-h-10 rounded-xs border border-turf/50 bg-turf-tint px-2 py-1.5 font-bold text-turf hover:bg-turf hover:text-white disabled:opacity-50"
-        >
-          🟢 正常開練
-        </button>
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => setMode(mode === 'tired' ? null : 'tired')}
-          className={`min-h-10 rounded-xs border px-2 py-1.5 font-bold ${
-            mode === 'tired'
-              ? 'border-sand bg-sand text-white'
-              : 'border-sand/50 bg-sand-tint text-sand hover:bg-sand hover:text-white'
-          }`}
-        >
-          🟡 有點累／緊繃
-        </button>
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => setMode(mode === 'pain' ? null : 'pain')}
-          className={`min-h-10 rounded-xs border px-2 py-1.5 font-bold ${
-            mode === 'pain'
-              ? 'border-track bg-track text-white'
-              : 'border-track/50 bg-track-tint text-track hover:bg-track hover:text-white'
-          }`}
-        >
-          🔴 有局部痛
-        </button>
+      <div className="grid grid-cols-3 gap-2">
+        <button type="button" disabled={saving} onClick={handleQuickGreen} className="h-14 rounded-xs bg-turf px-1 text-base font-bold text-white disabled:opacity-50">可以練</button>
+        <button type="button" disabled={saving} aria-pressed={mode === 'tired'} onClick={() => setMode(mode === 'tired' ? null : 'tired')} className={`h-14 rounded-xs border px-1 text-base font-bold ${mode === 'tired' ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`}>有點累</button>
+        <button type="button" disabled={saving} aria-pressed={mode === 'pain'} onClick={() => setMode(mode === 'pain' ? null : 'pain')} className={`h-14 rounded-xs border px-1 text-base font-bold ${mode === 'pain' ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink'}`}>有地方痛</button>
       </div>
 
       {mode === 'tired' && (
-        <div className="space-y-2 rounded-xs border border-sand/40 bg-paper p-2.5">
+        <div className="space-y-3 border-t border-line pt-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-ink">疲勞感（1 輕 ～ 5 很累）</span>
+            <span className="font-bold text-ink">多累？5 最累</span>
             <div className="flex gap-1">
               {[2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
                   type="button"
                   onClick={() => setFatigueLevel(n)}
-                  className={`h-7 w-7 rounded-xs border font-mono font-bold ${
+                  className={`h-11 w-11 rounded-xs border font-bold ${
                     fatigueLevel === n ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
                   }`}
                 >
@@ -195,14 +143,14 @@ export default function PreCheckCard({ athlete, today }) {
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-ink">肌肉緊繃（1 輕 ～ 5 很緊）</span>
+            <span className="font-bold text-ink">肌肉多緊？5 最緊</span>
             <div className="flex gap-1">
               {[2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
                   type="button"
                   onClick={() => setDomsLevel(n)}
-                  className={`h-7 w-7 rounded-xs border font-mono font-bold ${
+                  className={`h-11 w-11 rounded-xs border font-bold ${
                     domsLevel === n ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
                   }`}
                 >
@@ -211,35 +159,29 @@ export default function PreCheckCard({ athlete, today }) {
               ))}
             </div>
           </div>
-          <div className="flex items-center justify-between gap-2 pt-1">
-            <Link to="/athlete/precheck" className="text-[0.6875rem] font-bold text-muted underline">
-              填完整練前問卷
-            </Link>
+          <div className="flex justify-end">
             <button
               type="button"
               disabled={saving}
               onClick={handleSubmitTired}
-              className="h-8 rounded-xs bg-ink px-3 font-bold text-white disabled:opacity-50"
+              className="h-11 rounded-xs bg-ink px-6 font-bold text-white disabled:opacity-50"
             >
-              {saving ? '送出中...' : '送出練前狀態'}
+              {saving ? '送出中…' : '送出'}
             </button>
           </div>
         </div>
       )}
 
       {mode === 'pain' && (
-        <div className="space-y-2 rounded-xs border border-track/40 bg-track-tint/40 p-2.5">
-          <div className="flex items-center gap-1 font-bold text-track">
-            <AlertTriangle className="h-3.5 w-3.5" />
-            選擇不適部位（送出後今日課表會自動調整保護）
-          </div>
+        <div className="space-y-3 border-t border-line pt-3">
+          <p className="font-bold text-ink">哪裡痛？送出後教練會看到，課表也會跟著改。</p>
           <div className="grid grid-cols-2 gap-1.5">
             {QUICK_SITES.map((s) => (
               <button
                 key={s.code}
                 type="button"
                 onClick={() => setSiteCode(s.code)}
-                className={`rounded-xs border px-2 py-1 text-left font-bold ${
+                className={`min-h-11 rounded-xs border px-3 text-left font-bold ${
                   siteCode === s.code
                     ? 'border-track bg-track text-white'
                     : 'border-line bg-surface text-ink'
@@ -250,14 +192,14 @@ export default function PreCheckCard({ athlete, today }) {
             ))}
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-ink">痛感程度（1–10 分）</span>
+            <span className="font-bold text-ink">多痛？10 最痛</span>
             <div className="flex gap-1">
               {[2, 3, 4, 5, 7].map((n) => (
                 <button
                   key={n}
                   type="button"
                   onClick={() => setPainNrs(n)}
-                  className={`h-7 w-7 rounded-xs border font-mono font-bold ${
+                  className={`h-11 w-11 rounded-xs border font-bold ${
                     painNrs === n ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
                   }`}
                 >
@@ -266,17 +208,14 @@ export default function PreCheckCard({ athlete, today }) {
               ))}
             </div>
           </div>
-          <div className="flex items-center justify-between gap-2 pt-1">
-            <Link to="/athlete/precheck" className="text-[0.6875rem] font-bold text-muted underline">
-              詳細記錄痛點
-            </Link>
+          <div className="flex justify-end">
             <button
               type="button"
               disabled={saving}
               onClick={handleSubmitPain}
-              className="h-8 rounded-xs bg-track px-3 font-bold text-white disabled:opacity-50"
+              className="h-11 rounded-xs bg-track px-6 font-bold text-white disabled:opacity-50"
             >
-              {saving ? '送出中...' : '送出並調整今日課表'}
+              {saving ? '送出中…' : '送出'}
             </button>
           </div>
         </div>

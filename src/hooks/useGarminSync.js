@@ -84,7 +84,7 @@ export function useGarminSync({
 
       if (!target.intervalsApiKey && !target.hasGarminKey) {
         showToast(
-          `${target.name} 尚未填寫 Intervals.icu API Key，請先於選手資料綁定`,
+          `${target.name} 還沒接手錶，到選手資料填 Intervals.icu 的 API Key`,
           'error'
         );
         return { ok: false, missingCredentials: true };
@@ -162,7 +162,7 @@ export function useGarminSync({
     async (days = null) => {
       const bound = athletes.filter((a) => Boolean(a.intervalsApiKey || a.hasGarminKey));
       if (bound.length === 0) {
-        showToast('目前尚無選手綁定 Intervals.icu 金鑰，請先點擊選手「選手資料」完成綁定', 'error');
+        showToast('還沒有人接手錶。到選手個人頁的「選手資料」接', 'error');
         return;
       }
       let totalAdded = 0;

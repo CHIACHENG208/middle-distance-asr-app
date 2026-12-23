@@ -4,7 +4,7 @@
  * 趟休、組休、單次總量與「到下次高強度課」的範圍取自文獻；在範圍內取哪個值、預期強度（RPE）是設計值。
  * 文獻對象多為成人菁英。15 歲左右男生的趟間恢復和成人相近（Ratel 2002），所以不因年紀小而縮短休息。
  */
-export const SESSION_RULES_VERSION = 'session-1.1';
+export const SESSION_RULES_VERSION = 'session-1.2';
 
 export const SOURCES = {
   haugen2019: { label: 'Haugen 等 2019（短跑訓練回顧）', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6872694' },
@@ -33,12 +33,12 @@ export const SESSION_TYPES = {
   acceleration: {
     label: '起跑加速', trains: '練起跑和加速', goal: 'speed', risk: 'high_cns',
     rest: [2 * MIN, 7 * MIN], setRest: [4 * MIN, 8 * MIN], volume: { unit: 'm', range: [100, 300] }, hours: [48, 48], rpe: 5,
-    restRule: '每跑 10m 休 1 分鐘', restOf: ({ distanceM }) => distanceM * 6, source: 'haugen2019',
+    restRule: '每跑 10m 休 1 分鐘；沒跑到全速會縮短，最少 2 分鐘', restOf: ({ distanceM }) => distanceM * 6, source: 'haugen2019',
   },
   max_velocity: {
     label: '最高速度', trains: '最高速度與跑姿', goal: 'speed', risk: 'high_cns',
     rest: [4 * MIN, 15 * MIN], setRest: [6 * MIN, 10 * MIN], volume: { unit: 'm', range: [50, 150] }, hours: [48, 72], rpe: 5,
-    restRule: '10m 休 4 分鐘，每多 10m 加 1.5 分鐘', restOf: ({ distanceM }) => 240 + (distanceM - 10) * 9, source: 'haugen2019',
+    restRule: '10m 休 4 分鐘，每多 10m 加 1.5 分鐘；沒跑到全速會縮短', restOf: ({ distanceM }) => 240 + (distanceM - 10) * 9, source: 'haugen2019',
   },
   sprint_endurance: {
     label: '短跑專項耐力', trains: '練把速度撐住', goal: 'speed', risk: 'high_cns',
@@ -53,19 +53,19 @@ export const SESSION_TYPES = {
   lactate_production: {
     label: '乳酸生成', trains: '400–800m 的速度', goal: 'specific', risk: 'high_lactate',
     rest: [3 * MIN, 15 * MIN], setRest: [8 * MIN, 15 * MIN], volume: { unit: 'm', range: [800, 2500] }, hours: [48, 72], rpe: 8,
-    restRule: '運動時間的 5–11 倍，越接近全力越久',
+    restRule: '600m 配速休跑步時間的 3.5 倍，越快越久；接近全力時 5–11 倍',
     restOf: ({ workSec, rel }) => workSec * Math.min(11, Math.max(5, 5 + (rel - 0.85) * 42)), source: 'haugen2021',
   },
   lactate_tolerance: {
     label: '乳酸耐受', trains: '腿很痠時維持 800–1500m 配速', goal: 'specific', risk: 'high_lactate',
     rest: [1 * MIN, 3 * MIN], setRest: [3 * MIN, 5 * MIN], volume: { unit: 'm', range: [1500, 5000] }, hours: [48, 72], rpe: 8,
-    restRule: '1500m 配速休 1 倍時間，800m 配速休 2 倍',
+    restRule: '800m 配速休跑步時間的 2 倍，1500m 配速休 1 倍，中間平順變化',
     restOf: ({ workSec, raceM }) => workSec * Math.min(2, Math.max(1, 1 + (1500 - raceM) / 700)), source: 'haugen2021',
   },
   vo2max: {
     label: '最大攝氧量', trains: '提升有氧上限，3000–5000m 配速', goal: 'vo2max', risk: 'high_metabolic',
     rest: [30, 3 * MIN], setRest: [2 * MIN, 3 * MIN], volume: { unit: 'min', range: [15, 25] }, hours: [48, 48], rpe: 8,
-    restRule: '3000m 配速休 1 倍時間，7000m 配速休一半',
+    restRule: '3000m 配速休跑步時間的 1 倍，7000m 配速休一半',
     restOf: ({ workSec, raceM }) => workSec * Math.min(1, Math.max(0.5, 1 - (0.5 * (raceM - 3000)) / 4000)), source: 'haugen2021',
   },
   threshold: {
@@ -102,6 +102,7 @@ export const SUPPORT_RULES = {
   plyo: { label: '跳躍／增強式', shortLabel: '跳躍', hours: 48, rpe: 6, source: 'thomas2018' },
   circuit: { label: '核心／循環', shortLabel: '核心循環', hours: 24, rpe: 5, source: null },
   tech_jump: { label: '助跑跳躍', shortLabel: '助跑跳躍', hours: 48, rpe: 5, source: null },
+  tech_speed: { label: '全速接棒或跨欄', shortLabel: '全速技術', hours: 48, rpe: 7, source: null },
   tech: { label: '專項技術', shortLabel: '專項技術', hours: 24, rpe: 5, source: null },
 };
 
@@ -121,7 +122,7 @@ export const REST_LIMITS = {
 };
 // 複合課：某類內容達到該類建議量下限的一半，就列為次要內容
 export const SECONDARY_SHARE = 0.5;
-// 高強度內容不到建議量下限的一半、又不是接近全力，視為喚醒或點綴，不必等 48 小時
+// 高強度內容不到建議量下限的一半、又不是接近全力，視為少量，不必等 48 小時
 export const SMALL_DOSE = { share: 0.5, rel: 0.9, hours: 24, rpeDrop: 2 };
 // 大重量肌力或跳躍後接爆發動作，建議間隔
 export const CONTRAST_REST_MIN = [3, 7];

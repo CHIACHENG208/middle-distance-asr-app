@@ -1,22 +1,22 @@
 import { formatLoadRatio } from '../../engine/core/loadUnification';
-import { formatHrvBand } from '../../engine/core/hrvMonitor';
+import { formatHrvBand, formatHrvLatest } from '../../engine/core/hrvMonitor';
 
 // E1：選手端用語（同一個行動建議，換成選手看得懂、不帶懲罰感的說法）
 const ATHLETE_ACTION_COPY = {
-  refer: { tone: 'track', headline: '今天先暫停跑跳', detail: '你回報了需要注意的部位，請先休息並當面告訴教練或防護員。' },
-  modify: { tone: 'sand', headline: '今天換個練法', detail: '避開不舒服的部位，照教練給的替代課表練，一樣在進步。' },
-  reduce: { tone: 'sand', headline: '這幾天比較硬，今天練少一點', detail: '主課表減量，多補水、早點睡，讓身體把訓練吸收進去。' },
+  refer: { tone: 'track', headline: '今天先暫停跑跳', detail: '你說有地方痛。先休息，直接跟教練或防護員說。' },
+  modify: { tone: 'sand', headline: '今天換個練法', detail: '避開會痛的地方，照教練給的練法練。' },
+  reduce: { tone: 'sand', headline: '這幾天比較硬，今天練少一點', detail: '主課少練一點，多喝水、早點睡。' },
   watch: { tone: 'ink', headline: '照課表練，注意身體感覺', detail: '有一點疲勞跡象，練的時候覺得不對就跟教練說。' },
   checkin: { tone: 'ink', headline: '先花 20 秒回報', detail: '回報後教練才能幫你調整今天的課表。', isReportPrompt: true },
-  normal: { tone: 'turf', headline: '狀態不錯，照課表練', detail: '按今天的目標配速或配重執行即可。' },
+  normal: { tone: 'turf', headline: '狀態不錯，照課表練', detail: '照今天的秒數和重量練。' },
 };
 
 export function describePacingTone(fullPhysiology) {
   const da = fullPhysiology?.dailyAction;
   if (da && ATHLETE_ACTION_COPY[da.action]) {
     const copy = ATHLETE_ACTION_COPY[da.action];
-    const why = da.reasons?.[0] ? `（${da.reasons[0]}）` : '';
-    return { ...copy, detail: `${copy.detail}${da.action === 'normal' ? '' : why}`, note: da.note || '' };
+    const why = da.action !== 'normal' && da.reasons?.[0] ? String(da.reasons[0]).replace(/（[^（）]*）$/, '') : '';
+    return { ...copy, why: [why, da.note].filter(Boolean).join('。') };
   }
   const evalObj = fullPhysiology?.readinessEval || {};
   const score = Number(evalObj.readinessScore);
@@ -25,27 +25,27 @@ export function describePacingTone(fullPhysiology) {
     return {
       tone: 'track',
       headline: '今天先暫停跑跳',
-      detail: '已記錄局部身體不適，請先休息並當面告訴教練。',
+      detail: '你說有地方痛。先休息，直接跟教練說。',
     };
   }
   if (evalObj.isAlert || (Number.isFinite(score) && score < 60)) {
     return {
       tone: 'sand',
       headline: '這幾天比較硬，今天放輕鬆',
-      detail: '身體疲勞偏高，建議照減量課表執行，多補水與伸展。',
+      detail: '照減量的課表練，多喝水、多伸展。',
     };
   }
   if (Number.isFinite(score) && score >= 80) {
     return {
       tone: 'turf',
       headline: '狀態不錯，照課表練',
-      detail: '恢復狀況良好，按今天的目標配速或配重執行即可。',
+      detail: '照今天的秒數和重量練。',
     };
   }
   return {
     tone: 'ink',
-    headline: '狀態平穩，維持節奏',
-    detail: '照標準課表完成，練後記得回來填寫今日回報。',
+    headline: '照課表練',
+    detail: '練完記得填回報。',
   };
 }
 
@@ -63,6 +63,14 @@ export function findImminentMeet(competitions = [], todayIso, windowDays = 3) {
   );
 }
 
+/** 只說多還是少，數字的細節在「我的紀錄」 */
+function loadWord(pmc) {
+  if (formatLoadRatio(pmc) === '—') return '紀錄還不夠';
+  if (pmc.acwr < 0.8) return '比平常少';
+  if (pmc.acwr <= 1.3) return '和平常差不多';
+  return pmc.acwr <= 1.5 ? '比平常多' : '突然加太多';
+}
+
 export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
   const pmc = fullPhysiology?.pmc || {};
   const hooper = fullPhysiology?.hooper || {};
@@ -72,45 +80,45 @@ export function summarizeAthleteStatus(athlete, fullPhysiology, ui = {}) {
   if (ui.show_sleep !== false) {
     items.push({
       id: 'sleep',
-      label: '昨日睡眠',
-      value: athlete?.sleep?.hours ? `${athlete.sleep.hours} hr` : '尚未填寫',
+      label: '昨晚睡眠',
+      value: athlete?.sleep?.hours ? `${athlete.sleep.hours} 小時` : '還沒填',
       sub: athlete?.sleep?.score
         ? `${athlete.sleep.score} 分`
         : hooper.hasData
           ? `自評 ${hooper.sleep ?? "—"}/5`
-          : '於填回報更新',
+          : '填回報時一起填',
     });
   }
 
   if (fullPhysiology?.hasWearableData && ui.show_hrv !== false && hrv.hasMeasuredHrv !== false) {
     items.push({
       id: 'recovery',
-      label: '晨間 HRV',
-      value: `${hrv.todayRmssd} ms`,
+      label: '早上 HRV',
+      value: formatHrvLatest(hrv),
       sub: hrv.baselineReady ? `正常 ${formatHrvBand(hrv)}` : `平常值${formatHrvBand(hrv)}`,
     });
   } else {
     items.push({
       id: 'recovery',
-      label: '身心恢復',
-      value: hooper.hasData ? `${hooper.total}/20` : '尚未填寫',
-      sub: hooper.hasData ? hooper.label : '練後填寫 4 題回報',
+      label: '身體恢復',
+      value: hooper.hasData ? `${hooper.total}/20` : '還沒填',
+      sub: hooper.hasData ? hooper.label : '填回報就會有',
     });
   }
 
   if (ui.show_acwr !== false) {
     items.push({
       id: 'load',
-      label: '近期負荷變化',
+      label: '最近練的量',
       value: formatLoadRatio(pmc),
-      sub: pmc.acwrLabel || '穩定追蹤',
+      sub: loadWord(pmc),
     });
   } else {
     items.push({
       id: 'load',
-      label: '最近負荷',
+      label: '上次練的量',
       value: pmc.primaryLoadSource === 'HR' ? `${pmc.latestTrimp || 0} AU` : `${pmc.latestSrpeLoad ?? '—'} AU`,
-      sub: pmc.primaryLoadSource === 'HR' ? '手錶心率' : '主觀回報',
+      sub: pmc.primaryLoadSource === 'HR' ? '手錶' : '自己回報',
     });
   }
 

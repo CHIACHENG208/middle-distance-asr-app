@@ -14,7 +14,6 @@ import {
   saveAppState,
   stripDemoDataFromAthlete,
 } from '../utils/storage';
-import { todayTaipei } from '../utils/taipeiDate';
 import {
   addTrainingLog,
   DEFAULT_TEAM_LOG_LOOKBACK_DAYS,
@@ -343,7 +342,7 @@ export function TeamDataProvider({ initialState, children }) {
     });
     setPendingOfflineCount(res.remaining);
     if (res.flushed > 0) {
-      showToast(`已自動補送 ${res.flushed} 筆離線訓練紀錄至雲端`);
+      showToast(`剛剛沒網路的 ${res.flushed} 筆紀錄補傳好了`);
     }
     return res;
   }, [showToast, session?.role]);

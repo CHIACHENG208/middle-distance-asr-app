@@ -28,6 +28,7 @@ import {
 import { DEFAULT_VISIBLE_WORKOUT_COLUMNS } from '../utils/storage';
 import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
 import { formatV2WorkoutForLine } from '../features/workouts/workoutFormatter';
+import { useTrackLength } from '../features/workouts/useTrackLength';
 import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
 import GroupPrescriptionMatrixView from '../features/workouts/components/GroupPrescriptionMatrixView';
 import V2BlockCardList from '../features/workouts/components/V2BlockCardList';
@@ -78,6 +79,7 @@ export default function CompactWorkoutTable({
   onDeleteWorkout,
   showToast,
 }) {
+  const trackM = useTrackLength();
   const athlete = person || NO_ATHLETE;
   const team = !person;
   const wide = team ? 'hidden md:table-cell' : ''; // 手機看全部時只留分類和名稱，其他點開看
@@ -162,7 +164,7 @@ export default function CompactWorkoutTable({
     const text =
       team || rx.workout.schemaVersion === 2
         ? formatV2WorkoutForLine(normalizeWorkoutToV2(rx.workout), athlete, {
-            fatigued: readiness === 'fatigued',
+            fatigued: readiness === 'fatigued', trackM,
           })
         : formatWorkoutForLine(rx);
     await copyTextToClipboard(text);
@@ -282,10 +284,10 @@ export default function CompactWorkoutTable({
                     onClick={() => setActiveWorkoutId(workout.id)}
                     className={`spec-table-row cursor-pointer ${
                       isSelected
-                        ? '!bg-track-tint shadow-[inset_3px_0_0_0_#C83E2B]'
+                        ? '!bg-track-tint shadow-[inset_3px_0_0_0_rgb(var(--bg-track))]'
                         : rx.isHighRiskWhenFatigued
                           ? '!bg-track-tint/55 shadow-[inset_3px_0_0_0_#A12E1E] hover:!bg-track-tint'
-                          : 'hover:shadow-[inset_3px_0_0_0_#C83E2B]'
+                          : 'hover:shadow-[inset_3px_0_0_0_rgb(var(--bg-track))]'
                     }`}
                   >
                     {colSet.has('code') && (

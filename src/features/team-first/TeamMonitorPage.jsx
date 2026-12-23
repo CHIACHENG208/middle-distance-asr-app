@@ -28,7 +28,7 @@ function LoadBar({ pmc, max }) {
     <div className="flex items-center gap-2" title={`近 7 天 ${pmc.weekLoad}，前 7 天 ${pmc.prevWeekLoad}`}>
       <span className="relative h-2.5 w-28 rounded-xs bg-subtle">
         <span className="absolute inset-y-0 left-0 rounded-r-sm bg-turf" style={{ width: `${(pmc.weekLoad / max) * 100}%` }} />
-        {pmc.prevWeekLoad > 0 && <span className="absolute -inset-y-0.5 w-0.5 bg-ink" style={{ left: `calc(${(pmc.prevWeekLoad / max) * 100}% - 1px)` }} />}
+        {pmc.prevWeekLoad > 0 && <span className="absolute -inset-y-0.5 w-0.5 bg-mark" style={{ left: `calc(${(pmc.prevWeekLoad / max) * 100}% - 1px)` }} />}
       </span>
       <span className="font-mono text-ink">{Math.round(pmc.weekLoad)}</span>
     </div>

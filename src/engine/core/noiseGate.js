@@ -1,6 +1,6 @@
 /**
  * 器材精度驗證、手計轉電計校準與雜訊過濾核心引擎 (v3.0)
- * 強制把關 My Jump 240fps 硬地條件、30m 飛躍反偏差法則與 CV/MDC95/SWC 統計門檻
+ * 強制把關 My Jump 240fps 硬地條件、Flying 30m 反偏差法則與 CV/MDC95/SWC 統計門檻
  */
 
 export const TIMING_SOURCES = [
@@ -42,7 +42,7 @@ export function validateMyJumpEquipment({ fps = 240, surface = 'hard', mode = 'm
 
 /**
  * 手持碼錶轉全自動電計 (FAT) 實證校準器
- * - FLY（飛躍跑）：10–20m 封鎖；30m 嚴禁加計 +0.20/+0.24s（反偏慢 -1.6%～-2.5%），標記 5.2% MDC95 警示
+ * - FLY（Flying Run）：10–20m 封鎖；30m 嚴禁加計 +0.20/+0.24s（反偏慢 -1.6%～-2.5%），標記 5.2% MDC95 警示
  * - STATIC（靜止起跑）：10–20m 封鎖；30m 標記低信度；50–300m 進位至 0.1s 後 +0.24s；400m +0.14s
  */
 export function convertToFat({
@@ -106,7 +106,7 @@ export function convertToFat({
       reliability: 'low',
       mdc95Pct: 5.2,
       warning:
-        '30m 飛躍跑手持碼錶因預判按錶反而偏慢（-1.6%～-2.5%），已移除 +0.20/+0.24s 校正並標記 5.2% MDC95 誤差警示。',
+        'Flying 30m 手持碼錶因預判按錶反而偏慢（-1.6%～-2.5%），已移除 +0.20/+0.24s 校正並標記 5.2% MDC95 誤差警示。',
     };
   }
 

@@ -10,7 +10,8 @@ import {
   evaluateReturnToLoadBuffer,
   leaveDayKeysInWeek,
 } from '../../../features/calendar/leaveModel';
-import { addDaysToDateKey } from '../../../utils/taipeiDate';
+import { dayTitle } from '../../../features/workouts/dayTitles';
+import { addDaysToDateKey, getTaipeiDayKey } from '../../../utils/taipeiDate';
 
 // E1：以「每天一個行動建議」為準；轉介、改課表、減量才列入需要留意（「留意狀況」不列，避免警示疲勞）
 const ATTENTION_ACTIONS = new Set(['refer', 'confirm', 'modify', 'reduce']);
@@ -86,6 +87,8 @@ function compareRows(a, b) {
 export function buildRosterRows(snapshots, options) {
   const { today, weekStart, workouts, getSheet, competitionResults, standards, painByAthlete = new Map(), painLoaded = true, leaveLogs = [] } = options;
   const leaveMap = buildActiveLeaveByAthlete(leaveLogs, today);
+  const workoutMap = new Map((workouts || []).map((w) => [w.id, w]));
+  const dayKey = getTaipeiDayKey(new Date(`${today}T12:00:00+08:00`));
 
   const resultsByAthlete = new Map();
   for (const r of competitionResults || []) {
@@ -121,6 +124,8 @@ export function buildRosterRows(snapshots, options) {
         trial: { ...status, result: scoreStatus(status.input) },
         painEntries,
         leaveInfo,
+        hasSheet: Boolean(sheet?.payload?.days?.length),
+        todayPlan: dayTitle(sheet?.payload?.days?.find((d) => d.dayKey === dayKey), workoutMap),
         returnBuffer,
         attention: baseAttention || Boolean(returnBuffer),
         reason: baseReason || returnBuffer?.headline || null,
@@ -140,12 +145,13 @@ export function buildRosterRows(snapshots, options) {
 }
 
 /** 依組別、年級、是否只看需要留意的人做篩選 */
-export function filterRows(rows, { groupFilter = 'all', gradeFilter = 'all', alertOnly = false }) {
+export function filterRows(rows, { groupFilter = 'all', gradeFilter = 'all', alertOnly = false, missingOnly = false }) {
   return rows.filter(
     (r) =>
       (groupFilter === 'all' || (r.athlete.groupId || 'distance') === groupFilter) &&
       (gradeFilter === 'all' || (r.athlete.grade || '') === gradeFilter) &&
-      (!alertOnly || r.attention)
+      (!alertOnly || r.attention) &&
+      (!missingOnly || (!r.checkedIn && !r.leaveInfo))
   );
 }
 

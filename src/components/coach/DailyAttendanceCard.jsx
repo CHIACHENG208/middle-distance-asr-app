@@ -1,12 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  ClipboardCheck,
-  Copy,
-  ShieldAlert,
-} from 'lucide-react';
+import { useMemo } from 'react';
+import { Copy } from 'lucide-react';
+import { copyTextToClipboard } from '../../utils/clipboardFormatter';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { hasCheckedInToday } from '../../pages/coach/today/rosterModel';
@@ -19,12 +13,22 @@ const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export function buildDailyAttendanceSummary(
   teamSnapshots = [],
   completedSessions = {},
-  todayStr = todayTaipei()
+  todayStr = todayTaipei(),
+  leaveIds = null
 ) {
   const todayDayKey = DAY_KEYS[new Date(`${todayStr}T12:00:00`).getDay()] || 'mon';
   const curWeek = getWeekStartMonday(todayStr);
 
+  // 今天完成打勾的選手，先整理一次，不要每個人都從頭找
+  const doneIds = new Set();
+  const mark = `:${curWeek}:${todayDayKey}:`;
+  for (const [k, v] of Object.entries(completedSessions || {})) {
+    const at = k.indexOf(mark);
+    if (at > 0 && (typeof v === 'object' ? v?.completed : v)) doneIds.add(k.slice(0, at));
+  }
+
   const checkedIn = [];
+  let onLeave = 0;
   const missingCheckin = [];
   const completedWorkout = [];
   const injuredOrRedFlag = [];
@@ -32,21 +36,17 @@ export function buildDailyAttendanceSummary(
 
   for (const snap of teamSnapshots) {
     const ath = snap.athlete;
-    const logs = Array.isArray(ath.trainingLog) ? ath.trainingLog : [];
     // 手錶自動同步的紀錄不算回報，與名單表的「今日回報」同一定義
     const hasTodayLog = hasCheckedInToday(ath, todayStr);
     if (hasTodayLog) {
       checkedIn.push(ath);
+    } else if (leaveIds?.has(ath.id)) {
+      onLeave += 1; // 請假的人不催
     } else {
       missingCheckin.push(ath);
     }
 
-    const prefix = `${ath.id}:${curWeek}:${todayDayKey}:`;
-    const hasCompletedToday = Object.entries(completedSessions || {}).some(([k, v]) => {
-      if (!k.startsWith(prefix)) return false;
-      return typeof v === 'object' ? Boolean(v?.completed) : Boolean(v);
-    });
-    if (hasCompletedToday) completedWorkout.push(ath);
+    if (doneIds.has(String(ath.id))) completedWorkout.push(ath);
 
     // BUG-P0-5：僅在有真實疼痛部位 (level === 'pain' 或純文字傷勢標記) 或五大紅旗硬覆寫時才計入傷病／紅旗，排除預設 level: 'normal'
     const injuryArr = Array.isArray(ath.injuryStatus) ? ath.injuryStatus : [];
@@ -65,164 +65,54 @@ export function buildDailyAttendanceSummary(
     todayStr,
     todayDayKey,
     total: teamSnapshots.length,
+    onLeave,
     checkedIn,
     missingCheckin,
     completedWorkout,
     injuredOrRedFlag,
     tightList,
     checkinRatePct:
-      teamSnapshots.length > 0 ? Math.round((checkedIn.length / teamSnapshots.length) * 100) : 0,
+      teamSnapshots.length > onLeave ? Math.round((checkedIn.length / (teamSnapshots.length - onLeave)) * 100) : 0,
   };
 }
 
-/**
- * 今日回報與點名（一鍵複製未回報名單貼 LINE 催交）(P0-2 + P1-2)
- */
-export default function DailyAttendanceCard({
-  teamSnapshots = [],
-  completedSessions = {},
-  trainingGroups = [],
-  onSelectAthlete,
-  showToast,
-}) {
-  const [expanded, setExpanded] = useState(false);
+/** 今天回報到哪裡。沒回報的人在下面名單用「沒回報」篩選，這裡不再列一次 */
+export default function DailyAttendanceCard({ teamSnapshots = [], completedSessions = {}, trainingGroups = [], leaveIds = null, missingOnly = false, onToggleMissing, showToast }) {
+  const summary = useMemo(() => buildDailyAttendanceSummary(teamSnapshots, completedSessions, undefined, leaveIds), [teamSnapshots, completedSessions, leaveIds]);
+  const groupMap = useMemo(() => new Map(trainingGroups.map((g) => [g.id, g.short_name])), [trainingGroups]);
+  const missing = summary.missingCheckin.length;
 
-  const summary = useMemo(
-    () => buildDailyAttendanceSummary(teamSnapshots, completedSessions),
-    [teamSnapshots, completedSessions]
-  );
-
-  const groupMap = useMemo(
-    () => new Map(trainingGroups.map((g) => [g.id, g.short_name])),
-    [trainingGroups]
-  );
-
-  const copyMissingListForLine = async () => {
-    if (summary.missingCheckin.length === 0) {
-      showToast?.('今日全隊皆已完成回報！');
-      return;
+  const copyMissing = async () => {
+    const byGroup = new Map();
+    for (const a of summary.missingCheckin) {
+      const name = groupMap.get(a.groupId || 'distance') || '未分組';
+      byGroup.set(name, [...(byGroup.get(name) || []), a.name]);
     }
-    const grouped = new Map();
-    for (const ath of summary.missingCheckin) {
-      const gName = groupMap.get(ath.groupId || 'distance') || '未分組';
-      const arr = grouped.get(gName) || [];
-      arr.push(`${ath.name}${ath.classSeat ? `(${ath.classSeat})` : ''}`);
-      grouped.set(gName, arr);
-    }
-    const lines = [
-      `【明德田徑 ${summary.todayStr} 訓練日誌未回報提醒】`,
-      `目前進度：${summary.checkedIn.length}/${summary.total} 人已回報（${summary.checkinRatePct}%）`,
-      '',
-      ...Array.from(grouped.entries()).map(([gName, names]) => `▸ ${gName}（${names.length}人）：${names.join('、')}`),
-      '',
-      `請至 ${typeof window !== 'undefined' ? window.location.origin : ''} 完成今日回報！`,
-    ];
-    try {
-      await navigator.clipboard.writeText(lines.join('\n'));
-      showToast?.(`已複製 ${summary.missingCheckin.length} 人未回報名單，可直接貼入 LINE 群組`);
-    } catch {
-      showToast?.('瀏覽器未授權剪貼簿，請手動展開名單檢視', 'error');
-    }
+    const text = [
+      `${Number(summary.todayStr.slice(5, 7))}/${Number(summary.todayStr.slice(8, 10))} 還沒回報（${missing} 人）`,
+      ...[...byGroup].map(([name, names]) => `${name}：${names.join('、')}`),
+      `請到這裡填：${window.location.origin}`,
+    ].join('\n');
+    const ok = await copyTextToClipboard(text).catch(() => false);
+    showToast?.(ok === false ? '瀏覽器不讓系統複製，請按「看沒回報的」查看名單' : '已複製，可以貼到 LINE', ok === false ? 'error' : undefined);
   };
 
   return (
-    <section className="field-sheet p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <ClipboardCheck className="w-4 h-4 text-track" />
-          <h2 className="text-sm font-bold text-ink">
-            點名與回報
-          </h2>
-          <span className="px-2 py-0.5 rounded-xs bg-paper text-ink border border-line text-xs font-mono font-bold num-precision">
-            已回報 {summary.checkedIn.length}/{summary.total}
-          </span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-turf-tint text-turf border border-turf/30 text-xs font-mono font-bold num-precision">
-            <CheckCircle2 className="w-3 h-3" />
-            課表完訓 {summary.completedWorkout.length} 人
-          </span>
-          {summary.injuredOrRedFlag.length > 0 && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-track-tint text-track border border-track/40 text-xs font-mono font-bold num-precision">
-              <ShieldAlert className="w-3 h-3" />
-              傷病／紅旗 {summary.injuredOrRedFlag.length} 人
-            </span>
-          )}
-          {summary.tightList.length > 0 && (
-            <span className="px-2 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/30 text-xs font-mono font-bold num-precision">
-              緊繃觀察 {summary.tightList.length} 人
-            </span>
-          )}
+    <section className="field-sheet flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
+      <div className="min-w-[12rem] flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-sm font-bold text-ink">今天回報</h2>
+          <span className="text-sm tabular-nums text-muted"><strong className="text-lg text-ink">{summary.checkedIn.length}</strong> / {summary.total - summary.onLeave} 人</span>
         </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={copyMissingListForLine}
-            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-xs bg-turf hover:bg-turf/90 text-white text-xs font-bold transition"
-          >
-            <Copy className="w-3.5 h-3.5" />
-            複製未回報名單 ({summary.missingCheckin.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs border border-line bg-paper hover:bg-subtle text-ink text-xs font-bold transition"
-          >
-            {expanded ? '收合名單' : '展開明細'}
-            {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
-        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-subtle"><div className="h-full bg-turf" style={{ width: `${summary.checkinRatePct}%` }} /></div>
+        <p className="mt-2 text-xs text-muted">
+          {[`練完 ${summary.completedWorkout.length} 人`, summary.onLeave && `請假 ${summary.onLeave} 人`, summary.injuredOrRedFlag.length && `會痛 ${summary.injuredOrRedFlag.length} 人`, summary.tightList.length && `緊繃 ${summary.tightList.length} 人`].filter(Boolean).join('　')}
+        </p>
       </div>
-
-      {/* 進度條 */}
-      <div className="h-1.5 rounded-xs bg-subtle overflow-hidden">
-        <div
-          className="h-full bg-track transition-all"
-          style={{ width: `${summary.checkinRatePct}%` }}
-        />
-      </div>
-
-      {expanded && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs">
-          <div className="p-3 rounded-xs bg-sand-tint/60 border border-sand/30 space-y-1.5">
-            <div className="font-bold text-sand">
-              尚未回報今日訓練（{summary.missingCheckin.length} 人）
-            </div>
-            <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
-              {summary.missingCheckin.map((ath) => (
-                <button
-                  key={ath.id}
-                  type="button"
-                  onClick={() => onSelectAthlete?.(ath.id)}
-                  className="px-2 py-0.5 rounded-xs bg-surface border border-line text-ink font-medium hover:border-track"
-                >
-                  {ath.classSeat ? `${ath.classSeat} ` : ''}
-                  {ath.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xs bg-turf-tint/60 border border-turf/30 space-y-1.5">
-            <div className="font-bold text-turf">
-              已完成今日回報（{summary.checkedIn.length} 人）· 課表完訓（{summary.completedWorkout.length} 人）
-            </div>
-            <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
-              {summary.checkedIn.length === 0 ? (
-                <span className="text-muted">今日尚無選手送出訓練回報。</span>
-              ) : (
-                summary.checkedIn.map((ath) => (
-                  <button
-                    key={ath.id}
-                    type="button"
-                    onClick={() => onSelectAthlete?.(ath.id)}
-                    className="px-2 py-0.5 rounded-xs bg-surface border border-turf/30 text-turf font-medium hover:border-ink"
-                  >
-                    {ath.name}
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
+      {missing > 0 && (
+        <div className="flex gap-2">
+          <button type="button" aria-pressed={missingOnly} onClick={onToggleMissing} className={`h-11 rounded-xs border px-4 text-sm font-bold ${missingOnly ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>看沒回報的 {missing} 人</button>
+          <button type="button" onClick={copyMissing} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink"><Copy className="h-4 w-4" />複製名單</button>
         </div>
       )}
     </section>

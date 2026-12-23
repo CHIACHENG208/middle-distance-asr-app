@@ -41,6 +41,10 @@ export const LIBRARY_BLOCKS = {
   w20: [
     steps([m(500, 'RP800', 100, 100, { restSec: 45 }), m(300, 'RP800', 100, 100)], { title: '800m 專項（1500m 選手改 800＋400m）', sets: 2, setRestSec: 420 }),
   ],
+  w21: [
+    run({ title: '加速跑', distanceM: 20, reps: 4, repRestSec: 150, intensityMode: 'MSS', lowPct: 95, highPct: 100 }),
+    { type: 'plyo', title: '跨步跳', fatigueRule: 'skip_on_red', items: [{ id: 'w21-bound', name: '跨步跳（或跳深）', sets: 3, value: 6, unit: 'reps', wf: 2.5, restSec: 180, equip: '', cue: '觸地要短，膝蓋和腳踝穩住' }] },
+  ],
   w22: [
     easy(15),
     steps([m(100, 'MSS', 85, 90, { reps: 3, restSec: 75, kind: 'strides' })], { title: '漸速跑' }),

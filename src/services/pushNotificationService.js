@@ -78,14 +78,14 @@ export async function subscribeBrowserPush(publicKey) {
   if (!support.supported) {
     throw new Error(
       support.needsIosInstall
-        ? '請先點 Safari 下方「分享 → 加入主畫面」，再從桌面圖示開啟即可啟用通知'
+        ? '先用 Safari 的「分享」加入主畫面，再從桌面打開'
         : '此瀏覽器不支援手機推播通知'
     );
   }
 
   const permission = await window.Notification.requestPermission();
   if (permission !== 'granted') {
-    throw new Error('尚未允許通知權限，請至瀏覽器或手機設定開啟通知');
+    throw new Error('手機沒有允許通知，到設定裡打開');
   }
 
   const reg = await navigator.serviceWorker.ready;

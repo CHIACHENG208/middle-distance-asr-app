@@ -14,7 +14,7 @@ export default function WeeklyCompareTable({
   if (scheduledWorkoutBlocks.length === 0) {
     return (
       <div className="p-8 text-center text-xs text-muted">
-        本份週課表尚未排入「課表庫」主課表項目，選取主課表後即可於此並排對照所有勾選選手的目標配速與 1RM 配重。
+        這份課表還沒有主課。加了主課，這裡會列出每個人的秒數和重量。
       </div>
     );
   }

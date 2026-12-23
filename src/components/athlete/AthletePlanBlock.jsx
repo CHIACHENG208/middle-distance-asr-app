@@ -1,5 +1,5 @@
 import React from 'react';
-import { CloudRain } from 'lucide-react';
+import { ChevronDown, CloudRain } from 'lucide-react';
 import { getBlockCategory, getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import V2BlockCardList from '../../features/workouts/components/V2BlockCardList';
@@ -17,32 +17,20 @@ export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorag
   const rainBackup = workout?.rainBackupWorkoutId ? workoutMap.get(workout.rainBackupWorkoutId) : null;
   const customText = [
     blk.distanceM > 0 ? `${(blk.distanceM / 1000).toFixed(1)} km` : '',
-    blk.durationMin > 0 ? `約 ${blk.durationMin} 分鐘` : '',
+    blk.durationMin > 0 ? `${blk.durationMin} 分鐘` : '',
   ]
     .filter(Boolean)
     .join(' · ');
 
-  const cueText = workout
-    ? [
-        Array.isArray(workout.cues) && workout.cues.length > 0 ? `怎麼做：${workout.cues.join('；')}` : '',
-        Array.isArray(workout.mistakes) && workout.mistakes.length > 0
-          ? `注意事項：${workout.mistakes.join('；')}`
-          : '',
-      ]
-        .filter(Boolean)
-        .join(' ')
-    : '';
+  const lines = (list) => (Array.isArray(list) ? list.filter(Boolean).join('；') : '');
+  const cues = lines(workout?.cues);
+  const mistakes = lines(workout?.mistakes);
 
   const head = (
-    <div className="flex items-start justify-between gap-2">
-      <div className="min-w-0">
-        <span className={`inline-block rounded-full border px-2 py-0.5 text-[0.6875rem] font-bold ${cat.badgeClass}`}>{catLabel}</span>
-        <div className="mt-1 text-[0.9375rem] font-bold text-ink">{workout ? workout.name : blk.customTitle || '自訂訓練項目'}</div>
-      </div>
-      {blk.mode === 'workout' && workout?.code && (
-        <span className="shrink-0 text-[0.6875rem] font-semibold text-muted">#{workout.code}</span>
-      )}
-    </div>
+    <span className="block min-w-0">
+      <span className="block text-xs font-bold text-muted">{catLabel}</span>
+      <span className="block text-base font-bold text-ink">{workout ? workout.name : blk.customTitle || '自己排的內容'}</span>
+    </span>
   );
 
   const body = (
@@ -57,27 +45,27 @@ export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorag
           checkStorageKey={checkStorageKey}
         />
       ) : customText ? (
-        <div className="font-mono text-[0.6875rem] text-muted num-precision">{customText}</div>
+        <div className="text-sm text-muted num-precision">{customText}</div>
       ) : null}
 
-      {cueText && (
-        <div className="border-t border-line pt-1.5 text-[0.6875rem] leading-relaxed text-muted">
-          <strong className="text-ink">{t('athlete.plan.cautionLabel')}</strong>
-          {cueText}
+      {(cues || mistakes) && (
+        <div className="space-y-1 border-t border-line pt-2 text-sm leading-relaxed text-ink">
+          {cues && <p>{cues}</p>}
+          {mistakes && <p><strong>{t('athlete.plan.cautionLabel')}</strong>{mistakes}</p>}
         </div>
       )}
 
       {rainBackup && (
-        <div className="inline-flex items-center gap-1 rounded-xs border border-line bg-paper px-2 py-1 text-[0.6875rem] text-muted">
+        <div className="inline-flex items-center gap-1 rounded-xs border border-line bg-paper px-2 py-1 text-xs text-muted">
           <CloudRain className="h-3 w-3 text-track" />
           <span>
-            雨天備案：#{rainBackup.code} {rainBackup.name}
+            下雨改做 {rainBackup.name}
           </span>
         </div>
       )}
 
       {blk.note && (
-        <div className="rounded-xs border border-sand/35 bg-sand-tint px-2 py-1 text-[0.6875rem] font-semibold text-sand">
+        <div className="rounded-xs border border-sand/35 bg-sand-tint px-2.5 py-1.5 text-sm font-bold text-sand">
           {t('athlete.plan.coachNoteLabel')}
           {blk.note}
         </div>
@@ -92,8 +80,7 @@ export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorag
       {collapsible ? (
         <details className="group">
           <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            {head}
-            <span className="mt-0.5 inline-block text-[0.75rem] text-muted group-open:hidden">點開看內容</span>
+            <span className="flex min-h-11 items-center justify-between gap-2">{head}<ChevronDown className="h-5 w-5 shrink-0 text-muted group-open:rotate-180" /></span>
           </summary>
           <div className="mt-2">{body}</div>
         </details>

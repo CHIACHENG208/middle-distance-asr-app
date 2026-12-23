@@ -24,6 +24,13 @@ const writeLs = (k, v) => {
   }
 };
 
+/** 資料庫還沒加 day_plan 欄位時，每人安排只存在這台裝置；重新讀取雲端時要補回來，不能被蓋掉 */
+export const keepLocalDayPlan = (rows, local) => rows.map((row) => {
+  if ('day_plan' in row) return row;
+  const mine = local.find((m) => m.id === row.id)?.day_plan;
+  return mine ? { ...row, day_plan: mine, dayPlanLocalOnly: true } : row;
+});
+
 export async function fetchRaceMeets() {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
@@ -31,32 +38,61 @@ export async function fetchRaceMeets() {
       .select('*')
       .order('start_date', { ascending: false });
     if (!error && Array.isArray(data)) {
-      writeLs(MEETS_LS, data);
-      return data;
+      const rows = keepLocalDayPlan(data, readLs(MEETS_LS));
+      writeLs(MEETS_LS, rows);
+      return rows;
     }
   }
   return readLs(MEETS_LS);
 }
 
-export async function saveRaceMeet(meet) {
-  const payload = { ...meet, updated_at: new Date().toISOString() };
-  writeLs(MEETS_LS, [payload, ...readLs(MEETS_LS).filter((m) => m.id !== payload.id)]);
-  if (isSupabaseConfigured && supabase) {
-    const { error } = await supabase.from('race_meets').upsert(payload, { onConflict: 'id' });
-    if (error) {
-      // 若正式庫尚未套用 migration_v6_2_race_day_plan.sql，安全退回不含 day_plan 的寫入
-      if (String(error.message || '').includes('day_plan') && 'day_plan' in payload) {
-        const { day_plan: _ignored, ...legacyPayload } = payload;
-        const { error: retryErr } = await supabase
-          .from('race_meets')
-          .upsert(legacyPayload, { onConflict: 'id' });
-        if (retryErr) throw retryErr;
-        return payload;
-      }
-      throw error;
-    }
+/** 別的裝置在這段時間改過同一場比賽 */
+export class MeetConflictError extends Error {
+  constructor(latest) {
+    super('這場比賽剛在別的裝置改過');
+    this.name = 'MeetConflictError';
+    this.latest = latest;
   }
-  return payload;
+}
+
+const cleanDates = (meet) => ({ ...meet, start_date: meet.start_date || null, end_date: meet.end_date || meet.start_date || null });
+
+/**
+ * 存一場比賽。
+ * @param {object} meet
+ * @param {{ base?: string }} options base＝上次讀到的 updated_at；雲端版本不同就丟 MeetConflictError，不會默默蓋掉別人的修改
+ */
+export async function saveRaceMeet(meet, { base = '' } = {}) {
+  const { dayPlanLocalOnly: _flag, ...rest } = meet;
+  const payload = { ...cleanDates(rest), updated_at: new Date().toISOString() };
+  const remember = (row) => {
+    writeLs(MEETS_LS, [row, ...readLs(MEETS_LS).filter((m) => m.id !== row.id)]);
+    return row;
+  };
+  // 先留一份在這台裝置，雲端失敗也不會不見
+  remember({ ...payload, updated_at: meet.updated_at || payload.updated_at });
+  if (!isSupabaseConfigured || !supabase) return remember(payload);
+
+  const write = async (row) => {
+    if (!base) return supabase.from('race_meets').upsert(row, { onConflict: 'id' }).select('updated_at');
+    return supabase.from('race_meets').update(row).eq('id', row.id).eq('updated_at', base).select('updated_at');
+  };
+  let localOnly = false;
+  let { data, error } = await write(payload);
+  if (error && 'day_plan' in payload && String(error.message || '').includes('day_plan')) {
+    // 資料庫還沒跑 migration_v6_2：其他欄位照存，每人安排留在這台裝置，並讓畫面明講
+    const { day_plan: _dayPlan, ...withoutPlan } = payload;
+    localOnly = Object.keys(payload.day_plan || {}).length > 0;
+    ({ data, error } = await write(withoutPlan));
+  }
+  if (error) throw error;
+  if (base && Array.isArray(data) && data.length === 0) {
+    const { data: latest } = await supabase.from('race_meets').select('*').eq('id', payload.id).maybeSingle();
+    if (latest) throw new MeetConflictError(latest);
+    const again = await supabase.from('race_meets').select('id').eq('id', payload.id);
+    throw again.error || new Error('這場比賽已經被刪除，或你沒有修改權限');
+  }
+  return remember({ ...payload, updated_at: data?.[0]?.updated_at || payload.updated_at, ...(localOnly ? { dayPlanLocalOnly: true } : {}) });
 }
 
 export async function deleteRaceMeet(meetId) {

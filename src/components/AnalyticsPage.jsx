@@ -17,6 +17,7 @@ import AnalyticsKpiRow from './analytics/AnalyticsKpiRow';
 import ServerSnapshotStrip from './analytics/ServerSnapshotStrip';
 import WeeklyVolumeTrendChart from './analytics/WeeklyVolumeTrendChart';
 import IntensityBreakdownCard from './analytics/IntensityBreakdownCard';
+import FatigueWeekCard from './analytics/FatigueWeekCard';
 import HrZoneOrSubjectiveCard from './analytics/HrZoneOrSubjectiveCard';
 import ConsistencyHeatmap from './analytics/ConsistencyHeatmap';
 import NextWeekGuidanceCard from './analytics/NextWeekGuidanceCard';
@@ -152,7 +153,7 @@ export default function AnalyticsPage({
       ...histItems,
       {
         id: 'current',
-        label: assignedThisWeek ? assignedThisWeek.title : '本週尚未指派課表',
+        label: assignedThisWeek ? assignedThisWeek.title : '這週沒有課表',
         isCurrent: true,
         savedAt: assignedThisWeek ? currentWeekMon : '未指派',
         plan: fallbackPlan,
@@ -322,7 +323,7 @@ export default function AnalyticsPage({
               </div>
               <div className="h-2 bg-subtle rounded-xs overflow-hidden">
                 <div
-                  className="h-full bg-ink"
+                  className="h-full bg-mark"
                   style={{
                     width: `${Math.min(100, weeklyCompliance.plannedKm > 0 ? Math.round((weeklyCompliance.actualKm / weeklyCompliance.plannedKm) * 100) : 0)}%`,
                   }}
@@ -469,6 +470,8 @@ export default function AnalyticsPage({
         loadDeltaPct={loadDeltaPct}
         isStrengthOrSpeed={isStrengthOrSpeed}
       />
+
+      <FatigueWeekCard analytics={selectedEntry.analytics} />
 
       <WeeklyVolumeTrendChart
         timeline={visibleTimeline}

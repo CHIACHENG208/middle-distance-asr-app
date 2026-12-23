@@ -1,8 +1,8 @@
 import { FONT_SCALES, normalizeFontScaleConfig } from '../../../theme/fontScale';
 
 const SIDES = [
-  { id: 'coach', label: '教練端預設' },
-  { id: 'athlete', label: '選手端預設' },
+  { id: 'coach', label: '教練端' },
+  { id: 'athlete', label: '選手端' },
 ];
 
 /**
@@ -24,7 +24,7 @@ export default function FontScaleDefaultsCard({ appConfig, updateAppConfig, show
       <div>
         <h3 className="text-sm font-bold text-ink">文字大小</h3>
         <p className="mt-1 text-xs text-muted">
-          設定全隊的預設大小。每個人還可以在自己的手機或電腦上，用「AA」按鈕另外調整，只影響那台裝置。
+          這是一開始的大小。每個人都可以用自己畫面上的「AA」另外調。
         </p>
       </div>
       {SIDES.map((side) => (
@@ -40,7 +40,7 @@ export default function FontScaleDefaultsCard({ appConfig, updateAppConfig, show
                   role="radio"
                   aria-checked={selected}
                   onClick={() => change(side.id, s.id)}
-                  className={`min-h-[2.5rem] rounded-xs border px-2 font-bold transition ${
+                  className={`min-h-11 rounded-xs border px-2 font-bold transition ${
                     selected ? 'border-ink bg-ink text-white' : 'border-line bg-paper text-ink hover:bg-subtle'
                   }`}
                   style={{ fontSize: `${(s.percent / 100) * 0.875}rem` }}

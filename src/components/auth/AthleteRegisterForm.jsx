@@ -13,13 +13,13 @@ export default function AthleteRegisterForm({
   return (
     <form onSubmit={onSubmit} className="space-y-3 text-sm">
       <div className="text-xs font-bold text-muted">
-        建立新選手個人檔案（會加進球隊名單）
+        填好就會加進名單
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <input
           required
-          placeholder="姓名（例如：王小明）"
+          placeholder="姓名"
           value={newAth.name}
           onChange={(e) => setNewAth({ ...newAth, name: e.target.value })}
           className="h-10 px-3 border border-line bg-surface text-ink rounded-xs outline-none focus:border-track"
@@ -78,13 +78,13 @@ export default function AthleteRegisterForm({
       {newAth.groupId === 'distance' ? (
         <div className="grid grid-cols-2 gap-2">
           <input
-            placeholder="1500m 最佳 (如 5:10)"
+            placeholder="1500m 最佳，例 5:10"
             value={newAth.pb1500m}
             onChange={(e) => setNewAth({ ...newAth, pb1500m: e.target.value })}
             className="h-10 px-3 border border-line bg-surface text-ink font-mono rounded-xs outline-none focus:border-track"
           />
           <input
-            placeholder="3000m 最佳 (如 11:30)"
+            placeholder="3000m 最佳，例 11:30"
             value={newAth.pb3000m}
             onChange={(e) => setNewAth({ ...newAth, pb3000m: e.target.value })}
             className="h-10 px-3 border border-line bg-surface text-ink font-mono rounded-xs outline-none focus:border-track"
@@ -94,8 +94,8 @@ export default function AthleteRegisterForm({
         <input
           placeholder={
             newAth.groupId === 'jumps'
-              ? `${newAth.mainEvent} 個人最佳（例如 6.10m / 1.75m）`
-              : `${newAth.mainEvent} 個人最佳（例如 11.80 / 24.20）`
+              ? `${newAth.mainEvent} 最佳，例 6.10m`
+              : `${newAth.mainEvent} 最佳，例 11.80`
           }
           value={newAth.specialtyMark}
           onChange={(e) => setNewAth({ ...newAth, specialtyMark: e.target.value })}
@@ -116,7 +116,7 @@ export default function AthleteRegisterForm({
           disabled={submitting}
           className="w-2/3 h-10 bg-track text-white rounded-xs font-extrabold hover:bg-track-dark disabled:opacity-50"
         >
-          {submitting ? '建立中...' : '建立資料並開始'}
+          {submitting ? '建立中…' : '完成'}
         </button>
       </div>
     </form>

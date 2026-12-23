@@ -26,7 +26,7 @@ export default function SessionPlanFields({ insight, plan, manual, onChange, ath
     <div className="space-y-2 rounded-xs border border-line bg-paper p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-bold text-ink">
-          整堂判讀：{insight?.label || '尚無法判讀'}
+          這堂課：{insight?.label || '內容還不夠'}
           {insight?.plannedReps ? `，預定 ${insight.plannedReps} ${insight.plannedUnit}` : ''}
         </span>
         {mainManual && autoGoal && (

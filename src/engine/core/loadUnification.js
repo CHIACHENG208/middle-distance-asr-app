@@ -6,6 +6,8 @@
  * - 內部負荷以 sRPE（CR-10 × 分鐘，Foster 2001）為主軌；心率 TRIMP 只作獨立參考。
  * - 「近期負荷變化」一律採 EWMA 7/28 天的 sRPE 比值（以日曆天計算）。
  * - 主指標改為「週增幅 %」與絕對週量；比值為輔助。
+ * - 「自動」模式：有手錶心率的課用 TRIMP，沒有的用回報強度換算，兩種合成同一條每日負荷，
+ *   再用同一套 7/28 天公式。有負荷可算的課不到 7 成，一樣不判讀。
  * - 建立期（< 28 天）不判讀。
  */
 
@@ -16,44 +18,39 @@ export function formatLoadRatio(pmc) {
   return pmc.acwr.toFixed(2);
 }
 
-export function unifyLoadRatio(pmc, threeTrackEwma, thresholds = {}, rpeCoverage = null, { loadMode = 'srpe' } = {}) {
-  const srpe = threeTrackEwma?.srpe;
-  if (!pmc || !srpe) return pmc;
+export function unifyLoadRatio(pmc, threeTrackEwma, thresholds = {}, rpeCoverage = null, { autoTrack = null, autoCoverage = null } = {}) {
+  const track = autoTrack || threeTrackEwma?.srpe;
+  const coverage = autoTrack ? autoCoverage : rpeCoverage;
+  if (!pmc || !track) return pmc;
 
   const warn = Number(thresholds.acwr_warning ?? thresholds.acwrWarning) > 0 ? Number(thresholds.acwr_warning ?? thresholds.acwrWarning) : 1.3;
   const danger = Number(thresholds.acwr_danger ?? thresholds.acwrDanger) > warn ? Number(thresholds.acwr_danger ?? thresholds.acwrDanger) : 1.5;
   const daysOfData = Math.max(Number(pmc.daysOfData) || 0, Number(threeTrackEwma.daysCount) || 0);
   const buildingPhase = Boolean(pmc.buildingPhase) || daysOfData < 28;
-  const useHrAuto = loadMode === 'auto' && Number(pmc.hrSessions) > 0;
-  const ratio = useHrAuto ? Number(pmc.acwr) || 0 : Number(srpe.ratio) || 0;
+  const ratio = Number(track.ratio) || 0;
 
-  // U2：純問卷模式缺強度課次太多時不判讀；自動混合模式若有手錶心率 TRIMP 則改以心率負荷判讀
-  const loadUnreadable =
-    !useHrAuto && Boolean(rpeCoverage) && (rpeCoverage.ratio === null || rpeCoverage.ratio < MIN_RPE_COVERAGE);
+  // U2：缺強度的課次太多時，加總出來的負荷偏低，不能拿來判斷增減
+  const loadUnreadable = Boolean(coverage) && (coverage.ratio === null || coverage.ratio < MIN_RPE_COVERAGE);
 
   let acwrStatus = 'green';
-  let acwrLabel = useHrAuto
-    ? `負荷變化平穩（心率比值 ${ratio.toFixed(2)}）`
-    : `負荷變化平穩（週增幅 ${srpe.weeklyRampPct}%）`;
+  let acwrLabel = `負荷變化平穩（週增幅 ${track.weeklyRampPct}%）`;
   if (buildingPhase) {
     acwrStatus = 'pending';
     acwrLabel = `建立期（已累積 ${daysOfData}/28 天），負荷變化暫不判讀`;
   } else if (loadUnreadable) {
     acwrStatus = 'pending';
-    acwrLabel = rpeCoverage.sessions
-      ? `近 28 天 ${rpeCoverage.sessions} 堂課只有 ${rpeCoverage.withRpe} 堂回報強度，負荷變化暫不判讀`
+    acwrLabel = coverage.sessions
+      ? `近 28 天 ${coverage.sessions} 堂課只有 ${coverage.withRpe} 堂${autoTrack ? '有心率或回報' : '回報'}強度，負荷變化暫不判讀`
       : '近 28 天沒有訓練紀錄，負荷變化暫不判讀';
-  } else if (ratio > danger || (!useHrAuto && srpe.weeklyRampAlert)) {
+  } else if (ratio > danger || track.weeklyRampAlert) {
     acwrStatus = 'red';
-    acwrLabel = useHrAuto
-      ? `近期負荷大幅增加（心率比值 ${ratio.toFixed(2)}）`
-      : `近期負荷大幅增加（比值 ${ratio.toFixed(2)}，週增幅 ${srpe.weeklyRampPct}%）`;
-  } else if (ratio > warn || (!useHrAuto && srpe.monotonyAlert)) {
+    acwrLabel = `近期負荷大幅增加（比值 ${ratio.toFixed(2)}，週增幅 ${track.weeklyRampPct}%）`;
+  } else if (ratio > warn || track.monotonyAlert) {
     acwrStatus = 'amber';
-    acwrLabel = !useHrAuto && srpe.monotonyAlert && ratio <= warn
-      ? `本週訓練強度變化太少（單調度 ${srpe.monotony}）`
+    acwrLabel = track.monotonyAlert && ratio <= warn
+      ? `本週訓練強度變化太少（單調度 ${track.monotony}）`
       : `近期負荷增加（比值 ${ratio.toFixed(2)}）`;
-  } else if (ratio < 0.8 && (useHrAuto ? pmc.ctl > 10 : srpe.chronic > 10)) {
+  } else if (ratio < 0.8 && track.chronic > 10) {
     acwrStatus = 'amber';
     acwrLabel = `近期負荷偏低（比值 ${ratio.toFixed(2)}）`;
   }
@@ -61,17 +58,18 @@ export function unifyLoadRatio(pmc, threeTrackEwma, thresholds = {}, rpeCoverage
   return {
     ...pmc,
     acwr: Number(ratio.toFixed(2)),
-    acwrSource: useHrAuto ? 'EWMA 7/28 天（含心率 TRIMP）' : 'EWMA 7/28 天 sRPE',
+    acwrSource: autoTrack ? '近 7／28 天，心率加回報' : 'EWMA 7/28 天 sRPE',
     pmcAcwr: pmc.acwr,
-    weeklyRampPct: srpe.weeklyRampPct,
-    weekLoad: useHrAuto ? Number(pmc.weekTrimp || 0) : srpe.weekSum,
-    prevWeekLoad: useHrAuto ? Number(pmc.prevWeekTrimp || 0) : srpe.prevWeekSum,
-    monotony: srpe.monotony,
+    weeklyRampPct: track.weeklyRampPct,
+    weekLoad: track.weekSum,
+    prevWeekLoad: track.prevWeekSum,
+    monotony: track.monotony,
     daysOfData,
     buildingPhase,
     loadUnreadable,
-    rpeCoverage,
+    rpeCoverage: coverage,
     acwrStatus,
     acwrLabel,
+    ...(buildingPhase || loadUnreadable ? { tsbStatus: 'pending', tsbLabel: '紀錄還不夠，先不判斷' } : {}),
   };
 }

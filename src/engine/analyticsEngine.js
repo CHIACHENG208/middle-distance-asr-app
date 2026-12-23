@@ -13,7 +13,7 @@ import { typeOfStep } from './core/sessionInsight';
 import { fatigueOf } from './core/fatigueModel';
 import { loadSpeedFactor } from './core/runLoad';
 import { isMovesOnly } from '../features/workouts/moves';
-import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
+import { countedBlocks, summarizeWorkoutPlan } from '../features/workouts/workoutModel';
 import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
 import { mergeTrainingSessions } from './core/sessionMerge';
 import { excludeLeaveDaysFromSheet } from '../features/calendar/leaveModel';
@@ -28,6 +28,7 @@ const MODERATE_TYPES = new Set(['threshold', 'tempo']);
 /** 積木課表（多區塊、分段、分鐘制）逐段累計跑量與時間；單一標準間歇回傳 null，沿用下方算法 */
 function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
   const blocks = workout.schemaVersion === 2 && workout.restPlanned ? workout.blocks || [] : [];
+  const counted = new Set(countedBlocks(workout)); // 二選一的版本只算第一種
   const runs = blocks.filter((b) => b.type === 'run');
   const loaded = runs.some((b) => stepsOf(b).some((s) => s.load));
   if (!runs.length || (!loaded && blocks.length === 1 && !isStepped(runs[0]) && runs[0].unit !== 'time')) return null;
@@ -39,12 +40,14 @@ function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
   for (const block of blocks) {
     if (block.type !== 'run') {
       cursor += 1;
+      if (!counted.has(block)) continue;
       if (readiness === 'fatigued' && block.fatigueRule === 'skip_on_red') continue;
       out.workSec += summarizeWorkoutPlan({ blocks: [block] }).estMinutes * 60 * cut;
       continue;
     }
     const mine = segments.slice(cursor, cursor + (isStepped(block) ? stepsOf(block).length : 1));
     cursor += mine.length;
+    if (!counted.has(block)) continue;
     if (readiness === 'fatigued' && block.fatigueRule === 'skip_on_red') continue;
     const run = readiness === 'fatigued' && block.fatigueRule !== 'keep' ? reduceRunBlock(block) : block;
     const steps = stepsOf(run);
@@ -173,7 +176,7 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
       }
     } else if (seg.unitType === 'dist' && seg.unitVal > 0) {
       mainDist = totalReps * seg.unitVal;
-      // 飛躍跑與標誌盤助跑距離納入跑量
+      // Flying Run 與標誌盤助跑距離納入跑量
       if (workout.id === 'w08' || workout.id === 'w09') {
         easyDistM += totalReps * 25;
       }
@@ -409,6 +412,7 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
         auxDistM: 0,
         durationMin: 0,
         loadAu: 0,
+        fatigue: [0, 0, 0, 0],
         isHighCns: false,
         blocks: [],
       };
@@ -424,6 +428,7 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
     let dayDurMin = 0;
     let dayLoadAu = 0;
     let dayHasHighCns = false;
+    let dayFatigue = [0, 0, 0, 0];
     const evaluatedBlocks = [];
 
     dayPlan.sessions.forEach((slot) => {
@@ -445,6 +450,7 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
         totalLoadAu += ev.loadAu;
 
         const fatigue = blk.category === 'warmup' ? null : fatigueOf(ev.workout, athlete?.groupId);
+        if (fatigue) dayFatigue = dayFatigue.map((v, i) => Math.max(v, fatigue.levels[i]));
         const isBlockHighCns = Boolean(fatigue?.heavy) || (!ev.workout && blk.category !== 'warmup' && ['high', 'strength'].includes(blk.intensityType));
         if (isBlockHighCns && ev.isAssigned) {
           dayHasHighCns = true;
@@ -489,6 +495,7 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
       auxDistM: dayAuxM,
       durationMin: dayDurMin,
       loadAu: dayLoadAu,
+      fatigue: dayFatigue,
       isHighCns: dayHasHighCns,
       blocks: evaluatedBlocks,
     };
@@ -616,21 +623,21 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       items.push({
         level: 'warn',
         category: '高強度天數',
-        title: `本週高強度 ${highCnsDays} 天（建議每週 2–3 天並間隔 48 小時）`,
+        title: `這週重的課有 ${highCnsDays} 天，建議 2–3 天，中間隔 48 小時`,
         detail: '爆發力重訓、跳深和全速衝刺連著排，腿會恢復不過來；中間穿插 1–2 天欄架活動度或核心。',
       });
     } else if (highCnsDays >= 2) {
       items.push({
         level: 'good',
         category: '高強度天數',
-        title: `本週高強度 ${highCnsDays} 天，剛好`,
+        title: `這週重的課有 ${highCnsDays} 天，剛好`,
         detail: '重的日子和輕的日子有錯開，這樣安排很好。',
       });
     } else {
       items.push({
         level: 'info',
         category: '爆發力刺激密度',
-        title: `本週高強度只有 ${highCnsDays} 天`,
+        title: `這週重的課只有 ${highCnsDays} 天`,
         detail: '如果不是賽前減量週，下週可以排 2 天重訓（J01 / J03）或腳踝彈跳（J12）。',
       });
     }
@@ -754,8 +761,8 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       title: '本週未安排最高速度／步頻技術項目',
       detail:
         metrics.effectiveProfile === 'endurance'
-          ? `${athlete.name}（耐力型，SRR ${fmtRatio(metrics.srr, metrics.pendingLabel)}）整年都要練一點全速跑；下週加 4×40m 飛躍跑（#08）或陡坡衝刺（#10）。`
-          : '下週找腿輕鬆的一天，加 1 次飛躍跑（#08）或標誌盤步頻跑（#09）。',
+          ? `${athlete.name}（耐力型，SRR ${fmtRatio(metrics.srr, metrics.pendingLabel)}）整年都要練一點全速跑；下週加 4×40m Flying Run（#08）或陡坡衝刺（#10）。`
+          : '下週找腿輕鬆的一天，加 1 次 Flying Run（#08）或 Wicket Run（#09）。',
     });
   }
 

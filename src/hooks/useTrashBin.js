@@ -75,7 +75,7 @@ export function useTrashBin({ onRestorePayload, onPermanentDeletePayload, showTo
         showToast?.(`已從垃圾桶還原：${entry.title}`);
         return true;
       } catch (err) {
-        showToast?.(`還原失敗：${err?.message || '未知錯誤'}`, 'error');
+        showToast?.(`沒有還原成功：${err?.message || '未知錯誤'}`, 'error');
         return false;
       }
     },
@@ -91,7 +91,7 @@ export function useTrashBin({ onRestorePayload, onPermanentDeletePayload, showTo
         showToast?.(`已永久刪除：${entry.title}`);
         return true;
       } catch (err) {
-        showToast?.(`永久刪除失敗：${err?.message || '未知錯誤'}`, 'error');
+        showToast?.(`沒有刪掉：${err?.message || '未知錯誤'}`, 'error');
         return false;
       }
     },

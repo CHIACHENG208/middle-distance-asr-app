@@ -21,26 +21,26 @@ export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain,
   const weekCount = countWeekCheckins(trainingLog);
   const usedFor =
     dailyAction?.action === 'refer' || dailyAction?.action === 'modify' || hadPain
-      ? '教練和防護員會看到你的不適回報，今天的課表會換成替代練法。'
+      ? '教練和防護員會看到，今天的課表會換別的練法。'
       : dailyAction?.action === 'reduce'
-        ? '你的回報顯示這幾天比較累，教練會看到並幫你調整量。'
-        : '教練會用你的回報決定明天的量和強度。';
+        ? '這幾天比較累，教練會看到，幫你調整。'
+        : '教練會看你的回報安排明天的課。';
 
   return (
-    <div role="status" className="field-sheet border-l-4 border-turf bg-turf-tint px-4 py-3">
+    <div role="status" className="field-sheet bg-turf-tint px-4 py-3">
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1">
-          <div className="flex items-center gap-1.5 text-sm font-bold text-turf">
+          <div className="flex items-center gap-1.5 text-base font-bold text-turf">
             <CheckCircle2 className="h-4 w-4" />
-            回報已送出，謝謝你！
+            送出了
           </div>
           {dailyAction && (
-            <div className="text-sm font-bold text-ink">今天的建議：{dailyAction.label}</div>
+            <div className="text-sm font-bold text-ink">{dailyAction.label}</div>
           )}
-          <div className="text-xs text-ink/80">{usedFor}</div>
-          <div className="text-[0.6875rem] text-muted">本週已回報 {weekCount} 天</div>
+          <div className="text-sm text-ink">{usedFor}</div>
+          <div className="text-sm text-muted">這週回報了 {weekCount} 天</div>
         </div>
-        <button type="button" onClick={onClose} aria-label="關閉" className="h-7 w-7 shrink-0 rounded-xs text-muted hover:bg-surface">
+        <button type="button" onClick={onClose} aria-label="關閉" className="h-11 w-11 shrink-0 rounded-xs text-muted hover:bg-surface">
           <X className="mx-auto h-4 w-4" />
         </button>
       </div>

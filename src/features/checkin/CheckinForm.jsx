@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
-import { NON_MEDICAL_NOTICE } from '../../constants/legalTexts';
 import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { normalizeWorkoutToV2 } from '../workouts/workoutAdapter';
@@ -31,11 +30,11 @@ import { useCopy } from '../site-copy/useCopy';
 // 回報表單的容器：只負責狀態、必填檢查與送出，各區塊的畫面在 sections/
 // 痛點或回報寫入失敗時，給選手一句能理解、知道下一步的話
 function describeSaveError(err) {
-  if (err?.code === 'PAIN_TABLE_MISSING') return '痛點功能尚未啟用，回報尚未送出。請告訴教練。';
-  return '痛點紀錄沒有送出（可能是網路不穩），回報尚未送出。請再試一次，或當面告訴教練。';
+  if (err?.code === 'PAIN_TABLE_MISSING') return '痛點現在存不進去，回報還沒送出。請告訴教練。';
+  return '沒有送出去，可能是網路不穩。你填的還在，再按一次送出；還是不行就直接跟教練說。';
 }
 
-export default function CheckinForm({ athlete, locked, hasWearable }) {
+export default function CheckinForm({ athlete, locked }) {
   const t = useCopy();
   const { appConfig, workouts, getAthleteWeeklySheet, submitAthleteCheckin } = useApp();
   const navigate = useNavigate();
@@ -94,6 +93,7 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const savedPain = useRef(new Set());
 
   const mergedGear = useMemo(
     () => mergeGearList({ legacyGear: athlete?.gear, athleteGear, trainingLog: athlete?.trainingLog }),
@@ -162,8 +162,11 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
     setSaveError('');
     try {
       // 痛點寫不進去就不送出整份回報，避免「回報成功、痛點卻消失」
-      if (draft.hasPain === true && draft.painEntries.length > 0) {
-        await insertPainEntries(athlete.id, draft.date, draft.painEntries);
+      // 痛點存好、後面才失敗時，再按一次只送還沒存過的，不會變成兩筆
+      const newPain = draft.hasPain === true ? draft.painEntries.filter((x) => !savedPain.current.has(x.uid)) : [];
+      if (newPain.length > 0) {
+        await insertPainEntries(athlete.id, draft.date, newPain);
+        newPain.forEach((x) => savedPain.current.add(x.uid));
       }
       window.__MDJH_FORM_DIRTY__ = false;
       await submitAthleteCheckin(athlete.id, {
@@ -183,14 +186,14 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {isUpdatingToday && (
-        <div className="rounded-xs border border-turf/40 bg-turf-tint px-3.5 py-2.5 text-xs font-bold text-turf">
-          今日已完成回報 ✓ — 您現在修改並送出會直接更新今天的同一筆紀錄，不會重複計算負荷。
+        <div className="rounded-xs border border-turf/40 bg-turf-tint px-3.5 py-2.5 text-sm font-bold text-turf">
+          今天填過了。改完再送出，會蓋掉原本那一筆。
         </div>
       )}
       {isMergingGarmin && todayGarminLog && (
-        <div className="rounded-xs border border-turf/40 bg-turf-tint px-3.5 py-2.5 text-xs font-bold text-turf">
-          已偵測今日手錶紀錄（{Math.round(Number(todayGarminLog.durationMin) || 0)} 分
-          {todayGarminLog.distanceKm ? ` · ${todayGarminLog.distanceKm} km` : ''}），已自動帶入並將體感合併至同一筆紀錄，不會重複加倍計算。
+        <div className="rounded-xs border border-turf/40 bg-turf-tint px-3.5 py-2.5 text-sm font-bold text-turf">
+          手錶有今天的紀錄（{Math.round(Number(todayGarminLog.durationMin) || 0)} 分
+          {todayGarminLog.distanceKm ? ` · ${todayGarminLog.distanceKm} km` : ''}），已經幫你填好，補上感覺就可以送出。
         </div>
       )}
 
@@ -212,11 +215,11 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
         )}
         <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
 
-        <details className="rounded-xs border border-line bg-paper p-3 text-xs">
-          <summary className="cursor-pointer font-bold text-ink">
-            展開選填項目（鞋款／里程／手錶與專項外負荷）
+        <details className="rounded-xs border border-line bg-paper px-3 text-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ink">
+            {hasExternal ? '跳了幾下、衝了多遠、鞋子、睡眠（可以不填）' : '鞋子、睡眠、手錶（可以不填）'}
           </summary>
-          <div className="mt-4 space-y-6">
+          <div className="mt-2 space-y-6 pb-3">
             <ExternalLoadSection
               draft={draft}
               patch={patch}
@@ -225,12 +228,10 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
               plannedRef={plannedExternalRef}
             />
             <ExtrasSection
-              step={hasExternal ? '5' : '4'}
               draft={draft}
               patch={patch}
               shoeChoices={shoeChoices}
               onAddShoe={addShoe}
-              hasWearable={hasWearable}
             />
           </div>
         </details>
@@ -255,9 +256,8 @@ export default function CheckinForm({ athlete, locked, hasWearable }) {
           className="flex h-12 w-full items-center justify-center gap-2 rounded-xs bg-track text-base font-bold text-white transition hover:bg-track-dark disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Check className="h-5 w-5" />
-          {locked ? '待登錄家長同意書後開放回報' : saving ? t('athlete.checkin.submitting') : t('athlete.checkin.submit')}
+          {locked ? '交了家長同意書才能填' : saving ? t('athlete.checkin.submitting') : t('athlete.checkin.submit')}
         </button>
-        <p className="text-[0.6875rem] leading-relaxed text-muted">{NON_MEDICAL_NOTICE}</p>
       </div>
     </form>
   );

@@ -111,11 +111,20 @@ const RAW = [
   T('hurdle-walk', '走欄', 'drill', 4, 8, '欄', '骨盆朝正前方'), T('hurdle-under', '穿欄', 'drill', 4, 8, '欄'), T('hurdle-side', '側欄', 'drill', 4, 8, '欄'),
   T('a-skip', 'A Skip', 'drill', 3, 20, 'm', '腳踩在身體正下方'), T('b-skip', 'B Skip', 'drill', 3, 20, 'm'), T('straight-bound', '直膝跑', 'drill', 3, 20, 'm'),
   T('disc-run', '圓盤跑', 'drill', 6, 30, 'm', '前半慢、後半快'), T('three-step-hurdle', '三步過欄', 'drill', 5, 3, '欄', '節奏對了再拉開欄距'), T('lead-trail', '領腿與跟腿分解', 'drill', 4, 5, '欄'),
+  // 接力與跨欄：次數是起始值，沒有直接對應的文獻
+  T('wicket', 'Wicket Run（小欄架）', 'drill', 6, 6, '欄', '重心維持高，腳踩在身體下面', '', { restSec: 180 }),
+  T('relay-stand', '原地接棒', 'drill', 2, 10, '次', '喊「接」才伸手，接的人不回頭', '', { restSec: 10 }), T('relay-jog', '慢跑接棒', 'drill', 1, 8, '次', '兩個人速度一樣了再給棒', '', { restSec: 90 }),
+  T('relay-mark', '量起跑記號', 'drill', 1, 3, '次', '用腳掌量，記下幾個腳掌，比賽貼膠帶', '', { restSec: 120 }), T('relay-full', '全速接棒', 'drill', 1, 3, '次', '在接力區裡完成，手穩定不晃', '', { restSec: 480 }),
+  T('relay-bend', '彎道接棒', 'drill', 1, 4, '次', '1→2 棒和 3→4 棒都要練，分清楚站內側或外側', '', { restSec: 300 }), T('relay-400', '1600m 接力接棒', 'drill', 1, 4, '次', '接的人先看好位置，帶速度起跑', '', { restSec: 180 }),
+  T('hurdle-start', '起跑到第 1 欄', 'drill', 1, 3, '趟', '步數固定，欄前不要踩小碎步', '', { restSec: 180 }), T('hurdle-three', '前 3 欄', 'drill', 1, 6, '趟', '攻欄腳主動下壓', '', { restSec: 240 }),
+  T('hurdle-low', '低欄三步節奏（5 欄）', 'drill', 1, 6, '趟', '先求節奏對，不求快', '', { restSec: 180 }), T('hurdle-five', '5 欄（欄距縮短）', 'drill', 1, 4, '趟', '欄距縮短 0.3–0.5m，步頻快', '', { restSec: 360 }),
+  T('hurdle-seven', '7 欄', 'drill', 1, 3, '趟', '後面幾欄也要主動攻，不跳高', '', { restSec: 480 }), T('hurdle-400', '400m 跨欄步數（直道 3 欄）', 'drill', 1, 4, '趟', '兩隻腳都要能攻欄', '', { restSec: 300 }),
 
   T('lj-drill', '推拉踏分解起跳', 'longjump', 4, 4, '次', '倒數第二步不要跨大'), T('lj-four', '4 步助跑起跳', 'longjump', 1, 8, '次', '起跳腳快速往下扒', '4', SHORT),
   T('lj-short', '6–8 步助跑跳遠', 'longjump', 1, 8, '次', '不要減速，直接起跳', '6–8', SHORT), T('lj-mid', '8–12 步助跑跳遠', 'longjump', 1, 6, '次', '休息夠再跳', '8–12', MID),
   T('lj-run', '全程助跑步點', 'longjump', 1, 6, '趟', '只跑步點不落坑', '全程', { ...FULL, ...RUN_ONLY }), T('lj-full', '全程助跑跳遠', 'longjump', 1, 5, '次', '每次休息夠再跳', '全程', FULL),
   T('lj-land', '落地動作分解', 'longjump', 3, 6, '次', '腳跟先到，臀部跟上', '', RUN_ONLY), T('lj-cont', '連續起跳', 'longjump', 4, 6, '次', '節奏 1-2-跳'),
+  T('lj-board', '短助跑踩板（不起跳）', 'longjump', 1, 6, '趟', '眼睛看前面，不低頭找板', '8–10', { ...MID, ...RUN_ONLY }),
 
   T('hj-curve', '弧線跑', 'highjump', 1, 6, '趟', '沿半徑 5–7m 的圓跑半圈，整個人往圓心傾，不折腰', '', RUN_ONLY), T('hj-runby', '全程助跑不起跳', 'highjump', 1, 6, '趟', '看步點和最後三步的節奏', '全程', { ...FULL, ...RUN_ONLY }),
   T('hj-scissor', '剪式跳', 'highjump', 1, 8, '次', '往上跳，擺動腿抬高', '3–5'), T('hj-back', '立定背向跳', 'highjump', 1, 8, '次', '肩膀先過、髖往上頂'),

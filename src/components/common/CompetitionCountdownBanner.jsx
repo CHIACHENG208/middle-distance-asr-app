@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Flag } from 'lucide-react';
 import { todayTaipei } from '../../utils/taipeiDate';
 
@@ -14,7 +14,10 @@ export function getNextCompetition(competitions = [], todayStr = todayTaipei()) 
     .map((c) => {
       const targetMs = Date.parse(`${String(c.date || '').slice(0, 10)}T00:00:00Z`);
       if (!Number.isFinite(targetMs)) return null;
-      const daysLeft = Math.round((targetMs - todayMs) / 86400000);
+      const endMs = Date.parse(`${String(c.endDate || '').slice(0, 10)}T00:00:00Z`);
+      // 多日賽比到一半還是這一場，不要跳到下一場
+      const during = todayMs > targetMs && Number.isFinite(endMs) && todayMs <= endMs;
+      const daysLeft = during ? 0 : Math.round((targetMs - todayMs) / 86400000);
       return { ...c, daysLeft };
     })
     .filter((c) => c && c.daysLeft >= 0)
@@ -44,25 +47,24 @@ export default function CompetitionCountdownBanner({ competitions = [], compact 
       <div className="flex items-center gap-2 font-bold">
         <Flag className="w-3.5 h-3.5 shrink-0 text-track" />
         <span>
-          下一目標賽事：<strong>{nextMeet.name}</strong>（<span className="font-mono">{nextMeet.date}</span>
-          {nextMeet.location ? ` · ${nextMeet.location}` : ''}）
+          {nextMeet.name}<span className="ml-2 font-normal text-muted">{`${Number(nextMeet.date.slice(5, 7))}/${Number(nextMeet.date.slice(8, 10))}`}{nextMeet.location ? `　${nextMeet.location}` : ''}</span>
         </span>
       </div>
       <div className="flex items-center gap-2">
         <span
-          className={`px-2 py-0.5 rounded-xs font-mono font-bold ${
+          className={`rounded-xs px-2 py-0.5 font-bold tabular-nums ${
             isRaceDay
               ? 'bg-track text-white'
               : isTaper
                 ? 'bg-sand text-white'
-                : 'bg-ink text-split'
+                : 'text-ink'
           }`}
         >
-          {isRaceDay ? '今日比賽日！' : `倒數 D-${nextMeet.daysLeft} 天`}
+          {isRaceDay ? '今天比賽' : `還有 ${nextMeet.daysLeft} 天`}
         </span>
         {isTaper && !isRaceDay && (
           <span className="hidden sm:inline text-[0.6875rem] font-bold text-sand">
-            賽前減量期（量減少，速度保留）
+            量減少，速度保留
           </span>
         )}
       </div>

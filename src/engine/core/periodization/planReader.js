@@ -3,7 +3,7 @@ import { contactsOf } from './supportFactory';
 import { normalizeWorkoutToV2 } from '../../../features/workouts/workoutAdapter';
 import { resolvePlanWorkout } from '../../../features/workouts/planBlocks';
 import { getWorkoutGroupIds } from '../../../data/defaultGroups';
-import { analyzeSession } from '../sessionInsight';
+import { analyzeSession, isHardSpeedItem } from '../sessionInsight';
 import { SESSION_TYPES, SUPPORT_RULES } from '../sessionRules';
 import { JUMP_PROFILES, LIMITS, QUALITIES, SPRINT_PROFILES, qualityOf } from './periodRules';
 import { describe } from './sessionFactory';
@@ -37,7 +37,8 @@ export function itemsFromBlocks(blocks = [], groupIds = ['distance']) {
     } else if (block.type === 'plyo' && named.length) {
       out.push({ type: 'plyo', dose: clamp(contactsOf(named) / LIMITS.plyoContacts, 0.2, 1.5), minutes: 20, hours: 48, blocks: [block] });
     } else if (block.type === 'tech' && named.length) {
-      out.push({ type: 'tech', dose: 1, minutes: 25, hours: 24, blocks: [block] });
+      const hard = named.some(isHardSpeedItem); // 全速接棒、跨欄要隔 48 小時
+      out.push({ type: 'tech', dose: 1, minutes: 25, hours: hard ? SUPPORT_RULES.tech_speed.hours : 24, blocks: [block] });
     }
   }
   return out;

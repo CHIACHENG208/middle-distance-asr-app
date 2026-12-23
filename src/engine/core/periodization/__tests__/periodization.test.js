@@ -64,7 +64,9 @@ describe('短跑、跳遠、跳高課表', () => {
       const a = analyzeSession(w.blocks, { groupIds: w.groupIds });
       expect(a, w.code).toBeTruthy();
       expect(a.runs.flatMap((r) => r.insight.warnings), w.code).toEqual([]);
-      expect(w.sourceRef.url).toMatch(/^https/);
+      // 沒有對應文獻的要明講是起始值，不能掛一個不相干的出處
+      if (w.sourceRef.url) expect(w.sourceRef.url).toMatch(/^https/);
+      else expect(w.sourceRef.label, w.code).toContain('起始值');
       expect(w.segments.length).toBeGreaterThan(0);
     }
   });

@@ -124,7 +124,7 @@ export function useAthleteCheckins({
       );
       if (duplicate) {
         throw new Error(
-          `名單中已有「${duplicate.name}」（${duplicate.grade || ''}），請返回直接點選您的名字登入，勿重複建立帳號。`
+          `名單中已有「${duplicate.name}」（${duplicate.grade || ''}），回上一頁點自己的名字登入就好，不用再註冊。`
         );
       }
 
@@ -141,7 +141,7 @@ export function useAthleteCheckins({
       setAthletes((prev) => [...prev, created]);
       setSelectedAthleteId(created.id);
       persistAthleteSession(created);
-      showToast(`已完成註冊並登入：${created.name}`);
+      showToast(`註冊好了，${created.name}`);
       return created;
     },
     [athletes, cloudStatus, setAthletes, setSelectedAthleteId, persistAthleteSession, showToast]
@@ -190,7 +190,7 @@ export function useAthleteCheckins({
             onQueueChanged?.();
             showToast(
               redflagEval.hasHardOverride
-                ? '訊號不穩，不適回報尚未送到雲端，請直接當面告訴教練'
+                ? '現在沒網路，哪裡痛還沒傳出去，直接跟教練說'
                 : '目前訊號不穩，已暫存於本機，恢復網路將自動補送',
               redflagEval.hasHardOverride ? 'error' : 'info'
             );
@@ -206,14 +206,14 @@ export function useAthleteCheckins({
       }
 
       if (!wellnessSaved) {
-        showToast('訓練回報已送出，但 HRV／心跳／睡眠數據未能寫入雲端，請稍後重送或告訴教練', 'error');
+        showToast('回報送出了，但 HRV、心跳、睡眠沒有存到。等一下再送一次，或跟教練說', 'error');
         return;
       }
 
       showToast(
         redflagEval.hasHardOverride
-          ? '已記錄身體不適，今天先不要跑跳，並請當面告訴教練'
-          : '已送出今日訓練與身體狀態回報'
+          ? '記下來了。今天先不要跑跳，直接去跟教練說'
+          : '回報存好了'
       );
     },
     [athletes, setAthletes, onQueueChanged, showToast, isAthleteSession]
@@ -242,7 +242,7 @@ export function useAthleteCheckins({
           onQueueChanged?.();
           showToast(
             flagEval.hasHardOverride
-              ? '訊號不穩，不適回報尚未送到雲端，請直接當面告訴教練'
+              ? '現在沒網路，哪裡痛還沒傳出去，直接跟教練說'
               : '目前訊號不穩，練前問卷已暫存，恢復網路會自動補送',
             flagEval.hasHardOverride ? 'error' : 'info'
           );
@@ -250,7 +250,7 @@ export function useAthleteCheckins({
         }
       }
       showToast(
-        flagEval.hasHardOverride ? '已記錄身體不適，今天先不要跑跳，並請當面告訴教練' : '練前問卷已送出，教練會看到'
+        flagEval.hasHardOverride ? '記下來了。今天先不要跑跳，直接去跟教練說' : '存好了，教練會看到'
       );
     },
     [athletes, setAthletes, onQueueChanged, showToast]

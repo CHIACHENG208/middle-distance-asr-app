@@ -5,8 +5,9 @@ import {
   Route,
   Routes,
   useNavigate,
+  useSearchParams,
 } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import { AppProvider, useApp } from './contexts/AppContext';
 import { calculateWorkoutPrescription } from './engine/paceCalculator';
 import { applyFontPreset, loadSavedFontPreset } from './theme/fontPresets';
@@ -79,9 +80,12 @@ function CoachWeeklyRoute() {
     showToast,
   } = useApp();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
 
   return (
     <WeeklyPlannerPage
+      focusAthleteId={params.get('who') || ''}
+      onFocusDone={() => setParams({}, { replace: true })}
       weekStart={activeWeekStart}
       onChangeWeekStart={setActiveWeekStart}
       trainingGroups={trainingGroups}
@@ -379,13 +383,14 @@ function AppShell() {
     <>
       {toast && (
         <div
-          className={`no-print fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xs border-2 text-xs sm:text-sm font-bold flex items-center gap-2 ${
+          role={toast.type === 'error' ? 'alert' : 'status'}
+          className={`no-print fixed w-max ${window.location.pathname.startsWith('/coach') ? 'bottom-40' : 'bottom-8'} max-w-[calc(100vw-2rem)] lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xs border-2 text-xs sm:text-sm font-bold flex items-center gap-2 ${
             toast.type === 'error'
               ? 'bg-track text-white border-ink'
               : 'bg-ink text-white border-track'
           }`}
         >
-          <Check className="w-4 h-4 text-split shrink-0" />
+          {toast.type === 'error' ? <AlertTriangle className="h-4 w-4 shrink-0" /> : <Check className="h-4 w-4 shrink-0 text-split" />}
           <span>{toast.msg}</span>
         </div>
       )}

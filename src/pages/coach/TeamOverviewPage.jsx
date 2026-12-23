@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, QrCode, RefreshCw, Trophy, UserPlus } from 'lucide-react';
 import { personPath } from '../../features/team-first/useFocusAthlete';
@@ -18,6 +18,7 @@ import RosterList from './today/RosterList';
 import { buildRosterRows, filterRows, summarizeRoster } from './today/rosterModel';
 import { usePainToday } from './today/usePainToday';
 import { useLeaveLogs } from '../../services/leaveService';
+import { buildActiveLeaveByAthlete } from '../../features/calendar/leaveModel';
 
 const ATTENTION_PREVIEW = 6;
 
@@ -47,6 +48,7 @@ export default function TeamOverviewPage() {
   const [groupFilter, setGroupFilter] = useState('all');
   const [gradeFilter, setGradeFilter] = useState('all');
   const [alertOnly, setAlertOnly] = useState(false);
+  const [missingOnly, setMissingOnly] = useState(false);
 
   const today = useMemo(() => todayTaipei(), []);
   const weekStart = useMemo(() => getWeekStartMonday(today), [today]);
@@ -86,20 +88,21 @@ export default function TeamOverviewPage() {
 
   const attentionRows = useMemo(() => allRows.filter((r) => r.attention), [allRows]);
   const visibleRows = useMemo(
-    () => filterRows(allRows, { groupFilter: 'all', gradeFilter, alertOnly }),
-    [allRows, gradeFilter, alertOnly]
+    () => filterRows(allRows, { groupFilter: 'all', gradeFilter, alertOnly, missingOnly }),
+    [allRows, gradeFilter, alertOnly, missingOnly]
   );
 
-  const openMonitor = (athleteId) => {
-    if (panel) {
-      panel.openPanel(
-        athleteId,
-        visibleRows.map((r) => r.athlete.id)
-      );
-      return;
-    }
-    navigate(personPath('/coach/monitor', athleteId));
-  };
+  const leaveIds = useMemo(() => new Set(buildActiveLeaveByAthlete(leaveLogs, today).keys()), [leaveLogs, today]);
+  const grades = useMemo(() => {
+    const has = new Set(teamSnapshots.map((s) => s.athlete.grade).filter(Boolean));
+    return ['國一', '國二', '國三', '公開'].filter((g) => has.has(g)).concat([...has].filter((g) => !['國一', '國二', '國三', '公開'].includes(g)));
+  }, [teamSnapshots]);
+  // 每個人都讀不到，是連線問題，說一次就好，不要每一列都寫
+  const checkUnread = allRows.length > 0 && allRows.every((r) => r.athlete.todayCheck === undefined);
+
+  const openPanel = panel?.openPanel;
+  const order = useMemo(() => visibleRows.map((r) => r.athlete.id), [visibleRows]);
+  const openMonitor = useCallback((athleteId) => (openPanel ? openPanel(athleteId, order) : navigate(personPath('/coach/monitor', athleteId))), [openPanel, order, navigate]);
   return (
     <div className="space-y-4">
       <CheckinQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
@@ -123,10 +126,10 @@ export default function TeamOverviewPage() {
         <div className="min-w-0">
           <h1 className="text-xl font-black text-ink">{t('coach.today.title')}</h1>
           <p className="text-[0.8125rem] text-muted tabular-nums">
-            {today}
+            {`${Number(today.slice(5, 7))}/${Number(today.slice(8, 10))}`}
             {summary.onLeaveCount ? ` · ${summary.onLeaveCount} 人請假` : ''}
             {summary.total > 0 && summary.boundGarmin < summary.total
-              ? ` · ${summary.total - summary.boundGarmin} 人沒綁手錶（用問卷計算）`
+              ? `　${summary.total - summary.boundGarmin} 人沒接手錶，用回報算`
               : ''}
           </p>
         </div>
@@ -134,7 +137,7 @@ export default function TeamOverviewPage() {
           <button
             type="button"
             onClick={() => setQrOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xs bg-track px-3 text-xs font-bold text-white hover:bg-track-dark"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark"
           >
             <QrCode className="h-3.5 w-3.5" />
             收回報 QR
@@ -149,7 +152,7 @@ export default function TeamOverviewPage() {
                 disabled: Boolean(syncingAthleteId),
                 onClick: () => syncTeamGarmin(14),
               },
-              { label: 'PB 榮譽牆', icon: Trophy, onClick: () => navigate('/coach/results') },
+              { label: '全隊最佳成績', icon: Trophy, onClick: () => navigate('/coach/results') },
               { label: '新增選手', icon: UserPlus, onClick: () => setAthleteModalState({ open: true, athlete: null }) },
             ]}
           />
@@ -166,7 +169,9 @@ export default function TeamOverviewPage() {
         teamSnapshots={teamSnapshots}
         completedSessions={completedSessions}
         trainingGroups={trainingGroups}
-        onSelectAthlete={openMonitor}
+        leaveIds={leaveIds}
+        missingOnly={missingOnly}
+        onToggleMissing={() => setMissingOnly((v) => !v)}
         showToast={showToast}
       />
 
@@ -180,14 +185,19 @@ export default function TeamOverviewPage() {
             setGradeFilter={setGradeFilter}
             alertOnly={alertOnly}
             setAlertOnly={setAlertOnly}
+            missingOnly={missingOnly}
+            setMissingOnly={setMissingOnly}
+            grades={grades}
             shownCount={visibleRows.length}
           />
         </div>
+        {checkUnread && <p role="status" className="border-b border-line bg-sand-tint px-4 py-2.5 text-sm text-ink">今天的身體問卷還讀不到，狀態分先不顯示。重新整理再看一次。</p>}
         <RosterList
           rows={visibleRows}
           thresholds={thresholds}
+          activeId={panel?.activeId || null}
           onOpenAthlete={openMonitor}
-          onQuickCheckin={(ath) => setProxyAthlete(ath)}
+          onQuickCheckin={setProxyAthlete}
         />
       </section>
     </div>

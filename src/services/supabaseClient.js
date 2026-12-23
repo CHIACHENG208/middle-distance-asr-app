@@ -3,10 +3,10 @@ import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import { parseTimeToSec } from '../engine/physiology';
 import { mergeDailyCheck, toDbFields } from '../features/checkin/dailyChecks';
 import { toNumberOrNull } from '../utils/nullableNumber';
+import { todayMorning } from '../engine/core/morningReading';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 import {
   isSchemaMissingError,
-  isSupabaseConfigured,
   isUuid,
   maskDisplayName,
   supabase,
@@ -216,12 +216,8 @@ export function dbAthleteToApp(row, logs = []) {
 
   const mappedLogs = (Array.isArray(logs) ? logs : []).map(dbLogToApp);
 
-  // 只有近 1 天內的新鮮量測才覆寫今日 HRV / 睡眠，避免把 5 天前的舊紀錄冒充成今天
-  const latestLog = mappedLogs.length > 0 ? mappedLogs[mappedLogs.length - 1] : null;
-  const freshCutoff = addDaysToDateKey(todayTaipei(), -1);
-  const latestIsFresh = Boolean(latestLog?.date && String(latestLog.date).slice(0, 10) >= freshCutoff);
-  const baseHrv = tel.hrv || {};
-  const baseSleep = tel.sleep || {};
+  // 只有今天量的才算「今日」；舊值留在歷史裡算個人基線
+  const morning = todayMorning({ hrv: tel.hrv || {}, sleep: tel.sleep || {}, logs: mappedLogs, today: todayTaipei() });
   const baseSubj = tel.subjective || {};
 
   return normalizeAthleteTelemetry({
@@ -264,15 +260,8 @@ export function dbAthleteToApp(row, logs = []) {
     wearableSyncEnabled: Boolean(row.wearable_sync_enabled),
     accountStatus: row.account_status || 'active',
     lastGarminSyncAt: tel.lastGarminSyncAt || null,
-    hrv: {
-      ...baseHrv,
-      todayRmssd: (latestIsFresh ? latestLog?.hrvMs : null) ?? baseHrv.todayRmssd,
-      todayRhr: (latestIsFresh ? latestLog?.rhrBpm : null) ?? baseHrv.todayRhr,
-    },
-    sleep: {
-      ...baseSleep,
-      hours: (latestIsFresh ? latestLog?.sleepHours : null) ?? baseSleep.hours,
-    },
+    hrv: morning.hrv,
+    sleep: morning.sleep,
     aerobicTest: tel.aerobicTest,
     biomechanics: tel.biomechanics,
     subjective: {

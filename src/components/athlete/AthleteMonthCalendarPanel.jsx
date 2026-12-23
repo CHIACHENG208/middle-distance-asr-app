@@ -103,21 +103,22 @@ export default function AthleteMonthCalendarPanel({
       setLeaveOpen(false);
       showToast?.(
         synced
-          ? '已送出請假申請，待教練確認核准後生效'
-          : errorMessage || '已暫存手機，恢復網路後將自動送出給教練審核',
+          ? '送出了，等教練確認'
+          : errorMessage || '現在沒有網路，先存在手機，連上網後會自動送出',
         synced ? 'info' : 'error'
       );
     } catch (err) {
-      showToast?.(err?.message || '請假送出失敗', 'error');
+      showToast?.(err?.message || '沒有送出去，再試一次', 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleCancel = async (id) => {
+    if (!window.confirm('取消這次請假？')) return;
     await cancelLeaveLog(id);
     await reload();
-    showToast?.('已取消請假紀錄');
+    showToast?.('請假取消了');
   };
 
   const activeLeaves = useMemo(
@@ -126,27 +127,27 @@ export default function AthleteMonthCalendarPanel({
   );
 
   return (
-    <div className="space-y-3 text-xs">
+    <div className="space-y-4 text-sm">
       {/* 月份切換與我要請假按鈕 */}
-      <div className="field-sheet p-3.5 space-y-3">
+      <div className="field-sheet p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => handleShift(-1)}
               aria-label="上個月"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-line bg-paper text-ink"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xs border border-line bg-paper text-ink"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="font-mono text-sm font-extrabold text-ink">
+            <span className="text-base font-black text-ink">
               {year} 年 {month} 月
             </span>
             <button
               type="button"
               onClick={() => handleShift(1)}
               aria-label="下個月"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-line bg-paper text-ink"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xs border border-line bg-paper text-ink"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -155,10 +156,10 @@ export default function AthleteMonthCalendarPanel({
           <button
             type="button"
             onClick={() => setLeaveOpen((v) => !v)}
-            className="inline-flex h-8 items-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 font-bold text-white hover:bg-track-dark"
           >
             <CalendarPlus className="h-3.5 w-3.5" />
-            {leaveOpen ? '收合請假單' : '我要請假'}
+            {leaveOpen ? '收起來' : '我要請假'}
           </button>
         </div>
 
@@ -166,17 +167,14 @@ export default function AthleteMonthCalendarPanel({
         {leaveOpen && (
           <form
             onSubmit={handleSubmitLeave}
-            className="space-y-2.5 rounded-xs border border-line bg-paper p-3"
+            className="space-y-2.5 border-t border-line pt-3"
           >
-            <div className="font-extrabold text-ink">
-              請假登記（請假日自動免催填並扣除完成率分母）
-            </div>
             <label className="block font-bold text-muted">
               假別
               <select
                 value={leaveType}
                 onChange={(e) => setLeaveType(e.target.value)}
-                className="mt-1 h-9 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink"
+                className="mt-1 h-11 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink"
               >
                 {LEAVE_TYPE_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -195,7 +193,7 @@ export default function AthleteMonthCalendarPanel({
                     setLeaveStart(e.target.value);
                     if (leaveEnd < e.target.value) setLeaveEnd(e.target.value);
                   }}
-                  className="mt-1 h-9 w-full rounded-xs border border-line bg-surface px-2 font-mono font-bold text-ink"
+                  className="mt-1 h-11 w-full rounded-xs border border-line bg-surface px-2 font-mono font-bold text-ink"
                 />
               </label>
               <label className="block font-bold text-muted">
@@ -205,33 +203,33 @@ export default function AthleteMonthCalendarPanel({
                   min={leaveStart}
                   value={leaveEnd}
                   onChange={(e) => setLeaveEnd(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-xs border border-line bg-surface px-2 font-mono font-bold text-ink"
+                  className="mt-1 h-11 w-full rounded-xs border border-line bg-surface px-2 font-mono font-bold text-ink"
                 />
               </label>
             </div>
             <label className="block font-bold text-muted">
-              原因或傷病說明（選填）
+              原因（可以不寫）
               <input
                 type="text"
                 value={leaveReason}
                 onChange={(e) => setLeaveReason(e.target.value)}
-                placeholder="例：代表班級公假、感冒發燒、腳踝復健"
-                className="mt-1 h-9 w-full rounded-xs border border-line bg-surface px-2 font-normal text-ink"
+                placeholder="例：班級比賽、感冒"
+                className="mt-1 h-11 w-full rounded-xs border border-line bg-surface px-2 font-normal text-ink"
               />
             </label>
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-9 w-full rounded-xs bg-ink font-bold text-white disabled:opacity-50"
+              className="min-h-11 w-full rounded-xs bg-track font-bold text-white disabled:opacity-50"
             >
-              {submitting ? '送出中...' : '確認送出請假'}
+              {submitting ? '送出中…' : '送出'}
             </button>
           </form>
         )}
 
         {/* 7 欄月曆 */}
         <div>
-          <div className="grid grid-cols-7 border-b border-line pb-1 text-center text-[0.6875rem] font-bold text-muted">
+          <div className="grid grid-cols-7 border-b border-line pb-1 text-center text-xs font-bold text-muted">
             {WEEKDAYS.map((w) => (
               <div key={w}>{w}</div>
             ))}
@@ -258,7 +256,7 @@ export default function AthleteMonthCalendarPanel({
                       }`}
                     >
                       <span
-                        className={`inline-flex h-5 min-w-5 items-center justify-center rounded-xs px-1 font-mono text-[0.6875rem] font-extrabold ${
+                        className={`inline-flex h-5 min-w-5 items-center justify-center rounded-xs px-1 text-sm font-bold ${
                           d.isToday ? 'bg-track text-white' : ''
                         }`}
                       >
@@ -266,17 +264,17 @@ export default function AthleteMonthCalendarPanel({
                       </span>
                       <div className="flex flex-wrap items-center justify-center gap-0.5">
                         {hasMeet && (
-                          <span className="rounded-xs bg-track px-1 text-[0.5625rem] font-bold text-white">
+                          <span className="rounded-xs bg-track px-1 text-xs font-bold text-white">
                             賽
                           </span>
                         )}
                         {hasLeave && (
-                          <span className="rounded-xs bg-sand-tint px-1 text-[0.5625rem] font-bold text-sand">
+                          <span className="rounded-xs bg-sand-tint px-1 text-xs font-bold text-sand">
                             假
                           </span>
                         )}
                         {!hasMeet && !hasLeave && hasStopOrExam && (
-                          <span className="rounded-xs bg-subtle px-1 text-[0.5625rem] font-bold text-muted">
+                          <span className="rounded-xs bg-subtle px-1 text-xs font-bold text-muted">
                             {d.isStopPractice ? '停' : '考'}
                           </span>
                         )}
@@ -295,14 +293,14 @@ export default function AthleteMonthCalendarPanel({
 
       {/* 選取日行程明細 */}
       {selectedCell && (
-        <div className="field-sheet p-3.5 space-y-2">
-          <div className="font-mono font-extrabold text-ink">{selectedCell.dateIso} 行程</div>
+        <div className="field-sheet p-4 space-y-2">
+          <h2 className="text-base font-black text-ink">{`${Number(selectedCell.dateIso.slice(5, 7))}/${Number(selectedCell.dateIso.slice(8))}`}</h2>
           {selectedCell.meets.length === 0 &&
             selectedCell.exams.length === 0 &&
             selectedCell.events.length === 0 &&
             selectedCell.leaves.length === 0 && (
               <div className="text-muted">
-                {selectedCell.isCompleted ? '已完成當日訓練回報 ✓' : '常規訓練／作息日'}
+                {selectedCell.isCompleted ? '這天填過回報了' : '照平常練習'}
               </div>
             )}
           {selectedCell.meets.map((m) => (
@@ -322,7 +320,7 @@ export default function AthleteMonthCalendarPanel({
               key={`${ex.start}-${ex.label}`}
               className="rounded-xs bg-sand-tint px-2.5 py-1.5 font-bold text-sand"
             >
-              {ex.label}（課表自動減量）
+              {ex.label}，課表會減量
             </div>
           ))}
           {selectedCell.events.map((ev) => (
@@ -340,13 +338,13 @@ export default function AthleteMonthCalendarPanel({
               className="flex items-center justify-between rounded-xs border border-sand/45 bg-sand-tint px-2.5 py-1.5"
             >
               <span className="font-bold text-sand">
-                已請假：{lv.meta.label}
+                {lv.status === 'pending' ? '請假，等教練確認' : '請假'}：{lv.meta.label}
                 {lv.reason ? `（${lv.reason}）` : ''}
               </span>
               <button
                 type="button"
                 onClick={() => handleCancel(lv.id)}
-                className="inline-flex items-center gap-0.5 text-muted hover:text-track"
+                className="inline-flex h-11 shrink-0 items-center gap-1 px-2 font-bold text-muted hover:text-track"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 取消
@@ -358,8 +356,8 @@ export default function AthleteMonthCalendarPanel({
 
       {/* 我的近期請假紀錄 */}
       {activeLeaves.length > 0 && (
-        <div className="field-sheet p-3.5 space-y-2">
-          <div className="font-extrabold text-ink">我的請假紀錄</div>
+        <div className="field-sheet p-4 space-y-2">
+          <h2 className="text-base font-black text-ink">我的請假</h2>
           <div className="divide-y divide-line">
             {activeLeaves.slice(0, 6).map((lv) => (
               <div key={lv.id} className="flex items-center justify-between py-2">
@@ -368,14 +366,14 @@ export default function AthleteMonthCalendarPanel({
                     {LEAVE_TYPE_OPTIONS.find((o) => o.id === lv.leaveType)?.label || lv.leaveType}
                   </span>
                   <span className="ml-2 font-mono text-muted">
-                    {lv.startDate} ~ {lv.endDate}
+                    {lv.startDate === lv.endDate ? lv.startDate : `${lv.startDate} 到 ${lv.endDate}`}
                   </span>
-                  {lv.reason && <div className="text-muted">{lv.reason}</div>}
+                  {(lv.reason || lv.status === 'pending') && <div className="text-muted">{[lv.status === 'pending' ? '等教練確認' : '', lv.reason].filter(Boolean).join('　')}</div>}
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCancel(lv.id)}
-                  className="rounded-xs border border-line bg-paper px-2 py-1 font-bold text-muted hover:text-track"
+                  className="h-11 shrink-0 rounded-xs border border-line bg-surface px-4 font-bold text-ink hover:border-ink"
                 >
                   取消
                 </button>

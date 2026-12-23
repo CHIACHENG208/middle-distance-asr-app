@@ -4,7 +4,7 @@ import { GOAL_OPTIONS } from '../../data/defaultWorkouts';
 const SYSTEM_COLORS = {
   vo2max: 'bg-track',
   threshold: 'bg-turf',
-  speed: 'bg-ink',
+  speed: 'bg-mark',
   specific: 'bg-track',
   recovery: 'bg-muted',
   strength_power: 'bg-sand',
@@ -61,7 +61,7 @@ export default function IntensityBreakdownCard({
           </h3>
           <p className="text-[0.6875rem] text-muted">
             {isStrengthOrSpeed
-              ? '看高強度的日子有沒有隔 48 小時'
+              ? '看重的日子有沒有隔 48 小時'
               : '看重的日子和輕的日子有沒有錯開'}
           </p>
         </div>
@@ -82,7 +82,7 @@ export default function IntensityBreakdownCard({
                     </span>
                     {isStrengthOrSpeed && d.isHighCns && (
                       <span className="px-1.5 py-0.2 rounded-xs bg-track-tint text-track border border-track/30 font-mono text-[0.625rem] font-extrabold">
-                        高強度
+                        重的課
                       </span>
                     )}
                   </span>
@@ -121,7 +121,7 @@ export default function IntensityBreakdownCard({
         <div>
           <h3 className="font-editorial-title text-sm font-bold text-ink">
             {isStrengthOrSpeed
-              ? '高強度與各類訓練比例'
+              ? '重的課和各類訓練的比例'
               : `課表強度比重（對照：${phaseTarget.label}）`}
           </h3>
           <p className="text-[0.6875rem] text-muted">
