@@ -43,7 +43,18 @@ export async function saveRaceMeet(meet) {
   writeLs(MEETS_LS, [payload, ...readLs(MEETS_LS).filter((m) => m.id !== payload.id)]);
   if (isSupabaseConfigured && supabase) {
     const { error } = await supabase.from('race_meets').upsert(payload, { onConflict: 'id' });
-    if (error) throw error;
+    if (error) {
+      // 若正式庫尚未套用 migration_v6_2_race_day_plan.sql，安全退回不含 day_plan 的寫入
+      if (String(error.message || '').includes('day_plan') && 'day_plan' in payload) {
+        const { day_plan: _ignored, ...legacyPayload } = payload;
+        const { error: retryErr } = await supabase
+          .from('race_meets')
+          .upsert(legacyPayload, { onConflict: 'id' });
+        if (retryErr) throw retryErr;
+        return payload;
+      }
+      throw error;
+    }
   }
   return payload;
 }

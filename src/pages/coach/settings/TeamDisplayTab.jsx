@@ -6,6 +6,7 @@ import { FontPresetSwitcher } from '../../../components/ui/TrackPrimitives';
 import FontScaleDefaultsCard from './FontScaleDefaultsCard';
 import ExamWeeksCard from './ExamWeeksCard';
 import { applyFontPreset, loadSavedFontPreset } from '../../../theme/fontPresets';
+import { TRACK_LENGTHS, normalizeTrackLength } from '../../../engine/core/trackLaps';
 import { createCustomGroupDraft } from './settingsModel';
 
 const ATHLETE_UI_SWITCHES = [
@@ -30,12 +31,14 @@ export default function TeamDisplayTab() {
   const [siteTitle, setSiteTitle] = useState(appConfig.site_brand?.title || '明德田徑訓練系統');
   const [athleteUi, setAthleteUi] = useState(appConfig.athlete_ui);
   const [uiMode, setUiMode] = useState(appConfig.ui_mode === 'advanced' ? 'advanced' : 'simple');
+  const [trackLengthM, setTrackLengthM] = useState(normalizeTrackLength(appConfig.track_length_m));
   const [groupForm, setGroupForm] = useState({ name: '', shortName: '', color: 'violet', events: '鉛球, 鐵餅, 標槍' });
 
   // 三個獨立 useEffect ＋ athlete_ui 序列化比對，徹底避免切換字體（重建 appConfig 物件）時洗掉未儲存的表單
   const savedTitle = appConfig.site_brand?.title || '明德田徑訓練系統';
   const savedAthleteUiJson = JSON.stringify(appConfig.athlete_ui || {});
   const savedUiMode = appConfig.ui_mode === 'advanced' ? 'advanced' : 'simple';
+  const savedTrackM = normalizeTrackLength(appConfig.track_length_m);
 
   useEffect(() => {
     setSiteTitle(savedTitle);
@@ -49,12 +52,17 @@ export default function TeamDisplayTab() {
     setUiMode(savedUiMode);
   }, [savedUiMode]);
 
+  useEffect(() => {
+    setTrackLengthM(savedTrackM);
+  }, [savedTrackM]);
+
   const handleSave = async (e) => {
     e.preventDefault();
     await updateAppConfig({
       site_brand: { title: siteTitle.trim() || '明德田徑訓練系統' },
       athlete_ui: athleteUi,
       ui_mode: uiMode,
+      track_length_m: trackLengthM,
     });
   };
 
@@ -89,6 +97,28 @@ export default function TeamDisplayTab() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="space-y-1.5">
+            <span className="block font-bold text-ink">操場一圈長度</span>
+            <div className="flex flex-wrap gap-2">
+              {TRACK_LENGTHS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setTrackLengthM(m)}
+                  className={`min-h-11 rounded-xs border px-4 font-mono text-xs font-bold ${
+                    trackLengthM === m
+                      ? 'border-track bg-track text-white'
+                      : 'border-line bg-paper text-ink hover:bg-subtle'
+                  }`}
+                >
+                  {m}m
+                </button>
+              ))}
+            </div>
+            <p className="text-[0.6875rem] text-muted">
+              課表卡片與場邊配速表會依此自動列出每圈與過線時間。
+            </p>
+          </div>
           <label className="space-y-1">
             <span className="font-bold text-ink">系統顯示名稱</span>
             <input

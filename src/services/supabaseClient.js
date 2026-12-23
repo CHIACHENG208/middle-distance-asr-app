@@ -216,8 +216,10 @@ export function dbAthleteToApp(row, logs = []) {
 
   const mappedLogs = (Array.isArray(logs) ? logs : []).map(dbLogToApp);
 
-  // 若最新 log 具備 HRV / sleep / DOMS，覆蓋為最新狀態
+  // 只有近 1 天內的新鮮量測才覆寫今日 HRV / 睡眠，避免把 5 天前的舊紀錄冒充成今天
   const latestLog = mappedLogs.length > 0 ? mappedLogs[mappedLogs.length - 1] : null;
+  const freshCutoff = addDaysToDateKey(todayTaipei(), -1);
+  const latestIsFresh = Boolean(latestLog?.date && String(latestLog.date).slice(0, 10) >= freshCutoff);
   const baseHrv = tel.hrv || {};
   const baseSleep = tel.sleep || {};
   const baseSubj = tel.subjective || {};
@@ -264,11 +266,12 @@ export function dbAthleteToApp(row, logs = []) {
     lastGarminSyncAt: tel.lastGarminSyncAt || null,
     hrv: {
       ...baseHrv,
-      todayRmssd: latestLog?.hrvMs ?? baseHrv.todayRmssd,
+      todayRmssd: (latestIsFresh ? latestLog?.hrvMs : null) ?? baseHrv.todayRmssd,
+      todayRhr: (latestIsFresh ? latestLog?.rhrBpm : null) ?? baseHrv.todayRhr,
     },
     sleep: {
       ...baseSleep,
-      hours: latestLog?.sleepHours ?? baseSleep.hours,
+      hours: (latestIsFresh ? latestLog?.sleepHours : null) ?? baseSleep.hours,
     },
     aerobicTest: tel.aerobicTest,
     biomechanics: tel.biomechanics,

@@ -14,6 +14,7 @@ import QuickJumpModal from './coach/QuickJumpModal';
 import ForcedPasswordModal from './coach/ForcedPasswordModal';
 import { readLayoutSettings } from './coach/layoutSettings';
 import { useFontScale } from '../theme/useFontScale';
+import { AthletePanelProvider, AthletePanelSlot } from '../features/athlete-panel/AthletePanelHost';
 
 // 教練端外框：側欄、頂部狀態條、主內容與全域浮層。細節都在 coach/ 底下
 export default function CoachLayout() {
@@ -57,6 +58,7 @@ export default function CoachLayout() {
   const closeMenu = () => setMobileMenuOpen(false);
 
   return (
+    <AthletePanelProvider>
     <div className="flex h-[100dvh] w-full overflow-hidden bg-paper text-ink">
       <aside
         className={`no-print hidden shrink-0 border-r border-line transition-all duration-150 lg:block ${sidebarWidthCls}`}
@@ -98,19 +100,22 @@ export default function CoachLayout() {
         <CompetitionCountdownBanner competitions={appConfig?.competitions || []} compact />
         <SectionTabs />
 
-        <main className={`flex-1 overflow-y-auto ${mainPadCls} safe-main-pb`}>
-          <Outlet />
-          <footer className="no-print mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[0.6875rem] text-muted">
-            <span>{NON_MEDICAL_NOTICE}</span>
-            <Link
-              to="/legal"
-              className="inline-flex shrink-0 items-center gap-1 font-bold text-ink underline hover:text-track"
-            >
-              <FileText className="h-3 w-3 text-track" />
-              個人資料告知事項與家長同意書
-            </Link>
-          </footer>
-        </main>
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
+          <main className={`min-w-0 flex-1 overflow-y-auto ${mainPadCls} safe-main-pb`}>
+            <Outlet />
+            <footer className="no-print mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[0.6875rem] text-muted">
+              <span>{NON_MEDICAL_NOTICE}</span>
+              <Link
+                to="/legal"
+                className="inline-flex shrink-0 items-center gap-1 font-bold text-ink underline hover:text-track"
+              >
+                <FileText className="h-3 w-3 text-track" />
+                個人資料告知事項與家長同意書
+              </Link>
+            </footer>
+          </main>
+          <AthletePanelSlot />
+        </div>
       </div>
 
       <BottomTabBar />
@@ -127,5 +132,6 @@ export default function CoachLayout() {
         onPurgeExpired={purgeExpired}
       />
     </div>
+    </AthletePanelProvider>
   );
 }

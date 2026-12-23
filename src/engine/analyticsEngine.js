@@ -10,6 +10,7 @@ import {
 import { resolvePlanWorkout } from '../features/workouts/planBlocks';
 import { isStepped, reduceRunBlock, setsOf, stepsOf } from './core/runSteps';
 import { typeOfStep } from './core/sessionInsight';
+import { fatigueOf } from './core/fatigueModel';
 import { loadSpeedFactor } from './core/runLoad';
 import { isMovesOnly } from '../features/workouts/moves';
 import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
@@ -443,10 +444,8 @@ export function computeWeeklyAnalytics(rawPlan, athlete, workouts) {
         totalDurationMin += ev.durationMin;
         totalLoadAu += ev.loadAu;
 
-        const isBlockHighCns = blk.category !== 'warmup' && (
-          ev.workout?.fatigueRisk === 'high_cns' ||
-          ['strength_power', 'contrast_pap', 'plyo_ankle', 'speed'].includes(ev.goal) ||
-          blk.intensityType === 'strength');
+        const fatigue = blk.category === 'warmup' ? null : fatigueOf(ev.workout, athlete?.groupId);
+        const isBlockHighCns = Boolean(fatigue?.heavy) || (!ev.workout && blk.category !== 'warmup' && ['high', 'strength'].includes(blk.intensityType));
         if (isBlockHighCns && ev.isAssigned) {
           dayHasHighCns = true;
           slotHasHighCns = true;

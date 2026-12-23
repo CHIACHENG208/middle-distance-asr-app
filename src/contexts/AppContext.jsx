@@ -46,3 +46,7 @@ export function useApp() {
   if (!ctx) throw new Error('useApp 必須在 AppProvider 內呼叫');
   return ctx;
 }
+
+export function useOptionalApp() {
+  return useContext(AppContext);
+}

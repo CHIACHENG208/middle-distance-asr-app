@@ -8,6 +8,7 @@ import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
 import GroupTabs from './GroupTabs';
 import { groupOf, isLoadRising, splitByRecent } from './teamModel';
+import { useAthletePanel } from '../athlete-panel/AthletePanelHost';
 
 const HRV_TEXT = { green: ['正常', 'text-turf'], amber: ['偏低', 'text-sand'], red: ['低很多', 'text-track'] };
 
@@ -37,6 +38,7 @@ function LoadBar({ pmc, max }) {
 /** 選手監控首頁：全隊或一組的身體狀況，點一位才進個人頁 */
 export default function TeamMonitorPage({ group, onGroup, onOpen }) {
   const { teamSnapshots, trainingGroups, workouts, getAthleteWeeklySheet, appConfig } = useApp();
+  const panel = useAthletePanel();
   const today = useMemo(() => todayTaipei(), []);
   const thresholds = appConfig.thresholds;
   const pain = usePainToday(today);
@@ -49,6 +51,16 @@ export default function TeamMonitorPage({ group, onGroup, onOpen }) {
   const max = Math.max(1, ...active.flatMap((r) => [r.phys.pmc.weekLoad || 0, r.phys.pmc.prevWeekLoad || 0]));
   const rising = shown.filter((r) => isLoadRising(r.phys.pmc, thresholds)).length;
   const attention = shown.filter((r) => r.attention).length;
+  const openOne = (id) => {
+    if (panel) {
+      panel.openPanel(
+        id,
+        shown.map((r) => r.athlete.id)
+      );
+      return;
+    }
+    onOpen(id);
+  };
 
   return (
     <div className="space-y-3 text-xs num-precision">
@@ -77,7 +89,7 @@ export default function TeamMonitorPage({ group, onGroup, onOpen }) {
               const hrvText = hrv.hasMeasuredHrv ? HRV_TEXT[hrv.hrvStatus] || ['累積中', 'text-muted'] : null;
               return (
                 <li key={r.athlete.id}>
-                  <button type="button" onClick={() => onOpen(r.athlete.id)} className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left hover:bg-paper md:grid-cols-[9rem_minmax(0,1.4fr)_minmax(0,1fr)_7rem_5rem_1rem] ${r.attention ? 'bg-track-tint/40' : ''}`}>
+                  <button type="button" onClick={() => openOne(r.athlete.id)} className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left hover:bg-paper md:grid-cols-[9rem_minmax(0,1.4fr)_minmax(0,1fr)_7rem_5rem_1rem] ${r.attention ? 'bg-track-tint/40' : ''}`}>
                     <span><strong className="text-sm text-ink">{r.athlete.name}</strong><span className="block text-muted">{[r.athlete.grade, r.athlete.mainEvent].filter(Boolean).join(' · ')}</span></span>
                     <span className="order-last col-span-2 md:order-none md:col-span-1"><DailyActionChip action={r.phys.dailyAction} /></span>
                     <span className="order-last col-span-2 md:order-none md:col-span-1"><LoadBar pmc={pmc} max={max} />{isLoadRising(pmc, thresholds) && <span className="font-bold text-sand">比平常多 {Math.round((pmc.acwr - 1) * 100)}%</span>}</span>
@@ -97,7 +109,7 @@ export default function TeamMonitorPage({ group, onGroup, onOpen }) {
           <h2 className="text-sm font-bold text-ink">近 14 天沒有紀錄 {quiet.length} 人</h2>
           <p className="mb-2 mt-0.5 text-muted">沒有資料不代表狀況好。點名字可以看個人頁。</p>
           <div className="flex flex-wrap gap-1.5">
-            {quiet.map((r) => <button key={r.athlete.id} type="button" onClick={() => onOpen(r.athlete.id)} className="min-h-10 rounded-xs border border-line bg-surface px-2.5 text-ink hover:border-track"><strong>{r.athlete.name}</strong> <span className="text-muted">{r.athlete.mainEvent}</span></button>)}
+            {quiet.map((r) => <button key={r.athlete.id} type="button" onClick={() => openOne(r.athlete.id)} className="min-h-10 rounded-xs border border-line bg-surface px-2.5 text-ink hover:border-track"><strong>{r.athlete.name}</strong> <span className="text-muted">{r.athlete.mainEvent}</span></button>)}
           </div>
         </section>
       )}

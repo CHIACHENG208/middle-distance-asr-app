@@ -1,7 +1,11 @@
-import { formatLoadRatio } from '../engine/core/loadUnification';
-import React, { useMemo, useState } from 'react';
-import { Activity, Calculator, Footprints, ShieldAlert } from 'lucide-react';
+import React, { startTransition, useMemo, useState } from 'react';
+import { Activity, Calculator, CalendarDays, Footprints, ShieldAlert } from 'lucide-react';
 import { computeFullAthleteAnalytics } from '../engine/metricsEngine';
+import { useOptionalApp } from '../contexts/AppContext';
+import { DAYS_OF_WEEK } from '../data/defaultWeeklyPlan';
+import { getWeekStartMonday } from '../utils/weeklySheetsEngine';
+import { getTaipeiDayKey, todayTaipei } from '../utils/taipeiDate';
+import AthletePlanBlock from './athlete/AthletePlanBlock';
 import ReadinessHeaderCard from './monitor/ReadinessHeaderCard';
 import PmcLoadPanel from './monitor/PmcLoadPanel';
 import RecoveryDynamicsPanel from './monitor/RecoveryDynamicsPanel';
@@ -10,6 +14,7 @@ import ScienceToolboxPanel from './monitor/ScienceToolboxPanel';
 import { TrackMasthead } from './ui/TrackPrimitives';
 
 const SUB_TABS = [
+  { id: 'plan', label: '本週課表', icon: CalendarDays },
   { id: 'pmc', label: '負荷與活動明細 (PMC)', icon: Activity },
   { id: 'dynamics', label: '恢復・有氧與跑姿動態', icon: Footprints },
   { id: 'gear', label: '傷病監控與裝備庫', icon: ShieldAlert },
@@ -35,6 +40,18 @@ export default function MetricsDashboard({
 }) {
   const [subTab, setSubTab] = useState('pmc');
   const [loadMode, setLoadMode] = useState('srpe'); // A4：預設 sRPE 主軌；'auto' 才混入心率
+  const appCtx = useOptionalApp();
+  const today = useMemo(() => todayTaipei(), []);
+  const todayKey = useMemo(() => getTaipeiDayKey(), []);
+  const weekStart = useMemo(() => getWeekStartMonday(today), [today]);
+  const workoutMap = useMemo(
+    () => new Map((appCtx?.workouts || []).map((w) => [w.id, w])),
+    [appCtx?.workouts]
+  );
+  const weeklySheet = useMemo(
+    () => (athlete?.id && appCtx?.getAthleteWeeklySheet ? appCtx.getAthleteWeeklySheet(athlete.id, weekStart) : null),
+    [athlete?.id, appCtx, weekStart]
+  );
 
   const visibleTabs = useMemo(
     () => (uiMode === 'advanced' ? SUB_TABS : SUB_TABS.filter((t) => t.id !== 'toolbox')),
@@ -80,7 +97,7 @@ export default function MetricsDashboard({
         eyebrow="身體狀況與負荷"
         title={`${athlete?.name || '選手'} 身體狀況與負荷`}
         mark={athlete?.groupId === 'jumps' ? 'jump' : 'track'}
-        metaRight={`狀態分 ${analytics.readinessEval.scoreText}/100 · ACWR ${formatLoadRatio(analytics.pmc)}`}
+        metaRight={`狀態分 ${analytics.readinessEval.scoreText}/100`}
       />
 
       <ReadinessHeaderCard
@@ -93,7 +110,7 @@ export default function MetricsDashboard({
 
       <div
         className={`grid grid-cols-2 ${
-          visibleTabs.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
+          visibleTabs.length === 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-4'
         } border border-line bg-surface divide-x divide-y sm:divide-y-0 divide-line rounded-xs overflow-hidden`}
       >
         {visibleTabs.map((t) => {
@@ -103,7 +120,7 @@ export default function MetricsDashboard({
             <button
               key={t.id}
               type="button"
-              onClick={() => setSubTab(t.id)}
+              onClick={() => startTransition(() => setSubTab(t.id))}
               className={`h-11 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition ${
                 active
                   ? 'bg-ink text-white border-b-2 border-b-track'
@@ -116,6 +133,65 @@ export default function MetricsDashboard({
           );
         })}
       </div>
+
+      {effectiveSubTab === 'plan' && (
+        <section className="field-sheet p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="font-editorial-title text-base font-bold text-ink">
+                {weeklySheet?.title || '本週課表'}
+              </h3>
+              <p className="text-xs text-muted">週起始：{weekStart}</p>
+            </div>
+          </div>
+          {!weeklySheet?.payload?.days?.length ? (
+            <p className="rounded-xs border border-dashed border-line bg-paper p-5 text-center text-xs text-muted">
+              本週還沒有發布個人課表
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {DAYS_OF_WEEK.map((d) => {
+                const dayObj = weeklySheet.payload.days.find((x) => x.dayKey === d.key);
+                const isToday = d.key === todayKey;
+                return (
+                  <div
+                    key={d.key}
+                    className={`rounded-xs border p-3 space-y-2.5 ${
+                      isToday ? 'border-track bg-track-tint/30' : 'border-line bg-paper'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`text-xs font-black ${isToday ? 'text-track' : 'text-ink'}`}>
+                        {d.label}{isToday ? '（今天）' : ''}
+                      </span>
+                      <span className="text-[0.6875rem] text-muted">
+                        {dayObj?.sessions?.length ? `${dayObj.sessions.length} 節` : '休息'}
+                      </span>
+                    </div>
+                    {dayObj?.sessions?.length ? (
+                      dayObj.sessions.map((slot) => (
+                        <div key={slot.id} className="space-y-2 border-t border-line/60 pt-2">
+                          <div className="text-[0.6875rem] font-bold text-muted">{slot.periodLabel}</div>
+                          {(slot.blocks || []).map((blk) => (
+                            <AthletePlanBlock
+                              key={blk.id}
+                              blk={blk}
+                              workoutMap={workoutMap}
+                              athlete={athlete}
+                            />
+                          ))}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-xs text-muted">{dayObj?.restNote || '休息日'}</div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {effectiveSubTab === 'pmc' && (
         <PmcLoadPanel

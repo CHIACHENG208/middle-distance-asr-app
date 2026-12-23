@@ -31,7 +31,7 @@ export default async function handler() {
   const [{ data: athletes }, secretsRes, consentsRes, { data: rulesCfg }] = await Promise.all([
     supabase
       .from('athletes')
-      .select('id, intervals_athlete_id, wearable_sync_enabled, account_status')
+      .select('id, intervals_athlete_id, wearable_sync_enabled, account_status, telemetry')
       .eq('account_status', 'active')
       .eq('wearable_sync_enabled', true)
       .is('deleted_at', null),
@@ -108,7 +108,7 @@ export default async function handler() {
 
       const activities = await actRes.json();
       const wellnessList = wellRes.ok ? await wellRes.json() : [];
-      const { records } = normalizeIntervalsPayload(activities, wellnessList, ath.id, {
+      const { records, latestWellness } = normalizeIntervalsPayload(activities, wellnessList, ath.id, {
         allowedTypes,
         existingExternalIds: [],
       });
@@ -124,6 +124,39 @@ export default async function handler() {
             .upsert(buildLegacyDbTrainingLogRows(records), { onConflict: 'external_id' });
         }
         totalImported += records.length;
+      }
+
+      // 同步落盤每日晨間 Wellness（含沒運動的休息日 HRV / RHR / 睡眠）
+      if (latestWellness) {
+        const prevTel = ath.telemetry && typeof ath.telemetry === 'object' ? ath.telemetry : {};
+        const prevHist = Array.isArray(prevTel.hrv?.wellnessHistory) ? prevTel.hrv.wellnessHistory : [];
+        const mergedMap = new Map(prevHist.map((x) => [String(x.date), x]));
+        for (const w of latestWellness.hrvHistory || []) {
+          mergedMap.set(String(w.date), { ...(mergedMap.get(String(w.date)) || {}), ...w });
+        }
+        const mergedHist = [...mergedMap.values()]
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+          .slice(-90);
+        await supabase
+          .from('athletes')
+          .update({
+            telemetry: {
+              ...prevTel,
+              lastGarminSyncAt: new Date().toISOString(),
+              hrv: {
+                ...(prevTel.hrv || {}),
+                ...(latestWellness.hrvMs != null ? { todayRmssd: latestWellness.hrvMs } : {}),
+                ...(latestWellness.rhrBpm != null ? { todayRhr: latestWellness.rhrBpm } : {}),
+                wellnessHistory: mergedHist,
+              },
+              sleep: {
+                ...(prevTel.sleep || {}),
+                ...(latestWellness.sleepHours != null ? { hours: latestWellness.sleepHours } : {}),
+                ...(latestWellness.sleepScore != null ? { score: latestWellness.sleepScore } : {}),
+              },
+            },
+          })
+          .eq('id', ath.id);
       }
       syncedAthletes += 1;
     } catch {

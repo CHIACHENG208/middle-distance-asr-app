@@ -1,6 +1,5 @@
 import NumberInput from '../common/NumberInput';
 import { toNumberOrNull } from '../../utils/nullableNumber';
-import { formatLoadRatio } from '../../engine/core/loadUnification';
 import React, { useRef, useState } from 'react';
 import { Plus, ShieldAlert, TrendingUp, Upload } from 'lucide-react';
 import { parseExternalCsvActivities } from '../../engine/metricsEngine';
@@ -203,7 +202,7 @@ export default function PmcLoadPanel({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 tabular-nums">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
           <div className="rounded-xs bg-paper border border-line p-3">
             <div className="text-[0.6875rem] font-bold text-muted">CTL 長期體能 (42d)</div>
             <div className="font-scoreboard text-2xl font-extrabold text-ink mt-0.5">{pmc.ctl}</div>
@@ -225,12 +224,7 @@ export default function PmcLoadPanel({
             </div>
             <div className="text-[0.6875rem] font-semibold truncate">{pmc.tsbLabel}</div>
           </div>
-          <div className={`rounded-xs border p-3 ${STATUS_PILL[pmc.acwrStatus]}`}>
-            <div className="text-[0.6875rem] font-bold opacity-85">近期負荷變化 (ACWR)</div>
-            <div className="font-scoreboard text-2xl font-extrabold mt-0.5">{formatLoadRatio(pmc)}</div>
-            <div className="text-[0.6875rem] font-semibold truncate">{pmc.acwrLabel}</div>
-          </div>
-          <div className="col-span-2 sm:col-span-1 rounded-xs bg-ink text-white p-3">
+          <div className="rounded-xs bg-ink text-white p-3">
             <div className="text-[0.6875rem] text-white/75">
               {pmc.primaryLoadSource === 'HR' ? '最近單次 TRIMP' : '最近一次負荷'}
             </div>

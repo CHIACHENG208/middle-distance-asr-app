@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Search, User, X } from 'lucide-react';
 import { personPath } from '../../features/team-first/useFocusAthlete';
+import { useAthletePanel } from '../../features/athlete-panel/AthletePanelHost';
 import { useApp } from '../../contexts/AppContext';
 import { useCopy } from '../../features/site-copy/useCopy';
 import { buildQuickJumpResults } from './quickJumpModel';
@@ -10,6 +11,7 @@ export default function QuickJumpModal({ open, onClose }) {
   const { athletes, trainingGroups, setSelectedAthleteId } = useApp();
   const t = useCopy();
   const navigate = useNavigate();
+  const panel = useAthletePanel();
   const inputRef = useRef(null);
 
   const [query, setQuery] = useState('');
@@ -37,7 +39,14 @@ export default function QuickJumpModal({ open, onClose }) {
     if (!item) return;
     if (item.kind === 'athlete') {
       setSelectedAthleteId(item.id);
-      navigate(personPath('/coach/monitor', item.id));
+      if (panel) {
+        panel.openPanel(
+          item.id,
+          athletes.map((a) => a.id)
+        );
+      } else {
+        navigate(personPath('/coach/monitor', item.id));
+      }
     } else {
       navigate(item.to);
     }

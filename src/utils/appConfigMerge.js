@@ -31,6 +31,7 @@ export function mergeAppConfigPartial(prev = {}, nextPartial = {}) {
     chart_presets: { ...(base.chart_presets || {}), ...(patch.chart_presets || {}) },
     site_copy: patch.site_copy !== undefined ? patch.site_copy : base.site_copy,
     ui_mode: patch.ui_mode ?? base.ui_mode ?? 'simple',
+    track_length_m: patch.track_length_m ?? base.track_length_m,
     font_scale: { ...(base.font_scale || {}), ...(patch.font_scale || {}) },
   };
 }

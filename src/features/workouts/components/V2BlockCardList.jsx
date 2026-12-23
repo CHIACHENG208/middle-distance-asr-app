@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { CheckSquare, Compass, Link2, Square, Timer } from 'lucide-react';
+import { useOptionalConfig } from '../../../contexts/ConfigContext';
 import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
 import { formatSeconds, isHiitMode, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
+import { DEFAULT_TRACK_M, normalizeTrackLength } from '../../../engine/core/trackLaps';
 import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
 import FootPatternDiagram from './FootPatternDiagram';
+import LapStrip from './LapStrip';
 import RunVisual from './RunVisual';
 import TechItemList from './TechItemList';
 import { InOutZoneDiagram, MarkerTrackDiagram } from './TrackMiniDiagram';
@@ -71,7 +74,7 @@ export function RestChip({ text }) {
 }
 
 /** 跑步區塊：標準間歇一個目標，分段課每段各自的目標，支援 In-and-Out 色帶與標誌物示意圖 */
-function RunBlockBody({ block, athlete }) {
+function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
   const targets = resolveRunTargets(block, athlete);
   const stepped = isStepped(block);
   const inout = isInOutMode(block);
@@ -124,15 +127,9 @@ function RunBlockBody({ block, athlete }) {
           ))}
         </ul>
       )}
-      {!stepped && !markerPaceExempt && !inout && first?.rx && !first.rx.loaded && !first.rx.isPendingBaseline && (
-        <div className="font-mono text-[0.6875rem] text-muted">
-          {first.rx.sprintView ? (
-            <strong className="text-track">{first.rx.speedMsText}</strong>
-          ) : (
-            <>200m {first.rx.t200Text} ｜ 400m <strong className="text-track">{first.rx.t400Text}</strong> ｜ km {first.rx.kmText}</>
-          )}
-        </div>
-      )}
+      {!markerPaceExempt && !inout && !noOne && targets.map(({ step, rx }, i) => (
+        step.kind === 'float' ? null : <LapStrip key={i} rx={rx} step={step} trackM={trackM} />
+      ))}
       {pendingReasons.length > 0 && (
         <div className="rounded-xs border border-sand/35 bg-sand-tint px-2 py-1 text-[0.6875rem] text-sand">
           你還沒有 {pendingReasons.map((r) => r.replace(/^缺\s*/, '')).join('／')} 成績，先照「幾成力」跑；請教練補上就會算出每趟秒數。
@@ -155,7 +152,10 @@ export default function V2BlockCardList({
   athlete,
   readiness = 'normal',
   checkStorageKey = '',
+  trackM: trackMProp = null,
 }) {
+  const cfg = useOptionalConfig();
+  const trackM = normalizeTrackLength(trackMProp ?? cfg?.appConfig?.track_length_m);
   const v2 = normalizeWorkoutToV2(workout);
   const fatigued = readiness === 'fatigued';
   const [checkedMap, setCheckedMap] = useState(() => readBlockChecks(checkStorageKey));
@@ -219,7 +219,7 @@ export default function V2BlockCardList({
                 今天比較累，這段跳躍先不做，改做輕的腳踝動作。
               </div>
             ) : b.type === 'run' ? (
-              <RunBlockBody block={fatigued && b.fatigueRule === 'reduce' ? reduceRunBlock(b) : b} athlete={athlete} />
+              <RunBlockBody block={fatigued && b.fatigueRule === 'reduce' ? reduceRunBlock(b) : b} athlete={athlete} trackM={trackM} />
             ) : b.type === 'strength' ? (
               <ul className="space-y-1">
                 {(b.items || []).filter((it) => it.name).map((it, i) => {

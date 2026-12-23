@@ -1,5 +1,6 @@
 /** 內建課表總表：中長跑與跳部（原有）＋短跑、跳遠、跳高、基礎肌力（由 eventWorkouts 判讀後補上相容欄位） */
 import { EVENT_SOURCES, EVENT_WORKOUT_SPECS } from '../../data/eventWorkouts';
+import { FIELD_WORKOUT_SPECS } from '../../data/fieldWorkouts';
 import { addExercises, pick } from '../../data/exerciseLibrary';
 import { JUMP_WORKOUTS } from '../../data/jumpWorkouts';
 import { plainWording, wordingOf } from '../../data/workoutWording';
@@ -14,7 +15,8 @@ function buildEventWorkout({ ref, ...spec }) {
   const insight = analyzeSession(spec.blocks, { groupIds: spec.groupIds });
   const lead = spec.blocks[0]?.type;
   const hours = HOURS[spec.id] || insight?.nextHardHours || 24;
-  const { label, url } = EVENT_SOURCES[ref];
+  const source = EVENT_SOURCES[ref] || { label: '田徑實務起始值', url: '' };
+  const { label, url } = source;
   return compileV2WorkoutPayload({
     ...spec,
     group_ids: spec.groupIds,
@@ -64,7 +66,7 @@ const TRAINS = {
 
 let cache = null;
 export function eventWorkouts() {
-  cache ||= EVENT_WORKOUT_SPECS.map(buildEventWorkout);
+  cache ||= [...EVENT_WORKOUT_SPECS, ...FIELD_WORKOUT_SPECS].map(buildEventWorkout);
   return cache;
 }
 

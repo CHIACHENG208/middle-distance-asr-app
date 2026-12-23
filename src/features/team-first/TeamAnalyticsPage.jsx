@@ -71,7 +71,7 @@ export default function TeamAnalyticsPage({ group, onGroup, onOpen, onGoWeekly }
                         </>
                       ) : <span className="text-muted">{result.logCount ? `練了 ${result.logCount} 次，${result.actualKm ? `${result.actualKm} km，` : ''}${result.actualAu ? `負荷 ${result.actualAu}` : '沒填吃力程度'}` : '課表沒有可以比較的量'}</span>}
                     </span>
-                    <span className="hidden text-muted md:block">{hardDays === null ? '' : <>高強度 <strong className="font-mono text-ink">{hardDays}</strong> 天</>}</span>
+                    <span className="hidden text-muted md:block">{hardDays === null ? '' : <>重的課 <strong className="font-mono text-ink">{hardDays}</strong> 天</>}</span>
                     <ChevronRight className="h-4 w-4 text-muted" />
                   </button>
                 </li>

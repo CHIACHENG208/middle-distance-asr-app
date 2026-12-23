@@ -28,6 +28,7 @@ import { autoNameOf, blockLine } from '../features/workouts/blockSummary';
 import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
 import BottomSheet from '../features/weekly-board/BottomSheet';
 import WorkoutLivePreviewPanel from '../features/workouts/editors/WorkoutLivePreviewPanel';
+import QuickEntryBar from '../features/workouts/editors/QuickEntryBar';
 
 export default function WorkoutEditorModal({
   workout,
@@ -307,6 +308,14 @@ export default function WorkoutEditorModal({
           </aside>
 
           <div className="min-w-0 flex-1 space-y-3 overflow-y-auto bg-paper p-3 sm:p-4">
+            <QuickEntryBar
+              onApply={(parsed) => {
+                if (!name.trim() && parsed.suggestedName) setName(parsed.suggestedName);
+                if (parsed.groupIds?.length && rawBlocks.length === 0) setGroupIds(parsed.groupIds);
+                addBlock(parsed.block);
+              }}
+            />
+
             <label className="block max-w-md font-bold text-ink">名稱 <span className="font-normal text-muted">可不填，會用內容當名稱</span>
               <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={autoName || '例如：速度間歇＋核心'} className="mt-1 h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink" />
             </label>

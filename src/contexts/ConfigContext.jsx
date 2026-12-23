@@ -126,6 +126,9 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
           if (nextPartial.competitions !== undefined) {
             tasks.push(updateCloudAppConfig('competitions', merged.competitions));
           }
+          if (nextPartial.track_length_m !== undefined) {
+            tasks.push(updateCloudAppConfig('track_length_m', merged.track_length_m));
+          }
           if (nextPartial.qualifying_standards !== undefined) {
             tasks.push(updateCloudAppConfig('qualifying_standards', merged.qualifying_standards));
             tasks.push(

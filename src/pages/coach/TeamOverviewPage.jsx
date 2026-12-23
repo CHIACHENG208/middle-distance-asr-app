@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, QrCode, RefreshCw, Trophy, UserPlus } from 'lucide-react';
 import { personPath } from '../../features/team-first/useFocusAthlete';
+import { useAthletePanel } from '../../features/athlete-panel/AthletePanelHost';
 import { useApp } from '../../contexts/AppContext';
 import MoreMenu from '../../components/common/MoreMenu';
 import DailyAttendanceCard from '../../components/coach/DailyAttendanceCard';
@@ -40,6 +41,7 @@ export default function TeamOverviewPage() {
     showToast,
   } = useApp();
   const navigate = useNavigate();
+  const panel = useAthletePanel();
   const t = useCopy();
 
   const [groupFilter, setGroupFilter] = useState('all');
@@ -89,6 +91,13 @@ export default function TeamOverviewPage() {
   );
 
   const openMonitor = (athleteId) => {
+    if (panel) {
+      panel.openPanel(
+        athleteId,
+        visibleRows.map((r) => r.athlete.id)
+      );
+      return;
+    }
     navigate(personPath('/coach/monitor', athleteId));
   };
   return (
@@ -157,9 +166,7 @@ export default function TeamOverviewPage() {
         teamSnapshots={teamSnapshots}
         completedSessions={completedSessions}
         trainingGroups={trainingGroups}
-        onSelectAthlete={(id) => {
-          navigate(personPath('/coach/monitor', id));
-        }}
+        onSelectAthlete={openMonitor}
         showToast={showToast}
       />
 

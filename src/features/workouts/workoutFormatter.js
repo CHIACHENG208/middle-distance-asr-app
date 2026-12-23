@@ -2,6 +2,7 @@ import { computeAthleteMetrics } from '../../engine/physiology';
 import { calculateSegment } from '../../engine/paceCalculator';
 import { intensityUnit, isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
 import { formatSeconds as formatRest, isStepped, reduceRunBlock, runText, stepText, stepsOf } from '../../engine/core/runSteps';
+import { DEFAULT_TRACK_M, lapPlan } from '../../engine/core/trackLaps';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { footPatternText, resolveFootPattern } from '../../engine/core/footPattern';
 import { restTextOf } from './workoutAdapter';
@@ -92,7 +93,7 @@ export function summarizeAthleteTechMarks(athlete) {
 }
 
 /** 產生單一選手的 LINE 複製課表（依積木區塊自動分段） */
-export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = {}) {
+export function formatV2WorkoutForLine(workout, athlete, { fatigued = false, trackM = DEFAULT_TRACK_M } = {}) {
   const sum = summarizeWorkoutPlan(workout);
   const codeTag = workout.code ? `#${workout.code} ` : '';
   const lines = [`【${codeTag}${workout.name}】${athlete?.name ? ` — ${athlete.name}` : ''}`];
@@ -107,15 +108,29 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false } = 
     if (b.type === 'run') {
       const run = fatigued && b.fatigueRule === 'reduce' ? reduceRunBlock(b) : b;
       const targets = resolveRunTargets(run, athlete);
-      const goalOf = (rx) => !rx ? '' : rx.loaded ? ` → ${rx.repTarget}` : rx.isPendingBaseline ? ` → ${rx.repTarget}` : ` → 目標 ${rx.repTarget}（${rx.sprintView ? rx.speedMsText : `400m ${rx.t400Text}`}）`;
+      const goalOf = (rx, step) => {
+        if (!rx) return '';
+        if (rx.loaded || rx.isPendingBaseline) return ` → ${rx.repTarget}`;
+        const lap = step
+          ? lapPlan({
+              vLo: rx.vLo,
+              vHi: rx.vHi,
+              trackM,
+              distanceM: step.unit === 'time' ? 0 : step.distanceM,
+              durationSec: step.unit === 'time' ? step.durationSec : 0,
+            })
+          : null;
+        const splitHint = lap ? `每圈 ${trackM}m ${lap.lapText}` : rx.sprintView ? rx.speedMsText : `400m ${rx.t400Text}`;
+        return ` → 目標 ${rx.repTarget}（${splitHint}）`;
+      };
       const unitOf = (step) => (step.load ? '' : `@ ${pctText(step)}${intensityUnit(step.mode, athlete)}`);
       if (isStepped(run)) {
         lines.push(`• ${runText(run)}`);
-        targets.forEach(({ step, rx }) => lines.push(`  - ${stepText(step)} ${unitOf(step)}${goalOf(rx)}`));
+        targets.forEach(({ step, rx }) => lines.push(`  - ${stepText(step)} ${unitOf(step)}${goalOf(rx, step)}`));
         lines.push(`  ${restTextOf(run)}`);
       } else {
         const steps = stepsOf(run);
-        lines.push(`• ${runText(run)}${steps.length ? ` ${unitOf(steps[0])}` : ''}${goalOf(targets[0]?.rx)}（${restTextOf(run)}）`);
+        lines.push(`• ${runText(run)}${steps.length ? ` ${unitOf(steps[0])}` : ''}${goalOf(targets[0]?.rx, targets[0]?.step)}（${restTextOf(run)}）`);
       }
     } else if (b.type === 'strength') {
       for (const it of b.items || []) {

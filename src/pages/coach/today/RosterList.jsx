@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 import DailyActionChip from '../../../components/common/DailyActionChip';
 import TrialScore from './TrialScore';
@@ -34,7 +35,7 @@ export default function RosterList({ rows, thresholds, onOpenAthlete, onQuickChe
   );
 }
 
-function RosterRow({ row, thresholds, onOpenAthlete, onQuickCheckin }) {
+const RosterRow = memo(function RosterRow({ row, thresholds, onOpenAthlete, onQuickCheckin }) {
   const { athlete, phys, compliance, checkedIn } = row;
   const reported = checkedIn || row.preChecked;
   return (
@@ -104,7 +105,7 @@ function RosterRow({ row, thresholds, onOpenAthlete, onQuickCheckin }) {
       <ChevronRight className="hidden h-4 w-4 text-muted/60 group-hover:text-ink lg:block" />
     </li>
   );
-}
+});
 
 function RecentDots({ days = [] }) {
   return (

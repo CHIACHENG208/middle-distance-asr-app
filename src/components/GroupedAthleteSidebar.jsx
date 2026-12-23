@@ -9,7 +9,7 @@ const READINESS_DOT = {
   red: 'bg-track',
 };
 
-export default function GroupedAthleteSidebar({
+function GroupedAthleteSidebar({
   groups,
   teamSnapshots,
   selectedAthleteId,
@@ -177,3 +177,5 @@ export default function GroupedAthleteSidebar({
     </div>
   );
 }
+
+export default React.memo(GroupedAthleteSidebar);

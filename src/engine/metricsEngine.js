@@ -164,9 +164,15 @@ export function simulatePmc(
 
   const loadsByEntry = sorted.map((entry) => {
     const load = computeSessionLoad(entry, calcTrimp, { rhr, hrMax, sex, loadMode });
+    // 跨項非跑步長時活動（如 114km 自行車 Ride）封頂單日 TRIMP，避免把田徑跑步負荷炸高 20 倍
+    const isCrossNonRun = /^(Ride|VirtualRide|Swim|Walk|Hike)$/i.test(String(entry?.activityType || ''));
+    const cappedEffective =
+      isCrossNonRun && load.loadSource === 'HR' && Number(load.effectiveLoad) > 180
+        ? 180
+        : load.effectiveLoad;
     if (load.loadSource === 'HR') hrSessions += 1;
-    else if (load.effectiveLoad > 0) srpeSessions += 1;
-    return load;
+    else if (cappedEffective > 0) srpeSessions += 1;
+    return { ...load, effectiveLoad: cappedEffective };
   });
   const dailyLoad = new Map();
   sorted.forEach((entry, i) => {
@@ -201,12 +207,14 @@ export function simulatePmc(
     const tsb = st.ctl - st.atl;
     const acwr = st.ctl > 0 ? st.atl / st.ctl : 0;
 
-    // 若紀錄具備距離與平均心率，同步計算單次有氧效率 EF
+    // 只有連續跑步才計算有氧效率 EF；排除重訓／自行車與穿插走路休息把步頻拉垮 (<152 spm) 的間歇紀錄
     const distKm = Number(entry.distanceKm) || 0;
     const durMin = Number(entry.durationMin) || 0;
     const speedMpm = distKm > 0 && durMin > 0 ? (distKm * 1000) / durMin : 0;
+    const isNonRun = /^(WeightTraining|Ride|VirtualRide|Swim|Walk)$/i.test(String(entry.activityType || ''));
+    const cadOk = !(Number(entry.cadenceSpm) > 0) || Number(entry.cadenceSpm) >= 152;
     const sessionEf =
-      speedMpm > 0 && Number(entry.avgHr) > 80
+      !isNonRun && cadOk && speedMpm > 0 && Number(entry.avgHr) > 80
         ? Number((speedMpm / Number(entry.avgHr)).toFixed(2))
         : null;
 
@@ -276,6 +284,25 @@ export function simulatePmc(
   const primaryLoadSource =
     loadMode === 'srpe' ? 'sRPE' : hrSessions > 0 ? 'HR' : 'sRPE';
 
+  const weekStartKey = endKey ? addDaysToDateKey(endKey, -6) : null;
+  const prevWeekStartKey = endKey ? addDaysToDateKey(endKey, -13) : null;
+  const weekTrimp = weekStartKey
+    ? Number(
+        history
+          .filter((h) => String(h.date).slice(0, 10) >= weekStartKey && String(h.date).slice(0, 10) <= endKey)
+          .reduce((s, h) => s + (Number(h.trimp) || 0), 0)
+          .toFixed(1)
+      )
+    : 0;
+  const prevWeekTrimp = prevWeekStartKey && weekStartKey
+    ? Number(
+        history
+          .filter((h) => String(h.date).slice(0, 10) >= prevWeekStartKey && String(h.date).slice(0, 10) < weekStartKey)
+          .reduce((s, h) => s + (Number(h.trimp) || 0), 0)
+          .toFixed(1)
+      )
+    : 0;
+
   return {
     history,
     ctl: latest.ctl,
@@ -289,6 +316,8 @@ export function simulatePmc(
     primaryLoadSource,
     hrSessions,
     srpeSessions,
+    weekTrimp,
+    prevWeekTrimp,
     weeklyCtlDelta,
     daysOfData,
     buildingPhase,
@@ -1050,9 +1079,9 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
     athlete.sex,
     { loadMode, endDate }
   );
-  // A2：「近期負荷變化」統一採 EWMA 7/28 天 sRPE（日曆天），不再同時顯示兩個比值
+  // A2：「近期負荷變化」統一採 EWMA 7/28 天（純問卷或自動混合心率）
   const threeTrackEwma = computeThreeTrackEwma(sessions, { endDate });
-  const pmc = unifyLoadRatio(rawPmc, threeTrackEwma, thresholds, rpeCoverage);
+  const pmc = unifyLoadRatio(rawPmc, threeTrackEwma, thresholds, rpeCoverage, { loadMode });
 
   const ef = calcEfAndDecoupling(
     athlete.aerobicTest.half1PaceSec,

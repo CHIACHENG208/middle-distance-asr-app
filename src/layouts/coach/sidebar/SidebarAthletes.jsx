@@ -2,6 +2,7 @@ import GroupedAthleteSidebar from '../../../components/GroupedAthleteSidebar';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../contexts/AppContext';
 import { TEAM_FIRST, personPath } from '../../../features/team-first/useFocusAthlete';
+import { useAthletePanel } from '../../../features/athlete-panel/AthletePanelHost';
 
 // 這幾頁本來就是針對一位選手操作，點名字留在原頁換人；其他頁打開他的個人頁
 const STAY = ['/coach/technical', '/coach/glossary', '/coach/results'];
@@ -12,11 +13,22 @@ export default function SidebarAthletes({ collapsedView, onNavigate }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [params] = useSearchParams();
+  const panel = useAthletePanel();
   const stay = STAY.includes(pathname);
-  const selectedId = stay ? currentAthlete?.id : params.get('who');
+  const selectedId = stay ? currentAthlete?.id : panel?.activeId || params.get('who');
   const open = (id) => {
-    if (stay) setSelectedAthleteId(id);
-    else navigate(personPath(TEAM_FIRST.includes(pathname) ? pathname : '/coach/monitor', id));
+    if (stay) {
+      setSelectedAthleteId(id);
+      return;
+    }
+    if (panel) {
+      panel.openPanel(
+        id,
+        teamSnapshots.map((s) => s.athlete.id)
+      );
+      return;
+    }
+    navigate(personPath(TEAM_FIRST.includes(pathname) ? pathname : '/coach/monitor', id));
   };
 
   return (

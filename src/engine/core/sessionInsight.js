@@ -6,6 +6,7 @@ import { loadKindOf, loadSpeedFactor } from './runLoad';
 import { MAIN_PB_MODE, isPbMode, resolvePbMode } from './pbIntensity';
 import { formatSeconds, isContinuousSets, isStepped, plannedUnitsOf, setsOf, stepSize, stepsOf } from './runSteps';
 import { MAX_VELOCITY_RATIO, buildSpeedCurve, racePaceDistance } from './speedCurve';
+import { PACED_TYPES, isSprintRest, pacedRestSec, submaxFactor } from './restModel';
 import { EFFORT_LIMITS, PACE_LIMITS, REST_LIMITS, SECONDARY_SHARE, SESSION_TYPES, SMALL_DOSE, SUPPORT_RULES } from './sessionRules';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -110,6 +111,8 @@ const suggestRest = (view, type = view.type) => {
   const rule = SESSION_TYPES[type];
   // 上坡衝刺速度慢、距離短，用時間算：約 16 倍，最少 2 分鐘
   if (view.step.hill && type === 'acceleration') return Math.max(120, roundRest(view.workSec * 16));
+  if (PACED_TYPES.has(type)) return roundRest(clamp(pacedRestSec(view), type === 'vo2max' ? rule.rest : [30, 900]));
+  if (isSprintRest(type)) return roundRest(clamp(rule.restOf(view) * submaxFactor(view.rel), [120, rule.rest[1]]));
   return roundRest(clamp(rule.restOf(view), rule.rest));
 };
 
@@ -292,7 +295,7 @@ export function analyzeRunBlock(block, { scheme = 'distance', athlete = null } =
   };
 }
 
-/** 一個區塊對所有適用組別（與主項）各判讀一次，取需要恢復較久的當代表 */
+/** 一個區塊對所有適用組別（與主項）各判讀一次，取需要恢復較久的當代表；有選手成績時同步算個人休息分佈 */
 export function analyzeBlock(block, { groupIds = [], athletes = [] } = {}) {
   if (block?.type && block.type !== 'run') return null;
   const perMain = stepsOf(block).some((s) => s.mode === MAIN_PB_MODE);
@@ -304,7 +307,32 @@ export function analyzeBlock(block, { groupIds = [], athletes = [] } = {}) {
   if (!views.length) return null;
   const primary = [...views].sort((a, b) => b.hours - a.hours || b.restSec - a.restSec)[0];
   const others = [...new Set(views.map((v) => v.label))].filter((label) => label !== primary.label);
-  return { ...primary, others };
+
+  // A5：對有個人成績的選手各算一次休息，取中位數與 min/max 供分組出發；短間歇維持固定休息
+  let restRange = null;
+  let restSec = primary.restSec;
+  if (!primary.short && Array.isArray(athletes) && athletes.length > 0 && primary.restSec > 0) {
+    const personalRests = athletes
+      .map((athlete) => analyzeRunBlock(block, { scheme: primary.scheme, athlete }))
+      .filter((r) => r && !r.estimated && r.restSec > 0)
+      .map((r) => r.restSec)
+      .sort((a, b) => a - b);
+    if (personalRests.length > 0) {
+      const mid = Math.floor(personalRests.length / 2);
+      const median =
+        personalRests.length % 2
+          ? personalRests[mid]
+          : roundRest((personalRests[mid - 1] + personalRests[mid]) / 2);
+      restRange = {
+        min: personalRests[0],
+        max: personalRests[personalRests.length - 1],
+        median,
+        count: personalRests.length,
+      };
+      restSec = median;
+    }
+  }
+  return { ...primary, restSec, restRange, others };
 }
 
 /** 接近全程助跑的跳躍衝擊大，和高強度課一樣看待；教練自己寫的動作看有沒有桿高或全程助跑 */

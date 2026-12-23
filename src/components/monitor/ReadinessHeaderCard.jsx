@@ -73,8 +73,7 @@ export default function ReadinessHeaderCard({
               {hasWearableData
                 ? `晨間 HRV ${hrv.hasMeasuredHrv !== false ? `${hrv.todayRmssd} ms` : '待實測'}（個人範圍 ${formatHrvBand(hrv)}）`
                 : `Hooper 恢復 ${hooper?.hasData ? `${hooper.total}/20` : '未填寫'}`}
-              ｜TSB {pmc.tsb >= 0 ? '+' : ''}
-              {pmc.tsb}｜ACWR {formatLoadRatio(pmc)}（{pmc.primaryLoadSource === 'HR' ? '心率' : '主觀'}）｜露點 {heat.dewPointC}°C
+              ｜露點 {heat.dewPointC}°C
             </p>
           </div>
         </div>

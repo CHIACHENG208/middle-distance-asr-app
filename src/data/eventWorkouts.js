@@ -6,6 +6,7 @@ import { addExercises, pick } from './exerciseLibrary';
 
 export const EVENT_SOURCES = {
   haugen2019: { label: 'Haugen 2019 短跑訓練論文', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6872694/' },
+  haugen2021: { label: 'Haugen 2021 中長跑訓練論文', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8384776/' },
   grigg2012: { label: '美國教練協會 400m 訓練講義', url: 'https://www.ustfccca.org/assets/symposiums/2012/PDFs/Grigg-Ron-400-meter-training.pdf' },
   aaLongJump: { label: '澳洲田協跳遠教材', url: 'https://coachathletics.com.au/coaching-education/coaching-long-jump' },
   tripleGuide: { label: '三級跳教材（4 步、6 步助跑）', url: 'https://assets.sportstg.com/assets/console/customitem/attachments/TripleJump.pdf' },
@@ -20,11 +21,11 @@ export const EVENT_SOURCES = {
   lesinski2016: { label: 'Lesinski 2016 青少年重訓論文', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4941165' },
 };
 
-const run = (title, distanceM, reps, mode, lowPct, highPct, repRestSec, over = {}) => ({
+export const run = (title, distanceM, reps, mode, lowPct, highPct, repRestSec, over = {}) => ({
   type: 'run', title, fatigueRule: 'reduce', runMode: 'standard', unit: 'dist', distanceM, durationSec: 60, steps: [], sets: 1, reps, repRestSec, setRestSec: 0,
   restAuto: false, intensityMode: mode, lowPct, highPct, fixedSec: '', compoundText: '', isNonMotorized: false, cue: '', ...over,
 });
-const moves = (...specs) => addExercises([], specs.map(pick));
+export const moves = (...specs) => addExercises([], specs.map(pick));
 const MIN = 60;
 
 const W = [
@@ -32,8 +33,8 @@ const W = [
     [run('起跑 10m', 10, 3, 'PB_100m', 98, 100, 120), run('起跑 20m', 20, 3, 'PB_100m', 98, 100, 120), run('起跑 30m', 30, 3, 'PB_100m', 98, 100, 180)],
     '三點或蹲踞起跑，前幾步用力往後推', '動作跑掉了還繼續跑'],
   ['s02', '上坡衝刺 8×5 秒', ['sprint', 'jumps'], ['GPP'], 'haugen2019', [run('上坡衝刺', 0, 8, 'MSS', 92, 97, 2 * MIN, { unit: 'time', durationSec: 5, hill: true })], '找緩坡，身體前傾用力推', '坡太陡，變成用爬的'],
-  ['s03', '飛躍跑 4×20m', ['sprint', 'jumps'], ['SPP', 'COMP'], 'haugen2019', [run('飛躍跑（前面 20m 加速）', 20, 4, 'MSS', 96, 100, 330, { fly: true })], '前段放鬆加速，進到 20m 再全速', '休息不夠，後面幾趟跑不到最快'],
-  ['s09', '飛躍跑入門 5×10m', ['sprint', 'jumps'], ['GPP', 'SPP'], 'haugen2019', [run('飛躍跑（前面 20m 加速）', 10, 5, 'MSS', 96, 100, 4 * MIN, { fly: true })], '20m 慢慢加速，最後 10m 最快', '一起跑就用力，後面反而快不起來'],
+  ['s03', 'Flying Run 4×20m', ['sprint', 'jumps'], ['SPP', 'COMP'], 'haugen2019', [run('Flying 20m（前面 20m 加速）', 20, 4, 'MSS', 96, 100, 330, { fly: true })], '前段放鬆加速，進到 20m 再全速', '休息不夠，後面幾趟跑不到最快'],
+  ['s09', 'Flying Run 入門 5×10m', ['sprint', 'jumps'], ['GPP', 'SPP'], 'haugen2019', [run('Flying 10m（前面 20m 加速）', 10, 5, 'MSS', 96, 100, 4 * MIN, { fly: true })], '20m 慢慢加速，最後 10m 最快', '一起跑就用力，後面反而快不起來'],
   ['s10', '賽前輕快跑 4×30m＋80m', ['sprint', 'jumps'], ['COMP'], 'haugen2019', [run('起跑', 30, 4, 'PB_100m', 95, 97, 4 * MIN), run('放鬆快跑', 80, 1, 'PB_100m', 95, 95, 0)], '賽前 4 天左右做，每趟休息夠再跑', '怕練不夠，賽前又加量'],
   ['s04', '短跑專項耐力 3×100m', ['sprint'], ['SPP', 'COMP'], 'haugen2019', [run('專項耐力', 100, 3, 'PB_100m', 95, 98, 10 * MIN)], '後段放鬆，步頻不要掉', '一趟比一趟慢很多還繼續跑'],
   ['s05', '速度耐力 2 組 4×60m', ['sprint', 'jumps'], ['GPP', 'SPP'], 'haugen2019', [run('速度耐力', 60, 4, 'PB_100m', 90, 94, 2 * MIN, { sets: 2, setRestSec: 8 * MIN })], '每趟秒數差不多', '第一趟衝太快'],
@@ -53,7 +54,7 @@ const W = [
   ['l02', '跳遠：基礎跳躍與落地', ['jumps'], ['GPP'], 'aaLongJump', moves('a-skip', 'b-skip', 'lj-cont', 'lj-land', 'box-jump:3x5'), '先把姿勢和節奏做對', '落地很大聲，代表膝蓋沒有緩衝'],
   ['l03', '跳遠：6–8 步助跑', ['jumps'], ['SPP'], 'aaLongJump', [run('加速跑', 30, 3, 'PB_100m', 95, 100, 3 * MIN), ...moves('lj-drill:3x4', 'lj-short:1x8')], '倒數第二步壓低、跑快', '到板前減速或踩小碎步'],
   ['l04', '跳遠：8–12 步助跑', ['jumps'], ['SPP'], 'aaLongJump', moves('lj-cont:3x6', 'lj-mid:1x6', 'lj-land:2x6'), '每次跳完走回，休 3–5 分鐘', '助跑變慢了還繼續跳'],
-  ['l05', '跳遠：助跑速度與步點', ['jumps'], ['SPP', 'COMP'], 'aaLongJump', [run('飛躍跑（前面 20m 加速）', 20, 3, 'MSS', 95, 98, 330, { fly: true }), ...moves('lj-run:1x6')], '最後 10m 要最快', '低頭看板、臨時調步'],
+  ['l05', '跳遠：助跑速度與步點', ['jumps'], ['SPP', 'COMP'], 'aaLongJump', [run('Flying 20m（前面 20m 加速）', 20, 3, 'MSS', 95, 98, 330, { fly: true }), ...moves('lj-run:1x6')], '最後 10m 要最快', '低頭看板、臨時調步'],
   ['l06', '跳遠：全程助跑', ['jumps'], ['COMP'], 'aaLongJump', moves('a-skip:2x20', 'lj-run:1x3', 'lj-full:1x5'), '照比賽的流程跳，每次休息夠', '跳太多次，後面越跳越差'],
 
   ['t01', '三級跳：腳步與節奏', ['jumps'], ['GPP'], 'tripleGuide', moves('a-skip:2x20', 'tj-stand:1x6', 'tj-hopstep:1x6', 'tj-combo:1x6'), '三跳的節奏一樣，每一步都往前', '第一跳跳太高，第二跳就踩不出去'],

@@ -60,6 +60,11 @@ export default function RunInsight({ insight, block, onUseSuggestion }) {
         <div>
           {multi ? '快段之間建議休 ' : '建議趟休 '}<strong>{formatRest(insight.restSec)}</strong>{!short && `（文獻 ${formatRest(rule.rest[0])}–${formatRest(rule.rest[1])}）`}
           {insight.setRestSec > 0 && <>、組休 <strong>{formatRest(insight.setRestSec)}</strong></>}
+          {insight.restRange && insight.restRange.max - insight.restRange.min >= 30 && (
+            <span className="block text-muted">
+              快的休 {formatRest(insight.restRange.min)}，慢的休 {formatRest(insight.restRange.max)}，可以分兩組出發
+            </span>
+          )}
         </div>
       )}
       <div>

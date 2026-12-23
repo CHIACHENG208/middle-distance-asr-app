@@ -1,5 +1,6 @@
 import { DEFAULT_ATHLETES } from '../data/defaultAthletes';
 import { DEFAULT_TRAINING_GROUPS, normalizeTrainingGroup } from '../data/defaultGroups';
+import { DEFAULT_TRACK_M, normalizeTrackLength } from '../engine/core/trackLaps';
 import { ALL_DEFAULT_WORKOUTS } from '../data/defaultWorkouts';
 import { mergeBuiltinWorkouts } from '../features/workouts/builtinWorkouts';
 import { normalizePeriodSettings } from '../engine/core/periodization/periodSettings';
@@ -110,6 +111,7 @@ export const DEFAULT_APP_CONFIG = {
   custom_labels: {},
   site_copy: {},
   ui_mode: 'simple',
+  track_length_m: DEFAULT_TRACK_M,
   font_scale: { coach: 'md', athlete: 'md' },
   chart_presets: {
     analyticsWindowWeeks: 6,
@@ -268,6 +270,7 @@ export function normalizeAppConfig(raw) {
         String(src.site_brand?.title || '').trim() ||
         DEFAULT_APP_CONFIG.site_brand.title,
     },
+    track_length_m: normalizeTrackLength(src.track_length_m),
     athlete_ui: {
       ...DEFAULT_APP_CONFIG.athlete_ui,
       ...(src.athlete_ui || {}),

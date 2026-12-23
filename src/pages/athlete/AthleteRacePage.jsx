@@ -23,7 +23,8 @@ import { evaluateQualifyingGap } from '../../engine/seasonEngine';
 import { filterCompetitionsForScope } from '../../features/periodization/customPeriodBlocks';
 import { fetchRaceMeets, fetchRacePlans } from '../../services/raceDayService';
 import AthleteRaceDayCard from '../../features/race-day/athlete/AthleteRaceDayCard';
-import { PreMeetHmsTicker, RaceLiveTickerBanner } from '../../components/athlete/RaceLiveClock';
+import RaceDayFocusHeader from '../../features/race-day/athlete/RaceDayFocusHeader';
+import { athleteDay } from '../../features/race-day/meetDayModel';
 import {
   DEFAULT_RACE_GEAR,
   nextMeetOf,
@@ -82,22 +83,7 @@ function getTaipeiNowParts() {
   return { h, m, s, secOfDay: h * 3600 + m * 60 + s };
 }
 
-/** 8 道跑道分道線透視背景 */
-function StadiumLaneBackdrop() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute inset-0 flex flex-col justify-evenly">
-        {[1, 2, 3, 4, 5, 6, 7, 8].map((lane) => (
-          <div key={lane} className="flex items-center border-t border-white/10 px-3">
-            <span className="font-scoreboard text-[0.625rem] font-extrabold text-white/15">
-              LANE {lane}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+/** 已移除 8 道跑道透視線背景，保持比賽頁焦點清晰 */
 
 export default function AthleteRacePage() {
   const {
@@ -155,10 +141,12 @@ export default function AthleteRacePage() {
   const selfStorageKey = `mdjh_self_race_v6_${meetScopeId}_${currentAthlete?.id || 'guest'}`;
   const bibStorageKey = `mdjh_race_bib_v6_${meetScopeId}_${currentAthlete?.id || 'guest'}`;
   const gearKey = `mdjh_race_gear_${meetScopeId}_${currentAthlete?.id || 'guest'}`;
+  const cueKey = `mdjh_race_cue_v6_${meetScopeId}_${currentAthlete?.id || 'guest'}`;
 
   const [selfEntries, setSelfEntries] = useState(() => readJson(selfStorageKey, []));
   const [bibNumber, setBibNumber] = useState(() => String(readJson(bibStorageKey, '') || ''));
   const [gearDone, setGearDone] = useState(() => readJson(gearKey, {}));
+  const [focusCue, setFocusCue] = useState(() => String(readJson(cueKey, '') || ''));
   const [addingEntry, setAddingEntry] = useState(false);
   const [bibFullscreen, setBibFullscreen] = useState(false);
   const [recordingEntry, setRecordingEntry] = useState(null);
@@ -169,7 +157,8 @@ export default function AthleteRacePage() {
     setSelfEntries(readJson(selfStorageKey, []));
     setBibNumber(String(readJson(bibStorageKey, '') || ''));
     setGearDone(readJson(gearKey, {}));
-  }, [selfStorageKey, bibStorageKey, gearKey]);
+    setFocusCue(String(readJson(cueKey, '') || ''));
+  }, [selfStorageKey, bibStorageKey, gearKey, cueKey]);
 
   const updateSelfEntries = (updater) => {
     setSelfEntries((prev) => {
@@ -322,98 +311,36 @@ export default function AthleteRacePage() {
     return list;
   }, [currentAthlete, appConfig?.qualifying_standards]);
 
+  const isRaceDay = Boolean(
+    meet?.daysLeft === 0 ||
+      effectiveDate === todayIso ||
+      (officialMeet?.start_date &&
+        todayIso >= officialMeet.start_date &&
+        todayIso <= (officialMeet.end_date || officialMeet.start_date))
+  );
+  const todayDayPlan = useMemo(() => {
+    if (!officialMeet || !currentAthlete?.id) return null;
+    const d = athleteDay(officialMeet, currentAthlete.id, todayIso);
+    const hour = getTaipeiNowParts().h;
+    return hour < 12 ? d.am : d.pm;
+  }, [officialMeet, currentAthlete?.id, todayIso]);
+
   return (
     <div className="space-y-4">
-      {/* 1. 體育場 8 道跑道透視 LED 主計分板 */}
-      <section className="field-sheet relative overflow-hidden border-2 border-track bg-ink text-white">
-        <div className="track-lane-bar" />
-        <StadiumLaneBackdrop />
-        <div className="relative z-10 space-y-3.5 p-5">
-          {meet ? (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-xs bg-track px-2.5 py-1 text-[0.6875rem] font-extrabold tracking-wide text-white">
-                  <Flag className="h-3.5 w-3.5" />
-                  {PRIORITY_LABEL[meet.priority] || '目標賽事'}
-                </span>
-                <span className="rounded-xs border border-white/20 bg-black/35 px-2.5 py-0.5 font-mono text-xs font-bold text-split">
-                  {meet.dateIso} · {weekdayOf(meet.dateIso)}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
-                <div className="min-w-0 space-y-1">
-                  <div className="font-mono text-[0.6875rem] font-bold uppercase tracking-widest text-white/60">
-                    STADIUM RACE MODE · 賽事指揮台
-                  </div>
-                  <h1 className="font-editorial-title text-2xl font-extrabold leading-tight text-white sm:text-3xl">
-                    {officialMeet?.name || meet.name}
-                  </h1>
-                  {meet.location && (
-                    <div className="inline-flex items-center gap-1 text-xs font-bold text-white/80">
-                      <MapPin className="h-3.5 w-3.5 text-split" />
-                      {meet.location}
-                    </div>
-                  )}
-                </div>
-
-                <div className="rounded-xs border border-white/20 bg-black/45 px-4 py-2.5 text-right">
-                  {meet.daysLeft === 0 ? (
-                    <div className="space-y-0.5">
-                      <div className="inline-flex items-center gap-1 font-mono text-[0.625rem] font-extrabold text-track">
-                        <Radio className="h-3 w-3 animate-pulse" />
-                        RACE DAY LIVE
-                      </div>
-                      <div className="font-scoreboard text-5xl font-extrabold leading-none text-split">
-                        決戰今日
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-0.5">
-                      <div className="flex items-end justify-end gap-1 leading-none">
-                        <span className="font-scoreboard text-2xl font-extrabold text-white/65">D-</span>
-                        <span className="font-scoreboard text-6xl font-extrabold tabular-nums text-split">
-                          {meet.daysLeft}
-                        </span>
-                        <span className="pb-1 text-xs font-bold text-white/75">天</span>
-                      </div>
-                      <PreMeetHmsTicker daysLeft={meet.daysLeft} />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* LIVE 下一場檢錄／起賽即時倒數橫條（獨立每秒重繪元件） */}
-              <RaceLiveTickerBanner
-                timelineNodes={timelineNodes}
-                active={effectiveDate === todayIso || meet.daysLeft === 0}
-              />
-
-              {phase && (
-                <div className="rounded-xs border border-white/15 bg-black/35 p-3 text-xs">
-                  <div className="flex items-center gap-1.5 font-extrabold text-split">
-                    <Flame className="h-3.5 w-3.5" />
-                    目前備戰階段：{phase.title}
-                  </div>
-                  <ul className="mt-1.5 space-y-0.5 text-[0.6875rem] text-white/85">
-                    {phase.tips.map((tip, i) => (
-                      <li key={i}>• {tip}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="py-6 text-center space-y-1.5">
-              <Flag className="mx-auto h-7 w-7 text-split" />
-              <h1 className="font-editorial-title text-lg font-bold">體育場比賽模式已就緒</h1>
-              <p className="text-xs text-white/75">
-                即使教練尚未排定賽季賽程，您仍可在下方直接預排自己的比賽項目與檢錄時間表。
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
+      <RaceDayFocusHeader
+        meet={meet}
+        officialMeet={officialMeet}
+        todayIso={todayIso}
+        isRaceDay={isRaceDay}
+        mergedEntries={mergedEntries}
+        timelineNodes={timelineNodes}
+        focusCue={focusCue}
+        onChangeFocusCue={(val) => {
+          setFocusCue(val);
+          writeJson(cueKey, val);
+        }}
+        dayPlanHalf={todayDayPlan}
+      />
 
       {/* 2. 選手專屬電子號碼布卡（Digital Athlete Bib） */}
       <section className="athlete-bib p-4 text-xs">

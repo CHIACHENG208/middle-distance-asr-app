@@ -3,6 +3,8 @@
 [build]
   publish = "dist"
   command = "npm run build"
+  # 省 Netlify 建置額度：一般 git push 不自動觸發建置；commit 含 [deploy] 或於後台手動 Trigger deploy 才建置
+  ignore = "! git log -1 --pretty=%B | grep -qF '[deploy]'"
 
 [functions]
   directory = "netlify/functions"

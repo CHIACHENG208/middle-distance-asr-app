@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, FileSpreadsheet, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { useApp } from '../../../contexts/AppContext';
 import { todayTaipei } from '../../../utils/taipeiDate';
@@ -15,16 +15,18 @@ import ExcelImportModal from './ExcelImportModal';
 import AthleteRosterMatrix from './AthleteRosterMatrix';
 import MeetEntryEditor from './MeetEntryEditor';
 import CoachTimelineBoard from './CoachTimelineBoard';
+import MeetBoard from '../meet-board/MeetBoard';
 
 export default function CoachRaceRosterPage() {
-  const { athletes, trainingGroups, coachProfile, showToast } = useApp();
+  const { athletes, trainingGroups, coachProfile, appConfig, updateAppConfig, showToast } = useApp();
   const [meets, setMeets] = useState([]);
   const [activeMeetId, setActiveMeetId] = useState('');
   const [plans, setPlans] = useState([]);
-  const [tab, setTab] = useState('roster'); // 'roster' | 'entries' | 'timeline'
+  const [tab, setTab] = useState('board'); // 'board' | 'roster' | 'entries' | 'timeline'
   const [importOpen, setImportOpen] = useState(false);
   const [leaveDate, setLeaveDate] = useState('');
   const [loading, setLoading] = useState(true);
+  const debounceRef = useRef(null);
 
   const canEditRace =
     coachProfile?.role === 'super_admin' ||
@@ -77,10 +79,49 @@ export default function CoachRaceRosterPage() {
       });
       setMeets((prev) => [saved, ...prev.filter((m) => m.id !== saved.id)]);
       setActiveMeetId(saved.id);
+      // 單向同步至行事曆目標賽事（僅公開基本賽事名稱與日期，不把選手行蹤寫進 app_config）
+      if (saved.start_date && saved.name && updateAppConfig) {
+        const list = Array.isArray(appConfig?.competitions) ? appConfig.competitions : [];
+        const existingIdx = list.findIndex((c) => c.raceMeetId === saved.id);
+        const entry = {
+          ...(existingIdx >= 0 ? list[existingIdx] : { id: `comp-${saved.id}`, priority: 'A', scopeType: 'all' }),
+          raceMeetId: saved.id,
+          name: saved.name,
+          dateIso: saved.start_date,
+          endDateIso: saved.end_date || saved.start_date,
+        };
+        const changed =
+          existingIdx < 0 ||
+          list[existingIdx].name !== entry.name ||
+          list[existingIdx].dateIso !== entry.dateIso ||
+          list[existingIdx].endDateIso !== entry.endDateIso;
+        if (changed) {
+          const nextComps = existingIdx >= 0
+            ? list.map((c, i) => (i === existingIdx ? entry : c))
+            : [...list, entry];
+          updateAppConfig({ competitions: nextComps }, { silent: true });
+        }
+      }
       if (toastMsg) showToast?.(toastMsg);
     },
-    [coachProfile?.username, showToast]
+    [coachProfile?.username, showToast, appConfig?.competitions, updateAppConfig]
   );
+
+  // 800ms 防抖儲存，避免打字逐字寫資料庫
+  const persistMeetDebounced = useCallback(
+    (nextMeet) => {
+      setMeets((prev) => prev.map((m) => (m.id === nextMeet.id ? nextMeet : m)));
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        persistMeet(nextMeet);
+      }, 800);
+    },
+    [persistMeet]
+  );
+
+  useEffect(() => () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+  }, []);
 
   const handleCreateEmptyMeet = async () => {
     if (!canEditRace) return;
@@ -199,7 +240,7 @@ export default function CoachRaceRosterPage() {
                   <input
                     type="text"
                     value={activeMeet.name}
-                    onChange={(e) => persistMeet({ ...activeMeet, name: e.target.value })}
+                    onChange={(e) => persistMeetDebounced({ ...activeMeet, name: e.target.value })}
                     className="h-8 w-44 rounded border border-line bg-surface px-2 text-ink"
                     aria-label="賽會名稱"
                   />
@@ -268,7 +309,7 @@ export default function CoachRaceRosterPage() {
                 rows={3}
                 value={(activeMeet.notices || []).join('\n')}
                 onChange={(e) =>
-                  persistMeet({
+                  persistMeetDebounced({
                     ...activeMeet,
                     notices: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
                   })
@@ -279,17 +320,18 @@ export default function CoachRaceRosterPage() {
             </details>
           )}
 
-          <div className="flex gap-2 text-xs">
+          <div className="flex flex-wrap gap-2 text-xs">
             {[
-              { id: 'roster', label: '1. 出賽名單' },
-              { id: 'entries', label: '2. 賽程與熱身設定' },
-              { id: 'timeline', label: '3. 比賽日時間軸' },
+              { id: 'board', label: '1. 多日總表與車次' },
+              { id: 'roster', label: '2. 出賽名單' },
+              { id: 'entries', label: '3. 賽程與熱身設定' },
+              { id: 'timeline', label: '4. 比賽日時間軸' },
             ].map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`h-9 rounded border px-4 font-bold ${
+                className={`h-10 rounded-xs border px-4 font-bold ${
                   tab === t.id ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
                 }`}
               >
@@ -297,6 +339,16 @@ export default function CoachRaceRosterPage() {
               </button>
             ))}
           </div>
+
+          {tab === 'board' && (
+            <MeetBoard
+              meet={activeMeet}
+              athletes={athletes}
+              canEditRace={canEditRace}
+              onUpdateMeet={persistMeetDebounced}
+              onCopyText={handleCopyText}
+            />
+          )}
 
           {tab === 'roster' && (
             <AthleteRosterMatrix

@@ -1,4 +1,5 @@
 import { decryptSecret } from './_lib/cryptoBox.mjs';
+import { todayTaipeiServer } from './_lib/webPushHelper.mjs';
 import {
   assertCanAccessAthlete,
   sanitizeIntervalsApiKey,
@@ -248,19 +249,19 @@ export function normalizeIntervalsPayload(
     .sort((a, b) => String(b.id).localeCompare(String(a.id)));
   const hrvHistory = [...sortedWell]
     .reverse()
-    .filter((w) => Number(w.hrv) > 10)
-    .map((w) => ({ date: String(w.id), hrv_ms: Math.round(Number(w.hrv)) }));
-  const latestWithHrv = sortedWell.find((w) => Number(w.hrv) > 10) || sortedWell[0] || null;
+    .filter((w) => Number(w.hrv) > 10 || Number(w.restingHR) > 30 || Number(w.sleepSecs) > 0)
+    .map((w) => ({
+      date: String(w.id),
+      ...(Number(w.hrv) > 10 ? { hrv_ms: Math.round(Number(w.hrv)) } : {}),
+      ...(Number(w.restingHR) > 30 ? { rhr_bpm: Math.round(Number(w.restingHR)) } : {}),
+      ...(Number(w.sleepSecs) > 0 ? { sleep_hours: Number((Number(w.sleepSecs) / 3600).toFixed(1)) } : {}),
+    }));
   const latest = sortedWell[0] || null;
+  // 嚴格對應當日量測，不再把多日前的舊 HRV 冒充成今天數值
   const latestWellness = latest
     ? {
         date: String(latest.id),
-        hrvMs:
-          Number(latest.hrv) > 10
-            ? Math.round(Number(latest.hrv))
-            : Number(latestWithHrv?.hrv) > 10
-              ? Math.round(Number(latestWithHrv.hrv))
-              : null,
+        hrvMs: Number(latest.hrv) > 10 ? Math.round(Number(latest.hrv)) : null,
         rhrBpm: Number(latest.restingHR) > 30 ? Math.round(Number(latest.restingHR)) : null,
         sleepHours:
           Number(latest.sleepSecs) > 0
@@ -447,8 +448,11 @@ export default async (req) => {
     }
 
     const authHeader = 'Basic ' + Buffer.from(`API_KEY:${icuApiKey}`).toString('base64');
-    const oldest = new Date(Date.now() - safeDays * 86400000).toISOString().split('T')[0];
-    const newest = new Date().toISOString().split('T')[0];
+    const newest = todayTaipeiServer();
+    const [ny, nm, nd] = newest.split('-').map(Number);
+    const oldestDate = new Date(Date.UTC(ny, nm - 1, nd));
+    oldestDate.setUTCDate(oldestDate.getUTCDate() - safeDays);
+    const oldest = oldestDate.toISOString().slice(0, 10);
 
     const fetchPair = (targetIcuId) =>
       Promise.all([
