@@ -70,7 +70,9 @@ describe('PWA Web Push 工具與支援度偵測', () => {
     // 1. 產生 VAPID P-256 金鑰對並驗證 ES256 JWT 簽章
     const vapidEcdh = crypto.createECDH('prime256v1');
     const vapidPub = vapidEcdh.generateKeys();
-    const vapidPriv = vapidEcdh.getPrivateKey();
+    // Node 會省略私鑰開頭的 0，約 1/256 的機率不足 32 bytes；補回來，測試才不會偶爾失敗
+    const rawPriv = vapidEcdh.getPrivateKey();
+    const vapidPriv = Buffer.concat([Buffer.alloc(32 - rawPriv.length), rawPriv]);
     const { jwt, authorization } = buildVapidAuthHeader('https://web.push.apple.com/test-sub', {
       subject: 'mailto:test@example.com',
       publicKey: b64u(vapidPub),
