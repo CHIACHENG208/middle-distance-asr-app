@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, MessageSquare } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../contexts/AppContext';
 import GlassTabs from '../../components/common/GlassTabs';
 import { useLeaveLogs } from '../../services/leaveService';
@@ -25,9 +25,11 @@ export default function CheckinTrackingPage() {
   const isPhysio = coachProfile?.role === 'physio';
   const today = useMemo(() => todayTaipei(), []);
   const [date, setDate] = useState(today);
-  const [view, setView] = useState('day');
+  // 從待辦點進來會帶要看什麼
+  const [params] = useSearchParams();
+  const [view, setView] = useState(params.get('view') === 'week' ? 'week' : 'day');
   const [group, setGroup] = useState('all');
-  const [only, setOnly] = useState('');
+  const [only, setOnly] = useState(['waiting', 'missing', 'noConsent'].includes(params.get('only')) ? params.get('only') : '');
   const [openId, setOpenId] = useState(null);
   const [consents, setConsents] = useState(null);
   const { leaves } = useLeaveLogs();
@@ -48,8 +50,8 @@ export default function CheckinTrackingPage() {
   );
   const sum = useMemo(() => summarize(rows), [rows]);
   const shown = useMemo(
-    () => sortRows(rows, view).filter((r) => (only === 'waiting' ? (view === 'week' ? r.waiting : r.today.waiting) : only === 'missing' ? (view === 'week' ? r.filled === 0 && r.today.status !== 'leave' : r.today.status === 'missing') : true)),
-    [rows, view, only]
+    () => sortRows(rows, view).filter((r) => (only === 'waiting' ? (view === 'week' ? r.waiting : r.today.waiting) : only === 'missing' ? (view === 'week' ? r.filled === 0 && r.today.status !== 'leave' : r.today.status === 'missing') : only === 'noConsent' ? consents && !consents.has(r.athlete.id) : true)),
+    [rows, view, only, consents]
   );
   const open = rows.find((r) => r.athlete.id === openId) || null;
   const canDelete = (r) => coachProfile?.role === 'super_admin' || !coachProfile?.id || r.coachId === coachProfile.id;
@@ -94,6 +96,7 @@ export default function CheckinTrackingPage() {
           <div data-guide="trackonly" className="flex flex-wrap gap-1.5">
             <button type="button" aria-pressed={only === 'waiting'} onClick={() => setOnly((o) => (o === 'waiting' ? '' : 'waiting'))} className={chip(only === 'waiting')}>等你看 {waiting}</button>
             <button type="button" aria-pressed={only === 'missing'} onClick={() => setOnly((o) => (o === 'missing' ? '' : 'missing'))} className={chip(only === 'missing')}>{view === 'week' ? '7 天都沒填' : '沒填'}</button>
+            {sum.noConsent > 0 && <button type="button" aria-pressed={only === 'noConsent'} onClick={() => setOnly((o) => (o === 'noConsent' ? '' : 'noConsent'))} className={chip(only === 'noConsent')}>沒有同意書</button>}
           </div>
         </div>
         {shown.length === 0 ? <p className="px-4 py-10 text-center text-sm text-muted">{only === 'waiting' ? '都看過了' : '沒有符合的選手'}</p> : (

@@ -12,6 +12,7 @@ import CoachQuickCheckinModal from '../../components/coach/CoachQuickCheckinModa
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { useCopy } from '../../features/site-copy/useCopy';
+import CoachTodoCard from '../../features/coach-todo/CoachTodoCard';
 import AttentionList from './today/AttentionList';
 import RosterFilters from './today/RosterFilters';
 import RosterList from './today/RosterList';
@@ -40,6 +41,7 @@ export default function TeamOverviewPage() {
     syncTeamGarmin,
     syncingAthleteId,
     showToast,
+    coachProfile,
   } = useApp();
   const navigate = useNavigate();
   const panel = useAthletePanel();
@@ -164,6 +166,8 @@ export default function TeamOverviewPage() {
         total={attentionRows.length}
         onOpen={openMonitor}
       />
+
+      <CoachTodoCard today={today} leaves={leaveLogs} coachRole={coachProfile?.role} />
 
       <DailyAttendanceCard
         teamSnapshots={teamSnapshots}

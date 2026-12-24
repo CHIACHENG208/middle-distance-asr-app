@@ -376,6 +376,8 @@ export default function PeriodBlockManagerModal({
                           : 'border-line bg-surface'
                       }`}
                     >
+                      {/* 30 週是起始值：一個階段超過大半年，多半是年份打錯，週數和建議量會跟著錯 */}
+                      {weeksCount > 30 && <p role="alert" className="rounded-xs bg-sand-tint px-3 py-2 text-sm font-bold text-ink sm:col-span-2 lg:col-span-12">這段有 {weeksCount} 週，請看一下開始日期的年份對不對。週數錯了，建議的訓練量也會跟著錯。</p>}
                       <div className="min-w-0 lg:col-span-2 text-xs font-bold text-muted">
                         給誰
                         {hasSpecificAthletes ? (
