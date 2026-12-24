@@ -11,6 +11,7 @@
  */
 import { isSprintPbSegment } from './pbIntensity';
 import { isHopMarkerDrill } from './markerAndInOut';
+import { isSuppOnly } from '../../features/workouts/moves';
 import { BONE_CHECK_SITES } from '../../features/pain/painCatalog';
 
 // 部位 → 組織規則。match 比對 injuryStatus.part 或痛點紀錄的部位文字。
@@ -123,7 +124,9 @@ export function workoutLoadTags(workout = {}) {
   const risk = String(workout.fatigueRisk || '');
   const modes = (workout.segments || []).map((s) => String(s?.mode || ''));
   const text = `${workout.name || ''} ${workout.title || ''} ${workout.structure?.standardText || ''}`;
-  if (workout.fatigueRisk !== 'recovery') tags.add('running');
+  // 只有拉力帶、推牆這類站著或躺著做的補強，不算跑；有基本操（量是公尺）就算
+  const still = isSuppOnly(workout.blocks || []) && !workout.blocks.some((b) => (b.items || []).some((it) => it.unit === 'm'));
+  if (workout.fatigueRisk !== 'recovery' && !still) tags.add('running');
   const isSprint =
     modes.some((m) => /MSS|SPRINT|FLY/i.test(m)) || (workout.segments || []).some(isSprintPbSegment);
   if (goal === 'speed' || risk === 'high_cns' || isSprint) tags.add('max_sprint');

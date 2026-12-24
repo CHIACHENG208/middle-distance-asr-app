@@ -11,8 +11,9 @@ import { resolvePlanWorkout } from '../features/workouts/planBlocks';
 import { isStepped, reduceRunBlock, setsOf, stepsOf } from './core/runSteps';
 import { typeOfStep } from './core/sessionInsight';
 import { fatigueOf } from './core/fatigueModel';
+import { SUPPORT_RULES } from './core/sessionRules';
 import { loadSpeedFactor } from './core/runLoad';
-import { isMovesOnly } from '../features/workouts/moves';
+import { isMovesOnly, isSuppOnly } from '../features/workouts/moves';
 import { countedBlocks, summarizeWorkoutPlan } from '../features/workouts/workoutModel';
 import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
 import { mergeTrainingSessions } from './core/sessionMerge';
@@ -266,6 +267,13 @@ function lightVolumeOf(workout) {
   return { totalDistM: meters, easyDistM: meters, moderateDistM: 0, highDistM: 0, durationMin: sum.estMinutes, rpe: 3, loadAu: Math.round(sum.estMinutes * 3), goal: 'recovery', volumePending: false, prescription: null };
 }
 
+/** 整份都是平常的補強：時間照動作算，不用重訓那種固定 30 分鐘以上的估法，也不算跑量 */
+function suppVolumeOf(workout) {
+  const { estMinutes } = summarizeWorkoutPlan(normalizeWorkoutToV2(workout));
+  const rpe = Number(workout.expectedRpe) || SUPPORT_RULES.supp.rpe;
+  return { totalDistM: 0, easyDistM: 0, moderateDistM: 0, highDistM: 0, durationMin: estMinutes, rpe, loadAu: Math.round(estMinutes * rpe), goal: workout.goal, volumePending: false, prescription: null };
+}
+
 /**
  * 計算單一區塊（課表庫或自訂內容）之跑量與負荷
  */
@@ -277,7 +285,7 @@ export function evaluateTrainingBlock(block, athlete, workoutMap) {
     if (workout) {
       const est = block.category === 'warmup' || isMovesOnly(workout.blocks)
         ? lightVolumeOf(workout)
-        : estimateWorkoutVolumeAndLoad(athlete, workout, block.readiness || 'normal');
+        : isSuppOnly(workout.blocks) ? suppVolumeOf(workout) : estimateWorkoutVolumeAndLoad(athlete, workout, block.readiness || 'normal');
       return {
         blockId: block.id,
         category: block.category,

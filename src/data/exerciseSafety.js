@@ -11,6 +11,10 @@ const NO_SPOT_EXCLUDE = ['高腳杯', 'goblet', '分腿', 'split', '啞鈴', '�
 const SPINE_WORDS = ['蹲', 'squat', '硬舉', 'deadlift', 'rdl', '上搏', '抓舉', '挺舉', '高拉', 'clean', 'snatch', '早安'];
 const UNSTABLE_WORDS = ['bosu', '抗力球', '瑜伽球', '平衡墊', '不穩定'];
 const VARIABLE_WORDS = ['鐵鍊', '彈力帶', 'band', 'chain'];
+const BARBELL_WORDS = ['蹲', 'squat', '硬舉', 'deadlift', '臥推', 'bench', '槓'];
+const BAND_WORDS = ['彈力帶', '拉力帶', '彈力繩', 'band'];
+export const LOOP_CHECK = '用之前看帶子有沒有裂痕。';
+export const BAND_CHECK = '用之前看帶子有沒有裂痕，固定的那一端要綁緊；拉著的時候不要突然放手。';
 const KB_SQUAT_WORDS = ['壺鈴蹲', '高腳杯'];
 
 /**
@@ -37,9 +41,10 @@ export function exerciseSafetyTags(nameOrId = '') {
   if (has(n, UNSTABLE_WORDS)) {
     tags.push({ code: 'unstable', label: '器材', text: '不穩定器材適合傷後重建或熱身；練最大肌力、速度、爆發力的主課不建議用。' });
   }
-  if (has(n, VARIABLE_WORDS)) {
+  if (has(n, VARIABLE_WORDS) && has(n, [...BARBELL_WORDS, '鐵鍊', 'chain'])) {
     tags.push({ code: 'variable', label: '器材', text: '鐵鍊、彈力帶讓動作底部較輕、頂端較重，比較符合人體出力的曲線。' });
   }
+  if (has(n, BAND_WORDS)) tags.push({ code: 'band_check', label: '器材', text: BAND_CHECK });
   if (has(n, KB_SQUAT_WORDS)) {
     tags.push({ code: 'kb', label: '器材', text: '壺鈴、啞鈴蹲適合學動作和練肌力；要練最大肌力，槓鈴背蹲的強度較高。' });
   }

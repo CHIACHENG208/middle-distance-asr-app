@@ -10,6 +10,11 @@ import { SUPPORT_GOAL } from './autoPlan';
 import { compileV2WorkoutPayload } from './workoutAdapter';
 import { WARMUP_SPECS } from '../../data/warmupWorkouts';
 import { lightPlanOf } from './roles';
+import { SUPP_SPECS } from '../../data/suppExercises';
+import { SUPPORT_RULES } from '../../engine/core/sessionRules';
+import { suppSetItems, suppTitle } from './suppLibrary';
+
+const ALL = ['distance', 'sprint', 'jumps'];
 
 function buildEventWorkout({ ref, light, ...spec }) {
   const insight = analyzeSession(spec.blocks, { groupIds: spec.groupIds });
@@ -82,12 +87,28 @@ function warmupWorkouts() {
 let warm = null;
 const warmCache = () => (warm ||= warmupWorkouts());
 
+/** 內建補強：基本操、拉力帶、環形短拉力帶、等長推牆 */
+function suppWorkouts() {
+  const { hours, rpe, shortLabel } = SUPPORT_RULES.supp;
+  return SUPP_SPECS.map(({ id, code, name, set }) => {
+    const items = suppSetItems(set).map((it, i) => ({ ...it, id: `${id}-${i + 1}` }));
+    return compileV2WorkoutPayload({
+      id, code, name, roles: ['aux', 'warmup'], groupIds: ALL, group_ids: ALL, phases: ['GPP', 'SPP', 'COMP'], schemaVersion: 2, builtin: true, isExtended: false,
+      goal: SUPPORT_GOAL.supp, fatigueRisk: 'low', expectedRpe: rpe, nextHardHours: hours, typeLabel: shortLabel, restPlanned: true, manualPlan: {}, lactateRef: '組數、次數、秒數是起始值，照隊上平常做的改。',
+      blocks: [{ id: `${id}-b1`, type: 'supp', title: suppTitle(items), fatigueRule: 'keep', items }],
+      recoveryHours: { endurance: `${hours} 小時`, speed: `${hours} 小時` }, structure: {},
+    });
+  });
+}
+let supp = null;
+const suppCache = () => (supp ||= suppWorkouts());
+
 let split = null;
 const splitCache = () => (split ||= splitJumpWorkouts());
 
 /** 補上清單裡沒有的內建課表；教練改過的版本（同 id）優先 */
 export function mergeBuiltinWorkouts(list = []) {
   const have = new Set(list.map((w) => w.id));
-  const missing = [...JUMP_WORKOUTS, ...eventWorkouts(), ...splitCache(), ...warmCache()].filter((w) => !have.has(w.id));
+  const missing = [...JUMP_WORKOUTS, ...eventWorkouts(), ...splitCache(), ...warmCache(), ...suppCache()].filter((w) => !have.has(w.id));
   return [...list, ...missing].map(plainWording);
 }

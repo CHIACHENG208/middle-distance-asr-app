@@ -14,7 +14,7 @@ import { todayTaipei } from '../../utils/taipeiDate';
 
 const EVENTS = ['100m', '200m', '400m', '800m', '1500m', '3000m', '100mH', '110mH', '400mH', '2000m障礙', '3000m競走', '4x100m接力', '4x400m接力', '4x100m混合接力', '4x400m混合接力', '跳高', '跳遠', '撐竿跳高', '三級跳遠', '鉛球', '鐵餅', '標槍', '鏈球', '全能運動'];
 const TABS = [{ id: 'board', label: '紀錄' }, { id: 'log', label: '登錄成績' }, { id: 'standards', label: '標準和提醒' }];
-const field = 'h-11 rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink';
+const field = 'h-11 min-w-0 rounded-xs border border-line bg-surface px-2 text-sm font-bold text-ink sm:px-3';
 
 /** 成績與紀錄：各項目最好成績、登錄成績、參賽標準 */
 export default function CompetitionResultsPage() {
@@ -40,7 +40,7 @@ export default function CompetitionResultsPage() {
     if (Object.values(form).some(Boolean)) next[sec.teamRecordKey] = { ...form, updatedDate: todayTaipei() };
     else delete next[sec.teamRecordKey];
     const ok = await updateAppConfig({ team_records: next }, { silent: true });
-    if (ok) showToast(`${sec.event} 隊上最高已更新`);
+    if (ok) showToast(`${sec.event} 隊史紀錄已更新`);
     return ok;
   };
 
@@ -51,13 +51,13 @@ export default function CompetitionResultsPage() {
 
       {tab === 'board' && (
         <>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
             {[['male', '國男'], ['female', '國女']].map(([id, text]) => (
-              <button key={id} type="button" aria-pressed={sex === id} onClick={() => setSex(id)} className={`h-11 rounded-xs border px-5 text-sm font-bold ${sex === id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{text}</button>
+              <button key={id} type="button" aria-pressed={sex === id} onClick={() => setSex(id)} className={`h-11 rounded-xs border px-3 text-sm font-bold sm:px-5 ${sex === id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{text}</button>
             ))}
             <select aria-label="年度" value={year} onChange={(e) => setYear(e.target.value)} className={field}>{years.map((y) => <option key={y} value={y}>{y} 年</option>)}<option value="all">歷年</option></select>
             <select aria-label="組別" value={group} onChange={(e) => setGroup(e.target.value)} className={field}><option value="all">全隊</option>{trainingGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
-            <span className="ml-auto text-sm text-muted">{board.recordedEvents} 項有成績，{board.qualifiedEntries} 人次達標</span>
+            <span className="ml-auto text-xs text-muted">{board.recordedEvents} 項有成績，{board.qualifiedEntries} 人次達標</span>
           </div>
           <RecordBoard key={`${sex}-${year}`} board={board} year={year} onEditTeam={setEditing} onLog={(event) => { setStart({ event }); setTab('log'); }} />
         </>

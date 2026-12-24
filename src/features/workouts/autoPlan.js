@@ -1,5 +1,6 @@
 /** 編輯課表時的自動建議：沒有手動改過的欄位用建議值，改過就以教練為準 */
 import { analyzeBlock, analyzeSession, isHardJumpItem } from '../../engine/core/sessionInsight';
+import { isSuppOnly } from './moves';
 
 /** restAuto 為 true 的跑步區塊，趟休與組休跟著強度、距離自動更新 */
 export function withAutoRest(block, context) {
@@ -21,7 +22,7 @@ export function withAutoRest(block, context) {
 }
 
 /** 沒有跑步內容時，分類看第一段是什麼，不能落到有氧分類 */
-export const SUPPORT_GOAL = { strength: 'strength_power', plyo: 'plyo_ankle', tech: 'jump_tech', circuit: 'circuit_core' };
+export const SUPPORT_GOAL = { strength: 'strength_power', plyo: 'plyo_ankle', tech: 'jump_tech', circuit: 'circuit_core', supp: 'circuit_core' };
 
 const AUTO_FIELDS = ['goal', 'fatigueRisk', 'expectedRpe', 'nextHardHours'];
 
@@ -36,7 +37,7 @@ export function resolveAutoPlan(blocks, context, manual) {
   const insight = analyzeSession(blocks, context);
   const fallback = {
     goal: (insight && !insight.primary && SUPPORT_GOAL[blocks[0]?.type]) || 'vo2max',
-    fatigueRisk: insight && !insight.primary && blocks.some((b) => b.type === 'tech' && (b.items || []).some(isHardJumpItem)) ? 'high_cns' : 'moderate',
+    fatigueRisk: insight && !insight.primary && blocks.some((b) => b.type === 'tech' && (b.items || []).some(isHardJumpItem)) ? 'high_cns' : isSuppOnly(blocks) ? 'low' : 'moderate',
     expectedRpe: null,
     nextHardHours: null,
   };

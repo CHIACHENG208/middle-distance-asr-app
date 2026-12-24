@@ -20,6 +20,8 @@ import {
 import { BLOCK_TYPES, summarizeWorkoutPlan } from '../workoutModel';
 import { jumpEventOf } from '../jumpSession';
 import { moveDose } from '../moves';
+import { equipText, sameEquip, suppDose } from '../supp';
+import { BAND_CHECK, LOOP_CHECK } from '../../../data/exerciseSafety';
 import { DOSE_UNIT } from '../strengthLoad';
 
 function readBlockChecks(storageKey) {
@@ -173,6 +175,7 @@ export default function V2BlockCardList({
   const single = v2.blocks.length === 1;
   const canTick = Boolean(checkStorageKey) && !single;
   const canTickMoves = Boolean(checkStorageKey);
+  const firstBand = v2.blocks.find((b) => b.type === 'supp' && (b.items || []).some((it) => it.name && it.equip));
 
   const toggleBlock = (blockId) => {
     const next = { ...checkedMap, [blockId]: !checkedMap[blockId] };
@@ -191,7 +194,7 @@ export default function V2BlockCardList({
       {v2.blocks.map((b, idx) => {
         const skipped = fatigued && b.fatigueRule === 'skip_on_red';
         const done = Boolean(checkedMap[b.id || idx]);
-        const typeLabel = jumpEventOf(b)?.label || BLOCK_TYPES.find((t) => t.id === b.type)?.label || b.type;
+        const typeLabel = b.type === 'supp' ? '補強' : jumpEventOf(b)?.label || BLOCK_TYPES.find((t) => t.id === b.type)?.label || b.type;
         const techHint = b.type === 'tech' ? resolveTechMarkHint(b, athlete) : '';
 
         return (
@@ -269,8 +272,9 @@ export default function V2BlockCardList({
                   ))}
                 </div>
               </div>
-            ) : b.type === 'moves' ? (
+            ) : b.type === 'moves' || b.type === 'supp' ? (
               <ul className="space-y-0.5">
+                {(b.items || []).some((it) => it.equip) && <li className="text-xs text-muted">{sameEquip(b.items) && <strong className="mr-1.5 text-ink">{sameEquip(b.items)}</strong>}{b === firstBand && (b.items.some((it) => it.equip === 'band') ? BAND_CHECK : LOOP_CHECK)}</li>}
                 {(b.items || []).filter((it) => it.name).map((it, i) => {
                   const key = `${b.id || idx}:${it.id || i}`;
                   const ticked = done || Boolean(checkedMap[key]);
@@ -278,8 +282,8 @@ export default function V2BlockCardList({
                     <li key={key}>
                       <button type="button" disabled={!canTickMoves} aria-pressed={canTickMoves ? ticked : undefined} onClick={() => toggleBlock(key)} className="flex min-h-11 w-full items-start gap-2 py-2 text-left">
                         {canTickMoves && (ticked ? <CheckSquare className="mt-0.5 h-5 w-5 shrink-0 text-turf" /> : <Square className="mt-0.5 h-5 w-5 shrink-0 text-muted" />)}
-                        <span className="min-w-0 flex-1"><strong className={ticked ? 'text-muted line-through' : 'text-ink'}>{it.name}</strong>{it.cue && <span className="block text-muted">{it.cue}</span>}</span>
-                        <span className="shrink-0 font-mono text-ink">{moveDose(it)}</span>
+                        <span className="min-w-0 flex-1"><strong className={ticked ? 'text-muted line-through' : 'text-ink'}>{it.name}</strong>{equipText(it) && !sameEquip(b.items) && <span className="ml-1.5 text-muted">{equipText(it)}</span>}{it.cue && <span className="block text-muted">{it.cue}</span>}</span>
+                        <span className="shrink-0 font-mono text-ink">{b.type === 'supp' ? suppDose(it, fatigued && b.fatigueRule === 'reduce') : moveDose(it)}</span>
                       </button>
                     </li>
                   );

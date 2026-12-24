@@ -11,6 +11,7 @@ import { summarizeWorkoutPlan } from './workoutModel';
 import { eventOfItem } from './approachVisual';
 import { barTextOf, takeoffsOf, techDoseText, techRestText } from './jumpSession';
 import { moveText } from './moves';
+import { equipText, suppDose } from './supp';
 import { DOSE_UNIT, fixedLoadText } from './strengthLoad';
 import { loadTargetFor } from '../../engine/core/runLoad';
 
@@ -160,6 +161,9 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false, tra
         const foot = footPatternText(resolveFootPattern(it.footPattern, athlete), { contacts: it.value, unit: it.unit });
         if (foot) lines.push(`  腳步：${foot}`);
       });
+    } else if (b.type === 'supp') {
+      const less = fatigued && b.fatigueRule === 'reduce';
+      (b.items || []).filter((it) => it.name).forEach((it) => lines.push(`• ${[`${it.name}：${suppDose(it, less)}`, equipText(it), it.cue].filter(Boolean).join('｜')}`));
     } else if (b.type === 'moves') {
       (b.items || []).filter((it) => it.name).forEach((it) => lines.push(`• ${moveText(it)}${it.cue ? `｜${it.cue}` : ''}`));
     } else if (b.type === 'tech') {

@@ -155,6 +155,13 @@ export default function CompactWorkoutTable({
     [rows, activeWorkoutId]
   );
 
+  // 新格式的課表，上面已經把每一段寫完；下面只留「換算成某位選手」時的 200m、400m 秒數，不再列一次同樣的動作
+  const pacedSegments = useMemo(() => {
+    const all = (activeRow?.rx.segments || []).map((seg, sIdx) => ({ seg, sIdx }));
+    if (activeRow?.workout.schemaVersion !== 2) return all;
+    return team ? [] : all.filter(({ seg }) => !seg.isNonPaceMode);
+  }, [activeRow, team]);
+
   const toggleExerciseCheck = (key) => {
     setCheckedExerciseKeys((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -240,7 +247,7 @@ export default function CompactWorkoutTable({
                 {colSet.has('time') && <th className="hidden md:table-cell py-2 px-3 w-28 text-right whitespace-nowrap">時間 / 負荷</th>}
                 {colSet.has('t200') && (
                   <th className="py-2 px-3 w-24 text-right whitespace-nowrap">
-                    {typeFilter === 'plyo_tech' ? '觸地 / PVL' : typeFilter === 'strength' || typeFilter === 'circuit' ? '組數 / 預估' : '200m'}
+                    {typeFilter === 'plyo_tech' ? '觸地 / PVL' : ['strength', 'circuit', 'supp'].includes(typeFilter) ? '組數 / 預估' : '200m'}
                   </th>
                 )}
                 {colSet.has('t400') && (
@@ -561,17 +568,17 @@ export default function CompactWorkoutTable({
                 </div>
               )}
 
-              <div className="space-y-3">
+              {pacedSegments.length > 0 && <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-line pb-1">
                   <span className="font-mono text-[0.6875rem] font-bold text-muted uppercase tracking-wider">
                     {team ? '分段內容' : '分段配速與執行清單'}
                   </span>
                   <span className="font-mono text-[0.6875rem] text-muted">
-                    {activeRow.rx.segments.length} 段
+                    {pacedSegments.length} 段
                   </span>
                 </div>
 
-                {activeRow.rx.segments.map((seg, sIdx) => {
+                {pacedSegments.map(({ seg, sIdx }) => {
                   const hasExercises = Array.isArray(seg.exercises) && seg.exercises.length > 0;
                   const doneCount = hasExercises
                     ? seg.exercises.filter((_, eIdx) =>
@@ -674,7 +681,7 @@ export default function CompactWorkoutTable({
                     </div>
                   );
                 })}
-              </div>
+              </div>}
 
               <div className="bg-surface border border-line rounded-xs divide-y divide-line text-xs">
                 <div className="px-3.5 py-2.5 flex items-center justify-between bg-subtle/40">
@@ -684,7 +691,7 @@ export default function CompactWorkoutTable({
                   </span>
                 </div>
 
-                <div className="p-3.5 space-y-2.5 leading-relaxed">
+                {(activeRow.workout.lactateRef || activeRow.workout.cues || activeRow.workout.mistakes) && <div className="p-3.5 space-y-2.5 leading-relaxed">
                   {activeRow.workout.lactateRef && (
                     <div className="text-muted">
                       <span className="font-bold text-ink">強度參考：</span>
@@ -703,7 +710,7 @@ export default function CompactWorkoutTable({
                       {activeRow.workout.mistakes}
                     </div>
                   )}
-                </div>
+                </div>}
               </div>
                 </>
               )}

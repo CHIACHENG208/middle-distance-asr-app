@@ -9,6 +9,7 @@ export const BLOCK_TYPES = [
   { id: 'run', label: '跑步／配速' },
   { id: 'strength', label: '重量訓練' },
   { id: 'circuit', label: '核心／循環' },
+  { id: 'supp', label: '彈力帶補強／推牆' },
   { id: 'plyo', label: '增強式／足踝' },
   { id: 'tech', label: '專項技術／欄架' },
   { id: 'moves', label: '熱身／活動動作' },
@@ -27,6 +28,7 @@ export const WORKOUT_TYPE_FILTERS = [
   { id: 'run', label: '跑步' },
   { id: 'strength', label: '重訓' },
   { id: 'circuit', label: '核心／循環' },
+  { id: 'supp', label: '彈力帶補強' },
   { id: 'plyo_tech', label: '跳躍／技術' },
   { id: 'highJump', label: '跳高' },
   { id: 'longJump', label: '跳遠' },
@@ -110,6 +112,7 @@ export function createEmptyBlock(type, { sprint = false } = {}) {
       items: [{ id: `ci-${id}`, name: '', sets: 3, repsText: '12', equip: '地墊' }],
     };
   }
+  if (type === 'supp') return { id, type: 'supp', title: '彈力帶補強', fatigueRule: 'keep', items: [] };
   if (type === 'plyo') {
     return {
       id,
@@ -239,7 +242,7 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
         }
       }
       estMinutes += Math.max(10, (b.items || []).length * 4);
-    } else if (b.type === 'moves') {
+    } else if (b.type === 'moves' || b.type === 'supp') {
       const sum = summarizeMoves(b.items);
       plannedKm += sum.meters / 1000;
       estMinutes += sum.minutes;

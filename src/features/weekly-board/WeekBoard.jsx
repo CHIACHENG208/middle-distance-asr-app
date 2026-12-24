@@ -7,7 +7,7 @@ import { labelOfStart, startOf } from '../../engine/core/periodization/planReade
 import { nameOfAll, titleOfItems } from '../../engine/core/periodization/suggestions';
 import { addDaysToDateKey } from '../../utils/taipeiDate';
 import { resolvePlanWorkout } from '../workouts/planBlocks';
-import { movesFromText } from '../workouts/moves';
+import { isSuppOnly, movesFromText } from '../workouts/moves';
 import { isLightWorkout, roleOfCategory, rolesOf, usageOf, workoutsForRole } from '../workouts/roles';
 import SessionEditor from './SessionEditor';
 
@@ -24,7 +24,9 @@ const PRESET = {
 function summaryOf(items, session, workoutMap) {
   const blocks = (session?.blocks || []).filter((b) => !['warmup', 'cooldown'].includes(b.category));
   const written = blocks.map((b) => resolvePlanWorkout(b, workoutMap)?.name || b.customTitle?.trim()).filter(Boolean);
-  if (items.length) return { title: titleOfItems(items), detail: nameOfAll(items) };
+  // 拉力帶、推牆這類補強不算一堂訓練，但教練要看得到有排
+  const extra = blocks.map((b) => resolvePlanWorkout(b, workoutMap)).filter((w) => isSuppOnly(w?.blocks)).map((w) => w.name);
+  if (items.length) return { title: titleOfItems(items), detail: [nameOfAll(items), ...extra].join('＋') };
   if (blocks.some((b) => b.category === 'main' && b.mode === 'workout' && !b.workoutId)) return { title: '還沒選主課', detail: '' };
   const only = (session?.blocks || []).map((b) => b.customTitle?.trim()).filter(Boolean).join('＋');
   // 主課還空著時直說，不拿熱身或收操當標題
@@ -45,6 +47,8 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
   const usage = useMemo(() => usageOf(weeklySheets), [weeklySheets]);
   const groupIds = useMemo(() => [...new Set(athletes.map((a) => a.groupId || 'distance'))], [athletes]);
   const [warmups, cooldowns] = useMemo(() => ['warmup', 'cooldown'].map((role) => workoutsForRole(workouts, role, { groupIds, usage }).filter((w) => isLightWorkout(rolesOf(w))).slice(0, 4)), [workouts, groupIds, usage]);
+  // 輔助訓練的快速按鈕：平常的補強，最常用的在前面
+  const supps = useMemo(() => workoutsForRole(workouts, 'aux', { groupIds, usage }).filter((w) => isSuppOnly(w.blocks)).slice(0, 6), [workouts, groupIds, usage]);
   // 加熱身：直接放這一組最常用的一份，再自己換
   const presetOf = (cat) => (cat === 'warmup' && warmups[0] ? { category: 'warmup', mode: 'workout', workoutId: warmups[0].id } : PRESET[cat]);
 
@@ -145,7 +149,7 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
                             setOpenKey(keyOf(m.slot));
                           }}
                           onOpenPicker={(blockIndex) => setPicker({ slot, blockIndex: typeof blockIndex === 'number' ? blockIndex : undefined, label: d.label, currentId: session?.blocks?.[blockIndex]?.workoutId, role: roleOfCategory(session?.blocks?.[blockIndex]?.category) })}
-                          warmups={warmups} cooldowns={cooldowns}
+                          warmups={warmups} cooldowns={cooldowns} supps={supps}
                           onSaveText={(blockIndex, blk) => {
                             const role = roleOfCategory(blk.category);
                             const ids = groupIds.length ? groupIds : ['distance'];

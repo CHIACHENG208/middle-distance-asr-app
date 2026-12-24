@@ -4,6 +4,7 @@ import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { libraryBlocksOf } from './libraryBlocks';
 import { parseStrengthLines } from './workoutTextParser';
 import { moveText } from './moves';
+import { suppLine, suppText } from './supp';
 import { fixedLoadText } from './strengthLoad';
 
 const LEGACY_MODE_MAP = {
@@ -250,6 +251,9 @@ export function compileV2WorkoutPayload(v2Workout) {
           .map((it) => `${it.name} ${it.sets}×${it.value}${it.unit} (WF ${it.wf})`),
       };
     }
+    if (b.type === 'supp') {
+      return { label: b.title || '彈力帶補強', mode: 'CIRCUIT', noPct: true, lowPct: 0.5, highPct: 0.6, unitType: 'reps', unitVal: 1, exercises: (b.items || []).filter((it) => it.name).map(suppText) };
+    }
     if (b.type === 'moves') {
       return { label: b.title || '活動動作', mode: 'TECH', noPct: true, lowPct: 0.5, highPct: 0.6, unitType: 'reps', unitVal: 1, exercises: (b.items || []).filter((it) => it.name).map((it) => `${moveText(it)}${it.cue ? `（${it.cue}）` : ''}`) };
     }
@@ -279,6 +283,7 @@ export function compileV2WorkoutPayload(v2Workout) {
           return runText(b);
         }
         if (b.type === 'moves') return (b.items || []).filter((it) => it.name).map(moveText).join('、') || b.title;
+        if (b.type === 'supp') return suppLine(b.items) || b.title;
         return `${b.title} (${(b.items || []).length}項)`;
       })
       .join(' ＋ ') || '自訂積木課表';

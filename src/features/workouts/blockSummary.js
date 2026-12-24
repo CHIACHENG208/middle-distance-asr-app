@@ -6,6 +6,7 @@ import { pctText } from './workoutFormatter';
 import { loadEffortText } from '../../engine/core/runLoad';
 import { barTextOf, techUnit } from './jumpSession';
 import { moveText } from './moves';
+import { suppLine, suppText } from './supp';
 import { DOSE_UNIT, fixedLoadText } from './strengthLoad';
 
 
@@ -23,6 +24,7 @@ export function runLine(b) {
 export function itemLine(b, it) {
   if (b.type === 'strength') return `${it.name} ${it.sets}×${it.pyramidText || `${it.repsValue}${DOSE_UNIT[it.measureMode] || ''}`}${fixedLoadText(it)}`;
   if (b.type === 'moves') return moveText(it);
+  if (b.type === 'supp') return suppText(it);
   if (b.type === 'circuit') return b.mode === 'timed' ? it.name : `${it.name} ${it.sets}×${it.repsText}`;
   if (b.type === 'plyo') return `${it.name} ${it.sets}×${it.value}${it.unit === 'm' ? 'm' : '下'}`;
   const extra = [/^\d/.test(it.approachSteps || '') && !it.name.includes('步') ? `${it.approachSteps} 步` : '', barTextOf(it)].filter(Boolean).join('，');
@@ -34,6 +36,7 @@ const named = (b) => (b.items || []).filter((it) => String(it.name || '').trim()
 export function blockLine(b) {
   const run = runLine(b);
   if (run) return run;
+  if (b.type === 'supp') return suppLine(b.items) || '還沒填動作';
   const items = named(b);
   const markerHead = b.markerSetup?.enabled ? computeMarkerGeometry(b.markerSetup).headline : '';
   const itemPart = items.map((it) => itemLine(b, it)).join('、');
@@ -47,6 +50,7 @@ export function autoNameOf(blocks = []) {
   const parts = blocks
     .map((b) => {
       if (b.type === 'run') return runText(b);
+      if (b.type === 'supp') return named(b).length ? b.title : '';
       const itemNames = named(b).slice(0, 2).map((it) => it.name).join('、');
       if (b.markerSetup?.enabled) {
         const head = computeMarkerGeometry(b.markerSetup).headline;

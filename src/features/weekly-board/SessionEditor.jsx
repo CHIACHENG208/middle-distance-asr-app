@@ -58,7 +58,7 @@ function MoveTab({ planner, index, onMove }) {
 }
 
 /** 點開一堂之後的操作，全部集中在這堂課下面 */
-export default function SessionEditor({ planner, index, slot, session, athletes, workouts, workoutMap, onPatchSession, onPatchBlocks, onRemove, onCreateBlank, onApply, onMove, onOpenPicker, onSaveWorkout, warmups = [], cooldowns = [], onSaveText }) {
+export default function SessionEditor({ planner, index, slot, session, athletes, workouts, workoutMap, onPatchSession, onPatchBlocks, onRemove, onCreateBlank, onApply, onMove, onOpenPicker, onSaveWorkout, warmups = [], cooldowns = [], supps = [], onSaveText }) {
   const hasItems = planner.board.contents[index]?.length > 0;
   const [tab, setTab] = useState('swap');
   const tabs = [['swap', hasItems ? '換一堂' : '選一堂'], ...(session ? [['edit', '改內容']] : []), ...(hasItems ? [['move', '移到別天']] : [])];
@@ -102,7 +102,7 @@ export default function SessionEditor({ planner, index, slot, session, athletes,
               onChange={(patch) => onPatchBlocks((bs) => bs.map((b, k) => (k === i ? { ...b, ...patch } : b)))}
               onRemove={() => onPatchBlocks((bs) => bs.filter((_, k) => k !== i))}
               onOpenPicker={() => onOpenPicker(i)}
-              quick={blk.category === 'warmup' ? warmups : blk.category === 'cooldown' ? cooldowns : []}
+              quick={{ warmup: warmups, cooldown: cooldowns, aux: supps }[blk.category] || []}
               onSaveText={() => onSaveText?.(i, blk)}
             />
           ))}

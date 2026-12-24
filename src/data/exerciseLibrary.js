@@ -1,4 +1,5 @@
 import { parseFootText } from '../engine/core/footPattern';
+import { SUPP_BORROW, SUPP_PATTERNS, SUPP_RAW, SUPP_SETS } from './suppExercises';
 
 /**
  * 動作庫：每個動作都是獨立的一項訓練，可以單獨使用，也可以自由組合。
@@ -15,6 +16,7 @@ export const EXERCISE_PATTERNS = [
   { id: 'push', label: '上肢推', type: 'strength' },
   { id: 'pull', label: '上肢拉', type: 'strength' },
   { id: 'core', label: '核心', type: 'circuit' },
+  ...SUPP_PATTERNS,
   { id: 'ankle', label: '足踝彈性', type: 'plyo' },
   { id: 'jump', label: '跳躍', type: 'plyo' },
   { id: 'drill', label: '跑姿與欄架', type: 'tech' },
@@ -158,10 +160,23 @@ const RAW = [
   W('wm-inchworm', '毛毛蟲爬', 1, 5, 'reps', '腿盡量伸直，手慢慢往前走'), W('wm-squat', '徒手深蹲', 2, 10, 'reps'), W('wm-bridge', '臀橋', 2, 10, 'reps', '頂端停 1 秒'),
   W('wm-askip', 'A Skip（熱身）', 2, 20, 'm', '腳踩在身體正下方'), W('wm-highknee', '高抬腿', 2, 20, 'm'), W('wm-buttkick', '後踢腿跑', 2, 20, 'm'), W('wm-straight', '直膝跑（熱身）', 2, 20, 'm'), W('wm-pogo', '腳踝彈跳', 2, 10, 'reps', '輕輕彈，膝蓋少彎'),
   W('wm-cool', '緩和跑', 1, 800, 'm', '越跑越慢', true), W('wm-ham', '腿後伸展', 1, 30, 'seconds', '左右都做'), W('wm-quad', '大腿前側伸展', 1, 30, 'seconds', '左右都做'), W('wm-calf', '小腿伸展', 1, 30, 'seconds', '左右都做'),
+
+  ...SUPP_RAW,
 ];
 
 export const EXERCISES = RAW.map((x) => ({ ...x, type: TYPE_OF[x.pattern] }));
 export const EXERCISE_MAP = new Map(EXERCISES.map((x) => [x.id, x]));
+
+// 別的分類已經有的動作（A Skip、踮腳半蹲推牆…），放進補強時換成補強的單位和器材
+const BORROWED = Object.entries(SUPP_BORROW).map(([id, over]) => {
+  const x = EXERCISE_MAP.get(id);
+  return { id, name: x.name, cue: x.cue || '', level: 1, ...over, equip: SUPP_PATTERNS.find((p) => p.id === over.pattern).equip, type: 'supp' };
+});
+const OFTEN = SUPP_SETS.flatMap((s) => s.picks);
+const often = (x) => (OFTEN.includes(x.id) ? OFTEN.indexOf(x.id) : OFTEN.length);
+/** 補強某一類的全部動作：最常做的排前面，教練自己加的在最後 */
+export const suppExercises = (pattern, custom = []) => [...allExercises(custom).filter((x) => x.type === 'supp' && !x.custom), ...BORROWED, ...allExercises(custom).filter((x) => x.type === 'supp' && x.custom)]
+  .filter((x) => !pattern || x.pattern === pattern).sort((a, b) => often(a) - often(b));
 
 /** 教練自己加的動作和內建動作用同一份清單 */
 export function allExercises(custom = []) {
@@ -175,6 +190,7 @@ const uid = (p) => `${p}-${Date.now().toString(36)}-${(seq += 1)}`;
 export function toItem(ex, over = {}) {
   const x = { ...ex, ...over };
   if (x.type === 'moves') return { id: uid('mv'), exerciseId: x.id, name: x.name, sets: x.sets, amount: x.reps, unit: x.unit, run: Boolean(x.run), cue: x.cue || '' };
+  if (x.type === 'supp') return { id: uid('sp'), exerciseId: x.id, name: x.name, sets: x.sets, amount: x.reps, unit: x.unit, run: false, cue: x.cue || '', equip: x.equip || '', band: '' };
   if (x.type === 'strength') {
     return {
       id: uid('ex'), exerciseId: x.id, name: x.name, sets: x.sets, measureMode: x.measure || 'reps', repsValue: x.reps,
@@ -188,8 +204,8 @@ export function toItem(ex, over = {}) {
     ...Object.fromEntries(['restSec', 'noJump', 'bar', 'footPattern'].filter((k) => x[k]).map((k) => [k, x[k]])) };
 }
 
-const TITLES = { strength: '肌力', circuit: '核心', plyo: '跳躍', tech: '專項技術', moves: '熱身動作' };
-const ORDER = ['moves', 'tech', 'plyo', 'strength', 'circuit'];
+const TITLES = { strength: '肌力', circuit: '核心', supp: '彈力帶補強', plyo: '跳躍', tech: '專項技術', moves: '熱身動作' };
+const ORDER = ['moves', 'tech', 'plyo', 'strength', 'circuit', 'supp'];
 const DISCIPLINE = { highjump: 'highJump', longjump: 'longJump', triplejump: 'tripleJump' };
 
 /** 把選好的動作組成積木；同類放一起，已有同類積木就接在後面 */
@@ -206,7 +222,7 @@ export function addExercises(blocks = [], picks = []) {
     const jump = picks.find((p) => DISCIPLINE[p.pattern]); // 跑姿和跳躍技術排在一起時，以跳躍項目為準
     next.push({
       id: uid('blk'), type, title: TITLES[type], items,
-      fatigueRule: type === 'plyo' ? 'skip_on_red' : type === 'circuit' || type === 'moves' ? 'keep' : 'reduce',
+      fatigueRule: type === 'plyo' ? 'skip_on_red' : ['circuit', 'moves', 'supp'].includes(type) ? 'keep' : 'reduce',
       ...(type === 'circuit' ? { mode: 'list', workSec: 30, stationRestSec: 15, rounds: 3, roundRestSec: 120 } : {}),
       ...(type === 'tech' ? { discipline: DISCIPLINE[jump?.pattern] || 'hurdle', autoInjectTechMarks: Boolean(jump) || picks.some((p) => p.id === 'three-step-hurdle') } : {}),
     });

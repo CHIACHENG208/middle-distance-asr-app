@@ -19,6 +19,7 @@ import CircuitBlockEditor from '../features/workouts/editors/CircuitBlockEditor'
 import PlyoBlockEditor from '../features/workouts/editors/PlyoBlockEditor';
 import TechBlockEditor from '../features/workouts/editors/TechBlockEditor';
 import MovesBlockEditor from '../features/workouts/editors/MovesBlockEditor';
+import SuppBlockEditor from '../features/workouts/editors/SuppBlockEditor';
 import { WORKOUT_ROLES, isLightWorkout, lightPlanOf, rolesOf } from '../features/workouts/roles';
 import SessionPlanFields from '../features/session-plan/SessionPlanFields';
 import { initialManual, resolveAutoPlan, withAutoRest } from '../features/workouts/autoPlan';
@@ -207,8 +208,9 @@ export default function WorkoutEditorModal({
   const chip = (on) => `min-h-10 rounded-xs border px-3 font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`;
   const sprintOnly = groupIds.every((g) => g === 'sprint' || g === 'jumps');
   // 開熱身或收操時，活動動作排第一個
-  const top = light ? ['moves'] : groupIds.every((g) => g === 'jumps') ? ['highJump', 'longJump', 'tripleJump'] : []; // 只給跳部時，跳高、跳遠排最前面
-  const blockTypes = [...ADD_CHOICES].sort((a, b) => Number(top.includes(b.id)) - Number(top.includes(a.id)));
+  const top = light ? ['moves', 'supp'] : groupIds.every((g) => g === 'jumps') ? ['highJump', 'longJump', 'tripleJump'] : []; // 只給跳部時，跳高、跳遠排最前面
+  const rank = (t) => (top.includes(t.id) ? top.indexOf(t.id) : top.length);
+  const blockTypes = [...ADD_CHOICES].sort((a, b) => rank(a) - rank(b));
   const typeLabel = (type) => BLOCK_TYPES.find((t) => t.id === type)?.label;
 
   const panels = {
@@ -223,7 +225,7 @@ export default function WorkoutEditorModal({
               </button>
             ))}
             <button type="button" onClick={() => { setSheet(null); setPickerOpen(true); }} className="flex min-h-12 w-full items-center gap-2 rounded-xs border border-track/40 bg-track-tint px-3 text-left font-bold text-track">
-              <Plus className="h-4 w-4" /><span>從動作庫挑<span className="block font-normal text-muted">肌力、負重、核心、跳躍、技術、熱身</span></span>
+              <Plus className="h-4 w-4" /><span>從動作庫挑<span className="block font-normal text-muted">肌力、核心、彈力帶、跳躍、技術、熱身</span></span>
             </button>
           </div>
           <div className="space-y-1.5">
@@ -359,6 +361,7 @@ export default function WorkoutEditorModal({
                         {b.type === 'plyo' && <PlyoBlockEditor block={b} onChange={set} />}
                         {b.type === 'tech' && <TechBlockEditor block={b} onChange={set} />}
                         {b.type === 'moves' && <MovesBlockEditor block={b} onChange={set} />}
+                        {b.type === 'supp' && <SuppBlockEditor block={b} onChange={set} />}
                       </div>
                     )}
                   </li>

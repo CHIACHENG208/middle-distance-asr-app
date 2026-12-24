@@ -1,5 +1,5 @@
 /** 一份課表可以用在一堂課的哪一段；和「分類」（練什麼）分開 */
-import { isMovesOnly } from './moves';
+import { isMovesOnly, isSuppOnly } from './moves';
 
 export const WORKOUT_ROLES = [
   { id: 'warmup', label: '熱身' },
@@ -14,6 +14,7 @@ export function rolesOf(workout) {
   const set = (workout?.roles || []).filter((r) => IDS.includes(r));
   if (set.length) return set;
   if (isMovesOnly(workout?.blocks)) return ['warmup'];
+  if (isSuppOnly(workout?.blocks)) return ['aux', 'warmup'];
   if (workout?.goal === 'mobility_control') return ['main', 'aux', 'warmup'];
   if (workout?.goal === 'recovery') return ['main', 'aux', 'cooldown'];
   const runs = (workout?.blocks || workout?.segments || []).some((b) => (b.type ? b.type === 'run' : !['RM', 'PLYO', 'CIRCUIT', 'TECH'].includes(b.mode)));

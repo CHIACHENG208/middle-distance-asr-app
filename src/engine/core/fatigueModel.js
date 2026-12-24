@@ -33,6 +33,7 @@ const LEVELS = {
   tech_speed:          [3, 3, 1, 1],
   tech:                [1, 1, 0, 0],
   circuit:             [0, 2, 2, 0],
+  supp:                [1, 1, 0, 0],
 };
 const EMPTY = [0, 0, 0, 0];
 

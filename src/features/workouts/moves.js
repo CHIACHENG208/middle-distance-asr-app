@@ -4,6 +4,7 @@ export const MOVE_UNITS = [
   { id: 'per_side', label: '下/邊' },
   { id: 'm', label: '公尺' },
   { id: 'seconds', label: '秒' },
+  { id: 'sec_side', label: '秒/邊' },
   { id: 'min', label: '分' },
 ];
 const UNIT = Object.fromEntries(MOVE_UNITS.map((u) => [u.id, u.label]));
@@ -14,6 +15,8 @@ let seq = 0;
 export const newMove = (over = {}) => ({ id: `mv-${Date.now().toString(36)}-${(seq += 1)}`, name: '', sets: 1, amount: 10, unit: 'reps', run: false, cue: '', ...over });
 
 export const isMovesOnly = (blocks = []) => blocks.length > 0 && blocks.every((b) => b.type === 'moves');
+/** 整份都是平常的補強（拉力帶、基本操、推牆） */
+export const isSuppOnly = (blocks = []) => blocks.length > 0 && blocks.every((b) => b.type === 'supp');
 
 /** 「2×20 公尺」「10 分」；沒寫量就不顯示 */
 export function moveDose(it) {
@@ -32,7 +35,7 @@ function moveSeconds(it) {
   const sets = Math.max(1, n(it.sets));
   const amount = n(it.amount);
   if (!amount) return 120; // 只寫名稱的動作，以兩分鐘估
-  const each = { m: it.run ? amount / JOG_MPS : amount / 1.2, min: amount * 60, seconds: amount, per_side: amount * 4, reps: amount * 2 }[it.unit] || 0;
+  const each = { m: it.run ? amount / JOG_MPS : amount / 1.2, min: amount * 60, seconds: amount, sec_side: amount * 2, per_side: amount * 4, reps: amount * 2 }[it.unit] || 0;
   return sets * each + (sets - 1) * 20 + 15;
 }
 export function summarizeMoves(items = []) {

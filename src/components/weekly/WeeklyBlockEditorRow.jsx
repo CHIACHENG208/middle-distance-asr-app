@@ -101,7 +101,7 @@ export default function WeeklyBlockEditorRow({
 
       {quick.length > 0 && !isContent && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-muted">{blk.category === 'warmup' ? '熱身課表：' : '收操課表：'}</span>
+          <span className="text-muted">{{ warmup: '熱身課表：', cooldown: '收操課表：' }[blk.category] || '補強：'}</span>
           {quick.map((w) => {
             const on = blk.mode === 'workout' && blk.workoutId === w.id;
             return <button key={w.id} type="button" aria-pressed={on} onClick={() => { setComposing(false); onChange({ mode: 'workout', workoutId: w.id, content: null, insight: null, plan: null }); }} className={`min-h-10 rounded-xs border px-2.5 font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-track'}`}>{w.name}</button>;
