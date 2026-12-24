@@ -38,7 +38,7 @@ export default function BottomTabBar() {
             }`}
           >
             <Icon className="h-6 w-6" strokeWidth={isActive ? 2.4 : 1.8} />
-            <span className="glass-label">{section.title}</span>
+            <span className="glass-label nav-label">{section.title}</span>
             {badge !== null && (
               <span className="absolute right-[calc(50%-1.4rem)] top-1 min-w-[1.125rem] rounded-full bg-track px-1 text-center text-[0.625rem] font-bold leading-[1.125rem] text-white">
                 {badge}

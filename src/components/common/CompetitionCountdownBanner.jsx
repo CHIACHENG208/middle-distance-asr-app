@@ -38,15 +38,15 @@ export default function CompetitionCountdownBanner({ competitions = [], compact 
 
   return (
     <div
-      className={`no-print flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 text-xs text-ink num-precision sm:px-4 ${compact ? 'py-1.5' : 'py-2'}`}
+      className={`no-print flex items-center justify-between gap-2 border-b border-line bg-surface px-3 text-xs text-ink num-precision sm:px-4 ${compact ? 'py-1.5' : 'py-2'}`}
     >
-      <div className="flex items-center gap-2 font-bold">
+      <div className="flex min-w-0 items-center gap-2 font-bold">
         <Flag className="w-3.5 h-3.5 shrink-0 text-track" />
         <span>
-          {nextMeet.name}<span className="ml-2 font-normal text-muted">{`${Number(nextMeet.date.slice(5, 7))}/${Number(nextMeet.date.slice(8, 10))}`}{nextMeet.location ? `　${nextMeet.location}` : ''}</span>
+          {nextMeet.name}<span className="ml-2 font-normal text-muted">{`${Number(nextMeet.date.slice(5, 7))}/${Number(nextMeet.date.slice(8, 10))}`}{nextMeet.location && <span className="ml-2 inline-block">{nextMeet.location}</span>}</span>
         </span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <span
           className={`rounded-xs px-2 py-0.5 font-bold tabular-nums ${
             isRaceDay

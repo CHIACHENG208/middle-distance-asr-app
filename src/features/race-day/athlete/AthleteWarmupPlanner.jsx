@@ -197,7 +197,7 @@ export default function AthleteWarmupPlanner({
         </div>
 
         {warmups.map((w, idx) => (
-          <div key={w.id || idx} className="flex items-center gap-1.5">
+          <div key={w.id || idx} className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
             <input
               type="checkbox"
               checked={Boolean(w.done)}
@@ -215,7 +215,7 @@ export default function AthleteWarmupPlanner({
                 next[idx] = { ...w, time: e.target.value };
                 setWarmups(next);
               }}
-              className="w-24 h-11 rounded border border-line bg-paper px-1.5 font-mono text-ink"
+              className="h-11 w-[7.5rem] flex-1 sm:w-28 sm:flex-none rounded border border-line bg-paper px-1.5 font-mono text-ink"
             />
             <input
               type="text"
@@ -226,12 +226,12 @@ export default function AthleteWarmupPlanner({
                 setWarmups(next);
               }}
               placeholder="熱身內容（例：慢跑 10 分）"
-              className={`flex-1 h-11 rounded border border-line bg-paper px-2 text-ink ${w.done ? 'line-through opacity-60' : ''}`}
+              className={`order-last h-11 min-w-0 flex-[1_0_100%] rounded sm:order-none sm:flex-1 border border-line bg-paper px-2 text-ink ${w.done ? 'line-through opacity-60' : ''}`}
             />
             <button
               type="button"
               onClick={() => setWarmups(warmups.filter((_, i) => i !== idx))}
-              className="p-1 text-muted hover:text-track"
+              className="flex h-11 w-11 shrink-0 items-center justify-center text-muted hover:text-track"
               aria-label="刪除步驟"
             >
               <Trash2 className="h-3.5 w-3.5" />

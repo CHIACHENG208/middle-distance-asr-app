@@ -26,7 +26,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
         </button>
       )}
 
-      <div data-guide="length" className="grid grid-cols-2 gap-4">
+      <div data-guide="length" className="grid grid-cols-[2fr_3fr] items-end gap-3 sm:grid-cols-2 sm:gap-4">
         <GovAccessibleField id="chk-dur" label={t('athlete.checkin.durationLabel')}>
           <NumberInput
             id="chk-dur"

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MoreHorizontal } from 'lucide-react';
+import useMenuFit from './useMenuFit';
 
 /**
  * 「⋯」選單：偶爾才用的動作收在這裡，不佔頁首最顯眼的位置。
@@ -8,6 +9,7 @@ import { MoreHorizontal } from 'lucide-react';
 export default function MoreMenu({ items = [], label = '更多動作', up = false }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const menu = useMenuFit(open, { up });
 
   useEffect(() => {
     if (!open) return undefined;
@@ -39,8 +41,10 @@ export default function MoreMenu({ items = [], label = '更多動作', up = fals
       </button>
       {open && (
         <div
+          ref={menu.ref}
+          style={menu.style}
           role="menu"
-          className={`absolute right-0 z-30 w-60 ${up ? 'bottom-full mb-1' : 'mt-1'} overflow-hidden rounded-xs border border-line bg-surface shadow-lg`}
+          className={`absolute right-0 z-30 w-60 max-w-[calc(100vw-1rem)] ${up ? 'bottom-full mb-1' : 'mt-1'} overflow-hidden rounded-xs border border-line bg-surface shadow-lg`}
         >
           {items.map((item) => {
             const Icon = item.icon;

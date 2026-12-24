@@ -81,7 +81,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                 <button
                   type="button"
                   onClick={() => setTarget1Rm(String(est.wathen))}
-                  className="h-8 rounded-xs bg-ink px-3 font-bold text-white hover:bg-ink/90"
+                  className="min-h-9 shrink-0 whitespace-nowrap rounded-xs bg-ink px-3 font-bold text-white hover:bg-ink/90"
                 >
                   帶入配重表 ↓
                 </button>

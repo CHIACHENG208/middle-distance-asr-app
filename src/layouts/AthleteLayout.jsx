@@ -127,12 +127,12 @@ export default function AthleteLayout() {
             } pb-2.5 flex items-center justify-between gap-2`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xs bg-track flex items-center justify-center shrink-0">
+              <div className="hidden w-8 h-8 rounded-xs bg-track sm:flex items-center justify-center shrink-0">
                 <Gauge className="w-4 h-4 text-white" />
               </div>
               <div className="min-w-0">
-                <div className="truncate text-base font-black leading-tight">{currentAthlete?.name || siteTitle}</div>
-                <div className="mt-0.5 truncate text-xs text-muted">{[currentGroup?.short_name, currentAthlete?.mainEvent].filter(Boolean).join('　')}</div>
+                <div className="keep-line truncate text-base font-black leading-tight">{currentAthlete?.name || siteTitle}</div>
+                <div className="mt-0.5 truncate text-xs leading-tight text-muted">{[currentGroup?.short_name, currentAthlete?.mainEvent].filter(Boolean).join(' ')}</div>
               </div>
             </div>
 
@@ -155,7 +155,7 @@ export default function AthleteLayout() {
                 title="切換身分 / 登出"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span className="max-[400px]:sr-only">{t('athlete.layout.switchUser')}</span>
+                <span className="max-sm:sr-only">{t('athlete.layout.switchUser')}</span>
               </button>
               </span>
             </div>
@@ -189,7 +189,7 @@ export default function AthleteLayout() {
                         className="w-5 h-5 shrink-0"
                         strokeWidth={isActive ? 2.4 : 1.8}
                       />
-                      <span className="max-w-full truncate leading-none tracking-tight">
+                      <span className="nav-label keep-line max-w-full truncate leading-none tracking-tight">
                         {tab.label}
                       </span>
                     </>

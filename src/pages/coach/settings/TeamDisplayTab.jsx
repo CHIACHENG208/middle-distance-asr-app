@@ -49,9 +49,9 @@ export default function TeamDisplayTab() {
       <section data-guide="track" className="field-sheet grid gap-5 p-5 md:grid-cols-2">
         <div>
           <h2 className="mb-2 text-sm font-bold text-ink">操場一圈</h2>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:flex">
             {TRACK_LENGTHS.map((m) => (
-              <button key={m} type="button" aria-pressed={trackM === m} onClick={() => trackM !== m && updateAppConfig({ track_length_m: m })} className={`h-11 rounded-xs border px-5 text-sm font-bold ${trackM === m ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{m}m</button>
+              <button key={m} type="button" aria-pressed={trackM === m} onClick={() => trackM !== m && updateAppConfig({ track_length_m: m })} className={`h-11 rounded-xs border px-2 text-sm sm:px-5 font-bold ${trackM === m ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{m}m</button>
             ))}
           </div>
           <p className="mt-2 text-xs text-muted">課表上每圈要跑幾秒，照這個算。</p>

@@ -142,7 +142,7 @@ export default function CoachRaceRosterPage() {
         <>
           {canEdit && (
             <details data-guide="info" className="field-sheet px-4 py-3 text-sm" open={infoOpen} onToggle={(e) => setInfoOpen(e.currentTarget.open)}>
-              <summary className="flex min-h-8 cursor-pointer items-center font-bold text-ink">比賽資料<span className="ml-2 text-xs font-medium text-muted">{meet.start_date}{meet.end_date && meet.end_date !== meet.start_date ? ` 到 ${meet.end_date}` : ''}{(meet.notices || []).length ? `，提醒 ${meet.notices.length} 則` : ''}</span></summary>
+              <summary className="flex min-h-8 cursor-pointer items-center font-bold text-ink"><span className="shrink-0">比賽資料</span><span className="ml-2 text-xs font-medium text-muted">{meet.start_date}{meet.end_date && meet.end_date !== meet.start_date ? ` 到 ${meet.end_date}` : ''}{(meet.notices || []).length ? `，提醒 ${meet.notices.length} 則` : ''}</span></summary>
               <div className="flex flex-wrap items-end gap-3 pt-3">
                 <label className="min-w-[12rem] flex-1 space-y-1"><span className="block text-xs font-bold text-muted">名稱</span><input value={meet.name} onChange={(e) => update({ ...meet, name: e.target.value })} className={`${field} w-full`} /></label>
                 <label className="space-y-1"><span className="block text-xs font-bold text-muted">第一天</span><input type="date" value={meet.start_date || ''} onChange={(e) => e.target.value && update({ ...meet, start_date: e.target.value, end_date: (meet.end_date || '') < e.target.value ? e.target.value : meet.end_date })} className={field} /></label>

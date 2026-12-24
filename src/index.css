@@ -570,17 +570,18 @@ html[data-font-preset='instant'] {
 }
 
 /* ==================== 字級（整體文字大小）：src/theme/fontScale.js ==================== */
-html[data-font-scale='sm'] {
-  font-size: 93.75%;
+/* 實際字級＝螢幕寬度係數（--fit）× 自己選的大小（--fs）。
+ * 390px 寬的手機是 100%，窄的縮一點、寬的放一點；平板、電腦、手機橫放維持 100%。 */
+html {
+  --fit: 100%;
+  --fs: 1;
+  font-size: calc(var(--fit) * var(--fs));
 }
-html[data-font-scale='md'] {
-  font-size: 100%;
-}
-html[data-font-scale='lg'] {
-  font-size: 112.5%;
-}
-html[data-font-scale='xl'] {
-  font-size: 125%;
+html[data-font-scale='sm'] { --fs: 0.9375; }
+html[data-font-scale='lg'] { --fs: 1.125; }
+html[data-font-scale='xl'] { --fs: 1.25; }
+@media (max-width: 639.98px) {
+  html { --fit: clamp(90.625%, 4.1026vw, 109.375%); }
 }
 
 @layer base {
@@ -603,6 +604,16 @@ html[data-font-scale='xl'] {
   select {
     min-width: 0;
     max-width: 100%;
+  }
+
+  /* 手機：格子裡的內容不能把格子撐得比螢幕寬 */
+  @media (max-width: 639.98px) {
+    .grid > *,
+    input,
+    textarea,
+    fieldset {
+      min-width: 0;
+    }
   }
 
   /* GOV.UK 啟發：高對比鍵盤焦點框（場邊操作與無障礙清晰辨識） */
@@ -927,3 +938,36 @@ details.field-sheet > summary::after {
   transform: rotate(45deg);
 }
 details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rotate(-135deg); }
+
+/* 全螢幕視窗放在 space-y-* 裡時會被推下去一截，上面露出一條沒遮到 */
+.fixed.inset-0 { margin: 0 !important; }
+
+/* ==================== 手機：字不切掉 ====================
+ * 電腦上一行放不下就用「…」，手機改成換行。真的只能一行的地方加 keep-line。 */
+@media (max-width: 639.98px) {
+  .truncate:not(.keep-line) {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* 最小的字在窄手機上不低於 11px */
+  .text-\[0\.625rem\],
+  .text-\[0\.6875rem\],
+  .text-\[0\.5625rem\]:not(text) {
+    font-size: max(0.6875rem, 11px);
+  }
+  /* 分頁列的字跟著螢幕寬走，六格都放得下 */
+  .nav-label { font-size: min(0.6875rem, 3.1vw); }
+  body { overflow-wrap: break-word; }
+  /* 表格可以左右滑時，右邊留一道陰影，滑到底就消失 */
+  .overflow-x-auto:not(.liquid-glass) {
+    background-image:
+      linear-gradient(to left, rgb(var(--bg-surface)) 40%, transparent),
+      linear-gradient(to left, rgb(var(--fg-ink) / 0.22), transparent);
+    background-position: right center;
+    background-repeat: no-repeat;
+    background-size: 2rem 100%, 0.75rem 100%;
+    background-attachment: local, scroll;
+  }
+}

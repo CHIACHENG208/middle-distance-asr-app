@@ -1,3 +1,4 @@
+import useMenuFit from './useMenuFit';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Moon, Palette, Sun } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
@@ -9,6 +10,7 @@ import { THEME_OPTIONS, THEME_PALETTES } from '../../theme/themePalettes';
 export default function ThemePicker({ placement = 'down', align = 'right', className = '', light = false }) {
   const { themeId, setThemeId } = useApp();
   const [open, setOpen] = useState(false);
+  const menu = useMenuFit(open, { up: placement === 'up' });
   const wrapRef = useRef(null);
 
   useEffect(() => {
@@ -50,6 +52,8 @@ export default function ThemePicker({ placement = 'down', align = 'right', class
 
       {open && (
         <div
+          ref={menu.ref}
+          style={menu.style}
           role="menu"
           aria-label="選擇配色主題"
           className={`absolute ${posCls} z-[85] max-h-[76vh] w-72 overflow-y-auto rounded-xs border border-line bg-surface p-2 text-xs text-ink shadow-xl`}

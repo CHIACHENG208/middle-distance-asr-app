@@ -95,9 +95,9 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
                   <span className="block font-bold text-ink">{zh}</span>
                   <span className="block truncate text-xs text-muted">{metric.code}</span>
                 </span>
-                <span className="shrink-0 text-right">
+                <span className="max-w-[45%] text-right sm:max-w-none sm:shrink-0">
                   <span className={`block text-sm font-bold tabular-nums ${TONE[live.status] || 'text-ink'}`}>{live.value}</span>
-                  {live.sub && <span className="block max-w-[11rem] truncate text-xs text-muted">{live.sub}</span>}
+                  {live.sub && <span className="block truncate text-xs sm:max-w-[11rem] text-muted">{live.sub}</span>}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180" />
               </summary>

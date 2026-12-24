@@ -27,8 +27,8 @@ const MODES = [['ok', ['可以練，', '沒有痛']], ['tired', ['有點累']], 
 /** 一題一列：左邊問題，右邊 1–5。5 代表什麼寫在題目下面，才知道自己按的是哪一頭 */
 function Scale({ item, value, onPick }) {
   return (
-    <div className="flex items-center justify-between gap-2">
-      <span className="min-w-0"><span className="block font-bold text-ink">{item.label}</span><span className="block text-xs leading-tight text-muted">5 {item.highLabel}</span></span>
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      <span className="min-w-[6rem] flex-1"><span className="block font-bold text-ink">{item.label}</span><span className="block text-xs leading-tight text-muted">5 {item.highLabel}</span></span>
       <div role="radiogroup" aria-label={item.label} className="flex shrink-0 gap-1">
         {HOOPER_CHOICES.map((n) => <button key={n} type="button" role="radio" aria-checked={value === n} onClick={() => onPick(n)} className={choice(value === n, 'h-11 w-10 tabular-nums')}>{n}</button>)}
       </div>
@@ -44,8 +44,8 @@ function PainQuestions({ form, set }) {
       <div className="grid grid-cols-2 gap-1.5">
         {QUICK_SITES.map((s) => <button key={s.code} type="button" aria-pressed={form.siteCode === s.code} onClick={() => set({ siteCode: s.code })} className={choice(form.siteCode === s.code, 'px-3 text-left')}>{s.label}</button>)}
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-bold text-ink">多痛？10 最痛</span>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <span className="shrink-0 font-bold text-ink">多痛？10 最痛</span>
         <div className="flex gap-1">
           {[2, 3, 4, 5, 7].map((n) => <button key={n} type="button" aria-pressed={form.painNrs === n} onClick={() => set({ painNrs: n })} className={choice(form.painNrs === n, 'h-11 w-10 tabular-nums')}>{n}</button>)}
         </div>

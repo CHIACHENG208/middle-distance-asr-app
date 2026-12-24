@@ -22,7 +22,7 @@ export default function SectionTabs() {
   // iOS 分段控制：液態玻璃膠囊裡一顆鏡片滑塊
   return (
     <nav aria-label={`${active.title}的頁面`} className="no-print shrink-0 bg-paper px-3 pt-3 sm:px-4 lg:px-5">
-      <div ref={containerRef} data-guide="pages" className="liquid-glass glass-bar relative no-scrollbar flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 sm:inline-flex">
+      <div ref={containerRef} data-guide="pages" className="liquid-glass glass-bar relative no-scrollbar flex max-w-full gap-0.5 rounded-full sm:overflow-x-auto p-1 sm:inline-flex">
         {lens}
         {active.items.map((item) => {
           const to = active.keepsWho && who && item.id !== 'testing' ? `${item.to}?who=${encodeURIComponent(who)}` : item.to;
@@ -32,7 +32,7 @@ export default function SectionTabs() {
               to={to}
               data-lens-item
               className={({ isActive }) =>
-                `glass-item relative z-10 flex min-h-8 flex-1 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[0.8125rem] transition sm:flex-none ${
+                `glass-item relative z-10 flex min-h-9 min-w-0 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-full px-1 text-[0.8125rem] sm:px-3.5 transition sm:flex-none ${
                   isActive ? 'font-semibold text-ink' : 'font-medium text-ink/70 hover:text-ink'
                 }`
               }

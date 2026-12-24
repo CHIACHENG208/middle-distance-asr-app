@@ -1,3 +1,4 @@
+import useMenuFit from './useMenuFit';
 import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { FONT_SCALES, fontScaleLabel } from '../../theme/fontScale';
@@ -11,6 +12,7 @@ import { useFontScale } from '../../theme/useFontScale';
 export default function FontScalePicker({ side, fontScaleConfig, placement = 'down', align = 'right', className = '', light = false }) {
   const { effective, personal, defaultScale, choose } = useFontScale(side, fontScaleConfig);
   const [open, setOpen] = useState(false);
+  const menu = useMenuFit(open, { up: placement === 'up' });
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -55,6 +57,8 @@ export default function FontScalePicker({ side, fontScaleConfig, placement = 'do
       </button>
       {open && (
         <div
+          ref={menu.ref}
+          style={menu.style}
           role="menu"
           className={`absolute z-50 ${align === 'left' ? 'left-0' : 'right-0'} w-48 rounded-xs border border-line bg-surface text-ink shadow-lg p-1 ${
             placement === 'up' ? 'bottom-full mb-1' : 'top-full mt-1'

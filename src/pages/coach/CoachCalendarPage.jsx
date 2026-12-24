@@ -444,30 +444,30 @@ export default function CoachCalendarPage() {
           {/* 左側：月曆矩陣 */}
           <section data-guide="month" className="field-sheet overflow-hidden xl:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2.5">
-              <div className="flex items-center gap-2">
+              <div className="flex w-full items-center justify-between gap-1 sm:w-auto sm:gap-2">
                 <button
                   type="button"
                   onClick={() => handleShiftMonth(-1)}
                   aria-label="上個月"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5"
+                  className="inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5 sm:w-11"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <h2 className="min-w-[8.5rem] text-center text-base font-bold tabular-nums text-ink">
+                <h2 className="whitespace-nowrap text-center sm:min-w-[8.5rem] text-base font-bold tabular-nums text-ink">
                   {year} 年 {month} 月
                 </h2>
                 <button
                   type="button"
                   onClick={() => handleShiftMonth(1)}
                   aria-label="下個月"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5"
+                  className="inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5 sm:w-11"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={handleJumpToday}
-                  className="h-11 px-3 text-sm font-bold text-track"
+                  className="h-11 shrink-0 whitespace-nowrap px-1 text-sm font-bold text-track sm:px-3"
                 >
                   今天
                 </button>

@@ -1,10 +1,10 @@
 import useGlassLens from './useGlassLens';
 
-/** 液態玻璃分段切換鈕。items：[{ id, label, sub }]。選項太多時可以左右滑 */
+/** 液態玻璃分段切換鈕。items：[{ id, label, sub }]。選項太多時手機換行、電腦左右滑 */
 export default function GlassTabs({ items, value, onChange, label, className = '', guide = undefined }) {
   const { containerRef, lens } = useGlassLens(items.findIndex((x) => x.id === value));
   return (
-    <div ref={containerRef} data-guide={guide} data-guide-tabs={guide ? '' : undefined} role="tablist" aria-label={label} className={`liquid-glass glass-bar no-print relative no-scrollbar inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 ${className}`}>
+    <div ref={containerRef} data-guide={guide} data-guide-tabs={guide ? '' : undefined} role="tablist" aria-label={label} className={`liquid-glass glass-bar no-print relative no-scrollbar inline-flex max-w-full flex-wrap gap-0.5 rounded-[1.5rem] p-1 sm:flex-nowrap sm:overflow-x-auto sm:rounded-full ${className}`}>
       {lens}
       {items.map((x) => (
         <button
@@ -15,7 +15,7 @@ export default function GlassTabs({ items, value, onChange, label, className = '
           aria-selected={x.id === value}
           data-lens-item
           onClick={() => onChange(x.id)}
-          className={`glass-item relative z-10 flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[0.8125rem] ${x.id === value ? 'font-bold text-ink' : 'font-medium text-ink/70 hover:text-ink'}`}
+          className={`glass-item relative z-10 flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[0.8125rem] sm:px-4 ${x.id === value ? 'font-bold text-ink' : 'font-medium text-ink/70 hover:text-ink'}`}
         >
           {x.label}
           {x.sub && <span className="text-xs font-medium text-muted">{x.sub}</span>}

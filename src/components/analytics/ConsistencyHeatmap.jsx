@@ -177,8 +177,8 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
           <div className="flex-1 grid grid-cols-12 gap-1">
             {heatmapData.weeks.map((wk, wIdx) => (
               <div key={wk.weekIndex} className="flex flex-col gap-1">
-                <div className="h-4 font-mono text-[0.5625rem] font-semibold text-muted text-center truncate tabular-nums">
-                  {wIdx % 2 === 0 || wIdx === 11 ? wk.headerLabel : ''}
+                <div className="flex h-4 justify-center whitespace-nowrap font-mono text-[0.5625rem] font-semibold text-muted tabular-nums">
+                  {wIdx % 3 === 2 ? wk.headerLabel : ''}
                 </div>
                 {wk.days.map((cell) => {
                   const isPicked = (selectedHeatmapDate || heatmapData.latestStr) === cell.date;

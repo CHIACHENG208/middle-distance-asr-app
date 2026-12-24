@@ -300,7 +300,7 @@ export default function CompactWorkoutTable({
                     {colSet.has('code') && (
                       <td className={`${cellPad} whitespace-nowrap`}>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[0.6875rem] font-bold text-muted w-8">
+                          <span className="font-mono text-[0.6875rem] font-bold text-muted min-w-[2rem]">
                             #{laneCode}
                           </span>
                           <span

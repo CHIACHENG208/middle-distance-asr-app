@@ -2,7 +2,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Edit3, FileCheck2, KeyRound, Refr
 import MoreMenu from '../../components/common/MoreMenu';
 import { useApp } from '../../contexts/AppContext';
 
-const round = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5';
+const round = 'flex h-11 w-9 sm:w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5';
 
 /** 個人頁最上面唯一的一列：回全隊、是誰、換人、少用的動作。往下捲也看得到 */
 export default function FocusBar({ athlete, athletes, groups, backLabel = '回全隊', onBack, onSwitch }) {
@@ -14,12 +14,12 @@ export default function FocusBar({ athlete, athletes, groups, backLabel = '回�
   return (
     <div data-guide="focus" data-guide-bar="top" className="no-print sticky top-0 z-30 flex items-center gap-2">
       <div className="liquid-glass relative flex min-w-0 flex-1 items-center gap-1 rounded-full p-1">
-        <button type="button" onClick={onBack} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold text-ink hover:bg-ink/5"><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">{backLabel}</span></button>
+        <button type="button" onClick={onBack} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm sm:px-3.5 font-bold text-ink hover:bg-ink/5"><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">{backLabel}</span></button>
         <button type="button" aria-label="上一位選手" onClick={() => step(-1)} className={`${round} ml-auto`}><ChevronLeft className="h-5 w-5" /></button>
-        <select aria-label="換選手" value={athlete.id} onChange={(e) => onSwitch(e.target.value)} className="h-11 min-w-0 max-w-[15rem] flex-1 rounded-full bg-transparent px-2 text-center text-base font-bold text-ink outline-none">
+        <select aria-label="換選手" value={athlete.id} onChange={(e) => onSwitch(e.target.value)} className="h-11 min-w-0 max-w-[15rem] flex-1 rounded-full bg-transparent px-0 text-center sm:px-2 text-base font-bold text-ink outline-none">
           {groups.map((g) => {
             const own = athletes.filter((a) => (a.groupId || 'distance') === g.id);
-            return own.length ? <optgroup key={g.id} label={g.name}>{own.map((a) => <option key={a.id} value={a.id}>{a.name}　{a.mainEvent}</option>)}</optgroup> : null;
+            return own.length ? <optgroup key={g.id} label={g.name}>{own.map((a) => <option key={a.id} value={a.id}>{a.name} {a.mainEvent}</option>)}</optgroup> : null;
           })}
         </select>
         <button type="button" aria-label="下一位選手" onClick={() => step(1)} className={`${round} mr-auto`}><ChevronRight className="h-5 w-5" /></button>

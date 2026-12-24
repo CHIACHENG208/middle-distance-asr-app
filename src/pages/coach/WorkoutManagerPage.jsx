@@ -159,7 +159,7 @@ export default function WorkoutManagerPage() {
               <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
               <input type="text" aria-label="搜尋課表" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="課表名稱或編號" className="h-10 w-full rounded-xs border border-line bg-surface pl-8 pr-2.5 text-ink" />
             </div>
-            <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-xs border border-line bg-surface p-0.5">
+            <div className="no-scrollbar flex max-w-full flex-wrap rounded-xs sm:flex-nowrap sm:overflow-x-auto border border-line bg-surface p-0.5">
               {WORKOUT_TYPE_FILTERS.map((tf) => (
                 <button key={tf.id} type="button" aria-pressed={typeFilter === tf.id} onClick={() => setTypeFilter(tf.id)} className={`min-h-9 shrink-0 rounded-xs px-2.5 font-bold ${typeFilter === tf.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{tf.label}</button>
               ))}
