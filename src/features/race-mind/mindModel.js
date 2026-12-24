@@ -4,8 +4,33 @@ import { addDaysToDateKey } from '../../utils/taipeiDate';
 import { gainText } from '../athlete-progress/progressModel';
 import { bestMarks, resultRows } from '../athlete-records/recordsModel';
 
-export const EMPTY_MIND = { focus: '', cue: '', steps: [], wins: [] };
+export const EMPTY_MIND = { focus: '', cue: '', steps: [], plans: [], wins: [] };
 export const MAX_STEPS = 5;
+export const MAX_PLANS = 2;
+/** 比賽常遇到的狀況，選一個再改成自己的做法 */
+const PLAN_CHOICES = {
+  highJump: [
+    { when: '第一次沒跳過', then: '走回去，想一次助跑節奏再跳' },
+    { when: '助跑跑到一半步子亂了', then: '停下來，走回去重新開始' },
+    { when: '等很久才輪到', then: '穿著外套，快輪到再動一次' },
+  ],
+  jumps: [
+    { when: '第一跳踩線犯規', then: '起跑點往後移，助跑照平常跑' },
+    { when: '助跑跑到一半步子亂了', then: '停下來，走回去重新開始' },
+    { when: '風忽然變大', then: '等風小一點再起跑' },
+  ],
+  sprint: [
+    { when: '有人偷跑要重來', then: '走回去吐一口氣，想前 30m' },
+    { when: '起跑比別人慢', then: '繼續推地，跑自己的' },
+    { when: '比賽往後延', then: '穿回外套，上場前再動一次' },
+  ],
+  distance: [
+    { when: '被夾在人群裡', then: '先不急，等直道再出去' },
+    { when: '第一圈跑太快', then: '放鬆肩膀，回到自己的速度' },
+    { when: '比賽往後延', then: '穿回外套，上場前再動一次' },
+  ],
+};
+export const planChoicesFor = (groupId, mainEvent = '') => (/跳高/.test(mainEvent) ? PLAN_CHOICES.highJump : PLAN_CHOICES[groupId] || PLAN_CHOICES.distance);
 export const SAY_CUE = '說那句話';
 export const STEP_CHOICES = ['慢慢吐氣', '想一次動作', '抖手抖腳', '看一眼跑道', SAY_CUE];
 export const FEELS = [{ id: 'tight', label: '很緊張' }, { id: 'ok', label: '剛剛好' }, { id: 'flat', label: '沒什麼勁' }];
@@ -30,11 +55,15 @@ export function normalizeMind(raw) {
     focus: text(src.focus, 30),
     cue: text(src.cue, 40),
     steps: list(src.steps).filter((x) => typeof x === 'string' && x).slice(0, MAX_STEPS),
+    plans: list(src.plans).map((p) => ({ when: text(p?.when, 24), then: text(p?.then, 30) })).slice(0, MAX_PLANS),
     wins: list(src.wins).filter((w) => w?.id && w.text && w.date),
   };
 }
 
 export const toggleStep = (steps, step) => (steps.includes(step) ? steps.filter((x) => x !== step) : steps.length >= MAX_STEPS ? steps : [...steps, step]);
+
+/** 兩格都寫了才算一條 */
+export const readyPlans = (mind) => (mind.plans || []).filter((p) => p.when.trim() && p.then.trim());
 
 export function addWin(mind, value, date) {
   const t = String(value || '').trim().slice(0, 40);

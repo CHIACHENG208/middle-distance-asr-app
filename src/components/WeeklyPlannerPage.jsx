@@ -5,6 +5,7 @@ import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
 import { buildSheetPayloadFromTemplate, createWeeklySheet, detectAssignmentConflicts, findPreviousWeekSheetForAthletes, getAssignmentsForWeek, getWeekStartMonday } from '../utils/weeklySheetsEngine';
 import { eventProfileOf } from '../engine/core/eventIndicators';
 import { resolvePlanWorkout } from '../features/workouts/planBlocks';
+import useRaceMeets from '../features/periodization/useRaceMeets';
 import { usePeriodPlanner } from '../features/periodization/usePeriodPlanner';
 import { planIsEmpty, usePlanDraft } from '../features/weekly-board/usePlanDraft';
 import AthletePanel from '../features/weekly-board/AthletePanel';
@@ -44,8 +45,9 @@ export default function WeeklyPlannerPage({
   const assignedTo = useMemo(() => getAssignmentsForWeek(weeklyAssignments, weekStart), [weeklyAssignments, weekStart]);
   const sheetTitles = useMemo(() => sheetLabels(weekSheets, weeklyAssignments, athletes, trainingGroups, weekStart), [weekSheets, weeklyAssignments, athletes, trainingGroups, weekStart]);
   const prevWeekSheet = useMemo(() => findPreviousWeekSheetForAthletes(weeklySheets, weeklyAssignments, weekStart, athleteIds), [weeklySheets, weeklyAssignments, weekStart, athleteIds]);
+  const meets = useRaceMeets();
   const planner = usePeriodPlanner({
-    weekStart, plan, athletes: picked, workouts, sheets: weeklySheets, assignments: weeklyAssignments, competitions, appConfig,
+    weekStart, meets, plan, athletes: picked, workouts, sheets: weeklySheets, assignments: weeklyAssignments, competitions, appConfig,
     savedPhase: isNew ? null : weekSheets.find((s) => s.id === sheetId)?.targetPhase, onChangePlan: setPlan,
   });
 

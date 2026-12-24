@@ -9,6 +9,7 @@ import SlotEditor from '../periodization/SlotEditor';
 import WeightEditor from '../periodization/WeightEditor';
 import WeightTableModal from '../periodization/WeightTableModal';
 import SeasonMacrocycleBanner from '../../components/weekly/SeasonMacrocycleBanner';
+import RaceDoseCard from './RaceDoseCard';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const field = 'mt-1 h-11 w-full rounded-xs border border-line bg-surface px-2 font-bold text-ink';
@@ -122,6 +123,8 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
           {weekMeets.secondaryBMeets.map((m) => `${m.name} (${m.dateIso.slice(5)})`).join('、')}。前 2–3 天不排高強度和最重的重訓。
         </div>
       )}
+
+      <RaceDoseCard planner={planner} />
 
       {stopPractice?.events?.length > 0 && (
         <div className="rounded-xs border border-line bg-subtle px-3 py-2 leading-relaxed text-ink">

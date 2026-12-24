@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ListChecks, Send, Undo2 } from 'lucide-react';
+import { AlertTriangle, ListChecks, Send, Undo2 } from 'lucide-react';
 import GlassTabs from '../../../components/common/GlassTabs';
 import { todayTaipei } from '../../../utils/taipeiDate';
 import { shiftMeetEntryTimes } from '../raceDayModel';
-import { advanceTo, clearDelay, dayBoard, delayOf, HALF_LABEL, halfKindMeta, meetDays, setCells, setGather, setResult } from '../meetDayModel';
+import { advanceTo, clearDelay, dayBoard, delayOf, HALF_LABEL, halfKindMeta, meetDays, setCells, setGather, setResult, timingOf } from '../meetDayModel';
+import { clashAdvice, clashesOfBoard, clashText } from '../clashModel';
 import { tripNotice } from '../meetNotices';
 import { weekdayOf } from '../raceCountdown';
 import CellSheet from './CellSheet';
@@ -80,6 +81,8 @@ export default function MeetBoard({ meet, athletes, plans, workouts, planText, c
     if (cell.kind === 'school_train' && cell.workoutId) return workoutName(cell.workoutId);
     return cell.kind === 'school_train' || cell.kind === 'class' ? planText(athlete.id, view, half) : '';
   };
+  const minutes = timingOf(meet);
+  const clashes = (board ? [board] : boards).flatMap((b) => clashesOfBoard(b, minutes));
   const late = board ? delayOf(meet, view) : 0;
 
   if (!days.length) return <p className="field-sheet p-6 text-center text-sm text-muted">先填比賽日期，每天的安排就會出現在這裡。</p>;
@@ -105,6 +108,20 @@ export default function MeetBoard({ meet, athletes, plans, workouts, planText, c
           <span>{undo.text}</span>
           <button type="button" onClick={() => { onUpdate(undo.meet); latest.current = undo.meet; setUndo(null); }} className="flex h-10 items-center gap-1 rounded-xs px-3 font-bold hover:bg-subtle"><Undo2 className="h-4 w-4" />復原</button>
         </div>
+      )}
+
+      {clashes.length > 0 && (
+        <section data-guide="clash" className="field-sheet overflow-hidden text-sm">
+          <h2 className="flex items-center gap-2 bg-sand-tint px-4 py-2.5 text-base font-bold text-ink"><AlertTriangle className="h-4 w-4 shrink-0 text-sand" />{clashes.length} 人有兩項時間撞到</h2>
+          <ul className="divide-y divide-line">
+            {clashes.map(({ athlete, date, clashes: list }) => (
+              <li key={`${date}-${athlete.id}`} className="px-4 py-3">
+                <strong className="text-ink">{athlete.name}{view === ALL && <span className="ml-2 font-medium text-muted">{short(date)}</span>}</strong>
+                {list.map((c) => <p key={`${c.first.id}-${c.second.id}`} className="mt-0.5 text-ink">{clashText(c)}<span className="block text-muted">{clashAdvice(c)}</span></p>)}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {view === ALL && (

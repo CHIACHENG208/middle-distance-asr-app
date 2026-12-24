@@ -1,8 +1,8 @@
 /**
- * 週期化排課規則表（period-1.2）。計算與「名詞說明」共用。
+ * 週期化排課規則表（period-1.3）。計算與「名詞說明」共用。
  * 比重以「份」計：1 份 = 該類課文獻建議量的下限（輕鬆跑 30 分鐘；肌力、跳躍、技術各 1 次）。
  */
-export const PERIOD_RULES_VERSION = 'period-1.2';
+export const PERIOD_RULES_VERSION = 'period-1.3';
 
 export const QUALITIES = {
   speed: { label: '速度', types: ['acceleration', 'max_velocity'], hard: true },

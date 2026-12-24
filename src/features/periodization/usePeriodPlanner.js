@@ -5,6 +5,7 @@ import { contextOf, draftWeek, evaluate, weekTarget } from '../../engine/core/pe
 import { applyChanges, mergeSlots, nameOf, readWeek, typeLabel, writeDraft } from '../../engine/core/periodization/planReader';
 import { amount, boardOf, fixFor, isBasicLevel, libraryItems, moveOptions, nextSteps, swapOptions, whenOf } from '../../engine/core/periodization/suggestions';
 import { examIn, fracOf, groupIdsFor, historyOf, phaseForWeek, previousSheets, profileFromAthletes, weekInPhaseOf } from '../../engine/core/periodization/periodContext';
+import { applyRaceDose, raceDoseOfWeek, raceLoads } from '../../engine/core/periodization/raceDose';
 import { levelsOfType, overlapOf } from '../../engine/core/fatigueModel';
 import { isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
 import {
@@ -19,7 +20,7 @@ import {
 const DAY = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
 const round = (n) => Math.round(n * 10) / 10;
 
-export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, assignments, competitions, appConfig, savedPhase = null, onChangePlan }) {
+export function usePeriodPlanner({ weekStart, meets = [], plan, athletes, workouts, sheets, assignments, competitions, appConfig, savedPhase = null, onChangePlan }) {
   const settings = useMemo(() => normalizePeriodSettings(appConfig?.period_settings), [appConfig?.period_settings]);
   const workoutMap = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
   const own = plan.periodization || {};
@@ -115,6 +116,12 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
     return true;
   };
 
+  // B 級賽以賽代練：比賽抵掉這週的份數。A 級賽那週已經減量，再扣就沒有賽前喚醒的課了
+  const raceWeek = useMemo(() => raceDoseOfWeek(meets, checkedAthleteIds, weekStart), [meets, checkedAthleteIds, weekStart]);
+  const races = useMemo(() => raceLoads(meets, checkedAthleteIds, weekStart), [meets, checkedAthleteIds, weekStart]);
+  const canCount = raceDay === null && raceWeek.enough;
+  const raceDose = useMemo(() => (canCount && own.countRace !== false ? own.raceDose || raceWeek.dose : {}), [canCount, own.countRace, own.raceDose, raceWeek]);
+
   const basic = isBasicLevel(settings.strengthLevel, athletes);
   const library = useMemo(() => libraryItems(workouts, { profile, phase, basic }), [workouts, profile, phase, basic]);
 
@@ -134,14 +141,14 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
     });
     return {
       basic, library,
-      profile, phase, weekInPhase, weights, target: t.target, light: t.light, wave: t.wave, doses: t.doses,
+      profile, phase, weekInPhase, weights, target: applyRaceDose(t.target, raceDose), light: t.light, wave: t.wave, doses: t.doses,
       frac: fracOf(weekInPhase, { light: t.light, hold: history.hold }),
-      keyCap: own.keyCap || settings.keyCap, fixed: history.fixed, recent: history.recent,
+      keyCap: own.keyCap || settings.keyCap, fixed: [...history.fixed, ...races], recent: history.recent,
       raceAt: effectiveRaceAt,
       fill: t.wave < 0.6 ? 0.3 : t.light ? 0.6 : 1,
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chosen, raceDay, effectiveRaceAt, weekMeets, stopPractice, customBlock, profile, phase, weekInPhase, weeksToMeet, auto, season.afterMeet, exam, weights, history, own.keyCap, settings.keyCap, basic, library]);
+  }, [chosen, raceDay, effectiveRaceAt, weekMeets, stopPractice, customBlock, profile, phase, weekInPhase, weeksToMeet, auto, season.afterMeet, exam, weights, history, own.keyCap, settings.keyCap, basic, library, raceDose, races]);
 
   const deferred = useDeferredValue(plan);
   const read = useMemo(() => readWeek(deferred, workoutMap, { groupIds: groupIdsFor(profile) }), [deferred, workoutMap, profile]);
@@ -175,7 +182,7 @@ export function usePeriodPlanner({ weekStart, plan, athletes, workouts, sheets, 
   const apply = (changes) => onChangePlan(applyChanges(plan, board.slots, changes, { profile, groupIds }));
 
   return {
-    settings, season, customBlock, periodDivergence, scopedCompetitions, checkedAthleteIds, weekMeets, stopPractice, profile, phase, weekInPhase, weights, chosen, env, exam, history, previous, raceDay, weeksToMeet,
+    settings, season, customBlock, periodDivergence, scopedCompetitions, checkedAthleteIds, weekMeets, stopPractice, raceWeek, raceDose, canCountRace: canCount, countRace: own.countRace !== false, profile, phase, weekInPhase, weights, chosen, env, exam, history, previous, raceDay, weeksToMeet,
     others: fromAthletes.others.concat(own.profile && fromAthletes.profile && own.profile !== fromAthletes.profile ? [{ id: fromAthletes.profile, names: [] }] : []).filter((o) => o.id !== profile),
     basic, read, board, review, notes, conflicts, missingPb, hasContent, ready: athletes.length > 0, setPeriod, makeDraft, apply,
     swap: (i) => (athletes.length && open(i) ? swapOptions(i, state) : { system: [], library: [] }),
@@ -208,11 +215,13 @@ function notesOf(review, { env, slots }) {
   const out = [];
   const seen = new Set();
   for (const i of review.issues) {
-    const from = `${i.from.i === undefined ? '上週' : ''}${whenOf(i.from.i === undefined ? pastSlot(i.from.at) : slots[i.from.i])}「${typeLabel(i.from.o)}」`;
+    const from = i.from.o.race
+      ? `${i.from.at < 0 ? '上' : ''}${DAY[pastSlot(i.from.at).day]}${i.from.o.name}`
+      : `${i.from.i === undefined ? '上週' : ''}${whenOf(i.from.i === undefined ? pastSlot(i.from.at) : slots[i.from.i])}「${typeLabel(i.from.o)}」`;
     const text = i.to.race
       ? `${from}離比賽只有 ${Math.round(i.gap)} 小時，建議至少 ${i.need} 小時。`
       : `${from}到${whenOf(slots[i.to.i])}「${typeLabel(i.to.o)}」只隔 ${Math.round(i.gap)} 小時，建議 ${i.need} 小時。${whyClose(i.from.o, i.to.o)}`;
-    const key = `${i.from.i}-${i.to.i}`;
+    const key = `${i.from.i ?? i.from.at}-${i.to.i}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push({ level: 3, text, problem: { kind: 'gap', slots: [i.from.i, i.to.i].filter((x) => x !== undefined) } });

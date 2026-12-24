@@ -3,6 +3,7 @@
  * 依據：McGowan 等 2015（Sports Medicine）熱身回顧——熱身完到上場隔超過 15–20 分鐘，肌肉溫度會下降，
  * 所以檢錄提早很多時，等待要保溫，上場前再短短動一下。
  */
+import { eventMinutes, findClashes } from './clashModel';
 import {
   formatHHMM,
   inferEventCategory,
@@ -117,7 +118,7 @@ export function mergePersonalRaceEntries({
 /**
  * 針對單日的多個出賽項目，生成運動科學完整時間軸與兼項衝突／空窗保溫提示
  */
-export function buildPersonalDayTimeline(dayEntries = []) {
+export function buildPersonalDayTimeline(dayEntries = [], minutes = {}) {
   const sorted = [...(dayEntries || [])].sort((a, b) => {
     const ma = parseHHMM(a.raceTime) ?? 9999;
     const mb = parseHHMM(b.raceTime) ?? 9999;
@@ -126,6 +127,8 @@ export function buildPersonalDayTimeline(dayEntries = []) {
 
   const nodes = [];
   const conflicts = [];
+  // 前一項還沒比完就要檢錄或起跑（田賽一項要比很久）
+  const clashes = findClashes(sorted.map((x) => ({ id: x.id, name: x.eventName, raceTime: x.raceTime, checkinTime: x.checkinTime })), minutes);
 
   sorted.forEach((item, idx) => {
     const raceMin = parseHHMM(item.raceTime);
@@ -147,8 +150,10 @@ export function buildPersonalDayTimeline(dayEntries = []) {
         });
       }
     } else if (prevRaceMin !== null && checkinMin !== null) {
-      const gapToNextCheckin = checkinMin - prevRaceMin;
-      const raceToRaceGap = raceMin !== null ? raceMin - prevRaceMin : gapToNextCheckin;
+      // 田賽算到比完，休息和再熱身才不會排在還在比的時候
+      const prevEnd = inferEventCategory(prev.eventName) === 'field' ? prevRaceMin + eventMinutes(prev.eventName, minutes) : prevRaceMin;
+      const gapToNextCheckin = checkinMin - prevEnd;
+      const raceToRaceGap = raceMin !== null ? raceMin - prevEnd : gapToNextCheckin;
 
       if (gapToNextCheckin < 20 || raceToRaceGap < 60) {
         conflicts.push({
@@ -156,7 +161,8 @@ export function buildPersonalDayTimeline(dayEntries = []) {
           secondId: item.id,
           firstLabel: `${prev.eventName}（${prev.round}）`,
           secondLabel: `${item.eventName}（${item.round}）`,
-          gapMins: raceToRaceGap,
+          gapMins: raceMin !== null ? raceMin - prevRaceMin : raceToRaceGap,
+          clash: clashes.find((c) => c.first.id === prev.id && c.second.id === item.id) || null,
           overlapCheckin: gapToNextCheckin < 0,
         });
       }
@@ -166,8 +172,8 @@ export function buildPersonalDayTimeline(dayEntries = []) {
           id: `rec-${item.id}`,
           entryId: item.id,
           type: 'recovery',
-          time: formatHHMM(prevRaceMin + 15),
-          minutes: prevRaceMin + 15,
+          time: formatHHMM(prevEnd + 15),
+          minutes: prevEnd + 15,
           title: '休息、補水',
           detail: `換乾的衣服，吃一點東西，找陰涼的地方坐。${formatHHMM(checkinMin - 30)} 再開始熱身`,
         });
@@ -185,8 +191,8 @@ export function buildPersonalDayTimeline(dayEntries = []) {
           id: `rewu-${item.id}`,
           entryId: item.id,
           type: 'rewarmup',
-          time: formatHHMM(Math.max(prevRaceMin + 10, checkinMin - 15)),
-          minutes: Math.max(prevRaceMin + 10, checkinMin - 15),
+          time: formatHHMM(Math.max(prevEnd + 10, checkinMin - 15)),
+          minutes: Math.max(prevEnd + 10, checkinMin - 15),
           title: `${item.eventName}（${item.round}）保持熱度`,
           detail: '兩項很近，不用重新熱身。喝水、吃一小口，做點動態伸展和 2 次短加速',
         });

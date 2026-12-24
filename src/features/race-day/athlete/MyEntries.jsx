@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import NumberInput from '../../../components/common/NumberInput';
 import { defaultLeadMinsForEvent } from '../personalRaceTimeline';
 import { weekdayOf } from '../raceCountdown';
+import { clashText } from '../clashModel';
 import AthleteWarmupPlanner from './AthleteWarmupPlanner';
 
 const ROUNDS = ['預賽', '複賽', '準決賽', '決賽', '計時決賽'];
@@ -33,7 +34,7 @@ export default function MyEntries({ entries, meet, plans, athlete, defaultDate, 
     <section data-guide="entries" className="field-sheet overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2.5"><h2 className="text-base font-bold text-ink">我的項目</h2><button type="button" onClick={() => setAdding((v) => !v)} className="inline-flex h-11 items-center gap-1 px-2 text-sm font-bold text-ink"><Plus className="h-4 w-4" />自己加一項</button></div>
       {adding && <AddForm date={defaultDate} mainEvent={athlete?.mainEvent} onAdd={onAdd} onClose={() => setAdding(false)} />}
-      {conflicts.map((c) => <p key={`${c.firstId}-${c.secondId}`} className="border-t border-line bg-sand-tint px-4 py-2.5 text-sm text-ink">{c.firstLabel}和{c.secondLabel}只差 {c.gapMins} 分鐘{c.overlapCheckin ? '，檢錄時間重疊' : ''}。先跟檢錄處和教練說。</p>)}
+      {conflicts.map((c) => <p key={`${c.firstId}-${c.secondId}`} className="border-t border-line bg-sand-tint px-4 py-2.5 text-sm text-ink">{c.clash ? `${clashText(c.clash)}先跟教練說。` : `${c.firstLabel}和${c.secondLabel}只差 ${c.gapMins} 分鐘。先跟檢錄處和教練說。`}</p>)}
       {!entries.length && !adding && <p className="border-t border-line p-4 text-sm text-muted">還沒有項目。教練排好會出現在這裡，也可以自己先加。</p>}
       <ul className="divide-y divide-line border-t border-line">
         {entries.map((e) => {

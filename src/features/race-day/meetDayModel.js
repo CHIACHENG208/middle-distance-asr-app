@@ -1,4 +1,5 @@
 /** 多日比賽：每人每半天在做什麼、幾點集合、公假怎麼寫。純函式，不存資料。 */
+import { EVENT_MINUTES } from './clashModel';
 import { addDaysToDateKey } from '../../utils/taipeiDate';
 import { formatHHMM, parseHHMM, resolveEffectiveTimes, shiftHHMM } from './raceDayModel';
 
@@ -17,7 +18,7 @@ export const halfKindMeta = (kind) => HALF_KINDS.find((k) => k.id === kind) || H
 const AWAY = new Set(['race', 'watch', 'travel']);
 
 /** 起始值，每場比賽都能改。檢錄時間不放這裡，沿用「賽程」裡各項目的設定，免得同一件事有兩個地方 */
-export const DEFAULT_TIMING = { warmupMin: 50, arriveMin: 20, travelMin: 40, boardMin: 10, tripGapMin: 90, place: '' };
+export const DEFAULT_TIMING = { warmupMin: 50, arriveMin: 20, travelMin: 40, boardMin: 10, tripGapMin: 90, ...EVENT_MINUTES, place: '' };
 const NOON = 12 * 60;
 /** 集合比這個時間早，整個上午就不會進教室（起始值） */
 const CLASS_START = 8 * 60;

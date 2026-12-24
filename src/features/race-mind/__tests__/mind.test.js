@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BREATH_TOTAL, MAX_STEPS, addWin, aheadKey, aheadNoteOf, breathAt, normalizeMind, progressText, provenFacts, toggleStep } from '../mindModel';
+import { BREATH_TOTAL, MAX_STEPS, addWin, aheadKey, aheadNoteOf, breathAt, normalizeMind, planChoicesFor, readyPlans, progressText, provenFacts, toggleStep } from '../mindModel';
 import { coachCuesOf } from '../../results/raceCues';
 
 const athlete = { mainEvent: '100m', personalBests: [{ event: '100m', mark: '12.40' }], trainingLog: [] };
@@ -8,7 +8,7 @@ const row = (event, mark, date, wind = null) => ({ id: `${event}${date}`, event,
 describe('上場前的準備', () => {
   it('壞掉的存檔不會讓頁面打不開', () => {
     for (const bad of [null, 'x', [], { steps: 'a', wins: [null, {}], cue: null }]) {
-      expect(normalizeMind(bad)).toEqual({ focus: '', cue: '', steps: [], wins: [] });
+      expect(normalizeMind(bad)).toEqual({ focus: '', cue: '', steps: [], plans: [], wins: [] });
     }
   });
   it('呼吸吸 4 吐 6，共 60 秒', () => {
@@ -54,4 +54,15 @@ it('教練的賽前幾句話分組存，不會混進當天提醒', () => {
   expect(aheadNoteOf(config, 'jumps')).toBe('睡飽');
   expect(aheadNoteOf(config, 'sprint')).toBe('');
   expect(coachCuesOf(config, 'jumps')).toEqual(['看板子']);
+});
+
+describe('遇到狀況怎麼辦', () => {
+  it('舊資料沒有這一格也打得開；兩格都寫了才算，最多兩條', () => {
+    expect(normalizeMind({ focus: '蹬地' }).plans).toEqual([]);
+    const mind = normalizeMind({ plans: [{ when: '犯規', then: '往後移' }, { when: '風大', then: '' }, { when: 'x', then: 'y' }] });
+    expect(mind.plans).toHaveLength(2);
+    expect(planChoicesFor('jumps', '跳高').some((p) => p.when.includes('踩線'))).toBe(false);
+    expect(planChoicesFor('jumps', '跳遠')[0].when).toContain('踩線');
+    expect(readyPlans(mind)).toEqual([{ when: '犯規', then: '往後移' }]);
+  });
 });

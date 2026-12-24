@@ -138,7 +138,7 @@ export default function AthleteRacePage() {
       {mode === 'none' && <section data-guide="race-none" className="field-sheet p-5"><h1 className="text-xl font-black text-ink">還沒有排定的比賽</h1><p className="mt-1 text-sm text-muted">教練排好會出現在這裡。自己報名的也可以先加。</p></section>}
 
       {mode === 'today' && coachCues.length > 0 && <section className="field-sheet px-4 py-3"><h2 className="text-sm text-muted">教練說</h2><ul className="mt-1 space-y-1 text-base font-bold text-ink">{coachCues.map((x) => <li key={x}>{x}</li>)}</ul></section>}
-      {mode !== 'none' && <ReadyCard key={athlete?.id} mind={mind} onChange={setMind} groupId={athlete?.groupId} preview={preview} onStart={() => setReadyOpen(true)} />}
+      {mode !== 'none' && <ReadyCard key={athlete?.id} mind={mind} onChange={setMind} groupId={athlete?.groupId} mainEvent={athlete?.mainEvent} preview={preview} onStart={() => setReadyOpen(true)} />}
       {running && (meet.notices || []).length > 0 && <section className="field-sheet px-4 py-3"><h2 className="text-base font-bold text-ink">教練提醒</h2><ul className="mt-1 space-y-1 text-base text-ink">{meet.notices.map((n) => <li key={n}>{n}</li>)}</ul></section>}
 
       <MyEntries entries={entries} meet={meet} plans={plans} athlete={athlete} defaultDate={defaultDate} conflicts={conflicts} gatherOf={gatherOf}

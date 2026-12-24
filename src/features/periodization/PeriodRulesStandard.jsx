@@ -1,4 +1,5 @@
 import { LIMITS, PERIOD_RULES_VERSION, PERIOD_SOURCES, PHASES, PROFILE_IDS, PROFILE_LABELS, QUALITIES } from '../../engine/core/periodization/periodRules';
+import { RACE_DOSE, RACE_HOURS } from '../../engine/core/periodization/raceDose';
 import { defaultWeights } from '../../engine/core/periodization/periodSettings';
 
 
@@ -17,6 +18,7 @@ export default function PeriodRulesStandard() {
           <li><strong>當週的量</strong>：四週一循環，{wave.map(pct).join('、')}。連續有紀錄時，一週最多比平均多 {pct(LIMITS.weeklyRise - 1)}。上週平均完成不到 80%，或比預期吃力 1.5 分以上（至少 3 筆回報），這週不加量。段考週降到 {pct(LIMITS.exam)}。</li>
           <li><strong>階段</strong>：距離比賽 9 週以上是一般準備期，4–8 週是專項準備期，3 週內是比賽期。</li>
           <li><strong>減量</strong>：短跑與跳部在比賽前一週 {pct(taper.sprint[1])}、比賽週 {pct(taper.sprint[0])}；中長跑 {pct(taper.distance[1])}、{pct(taper.distance[0])}。強度不降，比賽週不排肌力與跳躍。比賽前 {raceClear.speed} 小時不排速度課，{raceClear.other} 小時不排其他高強度課。</li>
+          <li><strong>比賽</strong>：B 級賽會抵掉這週的課，勾選的人有一半以上要比才算；A 級賽那週已經減量，不再扣。比完 {RACE_HOURS} 小時內不排高強度課。比一輪抵幾份：{RACE_DOSE.map((r) => `${r.label}（${Object.entries(r.dose).map(([q, v]) => `${QUALITIES[q].label} ${v}`).join('、')}）`).join('、')}。這些是起始值，沒有找到直接給換算的研究，可以在「週期」裡改。</li>
           <li><strong>間隔</strong>：用實際開始時間計算，也會算上週最後一堂。高強度課之間照「課表判讀」的恢復時間；肌力、跳躍後 48 小時內不排速度課；跳遠、跳高的起跳技術課隔 48 小時。</li>
           <li><strong>高強度課</strong>：超過 {LIMITS.keySoft} 堂會提醒，超過你設定的上限（預設 {LIMITS.keyCapDefault} 堂）不會自動排入。</li>
           <li><strong>單次量</strong>：從文獻範圍的下限開始，逐週增加，最多到中間值。文獻多為成人，速度耐力等三類再打 6–8 折。</li>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import ModalPortal from '../../components/common/ModalPortal';
-import { BREATH_TOTAL, FEELS, SAY_CUE, breathAt } from './mindModel';
+import { BREATH_TOTAL, FEELS, readyPlans, SAY_CUE, breathAt } from './mindModel';
 
 const BIG = 'min-h-14 w-full rounded-md border border-white/40 px-4 text-lg font-bold text-white';
 
@@ -37,13 +37,15 @@ export default function ReadyScreen({ mind, onClose }) {
   const [stage, setStage] = useState('feel');
   const [index, setIndex] = useState(0);
   const steps = mind.steps;
-  const go = () => setStage(steps.length ? 'steps' : 'end');
+  const plans = readyPlans(mind);
+  const last = plans.length ? 'plans' : 'end';
+  const go = () => setStage(steps.length ? 'steps' : last);
   const pick = (id) => {
     if (id === 'tight') setStage('breath');
     else if (id === 'flat') setStage('wake');
     else go();
   };
-  const next = () => (index + 1 < steps.length ? setIndex(index + 1) : setStage('end'));
+  const next = () => (index + 1 < steps.length ? setIndex(index + 1) : setStage(last));
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -72,6 +74,12 @@ export default function ReadyScreen({ mind, onClose }) {
           <>
             <div className="flex flex-1 flex-col justify-center"><p className="font-scoreboard text-xl tabular-nums opacity-75">{index + 1}/{steps.length}</p><h2 className="mt-2 break-words text-4xl font-extrabold leading-snug">{step === SAY_CUE && mind.cue ? mind.cue : step}</h2></div>
             <button type="button" onClick={next} className={BIG}>{index + 1 < steps.length ? '下一個' : '好了'}</button>
+          </>
+        )}
+        {stage === 'plans' && (
+          <>
+            <div className="flex flex-1 flex-col justify-center gap-8">{plans.map((p) => <p key={p.when}><span className="block text-xl opacity-75">如果{p.when}</span><strong className="mt-1 block break-words text-3xl font-extrabold leading-snug">我就{p.then}</strong></p>)}</div>
+            <button type="button" onClick={() => setStage('end')} className={BIG}>記住了</button>
           </>
         )}
         {stage === 'end' && (
