@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import RankBadge from '../../components/common/RankBadge';
 import TextTabs from '../../components/common/TextTabs';
 import { useApp } from '../../contexts/AppContext';
 import { fetchTeamBests } from '../../services/supabaseClient';
@@ -21,24 +22,6 @@ const SEX_OPTIONS = [
 
 const TOP_N = 10;
 const SELECT = 'h-11 rounded-xs border border-line bg-surface px-2 text-sm font-bold text-ink';
-
-function RankBadge({ rank }) {
-  const tone =
-    rank === 1
-      ? 'bg-split text-[#121211]'
-      : rank === 2
-        ? 'bg-ink text-white'
-        : rank === 3
-          ? 'bg-sand text-white'
-          : 'border border-line bg-paper text-muted';
-  return (
-    <span
-      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xs text-sm font-extrabold ${tone}`}
-    >
-      {rank}
-    </span>
-  );
-}
 
 function BoardRow({ row, groupName, gain = '' }) {
   const isRelay = Boolean(row.isRelay && row.relayMembers?.length > 0);
