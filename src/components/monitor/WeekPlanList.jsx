@@ -23,7 +23,7 @@ export default function WeekPlanList({ athlete }) {
   const move = (n) => setWeekStart((w) => addDaysToDateKey(w, n * 7));
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-1">
+      <div data-guide="week" className="flex items-center gap-1">
         <button type="button" aria-label="前一週" onClick={() => move(-1)} className={arrow}><ChevronLeft className="h-5 w-5" /></button>
         <h2 className="min-w-[9rem] text-center text-sm font-bold text-ink">{isThisWeek ? '這週' : ''} {md(weekStart)}–{md(addDaysToDateKey(weekStart, 6))}</h2>
         <button type="button" aria-label="後一週" onClick={() => move(1)} className={arrow}><ChevronRight className="h-5 w-5" /></button>
@@ -38,7 +38,7 @@ export default function WeekPlanList({ athlete }) {
           return <div key={d.key} className="flex min-h-11 items-center gap-3 px-4 text-sm text-muted">{label}<span>{day?.restNote || '休息'}{isToday && '（今天）'}</span></div>;
         }
         return (
-          <details key={`${weekStart}-${d.key}`} open={isToday} className="field-sheet px-4 py-1.5">
+          <details data-guide="day" key={`${weekStart}-${d.key}`} open={isToday} className="field-sheet px-4 py-1.5">
             <summary className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">{label}<span className="min-w-0 flex-1 text-ink">{dayTitle(day, workoutMap)}</span>{isToday && <span className="shrink-0 font-bold text-track">今天</span>}</summary>
             <div className="space-y-4 pb-2 pt-3">
               {sessions.map((s) => (

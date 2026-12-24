@@ -51,18 +51,15 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
         showToast={showToast}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div data-guide="weather" className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* 工具 1：溫濕度露點配速折減計算器 */}
         <section className="field-sheet p-4 sm:p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Thermometer className="w-5 h-5 text-sand" />
             <div>
               <h3 className="font-editorial-title text-base font-bold text-ink">
-                溫濕度露點熱壓力與配速折減計算器
+                天氣熱，配速放慢多少
               </h3>
-              <p className="text-xs text-muted">
-                天氣濕熱時，算出配速該放慢多少
-              </p>
             </div>
           </div>
 
@@ -95,7 +92,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
               />
             </div>
             <div>
-              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">原訂平地配速</label>
+              <label className="block text-[0.6875rem] font-semibold text-muted mb-1">原本的配速</label>
               <input
                 type="text"
                 value={heatTestPaceRaw}
@@ -109,17 +106,17 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
           <div className="p-4 rounded-xs bg-ink text-white space-y-2 tabular-nums">
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="text-white/80">
-                計算露點溫度：<strong className="text-split">{heatCalc.dewPointC}°C</strong>
+                露點 <strong className="text-split">{heatCalc.dewPointC}°C</strong>
               </span>
-              <span className="text-split font-bold">建議折減 +{heatCalc.slowdownPct}%</span>
+              <span className="text-split font-bold">放慢 {heatCalc.slowdownPct}%</span>
             </div>
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
-                <div className="text-[0.6875rem] text-white/70">熱修正後等效配速</div>
+                <div className="text-[0.6875rem] text-white/70">今天跑這個配速</div>
                 <div className="font-scoreboard text-2xl font-extrabold text-white">{heatCalc.adjustedPaceFormatted}</div>
               </div>
               <div>
-                <div className="text-[0.6875rem] text-white/70">對應每 400m 秒數</div>
+                <div className="text-[0.6875rem] text-white/70">400m 跑幾秒</div>
                 <div className="font-scoreboard text-2xl font-extrabold text-split">{heatCalc.adjusted400Split}</div>
               </div>
             </div>
@@ -131,7 +128,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
         <section className="field-sheet p-4 sm:p-5 space-y-4">
           <div>
             <h3 className="font-editorial-title text-base font-bold text-ink">
-              Minetti (2002) 坡度等效配速計算器 (GAP)
+              跑坡道，等於平地多快
             </h3>
             <p className="text-xs text-muted">
               坡度 -25% 到 +25% 都可以換算
@@ -141,7 +138,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
               <label className="block text-[0.6875rem] font-semibold text-muted mb-1">
-                坡道實跑配速 (mm:ss)
+                坡道上的配速
               </label>
               <input
                 type="text"
@@ -159,7 +156,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
             </div>
             <div>
               <label className="flex justify-between text-[0.6875rem] font-semibold text-muted mb-1">
-                <span>坡度設定</span>
+                <span>坡度</span>
                 <strong className="font-mono text-ink">
                   {analytics.athlete.aerobicTest.gapGradePct >= 0 ? '+' : ''}
                   {analytics.athlete.aerobicTest.gapGradePct}%
@@ -183,22 +180,19 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
 
           <div className="p-4 rounded-xs bg-ink text-white space-y-2 tabular-nums">
             <div className="flex justify-between text-xs text-white/75 font-mono">
-              <span>等效平地配速 (GAP)</span>
-              <span>能量成本倍率 ×{gapCalc.costFactor}</span>
+              <span>等於平地的配速</span>
+              <span>比平地費力 {gapCalc.costFactor} 倍</span>
             </div>
             <div className="font-scoreboard text-3xl font-extrabold text-split">{gapCalc.gapFormatted}</div>
-            <div className="font-mono text-[0.6875rem] text-white/70">
-              代謝耗能 {gapCalc.costJ} J/kg/m（平地基準 3.60 J/kg/m）
-            </div>
           </div>
         </section>
       </div>
 
       {/* 工具 3：VDOT 與 MAS/ASR 雙系統跨距對照 */}
-      <section className="field-sheet p-4 sm:p-5 space-y-4">
+      <section data-guide="vdot" className="field-sheet p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-editorial-title text-base font-bold text-ink">
-            Daniels VDOT 與實測 MAS / ASR 雙系統配速對照
+            各種練習該跑多快
           </h3>
           <div className="flex items-center gap-1.5 text-xs">
             {[
@@ -224,13 +218,13 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
 
         <div className="p-3.5 rounded-xs bg-ink text-white flex flex-wrap items-center justify-between gap-3 tabular-nums">
           <div>
-            <div className="text-[0.6875rem] text-white/75">選擇 VDOT</div>
+            <div className="text-[0.6875rem] text-white/75">VDOT（照成績換算的跑步能力）</div>
             <div className="font-scoreboard text-3xl font-extrabold text-split">{activeVdotData?.vdot ?? '--'}</div>
           </div>
           <div className="text-xs text-white/90 space-y-0.5 font-mono">
             <div>
               800m VDOT：<strong>{vdot.vdot800?.vdot}</strong>｜1500m VDOT：
-              <strong>{vdot.vdot1500?.vdot}</strong>（跨距差{' '}
+              <strong>{vdot.vdot1500?.vdot}</strong>（差{' '}
               <span
                 className={
                   Math.abs(vdot.gapBetween800And1500) >= 5
@@ -244,7 +238,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
               ）
             </div>
             <div className="text-white/70">
-              實測 MAS 配速：{fmtPaceKm(masMetrics.mas)}｜本系統閾值 (85–89% MAS)：
+              有氧速度：{fmtPaceKm(masMetrics.mas)}｜節奏跑：
               {fmtPaceKm(masMetrics.mas * 0.89).replace('/km', '')}–{fmtPaceKm(masMetrics.mas * 0.85)}
             </div>
           </div>

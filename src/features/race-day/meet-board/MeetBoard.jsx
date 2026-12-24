@@ -91,11 +91,11 @@ export default function MeetBoard({ meet, athletes, plans, workouts, planText, c
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <GlassTabs label="哪一天" value={view} onChange={go} items={[...boards.map((b) => ({ id: b.date, label: `${short(b.date)} ${weekdayOf(b.date).replace('週', '')}`, sub: b.away.length ? `${b.away.length} 人` : '' })), ...(days.length > 1 ? [{ id: ALL, label: '整場' }] : [])]} />
+        <GlassTabs guide="days" label="哪一天" value={view} onChange={go} items={[...boards.map((b) => ({ id: b.date, label: `${short(b.date)} ${weekdayOf(b.date).replace('週', '')}`, sub: b.away.length ? `${b.away.length} 人` : '' })), ...(days.length > 1 ? [{ id: ALL, label: '整場' }] : [])]} />
         {board && (
           <div className="flex flex-wrap gap-2">
             {canEdit && <button type="button" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : setSelecting(true))} className={btn}><ListChecks className="h-4 w-4" />{selecting ? '不選了' : '選多人'}</button>}
-            <button type="button" onClick={() => setNotice(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark"><Send className="h-4 w-4" />通知和公假</button>
+            <button data-guide="notice" type="button" onClick={() => setNotice(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark"><Send className="h-4 w-4" />通知和公假</button>
           </div>
         )}
       </div>
@@ -119,19 +119,19 @@ export default function MeetBoard({ meet, athletes, plans, workouts, planText, c
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
               <h2 className="text-base font-bold text-ink">去比賽<span className="ml-2 text-sm font-medium text-muted">{board.away.length} 人</span></h2>
               {canEdit && board.trips.length > 0 && (
-                <div className="flex items-center gap-1.5 text-sm">
+                <div data-guide="late" className="flex items-center gap-1.5 text-sm">
                   <span className="text-muted">{late ? `已延後 ${late} 分` : '賽程延後'}</span>
                   {[10, 20, 30].map((m) => <button key={m} type="button" onClick={() => change({ ...latest.current, entries: shiftMeetEntryTimes(latest.current.entries, { date: view, deltaMins: m }) }, `${short(view)} 全部延後 ${m} 分`)} className="h-10 rounded-xs border border-line px-2.5 font-bold tabular-nums hover:border-ink">+{m}</button>)}
                   {late > 0 && <button type="button" onClick={() => change(clearDelay(latest.current, view), '回到原本時間')} className="h-10 px-2 font-bold text-muted hover:text-ink">取消延後</button>}
                 </div>
               )}
             </div>
-            {board.trips.length > 0 && <div className="border-b border-line bg-paper"><TripList trips={board.trips} canEdit={canEdit} onGather={(key, time) => change(setGather(latest.current, view, key, time), time ? `集合改成 ${time}` : '集合時間改回自動')} onCopy={(t) => onCopy(tripNotice(meet, board, t), `已複製${t.label}通知`)} /></div>}
+            {board.trips.length > 0 && <div data-guide="trips" className="border-b border-line bg-paper"><TripList trips={board.trips} canEdit={canEdit} onGather={(key, time) => change(setGather(latest.current, view, key, time), time ? `集合改成 ${time}` : '集合時間改回自動')} onCopy={(t) => onCopy(tripNotice(meet, board, t), `已複製${t.label}通知`)} /></div>}
             {board.unscheduled.length > 0 && <p className="border-b border-line bg-sand-tint px-4 py-2.5 text-sm text-ink">{board.unscheduled.map((a) => a.name).join('、')} 的比賽時間還沒填，先當全天公假。填好後會自動算集合時間。</p>}
-            {board.away.length ? <PeopleTable rows={board.away} lastHead="公假" lastOf={(day) => <><span className="sm:hidden">公假 </span>{day.leave}{day.trip && board.trips.length > 1 && <span className="ml-2 text-muted sm:ml-0 sm:block">{day.trip.label}</span>}</>} {...common} /> : <p className="p-6 text-center text-sm text-muted">這天沒有人比賽</p>}
+            {board.away.length ? <div data-guide="away"><PeopleTable rows={board.away} lastHead="公假" lastOf={(day) => <><span className="sm:hidden">公假 </span>{day.leave}{day.trip && board.trips.length > 1 && <span className="ml-2 text-muted sm:ml-0 sm:block">{day.trip.label}</span>}</>} {...common} /></div> : <p className="p-6 text-center text-sm text-muted">這天沒有人比賽</p>}
           </section>
 
-          <section className="field-sheet overflow-hidden">
+          <section data-guide="stay" className="field-sheet overflow-hidden">
             <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
               <h2 className="text-base font-bold text-ink">留在學校<span className="ml-2 text-sm font-medium text-muted">{board.stay.length} 人</span></h2>
               {usual > 0 && !selecting && <button type="button" onClick={() => setShowAll((v) => !v)} className="h-10 px-2 text-sm font-bold text-muted hover:text-ink">{showAll ? '只看有特別安排的' : `照常上課 ${usual} 人`}</button>}

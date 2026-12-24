@@ -57,7 +57,7 @@ export default function SystemMaintenanceTab() {
         <StaffManagementPanel trainingGroups={trainingGroups} athletes={athletes} showToast={showToast} />
       )}
 
-      <form onSubmit={(e) => { e.preventDefault(); handleChangePassword(); }} className="field-sheet space-y-3 p-5">
+      <form data-guide="password" onSubmit={(e) => { e.preventDefault(); handleChangePassword(); }} className="field-sheet space-y-3 p-5">
         <h2 className="text-sm font-bold text-ink">改我的登入密碼</h2>
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
           <input type="password" autoComplete="current-password" aria-label="目前的密碼" value={oldPass} onChange={(e) => setOldPass(e.target.value)} placeholder="目前的密碼" className={INPUT} />
@@ -68,7 +68,7 @@ export default function SystemMaintenanceTab() {
         <p className="text-xs text-muted">要有英文和數字。</p>
       </form>
 
-      <section className="field-sheet space-y-3 p-5">
+      <section data-guide="backup" className="field-sheet space-y-3 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-ink">備份</h2>

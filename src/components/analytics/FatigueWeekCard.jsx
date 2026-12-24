@@ -10,7 +10,7 @@ export default function FatigueWeekCard({ analytics }) {
   const days = analytics.dailyBreakdown;
   const notes = FATIGUE_KINDS.slice(0, 3).flatMap((kind, k) => backToBack(days, k).map((when) => `${when}都很操${kind.label}`));
   return (
-    <section className="field-sheet space-y-3 p-4 sm:p-5">
+    <section data-guide="fatigue" className="field-sheet space-y-3 p-4 sm:p-5">
       <h3 className="text-base font-bold text-ink">這週累在哪裡</h3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[30rem] table-fixed border-separate border-spacing-1 text-center text-sm">

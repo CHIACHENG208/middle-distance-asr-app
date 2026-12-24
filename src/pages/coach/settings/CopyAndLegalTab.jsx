@@ -11,7 +11,7 @@ export default function CopyAndLegalTab() {
 
   return (
     <div className="space-y-5">
-      <section className="field-sheet space-y-2.5 p-5 text-sm">
+      <section data-guide="consent" className="field-sheet space-y-2.5 p-5 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-bold text-ink">
             <FileText className="h-4 w-4 text-track" />

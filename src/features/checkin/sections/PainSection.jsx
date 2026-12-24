@@ -40,7 +40,7 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
   const toggleFlag = (key, checked) => patch({ redflags: { ...redflags, [key]: checked } });
 
   return (
-    <section className="space-y-4">
+    <section data-guide="pain" className="space-y-4">
       <SectionHead step={step} title={t('athlete.checkin.step3Title')} required hint={t('athlete.checkin.step3Hint')} />
 
       <div role="radiogroup" aria-label="局部不適" className="grid grid-cols-2 gap-3">

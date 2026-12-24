@@ -1,6 +1,5 @@
 import { computeAthleteMetrics } from './physiology';
 import { calculateWorkoutPrescription } from './paceCalculator';
-import { fmtRatio } from './core/baselineStatus';
 import {
   CUSTOM_INTENSITY_OPTIONS,
   DAYS_OF_WEEK,
@@ -12,9 +11,10 @@ import { isStepped, reduceRunBlock, setsOf, stepsOf } from './core/runSteps';
 import { typeOfStep } from './core/sessionInsight';
 import { fatigueOf } from './core/fatigueModel';
 import { SUPPORT_RULES } from './core/sessionRules';
-import { loadSpeedFactor } from './core/runLoad';
+import { HILL_SPEED_FACTOR, countsByBlocks, extraMeters, stepSpeed } from './core/plannedDistance';
 import { isMovesOnly, isSuppOnly } from '../features/workouts/moves';
 import { countedBlocks, summarizeWorkoutPlan } from '../features/workouts/workoutModel';
+import { planDistance } from '../features/workouts/planDistance';
 import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
 import { mergeTrainingSessions } from './core/sessionMerge';
 import { excludeLeaveDaysFromSheet } from '../features/calendar/leaveModel';
@@ -28,11 +28,9 @@ const MODERATE_TYPES = new Set(['threshold', 'tempo']);
 
 /** 積木課表（多區塊、分段、分鐘制）逐段累計跑量與時間；單一標準間歇回傳 null，沿用下方算法 */
 function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
-  const blocks = workout.schemaVersion === 2 && workout.restPlanned ? workout.blocks || [] : [];
+  if (!countsByBlocks(workout)) return null;
+  const { blocks } = workout;
   const counted = new Set(countedBlocks(workout)); // 二選一的版本只算第一種
-  const runs = blocks.filter((b) => b.type === 'run');
-  const loaded = runs.some((b) => stepsOf(b).some((s) => s.load));
-  if (!runs.length || (!loaded && blocks.length === 1 && !isStepped(runs[0]) && runs[0].unit !== 'time')) return null;
 
   const { sets = 1, reps = 1 } = workout.structure || {};
   const cut = readiness === 'fatigued' ? 1 : ((structureInfo.adjustedSets || 1) * (structureInfo.adjustedReps || 1)) / (sets * reps || 1);
@@ -55,9 +53,7 @@ function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
     const groups = setsOf(run);
     steps.forEach((step, i) => {
       const seg = mine[i];
-      const flat = ((seg?.vLo ?? NaN) + (seg?.vHi ?? NaN)) / 2;
-      // 負重跑距離固定，沒有測驗成績也能算；速度只影響時間估計
-      const speed = step.load ? (flat > 0 ? flat : 5) * loadSpeedFactor(step.load) : flat * (step.hill ? 0.72 : 1);
+      const speed = stepSpeed(step, seg);
       const total = groups * step.reps;
       const meters = step.unit === 'time' ? speed * step.durationSec : step.distanceM;
       const type = step.kind === 'float' ? 'easy' : typeOfStep(step, athlete);
@@ -148,10 +144,9 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     let activeRecDist = 0;
 
     if (workout.structure.continuousMins) {
-      const mins =
-        readiness === 'fatigued' && workout.fatigueRisk !== 'recovery'
-          ? Math.max(10, Math.round(workout.structure.continuousMins * 0.75))
-          : workout.structure.continuousMins;
+      // 以課表上寫的那段時間為準，畫面底部才會和這裡一樣
+      const planned = seg.unitType === 'time' && seg.unitVal >= 600 ? seg.unitVal / 60 : workout.structure.continuousMins;
+      const mins = readiness === 'fatigued' ? Math.max(10, planned * 0.75) : planned;
       mainDist = vMid * mins * 60;
       workSec = mins * 60;
     } else if (seg.isNonPaceMode) {
@@ -163,28 +158,20 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     } else if (seg.unitType === 'time' && seg.unitVal > 0) {
       mainDist = totalReps * vMid * seg.unitVal;
       // 動態恢復跑距估算（如挪威 4×4 組休 3min 慢跑、15/15、30/30）
+      activeRecDist = extraMeters(workout.id, { mas: metrics.mas, reps: totalReps }).meters;
       if (workout.id === 'w01') {
-        activeRecDist = Math.max(0, totalReps - 1) * (metrics.mas * 0.62 * 180);
         workSec = totalReps * 240 + Math.max(0, totalReps - 1) * 180;
       } else if (workout.id === 'w02') {
-        activeRecDist = totalReps * (metrics.mas * 0.45 * 15);
         workSec = totalReps * 30 + (sets - 1) * 180;
       } else if (workout.id === 'w03') {
-        activeRecDist = totalReps * (metrics.mas * 0.5 * 30);
         workSec = totalReps * 60 + (sets - 1) * 180;
       } else {
         workSec = totalReps * seg.unitVal * 1.8;
       }
     } else if (seg.unitType === 'dist' && seg.unitVal > 0) {
       mainDist = totalReps * seg.unitVal;
-      // Flying Run 與標誌盤助跑距離納入跑量
-      if (workout.id === 'w08' || workout.id === 'w09') {
-        easyDistM += totalReps * 25;
-      }
-      if (workout.id === 'w04' || workout.id === 'w18') {
-        // VO2max 長間歇組間慢跑 200m
-        activeRecDist = Math.max(0, totalReps - 1) * 200;
-      }
+      // Flying Run、標誌盤的助跑和長間歇的組間慢跑也算跑量
+      activeRecDist = extraMeters(workout.id, { mas: metrics.mas, reps: totalReps }).meters;
       const repSec = seg.unitVal / vMid;
       const firstRun = (workout.blocks || []).find((b) => b.type === 'run');
       const restPerRep =
@@ -200,9 +187,7 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
               : 60;
       workSec = totalReps * repSec + Math.max(0, totalReps - 1) * restPerRep;
     } else if (seg.unitType === 'hill') {
-      mainDist = totalReps * (metrics.mss * 0.72 * 10);
-      easyDistM += mainDist; // 走下坡距離不計快跑，僅計主衝坡距離
-      easyDistM -= mainDist;
+      mainDist = totalReps * vMid * HILL_SPEED_FACTOR * 10; // 走下坡不算，只算衝坡
       workSec = totalReps * (10 + 165);
     }
 
@@ -261,9 +246,9 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
 }
 
 /** 熱身與活動動作：跑的距離算進跑量，時間照算，強度一律當輕鬆，不算高強度課 */
-function lightVolumeOf(workout) {
+function lightVolumeOf(workout, athlete) {
   const sum = summarizeWorkoutPlan(normalizeWorkoutToV2(workout));
-  const meters = sum.plannedMeters;
+  const meters = planDistance(workout, athlete)?.mainM ?? sum.plannedMeters;
   return { totalDistM: meters, easyDistM: meters, moderateDistM: 0, highDistM: 0, durationMin: sum.estMinutes, rpe: 3, loadAu: Math.round(sum.estMinutes * 3), goal: 'recovery', volumePending: false, prescription: null };
 }
 
@@ -284,7 +269,7 @@ export function evaluateTrainingBlock(block, athlete, workoutMap) {
     const workout = resolvePlanWorkout(block, workoutMap);
     if (workout) {
       const est = block.category === 'warmup' || isMovesOnly(workout.blocks)
-        ? lightVolumeOf(workout)
+        ? lightVolumeOf(workout, athlete)
         : isSuppOnly(workout.blocks) ? suppVolumeOf(workout) : estimateWorkoutVolumeAndLoad(athlete, workout, block.readiness || 'normal');
       return {
         blockId: block.id,
@@ -619,9 +604,9 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
     return [
       {
         level: 'warn',
-        category: '排課狀態',
-        title: isStrengthOrSpeed ? '本週尚無有效負荷與課表資料' : '本週尚無有效跑量資料',
-        detail: '請先於「週課表」排入訓練內容，系統將自動計算強度分佈並提供下週調整依據。',
+        category: '還沒排課',
+        title: '這週還沒有課表',
+        detail: '先排好這週的課，這裡就會算輕重比例和下週怎麼調。',
       },
     ];
   }
@@ -644,7 +629,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
     } else {
       items.push({
         level: 'info',
-        category: '爆發力刺激密度',
+        category: '爆發力的課',
         title: `這週重的課只有 ${highCnsDays} 天`,
         detail: '如果不是賽前減量週，下週可以排 2 天重訓（J01 / J03）或腳踝彈跳（J12）。',
       });
@@ -654,7 +639,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       items.push({
         level: loadDeltaPct > 18 ? 'warn' : 'good',
         category: '和上週負荷比',
-        title: `本週總負荷 ${totalLoadAu} AU（較前週 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%）`,
+        title: `這週負荷 ${totalLoadAu}，比上週 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%`,
         detail: loadDeltaPct > 18
           ? '總負荷比上週多 18% 以上，下週維持或減 10%，讓肌腱和關節適應。'
           : '負荷增加得平穩，下週可以照計畫加重量或技術難度。',
@@ -664,7 +649,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       items.push({
         level: 'warn',
         category: '輕重安排',
-        title: `負荷單調性偏高（${monotony} > 2.0）`,
+        title: '每天都差不多重',
         detail: '重的日子要夠重，輕的日子要夠輕，差距再拉開一點。',
       });
     }
@@ -684,15 +669,15 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       items.push({
         level: 'warn',
         category: '跑量增加幅度',
-        title: `週跑量較前週增加 +${volDeltaPct.toFixed(1)}%（負荷 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%）`,
+        title: `跑量比上週多 ${volDeltaPct.toFixed(1)}%，負荷 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%`,
         detail:
           '這週多了 15% 以上。下週跑量維持不變，或減 10–15% 當恢復週，不要連續加量。',
       });
     } else if (targetPhase === 'COMP' && volDeltaPct > -15) {
       items.push({
         level: 'info',
-        category: '賽前減量幅度',
-        title: `比賽期週跑量變化為 ${volDeltaPct >= 0 ? '+' : ''}${volDeltaPct.toFixed(1)}%`,
+        category: '賽前減量',
+        title: `比賽期的跑量比上週 ${volDeltaPct >= 0 ? '+' : ''}${volDeltaPct.toFixed(1)}%`,
         detail:
           '重要比賽前，總跑量比最高的時候減 35–50%，但保留幾趟短的比賽配速。',
       });
@@ -700,7 +685,7 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
       items.push({
         level: 'good',
         category: '和前幾週比',
-        title: `週跑量變化 ${volDeltaPct >= 0 ? '+' : ''}${volDeltaPct.toFixed(1)}%｜總負荷變化 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%`,
+        title: `跑量比上週 ${volDeltaPct >= 0 ? '+' : ''}${volDeltaPct.toFixed(1)}%，負荷 ${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%`,
         detail: '跑量增加得穩定，下週照計畫走（最多加 10%）。',
       });
     }
@@ -710,26 +695,26 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
   if (tidPct.low < target.lowRange[0]) {
     items.push({
       level: 'warn',
-      category: '有氧基礎比重',
-      title: `Z1–Z2 低強度跑量僅佔 ${tidPct.low}%（建議區間 ${target.lowRange[0]}–${target.lowRange[1]}%）`,
-      detail: `重的課排得比較密（熱身跑量 ${partDistKm.warmup} km、恢復與緩和跑量偏少）。下週主課前後補足 1.6–2.4 km 熱身／緩和慢跑，或將 1 堂中高強度改為有氧恢復跑（#07）。`,
+      category: '輕鬆跑太少',
+      title: `輕鬆跑只占 ${tidPct.low}%，這個階段大約要 ${target.lowRange[0]}–${target.lowRange[1]}%`,
+      detail: `重的課排得比較密，熱身只有 ${partDistKm.warmup} km。下週主課前後各慢跑 1.6–2.4 km，或把 1 堂重的課換成恢復跑（#07）。`,
     });
   } else if (tidPct.low > target.lowRange[1] && targetPhase !== 'COMP') {
     items.push({
       level: 'info',
-      category: '專項強度比重',
-      title: `Z1–Z2 低強度佔比達 ${tidPct.low}%（高於 ${target.lowRange[1]}%）`,
+      category: '輕鬆跑偏多',
+      title: `輕鬆跑占 ${tidPct.low}%，這個階段大約到 ${target.lowRange[1]}% 就好`,
       detail:
         targetPhase === 'GPP'
           ? '有氧夠了；下週可以加 1 堂閾值跑（#05 或 #16）。'
-          : '專項準備期低強度比例偏高；下週可增加 1 堂 VO2max 間歇（#01 / #02）或專項配速課表（#11 / #12）。',
+          : '下週可以加 1 堂間歇（#01 或 #02），或比賽配速的課（#11 或 #12）。',
     });
   } else {
     items.push({
       level: 'good',
-      category: '強度分佈平衡',
-      title: `Z1–Z2 低強度佔 ${tidPct.low}%，符合${target.label}標準`,
-      detail: '輕重比例剛好，照這樣排。',
+      category: '輕重比例',
+      title: `輕鬆跑占 ${tidPct.low}%，剛好`,
+      detail: '照這樣排。',
     });
   }
 
@@ -737,27 +722,27 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
   if (targetPhase === 'GPP' && tidPct.moderate < target.modRange[0]) {
     items.push({
       level: 'info',
-      category: '閾值系統比重',
-      title: `Z3 閾值跑量佔 ${tidPct.moderate}%（GPP 建議 ${target.modRange[0]}–${target.modRange[1]}%）`,
+      category: '閾值跑',
+      title: `閾值跑占 ${tidPct.moderate}%，準備期大約要 ${target.modRange[0]}–${target.modRange[1]}%`,
       detail:
-        '一般準備期宜優先拉高乳酸閾值（LT2）；下週建議排入 6×1000m（#05）、20 分鐘節奏跑（#06）或挪威次閾值（#16）。',
+        '這個階段先把閾值練起來。下週可以排 6×1000m（#05）、20 分鐘節奏跑（#06）或挪威式閾值（#16）。',
     });
   } else if (targetPhase === 'SPP' && tidPct.high < target.highRange[0]) {
     items.push({
       level: 'info',
-      category: '專項高強度比重',
-      title: `Z4+ 高強度跑量佔 ${tidPct.high}%（SPP 建議 ${target.highRange[0]}–${target.highRange[1]}%）`,
-      detail: `針對 ${athlete.mainEvent} 主項，下週建議安排 1 堂 VO2max 主課與 1 堂專項配速課（如 ${
+      category: '高強度偏少',
+      title: `高強度跑占 ${tidPct.high}%，這個階段大約要 ${target.highRange[0]}–${target.highRange[1]}%`,
+      detail: `他的主項是 ${athlete.mainEvent}，下週可以排 1 堂間歇，加 1 堂比賽配速的課（例如 ${
         athlete.mainEvent === '800m' ? '3×300m #11 或 200m+200m #13' : '5×400m #12 或 4×1200m #18'
       }）。`,
     });
   } else if (tidPct.high > target.highRange[1] + 4) {
     items.push({
       level: 'warn',
-      category: '無氧負荷管控',
-      title: `Z4+ 高強度跑量佔比達 ${tidPct.high}%（超過建議上限 ${target.highRange[1]}%）`,
+      category: '高強度太多',
+      title: `高強度跑占 ${tidPct.high}%，超過這個階段的 ${target.highRange[1]}%`,
       detail:
-        '無氧和有氧上限的課偏多，連續兩週會太累；下週少 1 堂很痠的課，改成閾值或恢復跑。',
+        '連兩週這樣會太累。下週少 1 堂很痠的課，改成閾值跑或恢復跑。',
     });
   }
 
@@ -765,11 +750,11 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
   if (systemStats.speed.count === 0) {
     items.push({
       level: 'info',
-      category: '速度維持',
-      title: '本週未安排最高速度／步頻技術項目',
+      category: '全速跑',
+      title: '這週沒有全速跑',
       detail:
         metrics.effectiveProfile === 'endurance'
-          ? `${athlete.name}（耐力型，SRR ${fmtRatio(metrics.srr, metrics.pendingLabel)}）整年都要練一點全速跑；下週加 4×40m Flying Run（#08）或陡坡衝刺（#10）。`
+          ? `${athlete.name} 是耐力型，整年都要練一點全速跑。下週加 4×40m Flying Run（#08）或陡坡衝刺（#10）。`
           : '下週找腿輕鬆的一天，加 1 次 Flying Run（#08）或 Wicket Run（#09）。',
     });
   }
@@ -778,10 +763,10 @@ export function generateNextWeekGuidance(currentAnalytics, targetPhase = 'SPP', 
   if (monotony > 2.0) {
     items.push({
       level: 'warn',
-      category: '單週高低起伏 (Monotony)',
-      title: `負荷單調性指標偏高（${monotony} > 2.0）`,
+      category: '輕重安排',
+      title: '每天都差不多重',
       detail:
-        '每天的量太平均，沒有真的休息到。下週主課日練重一點，恢復日練輕一點。',
+        '這樣沒有真的休息到。下週重的日子練重一點，輕的日子練輕一點。',
     });
   }
 

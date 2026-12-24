@@ -42,7 +42,7 @@ export default function AthletePainHistoryCard({ athleteId }) {
   );
 
   return (
-    <section className="field-sheet p-4">
+    <section data-guide="pain" className="field-sheet p-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-base font-bold text-ink">選手說哪裡痛<span className="ml-2 text-sm font-normal text-muted">近 14 天</span></h3>
         <button type="button" onClick={() => setReloadTick((n) => n + 1)} disabled={state.loading} aria-label="重新讀取" className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-subtle hover:text-ink"><RefreshCw className={`h-4 w-4 ${state.loading ? 'animate-spin' : ''}`} /></button>

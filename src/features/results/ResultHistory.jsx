@@ -15,7 +15,7 @@ export default function ResultHistory({ records, onDelete }) {
   }, [records, query]);
   const nameOf = (r) => (isRelayEvent(r.event) ? resolveRelayMembers({ relayMembers: r.relayMembers, notes: r.notes, fallbackName: r.athleteName }).join('、') : r.athleteName);
   return (
-    <section className="field-sheet overflow-hidden">
+    <section data-guide="history" className="field-sheet overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         <h2 className="text-base font-bold text-ink">登錄過的成績<span className="ml-2 text-sm font-normal text-muted">{list.length} 筆</span></h2>
         <label className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /><input aria-label="找成績" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} placeholder="姓名、項目或比賽" className="h-10 w-56 rounded-xs border border-line bg-surface pl-9 pr-3 text-sm text-ink outline-none focus:border-track" /></label>

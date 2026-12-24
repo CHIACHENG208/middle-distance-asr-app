@@ -153,7 +153,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
   };
 
   return (
-    <section className="field-sheet p-5 space-y-4 text-xs">
+    <section data-guide="staff" className="field-sheet p-5 space-y-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-track" />

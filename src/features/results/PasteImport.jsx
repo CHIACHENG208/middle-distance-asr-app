@@ -24,7 +24,7 @@ export default function PasteImport({ athletes, onImport }) {
     }
   };
   return (
-    <details className="field-sheet">
+    <details data-guide="paste" className="field-sheet">
       <summary className="flex min-h-12 cursor-pointer items-center px-4 text-base font-bold text-ink">整張成績表貼上<span className="ml-2 text-sm font-normal text-muted">一次匯入很多人</span></summary>
       <div className="space-y-3 border-t border-line p-4">
         <textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder="從大會成績表複製，整塊貼進來。每列要有組別、項目、賽別、學校、號碼姓名、成績" className="w-full rounded-xs border border-line bg-surface p-3 text-sm text-ink outline-none focus:border-track" />

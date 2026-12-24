@@ -67,7 +67,7 @@ export default function TeamMonitorPage({ group, onGroup, onOpen }) {
       <section className="field-sheet overflow-hidden">
         <div className="track-lane-bar" />
         <GroupTabs groups={trainingGroups} value={group} onChange={onGroup} countOf={(id) => (id === 'all' ? rows.length : rows.filter((r) => groupOf(r.athlete) === id).length)} />
-        <div className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
+        <div data-guide="figures" className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
           <Figure label="要減量或處理" value={attention} of={shown.length} tone={attention ? 'text-track' : 'text-ink'} />
           <Figure label="負荷增加太快" value={rising} of={shown.length} tone={rising ? 'text-sand' : 'text-ink'} />
           <Figure label="今天已回報" value={shown.filter((r) => r.checkedIn || r.preChecked).length} of={shown.length} />
@@ -88,7 +88,7 @@ export default function TeamMonitorPage({ group, onGroup, onOpen }) {
               const doms = subjective.doms ?? log?.doms;
               const hrvText = hrv.hasMeasuredHrv ? HRV_TEXT[hrv.hrvStatus] || ['累積中', 'text-muted'] : null;
               return (
-                <li key={r.athlete.id}>
+                <li data-guide="person" key={r.athlete.id}>
                   <button type="button" onClick={() => openOne(r.athlete.id)} className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left hover:bg-paper md:grid-cols-[9rem_minmax(0,1.4fr)_minmax(0,1fr)_7rem_5rem_1rem] ${r.attention ? 'bg-track-tint/40' : ''}`}>
                     <span><strong className="text-sm text-ink">{r.athlete.name}</strong><span className="block text-muted">{[r.athlete.grade, r.athlete.mainEvent].filter(Boolean).join(' · ')}</span></span>
                     <span className="order-last col-span-2 md:order-none md:col-span-1"><DailyActionChip action={r.phys.dailyAction} /></span>
@@ -105,7 +105,7 @@ export default function TeamMonitorPage({ group, onGroup, onOpen }) {
       </section>
 
       {quiet.length > 0 && (
-        <section className="field-sheet p-4">
+        <section data-guide="quiet" className="field-sheet p-4">
           <h2 className="text-sm font-bold text-ink">近 14 天沒有紀錄 {quiet.length} 人</h2>
           <p className="mb-2 mt-0.5 text-muted">沒有資料不代表狀況好。點名字可以看個人頁。</p>
           <div className="flex flex-wrap gap-1.5">

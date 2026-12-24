@@ -29,6 +29,7 @@ export default function MoreMenu({ items = [], label = '更多動作', up = fals
     <div ref={ref} className="relative">
       <button
         type="button"
+        data-guide="more"
         aria-label={label}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}

@@ -22,7 +22,7 @@ export default function SectionTabs() {
   // iOS 分段控制：液態玻璃膠囊裡一顆鏡片滑塊
   return (
     <nav aria-label={`${active.title}的頁面`} className="no-print shrink-0 bg-paper px-3 pt-3 sm:px-4 lg:px-5">
-      <div ref={containerRef} className="liquid-glass glass-bar relative no-scrollbar flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 sm:inline-flex">
+      <div ref={containerRef} data-guide="pages" className="liquid-glass glass-bar relative no-scrollbar flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 sm:inline-flex">
         {lens}
         {active.items.map((item) => {
           const to = active.keepsWho && who && item.id !== 'testing' ? `${item.to}?who=${encodeURIComponent(who)}` : item.to;

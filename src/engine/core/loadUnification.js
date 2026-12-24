@@ -33,7 +33,7 @@ export function unifyLoadRatio(pmc, threeTrackEwma, thresholds = {}, rpeCoverage
   const loadUnreadable = Boolean(coverage) && (coverage.ratio === null || coverage.ratio < MIN_RPE_COVERAGE);
 
   let acwrStatus = 'green';
-  let acwrLabel = `負荷變化平穩（週增幅 ${track.weeklyRampPct}%）`;
+  let acwrLabel = `負荷變化平穩（比上週 ${track.weeklyRampPct >= 0 ? '+' : ''}${track.weeklyRampPct}%）`;
   if (buildingPhase) {
     acwrStatus = 'pending';
     acwrLabel = `建立期（已累積 ${daysOfData}/28 天），負荷變化暫不判讀`;
@@ -44,15 +44,15 @@ export function unifyLoadRatio(pmc, threeTrackEwma, thresholds = {}, rpeCoverage
       : '近 28 天沒有訓練紀錄，負荷變化暫不判讀';
   } else if (ratio > danger || track.weeklyRampAlert) {
     acwrStatus = 'red';
-    acwrLabel = `近期負荷大幅增加（比值 ${ratio.toFixed(2)}，週增幅 ${track.weeklyRampPct}%）`;
+    acwrLabel = `最近負荷增加太多（是平常的 ${ratio.toFixed(2)} 倍，比上週 ${track.weeklyRampPct >= 0 ? '+' : ''}${track.weeklyRampPct}%）`;
   } else if (ratio > warn || track.monotonyAlert) {
     acwrStatus = 'amber';
     acwrLabel = track.monotonyAlert && ratio <= warn
-      ? `本週訓練強度變化太少（單調度 ${track.monotony}）`
-      : `近期負荷增加（比值 ${ratio.toFixed(2)}）`;
+      ? '這週每天都差不多重'
+      : `最近負荷增加（是平常的 ${ratio.toFixed(2)} 倍）`;
   } else if (ratio < 0.8 && track.chronic > 10) {
     acwrStatus = 'amber';
-    acwrLabel = `近期負荷偏低（比值 ${ratio.toFixed(2)}）`;
+    acwrLabel = `最近負荷比平常少（是平常的 ${ratio.toFixed(2)} 倍）`;
   }
 
   return {

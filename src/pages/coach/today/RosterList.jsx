@@ -42,7 +42,7 @@ const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onO
   const { athlete, phys, compliance, checkedIn } = row;
   const reported = checkedIn || row.preChecked;
   return (
-    <li
+    <li data-guide="roster"
       className={`group grid cursor-pointer grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-subtle/60 lg:gap-4 ${narrow ? NARROW : COLS} ${
         active ? 'bg-subtle' : row.attention ? 'bg-track-tint/30' : ''
       }`}

@@ -19,7 +19,7 @@ export default function HighJumpCalculatorPanel(props) {
   const id = props.athlete?.id || 'none';
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="跳高" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:max-w-xl">
+      <div data-guide="hj-modes" role="tablist" aria-label="跳高" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:max-w-xl">
         {VIEWS.map((v) => (
           <button
             key={v.id}
@@ -36,15 +36,15 @@ export default function HighJumpCalculatorPanel(props) {
       {/* 換選手時重新帶入那個人的資料，不留上一位的數字 */}
       <div hidden={view !== 'measure'} className="space-y-4">
         <HighJumpPresetPlanner key={id} {...props} />
-        <HighJumpTeamMarks athletes={props.athletes} currentId={id} onSelect={props.onSelectAthlete} />
+        <div data-guide="hj-team"><HighJumpTeamMarks athletes={props.athletes} currentId={id} onSelect={props.onSelectAthlete} /></div>
         <details className="field-sheet p-4 text-sm">
           <summary className="cursor-pointer font-bold text-ink">進階：有影片或腳印數據時，用腳印細算（可不用）</summary>
           <div className="mt-4"><HighJumpFootprintCalculator key={id} {...props} /></div>
         </details>
       </div>
-      {view === 'train' && <HighJumpTrainingPlan />}
-      {view === 'takeoff' && <HighJumpTrainingPlan key="takeoff" plan={TAKEOFF_PLAN} />}
-      {view === 'table' && <HighJumpHeightTable key={id} {...props} />}
+      {view === 'train' && <div data-guide="hj-plan"><HighJumpTrainingPlan /></div>}
+      {view === 'takeoff' && <div data-guide="hj-plan"><HighJumpTrainingPlan key="takeoff" plan={TAKEOFF_PLAN} /></div>}
+      {view === 'table' && <div data-guide="hj-table"><HighJumpHeightTable key={id} {...props} /></div>}
     </div>
   );
 }

@@ -19,7 +19,7 @@ export default function AthleteAppTab() {
 
   return (
     <div className="space-y-5">
-      <section className="field-sheet space-y-2 p-5">
+      <section data-guide="notice" className="field-sheet space-y-2 p-5">
         <label htmlFor="team-announcement" className="block text-sm font-bold text-ink">給全隊的公告</label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input id="team-announcement" value={text} onChange={(e) => setText(e.target.value)} placeholder="例：週三測 Flying 30m，早點來熱身" className="h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm text-ink" />
@@ -28,7 +28,7 @@ export default function AthleteAppTab() {
         <p className="text-xs text-muted">會出現在選手端最上面，全隊都看得到，不要寫誰受傷。</p>
       </section>
 
-      <section className="field-sheet divide-y divide-line px-5">
+      <section data-guide="switches" className="field-sheet divide-y divide-line px-5">
         {SWITCHES.map((x) => (
           <label key={x.key} className="flex min-h-[3.25rem] cursor-pointer items-center justify-between gap-3 py-2 text-sm">
             <span>

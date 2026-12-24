@@ -32,7 +32,7 @@ export default function ResultForm({ athletes, trainingGroups, competitions, eve
     if (saved) set({ markRaw: '', place: '', wind: '' });
   };
   return (
-    <form onSubmit={submit} className="field-sheet space-y-4 p-4">
+    <form data-guide="form" onSubmit={submit} className="field-sheet space-y-4 p-4">
       <h2 className="text-base font-bold text-ink">登錄一筆成績</h2>
       {recent.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

@@ -231,7 +231,7 @@ export const DEFAULT_WORKOUTS = [
       sets: 1,
       reps: 1,
       unitDesc: '30–45 分鐘輕鬆跑',
-      continuousMins: 35,
+      continuousMins: 30,
       standardText: '30–45 分鐘輕鬆連續跑',
       restText: '連續慢跑（草地或軟質路面佳）',
     },

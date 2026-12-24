@@ -158,7 +158,7 @@ export function createEmptyBlock(type, { sprint = false } = {}) {
   };
 }
 
-/** 彙算整張多區塊課表的計畫負荷：跑量、全速衝刺、觸地數、PVL (WU)、預估分鐘、sRPE AU 與 PHV 預警 */
+/** 彙算整張多區塊課表的計畫負荷：跑量（只算以公尺開的）、全速衝刺、觸地數、PVL (WU)、預估分鐘、sRPE AU 與 PHV 預警 */
 // 一次重訓最多算 60 分鐘。國中生重訓抓 60 分以內，隊上課表也常把替代動作一起列出來
 const STRENGTH_MAX_MIN = 60;
 /** 隊上 J 系列把不同做法（○○版）和不同項目（跳遠／三級跳／跳高）放在同一份，實際只會做其中一種，時間和量只算第一種 */
@@ -190,9 +190,9 @@ export function summarizeWorkoutPlan(workout, { expectedRpe = 6, phvCapWu = 112 
       const sets = setsOf(b);
       let sec = 0;
       steps.forEach((s, i) => {
-        // 沒有選手時以每秒 4 公尺粗估
+        // 用時間開的跑多遠，要看是誰跑：公里數在 planDistance 照選手算，這裡不猜。4 公尺只用來分辨是不是短衝
         const meters = s.unit === 'time' ? s.durationSec * 4 : s.distanceM;
-        plannedKm += (sets * s.reps * meters) / 1000;
+        if (s.unit !== 'time') plannedKm += (sets * s.reps * meters) / 1000;
         if (isInOutMode(b) && Number(s.sprint90DistM) > 0) {
           plannedHssd90 += sets * s.reps * Number(s.sprint90DistM);
         } else if ((s.mode === 'MSS' || s.mode === 'PB_100m') && s.kind === 'fast' && s.highPct >= 90 && meters <= 120) {

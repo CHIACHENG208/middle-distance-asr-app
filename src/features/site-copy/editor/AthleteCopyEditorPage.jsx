@@ -15,7 +15,7 @@ export default function AthleteCopyEditorPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-2 sm:p-4">
-      <section className="field-sheet space-y-2 p-4">
+      <section data-guide="tips" className="field-sheet space-y-2 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Smartphone className="h-5 w-5 text-track" />

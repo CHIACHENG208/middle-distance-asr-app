@@ -9,7 +9,7 @@ export default function HooperSection({ draft, patch, errors, showErrors, step =
   const setScore = (key, value) => patch({ hooper: { ...draft.hooper, [key]: value } });
 
   return (
-    <section className="space-y-4">
+    <section data-guide="body" className="space-y-4">
       <SectionHead step={step} title={title || t('athlete.checkin.step2Title')} required hint={t('athlete.checkin.step2Hint')} />
       <div className="grid gap-5 sm:grid-cols-2">
         {HOOPER_ITEMS.map((item) => {

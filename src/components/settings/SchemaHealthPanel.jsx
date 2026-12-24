@@ -27,7 +27,7 @@ export default function SchemaHealthPanel() {
   const missing = (report?.items || []).filter((item) => !item.ready);
 
   return (
-    <section className="field-sheet space-y-3 p-5 text-sm">
+    <section data-guide="health" className="field-sheet space-y-3 p-5 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-bold text-ink">資料庫版本</h2>

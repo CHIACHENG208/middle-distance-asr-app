@@ -16,7 +16,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
 
       {/* 照課表練完就按這一下，時間和趟數一起填好。一定要選手自己按，不先幫他選 */}
       {plannedMinutes > 0 && (
-        <button
+        <button data-guide="asplan"
           type="button"
           onClick={() => patch({ durationMin: String(plannedMinutes), ...(plannedReps ? { completedReps: plannedReps, incompleteReason: null } : {}) })}
           aria-pressed={String(draft.durationMin) === String(plannedMinutes)}
@@ -26,7 +26,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
         </button>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div data-guide="length" className="grid grid-cols-2 gap-4">
         <GovAccessibleField id="chk-dur" label={t('athlete.checkin.durationLabel')}>
           <NumberInput
             id="chk-dur"
@@ -50,7 +50,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
         </GovAccessibleField>
       </div>
 
-      <div className="space-y-2">
+      <div data-guide="tired" className="space-y-2">
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-bold text-ink">{t('athlete.checkin.cr10Label')}</span>
           <span aria-live="polite" className="text-sm font-bold text-track">

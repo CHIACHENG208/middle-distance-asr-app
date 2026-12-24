@@ -121,7 +121,7 @@ export default function CoachRaceRosterPage() {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center gap-2">
+      <header data-guide="meets" className="flex flex-wrap items-center gap-2">
         {meet && (
           <select aria-label="選比賽" value={meet.id} onChange={(e) => setActiveId(e.target.value)} className={`${field} w-full min-w-0 text-base font-bold sm:w-auto sm:max-w-md`}>
             {meets.map((m) => <option key={m.id} value={m.id}>{m.name}{m.start_date ? `（${m.start_date.slice(5).replace('-', '/')}）` : ''}{m.status === 'draft' ? '　草稿' : ''}</option>)}
@@ -137,11 +137,11 @@ export default function CoachRaceRosterPage() {
       </header>
 
       {loading ? <p className="field-sheet p-8 text-center text-sm text-muted">讀取中…</p> : !meet ? (
-        <p className="field-sheet p-8 text-center text-sm text-muted">還沒有比賽。可以按「新增比賽」，或用 Excel 匯入大會賽程。</p>
+        <p data-guide="info" className="field-sheet p-8 text-center text-sm text-muted">還沒有比賽。可以按「新增比賽」，或用 Excel 匯入大會賽程。</p>
       ) : (
         <>
           {canEdit && (
-            <details className="field-sheet px-4 py-3 text-sm" open={infoOpen} onToggle={(e) => setInfoOpen(e.currentTarget.open)}>
+            <details data-guide="info" className="field-sheet px-4 py-3 text-sm" open={infoOpen} onToggle={(e) => setInfoOpen(e.currentTarget.open)}>
               <summary className="flex min-h-8 cursor-pointer items-center font-bold text-ink">比賽資料<span className="ml-2 text-xs font-medium text-muted">{meet.start_date}{meet.end_date && meet.end_date !== meet.start_date ? ` 到 ${meet.end_date}` : ''}{(meet.notices || []).length ? `，提醒 ${meet.notices.length} 則` : ''}</span></summary>
               <div className="flex flex-wrap items-end gap-3 pt-3">
                 <label className="min-w-[12rem] flex-1 space-y-1"><span className="block text-xs font-bold text-muted">名稱</span><input value={meet.name} onChange={(e) => update({ ...meet, name: e.target.value })} className={`${field} w-full`} /></label>

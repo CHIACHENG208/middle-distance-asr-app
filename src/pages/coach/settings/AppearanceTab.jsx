@@ -10,7 +10,7 @@ export default function AppearanceTab() {
   return (
     <div className="space-y-5">
       <FontScaleDefaultsCard appConfig={appConfig} updateAppConfig={updateAppConfig} showToast={showToast} />
-      <section className="field-sheet p-5">
+      <section data-guide="font" className="field-sheet p-5">
         <FontPresetSwitcher
           value={appConfig?.coach_ui_layout?.fontPreset || loadSavedFontPreset()}
           onChange={(next) => {
@@ -20,7 +20,7 @@ export default function AppearanceTab() {
           }}
         />
       </section>
-      <section className="field-sheet divide-y divide-line px-5 text-sm">
+      <section data-guide="layout" className="field-sheet divide-y divide-line px-5 text-sm">
         <div className="flex min-h-[3.75rem] items-center justify-between gap-3 py-2">
           <span className="font-bold text-ink">側欄寬度、間距、課表庫欄位</span>
           <button type="button" onClick={() => setLayoutStudioOpen(true)} className="h-11 shrink-0 rounded-xs border border-line bg-surface px-4 font-bold text-ink hover:border-ink">調整</button>

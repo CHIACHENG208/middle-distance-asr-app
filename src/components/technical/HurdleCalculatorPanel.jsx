@@ -86,12 +86,12 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
   return (
     <div className="space-y-4">
       {/* 1. 炭黑即時查詢結果計分板 */}
-      <div className="bg-ink text-white border border-ink rounded-xs overflow-hidden">
+      <div data-guide="hd-result" className="bg-ink text-white border border-ink rounded-xs overflow-hidden">
         <div className="track-lane-bar" />
         <div className="p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-6 num-precision">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 num-precision sm:flex sm:flex-wrap sm:items-center sm:gap-6">
             <div>
-              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
+              <div className="text-xs text-white/70">
                 欄架高度（第 {selectedHeight.level} 格）
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-split">
@@ -100,8 +100,8 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
               <div className="font-mono text-[0.6875rem] text-white/70">{selectedHeight.inches} inches</div>
             </div>
 
-            <div className="border-l border-white/15 pl-6">
-              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
+            <div className="sm:border-l sm:border-white/15 sm:pl-6">
+              <div className="text-xs text-white/70">
                 練習欄間距（{speedPct}% · {stridePattern}步→{practiceSteps}步）
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-white">
@@ -113,12 +113,12 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
                   ? `全程 ${stridePattern} 步基準 ${spacingRes.fullRaceRefM?.toFixed(2)} m`
                   : spacingRes.pendingData
                     ? '還沒有 98% 的數據'
-                    : '請調整練習步數 ≤ 步幅模式'}
+                    : '練習步數不能比目標步數多'}
               </div>
             </div>
 
-            <div className="border-l border-white/15 pl-6">
-              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
+            <div className="sm:border-l sm:border-white/15 sm:pl-6">
+              <div className="text-xs text-white/70">
                 110m 欄標準間距
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-white">
@@ -153,7 +153,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
       </div>
 
       {/* 2. 互動條件控制列 */}
-      <section className="field-sheet p-4 space-y-3 text-xs">
+      <section data-guide="hd-set" className="field-sheet p-4 space-y-3 text-xs">
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label className="block font-bold text-ink mb-1">欄架格數（1–5 格）</label>
@@ -234,7 +234,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
       </section>
 
       {/* 3. 雙維度欄間距完整規格對照表（點擊任一格即時切換） */}
-      <section className="field-sheet p-4 space-y-3">
+      <section data-guide="hd-table" className="field-sheet p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-editorial-title text-base font-bold text-ink">
@@ -304,7 +304,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
 
       {/* 4. 欄架格數精確高度表 ＋ 110m/400m 標準規格 ＋ 英吋公分即時換算器 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="field-sheet p-4 space-y-3">
+        <section data-guide="hd-height" className="field-sheet p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-bold text-sm text-ink">欄架 1–5 格高度換算表</h3>
             <span className="font-mono text-[0.625rem] text-muted">1 in = 2.54 cm</span>

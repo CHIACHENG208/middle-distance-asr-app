@@ -8,7 +8,7 @@ export default function ProgressStrip({ best, results, status }) {
   if (!best && !known.length) return null;
   const COLS = ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3'];
   return (
-    <section className="field-sheet divide-y divide-line num-precision">
+    <section data-guide="best" className="field-sheet divide-y divide-line num-precision">
       {best && (
         <Link to="/athlete/analytics?tab=results" className="flex min-h-16 items-center gap-3 px-4 py-3">
           <span className="min-w-0 flex-1"><span className="block text-sm text-muted">{best.event} 最佳</span><strong className="block text-xl font-black text-ink">{best.mark}</strong></span>

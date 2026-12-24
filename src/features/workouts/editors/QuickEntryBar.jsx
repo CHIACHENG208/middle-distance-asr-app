@@ -43,7 +43,7 @@ export default function QuickEntryBar({ athletes = [], onApply }) {
   };
 
   return (
-    <section aria-label="打字新增跑步" className="space-y-2.5 rounded-xs border border-line bg-surface p-3">
+    <section data-guide="ed-quick" aria-label="打字新增跑步" className="space-y-2.5 rounded-xs border border-line bg-surface p-3">
       <div className="flex gap-2">
         <input
           type="text" value={text} aria-label="打一行字新增跑步" autoComplete="off" enterKeyHint="done"

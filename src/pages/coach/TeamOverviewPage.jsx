@@ -134,7 +134,7 @@ export default function TeamOverviewPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <button data-guide="qr"
             type="button"
             onClick={() => setQrOpen(true)}
             className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark"
@@ -176,7 +176,7 @@ export default function TeamOverviewPage() {
       />
 
       <section className="field-sheet overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3">
+        <div data-guide="filters" className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3">
           <RosterFilters
             trainingGroups={trainingGroups}
             groupFilter={groupFilter}

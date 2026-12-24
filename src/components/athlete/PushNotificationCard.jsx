@@ -100,7 +100,7 @@ export default function PushNotificationCard({ showToast, quiet = false }) {
   if (quiet && (loading || blocked)) return null;
 
   return (
-    <section className="field-sheet space-y-3 p-4 text-sm">
+    <section data-guide="push" className="field-sheet space-y-3 p-4 text-sm">
       <div>
         <h2 className="text-base font-black text-ink">手機通知</h2>
         <p className="text-muted">

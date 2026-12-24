@@ -57,14 +57,11 @@ export default function WeeklyVolumeTrendChart({
     .filter(Boolean);
 
   return (
-    <section className="field-sheet p-4 sm:p-5 space-y-4">
+    <section data-guide="trend" className="field-sheet p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div>
-          <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
-            每週走勢
-          </div>
           <h3 className="font-editorial-title text-base font-bold text-ink mt-0.5">
-            {isStrengthOrSpeed ? '每週負荷與高強度天數' : '每週跑量結構與負荷趨勢'}
+            {isStrengthOrSpeed ? '每週負荷和重的課' : '每週跑量和負荷'}
           </h3>
         </div>
 
@@ -80,7 +77,7 @@ export default function WeeklyVolumeTrendChart({
                 onChange={(e) => onChangeTargetWeeklyAu?.(Number(e.target.value) || 1200)}
                 className="w-16 text-center font-mono font-bold text-ink bg-surface border border-line rounded-xs px-1 py-0.5 num-precision"
               />
-              <span className="font-mono text-muted">AU</span>
+              
             </label>
           ) : (
             <>
@@ -105,7 +102,7 @@ export default function WeeklyVolumeTrendChart({
                     chartLineMode === 'load' ? 'bg-ink text-white' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  折線：負荷 AU
+                  線：負荷
                 </button>
                 <button
                   type="button"
@@ -114,7 +111,7 @@ export default function WeeklyVolumeTrendChart({
                     chartLineMode === 'ef' ? 'bg-ink text-white' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  折線：實測 EF
+                  線：跑步效率
                 </button>
               </div>
             </>
@@ -126,23 +123,23 @@ export default function WeeklyVolumeTrendChart({
       <div className="flex flex-wrap items-center gap-3 font-mono text-[0.6875rem] font-bold text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 bg-line border border-line" />
-          {isStrengthOrSpeed ? '恢復／活動度' : 'Z1–Z2 低強度'}
+          {isStrengthOrSpeed ? '恢復／活動度' : '輕鬆'}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 bg-muted" />
-          {isStrengthOrSpeed ? '技術／循環肌力' : 'Z3 閾值'}
+          {isStrengthOrSpeed ? '技術／循環肌力' : '中等'}
         </span>
         <span className="inline-flex items-center gap-1.5 text-ink">
           <span className="w-2.5 h-2.5 bg-[rgb(var(--fg-ink))]" />
-          {isStrengthOrSpeed ? '肌力／跳躍' : 'Z4+ 專項／極速'}
+          {isStrengthOrSpeed ? '肌力／跳躍' : '高強度'}
         </span>
         <span className="inline-flex items-center gap-1.5 text-track">
           <span className="w-3.5 h-0.5 bg-track" />
-          {isStrengthOrSpeed ? '高強度天數' : chartLineMode === 'load' ? '總負荷折線' : '實測 EF（沒有資料就不畫）'}
+          {isStrengthOrSpeed ? '高強度天數' : chartLineMode === 'load' ? '負荷' : '跑步效率（沒有資料就不畫）'}
         </span>
         <span className="inline-flex items-center gap-1.5 text-track">
           <span className="w-3.5 border-t-2 border-dashed border-track" />
-          目標 {safeTarget} {isStrengthOrSpeed ? 'AU' : 'km'}
+          目標 {safeTarget} {isStrengthOrSpeed ? '' : 'km'}
         </span>
       </div>
 
@@ -163,7 +160,7 @@ export default function WeeklyVolumeTrendChart({
                   strokeDasharray={idx === 0 ? undefined : '2 3'}
                 />
                 <text x="38" y={y + 4} textAnchor="end" className="fill-muted text-[0.625rem] font-mono">
-                  {isStrengthOrSpeed ? axisVal : `${axisVal}k`}
+                  {axisVal}{idx === 4 && !isStrengthOrSpeed ? ' km' : ''}
                 </text>
               </g>
             );
@@ -184,7 +181,7 @@ export default function WeeklyVolumeTrendChart({
             textAnchor="end"
             className="fill-[rgb(var(--fg-track))] text-[0.625rem] font-mono font-bold"
           >
-            TARGET {safeTarget} {isStrengthOrSpeed ? 'AU' : 'km'}
+            目標 {safeTarget} {isStrengthOrSpeed ? '' : 'km'}
           </text>
 
           {timeline.map((item, idx) => {
@@ -226,7 +223,7 @@ export default function WeeklyVolumeTrendChart({
                 <rect x={x} y={yMod} width={barW} height={Math.max(0, hMod)} fill="rgb(var(--fg-muted))" />
                 <rect x={x} y={yHigh} width={barW} height={Math.max(0, hHigh)} fill="rgb(var(--fg-ink))" />
                 <text x={cx} y={Math.max(16, yHigh - 6)} textAnchor="middle" className="fill-[rgb(var(--fg-ink))] text-[0.6875rem] font-mono font-bold">
-                  {isStrengthOrSpeed ? `${item.analytics.totalLoadAu} AU` : `${item.analytics.totalDistKm} km`}
+                  {isStrengthOrSpeed ? `${item.analytics.totalLoadAu}` : `${item.analytics.totalDistKm} km`}
                 </text>
                 <text
                   x={cx}
@@ -240,7 +237,7 @@ export default function WeeklyVolumeTrendChart({
                   {isStrengthOrSpeed
                     ? `重的課 ${item.analytics.highCnsDays || 0} 天`
                     : chartLineMode === 'load'
-                      ? `${item.analytics.totalLoadAu} AU`
+                      ? `負荷 ${item.analytics.totalLoadAu}`
                       : Number.isFinite(item.efValue)
                         ? `EF ${item.efValue.toFixed(2)}`
                         : 'EF 待實測'}

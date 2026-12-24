@@ -6,6 +6,7 @@ import { useTrackLength } from '../useTrackLength';
 import { formatV2WorkoutForLine, listMissingPb } from '../workoutFormatter';
 import { listImpossibleTargets } from '../../../engine/core/sessionInsight';
 import { summarizeWorkoutPlan } from '../workoutModel';
+import { planDistance, planDistanceText } from '../planDistance';
 import EventIndicators from '../../session-plan/EventIndicators';
 
 export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], defaultAthlete }) {
@@ -20,6 +21,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
   );
 
   const summary = useMemo(() => summarizeWorkoutPlan(draftWorkout), [draftWorkout]);
+  const distance = useMemo(() => planDistanceText(planDistance(draftWorkout, previewAthlete, { fatigued: simFatigued })), [draftWorkout, previewAthlete, simFatigued]);
   const lineText = useMemo(
     () => formatV2WorkoutForLine(draftWorkout, previewAthlete, { fatigued: simFatigued, trackM }),
     [draftWorkout, previewAthlete, simFatigued, trackM]
@@ -72,25 +74,25 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
 
       <div className="grid grid-cols-3 gap-1.5 text-center">
         <div className="rounded-xs border border-line bg-surface p-2">
-          <div className="text-[0.625rem] text-muted">預估時間</div>
+          <div className="text-xs text-muted">大約練多久</div>
           <div className="font-scoreboard text-base font-bold text-ink">{summary.estMinutes} 分</div>
         </div>
         <div className="rounded-xs border border-line bg-surface p-2">
-          <div className="text-[0.625rem] text-muted">計畫跑量</div>
-          <div className="font-scoreboard text-base font-bold text-ink">{summary.plannedKm} km</div>
+          <div className="text-xs text-muted">他會跑多遠</div>
+          <div className={distance ? 'font-bold leading-tight text-ink' : 'text-muted'}>{distance || (summary.types.includes('run') ? '還沒有成績，先不算' : '沒有跑步')}</div>
         </div>
         <div className="rounded-xs border border-line bg-surface p-2">
-          <div className="text-[0.625rem] text-muted">預估負荷</div>
-          <div className="font-scoreboard text-base font-bold text-track">{summary.plannedSrpeAu} AU</div>
+          <div className="text-xs text-muted">負荷</div>
+          <div className="font-scoreboard text-base font-bold text-track">{summary.plannedSrpeAu}</div>
         </div>
       </div>
 
       {(summary.plannedHssd90 > 0 || summary.plannedPvl > 0) && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-line bg-surface px-2.5 py-1.5 font-mono text-[0.6875rem]">
-          {summary.plannedHssd90 > 0 && <span>HSSD_90：{summary.plannedHssd90} m</span>}
+          {summary.plannedHssd90 > 0 && <span>全速跑 {summary.plannedHssd90} m</span>}
           {summary.plannedPvl > 0 && (
             <span className={summary.exceedsPhvCap ? 'font-bold text-track' : 'text-ink'}>
-              PVL：{summary.plannedPvl} WU（{summary.totalContacts} 觸地）
+              跳 {summary.totalContacts} 下，跳躍量 {summary.plannedPvl}
             </span>
           )}
         </div>
@@ -99,7 +101,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
       {summary.exceedsPhvCap && (
         <div className="flex items-start gap-1.5 rounded-xs border-l-4 border-track bg-track-tint p-2 font-bold text-track">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>PVL 超過青少年 PHV 上限 (112 WU)，請留意生長痛風險。</span>
+          <span>跳躍量超過 112。正在長高的選手一天不要跳這麼多，減幾組比較好。</span>
         </div>
       )}
 

@@ -29,6 +29,8 @@ import { autoNameOf, blockLine } from '../features/workouts/blockSummary';
 import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
 import BottomSheet from '../features/weekly-board/BottomSheet';
 import WorkoutLivePreviewPanel from '../features/workouts/editors/WorkoutLivePreviewPanel';
+import GuideButton from '../features/guide/PageGuide';
+import { editorGuide } from '../features/guide/guideFor';
 import QuickEntryBar from '../features/workouts/editors/QuickEntryBar';
 
 export default function WorkoutEditorModal({
@@ -290,24 +292,27 @@ export default function WorkoutEditorModal({
     preview: { title: '預覽', icon: Eye, body: <WorkoutLivePreviewPanel draftWorkout={draftWorkout} athletes={athletes} defaultAthlete={currentAthlete} /> },
   };
   const saveButton = (cls) => <button type="button" disabled={!blocks.length} onClick={submit} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs bg-track px-4 font-bold text-white hover:bg-track-dark disabled:opacity-40 ${cls}`}><Check className="h-4 w-4" />{saveLabel}</button>;
-  const total = <p className="num-precision text-muted">約 <strong className="text-ink">{summary.estMinutes}</strong> 分{summary.plannedKm > 0 && <> · <strong className="text-ink">{summary.plannedKm}</strong> km</>}{summary.takeoffs > 0 && <> · 起跳 <strong className="text-ink">{summary.takeoffs}</strong> 次</>} · 負荷 <strong className="text-ink">{summary.plannedSrpeAu}</strong></p>;
+  const total = <p className="num-precision text-muted">約 <strong className="text-ink">{summary.estMinutes}</strong> 分{summary.takeoffs > 0 && <> · 起跳 <strong className="text-ink">{summary.takeoffs}</strong> 次</>} · 負荷 <strong className="text-ink">{summary.plannedSrpeAu}</strong></p>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 text-xs lg:items-center lg:p-4" role="dialog" aria-modal="true" aria-label={title || '課表編輯'}>
       <div className="field-sheet flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden lg:h-[min(92dvh,60rem)]">
         <div className="safe-top flex shrink-0 items-center justify-between gap-3 bg-ink pl-4 pr-1 text-white">
           <h2 className="truncate py-3 font-editorial-title text-base font-bold">{title || (isEdit ? `編輯課表：${workout.name}` : '新增課表')}</h2>
-          <button type="button" aria-label="關閉" onClick={close} className="flex h-12 w-12 shrink-0 items-center justify-center text-white/80 hover:text-white"><X className="h-5 w-5" /></button>
+          <div className="flex shrink-0 items-center gap-1">
+            <GuideButton resolve={editorGuide} className="border border-white/25 text-white hover:border-white" />
+            <button type="button" aria-label="關閉" onClick={close} className="flex h-12 w-12 items-center justify-center text-white/80 hover:text-white"><X className="h-5 w-5" /></button>
+          </div>
         </div>
 
         <div className="flex min-h-0 flex-1">
           {/* 電腦：左側固定選單，內容各自捲動 */}
           <aside aria-label="編輯選單" className="hidden w-80 shrink-0 flex-col border-r border-line bg-surface lg:flex">
-            <div role="tablist" className="flex shrink-0 border-b border-line bg-paper">
+            <div role="tablist" data-guide="ed-tools" className="flex shrink-0 border-b border-line bg-paper">
               {Object.entries(panels).map(([id, p]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 flex-1 border-b-2 font-bold ${tab === id ? 'border-track bg-surface text-ink' : 'border-transparent text-muted'}`}>{p.title}</button>)}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3">{panels[tab].body}</div>
-            <div className="shrink-0 space-y-2 border-t border-line bg-paper p-3">{total}{saveButton('w-full text-sm')}</div>
+            <div data-guide="ed-save" className="shrink-0 space-y-2 border-t border-line bg-paper p-3">{total}{saveButton('w-full text-sm')}</div>
           </aside>
 
           <div className="min-w-0 flex-1 space-y-3 overflow-y-auto bg-paper p-3 sm:p-4">
@@ -320,11 +325,11 @@ export default function WorkoutEditorModal({
               }}
             />
 
-            <label className="block max-w-md font-bold text-ink">名稱 <span className="font-normal text-muted">可不填，會用內容當名稱</span>
+            <label data-guide="ed-name" className="block max-w-md font-bold text-ink">名稱 <span className="font-normal text-muted">可不填，會用內容當名稱</span>
               <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={autoName || '例如：速度間歇＋核心'} className="mt-1 h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink" />
             </label>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div data-guide="ed-role" className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 font-bold text-ink">用在哪一段</span>
               {WORKOUT_ROLES.map((x) => {
                 const on = roles.includes(x.id);
@@ -333,7 +338,7 @@ export default function WorkoutEditorModal({
               {light && <span className="w-full text-muted sm:w-auto">只算時間和跑的距離，不算硬課。</span>}
             </div>
 
-            <ul className="divide-y divide-line border border-line bg-surface">
+            <ul data-guide="ed-list" className="divide-y divide-line border border-line bg-surface">
               {blocks.map((b, idx) => {
                 const open = openId === b.id;
                 const set = (nb) => patchBlock(b.id, nb);
@@ -378,7 +383,7 @@ export default function WorkoutEditorModal({
         </div>
 
         {/* 手機：底部工具列 */}
-        <nav aria-label="編輯工具列" className="grid shrink-0 grid-cols-[1fr_1fr_1fr_7.5rem] border-t-2 border-ink bg-surface pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
+        <nav aria-label="編輯工具列" data-guide="ed-tools ed-save" className="grid shrink-0 grid-cols-[1fr_1fr_1fr_7.5rem] border-t-2 border-ink bg-surface pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
           {Object.entries(panels).map(([id, { title: label, icon: Icon }]) => <button key={id} type="button" onClick={() => setSheet(id)} className="flex min-h-14 flex-col items-center justify-center gap-0.5 font-bold text-ink"><Icon className="h-4 w-4" />{label}</button>)}
           <button type="button" disabled={!blocks.length} onClick={submit} className="flex min-h-14 flex-col items-center justify-center gap-0.5 bg-track font-bold text-white disabled:opacity-40"><Check className="h-4 w-4" />{saveLabel}</button>
         </nav>

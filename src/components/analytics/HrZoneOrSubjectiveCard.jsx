@@ -68,7 +68,7 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
             </div>
           </div>
           <span className="px-2.5 py-1 rounded-xs font-mono text-xs font-bold border bg-track-tint text-track border-track/30 num-precision">
-            總負荷 {srpeDist.totalAu} AU
+            總負荷 {srpeDist.totalAu}
           </span>
         </div>
 
@@ -77,7 +77,7 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
             {srpeDist.zones.map(
               (z) =>
                 z.pct > 0 && (
-                  <div key={z.id} style={{ width: `${z.pct}%` }} className={z.color} title={`${z.label}: ${z.au} AU (${z.pct}%)`} />
+                  <div key={z.id} style={{ width: `${z.pct}%` }} className={z.color} title={`${z.label}：${z.au}（${z.pct}%）`} />
                 )
             )}
           </div>
@@ -90,7 +90,7 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
                 <span className="font-bold text-ink">{z.label}</span>
                 <div className="flex items-center gap-2 font-mono">
                   <span className="text-[0.6875rem] text-muted">
-                    {z.minutes} min / {z.au} AU
+                    {z.minutes} 分，負荷 {z.au}
                   </span>
                   <span className={`px-1.5 py-0.5 rounded-xs font-extrabold text-[0.6875rem] ${z.badge}`}>
                     {z.pct}%

@@ -23,7 +23,7 @@ export default function GearInjuryPanel({ analytics, onUpdateField }) {
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <div className="space-y-4">
         <AthletePainHistoryCard athleteId={athlete.id} />
-        <section className="field-sheet p-4">
+        <section data-guide="parts" className="field-sheet p-4">
           <h3 className="text-base font-bold text-ink">教練記錄的部位</h3>
           <p className="text-xs text-muted">標「會痛」之後，排課會提醒你。{NO_MEDICAL_RECORD_PLACEHOLDER}</p>
           <ul className="mt-2 divide-y divide-line">

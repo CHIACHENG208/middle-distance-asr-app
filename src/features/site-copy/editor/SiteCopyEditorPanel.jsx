@@ -57,7 +57,7 @@ export default function SiteCopyEditorPanel({
           <h2 className="text-base font-bold text-ink">{title}</h2>
           <p className="text-xs text-muted">{description}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div data-guide="save" className="flex items-center gap-2">
           {hasAnyOverride && (
             <button
               type="button"
@@ -93,7 +93,7 @@ export default function SiteCopyEditorPanel({
         </p>
       )}
 
-      <input
+      <input data-guide="find"
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -102,7 +102,7 @@ export default function SiteCopyEditorPanel({
       />
 
       {Object.entries(groups).map(([group, rows]) => (
-        <section key={group} className="field-sheet space-y-1 p-4">
+        <section data-guide="copy-group" key={group} className="field-sheet space-y-1 p-4">
           <h3 className="pb-1 text-xs font-bold text-ink">{group}</h3>
           {rows.map(({ key, entry, current }) => (
             <CopyFieldRow

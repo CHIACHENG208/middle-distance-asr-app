@@ -6,7 +6,7 @@ import { weekdayOf } from '../raceCountdown';
 export function GearList({ items, done, onToggle }) {
   const count = items.filter((x) => done[x]).length;
   return (
-    <details className="field-sheet px-4 py-2" open={count < items.length}>
+    <details data-guide="gear" className="field-sheet px-4 py-2" open={count < items.length}>
       <summary className="flex min-h-11 cursor-pointer items-center justify-between"><h2 className="text-base font-bold text-ink">要帶的東西</h2><span className="text-sm tabular-nums text-muted">{count}/{items.length}</span></summary>
       <ul className="grid gap-x-4 pb-2 sm:grid-cols-2">
         {items.map((x) => (
@@ -19,7 +19,7 @@ export function GearList({ items, done, onToggle }) {
 
 export function BibRow({ number, onChange, onOpen, canOpen }) {
   return (
-    <section className="field-sheet flex items-center gap-3 px-4 py-3">
+    <section data-guide="bib" className="field-sheet flex items-center gap-3 px-4 py-3">
       <label className="flex min-w-0 flex-1 items-center gap-3 text-base font-bold text-ink"><span className="shrink-0">號碼布</span><input value={number} onChange={(e) => onChange(e.target.value)} placeholder="填號碼" className="h-11 w-full min-w-0 max-w-[8rem] rounded-xs border border-line bg-surface px-3 text-lg font-extrabold tabular-nums text-ink outline-none focus:border-track placeholder:text-sm placeholder:font-normal" /></label>
       {canOpen && <button type="button" onClick={onOpen} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xs border border-line px-3 text-sm font-bold text-ink"><Maximize2 className="h-4 w-4" />檢錄時給人看</button>}
     </section>

@@ -14,35 +14,34 @@ export default function AnalyticsKpiRow({
       <EditorialStatStrip
         items={[
           {
-            label: '週總 sRPE 負荷',
+            label: '這週負荷',
             value: a.totalLoadAu,
-            unit: 'AU',
             badge:
               loadDeltaPct !== null
                 ? `${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%`
                 : undefined,
-            sub: `重的課 ${a.cnsLoadBreakdown?.highCnsAu || 0} · 技術 ${a.cnsLoadBreakdown?.techCircuitAu || 0} AU`,
+            sub: `重的課 ${a.cnsLoadBreakdown?.highCnsAu || 0}，技術 ${a.cnsLoadBreakdown?.techCircuitAu || 0}`,
             highlight: loadDeltaPct > 18 ? 'track' : 'ink',
           },
           {
-            label: '重的課天數',
+            label: '重的課',
             value: a.highCnsDays || 0,
-            unit: `天 / ${a.highCnsSessions || 0} 場`,
-            sub: (a.highCnsDays || 0) >= 4 ? '偏密集：須保留 48h 恢復' : '建議每週 2–3 天',
+            unit: `天，${a.highCnsSessions || 0} 堂`,
+            sub: (a.highCnsDays || 0) >= 4 ? '偏多，兩堂中間隔兩天' : '一週 2–3 天比較剛好',
             highlight: (a.highCnsDays || 0) >= 4 ? 'track' : 'sand',
           },
           {
-            label: '預估總訓練時數',
+            label: '大約練多久',
             value: a.totalDurationMin,
-            unit: 'min',
-            sub: a.totalDistKm > 0 ? `含專項跑距 ${a.totalDistKm} km` : '重訓／跳躍／欄架為主',
+            unit: '分',
+            sub: a.totalDistKm > 0 ? `跑的加起來 ${a.totalDistKm} km` : '以重訓、跳躍、欄架為主',
             highlight: 'ink',
           },
           {
-            label: '訓練頻率與單調性',
-            value: `${a.trainingDays}/${a.totalSessions}`,
-            unit: '天/練',
-            sub: `單調性 ${a.monotony} · 峰日 ${a.peakDay.dayLabel}`,
+            label: '練幾天',
+            value: a.trainingDays,
+            unit: `天，${a.totalSessions} 堂`,
+            sub: `${a.peakDay.dayLabel}最重${Number(a.monotony) >= 2 ? '，每天都差不多重' : ''}`,
             highlight: Number(a.monotony) >= 2.0 ? 'sand' : 'turf',
           },
         ]}
@@ -54,39 +53,38 @@ export default function AnalyticsKpiRow({
     <EditorialStatStrip
       items={[
         {
-          label: '預估週總跑量',
+          label: '這週跑量',
           value: a.totalDistKm,
           unit: 'km',
           badge:
             volDeltaPct !== null
               ? `${volDeltaPct >= 0 ? '+' : ''}${volDeltaPct.toFixed(1)}%`
               : undefined,
-          sub: `熱身 ${a.partDistKm.warmup} · 主課 ${a.partDistKm.main} · 輔助 ${a.partDistKm.aux}`,
+          sub: `熱身 ${a.partDistKm.warmup}，主課 ${a.partDistKm.main}，輔助 ${a.partDistKm.aux}`,
           highlight: volDeltaPct > 15 ? 'sand' : 'ink',
         },
         {
-          label: '週總負荷 (sRPE)',
+          label: '這週負荷',
           value: a.totalLoadAu,
-          unit: 'AU',
           badge:
             loadDeltaPct !== null
               ? `${loadDeltaPct >= 0 ? '+' : ''}${loadDeltaPct.toFixed(1)}%`
               : undefined,
-          sub: `預估總時長 ${a.totalDurationMin} 分鐘`,
+          sub: `大約練 ${a.totalDurationMin} 分`,
           highlight: 'track',
         },
         {
-          label: '中高強度比重 (Z3+)',
+          label: '中高強度占多少',
           value: `${a.qualityPct}%`,
           unit: `${a.qualityDistKm} km`,
-          sub: `低強度有氧 ${a.tidPct.low}%`,
+          sub: `輕鬆跑 ${a.tidPct.low}%`,
           highlight: a.qualityPct > 30 ? 'track' : 'turf',
         },
         {
-          label: '訓練頻率與單調性',
-          value: `${a.trainingDays}/${a.totalSessions}`,
-          unit: '天/練',
-          sub: `單調性 ${a.monotony} · 峰日 ${a.peakDay.dayLabel}`,
+          label: '練幾天',
+          value: a.trainingDays,
+          unit: `天，${a.totalSessions} 堂`,
+          sub: `${a.peakDay.dayLabel}最重${Number(a.monotony) >= 2 ? '，每天都差不多重' : ''}`,
           highlight: Number(a.monotony) >= 2.0 ? 'sand' : 'ink',
         },
       ]}

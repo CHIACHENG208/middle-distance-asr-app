@@ -23,7 +23,7 @@ function parseMeters(raw) {
 }
 
 /**
- * CAD 風格 18 步助跑道尺規與 MARK / COACHES CHECK 視覺圖 (SVG)
+ * CAD 風格 18 步助跑道尺規與 標記圖 (SVG)
  */
 function LongJumpRunwayCadSvg({ plan }) {
   if (!plan) return null;
@@ -33,10 +33,10 @@ function LongJumpRunwayCadSvg({ plan }) {
 
   return (
     <div className="field-sheet p-3.5 space-y-2.5 num-precision">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.625rem] uppercase tracking-widest text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span>18 步助跑圖：起點 → 第 14 步標記 → 起跳板</span>
         <span className="text-ink font-bold">
-          TOTAL {plan.fullDistance.toFixed(2)}m · COACHES CHECK {plan.coachesCheckFromBoard.toFixed(2)}m
+          全長 {plan.fullDistance.toFixed(2)} m，最後 4 步 {plan.coachesCheckFromBoard.toFixed(2)} m
         </span>
       </div>
 
@@ -46,32 +46,32 @@ function LongJumpRunwayCadSvg({ plan }) {
           style={{ width: `${zone1Pct}%` }}
           className="bg-subtle text-ink flex items-center justify-center border-r border-ink/40"
         >
-          Z1 加速 (1–5步)
+          加速 1–5 步
         </div>
         <div
           style={{ width: `${zone2Pct - zone1Pct}%` }}
           className="bg-paper text-ink flex items-center justify-center border-r border-ink/40"
         >
-          Z2 飄浮跑 (6–10步)
+          維持 6–10 步
         </div>
         <div
           style={{ width: `${markPct - zone2Pct}%` }}
           className="bg-sand-tint text-sand flex items-center justify-center border-r-2 border-track"
         >
-          Z3 (11–14)
+          11–14 步
         </div>
         <div
           style={{ width: `${100 - markPct}%` }}
           className="bg-track text-white flex items-center justify-center"
         >
-          CHECK 4步 ({plan.coachesCheckFromBoard.toFixed(2)}m)
+          最後 4 步
         </div>
       </div>
 
       <div className="flex items-center justify-between font-mono text-[0.6875rem] text-ink">
         <span>0.00m 起跑點</span>
         <span className="text-sand font-bold">
-          第 14 步 MARK：{plan.markDistanceFromStart.toFixed(2)} m
+          第 14 步標記：{plan.markDistanceFromStart.toFixed(2)} m
         </span>
         <span className="text-track font-bold">
           第 18 步起跳板：{plan.fullDistance.toFixed(2)} m（倒數 4 步 = {plan.coachesCheckFromBoard.toFixed(2)} m）
@@ -129,8 +129,8 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
       lines: [
         `目標級距：${plan.bracket} m（三級跳參考 ≈ ${plan.tjRef} m）`,
         `18 步全程總距離：${plan.fullDistance.toFixed(2)} m`,
-        `第 14 步中段標記 (MARK)：${plan.markDistanceFromStart.toFixed(2)} m`,
-        `倒數 4 步教練檢查點 (COACHES CHECK)：距板 ${plan.coachesCheckFromBoard.toFixed(2)} m`,
+        `第 14 步標記：${plan.markDistanceFromStart.toFixed(2)} m`,
+        `最後 4 步的起點：離起跳板 ${plan.coachesCheckFromBoard.toFixed(2)} m`,
         `最大單步步長（第 12–13 步）：${plan.maxStride.toFixed(2)} m`,
         fly10Tier
           ? `Fly 10m ${fly10Tier.inputFly10}s (${fly10Tier.inputVelocity} m/s) → 理論跳遠潛力 ${fly10Tier.ljMin.toFixed(2)}–${fly10Tier.ljMax.toFixed(2)} m`
@@ -159,40 +159,40 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
   return (
     <div className="space-y-4">
       {/* 1. 炭黑即時丈量計分板 */}
-      <div className="bg-ink text-white border border-ink rounded-xs overflow-hidden">
+      <div data-guide="lj-result" className="bg-ink text-white border border-ink rounded-xs overflow-hidden">
         <div className="track-lane-bar" />
         <div className="p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-5 sm:gap-6 num-precision">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 num-precision sm:flex sm:flex-wrap sm:items-center sm:gap-6">
             <div>
-              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                18-STEP TOTAL 全程總距
+              <div className="text-xs text-white/70">
+                18 步全長
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-split">
                 {plan.fullDistance.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
               </div>
-              <div className="font-mono text-[0.6875rem] text-white/70">級距 {plan.bracket}m (Grp {plan.group})</div>
+              <div className="font-mono text-[0.6875rem] text-white/70">對照 {plan.bracket} m 這一組</div>
             </div>
-            <div className="border-l border-white/15 pl-5">
-              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                STEP 14 MARK
+            <div className="sm:border-l sm:border-white/15 sm:pl-5">
+              <div className="text-xs text-white/70">
+                第 14 步標記
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-white">
                 {plan.markDistanceFromStart.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
               </div>
               <div className="font-mono text-[0.6875rem] text-white/70">起跑點量至第 14 步</div>
             </div>
-            <div className="border-l border-white/15 pl-5">
-              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                COACHES CHECK (倒數4步)
+            <div className="sm:border-l sm:border-white/15 sm:pl-5">
+              <div className="text-xs text-white/70">
+                最後 4 步
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-track">
                 {plan.coachesCheckFromBoard.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
               </div>
-              <div className="font-mono text-[0.6875rem] text-white/70">起跳板回量（18步 − 14步）</div>
+              <div className="font-mono text-[0.6875rem] text-white/70">從起跳板往回量</div>
             </div>
-            <div className="border-l border-white/15 pl-5">
-              <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                TRIPLE JUMP REF (×2.25)
+            <div className="sm:border-l sm:border-white/15 sm:pl-5">
+              <div className="text-xs text-white/70">
+                三級跳大約
               </div>
               <div className="font-scoreboard text-3xl font-extrabold text-white">
                 {plan.tjRef} <span className="text-sm font-mono text-white/75">m</span>
@@ -226,7 +226,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
 
       {/* 2. 目標成績選擇 ＋ 現有 30m Fly MSS 潛力串接評估 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="field-sheet p-4 space-y-3 text-xs">
+        <section data-guide="lj-set" className="field-sheet p-4 space-y-3 text-xs">
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[160px]">
               <label className="block font-bold text-ink mb-1">目標跳遠距離 (m)</label>
@@ -275,7 +275,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               <div key={z.id} className="p-2.5 rounded-xs bg-paper border border-line">
                 <div className="font-bold text-ink">{z.label}</div>
                 <div className="font-mono text-[0.625rem] text-track font-bold mt-0.5">
-                  表列 {z.sheetSteps} · GCT {z.gct}
+                  {z.sheetSteps}，觸地 {z.gct}
                 </div>
                 <div className="text-[0.6875rem] text-muted mt-1">{z.desc}</div>
               </div>
@@ -284,7 +284,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
         </section>
 
         {/* Fly 10m 反查 ＋ 既有 MSS 系統連動評估 */}
-        <section className="field-sheet p-4 space-y-3 text-xs">
+        <section data-guide="lj-fly" className="field-sheet p-4 space-y-3 text-xs">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-bold text-ink text-sm">
               <Zap className="w-4 h-4 text-track" />
@@ -296,7 +296,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                 onClick={() => setFly10Input((10 / athleteMss).toFixed(2))}
                 className="px-2 py-1 rounded-xs bg-ink text-split font-mono text-[0.625rem] font-bold"
               >
-                帶入 {athlete?.name} MSS ({athleteMss.toFixed(2)} m/s)
+                用 {athlete?.name} 的最快速度
               </button>
             )}
           </div>
@@ -327,8 +327,8 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           {mssPotential && (
             <div className="p-2.5 rounded-xs bg-paper border-l-4 border-ink text-xs space-y-1">
               <div className="font-mono font-bold text-ink">
-                依現有測驗：{athlete?.name} MSS {mssPotential.mss} m/s ≈ Fly 10 {mssPotential.estFly10}s
-                {mssPotential.actualLjMeters ? ` · 對比跳遠 ${mssPotential.actualLjMeters}m` : ''}
+                照 {athlete?.name} 的測驗：最快每秒 {mssPotential.mss} m，Flying 10m 大約 {mssPotential.estFly10} 秒
+                {mssPotential.actualLjMeters ? `，跳遠最佳 ${mssPotential.actualLjMeters} m` : ''}
               </div>
               <div className="text-muted">{mssPotential.diagnosticNote}</div>
             </div>
@@ -337,7 +337,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           {/* 身高推估腿長與極速步態試算區 */}
           {gaitEst && (
             <div className="pt-2 border-t border-line space-y-2">
-              <div className="font-bold text-ink">身高腿長 (L0 ≈ 52.7%) 與極速步態參考試算</div>
+              <div className="font-bold text-ink">用身高估步長（參考用）</div>
               <div className="grid grid-cols-3 gap-2">
                 <label className="space-y-0.5">
                   <span className="text-[0.625rem] text-muted">身高 (cm)</span>
@@ -354,7 +354,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[0.6875rem] num-precision">
                 <div className="p-2 bg-paper border border-line rounded-xs">
-                  <div className="text-[0.625rem] text-muted">預估腿長 L0</div>
+                  <div className="text-[0.625rem] text-muted">估計腿長</div>
                   <div className="font-bold text-ink">{gaitEst.legLengthM} m</div>
                 </div>
                 <div className="p-2 bg-paper border border-line rounded-xs">
@@ -362,12 +362,12 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                   <div className="font-bold text-ink">{gaitEst.maxStepFreq} /s</div>
                 </div>
                 <div className="p-2 bg-paper border border-line rounded-xs">
-                  <div className="text-[0.625rem] text-muted">推估最大步長</div>
+                  <div className="text-[0.625rem] text-muted">最大步長</div>
                   <div className="font-bold text-track">{gaitEst.maxStrideM} m</div>
                 </div>
                 <div className="p-2 bg-paper border border-line rounded-xs">
-                  <div className="text-[0.625rem] text-muted">步長/腿長比</div>
-                  <div className="font-bold text-ink">{gaitEst.strideToLegRatio}×</div>
+                  <div className="text-[0.625rem] text-muted">步長是腿長的</div>
+                  <div className="font-bold text-ink">{gaitEst.strideToLegRatio} 倍</div>
                 </div>
               </div>
             </div>
@@ -380,22 +380,21 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
 
       {/* 4. 第 1–18 步逐一步長累計明細表 ＋ Fly 10 完整對照表 */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-        <section className="lg:col-span-3 field-sheet p-4 space-y-2.5">
+        <section data-guide="lj-table" className="lg:col-span-3 field-sheet p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-bold text-sm text-ink">
-              第 1–18 步逐一步長與累計距離展開（級距 {plan.bracket} m）
+              每一步多長、跑到哪裡（{plan.bracket} m）
             </h3>
-            <span className="font-mono text-[0.625rem] text-muted">逐步加總</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse border border-line num-precision">
               <thead>
                 <tr className="bg-ink text-white font-mono text-[0.6875rem]">
                   <th className="border border-line/40 px-2 py-1.5 text-center">步數</th>
-                  <th className="border border-line/40 px-2 py-1.5 text-left">助跑區段</th>
-                  <th className="border border-line/40 px-2 py-1.5 text-right">單步步長 (m)</th>
-                  <th className="border border-line/40 px-2 py-1.5 text-right">累計距離 (m)</th>
-                  <th className="border border-line/40 px-2 py-1.5 text-left">關鍵檢查點</th>
+                  <th className="border border-line/40 px-2 py-1.5 text-left">哪一段</th>
+                  <th className="border border-line/40 px-2 py-1.5 text-right">這一步 (m)</th>
+                  <th className="border border-line/40 px-2 py-1.5 text-right">跑到 (m)</th>
+                  <th className="border border-line/40 px-2 py-1.5 text-left">標記</th>
                 </tr>
               </thead>
               <tbody>
@@ -422,11 +421,11 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                     </td>
                     <td className="border border-line px-2 py-1 font-mono text-[0.6875rem]">
                       {st.isMark
-                        ? '★ MARK（距板倒數 4 步起點）'
+                        ? '標記，最後 4 步從這裡開始'
                         : st.isTakeOff
-                          ? `★ 起跳板（CHECK = ${plan.coachesCheckFromBoard.toFixed(2)}m）`
+                          ? '起跳板'
                           : st.step >= 15
-                            ? 'Coaches Check 區'
+                            ? '最後 4 步'
                             : '—'}
                     </td>
                   </tr>

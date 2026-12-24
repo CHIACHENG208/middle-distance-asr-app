@@ -13,7 +13,7 @@ const FIELDS = [
 export default function TimingPanel({ meet, onUpdate }) {
   const t = timingOf(meet);
   return (
-    <details className="field-sheet px-4 py-3 text-sm">
+    <details data-guide="timing" className="field-sheet px-4 py-3 text-sm">
       <summary className="flex min-h-8 cursor-pointer items-center font-bold text-ink">集合時間怎麼算<span className="ml-2 text-xs font-medium text-muted">車程 {t.travelMin} 分，熱身 {t.warmupMin} 分</span></summary>
       <div className="grid gap-x-8 gap-y-2 pt-3 sm:grid-cols-2">
         {FIELDS.map(([key, label]) => (

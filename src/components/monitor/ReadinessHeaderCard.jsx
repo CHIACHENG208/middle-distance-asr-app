@@ -22,7 +22,7 @@ export default function ReadinessHeaderCard({ analytics, readOnlyCoachFields = f
   const reasons = dailyAction?.reasons?.length ? dailyAction.reasons : readinessEval.alerts.map((a) => a.message);
   const { sleep } = athlete;
   return (
-    <section className="field-sheet overflow-hidden">
+    <section data-guide="status" className="field-sheet overflow-hidden">
       {stop && (
         <div role="alert" className="space-y-1 bg-track px-4 py-3 text-white">
           <p className="flex items-center gap-2 text-base font-bold"><AlertTriangle className="h-5 w-5 shrink-0" />今天先停止跑跳</p>

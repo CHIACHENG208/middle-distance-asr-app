@@ -43,7 +43,7 @@ export default function RaceTodayPanel({ title, steps, storageKey, onRecord }) {
   const waiting = steps.find((s) => needsResult(s, now));
 
   return (
-    <section className="space-y-3">
+    <section data-guide="race-now" className="space-y-3">
       <div className="rounded-md bg-ink p-5 text-white" aria-live="polite">
         <div className="text-sm opacity-75">{next ? '下一件事' : title}</div>
         {next ? (
@@ -62,7 +62,7 @@ export default function RaceTodayPanel({ title, steps, storageKey, onRecord }) {
         <button type="button" onClick={() => toggle(next.id)} className="flex h-14 w-full items-center justify-center gap-2 rounded-md bg-track text-base font-bold text-white"><Check className="h-5 w-5" />做完了</button>
       )}
 
-      <ol className="field-sheet divide-y divide-line" aria-label="今天的順序">
+      <ol data-guide="order" className="field-sheet divide-y divide-line" aria-label="今天的順序">
         {steps.map((s) => {
           const past = Boolean(done[s.id]) || (s.kind === 'race' ? Boolean(s.entry?.resultMark) : s.minutes < now - 5);
           const current = next?.id === s.id;

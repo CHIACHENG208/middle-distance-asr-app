@@ -30,7 +30,7 @@ export default function ThresholdsWatchTab() {
 
   return (
     <div className="space-y-5">
-      <form onSubmit={(e) => { e.preventDefault(); updateAppConfig({ thresholds: buildThresholdsPayload(draft) }); }} className="field-sheet space-y-4 p-5">
+      <form data-guide="limits" onSubmit={(e) => { e.preventDefault(); updateAppConfig({ thresholds: buildThresholdsPayload(draft) }); }} className="field-sheet space-y-4 p-5">
         <h2 className="text-sm font-bold text-ink">什麼情況要提醒教練</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {FIELDS.map((f) => (
@@ -44,7 +44,7 @@ export default function ThresholdsWatchTab() {
         <button type="submit" disabled={!dirty} className="h-11 rounded-xs bg-track px-6 text-sm font-bold text-white disabled:opacity-40">儲存</button>
       </form>
 
-      <section className="field-sheet space-y-3 p-5">
+      <section data-guide="watch" className="field-sheet space-y-3 p-5">
         <h2 className="text-sm font-bold text-ink">手錶要匯入哪些活動</h2>
         <div className="flex flex-wrap gap-2">
           {WATCH_ACTIVITY_TYPES.map((id) => (

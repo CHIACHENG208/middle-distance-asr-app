@@ -117,28 +117,28 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
         <div className="bg-ink text-white border border-ink rounded-xs overflow-hidden">
           <div className="track-lane-bar" />
           <div className="p-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-5 sm:gap-6 num-precision">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 num-precision sm:flex sm:flex-wrap sm:items-center sm:gap-6">
               <div>
-                <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                  BACK 前後距離
+                <div className="text-xs text-white/70">
+                  往後量
                 </div>
                 <div className="font-scoreboard text-3xl font-extrabold text-split">
                   {result.back.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
                 </div>
                 <div className="font-mono text-[0.6875rem] text-white/70">{result.steps} 步助跑</div>
               </div>
-              <div className="border-l border-white/15 pl-5">
-                <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                  OUT 橫向距離
+              <div className="sm:border-l sm:border-white/15 sm:pl-5">
+                <div className="text-xs text-white/70">
+                  往外量
                 </div>
                 <div className="font-scoreboard text-3xl font-extrabold text-white">
                   {result.out.toFixed(1)} <span className="text-sm font-mono text-white/75">m</span>
                 </div>
                 <div className="font-mono text-[0.6875rem] text-white/70">級距 {result.bracket}m</div>
               </div>
-              <div className="border-l border-white/15 pl-5">
-                <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/60">
-                  RADIUS 弧線半徑
+              <div className="sm:border-l sm:border-white/15 sm:pl-5">
+                <div className="text-xs text-white/70">
+                  弧線半徑
                 </div>
                 <div className="font-scoreboard text-3xl font-extrabold text-white">
                   {result.radius.toFixed(1)} <span className="text-sm font-mono text-white/75">m</span>
@@ -308,16 +308,13 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
 
         <div className="lg:col-span-2 space-y-4">
           <section className="field-sheet p-4 space-y-2.5 text-xs">
-            <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
-              4 KEY APPROACH CHECKPOINTS
-            </div>
-            <h3 className="font-bold text-sm text-ink">路線四個關鍵標記點</h3>
+            <h3 className="font-bold text-sm text-ink">助跑路線的四個標記</h3>
             <div className="space-y-2">
               {HIGH_JUMP_KEY_MARKS.map((m, idx) => (
                 <div key={m.id} className="p-2.5 rounded-xs bg-paper border border-line">
                   <div className="flex items-center gap-1.5">
                     <span className="font-mono text-[0.625rem] font-bold px-1.5 py-0.5 bg-ink text-split rounded-xs">
-                      {idx + 1}. {m.code}
+                      {idx + 1}
                     </span>
                     <span className="font-bold text-ink">{m.label}</span>
                   </div>
@@ -328,9 +325,6 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
           </section>
 
           <section className="field-sheet p-4 space-y-2.5 text-xs">
-            <div className="font-mono text-[0.625rem] font-bold tracking-widest uppercase text-muted">
-              FIELD FAULT CHECKLIST
-            </div>
             <h3 className="font-bold text-sm text-ink">常見技術錯誤（可一併存入選手標記）</h3>
             <div className="space-y-1.5">
               {HIGH_JUMP_ERROR_CHECKS.map((err) => {

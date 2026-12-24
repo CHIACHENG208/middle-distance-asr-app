@@ -18,12 +18,14 @@ export default function CalendarScopeBar({ view, onView, groups, groupId, onGrou
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <GlassTabs label="行事曆畫面" items={[{ id: 'month', label: '月曆' }, { id: 'gantt', label: '整個賽季' }]} value={view} onChange={onView} />
+        <GlassTabs guide="calview" label="行事曆畫面" items={[{ id: 'month', label: '月曆' }, { id: 'gantt', label: '整個賽季' }]} value={view} onChange={onView} />
+        <span data-guide="scope" className="flex flex-wrap items-center gap-2">
         <select aria-label="看哪一組" value={groupId} onChange={(e) => onGroup(e.target.value)} className={btn}>{groups.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select>
         <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={picked.length ? `${btn} border-ink` : btn}>{picked.length ? `只看 ${picked.length} 位選手` : '指定選手'}</button>
         {picked.length > 0 && <button type="button" aria-label="改回看全部" onClick={() => onPick([])} className="flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-ink"><X className="h-4 w-4" /></button>}
+        </span>
         <div className="ml-auto flex items-center gap-2">
-          <button type="button" onClick={onOpenBlocks} className={btn}><Layers className="h-4 w-4" />設定週期</button>
+          <button data-guide="blocks" type="button" onClick={onOpenBlocks} className={btn}><Layers className="h-4 w-4" />設定週期</button>
           <MoreMenu items={[{ label: '匯出到手機行事曆', icon: Download, hint: '.ics 檔，iPhone 和 Google 行事曆都能用', onClick: onExport }]} />
         </div>
       </div>

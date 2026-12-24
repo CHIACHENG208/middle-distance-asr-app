@@ -17,6 +17,7 @@ import WeekHeader from '../features/weekly-board/WeekHeader';
 import WeekProgress from '../features/weekly-board/WeekProgress';
 import WeeklyAudiencePreview from './weekly/WeeklyAudiencePreview';
 import ModalPortal from './common/ModalPortal';
+import useMainRoom from '../hooks/useMainRoom';
 
 const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id));
 
@@ -35,6 +36,7 @@ export default function WeeklyPlannerPage({
   const [tab, setTab] = useState(() => (draft.athleteIds.length ? 'suggest' : 'athletes')); // 電腦左側
   const [sheet, setSheet] = useState(null); // 手機底部面板
   const [view, setView] = useState('board');
+  const roomH = useMainRoom(); // 電腦左側選單的高度，「發布」一定看得到
   const [conflictNames, setConflictNames] = useState(null);
   const [publishing, setPublishing] = useState(false);
 
@@ -204,7 +206,7 @@ export default function WeeklyPlannerPage({
       <div className="items-start gap-3 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
         {/* 電腦：固定在左邊 */}
         <aside aria-label="排課選單" className="no-print sticky top-0 hidden lg:block">
-          <div className="field-sheet flex h-[calc(100dvh-6rem)] flex-col overflow-hidden">
+          <div className="field-sheet flex flex-col overflow-hidden" style={{ height: roomH ? `${roomH}px` : 'calc(100dvh - 12rem)' }}>
             <div role="tablist" className="flex shrink-0 border-b border-line bg-paper">
               {Object.entries(panels).map(([id, p]) => (
                 <button key={id} type="button" role="tab" data-guide={id} aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 flex-1 border-b-2 font-bold ${tab === id ? 'border-track bg-surface text-ink' : 'border-transparent text-muted'}`}>
@@ -266,7 +268,7 @@ export default function WeeklyPlannerPage({
 
       <div aria-hidden="true" className="h-20 lg:hidden" />
       {/* 手機：浮在底部分頁列正上方的玻璃膠囊（以前跟分頁列疊在同一位置，會被蓋住） */}
-      <nav aria-label="排課工具列" className="liquid-glass no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+4.9rem)] z-40 rounded-full p-1 lg:hidden">
+      <nav data-guide-bar="bottom" aria-label="排課工具列" className="liquid-glass no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+4.9rem)] z-40 rounded-full p-1 lg:hidden">
         <div className="grid grid-cols-[1fr_1fr_1fr_1fr_5.5rem] gap-0.5">
           {[['athletes', '選手', Users], ['period', '週期', CalendarRange], ['suggest', '建議', ListChecks], ['people', '配速', Gauge]].map(([id, label, Icon]) => {
             const on = id === 'people' ? view === 'people' : false;

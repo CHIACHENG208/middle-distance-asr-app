@@ -1,8 +1,10 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { Menu, Redo2, Search, Undo2 } from 'lucide-react';
 import { useApp } from '../../../contexts/AppContext';
 import { useCopy } from '../../../features/site-copy/useCopy';
-import WeeklyGuide from '../../../features/weekly-board/WeeklyGuide';
+import GuideButton from '../../../features/guide/PageGuide';
+import { activeTab } from '../../../features/guide/guideDom';
+import { coachGuide } from '../../../features/guide/guideFor';
 import { buildCoachNav } from '../coachNav';
 
 const square = 'flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink hover:border-ink lg:h-10';
@@ -12,6 +14,7 @@ export default function CoachTopBar({ onOpenMenu, onOpenQuickJump }) {
   const { appConfig, canUndo, canRedo, lastUndoLabel, lastRedoLabel, undo, redo } = useApp();
   const t = useCopy();
   const { pathname } = useLocation();
+  const [params] = useSearchParams();
   const sections = buildCoachNav({ t, labels: appConfig?.custom_labels || {}, isSuperAdmin: true });
   const title = sections.find((x) => x.items.some((i) => pathname.startsWith(i.to)))?.title || '明德田徑';
   return (
@@ -19,13 +22,13 @@ export default function CoachTopBar({ onOpenMenu, onOpenQuickJump }) {
       <div className="flex min-w-0 items-center gap-2">
         <button type="button" onClick={() => onOpenMenu?.()} aria-label="開啟功能選單" className={`lg:hidden ${square}`}><Menu className="h-4 w-4" /></button>
         <span className="truncate text-base font-bold">{title}</span>
-        {pathname.startsWith('/coach/weekly') && <WeeklyGuide />}
+        <GuideButton watch={pathname} resolve={() => coachGuide({ pathname, tab: activeTab(), who: params.get('who') || '' })} />
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         {[['復原', canUndo, lastUndoLabel, undo, Undo2], ['重做', canRedo, lastRedoLabel, redo, Redo2]].map(([label, can, what, run, Icon]) => (can ? (
           <button key={label} type="button" onClick={() => run()} aria-label={label} title={`${label}：${what || ''}`} className={square}><Icon className="h-4 w-4" /></button>
         ) : null))}
-        <button type="button" onClick={onOpenQuickJump} aria-label="找選手" title="找選手或頁面（⌘K）" className={square}><Search className="h-4 w-4 text-muted" /><span className="hidden sm:inline">找選手</span></button>
+        <button type="button" data-guide="quick" onClick={onOpenQuickJump} aria-label="找選手" title="找選手或頁面（⌘K）" className={square}><Search className="h-4 w-4 text-muted" /><span className="hidden sm:inline">找選手</span></button>
       </div>
     </header>
   );

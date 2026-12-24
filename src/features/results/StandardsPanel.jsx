@@ -45,7 +45,7 @@ export default function StandardsPanel({ standards, config, trainingGroups, onUp
             <div><h2 className="text-base font-bold text-ink">參賽標準</h2><p className="mt-0.5 text-sm text-muted">預設是 116 年全中運國中組。選手和紀錄頁會照這裡算還差多少。</p></div>
             <button type="button" onClick={reset} className="h-10 shrink-0 rounded-xs border border-line px-3 text-sm font-bold text-ink hover:border-ink">改回預設</button>
           </div>
-          <form onSubmit={add} className="grid grid-cols-[6rem_1fr_1fr_auto] gap-2">
+          <form data-guide="std-edit" onSubmit={add} className="grid grid-cols-[6rem_1fr_1fr_auto] gap-2">
             <select aria-label="性別" value={sex} onChange={(e) => setSex(e.target.value)} className={field}>{SEX.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
             <input aria-label="項目" list="md-track-events-list" value={event} onChange={(e) => setEvent(e.target.value)} placeholder="項目" className={field} />
             <input aria-label="標準" value={mark} onChange={(e) => setMark(e.target.value)} placeholder="例：11.58" className={field} />
@@ -55,7 +55,7 @@ export default function StandardsPanel({ standards, config, trainingGroups, onUp
         {SEX.map(([id, text]) => (
           <div key={id} className="border-t border-line">
             <h3 className="px-4 pt-3 text-sm font-bold text-muted">{text}</h3>
-            <ul className="grid grid-cols-2 px-2 pb-2">
+            <ul data-guide="std-list" className="grid px-2 pb-2 sm:grid-cols-2">
               {standards.filter((s) => s.sex === id).map((s) => (
                 <li key={s.id} className="flex items-center gap-2 px-2 text-sm">
                   <span className="min-w-0 flex-1 truncate text-ink">{s.event}</span><strong className="tabular-nums text-ink">{s.mark}</strong>
@@ -67,7 +67,7 @@ export default function StandardsPanel({ standards, config, trainingGroups, onUp
         ))}
         <p className="border-t border-line px-4 py-3 text-xs text-muted">{QUALIFYING_STANDARDS_116_META.timingNote}</p>
       </section>
-      <section className="field-sheet space-y-4 p-4">
+      <section data-guide="cues" className="field-sheet space-y-4 p-4">
         <div><h2 className="text-base font-bold text-ink">比賽當天的提醒</h2><p className="mt-0.5 text-sm text-muted">寫了就會出現在該組選手的比賽頁，一組最多三句。沒寫就不顯示。</p></div>
         {trainingGroups.map((g) => <Cues key={g.id} group={g} value={coachCuesOf(config, g.id)} onSave={async (rows) => { if (await onUpdate({ race_day_cues: { ...(config?.race_day_cues || {}), [g.id]: rows } }, { silent: true })) showToast('已儲存'); }} />)}
       </section>

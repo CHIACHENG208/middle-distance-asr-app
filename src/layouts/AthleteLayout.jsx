@@ -4,12 +4,12 @@ import {
   Activity,
   ArrowLeft,
   BarChart3,
+  BookOpen,
   CalendarDays,
   ClipboardCheck,
   FileText,
   Flag,
   Gauge,
-  HelpCircle,
   LogOut,
   Megaphone,
   Trophy,
@@ -23,6 +23,9 @@ import ThemePicker from '../components/common/ThemePicker';
 import useGlassLens from '../components/common/useGlassLens';
 import OfflineSyncBar from '../components/common/OfflineSyncBar';
 import { filterCompetitionsForScope } from '../features/periodization/customPeriodBlocks';
+import GuideButton from '../features/guide/PageGuide';
+import { activeTab } from '../features/guide/guideDom';
+import { athleteGuide } from '../features/guide/guideFor';
 import { useFontScale } from '../theme/useFontScale';
 
 export default function AthleteLayout() {
@@ -116,7 +119,7 @@ export default function AthleteLayout() {
       )}
 
       {/* Sticky 頂部容器：深色頂欄（含 iOS Safe Area 下推）＋ 5 等分主分頁導覽列 */}
-      <div className="sticky top-0 z-40">
+      <div data-guide-bar="top" className="sticky top-0 z-40">
         <header className="bg-paper text-ink">
           <div
             className={`max-w-3xl mx-auto px-3.5 sm:px-4 ${
@@ -134,14 +137,12 @@ export default function AthleteLayout() {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <Link
-                to="/athlete/glossary"
-                className="w-10 h-10 rounded-xs bg-surface hover:bg-subtle flex items-center justify-center"
-                title={t('athlete.nav.glossary')}
-                aria-label={t('athlete.nav.glossary')}
-              >
-                <HelpCircle className="w-4 h-4 text-ink/80" />
-              </Link>
+              <GuideButton
+                watch={location.pathname}
+                resolve={() => athleteGuide({ pathname: location.pathname, tab: activeTab(), t })}
+                className="min-h-10 border border-line bg-surface text-ink hover:border-ink"
+              />
+              <span data-guide="tools" className="flex items-center gap-1.5">
               <FontScalePicker side="athlete" fontScaleConfig={appConfig?.font_scale} className="w-10 h-10" light />
               <ThemePicker placement="down" align="right" className="w-10 h-10" light />
               <button
@@ -154,8 +155,9 @@ export default function AthleteLayout() {
                 title="切換身分 / 登出"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span>{t('athlete.layout.switchUser')}</span>
+                <span className="max-[400px]:sr-only">{t('athlete.layout.switchUser')}</span>
               </button>
+              </span>
             </div>
           </div>
         </header>
@@ -163,6 +165,7 @@ export default function AthleteLayout() {
         {/* 6 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
         <nav
           aria-label="選手功能分頁"
+          data-guide="nav"
           className="athlete-top-tabs liquid-glass glass-bar relative mx-2 mb-1 rounded-full p-1 sm:mx-auto sm:max-w-3xl"
         >
           <div ref={tabsRef} className="relative max-w-3xl mx-auto grid grid-cols-6">
@@ -242,13 +245,16 @@ export default function AthleteLayout() {
         <Outlet />
         <footer className="no-print mt-8 pt-3 border-t border-line space-y-1.5 text-[0.6875rem] text-muted">
           <p className="leading-relaxed">{NON_MEDICAL_NOTICE}</p>
-          <Link
-            to="/legal"
-            className="inline-flex items-center gap-1 font-bold text-ink hover:text-track underline"
-          >
-            <FileText className="w-3 h-3 text-track" />
-            個人資料和使用說明
-          </Link>
+          <div className="flex flex-wrap gap-x-5">
+            <Link to="/athlete/glossary" className="inline-flex min-h-11 items-center gap-1 font-bold text-ink hover:text-track underline">
+              <BookOpen className="w-3 h-3 text-track" />
+              {t('athlete.nav.glossary')}
+            </Link>
+            <Link to="/legal" className="inline-flex min-h-11 items-center gap-1 font-bold text-ink hover:text-track underline">
+              <FileText className="w-3 h-3 text-track" />
+              個人資料和使用說明
+            </Link>
+          </div>
         </footer>
       </main>
     </div>

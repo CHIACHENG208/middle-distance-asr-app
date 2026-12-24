@@ -20,7 +20,7 @@ export default function FontScaleDefaultsCard({ appConfig, updateAppConfig, show
   };
 
   return (
-    <section className="field-sheet space-y-3 p-5">
+    <section data-guide="size" className="field-sheet space-y-3 p-5">
       <div>
         <h3 className="text-sm font-bold text-ink">文字大小</h3>
         <p className="mt-1 text-xs text-muted">

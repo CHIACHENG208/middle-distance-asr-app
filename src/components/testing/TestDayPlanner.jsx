@@ -62,7 +62,7 @@ export default function TestDayPlanner() {
   const rsiValue = calcRsi(rsi.h, rsi.ct);
 
   return (
-    <details className="field-sheet overflow-hidden text-xs text-ink">
+    <details data-guide="order" className="field-sheet overflow-hidden text-xs text-ink">
       <summary className="cursor-pointer bg-paper px-4 py-3 text-sm font-bold">測驗日流程：選項目，自動排順序</summary>
       <div className="space-y-4 p-4 leading-relaxed">
         <p>同一天測好幾項時，先測不會累的，有氧一定放最後，避免前面的疲勞影響後面的結果。勾選今天要測的項目，右邊會照順序排好。</p>

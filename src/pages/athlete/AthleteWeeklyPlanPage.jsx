@@ -61,7 +61,7 @@ export default function AthleteWeeklyPlanPage() {
         <AthleteMonthCalendarPanel athlete={currentAthlete} appConfig={appConfig} defaultLeaveOpen={params.get('leave') === '1'} showToast={showToast} />
       ) : (
         <>
-          <section className="field-sheet p-3">
+          <section data-guide="week" className="field-sheet p-3">
             <div className="flex items-center justify-between">
               <button type="button" aria-label="前一週" disabled={offset <= -7} onClick={() => move(-7)} className={NAV}><ChevronLeft className="h-5 w-5" /></button>
               <h1 className="text-center text-base font-black text-ink">{WEEK_NAME[offset]}<span className="block text-xs font-normal text-muted">{formatWeekRangeLabel(weekStart).rangeText}</span></h1>
@@ -85,12 +85,12 @@ export default function AthleteWeeklyPlanPage() {
           </section>
 
           {!plan ? (
-            <div className="field-sheet space-y-1 p-6 text-center">
+            <div data-guide="day" className="field-sheet space-y-1 p-6 text-center">
               <p className="text-base font-bold text-ink">{offset < 0 ? '上週沒有課表' : t('athlete.plan.notPublished')}</p>
               {offset === 0 && <p className="text-sm text-muted">{t('athlete.plan.notPublishedHint', { range: formatWeekRangeLabel(weekStart).rangeText })}</p>}
             </div>
           ) : rest ? (
-            <div className="field-sheet space-y-1 p-6 text-center">
+            <div data-guide="day" className="field-sheet space-y-1 p-6 text-center">
               <p className="text-base font-bold text-ink">{t('athlete.plan.restTitle')}</p>
               <p className="text-sm text-muted">{day?.restNote || t('athlete.plan.restNote')}</p>
             </div>
@@ -100,10 +100,10 @@ export default function AthleteWeeklyPlanPage() {
               {day.sessions.map((slot) => {
                 const done = isSessionCompleted(currentAthlete.id, day.dayKey, slot.id, weekStart);
                 return (
-                  <section key={slot.id} className={`field-sheet space-y-4 p-4 ${done ? 'bg-turf-tint/60' : ''}`}>
+                  <section data-guide="day" key={slot.id} className={`field-sheet space-y-4 p-4 ${done ? 'bg-turf-tint/60' : ''}`}>
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="text-base font-black text-ink">{slot.periodLabel}</h3>
-                      <button type="button" aria-pressed={done} onClick={() => toggleSessionCompleted(currentAthlete.id, day.dayKey, slot.id, weekStart)} className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${done ? 'border-turf bg-turf text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>
+                      <button data-guide="done" type="button" aria-pressed={done} onClick={() => toggleSessionCompleted(currentAthlete.id, day.dayKey, slot.id, weekStart)} className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${done ? 'border-turf bg-turf text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>
                           <CheckCircle2 className="h-4 w-4" />{done ? t('athlete.plan.done') : t('athlete.plan.markDone')}
                       </button>
                     </div>

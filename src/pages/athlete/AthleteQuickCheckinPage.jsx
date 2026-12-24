@@ -28,7 +28,7 @@ export default function AthleteQuickCheckinPage() {
         />
 
         <div className="text-center">
-          <button
+          <button data-guide="csv"
             type="button"
             onClick={() => csvRef.current?.click()}
             className="inline-flex h-11 items-center gap-1 px-3 text-sm text-muted underline underline-offset-4"

@@ -286,7 +286,7 @@ export default function CompactWorkoutTable({
                 const laneCode = workout.code || `L${String(idx + 1).padStart(2, '0')}`;
 
                 return (
-                  <tr
+                  <tr data-guide="row"
                     key={workout.id}
                     onClick={() => setActiveWorkoutId(workout.id)}
                     className={`spec-table-row cursor-pointer ${

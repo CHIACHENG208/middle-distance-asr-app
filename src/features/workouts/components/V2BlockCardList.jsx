@@ -18,6 +18,7 @@ import {
   resolveTechMarkHint,
 } from '../workoutFormatter';
 import { BLOCK_TYPES, summarizeWorkoutPlan } from '../workoutModel';
+import { planDistance, planDistanceText, plannedBlocks } from '../planDistance';
 import { jumpEventOf } from '../jumpSession';
 import { moveDose } from '../moves';
 import { equipText, sameEquip, suppDose } from '../supp';
@@ -171,7 +172,8 @@ export default function V2BlockCardList({
   // 只有選手自己的課表能打勾；只有一段的課，上面已經有「練完了」，不再放第二個勾
 
   if (!v2 || !Array.isArray(v2.blocks) || v2.blocks.length === 0) return null;
-  const sum = summarizeWorkoutPlan(v2);
+  const sum = summarizeWorkoutPlan(fatigued ? { ...v2, blocks: plannedBlocks(v2, true) } : v2); // 減量的日子，時間也跟著減
+  const distance = planDistanceText(planDistance(workout, athlete, { fatigued }));
   const single = v2.blocks.length === 1;
   const canTick = Boolean(checkStorageKey) && !single;
   const canTickMoves = Boolean(checkStorageKey);
@@ -323,10 +325,10 @@ export default function V2BlockCardList({
         );
       })}
 
-      {(sum.plannedKm > 0 || sum.plannedPvl > 0 || sum.takeoffs > 0) && (
+      {(distance || sum.types.includes('run') || sum.plannedKm > 0 || sum.plannedPvl > 0 || sum.takeoffs > 0) && (
         <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-xs text-muted">
           <span>大約 {sum.estMinutes} 分鐘</span>
-          {sum.plannedKm > 0 && <span>{sum.plannedKm} km</span>}
+          {distance && <span>{distance}</span>}
           {sum.takeoffs > 0 && <span>起跳 {sum.takeoffs} 次</span>}
           {sum.plannedPvl > 0 && <span>觸地 {sum.totalContacts} 次</span>}
         </div>

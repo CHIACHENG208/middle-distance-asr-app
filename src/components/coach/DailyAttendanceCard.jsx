@@ -98,7 +98,7 @@ export default function DailyAttendanceCard({ teamSnapshots = [], completedSessi
   };
 
   return (
-    <section className="field-sheet flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
+    <section data-guide="attendance" className="field-sheet flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
       <div className="min-w-[12rem] flex-1">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-sm font-bold text-ink">今天回報</h2>

@@ -16,7 +16,7 @@ function Morning({ analytics, onUpdateField }) {
   // 帶著量的日期一起存，隔天就不會把昨天的數字當成今天的
   const put = (group, key) => (e) => onUpdateField({ [group]: { ...athlete[group], [key]: Number(e.target.value) || null, measuredOn: todayTaipei() } });
   return (
-    <section className="field-sheet space-y-4 p-4">
+    <section data-guide="morning" className="field-sheet space-y-4 p-4">
       <h3 className="text-base font-bold text-ink">早上的手錶數據</h3>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[['hrv', 'todayRmssd', 'HRV'], ['hrv', 'todayRhr', '靜息心率'], ['sleep', 'hours', '睡幾小時', 0.5], ['sleep', 'score', '睡眠分數']].map(([group, key, label, step]) => (
@@ -64,14 +64,14 @@ export default function RecoveryDynamicsPanel({ analytics, onUpdateField }) {
     <div className="space-y-4">
       {hasWearableData && <Morning analytics={analytics} onUpdateField={onUpdateField} />}
       {dist.totalAu > 0 && (
-        <section className="field-sheet space-y-3 p-4">
+        <section data-guide="zones" className="field-sheet space-y-3 p-4">
           <h3 className="text-base font-bold text-ink">練的輕重比例</h3>
           {dist.zones.map((z) => (
             <div key={z.id} className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-3 text-sm"><span className="text-ink">{z.label}</span><span className="h-2 overflow-hidden rounded-full bg-subtle"><span className="block h-full bg-ink/70" style={{ width: `${z.pct}%` }} /></span><span className="w-24 text-right tabular-nums text-muted">{z.pct}%，{z.minutes} 分</span></div>
           ))}
         </section>
       )}
-      <details className="field-sheet" open={hasForm}>
+      <details data-guide="tests" className="field-sheet" open={hasForm}>
         <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-bold text-ink">心率區間、長跑測試、跑姿</summary>
         <div className="space-y-6 border-t border-line p-4">
           <section className="space-y-2">

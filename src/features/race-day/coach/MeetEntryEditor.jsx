@@ -79,7 +79,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
       {canEditRace && (
         <div className="field-sheet p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div data-guide="delay" className="flex flex-wrap items-center gap-1.5">
               <Clock className="h-4 w-4 text-track" />
               <span className="font-bold text-ink">大會延誤，全部順延：</span>
               <select
@@ -112,7 +112,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-line pt-2.5">
+          <div data-guide="lead" className="flex flex-wrap items-center gap-3 border-t border-line pt-2.5">
             <span className="font-bold text-muted">賽會預設檢錄提前(分)：</span>
             {[
               ['track', '徑賽'],
@@ -154,7 +154,7 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
             const slotStr = (entry.timeSlots || []).map((s) => s.time).join(' / ');
 
             return (
-              <div key={entry.id} className="field-sheet p-3.5 space-y-2.5">
+              <div data-guide="entry" key={entry.id} className="field-sheet p-3.5 space-y-2.5">
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center">
                   <input
                     type="date"

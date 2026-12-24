@@ -38,7 +38,7 @@ export default function AthleteRosterMatrix({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div data-guide="find" className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: 'all', label: `全隊 (${rosterRows.length})` },
@@ -97,7 +97,7 @@ export default function AthleteRosterMatrix({
               notices: meet?.notices || [],
             };
             return (
-              <div key={row.athlete.id} className="p-3.5 space-y-2">
+              <div data-guide="row" key={row.athlete.id} className="p-3.5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-sm text-ink">{row.athlete.name}</span>

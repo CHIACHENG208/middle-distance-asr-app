@@ -7,7 +7,7 @@ export default function RtpStageSelector({ athlete, onUpdateField }) {
   const setStage = (next) => onUpdateField({ specialtyMetrics: { ...spec, rtp: next ? { stage: next, updatedAt: new Date().toISOString() } : null } });
   const cls = (on, tone) => `min-h-11 rounded-xs border text-sm font-bold ${on ? tone : 'border-line bg-surface text-ink hover:border-ink'}`;
   return (
-    <section className="field-sheet space-y-2 p-4">
+    <section data-guide="rtp" className="field-sheet space-y-2 p-4">
       <h3 className="text-base font-bold text-ink">受傷後回來練</h3>
       <div className="grid grid-cols-6 gap-1.5">
         <button type="button" aria-pressed={stage === 0} onClick={() => setStage(0)} className={cls(stage === 0, 'border-ink bg-ink text-white')}>正常</button>

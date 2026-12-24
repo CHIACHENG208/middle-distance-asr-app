@@ -56,14 +56,14 @@ export default function TrainingTab({ physiology, compliance, ui = {}, threshold
   return (
     <div className="space-y-4">
       {compliance?.hasPlan && (
-        <section className="field-sheet space-y-2 p-4">
+        <section data-guide="week" className="field-sheet space-y-2 p-4">
           <div className="flex items-baseline justify-between gap-2"><h2 className="text-base font-black text-ink">{t('athlete.records.weekProgress')}</h2><span className="text-lg font-black tabular-nums text-ink">{compliance.compliancePct ?? 0}%</span></div>
           <div className="h-2.5 overflow-hidden rounded-xs bg-subtle"><div className="h-full bg-turf" style={{ width: `${Math.min(100, compliance.compliancePct || 0)}%` }} /></div>
           <p className="text-sm text-muted">{compliance.plannedKm > 0 ? `跑了 ${compliance.actualKm} km，課表 ${compliance.plannedKm} km。` : ''}{compliance.status === 'over' ? '比課表多，接下來幾天不要自己加練。' : ''}</p>
         </section>
       )}
 
-      <section className="field-sheet space-y-3 p-4">
+      <section data-guide="bars" className="field-sheet space-y-3 p-4">
         <div>
           <h2 className="text-base font-black text-ink">最近兩週練多少</h2>
           <p className="text-sm text-muted">
@@ -74,7 +74,7 @@ export default function TrainingTab({ physiology, compliance, ui = {}, threshold
         {daily.some((d) => d.load) && <p className="text-xs text-muted">高度＝練的分鐘 × 自己覺得多累。右邊 7 根是最近 7 天。</p>}
       </section>
 
-      <section className="field-sheet space-y-4 p-4">
+      <section data-guide="body" className="field-sheet space-y-4 p-4">
         <h2 className="text-base font-black text-ink">身體恢復</h2>
         {showHrv && (
           <Band label="早上 HRV" value={formatHrvLatest(hrv)} left={hrv.baselineReady ? hp(hrv.swcLow) : null} right={hp(hrv.swcHigh)} at={hp(hrv.todayRmssd)} tone={hrv.hrvStatus === 'red' ? 'bg-track' : 'bg-mark'} note={hrv.baselineReady ? `綠色是你平常的範圍 ${formatHrvBand(hrv)}` : `還在記錄你平常的範圍，${formatHrvBand(hrv)}`} />
@@ -88,10 +88,10 @@ export default function TrainingTab({ physiology, compliance, ui = {}, threshold
         {ui.show_acwr !== false && hasRatio && (
           <Band label="最近練的量，和前一個月比" value={formatLoadRatio(pmc)} left={rp(0.8)} right={rp(Number(thresholds.acwr_warning) || 1.3)} at={rp(pmc.acwr)} tone={pmc.acwr > (Number(thresholds.acwr_danger) || 1.5) ? 'bg-track' : 'bg-mark'} note="綠色是平穩。超過右邊代表突然加太多。" />
         )}
-        <Link to="/athlete/glossary" className="inline-flex min-h-11 items-center text-sm font-bold text-track underline underline-offset-4">這些數字是什麼意思</Link>
+        <Link data-guide="terms" to="/athlete/glossary" className="inline-flex min-h-11 items-center text-sm font-bold text-track underline underline-offset-4">這些數字是什麼意思</Link>
       </section>
 
-      <section className="field-sheet">
+      <section data-guide="logs" className="field-sheet">
         <h2 className="px-4 pt-4 text-base font-black text-ink">{t('athlete.records.recentTitle')}</h2>
         {!logs.length && <p className="p-4 text-sm text-muted">{t('athlete.records.empty')}</p>}
         <ul className="divide-y divide-line">

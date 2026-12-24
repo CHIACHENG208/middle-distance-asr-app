@@ -69,7 +69,7 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
           <h1 className="text-xl font-black text-ink">名詞說明</h1>
           <p className="mt-0.5 text-sm text-muted">右邊是{athlete.name}現在的數字，點開看意思和用法。</p>
         </div>
-        <label className="relative block w-full sm:w-80">
+        <label data-guide="find" className="relative block w-full sm:w-80">
           <span className="sr-only">找名詞</span>
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
@@ -89,7 +89,7 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
           const live = tidy(metric.getLive(analytics));
           const zh = metric.name.replace(/\s*\([^)]*[A-Za-z][^)]*\)\s*$/, '');
           return (
-            <details key={metric.id} className="group">
+            <details data-guide="item" key={metric.id} className="group">
               <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center gap-3 px-4 py-2 hover:bg-paper [&::-webkit-details-marker]:hidden">
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold text-ink">{zh}</span>
@@ -116,7 +116,7 @@ export default function MetricsGlossary({ athlete, thresholds = {}, showScoreSta
       </div>
 
       {(showSessionRules || showScoreStandard) && (
-        <section className="space-y-3 pt-2">
+        <section data-guide="rules" className="space-y-3 pt-2">
           <h2 className="text-base font-black text-ink">系統怎麼判斷</h2>
           {showScoreStandard && <StatusScoreStandard />}
           {showSessionRules && <SessionRulesStandard />}

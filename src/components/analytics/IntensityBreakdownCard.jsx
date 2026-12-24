@@ -57,7 +57,7 @@ export default function IntensityBreakdownCard({
           <h3 className="font-editorial-title text-sm font-bold text-ink">
             {isStrengthOrSpeed
               ? `這週每天的負荷（${selectedEntry.label}）`
-              : `單週每日跑量與負荷分佈（${selectedEntry.label}）`}
+              : `這週每天跑多少（${selectedEntry.label}）`}
           </h3>
           <p className="text-[0.6875rem] text-muted">
             {isStrengthOrSpeed
@@ -88,10 +88,10 @@ export default function IntensityBreakdownCard({
                   </span>
                   <span className="font-mono font-bold text-ink">
                     {d.isRest
-                      ? '休息｜0 AU'
+                      ? '休息'
                       : isStrengthOrSpeed
-                        ? `${d.durationMin} min｜${d.loadAu} AU`
-                        : `${d.distKm} km｜${d.loadAu} AU`}
+                        ? `${d.durationMin} 分，負荷 ${d.loadAu}`
+                        : `${d.distKm} km，負荷 ${d.loadAu}`}
                   </span>
                 </div>
                 <div className="h-3 w-full rounded-xs bg-subtle overflow-hidden flex border border-line">
@@ -144,7 +144,7 @@ export default function IntensityBreakdownCard({
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-ink">{row.label}</span>
                     <span className="font-mono font-extrabold text-ink">
-                      {pct}% ({row.au} AU)
+                      {pct}%（{row.au}）
                     </span>
                   </div>
                   <div className="h-2 w-full rounded-xs bg-subtle overflow-hidden">
@@ -183,7 +183,7 @@ export default function IntensityBreakdownCard({
 
         <div className="pt-2 border-t border-line space-y-2 tabular-nums">
           <div className="text-xs font-bold text-ink">
-            {isStrengthOrSpeed ? '跳部／專項訓練目標佔比 (AU)' : '五大訓練系統負荷佔比 (AU)'}
+            每種練習占多少負荷
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {visibleGoals.map((g) => {
@@ -196,7 +196,7 @@ export default function IntensityBreakdownCard({
                     <span className="truncate">{g.short}</span>
                   </div>
                   <div className="font-mono text-sm font-extrabold text-ink mt-1">
-                    {loadPct}% <span className="text-[0.6875rem] font-normal text-muted">({st.loadAu} AU)</span>
+                    {loadPct}% <span className="text-[0.6875rem] font-normal text-muted">（{st.loadAu}）</span>
                   </div>
                 </div>
               );

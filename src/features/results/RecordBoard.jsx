@@ -30,15 +30,15 @@ function EventRow({ sec, year, open, onToggle, onEditTeam, onLog }) {
   const { entries, teamRecord } = sec;
   const shown = open ? entries : entries.slice(0, TOP);
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 pb-2 pt-1.5 lg:grid-cols-[13rem_minmax(0,1fr)_auto] lg:gap-x-4">
-      <button type="button" aria-label={`${sec.event}，改隊史紀錄`} onClick={() => onEditTeam(sec)} className="group min-h-11 min-w-0 rounded-xs text-left">
+    <div data-guide="event" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 pb-2 pt-1.5 lg:grid-cols-[13rem_minmax(0,1fr)_auto] lg:gap-x-4">
+      <button type="button" data-guide="team" aria-label={`${sec.event}，改隊史紀錄`} onClick={() => onEditTeam(sec)} className="group min-h-11 min-w-0 rounded-xs text-left">
         <span className="flex items-baseline gap-2"><strong className="text-base leading-6 text-ink">{sec.event}</strong>{sec.standard?.mark && <span className="text-xs tabular-nums text-muted">標準 {sec.standard.mark}</span>}</span>
         <span className="flex items-center gap-1.5 text-xs leading-5 text-muted">
           <span className={`min-w-0 ${open ? '' : 'truncate'}`}>隊史 {teamRecord ? <><span className="font-bold tabular-nums">{teamRecord.mark || '—'}</span> {[teamRecord.holderName, teamRecord.year].filter(Boolean).join(' ')}</> : '還沒填'}</span>
           <Pencil className="h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100" />
         </span>
       </button>
-      <div className="flex items-center gap-1 lg:order-last">
+      <div data-guide="event-more" className="flex items-center gap-1 lg:order-last">
         {entries.length > 0 && (
           <button type="button" aria-expanded={open} aria-label={open ? `${sec.event}，收起來` : `${sec.event}，看全部 ${entries.length} ${sec.isRelay ? '組' : '人'}和比賽名稱`} onClick={onToggle} className="flex h-10 items-center gap-0.5 rounded-xs px-2 text-xs text-muted hover:text-ink">{entries.length} {sec.isRelay ? '組' : '人'}<ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} /></button>
         )}

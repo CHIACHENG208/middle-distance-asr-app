@@ -36,7 +36,7 @@ export default function AddLogForm({ gear = [], onAdd, onImport }) {
     if (picked) await onImport(await picked.text());
   };
   return (
-    <details className="field-sheet">
+    <details data-guide="addlog" className="field-sheet">
       <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-bold text-ink">補登一筆訓練</summary>
       <form onSubmit={submit} className="space-y-3 border-t border-line p-4">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

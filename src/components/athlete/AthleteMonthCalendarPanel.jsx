@@ -129,7 +129,7 @@ export default function AthleteMonthCalendarPanel({
   return (
     <div className="space-y-4 text-sm">
       {/* 月份切換與我要請假按鈕 */}
-      <div className="field-sheet p-4 space-y-3">
+      <div data-guide="month" className="field-sheet p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <button
@@ -153,7 +153,7 @@ export default function AthleteMonthCalendarPanel({
             </button>
           </div>
 
-          <button
+          <button data-guide="leave"
             type="button"
             onClick={() => setLeaveOpen((v) => !v)}
             className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 font-bold text-white hover:bg-track-dark"
@@ -293,7 +293,7 @@ export default function AthleteMonthCalendarPanel({
 
       {/* 選取日行程明細 */}
       {selectedCell && (
-        <div className="field-sheet p-4 space-y-2">
+        <div data-guide="picked" className="field-sheet p-4 space-y-2">
           <h2 className="text-base font-black text-ink">{`${Number(selectedCell.dateIso.slice(5, 7))}/${Number(selectedCell.dateIso.slice(8))}`}</h2>
           {selectedCell.meets.length === 0 &&
             selectedCell.exams.length === 0 &&
@@ -356,7 +356,7 @@ export default function AthleteMonthCalendarPanel({
 
       {/* 我的近期請假紀錄 */}
       {activeLeaves.length > 0 && (
-        <div className="field-sheet p-4 space-y-2">
+        <div data-guide="myleave" className="field-sheet p-4 space-y-2">
           <h2 className="text-base font-black text-ink">我的請假</h2>
           <div className="divide-y divide-line">
             {activeLeaves.slice(0, 6).map((lv) => (

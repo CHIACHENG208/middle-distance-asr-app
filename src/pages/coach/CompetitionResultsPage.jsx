@@ -51,7 +51,7 @@ export default function CompetitionResultsPage() {
 
       {tab === 'board' && (
         <>
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
+          <div data-guide="filter" className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
             {[['male', '國男'], ['female', '國女']].map(([id, text]) => (
               <button key={id} type="button" aria-pressed={sex === id} onClick={() => setSex(id)} className={`h-11 rounded-xs border px-3 text-sm font-bold sm:px-5 ${sex === id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{text}</button>
             ))}

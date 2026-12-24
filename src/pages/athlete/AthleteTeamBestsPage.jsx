@@ -183,7 +183,7 @@ export default function AthleteTeamBestsPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-black text-ink">全隊最佳成績</h1>
-        <div className="flex gap-2">
+        <div data-guide="filter" className="flex gap-2">
           <select aria-label="男女" value={sex} onChange={(e) => setSex(e.target.value)} className={SELECT}>
             {SEX_OPTIONS.map((opt) => <option key={opt.id} value={opt.id}>{opt.label}</option>)}
           </select>
@@ -214,7 +214,7 @@ export default function AthleteTeamBestsPage() {
 
           {/* 單項排行榜 */}
           {activeBoard && (
-            <section className="field-sheet overflow-hidden">
+            <section data-guide="board" className="field-sheet overflow-hidden">
               <ul>
                 {topEntries.map((row) => (
                   <BoardRow
@@ -236,7 +236,7 @@ export default function AthleteTeamBestsPage() {
           )}
 
           {recent.length > 0 && (
-            <section className="field-sheet">
+            <section data-guide="recent" className="field-sheet">
               <h2 className="px-4 pt-4 text-base font-black text-ink">最近創下最佳的隊友</h2>
               <ul className="divide-y divide-line">
                 {recent.map((r) => (

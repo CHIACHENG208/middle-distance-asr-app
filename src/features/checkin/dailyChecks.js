@@ -31,7 +31,12 @@ export function mergeDailyCheck(existing, incoming) {
   if (!existing) return incoming;
   const before = timingOf(existing.hooper_raw);
   const after = timingOf(incoming.hooper_raw);
-  if (before === after && !existing.hooper_raw?.both) return incoming;
+  if (before === after && !existing.hooper_raw?.both) {
+    // 教練代填沒有四題：選手自己答過的留著
+    const has = (row) => ANSWER_KEYS.some((k) => Number(row.hooper_raw?.[k]) >= 1);
+    if (has(incoming) || !has(existing)) return incoming;
+    return { ...incoming, hooper_raw: { ...incoming.hooper_raw, ...Object.fromEntries(ANSWER_KEYS.map((k) => [k, existing.hooper_raw[k]])) }, hooper_total: existing.hooper_total ?? null };
+  }
 
   // 合併過的列一定帶有練前答案；除非新送來的是練前更正，否則保留它
   const pre = after === 'pre' ? incoming : existing;

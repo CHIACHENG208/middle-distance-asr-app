@@ -15,7 +15,7 @@ export default function RaceSoonCard({ athlete, meet, plans }) {
   const text = tripOn(today) ? `今天 ${tripOn(today)} 集合` : tripOn(tomorrow) ? `明天 ${tripOn(tomorrow)} 集合` : left > 0 ? '' : '今天在學校上課';
   if (!text) return null;
   return (
-    <button type="button" onClick={() => navigate('/athlete/race')} className="field-sheet flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left">
+    <button data-guide="soon" type="button" onClick={() => navigate('/athlete/race')} className="field-sheet flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left">
       <span className="min-w-0 flex-1"><strong className="block text-base text-ink">{text}</strong><span className="block truncate text-sm text-muted">{meet.name}</span></span>
       <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
     </button>

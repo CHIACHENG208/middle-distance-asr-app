@@ -19,7 +19,7 @@ export default function AthleteGearCard({ athlete, showToast }) {
   const kindLabel = (id) => SHOE_KINDS.find((k) => k.id === id)?.label || '其他';
 
   return (
-    <section className="field-sheet space-y-3 p-4">
+    <section data-guide="shoes" className="field-sheet space-y-3 p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-black text-ink">
           {t('athlete.gear.title')}

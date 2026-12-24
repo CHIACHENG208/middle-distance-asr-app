@@ -23,7 +23,7 @@ export default function AthleteTodayWorkoutCard({
 }) {
   const t = useCopy();
   return (
-    <section className="field-sheet p-4 space-y-3">
+    <section data-guide="today" className="field-sheet p-4 space-y-3">
       <div className="space-y-2">
         <h1 className="text-lg font-black text-ink">{t('athlete.card.title', { day: todayMeta.label })}</h1>
         <WeekBar week={week} />
@@ -59,7 +59,7 @@ export default function AthleteTodayWorkoutCard({
                   <span className="text-base font-black text-ink">
                     {slot.periodLabel}
                   </span>
-                  <button
+                  <button data-guide="done"
                     type="button"
                     onClick={() => toggleSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart)}
                     className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${

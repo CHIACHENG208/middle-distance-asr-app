@@ -46,7 +46,7 @@ export default function TeamDisplayTab() {
 
   return (
     <div className="space-y-5">
-      <section className="field-sheet grid gap-5 p-5 md:grid-cols-2">
+      <section data-guide="track" className="field-sheet grid gap-5 p-5 md:grid-cols-2">
         <div>
           <h2 className="mb-2 text-sm font-bold text-ink">操場一圈</h2>
           <div className="flex gap-2">
@@ -62,7 +62,7 @@ export default function TeamDisplayTab() {
         </label>
       </section>
 
-      <section className="field-sheet space-y-3 p-5">
+      <section data-guide="groups-edit" className="field-sheet space-y-3 p-5">
         <h2 className="text-sm font-bold text-ink">訓練組別</h2>
         <ul className="divide-y divide-line">
           {trainingGroups.map((g) => (
@@ -88,7 +88,7 @@ export default function TeamDisplayTab() {
 
       <ExamWeeksCard appConfig={appConfig} updateAppConfig={updateAppConfig} showToast={showToast} />
 
-      <section className="field-sheet space-y-3 p-5">
+      <section data-guide="shoes" className="field-sheet space-y-3 p-5">
         <h2 className="text-sm font-bold text-ink">選手回報時可以選的鞋子</h2>
         <div className="flex flex-wrap gap-2">
           {shoes.map((name) => (

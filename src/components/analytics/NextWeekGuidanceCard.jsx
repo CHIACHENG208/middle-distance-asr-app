@@ -8,15 +8,14 @@ export default function NextWeekGuidanceCard({
   onGoToWeeklyEditor,
 }) {
   return (
-    <section className="field-sheet overflow-hidden">
+    <section data-guide="next" className="field-sheet overflow-hidden">
       <div className="px-5 py-3.5 bg-ink text-white flex flex-wrap items-center justify-between gap-2 border-b-2 border-track">
         <div className="flex items-center gap-2">
           <Activity className="w-4 h-4 text-split" />
           <div>
             <h3 className="font-editorial-title text-sm sm:text-base font-bold">下週課表怎麼調</h3>
             <p className="text-[0.6875rem] text-white/75">
-              依據 {currentAthlete.name} 的類型（{effectiveLabel}，主項 {currentAthlete.mainEvent}
-              ）與本週訓練比重
+              照 {currentAthlete.name} 的主項（{currentAthlete.mainEvent}，{effectiveLabel}）和這週的比例來看
             </p>
           </div>
         </div>
@@ -25,7 +24,7 @@ export default function NextWeekGuidanceCard({
           onClick={onGoToWeeklyEditor}
           className="px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
         >
-          依分析結果調整週課表
+          去改課表
         </button>
       </div>
 

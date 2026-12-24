@@ -204,7 +204,7 @@ export default function AthleteTodayPage() {
       {!awayToday && mind.cue && <p className="field-sheet px-4 py-3 text-base text-ink"><span className="text-sm text-muted">練的時候對自己說　</span><strong>{mind.cue}</strong></p>}
 
       {hasTechMarks && (
-        <section className="field-sheet overflow-hidden text-sm num-precision">
+        <section data-guide="marks" className="field-sheet overflow-hidden text-sm num-precision">
           <h2 className="px-4 pt-4 text-base font-black text-ink">{t('athlete.today.marksTitle')}</h2>
           <div className="divide-y divide-line px-4">
             {spec.techMarks?.hurdle && (
@@ -243,7 +243,7 @@ export default function AthleteTodayPage() {
 
       <div className="grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
         {!todayLeave && (
-          <button type="button" onClick={() => navigate('/athlete/plan?tab=calendar&leave=1')} className={ACTION}>
+          <button data-guide="leave" type="button" onClick={() => navigate('/athlete/plan?tab=calendar&leave=1')} className={ACTION}>
             <CalendarOff className="h-4 w-4 text-track" />我要請假
           </button>
         )}

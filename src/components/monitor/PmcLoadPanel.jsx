@@ -33,7 +33,7 @@ function TrackDetail({ analytics }) {
   const [rampText, rampTone] = ramp > 25 ? ['增加太快', 'red'] : ramp > 10 ? ['增加偏快', 'amber'] : ramp < -25 ? ['少很多', ''] : ['變化不大', ''];
   const empty = !(t.acute > 0) && !(t.chronic > 0);
   return (
-    <section className="field-sheet overflow-hidden">
+    <section data-guide="track" className="field-sheet overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         <h3 className="text-base font-bold text-ink">分開看</h3>
         <div className="flex overflow-hidden rounded-xs border border-line">{TRACKS.map((x) => <button key={x.id} type="button" aria-pressed={id === x.id} onClick={() => setId(x.id)} className={seg(id === x.id)}>{x.label}</button>)}</div>
@@ -93,13 +93,13 @@ export default function PmcLoadPanel({ analytics, loadMode = 'auto', onChangeLoa
     <div className="space-y-4">
       {!hasLogs ? <p className="field-sheet p-6 text-center text-sm text-muted">還沒有訓練紀錄。選手練後回報或同步手錶之後，這裡會出現負荷走勢。</p> : (
         <section className="field-sheet overflow-hidden">
-          <div className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
+          <div data-guide="load" className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
             <Stat label="這 7 天" value={Math.round(pmc.weekLoad ?? 0)} sub={`前 7 天 ${Math.round(pmc.prevWeekLoad ?? 0)}`} />
             <Stat label="和平常比" value={formatLoadRatio(pmc)} sub={pmc.acwrLabel} tone={unread || (pmc.acwr >= 0.8 && pmc.acwr <= 1.3) ? '' : pmc.acwrStatus} />
             <Stat label="體能（6 週累積）" value={pmc.ctl} sub={`這週 ${signed(pmc.weeklyCtlDelta)}`} />
             <Stat label="體能減疲勞" value={unread ? '—' : signed(pmc.tsb)} sub={pmc.tsbLabel} tone={unread ? '' : pmc.tsbStatus} />
           </div>
-          <div className="space-y-3 border-t border-line p-4">
+          <div data-guide="chart" className="space-y-3 border-t border-line p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex overflow-hidden rounded-xs border border-line">{WINDOWS.map((d) => <button key={d} type="button" aria-pressed={days === d} onClick={() => { setDays(d); onUpdateChartPresets?.({ pmcWindowDays: d }); }} className={seg(days === d)}>{d} 筆</button>)}</div>
               {onChangeLoadMode && (athlete.trainingLog || []).some((l) => Number(l.avgHr) > 0) ? <div className="flex overflow-hidden rounded-xs border border-line">{[['srpe', '用吃力程度算'], ['auto', '有心率就用心率']].map(([id, label]) => <button key={id} type="button" aria-pressed={loadMode === id} onClick={() => onChangeLoadMode(id)} className={seg(loadMode === id)}>{label}</button>)}</div> : null}

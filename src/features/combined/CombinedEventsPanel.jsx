@@ -13,9 +13,9 @@ import CombinedTargetTab from './CombinedTargetTab';
 import CombinedTableTab from './CombinedTableTab';
 
 const MODES = [
-  { id: 'score', label: '成績計分', icon: Calculator },
-  { id: 'target', label: '目標配分反推', icon: Target },
-  { id: 'table', label: '分數換算表', icon: Table2 },
+  { id: 'score', label: '算總分', icon: Calculator },
+  { id: 'target', label: '想拿幾分', icon: Target },
+  { id: 'table', label: '換算表', icon: Table2 },
 ];
 
 const STORE_KEY = 'mdjh_combined_events_v1';
@@ -99,9 +99,6 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
       <section className="field-sheet space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="font-mono text-[0.625rem] font-bold uppercase tracking-widest text-muted">
-              World Athletics Combined Events Scoring
-            </div>
             <h2 className="text-lg font-bold">全能運動計分與換算</h2>
             <p className="text-[0.6875rem] text-muted">項目順序與器材依全中運田徑技術手冊；分數依國際田總全能計分表。</p>
           </div>
@@ -112,7 +109,7 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
           </label>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div data-guide="ce-kind" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {DIVISION_ORDER.map((id) => {
             const d = COMBINED_DIVISIONS[id];
             const active = id === divisionId;
@@ -133,7 +130,7 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
           })}
         </div>
 
-        <div className="flex flex-wrap gap-1.5 border-t border-line pt-3">
+        <div data-guide="ce-mode" className="flex flex-wrap gap-1.5 border-t border-line pt-3">
           {MODES.map((m) => {
             const Icon = m.icon;
             const active = mode === m.id;
@@ -153,6 +150,7 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
         </div>
       </section>
 
+      <div data-guide="ce-body">
       {mode === 'score' && (
         <CombinedScoreTab
           evaluation={evaluation}
@@ -178,6 +176,7 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
         />
       )}
       {mode === 'table' && <CombinedTableTab division={division} handTiming={handTiming} />}
+      </div>
     </div>
   );
 }

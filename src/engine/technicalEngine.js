@@ -163,10 +163,10 @@ export function getLongJumpApproachPlan(targetLjMeters = 6.2) {
     const stepNum = idx + 1;
     const zone =
       stepNum <= 5
-        ? 'ZONE 1 (Acceleration)'
+        ? '加速'
         : stepNum <= 10
-          ? 'ZONE 2 (Floating Sprint)'
-          : 'ZONE 3 (Take-Off Prep)';
+          ? '維持速度'
+          : '準備起跳';
     return {
       step: stepNum,
       strideLength: len,
@@ -187,13 +187,13 @@ export function getLongJumpApproachPlan(targetLjMeters = 6.2) {
     ((safeTarget > 6.64 && safeTarget < 7.3) || (safeTarget > 7.59 && safeTarget < 7.75));
   const isBelowMin = safeTarget < 5.64;
 
-  let matchNote = `精確命中 ${model.id}m 助跑模型（Group ${model.group}）。`;
+  let matchNote = `對到 ${model.id}m 這一組。`;
   if (isBelowMin) {
-    matchNote = `輸入 ${safeTarget.toFixed(2)}m 低於 18 步量表下限 5.64m，已對應最接近級距 ${model.id}m；青少年國中生建議實務上可改以 12–14 步縮短助跑練習。`;
+    matchNote = `${safeTarget.toFixed(2)}m 比這張表最短的 5.64m 還短，先用最接近的 ${model.id}m。國中生可以改成 12–14 步短助跑。`;
   } else if (isInGap) {
-    matchNote = `輸入 ${safeTarget.toFixed(2)}m 落在原始 18 步模型級距缺口（6.65–7.29m 或 7.60–7.74m），已自動匹配最接近級距 ${model.id}m。`;
+    matchNote = `這張表沒有 ${safeTarget.toFixed(2)}m，先用最接近的 ${model.id}m。`;
   } else if (!exactMatch) {
-    matchNote = `已自動匹配最接近之 18 步級距 ${model.id}m。`;
+    matchNote = `先用最接近的 ${model.id}m。`;
   }
 
   return {

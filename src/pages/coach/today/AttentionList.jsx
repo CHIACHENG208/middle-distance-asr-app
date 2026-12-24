@@ -6,14 +6,14 @@ export default function AttentionList({ rows, total, onOpen }) {
   const t = useCopy();
   if (total === 0) {
     return (
-      <div className="rounded-xs border border-turf/35 bg-turf-tint px-4 py-3 text-sm font-bold text-turf">
+      <div data-guide="attention" className="rounded-xs border border-turf/35 bg-turf-tint px-4 py-3 text-sm font-bold text-turf">
         {t('coach.today.allClear')}
       </div>
     );
   }
 
   return (
-    <section className="field-sheet overflow-hidden">
+    <section data-guide="attention" className="field-sheet overflow-hidden">
       <div className="flex items-center gap-2 border-b border-line bg-paper px-4 py-2.5">
         <ShieldAlert className="h-4 w-4 text-track" />
         <span className="text-sm font-bold text-ink">{t('coach.today.attentionHdr', { count: total })}</span>

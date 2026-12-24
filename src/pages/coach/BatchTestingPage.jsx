@@ -332,7 +332,7 @@ export default function BatchTestingPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-black text-ink">測驗登錄</h1>
-        <div className="flex flex-wrap gap-2">
+        <div data-guide="tools" className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setPasteOpen((v) => !v)} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink"><ClipboardPaste className="h-4 w-4" />從 Excel 貼上</button>
           <button type="button" onClick={() => setSpecialtyOpen(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink"><Ruler className="h-4 w-4" />跳部詳細測驗</button>
         </div>
@@ -341,7 +341,7 @@ export default function BatchTestingPage() {
       <TestDayPlanner />
 
       {/* 測驗類型與器材閘門列 */}
-      <div className="field-sheet p-4 space-y-3">
+      <div data-guide="type" className="field-sheet p-4 space-y-3">
         <div className="flex flex-wrap gap-1.5">
           {TEST_TYPES.map((t) => (
             <button
@@ -466,7 +466,7 @@ export default function BatchTestingPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 field-sheet overflow-hidden">
           {/* 篩選列 */}
-          <div className="p-3 bg-paper border-b border-line flex flex-wrap items-center gap-2 text-xs">
+          <div data-guide="find" className="p-3 bg-paper border-b border-line flex flex-wrap items-center gap-2 text-xs">
             <div className="relative flex-1 min-w-[150px]">
               <Search className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
@@ -499,7 +499,7 @@ export default function BatchTestingPage() {
               ))}
             </select>
           </div>
-          <div className="overflow-x-auto">
+          <div data-guide="entry" className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line bg-paper text-xs text-muted">
                 <tr>
@@ -573,7 +573,7 @@ export default function BatchTestingPage() {
 
         {/* 右側成長曲線面板 */}
         <div className="space-y-3">
-          <div className="field-sheet p-4 space-y-3">
+          <div data-guide="history" className="field-sheet p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
                 <TrendingUp className="w-4 h-4 text-track" />
@@ -603,7 +603,7 @@ export default function BatchTestingPage() {
 
       {filledCount > 0 && (
         <div className="pointer-events-none sticky bottom-24 z-30 flex justify-center lg:bottom-4">
-          <div className="liquid-glass pointer-events-auto relative flex items-center gap-3 rounded-full p-1.5 pl-5 text-sm">
+          <div data-guide="save" className="liquid-glass pointer-events-auto relative flex items-center gap-3 rounded-full p-1.5 pl-5 text-sm">
             <strong className="text-ink">{activeMeta.label} 填了 {filledCount} 人</strong>
             <button type="button" disabled={saving} onClick={handleBatchSave} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-track px-6 font-bold text-white disabled:opacity-50"><Save className="h-4 w-4" />{saving ? '儲存中…' : '儲存'}</button>
           </div>

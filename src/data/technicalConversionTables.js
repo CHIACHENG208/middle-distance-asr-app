@@ -120,10 +120,10 @@ export const HIGH_JUMP_APPROACH_DATA = {
 };
 
 export const HIGH_JUMP_KEY_MARKS = [
-  { id: 'start', code: 'START', label: '起跑點 (Start)', desc: '助跑起點，直線穩定加速並建立節奏進入弧線。' },
-  { id: 'mid', code: 'MARK 2', label: '助跑第二標記 (Mid Approach)', desc: '弧線中央檢查點，用於核對路線半徑與身體內傾角。' },
-  { id: 'transition', code: 'TRANSITION', label: '轉折點 (Transition Step)', desc: '直線轉弧線之重心轉換，外側腳支撐並順勢導入弧線。' },
-  { id: 'penultimate', code: 'PEN-ULTIMATE', label: '準備起跳區 (Pen-Ultimate)', desc: '倒數第 2 步維持跑在弧線上、重心微降，不可提前切直線。' },
+  { id: 'start', code: 'START', label: '起跑點', desc: '助跑起點，直線穩定加速並建立節奏進入弧線。' },
+  { id: 'mid', code: 'MARK 2', label: '弧線中間', desc: '弧線中央檢查點，用於核對路線半徑與身體內傾角。' },
+  { id: 'transition', code: 'TRANSITION', label: '直線轉弧線', desc: '直線轉弧線之重心轉換，外側腳支撐並順勢導入弧線。' },
+  { id: 'penultimate', code: 'PEN-ULTIMATE', label: '倒數第 2 步', desc: '倒數第 2 步維持跑在弧線上、重心微降，不可提前切直線。' },
 ];
 
 export const HIGH_JUMP_LEVEL_TIERS = [
@@ -144,9 +144,9 @@ export const HIGH_JUMP_ERROR_CHECKS = [
 // ==========================================
 
 export const LONG_JUMP_ZONES = [
-  { id: 'zone1', label: 'ZONE 1 加速區', sheetSteps: '第 1–5 步', briefSteps: '1–6 步', gct: '0.10–0.12s', desc: '積極推蹬加速，由起跑點建立節奏' },
-  { id: 'zone2', label: 'ZONE 2 飄浮跑區', sheetSteps: '第 6–10 步', briefSteps: '7–12 步', gct: '0.09–0.11s', desc: '維持可控制之最高助跑速度' },
-  { id: 'zone3', label: 'ZONE 3 起跳準備區', sheetSteps: '第 11–18 步', briefSteps: '13–18 步', gct: '~0.12s', desc: '第 14 步為 MARK，第 15–18 步為倒數 4 步教練檢查區' },
+  { id: 'zone1', label: '加速', sheetSteps: '第 1–5 步', briefSteps: '1–6 步', gct: '0.10–0.12s', desc: '積極推蹬加速，由起跑點建立節奏' },
+  { id: 'zone2', label: '維持速度', sheetSteps: '第 6–10 步', briefSteps: '7–12 步', gct: '0.09–0.11s', desc: '維持可控制之最高助跑速度' },
+  { id: 'zone3', label: '準備起跳', sheetSteps: '第 11–18 步', briefSteps: '13–18 步', gct: '~0.12s', desc: '第 14 步踩標記，第 15–18 步是最後 4 步，教練看這一段' },
 ];
 
 export const LONG_JUMP_APPROACH_MODELS = [

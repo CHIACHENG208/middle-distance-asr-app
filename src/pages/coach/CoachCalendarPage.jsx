@@ -391,7 +391,7 @@ export default function CoachCalendarPage() {
       <CalendarScopeBar view={viewMode} onView={setViewMode} groups={BLOCK_GROUP_OPTIONS} groupId={groupId} onGroup={setGroupId} athletes={athletes || []} picked={selectedAthleteIds} onPick={setSelectedAthleteIds} onOpenBlocks={() => setBlocksModalOpen(true)} onExport={handleExportIcs} />
 
       {viewMode === 'gantt' ? (
-        <section className="field-sheet space-y-4 p-4 text-xs">
+        <section data-guide="gantt" className="field-sheet space-y-4 p-4 text-xs">
           <p className="text-sm text-muted">32 週，{periodSettings.phaseMode === 'custom' ? '照你設定的週期' : '照比賽日期往回推'}。點一週去排課。</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
             {ganttMacro.weeks.map((wk) => {
@@ -442,7 +442,7 @@ export default function CoachCalendarPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* 左側：月曆矩陣 */}
-          <section className="field-sheet overflow-hidden xl:col-span-8">
+          <section data-guide="month" className="field-sheet overflow-hidden xl:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2.5">
               <div className="flex items-center gap-2">
                 <button
@@ -603,7 +603,7 @@ export default function CoachCalendarPage() {
           </section>
 
           {/* 右側：選取日詳情、新增事件／目標賽事、批次請假與排課直通車 */}
-          <aside className="field-sheet space-y-4 p-4 text-xs xl:col-span-4" id="calendar-day">
+          <aside data-guide="day" className="field-sheet space-y-4 p-4 text-xs xl:col-span-4" id="calendar-day">
             {selectedCell && (
               <>
                 <div className="flex items-center justify-between gap-2 border-b border-line pb-3">

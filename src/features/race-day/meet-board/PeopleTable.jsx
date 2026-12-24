@@ -26,7 +26,7 @@ export default function PeopleTable({ rows, lastHead = '', lastOf = null, extraO
         <span>選手</span><span>上午</span><span>下午</span>{lastOf && <span>{lastHead}</span>}
       </div>
       {rows.map(({ athlete, day }) => (
-        <div key={athlete.id} className={`grid grid-cols-2 items-center gap-x-2 gap-y-1.5 px-4 py-2.5 sm:gap-3 ${lastOf ? 'sm:grid-cols-[8rem_1fr_1fr_6.5rem]' : 'sm:grid-cols-[8rem_1fr_1fr]'}`}>
+        <div data-guide="cells" key={athlete.id} className={`grid grid-cols-2 items-center gap-x-2 gap-y-1.5 px-4 py-2.5 sm:gap-3 ${lastOf ? 'sm:grid-cols-[8rem_1fr_1fr_6.5rem]' : 'sm:grid-cols-[8rem_1fr_1fr]'}`}>
           <div className="col-span-2 flex items-baseline justify-between gap-2 sm:col-span-1 sm:block">
             <strong className="text-sm text-ink">{athlete.name}</strong>
             <span className="text-xs text-muted sm:block">{[athlete.grade, athlete.mainEvent].filter(Boolean).join('　')}</span>

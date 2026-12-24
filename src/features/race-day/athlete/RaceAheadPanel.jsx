@@ -5,7 +5,7 @@ const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}（${weekda
 /** 比賽之前：哪一天、還有幾天、教練想說的話（children）。比什麼、幾點集合在下面「我的項目」 */
 export default function RaceAheadPanel({ title, date, endDate, location, daysLeft, children = null }) {
   return (
-    <section className="field-sheet space-y-4 p-5">
+    <section data-guide="race-ahead" className="field-sheet space-y-4 p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl font-black text-ink">{title}</h1>

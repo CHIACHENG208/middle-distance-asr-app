@@ -42,7 +42,7 @@ export default function CombinedTargetTab({ division, target, alloc, handTiming,
             type="button"
             onClick={proportional}
             disabled={!canProportional}
-            title={canProportional ? '' : '先在「成績計分」填完所有項目'}
+            title={canProportional ? '' : '先在「算總分」填完所有項目'}
             className="h-9 rounded-xs border border-line bg-surface px-3 text-xs font-bold text-ink disabled:opacity-40"
           >
             依目前強弱項分配

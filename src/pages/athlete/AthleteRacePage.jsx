@@ -135,7 +135,7 @@ export default function AthleteRacePage() {
       {mode === 'today' && <RaceTodayPanel title={title} steps={todaySteps(todays, day)} storageKey={`mdjh_race_steps_${today}_${athlete?.id || 'guest'}`} onRecord={setRecording} />}
       {mode === 'school' && <StaySchoolPanel title={title} day={day} onOpenPlan={() => navigate('/athlete/today')} nextText={upcoming ? `下一項：${Number(upcoming.date.slice(5, 7))}/${Number(upcoming.date.slice(8, 10))}（${weekdayOf(upcoming.date).replace('週', '')}）${upcoming.raceTime} ${upcoming.eventName}` : ''} />}
       {mode === 'ahead' && <RaceAheadPanel title={title} date={startDate} endDate={running ? meet.end_date : target?.endDate} location={target?.location || ''} daysLeft={daysLeft}><CoachNote key={athlete?.groupId} editable={preview} groupName={currentGroup?.name || '這一組'} value={aheadNoteOf(appConfig, athlete?.groupId || 'distance')} onSave={saveNote} /></RaceAheadPanel>}
-      {mode === 'none' && <section className="field-sheet p-5"><h1 className="text-xl font-black text-ink">還沒有排定的比賽</h1><p className="mt-1 text-sm text-muted">教練排好會出現在這裡。自己報名的也可以先加。</p></section>}
+      {mode === 'none' && <section data-guide="race-none" className="field-sheet p-5"><h1 className="text-xl font-black text-ink">還沒有排定的比賽</h1><p className="mt-1 text-sm text-muted">教練排好會出現在這裡。自己報名的也可以先加。</p></section>}
 
       {mode === 'today' && coachCues.length > 0 && <section className="field-sheet px-4 py-3"><h2 className="text-sm text-muted">教練說</h2><ul className="mt-1 space-y-1 text-base font-bold text-ink">{coachCues.map((x) => <li key={x}>{x}</li>)}</ul></section>}
       {mode !== 'none' && <ReadyCard key={athlete?.id} mind={mind} onChange={setMind} groupId={athlete?.groupId} preview={preview} onStart={() => setReadyOpen(true)} />}
@@ -147,7 +147,7 @@ export default function AthleteRacePage() {
       {!preview && <WinsCard facts={facts} wins={mind.wins} onAdd={(t) => setMind((prev) => addWin(prev, t, today))} onRemove={(id) => setMind((prev) => ({ ...prev, wins: prev.wins.filter((w) => w.id !== id) }))} />}
       {mode !== 'none' && <GearList items={DEFAULT_RACE_GEAR} done={gear} onToggle={(x) => setGear((prev) => ({ ...prev, [x]: !prev[x] }))} />}
       <BibRow number={String(bib || '')} onChange={setBib} canOpen={entries.length > 0} onOpen={() => setBibOpen(true)} />
-      {running && <button type="button" onClick={copyForParents} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xs border border-line bg-surface text-base font-bold text-ink"><Copy className="h-4 w-4" />複製給家長</button>}
+      {running && <button type="button" data-guide="parents" onClick={copyForParents} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xs border border-line bg-surface text-base font-bold text-ink"><Copy className="h-4 w-4" />複製給家長</button>}
       <SeasonList schedule={schedule.filter((c) => c.id !== target?.id)} />
 
       {recording && <RaceResultDialog key={recording.id} entry={recording} onSave={saveResult} onClose={() => setRecording(null)}

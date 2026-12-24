@@ -100,7 +100,7 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
   return (
     <div className="grid lg:grid-cols-2 gap-4 items-start">
       <div className="space-y-4">
-        <section className="field-sheet p-4 space-y-3 text-sm">
+        <section data-guide="hj-data" className="field-sheet p-4 space-y-3 text-sm">
           <h3 className="font-bold text-base text-ink">1. 確認資料</h3>
           {heightChanged && (
             <p className="p-2.5 border-l-4 border-track bg-track-tint text-xs font-bold text-track">身高從 {heightChanged} 變成 {form.heightCm} cm，標記已經重算。請再跑 3 趟確認，然後存檔。</p>
@@ -122,7 +122,7 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
           </label>
         </section>
 
-        <section className="bg-ink text-white rounded-xs overflow-hidden" aria-live="polite">
+        <section data-guide="hj-result" className="bg-ink text-white rounded-xs overflow-hidden" aria-live="polite">
           <div className="track-lane-bar" />
           <div className="p-4 space-y-3">
             {ok ? (
@@ -174,7 +174,7 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
         </section>
 
         {ok && (
-          <section className="field-sheet p-4 space-y-3 text-sm">
+          <section data-guide="hj-tune" className="field-sheet p-4 space-y-3 text-sm">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-bold text-base text-ink">3. 跑 3 趟，照落點微調</h3>
               {changed && <button type="button" onClick={() => set({ fix: NO_FIX })} className="h-9 px-3 rounded-xs border border-line bg-paper text-xs font-bold text-ink">回到建議值</button>}
@@ -189,7 +189,7 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
       </div>
 
       <div className="space-y-4">
-        <section className="field-sheet p-4 space-y-3 text-sm">
+        <section data-guide="hj-rhythm" className="field-sheet p-4 space-y-3 text-sm">
           <h3 className="font-bold text-base text-ink">{form.steps} 步節奏</h3>
           <HighJumpRhythmPlayer steps={Number(form.steps)} initialSpeed={form.speed} onSpeedChange={(speed) => set({ speed })} />
           <ul className="list-disc pl-5 space-y-1 text-xs text-ink leading-relaxed">

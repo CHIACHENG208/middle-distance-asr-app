@@ -218,7 +218,7 @@ export default function CheckinForm({ athlete, locked }) {
         )}
         <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
 
-        <details className="rounded-xs border border-line bg-paper px-3 text-sm">
+        <details data-guide="extra" className="rounded-xs border border-line bg-paper px-3 text-sm">
           <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ink">
             {hasExternal ? '跳了幾下、衝了多遠、鞋子、睡眠（可以不填）' : '鞋子、睡眠、心率（可以不填）'}
           </summary>
@@ -247,7 +247,7 @@ export default function CheckinForm({ athlete, locked }) {
         </p>
       )}
 
-      <div className="space-y-2">
+      <div data-guide="send" className="space-y-2">
         <button
           type="submit"
           disabled={locked || saving}

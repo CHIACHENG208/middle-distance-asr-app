@@ -4,7 +4,6 @@ import {
   CSCS_BOOK,
   CSCS_FREQUENCY,
   CSCS_GOALS,
-  CSCS_RULES_VERSION,
   CSCS_VS_ACSM,
   CSCS_YOUTH,
   cscsLoadIncrease,
@@ -65,8 +64,7 @@ export default function StrengthPrescriptionGuide({ base1Rm, plateStep = 2.5 }) 
     <section className="field-sheet space-y-4 p-4" id="strength-prescription">
       <div className="flex items-center gap-1.5 border-b border-line pb-2.5 font-bold text-ink">
         <BookOpen className="h-4 w-4 text-track" />
-        <span>重訓處方規範</span>
-        <span className="ml-auto text-[0.625rem] font-normal text-muted">規範版本 {CSCS_RULES_VERSION}</span>
+        <span>重訓怎麼排</span>
       </div>
 
       <div className="space-y-2">

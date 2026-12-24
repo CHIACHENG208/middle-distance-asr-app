@@ -24,7 +24,8 @@ export function readHooperFromPayload(payload = {}) {
 }
 
 export function isHooperComplete(hooper) {
-  return ['sleep', 'fatigue', 'doms', 'stress'].every((k) => hooper?.[k] !== undefined);
+  // null、空字串、0 都算沒填，不然會加出 0 分的總分
+  return ['sleep', 'fatigue', 'doms', 'stress'].every((k) => readScore(hooper?.[k]) !== undefined);
 }
 
 /** 四題都有填才計算總分，否則回傳 null（不補值） */

@@ -15,7 +15,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
     patch({ completedReps, sessionPlanKey: plan.key, incompleteReason: completedReps < plan.plannedReps ? draft.incompleteReason : null });
 
   return (
-    <section className="space-y-2">
+    <section data-guide="reps" className="space-y-2">
       <div>
         <h3 className="text-base font-bold text-ink">主課做了幾{unit}？可以不填</h3>
         {plan && <p className="text-sm text-muted">{plan.label}，課表是 {plan.plannedReps} {unit}</p>}

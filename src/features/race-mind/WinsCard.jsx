@@ -14,7 +14,7 @@ export default function WinsCard({ facts, wins, onAdd, onRemove }) {
     setValue('');
   };
   return (
-    <section className="field-sheet px-4 py-3">
+    <section data-guide="wins" className="field-sheet px-4 py-3">
       <h2 className="flex min-h-11 items-center text-base font-bold text-ink">做到過的</h2>
       <ul className="divide-y divide-line text-base text-ink">
         {facts.map((f) => <li key={f.id} className="flex min-h-11 items-center justify-between gap-3"><strong className="tabular-nums">{f.text}</strong><span className="shrink-0 text-sm tabular-nums text-muted">{winDate(f.date)}</span></li>)}

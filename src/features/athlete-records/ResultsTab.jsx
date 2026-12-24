@@ -18,7 +18,7 @@ export default function ResultsTab({ athlete, results, standards }) {
 
   return (
     <div className="space-y-4">
-      <section className="field-sheet">
+      <section data-guide="bests" className="field-sheet">
         <h2 className="px-4 pt-4 text-base font-black text-ink">最佳成績</h2>
         {!bests.length && <p className="p-4 text-sm text-muted">還沒有成績。比完賽到「比賽日」填，或等教練登錄。</p>}
         <ul className="divide-y divide-line">
@@ -44,7 +44,7 @@ export default function ResultsTab({ athlete, results, standards }) {
       </section>
 
       {rows.length > 0 && (
-        <section className="field-sheet">
+        <section data-guide="all" className="field-sheet">
           <div className="flex items-center justify-between gap-2 px-4 pt-4">
             <h2 className="text-base font-black text-ink">每一場</h2>
             {bests.length > 1 && (

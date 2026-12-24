@@ -86,11 +86,7 @@ export function buildAthleteCheckinMutation(target, payload) {
   const durationMin = Number(payload.durationMin) || 0;
   const avgHr = Number(payload.avgHr) > 50 ? Math.round(Number(payload.avgHr)) : 0;
   const cr10 = toNumberOrNull(payload.cr10);
-  const doms = Number(payload.doms) >= 1 ? Number(payload.doms) : null;
   const borg = cr10 === null ? null : Math.min(20, Math.max(6, Math.round(6 + cr10 * 1.4)));
-  const hooperSleep = Number(payload.hooperSleep) >= 1 ? Number(payload.hooperSleep) : undefined;
-  const hooperFatigue = Number(payload.hooperFatigue) >= 1 ? Number(payload.hooperFatigue) : undefined;
-  const hooperStress = Number(payload.hooperStress) >= 1 ? Number(payload.hooperStress) : undefined;
 
   const hrMax = target.hrMaxMeasured || calcTanakaHrMax(target.age);
   const load = computeSessionLoad(
@@ -108,6 +104,14 @@ export function buildAthleteCheckinMutation(target, payload) {
   const prevDailyLog = prevLogs.find(
     (l) => l && (l.id === dailyId || l.externalId === dailyId || (l.source === 'Manual' && l.date === logDate))
   );
+
+  // 教練代填不問四題；選手當天自己答過的要留著，不能被空白蓋掉
+  const own = payload.byCoach ? prevDailyLog || {} : {};
+  const scoreOf = (value, before) => (Number(value) >= 1 ? Number(value) : Number(before) >= 1 ? Number(before) : undefined);
+  const hooperSleep = scoreOf(payload.hooperSleep, own.hooperSleep);
+  const hooperFatigue = scoreOf(payload.hooperFatigue, own.hooperFatigue);
+  const hooperStress = scoreOf(payload.hooperStress, own.hooperStress);
+  const doms = scoreOf(payload.doms, own.doms) ?? null;
 
   const effectiveDurationMin = mergedGarminLog
     ? Number(mergedGarminLog.durationMin) || durationMin

@@ -32,13 +32,13 @@ export default function TeamAnalyticsPage({ group, onGroup, onOpen, onGoWeekly }
     <div className="space-y-3 text-xs num-precision">
       <section className="field-sheet overflow-hidden">
         <div className="track-lane-bar" />
-        <div className="flex items-center gap-1 border-b border-line px-1.5 py-1">
+        <div data-guide="week" className="flex items-center gap-1 border-b border-line px-1.5 py-1">
           <button type="button" aria-label="上一週" disabled={week <= oldest} onClick={() => setWeek(shiftWeekStart(week, -1))} className="flex h-11 w-10 items-center justify-center text-ink disabled:opacity-30"><ChevronLeft className="h-5 w-5" /></button>
           <div className="min-w-0 flex-1 text-center sm:flex-none sm:text-left"><h1 className="font-editorial-title text-base font-bold leading-tight text-ink">{relativeTag || '這一週'}</h1><p className="font-mono text-muted">{rangeText}</p></div>
           <button type="button" aria-label="下一週" disabled={week >= current} onClick={() => setWeek(shiftWeekStart(week, 1))} className="flex h-11 w-10 items-center justify-center text-ink disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
         </div>
         <GroupTabs groups={trainingGroups} value={group} onChange={onGroup} countOf={(id) => inGroup(id).length} />
-        <div className={`grid divide-y divide-line ${cards.length > 1 ? 'sm:grid-cols-3 sm:divide-x sm:divide-y-0' : ''}`}>
+        <div data-guide="cards" className={`grid divide-y divide-line ${cards.length > 1 ? 'sm:grid-cols-3 sm:divide-x sm:divide-y-0' : ''}`}>
           {cards.map((g) => (
             <div key={g.id} className={`space-y-2.5 p-4 ${cards.length > 1 ? '' : 'max-w-md'}`}>
               <h2 className="text-sm font-bold text-ink">{g.name}</h2>
@@ -59,7 +59,7 @@ export default function TeamAnalyticsPage({ group, onGroup, onOpen, onGoWeekly }
               const [done, plan] = result.primaryMetric === 'km' ? [result.actualKm, result.plannedKm] : [result.actualAu, result.plannedAu];
               const pct = result.compliancePct;
               return (
-                <li key={athlete.id}>
+                <li data-guide="person" key={athlete.id}>
                   <button type="button" onClick={() => onOpen(athlete.id)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left hover:bg-paper md:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1.6fr)_6rem_1rem]">
                     <span><strong className="text-sm text-ink">{athlete.name}</strong><span className="block text-muted">{[athlete.grade, athlete.mainEvent].filter(Boolean).join(' · ')}</span></span>
                     <span className="hidden truncate text-muted md:block">{sheet ? labels.get(sheet.id) || sheet.title : '沒有課表'}</span>
@@ -82,7 +82,7 @@ export default function TeamAnalyticsPage({ group, onGroup, onOpen, onGoWeekly }
       </section>
 
       {none.length > 0 && (
-        <section className="field-sheet p-4">
+        <section data-guide="quiet" className="field-sheet p-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-bold text-ink">沒有課表也沒有紀錄 {none.length} 人</h2><button type="button" onClick={onGoWeekly} className="min-h-10 font-bold text-track">去排課</button></div>
           <div className="flex flex-wrap gap-1.5">{none.map(({ athlete }) => <button key={athlete.id} type="button" onClick={() => onOpen(athlete.id)} className="min-h-10 rounded-xs border border-line bg-surface px-2.5 text-ink hover:border-track"><strong>{athlete.name}</strong> <span className="text-muted">{athlete.mainEvent}</span></button>)}</div>
         </section>

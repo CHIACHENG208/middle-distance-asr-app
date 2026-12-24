@@ -30,7 +30,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
 
   return (
     <div className="space-y-4 text-xs num-precision">
-      <section className="field-sheet space-y-3 p-4">
+      <section data-guide="rm-est" className="field-sheet space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
           <div className="flex items-center gap-1.5 font-bold text-ink">
             <Calculator className="h-4 w-4 text-track" />
@@ -96,7 +96,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
         </div>
       </section>
 
-      <section className="field-sheet overflow-hidden">
+      <section data-guide="rm-table" className="field-sheet overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <Dumbbell className="h-4 w-4 text-track" />
@@ -142,7 +142,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                   onClick={() => onSaveBenchmark(saveLiftKey, Number(target1Rm))}
                   className="inline-flex h-7 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
                 >
-                  <Save className="h-3 w-3" />寫入選手建檔
+                  <Save className="h-3 w-3" />存給這位選手
                 </button>
               </div>
             )}
@@ -182,7 +182,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
+          <table className="w-full min-w-[40rem] border-collapse whitespace-nowrap text-left">
             <thead>
               <tr className="border-b border-line bg-surface font-mono text-[0.625rem] text-muted">
                 <th className="px-4 py-2">強度 %1RM</th>
@@ -198,7 +198,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                 <tr key={row.pct} className="hover:bg-paper/60">
                   <td className="px-4 py-2 font-mono font-extrabold text-ink">{row.pct}%</td>
                   <td className="px-4 py-2 font-mono font-bold text-ink">{row.rmLabel}</td>
-                  <td className="px-4 py-2 text-muted">{row.goal}</td>
+                  <td className="whitespace-normal px-4 py-2 text-muted">{row.goal}</td>
                   <td className="px-4 py-2 text-right font-mono text-muted">
                     {row.exactKg !== null ? `${row.exactKg} kg` : '--'}
                   </td>
@@ -215,7 +215,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
         </div>
       </section>
 
-      <StrengthPrescriptionGuide base1Rm={target1Rm} plateStep={plateStep} />
+      <div data-guide="rm-guide"><StrengthPrescriptionGuide base1Rm={target1Rm} plateStep={plateStep} /></div>
     </div>
   );
 }

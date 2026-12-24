@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BookmarkPlus, FolderOpen, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { BookmarkPlus, FolderOpen, Trash2 } from 'lucide-react';
 import { PHASE_OPTIONS } from '../data/defaultWorkouts';
 import {
   PHASE_TID_TARGETS,
@@ -63,7 +63,6 @@ export default function AnalyticsPage({
   onUpdateChartPresets,
   athletes,
   selectedAthleteId,
-  onSelectAthlete,
   workouts,
   onSaveCurrentToHistory,
   onDeleteHistoryItem,
@@ -75,7 +74,6 @@ export default function AnalyticsPage({
   const [saveLabel, setSaveLabel] = useState('');
   const [chartLineMode, setChartLineMode] = useState(chartPresets?.analyticsOverlay || 'load');
   const [windowWeeks, setWindowWeeks] = useState(Number(chartPresets?.analyticsWindowWeeks) || 6);
-  const [showPresetBar, setShowPresetBar] = useState(false);
 
   const handleChangeWindowWeeks = (w) => {
     setWindowWeeks(w);
@@ -239,67 +237,23 @@ export default function AnalyticsPage({
     <div className="space-y-4">
       <TrackMasthead
         eyebrow={`訓練分析 · ${effectivePhase}`}
-        title={isStrengthOrSpeed ? '負荷與高強度天數' : '週跑量、負荷與強度比重'}
+        title={isStrengthOrSpeed ? '這週負荷和重的課' : '這週跑量和強度'}
         mark={currentAthlete?.groupId === 'jumps' ? 'jump' : 'track'}
-        metaRight={`${currentAthlete.name} · ${currentAthlete.mainEvent}`}
         actions={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowPresetBar((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink text-xs font-bold"
-              title="調整圖表時間窗口與折線指標預設"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-track" />
-              圖表設定
-            </button>
-            <button
-              type="button"
-              onClick={onGoToWeeklyEditor}
-              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
-            >
-              前往週課表編輯
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+          <div role="group" aria-label="圖要看幾週" className="flex rounded-xs border border-line bg-surface p-0.5">
+            {[4, 6, 12].map((w) => <button key={w} type="button" aria-pressed={windowWeeks === w} onClick={() => handleChangeWindowWeeks(w)} className={`min-h-9 rounded-xs px-3 text-xs font-bold ${windowWeeks === w ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>近 {w} 週</button>)}
           </div>
         }
       />
 
       <ServerSnapshotStrip athleteId={currentAthlete?.id} />
 
-      {/* 模組 D：圖表配置器快速列 (chart_presets) */}
-      {showPresetBar && (
-        <div className="field-sheet bg-paper p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="font-mono font-bold text-ink">圖表顯示設定（自動儲存）</div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted">顯示窗口：</span>
-            {[4, 6, 12].map((w) => (
-              <button
-                key={w}
-                type="button"
-                onClick={() => handleChangeWindowWeeks(w)}
-                className={`px-2.5 h-7 rounded-xs font-mono font-bold border ${
-                  windowWeeks === w ? 'bg-ink text-white border-ink' : 'bg-surface text-ink border-line'
-                }`}
-              >
-                近 {w} 週
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 模組 C：本週計畫 vs 實測執行合規率雙條對照卡 */}
+      {/* 模組 C：這週照課表練了多少 */}
       {weeklyCompliance.hasPlan && (
-        <section className="field-sheet p-4 space-y-2.5 text-xs">
+        <section data-guide="plan" className="field-sheet p-4 space-y-2.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="font-mono text-[0.625rem] font-bold uppercase tracking-wider text-muted">
-                計畫與實際 · {weeklyCompliance.weekStart} 這一週
-              </div>
-              <div className="font-bold text-ink text-sm">
-                本週計畫 vs 實測執行合規率（{currentAthlete.name}）
-              </div>
+              <div className="font-bold text-ink text-sm">這週照課表練了多少</div>
             </div>
             <span
               className={`px-2.5 py-1 rounded-xs font-mono font-bold border ${
@@ -316,7 +270,7 @@ export default function AnalyticsPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 num-precision">
             <div className="space-y-1">
               <div className="flex justify-between font-mono text-[0.6875rem]">
-                <span className="text-muted">計畫 vs 實測跑量</span>
+                <span className="text-muted">跑量</span>
                 <span className="font-bold text-ink">
                   {weeklyCompliance.actualKm} / {weeklyCompliance.plannedKm} km
                 </span>
@@ -332,9 +286,9 @@ export default function AnalyticsPage({
             </div>
             <div className="space-y-1">
               <div className="flex justify-between font-mono text-[0.6875rem]">
-                <span className="text-muted">計畫 vs 實測負荷 (AU)</span>
+                <span className="text-muted">負荷（分鐘 × 吃力程度）</span>
                 <span className="font-bold text-track">
-                  {weeklyCompliance.actualAu} / {weeklyCompliance.plannedAu} AU
+                  {weeklyCompliance.actualAu} / {weeklyCompliance.plannedAu}
                 </span>
               </div>
               <div className="h-2 bg-subtle rounded-xs overflow-hidden">
@@ -369,27 +323,11 @@ export default function AnalyticsPage({
       )}
 
       {/* 1. 週次與歸檔控制條 */}
-      <section className="field-sheet p-4 space-y-3">
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-muted mb-1">分析對象選手</label>
-            <select
-              value={currentAthlete.id}
-              onChange={(e) => onSelectAthlete(e.target.value)}
-              className="w-full h-10 px-3 rounded-xs border border-line bg-surface text-xs sm:text-sm font-bold text-ink outline-none focus:border-track"
-            >
-              {athletes.map((ath) => (
-                <option key={ath.id} value={ath.id}>
-                  {ath.name}（主項 {ath.mainEvent}）
-                </option>
-              ))}
-            </select>
-          </div>
-
+      <section data-guide="pick" className="field-sheet p-4 space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-muted mb-1">
-              檢視目標週次（點圖表也能換）
+              看哪一週（點圖也能換）
             </label>
             <select
               value={selectedEntry.id}
@@ -426,7 +364,8 @@ export default function AnalyticsPage({
               type="text"
               value={saveLabel}
               onChange={(e) => setSaveLabel(e.target.value)}
-              placeholder={`輸入週次標籤（預設：第 ${(weeklyHistory?.length || 0) + 1} 週）`}
+              aria-label="這一週的名稱"
+              placeholder={`取個名字，例：第 ${(weeklyHistory?.length || 0) + 1} 週`}
               className="w-56 h-9 px-3 rounded-xs border border-line bg-surface text-ink text-xs outline-none focus:border-track"
             />
             <button
@@ -434,7 +373,7 @@ export default function AnalyticsPage({
               className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs bg-ink hover:bg-track text-white text-xs font-bold transition-colors"
             >
               <BookmarkPlus className="w-3.5 h-3.5" />
-              將「目前週課表」存入週期追蹤紀錄
+              把這週課表存起來比較
             </button>
           </form>
 
@@ -446,7 +385,7 @@ export default function AnalyticsPage({
                 className="inline-flex items-center gap-1 px-3 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
               >
                 <FolderOpen className="w-3.5 h-3.5" />
-                載入此週至編輯器
+                把這週拿回去編輯
               </button>
               <button
                 type="button"
@@ -457,19 +396,21 @@ export default function AnalyticsPage({
                 className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xs border border-track/35 bg-track-tint text-xs font-bold text-track hover:bg-track hover:text-white transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                刪除此週紀錄
+                刪掉這週
               </button>
             </div>
           )}
         </div>
       </section>
 
-      <AnalyticsKpiRow
-        analytics={a}
-        volDeltaPct={volDeltaPct}
-        loadDeltaPct={loadDeltaPct}
-        isStrengthOrSpeed={isStrengthOrSpeed}
-      />
+      <div data-guide="kpi">
+        <AnalyticsKpiRow
+          analytics={a}
+          volDeltaPct={volDeltaPct}
+          loadDeltaPct={loadDeltaPct}
+          isStrengthOrSpeed={isStrengthOrSpeed}
+        />
+      </div>
 
       <FatigueWeekCard analytics={selectedEntry.analytics} />
 

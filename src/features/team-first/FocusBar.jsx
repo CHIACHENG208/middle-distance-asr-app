@@ -12,7 +12,7 @@ export default function FocusBar({ athlete, athletes, groups, backLabel = '回�
   const step = (n) => order.length && onSwitch(order[(at + n + order.length) % order.length].id);
   const syncing = syncingAthleteId === athlete.id;
   return (
-    <div className="no-print sticky top-0 z-30 flex items-center gap-2">
+    <div data-guide="focus" data-guide-bar="top" className="no-print sticky top-0 z-30 flex items-center gap-2">
       <div className="liquid-glass relative flex min-w-0 flex-1 items-center gap-1 rounded-full p-1">
         <button type="button" onClick={onBack} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold text-ink hover:bg-ink/5"><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">{backLabel}</span></button>
         <button type="button" aria-label="上一位選手" onClick={() => step(-1)} className={`${round} ml-auto`}><ChevronLeft className="h-5 w-5" /></button>

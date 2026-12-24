@@ -46,7 +46,7 @@ export default function ShoeList({ athlete, onUpdateField }) {
   const trash = 'flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-subtle hover:text-track disabled:opacity-40';
   const rows = own.missing ? [] : own.rows;
   return (
-    <section className="field-sheet p-4">
+    <section data-guide="shoes" className="field-sheet p-4">
       <h3 className="text-base font-bold text-ink">鞋子</h3>
       <ul className="divide-y divide-line">
         {gear.map((g) => (

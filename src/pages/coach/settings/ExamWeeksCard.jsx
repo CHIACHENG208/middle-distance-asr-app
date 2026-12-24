@@ -24,7 +24,7 @@ export default function ExamWeeksCard({ appConfig, updateAppConfig, showToast })
   };
 
   return (
-    <section className="field-sheet space-y-3 p-5">
+    <section data-guide="exam" className="field-sheet space-y-3 p-5">
       <div>
         <h3 className="text-sm font-bold text-ink">考試週</h3>
         <p className="mt-1 text-xs text-muted">

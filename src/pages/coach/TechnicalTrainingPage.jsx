@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Ruler } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import TextTabs from '../../components/common/TextTabs';
+import { useFocusAthlete } from '../../features/team-first/useFocusAthlete';
 import HurdleCalculatorPanel from '../../components/technical/HurdleCalculatorPanel';
 import HighJumpCalculatorPanel from '../../components/technical/HighJumpCalculatorPanel';
 import LongJumpCalculatorPanel from '../../components/technical/LongJumpCalculatorPanel';
@@ -44,12 +45,15 @@ export default function TechnicalTrainingPage() {
     showToast,
   } = useApp();
 
+  // 從別頁帶著 who 進來就看那一位；在這裡換人，網址也跟著換，回去時才不會又變成上一位
+  const focus = useFocusAthlete();
+  const pick = (id) => (focus.athlete ? focus.switchAthlete(id) : setSelectedAthleteId(id));
   const [activeTab, setActiveTab] = useState(() => inferDefaultTabForAthlete(currentAthlete));
 
-  // 切換選手時依主項／組別自動導引至最合適的技術計算分頁
+  // 換人就打開他主項的那一頁；正在看重訓或全能時留在原地
   useEffect(() => {
     if (!currentAthlete?.id) return;
-    setActiveTab(inferDefaultTabForAthlete(currentAthlete));
+    setActiveTab((tab) => (['rm_table', 'combined'].includes(tab) ? tab : inferDefaultTabForAthlete(currentAthlete)));
   }, [currentAthlete?.id]);
 
   const savedMarks = currentAthlete?.specialtyMetrics?.techMarks || {};
@@ -96,7 +100,7 @@ export default function TechnicalTrainingPage() {
   return (
     <div className="space-y-4">
       <TextTabs label="技術分析" items={TECH_TABS} value={activeTab} onChange={setActiveTab}>
-        <select aria-label="哪一位選手" value={currentAthlete?.id || ''} onChange={(e) => setSelectedAthleteId(e.target.value)} className="h-11 max-w-[16rem] rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink">
+        <select data-guide="who" aria-label="哪一位選手" value={currentAthlete?.id || ''} onChange={(e) => pick(e.target.value)} className="h-11 max-w-[16rem] rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink">
           {trainingGroups.map((g) => {
             const own = athletes.filter((a) => (a.groupId || 'distance') === g.id);
             return own.length ? <optgroup key={g.id} label={g.name}>{own.map((a) => <option key={a.id} value={a.id}>{a.name}　{a.mainEvent}</option>)}</optgroup> : null;
@@ -136,8 +140,8 @@ export default function TechnicalTrainingPage() {
               onClick={() => setActiveTab('longJump')}
               className="font-mono text-[0.6875rem] text-ink hover:text-track underline-offset-2 hover:underline"
             >
-              跳遠 18 步：全長 {Number(savedMarks.longJump.fullDistance).toFixed(2)}m · MARK{' '}
-              {Number(savedMarks.longJump.markDistanceFromStart).toFixed(2)}m · CHECK{' '}
+              跳遠 18 步：全長 {Number(savedMarks.longJump.fullDistance).toFixed(2)}m，標記{' '}
+              {Number(savedMarks.longJump.markDistanceFromStart).toFixed(2)}m，最後 4 步{' '}
               {Number(savedMarks.longJump.coachesCheckFromBoard).toFixed(2)}m
             </button>
           )}
@@ -158,7 +162,7 @@ export default function TechnicalTrainingPage() {
         <HighJumpCalculatorPanel
           athlete={currentAthlete}
           athletes={athletes}
-          onSelectAthlete={setSelectedAthleteId}
+          onSelectAthlete={pick}
           onSaveTechMark={handleSaveTechMark}
           showToast={showToast}
         />

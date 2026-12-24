@@ -6,7 +6,7 @@ export default function SidebarNav({ collapsedView, onNavigate }) {
   const { sections, active, teamAlertCount } = useCoachSections();
 
   return (
-    <nav aria-label="教練功能選單" className={`shrink-0 space-y-0.5 border-b border-line px-2 py-2`}>
+    <nav data-guide="nav" aria-label="教練功能選單" className={`shrink-0 space-y-0.5 border-b border-line px-2 py-2`}>
       {sections.map((section) => {
         const Icon = section.icon;
         const isActive = active?.id === section.id;

@@ -154,7 +154,7 @@ export default function WorkoutManagerPage() {
           countOf={(id) => (id === 'all' ? workouts.length : workouts.filter((w) => getWorkoutGroupIds(w).includes(id)).length)}
         />
         <div className="space-y-2.5 p-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div data-guide="search" className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
               <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
               <input type="text" aria-label="搜尋課表" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="課表名稱或編號" className="h-10 w-full rounded-xs border border-line bg-surface pl-8 pr-2.5 text-ink" />
@@ -167,7 +167,7 @@ export default function WorkoutManagerPage() {
             <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-ink">
               <Filter className="h-3.5 w-3.5 text-track" />更多篩選{extraCount > 0 ? ` ${extraCount}` : ''}
             </button>
-            <button type="button" onClick={() => setWorkoutEditorState({ open: true, workout: null })} className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-xs bg-track px-3.5 font-bold text-white hover:bg-track-dark">
+            <button data-guide="new" type="button" onClick={() => setWorkoutEditorState({ open: true, workout: null })} className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-xs bg-track px-3.5 font-bold text-white hover:bg-track-dark">
               <Plus className="h-3.5 w-3.5" />新增課表
             </button>
           </div>
@@ -195,13 +195,13 @@ export default function WorkoutManagerPage() {
             <span className="text-muted">顯示 <strong className="font-mono text-ink">{visibleWorkouts.length}</strong> 份</span>
             {(extraCount > 0 || typeFilter !== 'all' || searchText) && <button type="button" onClick={resetFilters} className="min-h-9 font-bold text-track">清除篩選</button>}
             {person ? (
-              <div className="flex rounded-xs border border-line bg-surface p-0.5">
+              <div data-guide="readiness" className="flex rounded-xs border border-line bg-surface p-0.5">
                 {READINESS_OPTIONS.map((opt) => (
                   <button key={opt.id} type="button" aria-pressed={readiness === opt.id} onClick={() => setReadiness(opt.id)} className={`min-h-9 rounded-xs px-2.5 font-bold ${readiness === opt.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{opt.label}</button>
                 ))}
               </div>
             ) : (
-              <label className="inline-flex items-center gap-1.5 text-muted">
+              <label data-guide="who" className="inline-flex items-center gap-1.5 text-muted">
                 換算成誰的秒數
                 <select value="" onChange={(e) => e.target.value && focus.openAthlete(e.target.value)} className="h-9 w-32 rounded-xs border border-line bg-surface px-1.5 font-bold text-ink">
                   <option value="">不換算</option>
@@ -213,7 +213,7 @@ export default function WorkoutManagerPage() {
                 </select>
               </label>
             )}
-            <div className="ml-auto flex items-center gap-1.5">
+            <div data-guide="view" className="ml-auto flex items-center gap-1.5">
               <button type="button" onClick={() => setLayoutStudioOpen(true)} className="min-h-9 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink">選欄位</button>
               <div className="flex rounded-xs border border-line bg-surface p-0.5">
                 {[['table', '表格', Table2], ['grid', '卡片', LayoutGrid]].map(([id, label, Icon]) => (

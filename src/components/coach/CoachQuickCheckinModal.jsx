@@ -6,11 +6,11 @@ import { BONE_CHECK_SITES } from '../../features/pain/painCatalog';
 import { createPainEntry } from '../../features/pain/painModel';
 import { insertPainEntries } from '../../services/athleteSelfService';
 
-// Hooper 嚴格為 1–5 分（見 checkinTriage.js HOOPER_MAX = 5），不可超過 5
+// 只記教練看到的樣子。睡眠、疲勞、痠痛、壓力四題只有選手自己知道，代填一律留空，不幫他猜數字
 const STATE_PRESETS = [
-  { id: 'good', label: '正常', hooper: { sleep: 2, fatigue: 2, doms: 2, stress: 2 }, hasPain: false },
-  { id: 'tired', label: '有點累', hooper: { sleep: 4, fatigue: 4, doms: 4, stress: 3 }, hasPain: false },
-  { id: 'sore', label: '有地方痛', hooper: { sleep: 3, fatigue: 5, doms: 5, stress: 3 }, hasPain: true },
+  { id: 'good', label: '正常', hasPain: false },
+  { id: 'tired', label: '有點累', hasPain: false },
+  { id: 'sore', label: '有地方痛', hasPain: true },
 ];
 
 const QUICK_PAIN_SITES = [
@@ -73,13 +73,14 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, on
 
       await onSubmit(athlete.id, {
         date: today,
-        title: '教練代填',
+        title: `教練代填：${preset.label}`,
+        byCoach: true,
         durationMin: Number(durationMin),
         cr10: Number(cr10),
-        doms: preset.hooper.doms,
-        hooperSleep: preset.hooper.sleep,
-        hooperFatigue: preset.hooper.fatigue,
-        hooperStress: preset.hooper.stress,
+        doms: null,
+        hooperSleep: null,
+        hooperFatigue: null,
+        hooperStress: null,
         hasPain: preset.hasPain,
         redflags,
         painEntries: painEntry ? [painEntry] : [],
@@ -122,6 +123,7 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, on
             <div className="grid grid-cols-3 gap-2">
               {STATE_PRESETS.map((p) => <button key={p.id} type="button" aria-pressed={presetId === p.id} onClick={() => setPresetId(p.id)} className={pill(presetId === p.id, p.hasPain ? 'border-track bg-track' : undefined)}>{p.label}</button>)}
             </div>
+            <p className="text-xs text-muted">睡眠、疲勞、痠痛、壓力要他自己填，這裡會留空。</p>
           </fieldset>
 
           {presetId === 'sore' && (

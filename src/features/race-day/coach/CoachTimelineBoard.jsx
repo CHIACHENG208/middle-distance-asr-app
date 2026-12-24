@@ -75,7 +75,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
               const firstWarmup = item.warmups.find((w) => w.time)?.time || '--:--';
               const st = item.plan?.status || 'planned';
               return (
-                <div key={`${item.entry.id}-${item.athlete.id}`} className="flex flex-wrap items-center justify-between gap-2 p-3">
+                <div data-guide="row" key={`${item.entry.id}-${item.athlete.id}`} className="flex flex-wrap items-center justify-between gap-2 p-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-sm text-ink">{item.athlete.name}</span>

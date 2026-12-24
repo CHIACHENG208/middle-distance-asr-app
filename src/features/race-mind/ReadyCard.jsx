@@ -20,7 +20,7 @@ export default function ReadyCard({ mind, onChange, groupId, onStart, preview = 
   };
 
   return (
-    <section className="field-sheet p-4">
+    <section data-guide="ready" className="field-sheet p-4">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <h2 className="text-base font-bold text-ink">上場前</h2>
         {!preview && filled && <button type="button" onClick={() => setEditing((v) => !v)} className="-mr-2 h-11 px-2 text-sm font-bold text-ink">{editing ? '好了' : '改'}</button>}

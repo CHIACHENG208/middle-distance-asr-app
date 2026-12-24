@@ -158,7 +158,6 @@ function CoachAnalyticsRoute() {
       }
       athletes={athletes}
       selectedAthleteId={selectedAthleteId}
-      onSelectAthlete={focus.switchAthlete}
       workouts={workouts}
       onSaveCurrentToHistory={handleSaveCurrentToHistory}
       onDeleteHistoryItem={handleDeleteHistoryItem}
