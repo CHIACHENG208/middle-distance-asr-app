@@ -1,10 +1,11 @@
 /**
  * Netlify Scheduled Function：每日 20:00（台北時間，UTC 12:00）自動提醒未回報選手
- * 僅針對已主動開啟手機推播通知（push_subscriptions）且當日尚未寫入 training_logs 的在職選手發送。
+ * 僅針對已主動開啟手機推播通知（push_subscriptions）且當日還沒自己回報的在職選手發送（只有手錶紀錄也會提醒）。
  */
 import { getAdminDb, hasServiceRoleConfig } from './_lib/verifyCaller.mjs';
 import {
   getVapidConfig,
+  reportedAthleteIds,
   sendPushToSubscriptions,
   todayTaipeiServer,
 } from './_lib/webPushHelper.mjs';
@@ -27,7 +28,7 @@ export default async function handler() {
       .select('athlete_id, endpoint, p256dh, auth')
       .eq('user_role', 'athlete')
       .not('athlete_id', 'is', null),
-    adminDb.from('training_logs').select('athlete_id').eq('log_date', todayIso),
+    adminDb.from('training_logs').select('athlete_id, source, cr10').eq('log_date', todayIso).is('deleted_at', null),
     adminDb
       .from('athlete_leave_logs')
       .select('athlete_id')
@@ -40,7 +41,7 @@ export default async function handler() {
     return new Response(JSON.stringify({ ok: true, sent: 0 }), { status: 200 });
   }
 
-  const checkedIds = new Set((todayLogs || []).map((l) => l.athlete_id));
+  const checkedIds = reportedAthleteIds(todayLogs);
   const onLeaveIds = new Set((todayLeaves || []).map((l) => l.athlete_id));
   const pendingSubs = subs.filter(
     (s) => !checkedIds.has(s.athlete_id) && !onLeaveIds.has(s.athlete_id)

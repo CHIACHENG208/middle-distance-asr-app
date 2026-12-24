@@ -70,6 +70,8 @@ export const ATHLETE_COPY = {
   'athlete.checkin.hasPain': { default: '有地方痛', max: 10, group: G_CHECKIN },
   'athlete.checkin.shoeLabel': { default: '今天穿哪雙鞋', max: 12, group: G_CHECKIN },
   'athlete.checkin.sleepLabel': { default: '昨晚睡幾小時', max: 14, group: G_CHECKIN },
+  'athlete.checkin.noteTitle': { default: '想跟教練說的，可以不寫', max: 20, group: G_CHECKIN },
+  'athlete.checkin.noteHint': { default: '只有教練看得到，不會馬上看。受傷或急事直接找教練', max: 40, group: G_CHECKIN },
   'athlete.checkin.submit': { default: '送出', max: 10, group: G_CHECKIN },
   'athlete.checkin.submitting': { default: '送出中…', max: 8, group: G_CHECKIN },
 

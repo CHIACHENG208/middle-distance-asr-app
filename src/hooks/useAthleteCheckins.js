@@ -43,6 +43,7 @@ import {
 import { reportCloudWriteFailure } from '../services/cloudWriteMonitor';
 import { evaluateLocalRedFlags } from '../engine/core/youthSafety';
 import { computeCheckinTriage } from '../features/checkin/checkinTriage';
+import { isFinalTrackingError, recordCheckin } from '../services/checkinTrackService';
 import { applyCheckToAthlete, buildPreCheckRow } from '../features/checkin/dailyChecks';
 
 export function useAthleteCheckins({
@@ -147,6 +148,23 @@ export function useAthleteCheckins({
     [athletes, cloudStatus, setAthletes, setSelectedAthleteId, persistAthleteSession, showToast]
   );
 
+  /** 記下幾點填的，和選手想跟教練說的話。回傳 false＝那句話沒有存到。教練代填不帶話 */
+  const trackCheckin = useCallback(
+    async (athleteId, { date, timing, note, byCoach = false }) => {
+      if (isSupabaseConfigured && !isUuid(athleteId)) return true;
+      try {
+        await recordCheckin(athleteId, { date, timing, note, byCoach });
+        return true;
+      } catch (err) {
+        if (isFinalTrackingError(err)) return !note;
+        enqueueOfflineMutation({ type: 'checkinMeta', athleteId, date, timing, note });
+        onQueueChanged?.();
+        return true;
+      }
+    },
+    [onQueueChanged]
+  );
+
   const submitAthleteCheckin = useCallback(
     async (athleteId, payload) => {
       const target = athletes.find((a) => a.id === athleteId);
@@ -186,6 +204,7 @@ export function useAthleteCheckins({
               log: trainingLogPayload,
               athletePatch: isAthleteSession ? undefined : updated,
               redflagLog: redflagPayload,
+              note: payload.byCoach ? undefined : payload.note,
             });
             onQueueChanged?.();
             showToast(
@@ -199,6 +218,8 @@ export function useAthleteCheckins({
         }
       }
 
+      const noteSaved = await trackCheckin(updated.id, { date: trainingLogPayload.date, timing: 'post', note: payload.note, byCoach: Boolean(payload.byCoach) });
+
       if (!redflagSaved) {
         // #20：任何等級的身體警訊沒送到雲端都要明確告知，不只紅旗
         showToast(describeRedflagSaveFailure(redflagEval, redflagDenied), 'error');
@@ -210,13 +231,18 @@ export function useAthleteCheckins({
         return;
       }
 
+      if (!noteSaved && !redflagEval.hasHardOverride) {
+        showToast('回報存好了，但想跟教練說的沒有存到，直接跟教練說', 'error');
+        return;
+      }
+
       showToast(
         redflagEval.hasHardOverride
           ? '記下來了。今天先不要跑跳，直接去跟教練說'
           : '回報存好了'
       );
     },
-    [athletes, setAthletes, onQueueChanged, showToast, isAthleteSession]
+    [athletes, setAthletes, onQueueChanged, showToast, isAthleteSession, trackCheckin]
   );
 
   /** 練前問卷：只寫每日身體問卷，不建立訓練紀錄 */
@@ -249,11 +275,12 @@ export function useAthleteCheckins({
           return;
         }
       }
+      await trackCheckin(athleteId, { date: row.logDate, timing: 'pre' });
       showToast(
         flagEval.hasHardOverride ? '記下來了。今天先不要跑跳，直接去跟教練說' : '存好了，教練會看到'
       );
     },
-    [athletes, setAthletes, onQueueChanged, showToast]
+    [athletes, setAthletes, onQueueChanged, showToast, trackCheckin]
   );
 
   const importAthleteCsvLogs = useCallback(

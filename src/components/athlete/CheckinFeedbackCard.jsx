@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { addDaysToDateKey, todayTaipei } from '../../utils/taipeiDate';
+import { isReportedLog } from '../../features/checkin/reportedLog';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 
-/** 本週（週一起）已回報天數；只計手動回報 */
+/** 本週（週一起）已回報天數；手錶自動同步的不算 */
 export function countWeekCheckins(trainingLog = [], today = todayTaipei()) {
   const start = getWeekStartMonday(today);
   const end = addDaysToDateKey(start, 6);
   const days = new Set(
     (Array.isArray(trainingLog) ? trainingLog : [])
-      .filter((l) => l?.source === 'Manual')
+      .filter(isReportedLog)
       .map((l) => String(l.date || '').slice(0, 10))
       .filter((d) => d >= start && d <= end)
   );

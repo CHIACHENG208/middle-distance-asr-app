@@ -61,6 +61,7 @@ import {
   readOfflineQueue,
 } from '../utils/offlineQueue';
 import { sanitizeAthletesForStudent } from '../utils/studentPrivacy';
+import { isFinalTrackingError, recordCheckin } from '../services/checkinTrackService';
 import { attachDailyChecks } from '../features/checkin/dailyChecks';
 import { useWeeklySheets } from '../hooks/useWeeklySheets';
 import { useGarminSync } from '../hooks/useGarminSync';
@@ -299,7 +300,14 @@ export function TeamDataProvider({ initialState, children }) {
 
   const flushPendingOfflineMutations = useCallback(async () => {
     if (!isSupabaseConfigured) return { flushed: 0, remaining: 0 };
+    // 補送時帶當初在手機上填的時間；重送也不會成功的（沒有同意書等）就不再重試
+    const trackLater = (item, date, timing) =>
+      recordCheckin(item.athleteId, { date, timing, note: item.note, offlineAt: item.enqueuedAt }).catch((err) => {
+        if (!isFinalTrackingError(err)) throw err;
+        if (item.note) reportCloudWriteFailure('想跟教練說的話')(err);
+      });
     const res = await flushOfflineQueue({
+      checkinMeta: (item) => trackLater(item, item.date, item.timing),
       checkin: async (item) => {
         if (!isUuid(item.athleteId)) return;
         try {
@@ -322,6 +330,7 @@ export function TeamDataProvider({ initialState, children }) {
             reportCloudWriteFailure('身體警訊回報')(err);
           }
         }
+        await trackLater(item, item.log.date, 'post');
       },
       precheck: async (item) => {
         try {
@@ -330,6 +339,7 @@ export function TeamDataProvider({ initialState, children }) {
           if (err?.code !== '42501') throw err;
           reportCloudWriteFailure('練前問卷')(err);
         }
+        await trackLater(item, item.row.logDate, 'pre');
       },
       completion: async (item) => {
         await saveCloudSessionCompletion({

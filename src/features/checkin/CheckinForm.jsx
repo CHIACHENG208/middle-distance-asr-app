@@ -24,6 +24,9 @@ import HooperSection from './sections/HooperSection';
 import PreAnsweredSection from './sections/PreAnsweredSection';
 import PainSection from './sections/PainSection';
 import ExternalLoadSection from './sections/ExternalLoadSection';
+import { isReportedLog } from './reportedLog';
+import NoteSection from './sections/NoteSection';
+import { useTracking } from '../checkin-tracking/useTracking';
 import ExtrasSection from './sections/ExtrasSection';
 import { useCopy } from '../site-copy/useCopy';
 
@@ -36,7 +39,7 @@ function describeSaveError(err) {
 
 export default function CheckinForm({ athlete, locked }) {
   const t = useCopy();
-  const { appConfig, workouts, getAthleteWeeklySheet, submitAthleteCheckin } = useApp();
+  const { session, appConfig, workouts, getAthleteWeeklySheet, submitAthleteCheckin } = useApp();
   const navigate = useNavigate();
   const groupId = athlete?.groupId || 'distance';
   const hasExternal = groupId === 'jumps' || groupId === 'sprint';
@@ -79,6 +82,16 @@ export default function CheckinForm({ athlete, locked }) {
         durationMin: todayGarminLog.durationMin ? String(Math.round(Number(todayGarminLog.durationMin))) : base.durationMin,
         distanceKm: todayGarminLog.distanceKm ? String(todayGarminLog.distanceKm) : base.distanceKm,
         cr10: todayGarminLog.cr10 ?? base.cr10,
+        // 已經把感覺補進手錶紀錄的，再打開來改不用重答
+        ...(isReportedLog(todayGarminLog) ? {
+          hooper: {
+            sleep: todayGarminLog.hooperSleep ?? base.hooper.sleep,
+            fatigue: todayGarminLog.hooperFatigue ?? base.hooper.fatigue,
+            doms: todayGarminLog.doms ?? base.hooper.doms,
+            stress: todayGarminLog.hooperStress ?? base.hooper.stress,
+          },
+          hasPain: typeof athlete?.todayCheck?.hasPain === 'boolean' ? athlete.todayCheck.hasPain : base.hasPain,
+        } : {}),
       };
     }
     return base;
@@ -88,6 +101,9 @@ export default function CheckinForm({ athlete, locked }) {
       athlete?.todayCheck?.date === (rawDraft.date || todayIso)
   );
   const draft = useMemo(() => withPreAnswers(rawDraft, athlete?.todayCheck), [rawDraft, athlete?.todayCheck]);
+  const isCoach = session?.role === 'coach';
+  const tracked = useTracking({ from: draft.date, to: draft.date, athleteId: athlete?.id, enabled: Boolean(athlete?.id && draft.date) });
+  const savedNote = tracked.checkins.find((c) => c.date === draft.date)?.note || '';
   const isUpdatingToday = Boolean(existingTodayLog && draft.date === todayIso);
   const isMergingGarmin = Boolean(!existingTodayLog && todayGarminLog && draft.date === todayIso);
   const [showErrors, setShowErrors] = useState(false);
@@ -176,6 +192,8 @@ export default function CheckinForm({ athlete, locked }) {
         ...buildPayload({ draft, groupId, shoeChoices, external }),
         ...(isMergingGarmin && todayGarminLog?.id ? { mergeGarminLogId: todayGarminLog.id } : {}),
         sessionResult: buildSessionResult(sessionPlans, draft),
+        // 沒動過就不送，不會洗掉之前寫的
+        ...(isCoach ? {} : { note: draft.note }),
       });
       // G1：回到今日頁時顯示「回報後得到什麼」的即時回饋
       navigate('/athlete/today', { state: { justCheckedIn: true, hadPain: draft.hasPain === true } });
@@ -188,10 +206,10 @@ export default function CheckinForm({ athlete, locked }) {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
-      {isUpdatingToday && (
+      {(isUpdatingToday || (isMergingGarmin && isReportedLog(todayGarminLog))) && (
         <p className="text-sm text-muted">今天填過了。改完再送出，會蓋掉原本那一筆。</p>
       )}
-      {isMergingGarmin && todayGarminLog && (
+      {isMergingGarmin && todayGarminLog && !isReportedLog(todayGarminLog) && (
         <div className="text-sm text-muted">
           手錶有今天的紀錄（{Math.round(Number(todayGarminLog.durationMin) || 0)} 分
           {todayGarminLog.distanceKm ? ` · ${todayGarminLog.distanceKm} km` : ''}），已經幫你填好，補上感覺就可以送出。
@@ -239,6 +257,7 @@ export default function CheckinForm({ athlete, locked }) {
             />
           </div>
         </details>
+        {!isCoach && !tracked.missing && <NoteSection key={draft.date} value={draft.note} saved={savedNote} onChange={(note) => patch({ note })} />}
       </fieldset>
 
       {saveError && (

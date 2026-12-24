@@ -569,14 +569,17 @@ export async function fetchTrainingLogs(athleteId) {
   return (data || []).map(dbLogToApp);
 }
 
+/** 有編號就覆寫同一筆。以前只有 daily- 會覆寫，把感覺補進手錶紀錄時會撞編號，被當成送過而遺失 */
+export function writeLogRow(client, row) {
+  const table = client.from('training_logs');
+  return (row.external_id ? table.upsert(row, { onConflict: 'external_id' }) : table.insert(row)).select().single();
+}
+
 export async function addTrainingLog(athleteId, logPayload) {
   if (!supabase || !isUuid(athleteId)) return null;
   const dbRow =
     logPayload.log_date !== undefined ? logPayload : appLogToDb(athleteId, logPayload, { includeV3Columns: true });
-  const writeRow = (row) =>
-    row.external_id && String(row.external_id).startsWith('daily-')
-      ? supabase.from('training_logs').upsert(row, { onConflict: 'external_id' }).select().single()
-      : supabase.from('training_logs').insert(row).select().single();
+  const writeRow = (row) => writeLogRow(supabase, row);
 
   let { data, error } = await writeRow(dbRow);
   // 資料庫還沒有 session_result 欄位時，先存其餘內容，不讓整筆回報失敗

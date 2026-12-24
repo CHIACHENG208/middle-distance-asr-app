@@ -39,6 +39,7 @@ export function useCoachSections() {
     labels: appConfig?.custom_labels || {},
     teamAlertCount,
     isSuperAdmin: coachProfile?.role === 'super_admin',
+    isPhysio: coachProfile?.role === 'physio',
   });
   const where = findCoachSection(pathname);
   const active = sections.find((s) => s.id === where?.sectionId) || null;

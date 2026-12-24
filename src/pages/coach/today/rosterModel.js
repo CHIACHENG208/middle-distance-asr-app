@@ -10,6 +10,7 @@ import {
   evaluateReturnToLoadBuffer,
   leaveDayKeysInWeek,
 } from '../../../features/calendar/leaveModel';
+import { isReportedLog } from '../../../features/checkin/reportedLog';
 import { dayTitle } from '../../../features/workouts/dayTitles';
 import { addDaysToDateKey, getTaipeiDayKey } from '../../../utils/taipeiDate';
 
@@ -47,9 +48,9 @@ export function attentionReason(snap, painEntries = []) {
   return coachAttentionReasons(painEntries)[0] || null;
 }
 
-/** 今天有沒有手動送出回報（Garmin 同步的紀錄不算） */
+/** 今天有沒有送出回報（手錶自動同步的不算，補上感覺的才算） */
 export function hasCheckedInToday(athlete, today) {
-  return (athlete.trainingLog || []).some((log) => log.date === today && log.source === 'Manual');
+  return (athlete.trainingLog || []).some((log) => log.date === today && isReportedLog(log));
 }
 
 export function summarizeRoster(rawSnapshots, today, painByAthlete = new Map(), leaveLogs = []) {

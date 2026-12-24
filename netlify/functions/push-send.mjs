@@ -5,6 +5,7 @@ import {
 } from './_lib/verifyCaller.mjs';
 import {
   getVapidConfig,
+  reportedAthleteIds,
   sendPushToSubscriptions,
   todayTaipeiServer,
 } from './_lib/webPushHelper.mjs';
@@ -115,8 +116,9 @@ export default async function handler(req) {
     const [{ data: todayLogs }, { data: subs, error: subErr }, { data: todayLeaves }] = await Promise.all([
       adminDb
         .from('training_logs')
-        .select('athlete_id')
+        .select('athlete_id, source, cr10')
         .eq('log_date', todayIso)
+        .is('deleted_at', null)
         .in('athlete_id', scopedIds),
       adminDb
         .from('push_subscriptions')
@@ -136,7 +138,7 @@ export default async function handler(req) {
       return respond(500, { ok: false, error: subErr.message });
     }
 
-    const checkedIds = new Set((todayLogs || []).map((l) => l.athlete_id));
+    const checkedIds = reportedAthleteIds(todayLogs);
     const onLeaveIds = new Set((todayLeaves || []).map((l) => l.athlete_id));
     const targetSubs = (subs || []).filter(
       (s) => !checkedIds.has(s.athlete_id) && !onLeaveIds.has(s.athlete_id)

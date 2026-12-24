@@ -26,6 +26,7 @@ import { NO_ATHLETE } from './features/team-first/noAthlete';
 // P2 路由與重型元件懶載入（大幅縮小學生手機端首次下載體積）
 const CoachLayout = lazy(() => import('./layouts/CoachLayout'));
 const TeamOverviewPage = lazy(() => import('./pages/coach/TeamOverviewPage'));
+const CheckinTrackingPage = lazy(() => import('./features/checkin-tracking/CheckinTrackingPage'));
 const CoachCalendarPage = lazy(() => import('./pages/coach/CoachCalendarPage'));
 const WorkoutManagerPage = lazy(() => import('./pages/coach/WorkoutManagerPage'));
 const CoachWebSettingsPage = lazy(() => import('./pages/coach/CoachWebSettingsPage'));
@@ -414,6 +415,7 @@ function AppShell() {
           >
             <Route index element={<Navigate to="/coach/overview" replace />} />
             <Route path="overview" element={<TeamOverviewPage />} />
+            <Route path="tracking" element={<CheckinTrackingPage />} />
             <Route path="calendar" element={<CoachCalendarPage />} />
             <Route path="workouts" element={<WorkoutManagerPage />} />
             <Route path="weekly" element={<CoachWeeklyRoute />} />

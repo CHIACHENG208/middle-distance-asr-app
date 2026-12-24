@@ -13,6 +13,7 @@ import PreCheckCard from '../../components/athlete/PreCheckCard';
 import CheckinFeedbackCard from '../../components/athlete/CheckinFeedbackCard';
 import ProgressStrip from '../../features/athlete-progress/ProgressStrip';
 import { earnedText, headlineProgress, weekSessions } from '../../features/athlete-progress/progressModel';
+import CoachRepliesCard from '../../features/checkin-tracking/CoachRepliesCard';
 import { mergeResults } from '../../features/athlete-records/recordsModel';
 import { hasCheckedInToday } from '../coach/today/rosterModel';
 import RaceSoonCard from '../../features/race-day/athlete/RaceSoonCard';
@@ -161,6 +162,8 @@ export default function AthleteTodayPage() {
           onClose={() => setFeedbackOpen(false)}
         />
       )}
+
+      <CoachRepliesCard athleteId={currentAthlete?.id} today={todayIso} preview={session?.role === 'coach'} />
 
       {/* 練完了就不再問練前的問題；剛送出時上面那張卡已經說了 */}
       {!feedbackOpen && !readyToReport && <PreCheckCard athlete={currentAthlete} today={todayIso} />}

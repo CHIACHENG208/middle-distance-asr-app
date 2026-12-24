@@ -29,6 +29,7 @@ export function createDraft({ athlete, today }) {
     hrvMs: '',
     rhrBpm: '',
     pvlSets: { low: 0, med: 0, dj: 0, tj: 0 },
+    note: undefined, // 想跟教練說的；undefined＝沒動過
     sprintDist: { d60_79: '', d80_89: '', d90_94: '', d95Plus: '' },
   };
 }

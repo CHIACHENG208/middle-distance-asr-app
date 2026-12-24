@@ -1,4 +1,5 @@
 /** 選手看得到的進步：只跟自己以前比，只用查得到的紀錄，沒有就回傳 null。純函式 */
+import { isReportedLog } from '../checkin/reportedLog';
 import { isHigherBetterEvent, normalizeEventKey, parseAthleticMark } from '../../engine/seasonEngine';
 import { completionPctOf } from '../checkin/sessionResult';
 import { bestMarks, resultRows } from '../athlete-records/recordsModel';
@@ -97,7 +98,7 @@ export function weekSessions(plan, isDone) {
  * 有痛的那天不比輕不輕鬆，免得鼓勵硬撐。
  */
 export function earnedText({ logs = [], today, hadPain = false }) {
-  const log = (Array.isArray(logs) ? logs : []).find((l) => l?.source === 'Manual' && dayOf(l) === today);
+  const log = (Array.isArray(logs) ? logs : []).find((l) => isReportedLog(l) && dayOf(l) === today);
   const r = log?.sessionResult;
   if (!r || hadPain) return '';
   const prev = lastSame(logs, { label: r.title, plannedReps: r.plannedReps }, today);

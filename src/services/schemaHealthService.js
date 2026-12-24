@@ -66,6 +66,12 @@ const PROBES = [
     run: () => supabase.from('consent_logs').select('id').limit(1),
   },
   {
+    id: 'v68_checkin_tracking',
+    label: 'v6.8 回報追蹤 (athlete_checkins)',
+    sqlHint: 'migration_v6_8_checkin_tracking.sql',
+    run: () => supabase.from('athlete_checkins').select('log_date').limit(1),
+  },
+  {
     id: 'v4_login_roster_rpc',
     label: 'v4.0 脫敏登入名單 RPC (get_login_roster)',
     sqlHint: 'migration_v4_01_security_core.sql',

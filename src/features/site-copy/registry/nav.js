@@ -1,5 +1,6 @@
 export const NAV_COPY = {
   'coach.nav.overview':  { default: '今日名單', max: 8, group: '教練端・側欄導覽' },
+  'coach.nav.tracking':  { default: '回報追蹤', max: 8, group: '教練端・側欄導覽' },
   'coach.nav.workouts':  { default: '課表庫',   max: 8, group: '教練端・側欄導覽' },
   'coach.nav.weekly':    { default: '週課表',   max: 8, group: '教練端・側欄導覽' },
   'coach.nav.calendar':  { default: '賽季行事曆', max: 8, group: '教練端・側欄導覽' },

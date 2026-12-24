@@ -8,6 +8,7 @@ import {
   Flag,
   HeartPulse,
   LayoutGrid,
+  MessageSquare,
   Settings,
   Smartphone,
   Trophy,
@@ -23,7 +24,11 @@ const SECTIONS = [
     title: '今天',
     hint: '誰沒回報、誰要減量、今天練什麼',
     icon: Users,
-    items: [{ id: 'overview', to: '/coach/overview', fallback: '今日名單', icon: Users }],
+    items: [
+      { id: 'overview', to: '/coach/overview', fallback: '今日名單', icon: Users },
+      // 選手寫給教練的話，防護員看不到（資料庫也會擋）
+      { id: 'tracking', to: '/coach/tracking', fallback: '回報追蹤', icon: MessageSquare, coachOnly: true },
+    ],
   },
   {
     id: 'plan',
@@ -91,6 +96,7 @@ export function buildCoachNav({
   teamAlertCount = 0,
   currentHasAlert = false,
   isSuperAdmin = false,
+  isPhysio = false,
 }) {
   return SECTIONS.map((section) => ({
     id: section.id,
@@ -98,7 +104,7 @@ export function buildCoachNav({
     hint: section.hint,
     icon: section.icon,
     keepsWho: Boolean(section.keepsWho),
-    items: section.items.filter((item) => !item.hidden && (!item.superAdminOnly || isSuperAdmin)).map((item) => {
+    items: section.items.filter((item) => !item.hidden && (!item.superAdminOnly || isSuperAdmin) && (!item.coachOnly || !isPhysio)).map((item) => {
       const label = t ? t(`coach.nav.${item.id}`) : labels[`nav_${item.id}`] || item.fallback;
       let badge = null;
       let badgeRed = false;

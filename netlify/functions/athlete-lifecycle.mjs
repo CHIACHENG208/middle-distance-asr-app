@@ -153,13 +153,15 @@ export default async function handler(req) {
       }
     };
 
-    const [consents, trainingLogs, assessments, redflagLogs, competitionResults] =
+    const [consents, trainingLogs, assessments, redflagLogs, competitionResults, checkins, checkinReplies] =
       await Promise.all([
         safeQuery('consent_logs'),
         safeQuery('training_logs'),
         safeQuery('assessment_logs'),
         safeQuery('daily_redflag_logs'),
         safeQuery('competition_results'),
+        safeQuery('athlete_checkins'),
+        safeQuery('checkin_replies'),
       ]);
 
     const safeTelemetry = { ...(target.telemetry || {}) };
@@ -186,6 +188,8 @@ export default async function handler(req) {
       assessments,
       redflagLogs,
       competitionResults,
+      checkins,
+      checkinReplies,
     };
 
     await writeAuditLog(adminDb, req, {
@@ -209,6 +213,9 @@ export default async function handler(req) {
       adminDb.from('athlete_secrets').delete().eq('athlete_id', athleteId),
       adminDb.from('athlete_pins').delete().eq('athlete_id', athleteId),
       adminDb.from('athlete_claim_tokens').delete().eq('athlete_id', athleteId),
+      // 自己寫的話可能認得出是誰，離隊封存時一起刪
+      adminDb.from('athlete_checkins').delete().eq('athlete_id', athleteId),
+      adminDb.from('checkin_replies').delete().eq('athlete_id', athleteId),
       adminDb
         .from('consent_logs')
         .update({ revoked_at: new Date().toISOString() })

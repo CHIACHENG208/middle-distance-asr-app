@@ -39,6 +39,18 @@ export function getVapidConfig() {
   };
 }
 
+/**
+ * 今天真的回報過的選手。只有手錶紀錄不算，補上吃力程度才算；教練補登的不算。
+ * 和畫面上「沒回報」同一條規則（src/features/checkin/reportedLog.js），改的時候兩邊一起改。
+ */
+export function reportedAthleteIds(rows) {
+  return new Set(
+    (rows || [])
+      .filter((r) => r.source === 'Manual' || (r.source !== '手動登錄' && r.cr10 !== null && r.cr10 !== undefined))
+      .map((r) => r.athlete_id)
+  );
+}
+
 export function todayTaipeiServer() {
   const now = new Date();
   const fmt = new Intl.DateTimeFormat('en-CA', {
