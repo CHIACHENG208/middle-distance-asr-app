@@ -1,12 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, FileText, PenLine, Printer, ShieldCheck } from 'lucide-react';
-import {
-  PRIVACY_NOTICE_SECTIONS,
-  resolveConsentTemplate,
-} from '../constants/legalTexts';
+import { resolveConsentTemplate } from '../constants/legalTexts';
 import { useOptionalConfig } from '../contexts/ConfigContext';
-import { fetchAppConfig, fetchLoginRoster } from '../services/supabaseClient';
+import { fetchLoginRoster, isSupabaseConfigured } from '../services/supabaseClient';
 import SignaturePad from '../components/common/SignaturePad';
 import { TrackEightLanesStrip, TrackMasthead } from '../components/ui/TrackPrimitives';
 
@@ -30,12 +27,14 @@ export default function LegalPage() {
 
   useEffect(() => {
     let alive = true;
-    if (!cfg?.appConfig?.consent_template) {
-      fetchAppConfig()
-        .then((res) => {
-          if (alive && res) setRemoteConfig(res);
+    // 家長沒有登入，讀不到系統設定，所以走公開的這一支。讀不到時用手機裡的；版本不對時送出會被擋
+    if (isSupabaseConfigured) {
+      fetch('/api/consent-template')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (alive && json?.ok) setRemoteConfig({ consent_template: json.template });
         })
-        .catch(() => null); // 無法連線時自動使用內建預設條款
+        .catch(() => null); // 讀不到就先顯示手機裡的版本，送出時伺服器會核對版本，刻意不提示
     }
     fetchLoginRoster()
       .then((res) => {
@@ -53,10 +52,10 @@ export default function LegalPage() {
     return () => {
       alive = false;
     };
-  }, [cfg?.appConfig?.consent_template, urlAthleteId]);
+  }, [urlAthleteId]);
 
   const template = useMemo(
-    () => resolveConsentTemplate(cfg?.appConfig?.consent_template ? cfg.appConfig : remoteConfig),
+    () => resolveConsentTemplate(remoteConfig || cfg?.appConfig),
     [cfg?.appConfig, remoteConfig]
   );
 
@@ -320,18 +319,18 @@ export default function LegalPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-3">
-              {PRIVACY_NOTICE_SECTIONS.map((sec) => (
+              {template.sections.map((sec, i) => (
                 <article
-                  key={sec.code}
+                  key={`${i}-${sec.title}`}
                   className="p-3.5 rounded-xs bg-paper border border-line space-y-1"
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-[0.625rem] font-extrabold px-1.5 py-0.5 rounded-xs bg-ink text-white">
-                      ART.{sec.code}
+                      {i + 1}
                     </span>
                     <h3 className="text-xs sm:text-sm font-extrabold text-ink">{sec.title}</h3>
                   </div>
-                  <p className="text-xs text-muted leading-relaxed pl-1">{sec.content}</p>
+                  <p className="whitespace-pre-line text-xs text-muted leading-relaxed pl-1">{sec.content}</p>
                 </article>
               ))}
             </div>

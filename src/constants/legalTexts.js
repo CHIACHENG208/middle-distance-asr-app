@@ -51,7 +51,7 @@ export const PRIVACY_NOTICE_SECTIONS = [
 ];
 
 export const GUARDIAN_CONSENT_ITEMS = [
-  '本人已詳閱〈個人資料蒐集、處理及利用告知事項（版本 2026.12-v1）〉與〈非醫療聲明〉，了解本系統僅作田徑訓練負荷管理參考，不涉及任何醫療行為。',
+  '本人已詳閱〈個人資料蒐集、處理及利用告知事項（版本 {版本}）〉與〈非醫療聲明〉，了解本系統僅作田徑訓練負荷管理參考，不涉及任何醫療行為。',
   '同意貴隊於選手在隊期間記錄與分析訓練課表、測驗成績、生長速率與主觀訓練負荷回饋，且理解欄位內不得填寫任何醫院病歷內容。',
   '穿戴裝置選項（二擇一勾選）：□ 同意開啟穿戴裝置運動數據同步 ／ □ 不同意（僅使用手動時間與主觀自評）。',
   '畢業或離隊後資料處置（二擇一勾選）：□ 去識別化封存（抹除姓名與帳號，僅留匿名運動科學統計） ／ □ 完整刪除全部個人紀錄。',
@@ -62,24 +62,58 @@ export const DEFAULT_CONSENT_TEMPLATE = {
   version: LEGAL_POLICY_VERSION,
   nonMedicalNotice: NON_MEDICAL_NOTICE,
   items: [...GUARDIAN_CONSENT_ITEMS],
+  sections: PRIVACY_NOTICE_SECTIONS.map(({ title, content }) => ({ title, content })),
   footerNote: '本同意書經法定代理人線上親簽後即時生效並存檔備查；如需撤回或查詢，請聯繫田徑隊總教練。',
 };
 
-/** 合併教練自訂的同意書文字與系統預設值 */
-export function resolveConsentTemplate(appConfig = null) {
-  const custom = appConfig?.consent_template;
-  if (!custom || typeof custom !== 'object') {
-    return { ...DEFAULT_CONSENT_TEMPLATE, items: [...DEFAULT_CONSENT_TEMPLATE.items] };
-  }
-  const items = Array.isArray(custom.items)
-    ? custom.items.map((s) => String(s || '').trim()).filter(Boolean)
-    : [];
+const clean = (value, fallback) => String(value || '').trim() || fallback;
+
+/**
+ * 教練改過的同意書，沒改過的欄位用系統原本的字。
+ * raw = true 給編輯畫面用，條款裡的「{版本}」不換掉。
+ */
+export function resolveConsentTemplate(appConfig = null, { raw = false } = {}) {
+  const custom = appConfig?.consent_template && typeof appConfig.consent_template === 'object' ? appConfig.consent_template : {};
+  const base = DEFAULT_CONSENT_TEMPLATE;
+  const version = clean(custom.version, base.version);
+  const show = (text) => (raw ? text : text.replaceAll('{版本}', version));
+  const items = (Array.isArray(custom.items) ? custom.items : []).map((x) => String(x || '').trim()).filter(Boolean);
+  const sections = (Array.isArray(custom.sections) ? custom.sections : [])
+    .map((x) => ({ title: String(x?.title || '').trim(), content: String(x?.content || '').trim() }))
+    .filter((x) => x.title || x.content);
   return {
-    title: String(custom.title || '').trim() || DEFAULT_CONSENT_TEMPLATE.title,
-    version: String(custom.version || '').trim() || DEFAULT_CONSENT_TEMPLATE.version,
-    nonMedicalNotice:
-      String(custom.nonMedicalNotice || '').trim() || DEFAULT_CONSENT_TEMPLATE.nonMedicalNotice,
-    items: items.length > 0 ? items : [...DEFAULT_CONSENT_TEMPLATE.items],
-    footerNote: String(custom.footerNote || '').trim() || DEFAULT_CONSENT_TEMPLATE.footerNote,
+    title: clean(custom.title, base.title),
+    version,
+    nonMedicalNotice: clean(custom.nonMedicalNotice, base.nonMedicalNotice),
+    items: (items.length ? items : base.items).map(show),
+    sections: (sections.length ? sections : base.sections).map((x) => ({ title: x.title, content: show(x.content) })),
+    footerNote: clean(custom.footerNote, base.footerNote),
+  };
+}
+
+/** 版本裡的大號：2026.12-v2.1 → 2 */
+const majorOf = (version) => Number(/v(\d+)/.exec(String(version || ''))?.[1]) || 1;
+
+/** 只改錯字 v1 → v1.1；內容有變 v1.1 → v2 */
+export function nextConsentVersion(version, { minor = false } = {}, month = '') {
+  const major = majorOf(version);
+  const small = Number(/v\d+\.(\d+)/.exec(String(version || ''))?.[1]) || 0;
+  const prefix = String(version || '').split('-v')[0] || month;
+  return minor ? `${prefix}-v${major}.${small + 1}` : `${month || prefix}-v${major + 1}`;
+}
+
+/** 簽的版本比現在舊一個大號，表示內容變過，要重簽 */
+export const needsResign = (signed, current) => majorOf(signed) < majorOf(current);
+
+/** 存檔前把上一版收進 history，之後查得到每位家長當時簽的內容 */
+export function buildConsentUpdate(previous, draft, { minor = false, by = '', now = new Date().toISOString() } = {}) {
+  const before = resolveConsentTemplate({ consent_template: previous }, { raw: true });
+  const history = Array.isArray(previous?.history) ? previous.history : [];
+  return {
+    ...draft,
+    version: nextConsentVersion(before.version, { minor }, now.slice(0, 7).replace('-', '.')),
+    savedAt: now,
+    savedBy: by,
+    history: [{ ...before, savedAt: previous?.savedAt || '', savedBy: previous?.savedBy || '' }, ...history],
   };
 }

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { getAdminDb, hasServiceRoleConfig } from './_lib/verifyCaller.mjs';
+import { readConsentTemplate } from './consent-template.mjs';
 import { todayTaipeiServer } from './_lib/webPushHelper.mjs';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -7,7 +8,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 /**
  * 家長／法定代理人線上簽署同意書 API（POST /api/consent-sign）
  * - 供家長從教練分享之連結或 /legal 頁直接線上親簽，無需先登入教練帳號
- * - 透過 SUPABASE_SERVICE_ROLE_KEY 寫入 consent_logs（consent_channel = 'online_guardian_esign'）
+ * - 透過 SUPABASE_SERVICE_ROLE_KEY 寫入 consent_logs（consent_channel = 'guardian_online'）
  */
 export default async (req) => {
   if (req.method !== 'POST') {
@@ -63,6 +64,12 @@ export default async (req) => {
       return Response.json({ error: '找不到對應的選手資料' }, { status: 404 });
     }
 
+    // 家長打開之後教練又改了內容：請他重看，不能把沒看過的版本記成同意
+    const currentVersion = String((await readConsentTemplate(adminDb))?.version || '2026.12-v1');
+    if (policyVersion !== currentVersion) {
+      return Response.json({ error: '同意書剛更新過，請重新整理頁面，看過新的內容再簽。' }, { status: 409 });
+    }
+
     const today = todayTaipeiServer();
     const sigHash = createHash('sha256')
       .update(`${athleteId}:${guardianName}:${today}:${signatureDataUrl.slice(0, 256)}`)
@@ -74,7 +81,7 @@ export default async (req) => {
     const insertRow = {
       athlete_id: athleteId,
       policy_version: policyVersion,
-      consent_channel: 'online_guardian_esign',
+      consent_channel: 'guardian_online',
       guardian_name: guardianName,
       guardian_relation: guardianRelation,
       allow_wearable_sync: allowWearableSync,

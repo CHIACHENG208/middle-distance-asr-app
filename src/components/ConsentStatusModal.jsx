@@ -8,14 +8,14 @@ import {
   KeyRound,
   PenLine,
   RotateCcw,
-  Save,
   ShieldAlert,
   Trash2,
   UserX,
   X,
 } from 'lucide-react';
-import { LEGAL_POLICY_VERSION, resolveConsentTemplate } from '../constants/legalTexts';
+import { needsResign, resolveConsentTemplate } from '../constants/legalTexts';
 import { useOptionalConfig } from '../contexts/ConfigContext';
+import { Link } from 'react-router-dom';
 import ModalPortal from './common/ModalPortal';
 import {
   callProtectedApi,
@@ -48,23 +48,9 @@ export default function ConsentStatusModal({
   const [confirmText, setConfirmText] = useState('');
 
   const cfg = useOptionalConfig();
-  const [editTemplateOpen, setEditTemplateOpen] = useState(false);
-  const [tplTitle, setTplTitle] = useState('');
-  const [tplVersion, setTplVersion] = useState('');
-  const [tplNonMedical, setTplNonMedical] = useState('');
-  const [tplItemsText, setTplItemsText] = useState('');
-  const [tplFooter, setTplFooter] = useState('');
-  const [savingTpl, setSavingTpl] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const resolved = resolveConsentTemplate(cfg?.appConfig);
-    setTplTitle(resolved.title);
-    setTplVersion(resolved.version);
-    setTplNonMedical(resolved.nonMedicalNotice);
-    setTplItemsText(resolved.items.join('\n'));
-    setTplFooter(resolved.footerNote);
-  }, [open, cfg?.appConfig]);
+  const template = resolveConsentTemplate(cfg?.appConfig);
+  const versions = [template.version, ...(cfg?.appConfig?.consent_template?.history || []).map((h) => h.version)];
+  const [paperVersion, setPaperVersion] = useState('');
 
   const handleCopySignLink = async () => {
     const url = `${window.location.origin}/legal?athleteId=${encodeURIComponent(athlete.id)}`;
@@ -73,37 +59,6 @@ export default function ConsentStatusModal({
       showToast?.(`已複製給${athlete.name}家長簽的連結，貼到 LINE 就好`);
     } catch {
       showToast?.(url, 'info');
-    }
-  };
-
-  const handleSaveTemplate = async (e) => {
-    e.preventDefault();
-    if (!cfg?.updateAppConfig) return;
-    const items = tplItemsText
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (items.length === 0) {
-      showToast?.('至少要有一條條款', 'error');
-      return;
-    }
-    setSavingTpl(true);
-    try {
-      await cfg.updateAppConfig({
-        consent_template: {
-          title: tplTitle.trim() || '未成年選手法定代理人同意書',
-          version: tplVersion.trim() || LEGAL_POLICY_VERSION,
-          nonMedicalNotice: tplNonMedical.trim(),
-          items,
-          footerNote: tplFooter.trim(),
-        },
-      });
-      setEditTemplateOpen(false);
-      showToast?.('同意書存好了，家長打開的就是新版');
-    } catch {
-      showToast?.('沒有存到，等一下再試', 'error');
-    } finally {
-      setSavingTpl(false);
     }
   };
 
@@ -146,7 +101,7 @@ export default function ConsentStatusModal({
     try {
       await insertAthleteConsent({
         athlete_id: athlete.id,
-        policy_version: LEGAL_POLICY_VERSION,
+        policy_version: paperVersion || template.version,
         consent_channel: 'paper_verified_by_coach',
         guardian_name: guardianName.trim(),
         guardian_relation: guardianRelation.trim() || '法定代理人',
@@ -271,7 +226,7 @@ export default function ConsentStatusModal({
         <div className="px-5 safe-top sm:pt-4 pb-3.5 bg-ink text-white flex items-center justify-between gap-2 shrink-0 border-b-2 border-track">
           <div>
             <div className="text-[0.6875rem] font-bold text-split">
-              同意書和個資（{LEGAL_POLICY_VERSION} 版）
+              同意書和個資（{template.version} 版）
             </div>
             <h2 className="font-editorial-title text-base sm:text-lg font-bold mt-0.5">
               {athlete.name}
@@ -304,94 +259,20 @@ export default function ConsentStatusModal({
                   <Copy className="h-3 w-3" />
                   複製連結給家長簽
                 </button>
-                {canManageConsent && (
-                  <button
-                    type="button"
-                    onClick={() => setEditTemplateOpen((v) => !v)}
-                    className="inline-flex h-7 items-center gap-1 rounded-xs border border-line bg-surface px-2 text-[0.6875rem] font-bold text-ink hover:bg-subtle"
-                  >
+                {isSuperAdmin && (
+                  <Link to="/coach/settings?tab=copy" onClick={onClose} className="inline-flex h-7 items-center gap-1 rounded-xs border border-line bg-surface px-2 text-[0.6875rem] font-bold text-ink hover:bg-subtle">
                     <PenLine className="h-3 w-3" />
-                    {editTemplateOpen ? '收起來' : '改同意書內容'}
-                  </button>
+                    改同意書內容
+                  </Link>
                 )}
               </div>
             </div>
-
-            {editTemplateOpen && canManageConsent && (
-              <form onSubmit={handleSaveTemplate} className="space-y-2.5 rounded-xs border border-ink/30 bg-surface p-3">
-                <div className="font-bold text-ink">全隊用同一份，存了家長那邊就會更新</div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <label className="sm:col-span-2 block space-y-1 font-bold text-muted">
-                    <span>同意書標題</span>
-                    <input
-                      type="text"
-                      value={tplTitle}
-                      onChange={(e) => setTplTitle(e.target.value)}
-                      className="h-8 w-full rounded-xs border border-line bg-paper px-2 text-xs font-bold text-ink"
-                    />
-                  </label>
-                  <label className="block space-y-1 font-bold text-muted">
-                    <span>版本</span>
-                    <input
-                      type="text"
-                      value={tplVersion}
-                      onChange={(e) => setTplVersion(e.target.value)}
-                      className="h-8 w-full rounded-xs border border-line bg-paper px-2 font-mono text-xs font-bold text-ink"
-                    />
-                  </label>
-                </div>
-                <label className="block space-y-1 font-bold text-muted">
-                  <span>非醫療聲明文字</span>
-                  <textarea
-                    rows={2}
-                    value={tplNonMedical}
-                    onChange={(e) => setTplNonMedical(e.target.value)}
-                    className="w-full rounded-xs border border-line bg-paper p-2 text-xs text-ink"
-                  />
-                </label>
-                <label className="block space-y-1 font-bold text-muted">
-                  <span>條款，一行一條</span>
-                  <textarea
-                    rows={5}
-                    value={tplItemsText}
-                    onChange={(e) => setTplItemsText(e.target.value)}
-                    className="w-full rounded-xs border border-line bg-paper p-2 text-xs leading-relaxed text-ink"
-                  />
-                </label>
-                <label className="block space-y-1 font-bold text-muted">
-                  <span>最下面的附註</span>
-                  <input
-                    type="text"
-                    value={tplFooter}
-                    onChange={(e) => setTplFooter(e.target.value)}
-                    className="h-8 w-full rounded-xs border border-line bg-paper px-2 text-xs text-ink"
-                  />
-                </label>
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditTemplateOpen(false)}
-                    className="h-8 rounded-xs border border-line bg-paper px-3 font-bold text-muted"
-                  >
-                    取消
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={savingTpl}
-                    className="inline-flex h-8 items-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark disabled:opacity-50"
-                  >
-                    <Save className="h-3.5 w-3.5" />
-                    {savingTpl ? '儲存中…' : '儲存'}
-                  </button>
-                </div>
-              </form>
-            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               {activeConsent ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xs bg-turf-tint text-turf border border-turf/35 font-mono font-extrabold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  家長已經同意（{activeConsent.policy_version} 版）
+                  家長已經同意（{activeConsent.policy_version} 版）{needsResign(activeConsent.policy_version, template.version) && '，內容改過，要重簽'}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xs bg-sand-tint text-sand border border-sand/40 font-mono font-extrabold">
@@ -463,6 +344,15 @@ export default function ConsentStatusModal({
                   />
                 </label>
               </div>
+
+              {versions.length > 1 && (
+                <label className="flex items-center justify-between gap-2 rounded-xs border border-line bg-paper p-2">
+                  <span className="shrink-0 font-semibold text-muted">紙本上印的版本</span>
+                  <select value={paperVersion || template.version} onChange={(e) => setPaperVersion(e.target.value)} className="h-9 rounded-xs border border-line bg-surface px-2 font-bold text-ink">
+                    {versions.map((v) => <option key={v} value={v}>{v}</option>)}
+                  </select>
+                </label>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <label className="flex items-center gap-2 p-2.5 rounded-xs bg-paper border border-line cursor-pointer">
