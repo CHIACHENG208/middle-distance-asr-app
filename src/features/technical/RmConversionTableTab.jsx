@@ -118,7 +118,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                       setTarget1Rm(String(val));
                       setSaveLiftKey(lk.key);
                     }}
-                    className="h-7 rounded-xs border border-line bg-surface px-2 text-[0.6875rem] font-bold text-ink hover:border-track"
+                    className="h-10 rounded-xs border border-line bg-surface px-2 text-xs font-bold text-ink hover:border-track"
                   >
                     {currentAthlete.name} {lk.label} {val}kg
                   </button>
@@ -129,7 +129,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                 <select
                   value={saveLiftKey}
                   onChange={(e) => setSaveLiftKey(e.target.value)}
-                  className="h-7 rounded-xs border border-line bg-surface px-1.5 text-[0.6875rem] font-bold text-ink"
+                  className="h-10 rounded-xs border border-line bg-surface px-1.5 text-[0.6875rem] font-bold text-ink"
                 >
                   {LIFT_DEFINITIONS.map((lk) => (
                     <option key={lk.key} value={lk.key}>{lk.label}</option>
@@ -138,7 +138,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                 <button
                   type="button"
                   onClick={() => onSaveBenchmark(saveLiftKey, Number(target1Rm))}
-                  className="inline-flex h-7 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
+                  className="inline-flex h-10 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
                 >
                   存給這位選手
                 </button>

@@ -268,7 +268,7 @@ export default function PeriodBlockManagerModal({
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="space-y-2 rounded-xs border border-line bg-paper p-3">
                 <div className="font-bold text-ink">接著現在的進度</div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-[1.7fr_1fr_1fr] gap-2">
                   <label className="text-xs font-bold text-muted">
                     現在是
                     <select

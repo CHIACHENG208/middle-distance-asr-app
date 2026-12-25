@@ -89,7 +89,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
   const [fly10Input, setFly10Input] = useState(
     String(saved.fly10 || (athleteMss > 4 ? (10 / athleteMss).toFixed(2) : '1.10'))
   );
-  const [heightCm, setHeightCm] = useState(String(athlete?.heightCm || '175'));
+  const [heightCm, setHeightCm] = useState(String(athlete?.heightCm || ''));
   const [contactSec, setContactSec] = useState('0.095');
   const [airSec, setAirSec] = useState('0.120');
   const [copied, setCopied] = useState(false);
@@ -102,7 +102,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
     else if (pb) setTargetLj(String(pb));
     if (s?.fly10) setFly10Input(String(s.fly10));
     else if (athleteMss > 4) setFly10Input((10 / athleteMss).toFixed(2));
-    if (athlete.heightCm) setHeightCm(String(athlete.heightCm));
+    setHeightCm(String(athlete.heightCm || ''));
   }, [athlete?.id, athleteMss]);
 
   const plan = useMemo(() => getLongJumpApproachPlan(Number(targetLj)), [targetLj]);
@@ -185,7 +185,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               <div className="text-xs text-white/70">
                 最後 4 步
               </div>
-              <div className="font-scoreboard text-3xl font-extrabold text-track">
+              <div className="font-scoreboard text-3xl font-extrabold text-split">
                 {plan.coachesCheckFromBoard.toFixed(2)} <span className="text-sm font-mono text-white/75">m</span>
               </div>
               <div className="font-mono text-[0.6875rem] text-white/70">從起跳板往回量</div>
@@ -292,7 +292,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               <button
                 type="button"
                 onClick={() => setFly10Input((10 / athleteMss).toFixed(2))}
-                className="px-2 py-1 rounded-xs bg-ink text-split font-mono text-[0.625rem] font-bold"
+                className="px-2 py-1 rounded-xs bg-ink text-split text-xs min-h-9 font-bold"
               >
                 用 {athlete?.name} 的最快速度
               </button>
@@ -333,8 +333,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           )}
 
           {/* 身高推估腿長與極速步態試算區 */}
-          {gaitEst && (
-            <div className="pt-2 border-t border-line space-y-2">
+          <div className="pt-2 border-t border-line space-y-2">
               <div className="font-bold text-ink">用身高估步長（參考用）</div>
               <div className="grid grid-cols-3 gap-2">
                 <label className="space-y-0.5">
@@ -350,7 +349,8 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                   <NumberInput step="0.005" value={airSec} onChange={(e) => setAirSec(e.target.value)} className="w-full h-8 px-2 rounded-xs border border-line font-mono font-bold" />
                 </label>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[0.6875rem] num-precision">
+              {!gaitEst && <p className="text-muted">填身高就會算步長。</p>}
+              {gaitEst && <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[0.6875rem] num-precision">
                 <div className="p-2 bg-paper border border-line rounded-xs">
                   <div className="text-[0.625rem] text-muted">估計腿長</div>
                   <div className="font-bold text-ink">{gaitEst.legLengthM} m</div>
@@ -367,9 +367,8 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                   <div className="text-[0.625rem] text-muted">步長是腿長的</div>
                   <div className="font-bold text-ink">{gaitEst.strideToLegRatio} 倍</div>
                 </div>
-              </div>
-            </div>
-          )}
+              </div>}
+          </div>
         </section>
       </div>
 

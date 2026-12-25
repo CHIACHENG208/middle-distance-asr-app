@@ -65,7 +65,7 @@ export default function SuggestPanel({ planner, onOpenAthlete }) {
         <section>
           <h3 className="mb-1.5 font-bold text-ink">要注意</h3>
           {count ? <ul className="space-y-1.5">{shownNotes.map((n) => <Note key={n.text} note={n} fix={fixes.get(n.text)} onApply={planner.apply} />)}</ul>
-            : <p className="text-turf">間隔、高強度課數和比重都在範圍內。</p>}
+            : <p className="text-turf">間隔和高強度課數都沒有問題。</p>}
           {notes.length > MAX_NOTES && <button type="button" onClick={() => setAll((v) => !v)} className="min-h-10 font-bold text-muted">{all ? '收合' : `還有 ${notes.length - MAX_NOTES} 項`}</button>}
           {missingPb.length > 0 && (
             <div className="mt-1.5 rounded-xs border border-sand/40 bg-sand-tint p-2.5 text-ink">
@@ -104,7 +104,7 @@ export default function SuggestPanel({ planner, onOpenAthlete }) {
           <span className="text-muted">高強度課 <strong className="font-mono text-ink">{review.key}</strong>/{env.keyCap} 堂</span>
         </div>
         <Progress target={env.target} got={review.got} />
-        <p className="mt-1.5 text-[0.6875rem] text-muted">單位是堂，黑線是目標。輕鬆跑 30 分鐘算 1 堂。</p>
+        <p className="mt-1.5 text-[0.6875rem] text-muted">單位是堂，直線是目標。輕鬆跑 30 分鐘算 1 堂。</p>
       </section>
     </div>
   );

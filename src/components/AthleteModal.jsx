@@ -62,8 +62,8 @@ export default function AthleteModal({
   const [grade, setGrade] = useState(base?.grade || '國二');
   const [sex, setSex] = useState(base?.sex || 'male');
   const [age, setAge] = useState(base?.age || 14);
-  const [heightCm, setHeightCm] = useState((base?.heightMeasured && base.heightCm) || '');
-  const [weightKg, setWeightKg] = useState((base?.weightMeasured && base.weightKg) || '');
+  const [heightCm, setHeightCm] = useState(base?.heightCm || '');
+  const [weightKg, setWeightKg] = useState(base?.weightKg || '');
   const [rhrBaseline, setRhrBaseline] = useState((base?.rhrBaselineMeasured && base.rhrBaseline) || '');
   const [hrMaxMeasured, setHrMaxMeasured] = useState(base?.hrMaxMeasured || '');
   const [hrvMean60, setHrvMean60] = useState(base?.hrv?.mean60 || '');
@@ -203,9 +203,7 @@ export default function AthleteModal({
       age: Number(age) || 14,
       // A3：沒填就存 null（未量測），不再存假值
       heightCm: Number(heightCm) > 0 ? Number(heightCm) : null,
-      heightMeasured: undefined, // 這裡填的就是量過的，不沿用舊標記
-      weightMeasured: undefined,
-      rhrBaselineMeasured: undefined,
+      rhrBaselineMeasured: undefined, // 這裡填的就是量過的，不沿用舊標記
       weightKg: Number(weightKg) > 0 ? Number(weightKg) : null,
       rhrBaseline: Number(rhrBaseline) > 0 ? Number(rhrBaseline) : null,
       hrMaxMeasured: Number(hrMaxMeasured) > 100 ? Number(hrMaxMeasured) : null,

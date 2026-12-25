@@ -269,7 +269,7 @@ export default function WeeklyPlannerPage({
       </div>
 
       {/* 手機：這一頁不放教練主要分頁，底部只留排課工具列（BottomTabBar 的 HIDDEN_ON）。要去別頁按左上角選單 */}
-      <nav data-guide-bar="bottom" aria-label="排課工具列" className="liquid-glass no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] z-40 rounded-full p-1 lg:hidden">
+      <nav data-guide-bar="bottom" aria-label="排課工具列" className="liquid-glass no-print fixed inset-x-3 bottom-bar z-40 rounded-full p-1 lg:hidden">
         <div className="grid grid-cols-[1fr_1fr_1fr_1fr_5.5rem] gap-0.5">
           {[['athletes', '選手'], ['period', '週期'], ['suggest', '建議'], ['people', '配速']].map(([id, label]) => {
             const on = id === 'people' ? view === 'people' : false;

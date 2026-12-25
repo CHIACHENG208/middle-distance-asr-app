@@ -165,7 +165,7 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={handleCopy} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-white/10 hover:bg-white/20 text-sm font-bold">{copied && <Check className="w-4 h-4" />}複製到 LINE</button>
                   {athlete && onSaveTechMark && (
-                    <button type="button" disabled={saving} onClick={handleSave} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-track hover:bg-track-dark text-sm font-bold disabled:opacity-50">{saving ? '儲存中…' : `存給 ${athlete.name}`}</button>
+                    <button type="button" disabled={saving} onClick={handleSave} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-track hover:bg-track-dark text-sm font-bold text-white disabled:opacity-50">{saving ? '儲存中…' : `存給 ${athlete.name}`}</button>
                   )}
                 </div>
               </>

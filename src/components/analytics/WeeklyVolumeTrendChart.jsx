@@ -75,7 +75,7 @@ export default function WeeklyVolumeTrendChart({
                 step="100"
                 value={targetWeeklyAu}
                 onChange={(e) => onChangeTargetWeeklyAu?.(Number(e.target.value) || 1200)}
-                className="w-16 text-center font-mono font-bold text-ink bg-surface border border-line rounded-xs px-1 py-0.5 num-precision"
+                className="h-9 w-20 text-center font-mono font-bold text-ink bg-surface border border-line rounded-xs px-1 num-precision"
               />
               
             </label>

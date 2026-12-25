@@ -98,7 +98,7 @@ export default function AthleteLayout() {
           <button
             type="button"
             onClick={() => navigate('/coach/overview')}
-            className="inline-flex h-10 items-center gap-1 px-3 rounded-xs tint-btn text-ink font-bold"
+            className="inline-flex h-10 items-center gap-1 px-3 rounded-xs bg-black/20 text-white font-bold"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             {t('athlete.layout.backToCoach')}
