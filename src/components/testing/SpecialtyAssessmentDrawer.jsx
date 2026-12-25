@@ -32,15 +32,21 @@ function parseNumList(str) {
 /**
  * My Jump 240fps 跳部爆發力與專項生物力學評估工作站 (模組 A)
  */
-export default function SpecialtyAssessmentDrawer({
+export default function SpecialtyAssessmentDrawer({ initialAthleteId = '', ...props }) {
+  const [athleteId, setAthleteId] = useState(initialAthleteId || props.athletes?.[0]?.id || '');
+  // 換一位選手就整張重來，上一位的數字不會存到下一位
+  return <AssessmentForm key={athleteId} {...props} athleteId={athleteId} onPickAthlete={setAthleteId} />;
+}
+
+function AssessmentForm({
   open,
   athletes = [],
-  initialAthleteId = '',
+  athleteId,
+  onPickAthlete,
   onClose,
   onSaveAthletePatch,
   showToast,
 }) {
-  const [athleteId, setAthleteId] = useState(initialAthleteId || athletes[0]?.id || '');
   const [mode, setMode] = useState('fv');
   const [fps, setFps] = useState(240);
   const [surface, setSurface] = useState('hard');
@@ -51,48 +57,47 @@ export default function SpecialtyAssessmentDrawer({
     [athletes, athleteId]
   );
 
+  // 欄位一律從空白開始：以前先填好範例數字，沒測直接按儲存就會存進假成績
   // 1. SJ F-V 兩點測驗
-  const [fvLegM, setFvLegM] = useState('0.98');
-  const [fvStartM, setFvStartM] = useState('0.68');
-  const [fvH0Cm, setFvH0Cm] = useState('38');
-  const [fvExtKg, setFvExtKg] = useState('25');
-  const [fvH1Cm, setFvH1Cm] = useState('24');
+  const [fvLegM, setFvLegM] = useState('');
+  const [fvStartM, setFvStartM] = useState('');
+  const [fvH0Cm, setFvH0Cm] = useState('');
+  const [fvExtKg, setFvExtKg] = useState('');
+  const [fvH1Cm, setFvH1Cm] = useState('');
 
   // 2. DJ RSI / ODH
   const [djTrials, setDjTrials] = useState([
-    { boxHeightCm: 20, jumpCm: '36', gctMs: '185' },
-    { boxHeightCm: 30, jumpCm: '40', gctMs: '190' },
-    { boxHeightCm: 40, jumpCm: '39', gctMs: '210' },
-    { boxHeightCm: 50, jumpCm: '34', gctMs: '245' },
+    { boxHeightCm: 20, jumpCm: '', gctMs: '' },
+    { boxHeightCm: 30, jumpCm: '', gctMs: '' },
+    { boxHeightCm: 40, jumpCm: '', gctMs: '' },
+    { boxHeightCm: 50, jumpCm: '', gctMs: '' },
   ]);
 
   // 3. 10/5 RJT (格式：每行「跳高cm, 觸地ms」；第 0 跳自動捨棄)
-  const [rjtRaw, setRjtRaw] = useState(
-    '32, 220\n38, 175\n39, 178\n37, 180\n38, 172\n36, 185\n35, 190'
-  );
+  const [rjtRaw, setRjtRaw] = useState('');
   const [rjtBaseline, setRjtBaseline] = useState('');
 
   // 4. LSI 單腳 3 跳平均
-  const [lsiTolRaw, setLsiTolRaw] = useState('24.5, 25.0, 24.8');
-  const [lsiSwlRaw, setLsiSwlRaw] = useState('22.8, 23.2, 23.0');
+  const [lsiTolRaw, setLsiTolRaw] = useState('');
+  const [lsiSwlRaw, setLsiSwlRaw] = useState('');
 
   // 5. 專項轉換（跳遠 / 三級跳 / 跳高）
   const [convEvent, setConvEvent] = useState('tj'); // 'lj' | 'tj' | 'hj'
-  const [ljDistM, setLjDistM] = useState('5.85');
-  const [ljT10Sec, setLjT10Sec] = useState('1.16');
-  const [ljBoardLossCm, setLjBoardLossCm] = useState('5');
-  const [tjHopM, setTjHopM] = useState('4.40');
-  const [tjStepM, setTjStepM] = useState('3.65');
-  const [tjJumpM, setTjJumpM] = useState('4.25');
-  const [tjV10, setTjV10] = useState('8.4');
-  const [hjBarM, setHjBarM] = useState('1.75');
-  const [hjCmjCm, setHjCmjCm] = useState('44');
-  const [hjAppCm, setHjAppCm] = useState('52');
+  const [ljDistM, setLjDistM] = useState('');
+  const [ljT10Sec, setLjT10Sec] = useState('');
+  const [ljBoardLossCm, setLjBoardLossCm] = useState('');
+  const [tjHopM, setTjHopM] = useState('');
+  const [tjStepM, setTjStepM] = useState('');
+  const [tjJumpM, setTjJumpM] = useState('');
+  const [tjV10, setTjV10] = useState('');
+  const [hjBarM, setHjBarM] = useState('');
+  const [hjCmjCm, setHjCmjCm] = useState('');
+  const [hjAppCm, setHjAppCm] = useState('');
 
   const fvRes = useMemo(() => {
     if (!athlete) return null;
     return calcVerticalFV({
-      bodyWeightKg: athlete.weightKg || 58,
+      bodyWeightKg: athlete.weightKg,
       legLengthM: Number(fvLegM),
       startHeightM: Number(fvStartM),
       age: athlete.age || 15,
@@ -167,7 +172,7 @@ export default function SpecialtyAssessmentDrawer({
     () =>
       calcHighJumpEfficiency({
         barHeightM: Number(hjBarM),
-        bodyHeightM: (Number(athlete?.heightCm) || 170) / 100,
+        bodyHeightM: Number(athlete?.heightCm) > 0 ? Number(athlete.heightCm) / 100 : null,
         cmjM: Number(hjCmjCm) / 100,
         approachJumpM: Number(hjAppCm) / 100,
       }),
@@ -314,12 +319,12 @@ export default function SpecialtyAssessmentDrawer({
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs">
           {/* 對象與器材精度閘門 */}
-          <div className="field-sheet p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
+          <div className="field-sheet p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2">
               <label className="block font-bold text-ink mb-1">檢測選手</label>
               <select
                 value={athlete.id}
-                onChange={(e) => setAthleteId(e.target.value)}
+                onChange={(e) => onPickAthlete(e.target.value)}
                 className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface font-bold text-ink"
               >
                 {athletes.map((a) => (
@@ -381,26 +386,26 @@ export default function SpecialtyAssessmentDrawer({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <label className="space-y-1">
                   <span className="text-muted font-medium">腿長 L (m)</span>
-                  <NumberInput step="0.01" value={fvLegM} onChange={(e) => setFvLegM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                  <NumberInput step="0.01" value={fvLegM} placeholder="例 0.98" onChange={(e) => setFvLegM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                 </label>
                 <label className="space-y-1">
                   <span className="text-muted font-medium">蹲姿起始高 h_s (m)</span>
-                  <NumberInput step="0.01" value={fvStartM} onChange={(e) => setFvStartM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                  <NumberInput step="0.01" value={fvStartM} placeholder="例 0.68" onChange={(e) => setFvStartM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                 </label>
                 <label className="space-y-1">
                   <span className="text-muted font-medium">空手 SJ 跳高 (cm)</span>
-                  <NumberInput step="0.5" value={fvH0Cm} onChange={(e) => setFvH0Cm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                  <NumberInput step="0.5" value={fvH0Cm} placeholder="例 38" onChange={(e) => setFvH0Cm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                 </label>
                 <label className="space-y-1">
                   <span className="text-muted font-medium">第二點負重 (kg)</span>
-                  <NumberInput step="2.5" value={fvExtKg} onChange={(e) => setFvExtKg(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                  <NumberInput step="2.5" value={fvExtKg} placeholder="例 25" onChange={(e) => setFvExtKg(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                 </label>
                 <label className="space-y-1">
                   <span className="text-muted font-medium">負重 SJ 跳高 (cm)</span>
-                  <NumberInput step="0.5" value={fvH1Cm} onChange={(e) => setFvH1Cm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                  <NumberInput step="0.5" value={fvH1Cm} placeholder="例 24" onChange={(e) => setFvH1Cm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                 </label>
               </div>
-              {fvRes && (
+              {fvRes && [fvLegM, fvStartM, fvH0Cm, fvExtKg, fvH1Cm].every(Boolean) && (
                 <div className={`p-3 rounded-xs border ${fvRes.valid ? 'bg-turf-tint border-turf/30' : 'bg-track-tint border-track/40'}`}>
                   {fvRes.valid ? (
                     <div className="space-y-1">
@@ -450,12 +455,12 @@ export default function SpecialtyAssessmentDrawer({
                   </div>
                 ))}
               </div>
-              <div className={`p-3 rounded-xs border ${djRes.eccentricOverloadAlert ? 'bg-sand-tint border-sand/40' : 'bg-turf-tint border-turf/30'}`}>
+              {djTrials.some((t) => t.jumpCm && t.gctMs) && <div className={`p-3 rounded-xs border ${djRes.eccentricOverloadAlert ? 'bg-sand-tint border-sand/40' : 'bg-turf-tint border-turf/30'}`}>
                 <div className="font-mono font-bold text-ink">
                   最佳下落高度 ODH：{djRes.odhCm ? `${djRes.odhCm} cm` : '--'} ｜ 最佳 RSI：{djRes.bestRsi ?? '--'}
                 </div>
                 {djRes.warning && <div className="text-track font-bold mt-1">{djRes.warning}</div>}
-              </div>
+              </div>}
             </div>
           )}
 
@@ -467,7 +472,7 @@ export default function SpecialtyAssessmentDrawer({
                 rows={6}
                 value={rjtRaw}
                 onChange={(e) => setRjtRaw(e.target.value)}
-                placeholder="每行輸入：跳高cm, 觸地ms"
+                placeholder={"一行一跳：跳高 cm, 觸地 ms\n例\n32, 220\n38, 175"}
                 className="w-full p-2.5 rounded-xs border border-line font-mono text-xs"
               />
               <label className="block max-w-xs space-y-1">
@@ -480,7 +485,7 @@ export default function SpecialtyAssessmentDrawer({
                   className="w-full h-9 px-2.5 rounded-xs border border-line font-mono"
                 />
               </label>
-              <div className={`p-3 rounded-xs border ${rjtRes.valid ? 'bg-turf-tint border-turf/30' : 'bg-track-tint border-track/40'}`}>
+              {rjtRaw.trim() && <div className={`p-3 rounded-xs border ${rjtRes.valid ? 'bg-turf-tint border-turf/30' : 'bg-track-tint border-track/40'}`}>
                 {rjtRes.valid ? (
                   <div className="font-mono font-bold text-ink">
                     10/5 RJT RSI = {rjtRes.rjtRsi}（有效 {rjtRes.validCount} 跳）
@@ -494,7 +499,7 @@ export default function SpecialtyAssessmentDrawer({
                 ) : (
                   <div className="font-bold text-track">{rjtRes.warning}</div>
                 )}
-              </div>
+              </div>}
             </div>
           )}
 
@@ -505,14 +510,14 @@ export default function SpecialtyAssessmentDrawer({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="space-y-1">
                   <span className="text-muted font-medium">起跳腳 (TOL) 3 跳高度 (cm)</span>
-                  <input value={lsiTolRaw} onChange={(e) => setLsiTolRaw(e.target.value)} className="w-full h-9 px-2.5 rounded-xs border border-line font-mono" />
+                  <input value={lsiTolRaw} placeholder="例 24.5, 25.0, 24.8" onChange={(e) => setLsiTolRaw(e.target.value)} className="w-full h-9 px-2.5 rounded-xs border border-line font-mono" />
                 </label>
                 <label className="space-y-1">
                   <span className="text-muted font-medium">擺動腳 (SWL) 3 跳高度 (cm)</span>
-                  <input value={lsiSwlRaw} onChange={(e) => setLsiSwlRaw(e.target.value)} className="w-full h-9 px-2.5 rounded-xs border border-line font-mono" />
+                  <input value={lsiSwlRaw} placeholder="例 22.8, 23.2, 23.0" onChange={(e) => setLsiSwlRaw(e.target.value)} className="w-full h-9 px-2.5 rounded-xs border border-line font-mono" />
                 </label>
               </div>
-              <div className={`p-3 rounded-xs border ${lsiRes.status === 'red' ? 'bg-track-tint border-track/40' : lsiRes.status === 'amber' ? 'bg-sand-tint border-sand/40' : 'bg-turf-tint border-turf/30'}`}>
+              {lsiTolRaw && lsiSwlRaw && <div className={`p-3 rounded-xs border ${lsiRes.status === 'red' ? 'bg-track-tint border-track/40' : lsiRes.status === 'amber' ? 'bg-sand-tint border-sand/40' : 'bg-turf-tint border-turf/30'}`}>
                 {lsiRes.valid ? (
                   <div className="space-y-1">
                     <div className="font-mono font-bold text-ink">
@@ -523,7 +528,7 @@ export default function SpecialtyAssessmentDrawer({
                 ) : (
                   <div className="font-bold text-track">{lsiRes.warning}</div>
                 )}
-              </div>
+              </div>}
             </div>
           )}
 
@@ -554,19 +559,19 @@ export default function SpecialtyAssessmentDrawer({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <label className="space-y-1">
                       <span className="text-muted">第一跳 Hop (m)</span>
-                      <NumberInput step="0.05" value={tjHopM} onChange={(e) => setTjHopM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="0.05" value={tjHopM} placeholder="例 4.40" onChange={(e) => setTjHopM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                     <label className="space-y-1">
                       <span className="text-muted">第二跳 Step (m)</span>
-                      <NumberInput step="0.05" value={tjStepM} onChange={(e) => setTjStepM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="0.05" value={tjStepM} placeholder="例 3.65" onChange={(e) => setTjStepM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                     <label className="space-y-1">
                       <span className="text-muted">第三跳 Jump (m)</span>
-                      <NumberInput step="0.05" value={tjJumpM} onChange={(e) => setTjJumpM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="0.05" value={tjJumpM} placeholder="例 4.25" onChange={(e) => setTjJumpM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                     <label className="space-y-1">
                       <span className="text-muted">助跑 V10 (m/s)</span>
-                      <NumberInput step="0.1" value={tjV10} onChange={(e) => setTjV10(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="0.1" value={tjV10} placeholder="例 8.4" onChange={(e) => setTjV10(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                   </div>
                   {tjRes.valid && (
@@ -586,18 +591,18 @@ export default function SpecialtyAssessmentDrawer({
                   <div className="grid grid-cols-3 gap-2">
                     <label className="space-y-1">
                       <span className="text-muted">跳遠成績 (m)</span>
-                      <NumberInput step="0.05" value={ljDistM} onChange={(e) => setLjDistM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="0.05" value={ljDistM} placeholder="例 5.85" onChange={(e) => setLjDistM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                     <label className="space-y-1">
                       <span className="text-muted">最後 10m 秒數 (s)</span>
-                      <NumberInput step="0.01" value={ljT10Sec} onChange={(e) => setLjT10Sec(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="0.01" value={ljT10Sec} placeholder="例 1.16" onChange={(e) => setLjT10Sec(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                     <label className="space-y-1">
                       <span className="text-muted">踏板損失 (cm)</span>
-                      <NumberInput step="1" value={ljBoardLossCm} onChange={(e) => setLjBoardLossCm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="1" value={ljBoardLossCm} placeholder="例 5" onChange={(e) => setLjBoardLossCm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                   </div>
-                  <div className={`p-3 rounded-xs border ${ljRes.valid && !ljRes.techRedFlag ? 'bg-turf-tint border-turf/30' : 'bg-track-tint border-track/40'}`}>
+                  {ljDistM && ljT10Sec && <div className={`p-3 rounded-xs border ${ljRes.valid && !ljRes.techRedFlag ? 'bg-turf-tint border-turf/30' : 'bg-track-tint border-track/40'}`}>
                     {ljRes.valid ? (
                       <div className="space-y-1">
                         <div className="font-mono font-bold text-ink">
@@ -610,7 +615,7 @@ export default function SpecialtyAssessmentDrawer({
                     ) : (
                       <div className="font-bold text-track">{ljRes.warning}</div>
                     )}
-                  </div>
+                  </div>}
                 </>
               )}
 
@@ -619,15 +624,15 @@ export default function SpecialtyAssessmentDrawer({
                   <div className="grid grid-cols-3 gap-2">
                     <label className="space-y-1">
                       <span className="text-muted">過桿高度 (m)</span>
-                      <NumberInput step="0.02" value={hjBarM} onChange={(e) => setHjBarM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="0.02" value={hjBarM} placeholder="例 1.75" onChange={(e) => setHjBarM(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                     <label className="space-y-1">
                       <span className="text-muted">原地 CMJ (cm)</span>
-                      <NumberInput step="0.5" value={hjCmjCm} onChange={(e) => setHjCmjCm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="0.5" value={hjCmjCm} placeholder="例 44" onChange={(e) => setHjCmjCm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                     <label className="space-y-1">
                       <span className="text-muted">助跑起跳高度 (cm)</span>
-                      <NumberInput step="0.5" value={hjAppCm} onChange={(e) => setHjAppCm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
+                      <NumberInput step="0.5" value={hjAppCm} placeholder="例 52" onChange={(e) => setHjAppCm(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono" />
                     </label>
                   </div>
                   {hjRes.valid && (

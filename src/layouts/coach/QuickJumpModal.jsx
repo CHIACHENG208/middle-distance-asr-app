@@ -85,14 +85,14 @@ export default function QuickJumpModal({ open, onClose }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="輸入選手姓名、座號、組別或頁面名稱…"
-            className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
+            placeholder="找名字、座號、頁面"
+            className="h-11 w-full bg-transparent text-base text-ink outline-none placeholder:text-muted"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="關閉搜尋"
-            className="rounded p-1 text-muted hover:bg-subtle hover:text-ink"
+            className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded text-muted hover:bg-subtle hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>

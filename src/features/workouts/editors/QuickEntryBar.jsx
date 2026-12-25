@@ -54,7 +54,7 @@ export default function QuickEntryBar({ athletes = [], onApply }) {
             e.preventDefault();
             apply();
           }}
-          placeholder="打一行就好，例：5x600 3000配速"
+          placeholder="例：5x600 3000配速"
           className="h-12 min-w-0 flex-1 rounded-xs border border-line bg-paper px-3 text-base font-bold text-ink outline-none focus:border-track placeholder:font-normal"
         />
         <button type="button" disabled={!ready} onClick={apply} className="h-12 shrink-0 rounded-xs bg-ink px-5 text-sm font-bold text-white disabled:opacity-40">加入</button>

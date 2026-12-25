@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import useGlassLens from '../../../components/common/useGlassLens';
 import { lastSectionPage, useCoachSections } from './useCoachSections';
+
+// 這幾頁自己有底部工具列，主要分頁收起來，讓出畫面；左上角選單一樣去得了每一頁
+const HIDDEN_ON = ['/coach/weekly'];
 
 // 手機底部 5 個分頁鈕：液態玻璃膠囊浮在內容上。
 // 動畫：換分頁時鏡片像水滴滑過去；按下時按鈕會縮一下再彈回；往下捲時整條縮小讓出畫面，往上捲再展開。
 export default function BottomTabBar() {
+  const { pathname } = useLocation();
+  return HIDDEN_ON.includes(pathname.replace(/\/$/, '')) ? null : <TabBar />;
+}
+
+function TabBar() {
   const { sections, active, teamAlertCount } = useCoachSections();
   const activeIndex = sections.findIndex((s) => s.id === active?.id);
   const { containerRef, lens } = useGlassLens(activeIndex);
@@ -17,7 +25,7 @@ export default function BottomTabBar() {
       data-guide="nav"
       data-guide-bar="bottom"
       aria-label="教練主要分頁"
-      className={`liquid-glass glass-bar no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] z-40 grid grid-cols-5 gap-0.5 rounded-full p-1 lg:hidden${
+      className={`liquid-glass glass-bar no-print fixed inset-x-3 bottom-bar z-40 grid grid-cols-5 gap-0.5 rounded-full p-1 lg:hidden${
         minimized ? ' is-minimized' : ''
       }`}
     >

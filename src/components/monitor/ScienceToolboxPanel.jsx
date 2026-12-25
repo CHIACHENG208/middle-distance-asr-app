@@ -221,19 +221,14 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
           </div>
           <div className="text-xs text-white/90 space-y-0.5 font-mono">
             <div>
-              800m VDOT：<strong>{vdot.vdot800?.vdot}</strong>｜1500m VDOT：
-              <strong>{vdot.vdot1500?.vdot}</strong>（差{' '}
-              <span
-                className={
-                  Math.abs(vdot.gapBetween800And1500) >= 5
-                    ? 'text-track font-bold'
-                    : 'text-split font-bold'
-                }
-              >
-                {vdot.gapBetween800And1500 >= 0 ? '+' : ''}
-                {vdot.gapBetween800And1500}
-              </span>
-              ）
+              800m VDOT：<strong>{vdot.vdot800?.vdot ?? '沒有成績'}</strong>｜1500m VDOT：<strong>{vdot.vdot1500?.vdot ?? '沒有成績'}</strong>
+              {vdot.vdot800 && vdot.vdot1500 && (
+                <>（差{' '}
+                  <span className={Math.abs(vdot.gapBetween800And1500) >= 5 ? 'text-track font-bold' : 'text-split font-bold'}>
+                    {vdot.gapBetween800And1500 >= 0 ? '+' : ''}{vdot.gapBetween800And1500}
+                  </span>）
+                </>
+              )}
             </div>
             <div className="text-white/70">
               有氧速度：{fmtPaceKm(masMetrics.mas)}｜節奏跑：
@@ -256,7 +251,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
                 >
                   <div className="text-[0.6875rem] font-bold text-muted">{z.label}</div>
                   <div className="font-mono text-sm font-extrabold text-ink mt-1">{z.paceText}</div>
-                  <div className="font-mono text-[0.6875rem] text-muted mt-0.5">400m: {z.split400}</div>
+                  <div className="font-mono text-[0.6875rem] text-muted mt-0.5">每 200m {z.split200}</div>
                 </div>
               );
             })}

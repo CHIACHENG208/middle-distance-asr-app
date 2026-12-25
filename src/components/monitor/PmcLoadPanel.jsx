@@ -39,7 +39,7 @@ function TrackDetail({ analytics }) {
         <div className="wk-seg flex rounded-full p-1">{TRACKS.map((x) => <button key={x.id} type="button" aria-pressed={id === x.id} onClick={() => setId(x.id)} className={seg(id === x.id)}>{x.label}</button>)}</div>
       </div>
       {empty ? <p className="p-4 text-sm text-muted">{id === 'pvl' ? '還沒有跳躍紀錄' : id === 'sel' ? '還沒有全速跑紀錄' : '還沒有負荷紀錄'}</p> : (
-        <div className="grid grid-cols-2 divide-x divide-line sm:grid-cols-3">
+        <div className="cell-grid grid grid-cols-2 sm:grid-cols-3">
           <Stat label="最近 7 天平均" value={Math.round(t.acute)} sub={`最近 28 天平均 ${Math.round(t.chronic)}`} />
           <Stat label="比上週" value={`${signed(ramp)}%`} sub={rampText} tone={rampTone} />
           {id === 'srpe' && <Stat label="每天差多少" value={t.monotony ?? '—'} sub={t.monotonyAlert ? '每天都差不多重，要有輕有重' : '2 以上代表每天都一樣重'} tone={t.monotonyAlert ? 'red' : ''} />}
@@ -93,7 +93,7 @@ export default function PmcLoadPanel({ analytics, loadMode = 'auto', onChangeLoa
     <div className="space-y-4">
       {!hasLogs ? <p className="field-sheet p-6 text-center text-sm text-muted">還沒有訓練紀錄。選手練後回報或同步手錶之後，這裡會出現負荷走勢。</p> : (
         <section className="field-sheet overflow-hidden">
-          <div data-guide="load" className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
+          <div data-guide="load" className="cell-grid grid grid-cols-2 sm:grid-cols-4">
             <Stat label="這 7 天" value={Math.round(pmc.weekLoad ?? 0)} sub={`前 7 天 ${Math.round(pmc.prevWeekLoad ?? 0)}`} />
             <Stat label="和平常比" value={formatLoadRatio(pmc)} sub={pmc.acwrLabel} tone={unread || (pmc.acwr >= 0.8 && pmc.acwr <= 1.3) ? '' : pmc.acwrStatus} />
             <Stat label="體能（6 週累積）" value={pmc.ctl} sub={`這週 ${signed(pmc.weeklyCtlDelta)}`} />

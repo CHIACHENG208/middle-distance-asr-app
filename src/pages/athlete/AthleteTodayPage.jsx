@@ -125,8 +125,8 @@ export default function AthleteTodayPage() {
   const todays = todayPlan?.sessions || [];
   const checkedIn = hasCheckedInToday(currentAthlete || {}, todayIso);
   const readyToReport = todays.length > 0 && todays.every((s) => isDone(todayKey, s.id)) && !checkedIn;
-  // 練完或回報完，又沒有要改課表，就不用再說一次「照課表練」
-  const showTone = !pacingTone.isReportPrompt && !awayToday && !((checkedIn || readyToReport) && ['turf', 'ink'].includes(pacingTone.tone));
+  // 練完或回報完、或今天根本沒排課，又沒有要改課表，就不用說「照課表練」
+  const showTone = !pacingTone.isReportPrompt && !awayToday && !((checkedIn || readyToReport) && ['turf', 'ink'].includes(pacingTone.tone)) && !(todays.length === 0 && pacingTone.tone === 'turf');
 
   const spec = currentAthlete?.specialtyMetrics || {};
   const hasTechMarks = Boolean(spec.techMarks?.hurdle || spec.techMarks?.highJump || spec.techMarks?.longJump);

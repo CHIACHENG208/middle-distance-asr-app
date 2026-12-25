@@ -8,7 +8,7 @@ import {
 } from './loadEngine';
 import { calcDailyTrack, computeThreeTrackEwma } from './core/ewmaLoad';
 import { unifyLoadRatio } from './core/loadUnification';
-import { decideDailyAction, hasRecentReport } from './core/dailyAction';
+import { decideDailyAction, hasRecentReport, noReportText } from './core/dailyAction';
 import { mergeTrainingSessions, summarizeRpeCoverage } from './core/sessionMerge';
 import { orchestrateReadiness } from './core/readinessOrchestrator';
 import { toNumberOrNull } from '../utils/nullableNumber';
@@ -41,13 +41,14 @@ export function normalizeAthleteTelemetry(athlete) {
     personalBests: Array.isArray(athlete.personalBests) ? athlete.personalBests : [],
     sex: athlete.sex || 'male',
     age: Number(athlete.age) > 0 ? Number(athlete.age) : defaultAge,
-    heightCm: Number(athlete.heightCm) > 0 ? Number(athlete.heightCm) : 168,
-    // A3：身高是否為實測；成熟度（PHV）判斷只用實測身高，168 只供生物力學估算
+    // 沒量過就是 null：體重百分比的負重、跳高助跑標記、成熟度都不能用猜的身高體重
+    heightCm: Number(athlete.heightCm) > 0 ? Number(athlete.heightCm) : null,
     heightMeasured: Number(athlete.heightCm) > 0,
-    weightKg: Number(athlete.weightKg) > 0 ? Number(athlete.weightKg) : isEndurance ? 54 : 58,
+    weightKg: Number(athlete.weightKg) > 0 ? Number(athlete.weightKg) : null,
     rhrBaseline: Number(athlete.rhrBaseline) > 0 ? Number(athlete.rhrBaseline) : defaultRhr,
     // A3：標示安靜心率是否為實測；未實測時 rhrBaseline 只是 TRIMP／心率區間的估計值，不用於晨間判讀
-    rhrBaselineMeasured: Number(athlete.rhrBaseline) > 0,
+    // 同一份資料會被整理不只一次：第一次補上的估計值，第二次不能被當成量過的
+    rhrBaselineMeasured: Number(athlete.rhrBaseline) > 0 && !(athlete.rhrBaselineMeasured === false && [52, 54].includes(Number(athlete.rhrBaseline))),
     hrMaxMeasured: Number(athlete.hrMaxMeasured) > 0 ? Number(athlete.hrMaxMeasured) : null,
     cpWatts: Number(athlete.cpWatts) > 0 ? Number(athlete.cpWatts) : 0,
     sleep: {
@@ -673,6 +674,7 @@ export function calcVdotZones(vdot) {
       slowKm: fmtPaceKm(vLo),
       paceText: `${fmtPaceKm(vHi).replace('/km', '')}–${fmtPaceKm(vLo)}`,
       split400: `${fmtTime(400 / vHi)}–${fmtTime(400 / vLo)}`,
+      split200: `${fmtTime(200 / vHi)}–${fmtTime(200 / vLo)}`,
     };
   };
 
@@ -1154,7 +1156,7 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
   const hasEvidence =
     hasRecentReport(athlete.trainingLog, endDate) || Boolean(hrv.hrvStatus && hrv.hrvStatus !== 'pending');
   if (!hasEvidence && !baseReadinessEval.isAlert) {
-    baseReadinessEval.verdictLabel = '近 3 天沒有回報，無法判斷狀態';
+    baseReadinessEval.verdictLabel = noReportText(athlete, endDate);
     baseReadinessEval.verdictStatus = 'normal';
   }
   baseReadinessEval.hasEvidence = hasEvidence;

@@ -10,7 +10,7 @@ import {
   evaluateReturnToLoadBuffer,
   leaveDayKeysInWeek,
 } from '../../../features/calendar/leaveModel';
-import { isReportedLog } from '../../../features/checkin/reportedLog';
+import { hasPostReport, reportStatusOf } from '../../../features/checkin/reportedLog';
 import { dayTitle } from '../../../features/workouts/dayTitles';
 import { addDaysToDateKey, getTaipeiDayKey } from '../../../utils/taipeiDate';
 
@@ -48,10 +48,8 @@ export function attentionReason(snap, painEntries = []) {
   return coachAttentionReasons(painEntries)[0] || null;
 }
 
-/** 今天有沒有送出回報（手錶自動同步的不算，補上感覺的才算） */
-export function hasCheckedInToday(athlete, today) {
-  return (athlete.trainingLog || []).some((log) => log.date === today && isReportedLog(log));
-}
+/** 今天有沒有送出練後回報（手錶自動同步的不算，補上感覺的才算） */
+export const hasCheckedInToday = hasPostReport;
 
 export function summarizeRoster(rawSnapshots, today, painByAthlete = new Map(), leaveLogs = []) {
   const snapshots = withPain(rawSnapshots, painByAthlete);
@@ -69,7 +67,7 @@ export function summarizeRoster(rawSnapshots, today, painByAthlete = new Map(), 
     avgReadiness: scored.length ? Math.round(sumReadiness / scored.length) : null,
     scoredCount: scored.length,
     boundGarmin: snapshots.filter((s) => Boolean(s.athlete.hasGarminKey || s.athlete.intervalsApiKey)).length,
-    checkedInCount: snapshots.filter((s) => hasCheckedInToday(s.athlete, today)).length,
+    checkedInCount: snapshots.filter((s) => reportStatusOf(s.athlete, today) !== 'missing').length,
   };
 }
 
@@ -130,8 +128,7 @@ export function buildRosterRows(snapshots, options) {
         returnBuffer,
         attention: baseAttention || Boolean(returnBuffer),
         reason: baseReason || returnBuffer?.headline || null,
-        preChecked: athlete.todayCheck?.date === today && athlete.todayCheck.timing === 'pre',
-        checkedIn: hasCheckedInToday(athlete, today),
+        reportStatus: reportStatusOf(athlete, today),
         recentDays: buildRecentDays(athlete, today, leaveLogs),
         compliance: computeWeeklyCompliance(sheet, athlete.trainingLog, athlete, workouts, weekStart, { leaveDayKeys }),
         qualGap: evaluateQualifyingGap({
@@ -152,7 +149,7 @@ export function filterRows(rows, { groupFilter = 'all', gradeFilter = 'all', ale
       (groupFilter === 'all' || (r.athlete.groupId || 'distance') === groupFilter) &&
       (gradeFilter === 'all' || (r.athlete.grade || '') === gradeFilter) &&
       (!alertOnly || r.attention) &&
-      (!missingOnly || (!r.checkedIn && !r.leaveInfo))
+      (!missingOnly || (r.reportStatus === 'missing' && !r.leaveInfo))
   );
 }
 

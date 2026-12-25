@@ -268,9 +268,8 @@ export default function WeeklyPlannerPage({
         </div>
       </div>
 
-      <div aria-hidden="true" className="h-20 lg:hidden" />
-      {/* 手機：浮在底部分頁列正上方的玻璃膠囊（以前跟分頁列疊在同一位置，會被蓋住） */}
-      <nav data-guide-bar="bottom" aria-label="排課工具列" className="liquid-glass no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+4.9rem)] z-40 rounded-full p-1 lg:hidden">
+      {/* 手機：這一頁不放教練主要分頁，底部只留排課工具列（BottomTabBar 的 HIDDEN_ON）。要去別頁按左上角選單 */}
+      <nav data-guide-bar="bottom" aria-label="排課工具列" className="liquid-glass no-print fixed inset-x-3 bottom-bar z-40 rounded-full p-1 lg:hidden">
         <div className="grid grid-cols-[1fr_1fr_1fr_1fr_5.5rem] gap-0.5">
           {[['athletes', '選手'], ['period', '週期'], ['suggest', '建議'], ['people', '配速']].map(([id, label]) => {
             const on = id === 'people' ? view === 'people' : false;
@@ -281,7 +280,7 @@ export default function WeeklyPlannerPage({
               </button>
             );
           })}
-          <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full bg-track text-sm font-bold text-white disabled:bg-subtle disabled:text-muted">{!isNew && !dirty ? '已發布' : '發布'}</button>
+          <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-sm font-bold ${publishOff ? 'bg-subtle text-muted' : 'bg-track text-white'}`}>{!isNew && !dirty ? '已發布' : '發布'}</button>
         </div>
       </nav>
       {sheet && (

@@ -582,10 +582,9 @@ export function validateBackupPayload(data) {
     if (
       !a.id ||
       !a.name ||
+      // 沒測過的測驗值是空的，備份一樣要能還原
       !a.masMethod ||
-      !(Number(a.masValue) > 0) ||
-      !a.mssMethod ||
-      !(Number(a.mssValue) > 0)
+      !a.mssMethod
     ) {
       return { ok: false, error: `選手資料欄位不完整：${a.name || '未命名選手'}` };
     }

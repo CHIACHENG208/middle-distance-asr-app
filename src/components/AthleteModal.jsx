@@ -35,6 +35,13 @@ function initPbRows(personalBests) {
   });
 }
 
+// 空白＝沒測過，存成空的；看不懂的格式擋下來，不要默默換回舊數字
+const readField = (raw, parse) => {
+  if (!String(raw ?? '').trim()) return { value: null, ok: true };
+  const value = parse(raw);
+  return { value, ok: Number.isFinite(value) && value > 0 };
+};
+
 export default function AthleteModal({
   athlete,
   trainingGroups = DEFAULT_TRAINING_GROUPS,
@@ -57,7 +64,7 @@ export default function AthleteModal({
   const [age, setAge] = useState(base?.age || 14);
   const [heightCm, setHeightCm] = useState(base?.heightCm || '');
   const [weightKg, setWeightKg] = useState(base?.weightKg || '');
-  const [rhrBaseline, setRhrBaseline] = useState(base?.rhrBaseline || '');
+  const [rhrBaseline, setRhrBaseline] = useState((base?.rhrBaselineMeasured && base.rhrBaseline) || '');
   const [hrMaxMeasured, setHrMaxMeasured] = useState(base?.hrMaxMeasured || '');
   const [hrvMean60, setHrvMean60] = useState(base?.hrv?.mean60 || '');
   const [hrvSd60, setHrvSd60] = useState(base?.hrv?.sd60 || '');
@@ -92,35 +99,37 @@ export default function AthleteModal({
   };
 
   const [masMethod, setMasMethod] = useState(base?.masMethod || '3000m');
-  const [masRaw, setMasRaw] = useState(() => {
-    if (!base) return '11:30.0';
-    return base.masMethod === '6min' ? String(base.masValue) : formatSecForInput(base.masValue, 2);
-  });
+  // 沒測過就留空，不先填數字，免得按儲存就變成測驗成績
+  const savedMas = !(base?.masValue > 0) ? '' : base.masMethod === '6min' ? String(base.masValue) : formatSecForInput(base.masValue, 2);
+  const savedMss = base?.mssValue > 0 ? String(base.mssValue) : '';
+  const [masRaw, setMasRaw] = useState(savedMas);
   const [mssMethod, setMssMethod] = useState(base?.mssMethod || '30m_fly');
-  const [mssRaw, setMssRaw] = useState(() => (base ? String(base.mssValue) : '3.80'));
+  const [mssRaw, setMssRaw] = useState(savedMss);
   const [mssStatus, setMssStatus] = useState(base?.mssStatus || 'estimated');
   const [mssTimingSource, setMssTimingSource] = useState(
     base?.mssTimingSource || (base?.handTimedAdjust ? 'HAND_RAW' : 'FAT')
   );
-  const [target800Raw, setTarget800Raw] = useState(base ? formatSecForInput(base.target800Sec, 1) : '1:55.0');
-  const [target1500Raw, setTarget1500Raw] = useState(base ? formatSecForInput(base.target1500Sec, 1) : '4:00.0');
+  const [target800Raw, setTarget800Raw] = useState(formatSecForInput(base?.target800Sec, 1));
+  const [target1500Raw, setTarget1500Raw] = useState(formatSecForInput(base?.target1500Sec, 1));
   const [pbRows, setPbRows] = useState(() => initPbRows(base?.personalBests));
   const [intervalsAthleteId, setIntervalsAthleteId] = useState(base?.intervalsAthleteId || '');
   const [intervalsApiKey, setIntervalsApiKey] = useState(base?.intervalsApiKey || '');
   const [notes, setNotes] = useState(base?.notes || '');
   const [saving, setSaving] = useState(false);
 
-  const parsedMasValue = masMethod === '6min' ? Number(masRaw) : parseTimeToSec(masRaw);
-  const parsedMssValue = parseTimeToSec(mssRaw);
-  const parsed800 = parseTimeToSec(target800Raw);
-  const parsed1500 = parseTimeToSec(target1500Raw);
-
-  const safeMasValue =
-    Number.isFinite(parsedMasValue) && parsedMasValue > 0 ? parsedMasValue : base?.masValue ?? null;
-  const safeMssValue =
-    Number.isFinite(parsedMssValue) && parsedMssValue > 0 ? parsedMssValue : base?.mssValue ?? null;
-  const safe800 = Number.isFinite(parsed800) && parsed800 > 0 ? parsed800 : base?.target800Sec ?? null;
-  const safe1500 = Number.isFinite(parsed1500) && parsed1500 > 0 ? parsed1500 : base?.target1500Sec ?? null;
+  const mas = readField(masRaw, masMethod === '6min' ? Number : parseTimeToSec);
+  const mss = readField(mssRaw, parseTimeToSec);
+  const t800 = readField(target800Raw, parseTimeToSec);
+  const t1500 = readField(target1500Raw, parseTimeToSec);
+  const unreadable = [
+    !mas.ok && '有氧測驗',
+    !mss.ok && '速度測驗',
+    requiresDistanceTargets && !t800.ok && '800m 目標',
+    requiresDistanceTargets && !t1500.ok && '1500m 目標',
+  ].filter(Boolean);
+  // 不是中長跑的看不到目標欄位，原本存的留著
+  const target800Sec = requiresDistanceTargets ? t800.value : base?.target800Sec ?? null;
+  const target1500Sec = requiresDistanceTargets ? t1500.value : base?.target1500Sec ?? null;
 
   const preview = useMemo(() => {
     try {
@@ -129,12 +138,12 @@ export default function AthleteModal({
         mainEvent,
         profileOverride,
         masMethod,
-        masValue: requiresDistanceTargets ? parsedMasValue : safeMasValue,
+        masValue: mas.value,
         mssMethod,
-        mssValue: requiresDistanceTargets ? parsedMssValue : safeMssValue,
+        mssValue: mss.value,
         mssTimingSource,
-        target800Sec: requiresDistanceTargets ? parsed800 : safe800,
-        target1500Sec: requiresDistanceTargets ? parsed1500 : safe1500,
+        target800Sec,
+        target1500Sec,
       };
       return { ok: true, metrics: computeAthleteMetrics(candidate), error: null };
     } catch (err) {
@@ -145,41 +154,27 @@ export default function AthleteModal({
     mainEvent,
     profileOverride,
     masMethod,
-    requiresDistanceTargets,
-    parsedMasValue,
-    safeMasValue,
+    mas.value,
     mssMethod,
-    parsedMssValue,
-    safeMssValue,
+    mss.value,
     mssTimingSource,
-    parsed800,
-    safe800,
-    parsed1500,
-    safe1500,
+    target800Sec,
+    target1500Sec,
   ]);
 
   const handleMasMethodChange = (next) => {
     setMasMethod(next);
-    if (next === '6min') setMasRaw('1900');
-    if (next === '2000m') setMasRaw('6:00.0');
-    if (next === '3000m') setMasRaw('9:00.0');
+    setMasRaw(next === base?.masMethod ? savedMas : ''); // 換測驗方式要重填，不帶別種測驗的數字
   };
 
   const handleMssMethodChange = (next) => {
     setMssMethod(next);
-    if (next === '30m_fly') setMssRaw('3.35');
-    if (next === '200m') setMssRaw('24.0');
-    if (next === '400m') setMssRaw('52.0');
+    setMssRaw(next === base?.mssMethod ? savedMss : '');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (saving || !name.trim() || !preview.ok) return;
-    if (requiresDistanceTargets) {
-      if (!Number.isFinite(parsed800) || parsed800 <= 0 || !Number.isFinite(parsed1500) || parsed1500 <= 0) {
-        return;
-      }
-    }
+    if (saving || !name.trim() || !preview.ok || unreadable.length) return;
 
     const cleanedPbs = pbRows
       .map((r) => {
@@ -208,6 +203,7 @@ export default function AthleteModal({
       age: Number(age) || 14,
       // A3：沒填就存 null（未量測），不再存假值
       heightCm: Number(heightCm) > 0 ? Number(heightCm) : null,
+      rhrBaselineMeasured: undefined, // 這裡填的就是量過的，不沿用舊標記
       weightKg: Number(weightKg) > 0 ? Number(weightKg) : null,
       rhrBaseline: Number(rhrBaseline) > 0 ? Number(rhrBaseline) : null,
       hrMaxMeasured: Number(hrMaxMeasured) > 100 ? Number(hrMaxMeasured) : null,
@@ -215,14 +211,14 @@ export default function AthleteModal({
       mainEvent,
       profileOverride,
       masMethod,
-      masValue: requiresDistanceTargets ? parsedMasValue : safeMasValue,
+      masValue: mas.value,
       mssMethod,
-      mssValue: requiresDistanceTargets ? parsedMssValue : safeMssValue,
-      mssStatus,
+      mssValue: mss.value,
+      mssStatus: mss.value ? mssStatus : 'estimated',
       mssTimingSource: mssMethod === '30m_fly' ? mssTimingSource : 'FAT',
       handTimedAdjust: false,
-      target800Sec: requiresDistanceTargets ? parsed800 : safe800,
-      target1500Sec: requiresDistanceTargets ? parsed1500 : safe1500,
+      target800Sec,
+      target1500Sec,
       personalBests: cleanedPbs,
       intervalsAthleteId: intervalsAthleteId.trim(),
       intervalsApiKey: intervalsApiKey.trim(),
@@ -370,6 +366,7 @@ export default function AthleteModal({
             </div>
           )}
 
+          {unreadable.length > 0 && <p role="alert" className="text-sm font-bold text-track">{unreadable.join('、')}的格式看不懂，改一下或清空才能儲存</p>}
           <div className="flex items-center justify-between pt-2 border-t border-line gap-3">
             {isEdit && canDelete ? (
               <button
@@ -389,7 +386,7 @@ export default function AthleteModal({
               </button>
               <button
                 type="submit"
-                disabled={saving || !name.trim() || !preview.ok}
+                disabled={saving || !name.trim() || !preview.ok || unreadable.length > 0}
                 className="inline-flex items-center gap-1.5 px-5 h-11 rounded-xs bg-track text-white text-sm font-bold hover:bg-track-dark disabled:opacity-40"
               >
                 <Check className="w-4 h-4" />

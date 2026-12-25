@@ -142,7 +142,7 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
           <div>
             <div className="font-bold text-ink">弧線每一步的長度</div>
             <div className="text-xs text-muted mb-1">從入彎點開始量。填幾格就平均幾格。</div>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
               {form.curveStepsCm.map((v, i) => (
                 <NumberInput key={i} min="0" aria-label={`弧線第 ${i + 1} 步，公分`} placeholder={`第 ${i + 1} 步`} value={v} onChange={(e) => set({ curveStepsCm: form.curveStepsCm.map((x, j) => (j === i ? e.target.value : x)) })} className="w-full h-11 px-2 rounded-xs border border-line bg-surface text-base font-bold text-ink num-precision placeholder:text-xs placeholder:font-normal" />
               ))}

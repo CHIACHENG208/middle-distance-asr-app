@@ -39,8 +39,7 @@ export default function RosterList({ rows, thresholds, activeId = null, onOpenAt
 }
 
 const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onOpenAthlete, onQuickCheckin }) {
-  const { athlete, phys, compliance, checkedIn } = row;
-  const reported = checkedIn || row.preChecked;
+  const { athlete, phys, compliance, reportStatus } = row;
   return (
     <li data-guide="roster"
       className={`group grid cursor-pointer grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-subtle/60 lg:gap-4 ${narrow ? NARROW : COLS} ${
@@ -70,14 +69,14 @@ const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onO
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             {phys.dailyAction?.action !== 'checkin' && <DailyActionChip action={phys.dailyAction} compact fallbackScore={phys.readinessEval.scoreText ?? phys.readinessEval.readinessScore} />}
-            {reported ? (
+            {reportStatus === 'done' ? (
               <span className="inline-flex items-center gap-1 text-[0.75rem] font-bold text-turf">
                 <Check className="h-3.5 w-3.5" />
                 已回報
               </span>
             ) : (
               <span className="inline-flex items-center gap-2 text-sm text-muted">
-                沒回報
+                {reportStatus === 'pre' ? <span className="font-bold text-sand">只填練前</span> : '沒回報'}
                 {onQuickCheckin && (
                   <button
                     type="button"

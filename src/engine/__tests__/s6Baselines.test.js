@@ -106,7 +106,31 @@ describe('S6：資料庫讀寫不再補 720／3.8／4.2', () => {
     expect(app.mssValue).toBeNull();
   });
 
-  it('寫入：未測時不送出欄位；已測時照常寫入', () => {
+  it('寫入：清空（null）存得回去，舊數字才清得掉', () => {
+    const row = appAthleteToDb({ ...full, masValue: null, mssValue: null });
+    expect(row.mas_value).toBeNull();
+    expect(row.mss_value).toBeNull();
+  });
+
+  it('寫入：沒量過的身高、體重、安靜心率不會變成 168／58／54', () => {
+    const app = dbAthleteToApp({ id: 'x', name: 'x', main_event: '100m', telemetry: {} });
+    const { telemetry } = appAthleteToDb(app);
+    expect([telemetry.heightCm, telemetry.weightKg, telemetry.rhrBaseline]).toEqual([null, null, null]);
+    const kept = appAthleteToDb({ ...app, heightCm: 170, weightKg: 60 }).telemetry;
+    expect([kept.heightCm, kept.weightKg]).toEqual([170, 60]);
+  });
+
+  it('沒有目標也沒有 PB：讀出來是空的，存回去也是空的；有 PB 才拿 PB 當目標', () => {
+    const app = dbAthleteToApp({ id: 'x', name: 'x', main_event: '1500m', target_800_sec: null, target_1500_sec: null, pb_800m: '-', pb_1500m: '-', telemetry: {} });
+    expect([app.target800Sec, app.target1500Sec]).toEqual([null, null]);
+    const row = appAthleteToDb(app);
+    expect([row.target_800_sec, row.target_1500_sec]).toEqual([null, null]);
+    const line = formatWeeklyPlanForLine(buildWeeklyTemplate('SPP'), app, DEFAULT_WORKOUTS);
+    expect(line).not.toMatch(/NaN|null|undefined|Infinity/);
+    expect(dbAthleteToApp({ id: 'y', name: 'y', main_event: '1500m', pb_1500m: '4:50.00', telemetry: {} }).target1500Sec).toBe(290);
+  });
+
+  it('寫入：沒帶測驗值就不送出欄位；已測時照常寫入', () => {
     const rowUntested = appAthleteToDb({ ...untested, sex: 'female' });
     expect('mas_value' in rowUntested).toBe(false);
     expect('mss_value' in rowUntested).toBe(false);

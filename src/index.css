@@ -637,6 +637,21 @@ html[data-font-scale='xl'] { --fs: 1.25; }
   padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
 }
 
+/* 數字格子的格線：不管幾欄、最後一列滿不滿，線都對得齊（divide-x 加 divide-y 換行後會錯開） */
+.cell-grid {
+  overflow: hidden;
+}
+.cell-grid > * {
+  margin: -1px 0 0 -1px;
+  border-top: 1px solid rgb(var(--bd-line));
+  border-left: 1px solid rgb(var(--bd-line));
+}
+
+/* 浮在手機底部的列：iPhone 的安全區很高，整段讓開會離底部太遠，只要不壓到最下面那條橫線 */
+.bottom-bar {
+  bottom: max(0.5rem, calc(env(safe-area-inset-bottom, 0px) - 0.75rem));
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

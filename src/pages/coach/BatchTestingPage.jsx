@@ -603,14 +603,16 @@ export default function BatchTestingPage() {
         </div>
       )}
 
-      <SpecialtyAssessmentDrawer
-        open={specialtyOpen}
-        athletes={athletes}
-        initialAthleteId={chartAthlete?.id || athletes[0]?.id || ''}
-        onClose={() => setSpecialtyOpen(false)}
-        onSaveAthletePatch={handleInlineUpdateAthlete}
-        showToast={showToast}
-      />
+      {specialtyOpen && (
+        <SpecialtyAssessmentDrawer
+          open={specialtyOpen}
+          athletes={athletes}
+          initialAthleteId={chartAthlete?.id || athletes[0]?.id || ''}
+          onClose={() => setSpecialtyOpen(false)}
+          onSaveAthletePatch={handleInlineUpdateAthlete}
+          showToast={showToast}
+        />
+      )}
     </div>
   );
 }

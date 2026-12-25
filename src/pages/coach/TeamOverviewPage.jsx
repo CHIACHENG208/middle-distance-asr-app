@@ -161,6 +161,8 @@ export default function TeamOverviewPage() {
       <AttentionList
         rows={attentionRows.slice(0, ATTENTION_PREVIEW)}
         total={attentionRows.length}
+        reported={allRows.filter((r) => r.reportStatus !== 'missing').length}
+        missing={allRows.filter((r) => r.reportStatus === 'missing' && !r.leaveInfo).length}
         onOpen={openMonitor}
       />
 
