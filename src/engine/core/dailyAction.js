@@ -16,6 +16,7 @@
  */
 import { addDaysToDateKey } from '../../utils/taipeiDate';
 import { MIN_RPE_COVERAGE } from './sessionMerge';
+import { hasPreCheck } from '../../features/checkin/reportedLog';
 
 export const DAILY_ACTIONS = {
   refer: { label: '停止跑跳，轉介防護員', tone: 'red', rank: 5 },
@@ -49,6 +50,14 @@ export function hasRecentReport(trainingLog, todayKey, days = 3) {
   return recentLogDays(reportsOnly(trainingLog), todayKey, days) > 0;
 }
 
+/** 近 3 天沒有練後回報時怎麼說：填過練前的，不說他沒回報 */
+export function noReportText(athlete, todayKey) {
+  if (hasPreCheck(athlete, todayKey)) return '今天只填練前，還沒有練後回報';
+  const from = addDaysToDateKey(todayKey, -2);
+  if ((athlete?.preChecks || []).some((c) => c.date >= from && c.date <= todayKey)) return '近 3 天只填過練前，沒有練後回報';
+  return '近 3 天沒有回報，無法判斷狀態';
+}
+
 export function assessDataConfidence({ trainingLog = [], pmc = {}, todayKey }) {
   const reported14 = recentLogDays(reportsOnly(trainingLog), todayKey, 14);
   const loadDays = Number(pmc?.daysOfData) || 0;
@@ -63,7 +72,7 @@ export function assessDataConfidence({ trainingLog = [], pmc = {}, todayKey }) {
     label,
     reported14,
     loadDays,
-    detail: `近 14 天回報 ${reported14} 天｜負荷資料 ${loadDays} 天${
+    detail: `近 14 天練後回報 ${reported14} 天｜負荷資料 ${loadDays} 天${
       Number.isFinite(coverage) ? `｜強度回報 ${Math.round(coverage * 100)}%` : ''
     }`,
   };
@@ -95,12 +104,12 @@ export function decideDailyAction(analytics = {}, { todayKey } = {}) {
   const evalObj = analytics.readinessEval || {};
   const confidence = assessDataConfidence({ trainingLog: athlete.trainingLog, pmc, todayKey });
 
-  const finish = (key, reasons) => {
+  const finish = (key, reasons, label = '') => {
     const base = DAILY_ACTIONS[key];
     const lowData = confidence.level === 'low' && (key === 'reduce' || key === 'watch' || key === 'normal');
     return {
       action: key,
-      label: base.label,
+      label: label || base.label,
       tone: base.tone,
       reasons: reasons.filter(Boolean).slice(0, 2),
       confidence,
@@ -140,7 +149,7 @@ export function decideDailyAction(analytics = {}, { todayKey } = {}) {
 
   // 5. 沒有回報
   if (!reportedRecently && !hooper.hasData) {
-    return finish('checkin', ['近 3 天沒有回報，無法判斷狀態']);
+    return finish('checkin', [noReportText(athlete, todayKey)], hasPreCheck(athlete, todayKey) ? '練完再填練後回報' : '');
   }
 
   return finish('normal', []);

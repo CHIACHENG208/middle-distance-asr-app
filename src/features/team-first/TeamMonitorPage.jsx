@@ -70,7 +70,7 @@ export default function TeamMonitorPage({ group, onGroup, onOpen }) {
         <div data-guide="figures" className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
           <Figure label="要減量或處理" value={attention} of={shown.length} tone={attention ? 'text-track' : 'text-ink'} />
           <Figure label="負荷增加太快" value={rising} of={shown.length} tone={rising ? 'text-sand' : 'text-ink'} />
-          <Figure label="今天已回報" value={shown.filter((r) => r.checkedIn || r.preChecked).length} of={shown.length} />
+          <Figure label="今天已回報" value={shown.filter((r) => r.reportStatus !== 'missing').length} of={shown.length} />
           <Figure label="近 14 天有紀錄" value={shown.length - quiet.filter((r) => !r.attention).length} of={shown.length} />
         </div>
       </section>

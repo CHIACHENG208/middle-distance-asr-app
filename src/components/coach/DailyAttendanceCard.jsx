@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { copyTextToClipboard } from '../../utils/clipboardFormatter';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
-import { hasCheckedInToday } from '../../pages/coach/today/rosterModel';
+import { reportStatusOf } from '../../features/checkin/reportedLog';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
@@ -27,6 +27,7 @@ export function buildDailyAttendanceSummary(
   }
 
   const checkedIn = [];
+  let postCount = 0;
   let onLeave = 0;
   const missingCheckin = [];
   const completedWorkout = [];
@@ -35,10 +36,11 @@ export function buildDailyAttendanceSummary(
 
   for (const snap of teamSnapshots) {
     const ath = snap.athlete;
-    // 手錶自動同步的紀錄不算回報，與名單表的「今日回報」同一定義
-    const hasTodayLog = hasCheckedInToday(ath, todayStr);
-    if (hasTodayLog) {
+    // 練前或練後填一種就算；手錶自動同步的不算。名單、選手頁、回報追蹤都用同一個判斷
+    const status = reportStatusOf(ath, todayStr);
+    if (status !== 'missing') {
       checkedIn.push(ath);
+      if (status === 'done') postCount += 1;
     } else if (leaveIds?.has(ath.id)) {
       onLeave += 1; // 請假的人不催
     } else {
@@ -66,6 +68,8 @@ export function buildDailyAttendanceSummary(
     total: teamSnapshots.length,
     onLeave,
     checkedIn,
+    postCount,
+    preOnlyCount: checkedIn.length - postCount,
     missingCheckin,
     completedWorkout,
     injuredOrRedFlag,
@@ -105,7 +109,7 @@ export default function DailyAttendanceCard({ teamSnapshots = [], completedSessi
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-subtle"><div className="h-full bg-turf" style={{ width: `${summary.checkinRatePct}%` }} /></div>
         <p className="mt-2 text-xs text-muted">
-          {[`練完 ${summary.completedWorkout.length} 人`, summary.onLeave && `請假 ${summary.onLeave} 人`, summary.injuredOrRedFlag.length && `會痛 ${summary.injuredOrRedFlag.length} 人`, summary.tightList.length && `緊繃 ${summary.tightList.length} 人`].filter(Boolean).join('　')}
+          {[`練後 ${summary.postCount} 人`, summary.preOnlyCount && `只填練前 ${summary.preOnlyCount} 人`, `課表打勾 ${summary.completedWorkout.length} 人`, summary.onLeave && `請假 ${summary.onLeave} 人`, summary.injuredOrRedFlag.length && `會痛 ${summary.injuredOrRedFlag.length} 人`, summary.tightList.length && `緊繃 ${summary.tightList.length} 人`].filter(Boolean).join('　')}
         </p>
       </div>
       {missing > 0 && (

@@ -278,6 +278,11 @@ export function dbAthleteToApp(row, logs = []) {
   });
 }
 
+function testValueField(column, value) {
+  if (Number(value) > 0) return { [column]: Number(value) };
+  return value === null ? { [column]: null } : {};
+}
+
 export function appAthleteToDb(athlete, { includeV21Columns = true } = {}) {
   const norm = normalizeAthleteTelemetry(athlete);
   const pb800 = extractPbMark(norm.personalBests, ['800m']);
@@ -292,11 +297,10 @@ export function appAthleteToDb(athlete, { includeV21Columns = true } = {}) {
     age: Number(norm.age) || 14,
     main_event: norm.mainEvent || '1500m',
     mas_method: norm.masMethod || '3000m',
-    // S6：未測時不送出欄位（更新時保留原值；新增時由資料庫決定，
-    // 套用 migration_v4_07 後為 NULL）。這樣程式與 SQL 不論誰先上線都不會存檔失敗。
-    ...(Number(norm.masValue) > 0 ? { mas_value: Number(norm.masValue) } : {}),
+    // 清空（null）要存得回去，不然舊的預設值永遠清不掉；沒帶這一欄（undefined）才保留原值
+    ...testValueField('mas_value', norm.masValue),
     mss_method: norm.mssMethod || '30m_fly',
-    ...(Number(norm.mssValue) > 0 ? { mss_value: Number(norm.mssValue) } : {}),
+    ...testValueField('mss_value', norm.mssValue),
     mss_status: norm.mssStatus || 'estimated',
     pb_800m: pb800,
     pb_1500m: pb1500,
@@ -312,9 +316,10 @@ export function appAthleteToDb(athlete, { includeV21Columns = true } = {}) {
       classSeat: norm.classSeat || '',
       birthDate: norm.birthDate || '',
       specialtyMetrics: norm.specialtyMetrics || {},
-      heightCm: norm.heightCm,
-      weightKg: norm.weightKg,
-      rhrBaseline: norm.rhrBaseline,
+      // 沒量過的存成空的，不把計算用的估計值寫進資料庫
+      heightCm: norm.heightMeasured ? norm.heightCm : null,
+      weightKg: norm.weightMeasured ? norm.weightKg : null,
+      rhrBaseline: norm.rhrBaselineMeasured ? norm.rhrBaseline : null,
       hrMaxMeasured: norm.hrMaxMeasured,
       cpWatts: norm.cpWatts,
       profileOverride: norm.profileOverride,

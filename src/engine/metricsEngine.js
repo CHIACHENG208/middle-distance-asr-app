@@ -8,7 +8,7 @@ import {
 } from './loadEngine';
 import { calcDailyTrack, computeThreeTrackEwma } from './core/ewmaLoad';
 import { unifyLoadRatio } from './core/loadUnification';
-import { decideDailyAction, hasRecentReport } from './core/dailyAction';
+import { decideDailyAction, hasRecentReport, noReportText } from './core/dailyAction';
 import { mergeTrainingSessions, summarizeRpeCoverage } from './core/sessionMerge';
 import { orchestrateReadiness } from './core/readinessOrchestrator';
 import { toNumberOrNull } from '../utils/nullableNumber';
@@ -25,6 +25,9 @@ export function normalizeAthleteTelemetry(athlete) {
   const isEndurance = athlete.mainEvent === '1500m' || athlete.mainEvent === '5000m';
   const defaultAge = 14;
   const defaultRhr = isEndurance ? 52 : 54;
+  const defaultWeight = isEndurance ? 54 : 58;
+  // 同一份資料會被整理不只一次：第一次補上的估計值，第二次不能被當成量過的
+  const measured = (key, flag, fallback) => Number(athlete[key]) > 0 && !(athlete[flag] === false && Number(athlete[key]) === fallback);
 
   return {
     ...athlete,
@@ -43,11 +46,12 @@ export function normalizeAthleteTelemetry(athlete) {
     age: Number(athlete.age) > 0 ? Number(athlete.age) : defaultAge,
     heightCm: Number(athlete.heightCm) > 0 ? Number(athlete.heightCm) : 168,
     // A3：身高是否為實測；成熟度（PHV）判斷只用實測身高，168 只供生物力學估算
-    heightMeasured: Number(athlete.heightCm) > 0,
-    weightKg: Number(athlete.weightKg) > 0 ? Number(athlete.weightKg) : isEndurance ? 54 : 58,
+    heightMeasured: measured('heightCm', 'heightMeasured', 168),
+    weightKg: Number(athlete.weightKg) > 0 ? Number(athlete.weightKg) : defaultWeight,
+    weightMeasured: measured('weightKg', 'weightMeasured', defaultWeight),
     rhrBaseline: Number(athlete.rhrBaseline) > 0 ? Number(athlete.rhrBaseline) : defaultRhr,
     // A3：標示安靜心率是否為實測；未實測時 rhrBaseline 只是 TRIMP／心率區間的估計值，不用於晨間判讀
-    rhrBaselineMeasured: Number(athlete.rhrBaseline) > 0,
+    rhrBaselineMeasured: measured('rhrBaseline', 'rhrBaselineMeasured', defaultRhr),
     hrMaxMeasured: Number(athlete.hrMaxMeasured) > 0 ? Number(athlete.hrMaxMeasured) : null,
     cpWatts: Number(athlete.cpWatts) > 0 ? Number(athlete.cpWatts) : 0,
     sleep: {
@@ -1154,7 +1158,7 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
   const hasEvidence =
     hasRecentReport(athlete.trainingLog, endDate) || Boolean(hrv.hrvStatus && hrv.hrvStatus !== 'pending');
   if (!hasEvidence && !baseReadinessEval.isAlert) {
-    baseReadinessEval.verdictLabel = '近 3 天沒有回報，無法判斷狀態';
+    baseReadinessEval.verdictLabel = noReportText(athlete, endDate);
     baseReadinessEval.verdictStatus = 'normal';
   }
   baseReadinessEval.hasEvidence = hasEvidence;

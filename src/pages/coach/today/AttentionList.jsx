@@ -1,12 +1,14 @@
 import { useCopy } from '../../../features/site-copy/useCopy';
 
-// 頁面最上方的「需要留意」名單。沒有人需要留意時顯示一句話，不留空白卡片
-export default function AttentionList({ rows, total, onOpen }) {
+// 頁面最上方的「需要留意」名單。沒有人需要留意時顯示一句話，不留空白卡片。
+// 沒回報的人看不出狀況，所以要全部都回報了，才說「沒有需要特別留意的」
+export default function AttentionList({ rows, total, reported = 0, missing = 0, onOpen }) {
   const t = useCopy();
   if (total === 0) {
+    const text = !missing ? t('coach.today.allClear') : reported ? t('coach.today.partClear', { count: reported, missing }) : t('coach.today.noReports');
     return (
       <div data-guide="attention" className="field-sheet overflow-hidden">
-        <p data-tone="easy" className="wk-row px-4 py-3 text-sm font-bold text-turf">{t('coach.today.allClear')}</p>
+        <p data-tone={missing ? undefined : 'easy'} className={`px-4 py-3 text-sm font-bold ${missing ? 'text-ink' : 'wk-row text-turf'}`}>{text}</p>
       </div>
     );
   }
