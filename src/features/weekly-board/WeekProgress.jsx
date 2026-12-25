@@ -133,7 +133,7 @@ export default function WeekProgress({ planner, plan, picked, published, groups,
   const assigned = athletes.filter((a) => assignedTo.has(a.id)).length;
 
   return (
-    <section data-guide="progress" aria-label="開課進度" className="no-print field-sheet text-xs">
+    <section data-guide="progress" aria-label="開課進度" className="no-print glass-sheet text-xs">
       <button type="button" aria-expanded={open} onClick={toggle} className="grid min-h-14 w-full grid-cols-[1fr_1fr_auto] items-center gap-4 px-3 py-2 text-left sm:px-4">
         <span className="space-y-1.5"><span className="flex items-baseline justify-between gap-2"><span className="font-bold text-ink">全隊</span><span className="font-mono text-ink"><strong>{assigned}</strong><span className="text-muted">/{athletes.length} 人</span></span></span><Bar value={assigned} total={athletes.length} label={`全隊 ${assigned}／${athletes.length} 人已有課表`} /></span>
         <span className="space-y-1.5"><span className="flex items-baseline justify-between gap-2"><span className="font-bold text-ink">這份</span><span className="font-mono text-ink"><strong>{doneSteps}</strong><span className="text-muted">/4 步</span></span></span>

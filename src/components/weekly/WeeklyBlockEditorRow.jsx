@@ -42,7 +42,7 @@ export default function WeeklyBlockEditorRow({
         : [];
 
   return (
-    <div className="rounded-xs border border-line bg-paper p-2.5 space-y-2 text-xs">
+    <div data-tone={blk.category} className="wk-block space-y-2 py-3 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 flex-wrap">
           <select
@@ -58,12 +58,12 @@ export default function WeeklyBlockEditorRow({
               </option>
             ))}
           </select>
-          <div className="inline-flex rounded-xs border border-line bg-surface p-0.5 font-bold">
+          <div className="wk-seg inline-flex rounded-full p-1 font-bold">
             <button
               type="button"
               onClick={() => { setComposing(false); onChange({ mode: 'workout', content: null, insight: null, plan: null }); }}
-              className={`min-h-9 px-2.5 rounded-xs ${
-                blk.mode === 'workout' ? 'bg-track text-white' : 'text-muted hover:text-ink'
+              className={`min-h-9 rounded-full px-3 ${
+                blk.mode === 'workout' ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
               }`}
             >
               課表庫
@@ -71,15 +71,15 @@ export default function WeeklyBlockEditorRow({
             <button
               type="button"
               onClick={() => { setComposing(true); if (blk.mode !== 'custom') onChange({ mode: 'custom' }); }}
-              className={`min-h-9 px-2.5 rounded-xs ${isContent ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
+              className={`min-h-9 rounded-full px-3 ${isContent ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
             >
               自由組合
             </button>
             <button
               type="button"
               onClick={() => { setComposing(false); onChange({ mode: 'custom', content: null, insight: null, plan: null }); }}
-              className={`min-h-9 px-2.5 rounded-xs ${
-                blk.mode === 'custom' && !isContent ? 'bg-ink text-white' : 'text-muted hover:text-ink'
+              className={`min-h-9 rounded-full px-3 ${
+                blk.mode === 'custom' && !isContent ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
               }`}
             >
               自訂文字
@@ -139,8 +139,8 @@ export default function WeeklyBlockEditorRow({
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <input type="text" aria-label="訓練內容" value={blk.customTitle || ''} onChange={(e) => onChange({ customTitle: e.target.value })} placeholder="訓練內容，例如：欄架活動度＋8 步起跳" className="h-10 min-w-[14rem] max-w-xl flex-1 basis-full rounded-xs border border-line bg-surface px-2.5 text-ink sm:basis-auto" />
-            <label className="inline-flex items-center gap-1 text-muted"><NumberInput min="0" aria-label="距離（公尺）" value={blk.distanceM || 0} onChange={(e) => onChange({ distanceM: Number(e.target.value) || 0 })} className="h-10 w-20 rounded-xs border border-line bg-surface px-2 font-mono text-ink" />公尺</label>
-            <label className="inline-flex items-center gap-1 text-muted"><NumberInput min="0" aria-label="時間（分鐘）" value={blk.durationMin || 0} onChange={(e) => onChange({ durationMin: Number(e.target.value) || 0 })} className="h-10 w-16 rounded-xs border border-line bg-surface px-2 font-mono text-ink" />分</label>
+            <label className="inline-flex items-center gap-1 text-muted"><NumberInput min="0" aria-label="距離（公尺）" value={blk.distanceM || 0} onChange={(e) => onChange({ distanceM: Number(e.target.value) || 0 })} className="h-11 w-20 rounded-xs border border-line bg-surface px-2 font-scoreboard text-base font-semibold text-ink" />公尺</label>
+            <label className="inline-flex items-center gap-1 text-muted"><NumberInput min="0" aria-label="時間（分鐘）" value={blk.durationMin || 0} onChange={(e) => onChange({ durationMin: Number(e.target.value) || 0 })} className="h-11 w-16 rounded-xs border border-line bg-surface px-2 font-scoreboard text-base font-semibold text-ink" />分</label>
             <select aria-label="強度" value={blk.intensityType || 'low'} onChange={(e) => onChange({ intensityType: e.target.value })} className="h-10 rounded-xs border border-line bg-surface px-1.5 font-bold text-ink">
               {CUSTOM_INTENSITY_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label.split(' ')[0]}</option>)}
             </select>

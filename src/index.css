@@ -922,6 +922,69 @@ html.dark .glass-lens {
   }
 }
 
+/* ---------- 週課表的玻璃片 ----------
+ * 和 .liquid-glass 同一套語言，但不用 backdrop-filter（一頁好幾片，手機會掉幀）。
+ * 一天一片，不是一堂一張卡；每堂課左邊透出顏色：主題主色＝高強度、綠＝其他。 */
+.glass-sheet {
+  border-radius: var(--r-card, 12px);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  background: rgb(var(--bg-surface) / 0.82);
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.95),
+    inset 0 0 0 0.5px rgb(var(--fg-ink) / 0.07),
+    0 5px 14px -10px rgb(0 0 0 / 0.22);
+}
+html.dark .glass-sheet {
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.2);
+}
+/* 墨白是白底，玻璃的白邊看不到，改用細框 */
+html[data-theme='mono'] .glass-sheet { border-color: rgb(var(--bd-line)); }
+.wk-row {
+  --tone: transparent;
+  background: radial-gradient(9rem 5.5rem at 0 2rem, var(--tone), transparent);
+}
+.wk-row[data-tone='easy'] { --tone: rgb(var(--bg-turf) / 0.2); }
+.wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) / 0.34); }
+.wk-row[data-tone='clash'] {
+  --tone: rgb(var(--bg-track) / 0.34);
+  background-color: rgb(var(--bg-track-tint));
+}
+/* 森林的主色本來就是綠，其他課改用中性色才分得出來 */
+html[data-theme='forest'] .wk-row[data-tone='easy'] { --tone: rgb(var(--fg-ink) / 0.07); }
+html.dark .wk-row[data-tone='easy'] { --tone: rgb(var(--bg-turf) / 0.45); }
+html.dark .wk-row[data-tone='hard'],
+html.dark .wk-row[data-tone='clash'] { --tone: rgb(var(--bg-track) / 0.45); }
+.wk-empty {
+  border-radius: var(--r-card, 12px);
+  background-color: rgb(var(--fg-ink) / 0.035);
+}
+/* 圓角照用途分：可以按的較圓、要填的近方、標籤最小；次要按鈕用淡底不畫框，框線只留給要填的欄位 */
+.wk-page button.rounded-xs { border-radius: var(--r-md, 10px); }
+.wk-page input.rounded-xs,
+.wk-page select.rounded-xs { border-radius: min(var(--r-xs, 6px), 4px); }
+.wk-page span.rounded-xs { border-radius: 3px; }
+.wk-page button.rounded-xs.border-line:not(:disabled) {
+  border-color: transparent;
+  background-color: rgb(var(--fg-ink) / 0.06);
+}
+.wk-page button.rounded-xs.border-line:not(:disabled):hover { background-color: rgb(var(--fg-ink) / 0.11); }
+
+/* 一堂課裡的每一段：用線分開，不再框中框 */
+.wk-block { border-top: 1px solid rgb(var(--bd-line)); }
+.wk-seg {
+  background-color: rgb(var(--fg-ink) / 0.07);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.wk-seg-on {
+  background-color: rgb(var(--bg-surface));
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.9), 0 2px 6px -2px rgb(0 0 0 / 0.28);
+}
+html.dark .wk-seg-on {
+  background-color: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.25);
+}
+
 /* 卡片式的收合區：右邊固定一個箭頭，看得出來可以打開 */
 details.field-sheet > summary { position: relative; list-style: none; padding-right: 2.25rem; }
 details.field-sheet > summary::-webkit-details-marker { display: none; }

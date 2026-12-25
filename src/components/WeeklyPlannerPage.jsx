@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CalendarCheck, CalendarRange, Gauge, ListChecks, Send, Users, X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { PROFILE_LABELS, PHASES } from '../engine/core/periodization/periodRules';
 import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
 import { buildSheetPayloadFromTemplate, createWeeklySheet, detectAssignmentConflicts, findPreviousWeekSheetForAthletes, getAssignmentsForWeek, getWeekStartMonday } from '../utils/weeklySheetsEngine';
@@ -198,17 +198,17 @@ export default function WeeklyPlannerPage({
     suggest: { title: '建議', body: <SuggestPanel planner={planner} onOpenAthlete={onOpenEditAthlete} /> },
   };
   const autoLabel = planner.hasContent ? '重排，保留固定的' : '自動排一週';
-  const autoButton = (cls) => <button type="button" onClick={generate} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs border border-ink bg-surface px-3 font-bold text-ink ${cls}`}><CalendarCheck className="h-4 w-4" />{autoLabel}</button>;
+  const autoButton = (cls) => <button type="button" onClick={generate} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs border border-ink bg-surface px-3 font-bold text-ink ${cls}`}>{autoLabel}</button>;
   const publishLabel = publishing ? '發布中' : !isNew && !dirty ? '已發布' : `發布給 ${picked.length} 人`;
   const publishOff = publishing || empty || (!isNew && !dirty);
   const badge = { athletes: picked.length || null, suggest: urgent || null };
 
   return (
-    <div className="space-y-3 text-xs">
+    <div className="wk-page space-y-3 text-xs">
       <div className="items-start gap-3 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
         {/* 電腦：固定在左邊 */}
         <aside aria-label="排課選單" className="no-print sticky top-0 hidden lg:block">
-          <div className="field-sheet flex flex-col overflow-hidden" style={{ height: roomH ? `${roomH}px` : 'calc(100dvh - 12rem)' }}>
+          <div className="glass-sheet flex flex-col overflow-hidden" style={{ height: roomH ? `${roomH}px` : 'calc(100dvh - 12rem)' }}>
             <div role="tablist" className="flex shrink-0 border-b border-line bg-paper">
               {Object.entries(panels).map(([id, p]) => (
                 <button key={id} type="button" role="tab" data-guide={id} aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 flex-1 border-b-2 font-bold ${tab === id ? 'border-track bg-surface text-ink' : 'border-transparent text-muted'}`}>
@@ -219,7 +219,7 @@ export default function WeeklyPlannerPage({
             <div className="min-h-0 flex-1 overflow-y-auto p-3">{panels[tab].body}</div>
             <div className="grid shrink-0 gap-2 border-t border-line bg-paper p-3">
               <div data-guide="auto" className="grid">{autoButton('w-full')}</div>
-              <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white hover:bg-track-dark disabled:opacity-40"><Send className="h-4 w-4" />{publishLabel}</button>
+              <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white hover:bg-track-dark disabled:opacity-40">{publishLabel}</button>
             </div>
           </div>
         </aside>
@@ -235,8 +235,8 @@ export default function WeeklyPlannerPage({
             onStep={(id) => (id === 'publish' ? !publishOff && tryPublish() : id === 'board' ? setView('board') : show(id))}
           />
           <div className="no-print flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <div role="tablist" className="hidden rounded-xs border border-line bg-surface p-0.5 lg:flex">
-              {[['board', '一週課表'], ['people', '每個人的配速與重量']].map(([id, label]) => <button key={id} type="button" role="tab" data-guide={id === 'people' ? 'people' : undefined} aria-selected={view === id} onClick={() => setView(id)} className={`min-h-9 rounded-xs px-3 font-bold ${view === id ? 'bg-ink text-white' : 'text-muted'}`}>{label}</button>)}
+            <div role="tablist" className="wk-seg hidden rounded-full p-1 lg:flex">
+              {[['board', '一週課表'], ['people', '每個人的配速與重量']].map(([id, label]) => <button key={id} type="button" role="tab" data-guide={id === 'people' ? 'people' : undefined} aria-selected={view === id} onClick={() => setView(id)} className={`min-h-9 rounded-full px-4 font-bold ${view === id ? 'wk-seg-on text-ink' : 'text-muted'}`}>{label}</button>)}
             </div>
             <p className="text-muted">
               <button type="button" onClick={() => show('athletes')} className="min-h-9 font-bold text-ink underline decoration-line underline-offset-4">{picked.length ? `${picked.length} 人` : '還沒選選手'}</button>
@@ -255,8 +255,8 @@ export default function WeeklyPlannerPage({
                   <h2 className="text-sm font-bold text-ink">{picked.length ? `給 ${picked.length} 人的新課表，怎麼開始？` : '先選這份課表給誰'}</h2>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {picked.length
-                      ? <button type="button" onClick={generate} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white"><CalendarCheck className="h-4 w-4" />自動排一週</button>
-                      : <button type="button" onClick={() => show('athletes')} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white"><Users className="h-4 w-4" />選選手</button>}
+                      ? <button type="button" onClick={generate} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white">自動排一週</button>
+                      : <button type="button" onClick={() => show('athletes')} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white">選選手</button>}
                     {prevWeekSheet && <button type="button" onClick={copyPrevious} className="min-h-12 rounded-xs border border-ink bg-surface px-3 font-bold text-ink">複製上週《{prevWeekSheet.title}》</button>}
                   </div>
                   <p className="leading-relaxed text-muted">也可以直接點下面任何一個時段，一堂一堂排。範本在上面的「⋯」。</p>
@@ -272,16 +272,16 @@ export default function WeeklyPlannerPage({
       {/* 手機：浮在底部分頁列正上方的玻璃膠囊（以前跟分頁列疊在同一位置，會被蓋住） */}
       <nav data-guide-bar="bottom" aria-label="排課工具列" className="liquid-glass no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+4.9rem)] z-40 rounded-full p-1 lg:hidden">
         <div className="grid grid-cols-[1fr_1fr_1fr_1fr_5.5rem] gap-0.5">
-          {[['athletes', '選手', Users], ['period', '週期', CalendarRange], ['suggest', '建議', ListChecks], ['people', '配速', Gauge]].map(([id, label, Icon]) => {
+          {[['athletes', '選手'], ['period', '週期'], ['suggest', '建議'], ['people', '配速']].map(([id, label]) => {
             const on = id === 'people' ? view === 'people' : false;
             return (
-              <button key={id} type="button" data-guide={id} aria-pressed={on} onClick={() => (id === 'people' ? setView((v) => (v === 'people' ? 'board' : 'people')) : show(id))} className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-bold ${on ? 'bg-ink text-white' : 'text-ink'}`}>
-                <Icon className="h-4 w-4" />{on ? '回課表' : label}
-                {badge[id] ? <span className={`absolute right-1.5 top-1 rounded-xs px-1 font-mono text-[0.625rem] ${id === 'suggest' ? 'bg-track text-white' : 'bg-subtle text-ink'}`}>{badge[id]}</span> : null}
+              <button key={id} type="button" data-guide={id} aria-pressed={on} onClick={() => (id === 'people' ? setView((v) => (v === 'people' ? 'board' : 'people')) : show(id))} className={`relative flex min-h-12 items-center justify-center gap-1 rounded-full text-sm font-bold ${on ? 'bg-ink text-white' : 'text-ink'}`}>
+                {on ? '回課表' : label}
+                {badge[id] ? <span className={`rounded-xs px-1 font-mono text-[0.625rem] leading-4 ${id === 'suggest' ? 'bg-track text-white' : 'bg-subtle text-ink'}`}>{badge[id]}</span> : null}
               </button>
             );
           })}
-          <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full bg-track text-xs font-bold text-white disabled:bg-subtle disabled:text-muted"><Send className="h-4 w-4" />{!isNew && !dirty ? '已發布' : '發布'}</button>
+          <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full bg-track text-sm font-bold text-white disabled:bg-subtle disabled:text-muted">{!isNew && !dirty ? '已發布' : '發布'}</button>
         </div>
       </nav>
       {sheet && (

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeftRight, Lock, RefreshCw, Trash2 } from 'lucide-react';
+import useGlassLens from '../../components/common/useGlassLens';
+import { Lock, Trash2 } from 'lucide-react';
 import { SESSION_LABEL_OPTIONS } from '../../data/defaultWeeklyPlan';
 import WeeklyBlockEditorRow from '../../components/weekly/WeeklyBlockEditorRow';
 import { labelOfStart } from '../../engine/core/periodization/planReader';
@@ -64,17 +65,19 @@ export default function SessionEditor({ planner, index, slot, session, athletes,
   const tabs = [['swap', hasItems ? '換一堂' : '選一堂'], ...(session ? [['edit', '改內容']] : []), ...(hasItems ? [['move', '移到別天']] : [])];
   const shown = tabs.some(([id]) => id === tab) ? tab : 'swap';
   const blocks = session?.blocks || [];
+  const { containerRef, lens } = useGlassLens(tabs.findIndex(([id]) => id === shown));
 
   return (
-    <div className="space-y-3 border-t border-line bg-paper p-3 text-xs">
+    <div className="space-y-3 px-3 pb-3 pt-1 text-xs">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" className="flex min-w-0 flex-1 basis-60 rounded-xs border border-line bg-surface p-0.5">
-          {tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={shown === id} onClick={() => setTab(id)} className={`min-h-10 flex-1 rounded-xs px-2 font-bold ${shown === id ? 'bg-ink text-white' : 'text-muted'}`}>{id === 'move' && <ArrowLeftRight className="mr-1 inline h-3 w-3" />}{label}</button>)}
+        <div ref={containerRef} role="tablist" className="liquid-glass relative flex min-w-0 flex-1 basis-60 rounded-full p-1">
+          {lens}
+          {tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={shown === id} onClick={() => setTab(id)} data-lens-item className={`glass-item relative z-10 min-h-10 flex-1 rounded-full px-2 text-sm font-bold ${shown === id ? 'text-ink' : 'text-muted'}`}>{label}</button>)}
         </div>
         {session ? (
           <div className="flex gap-1.5">
             <button type="button" aria-pressed={!session.auto} onClick={() => onPatchSession({ auto: !session.auto })} title={session.auto ? '重排時會換新' : '重排時會保留'} className={`inline-flex min-h-10 items-center gap-1 rounded-xs border bg-surface px-2.5 font-bold ${session.auto ? 'border-line text-muted' : 'border-ink text-ink'}`}>
-              {session.auto ? <><RefreshCw className="h-3 w-3" />可重排</> : <><Lock className="h-3 w-3" />固定</>}
+              {session.auto ? <>可重排</> : <><Lock className="h-3 w-3" />固定</>}
             </button>
             <button type="button" aria-label="刪掉這堂" onClick={onRemove} className="flex h-10 w-10 items-center justify-center rounded-xs border border-line bg-surface text-muted hover:text-track"><Trash2 className="h-4 w-4" /></button>
           </div>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ChevronDown, Lock, Plus } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Lock } from 'lucide-react';
 import { DAYS_OF_WEEK, makeSessionSlot, makeTrainingBlock } from '../../data/defaultWeeklyPlan';
 import WorkoutPickerModal from '../../components/WorkoutPickerModal';
 import { isKey } from '../../engine/core/periodization/weekPlanner';
@@ -89,19 +89,19 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
   };
 
   return (
-    <section data-guide="board" className="field-sheet overflow-hidden text-xs" aria-label="一週課表">
-      <ul className="divide-y divide-line">
+    <section data-guide="board" className="wk-board text-xs" aria-label="一週課表">
+      <ul className="space-y-2.5">
         {DAYS_OF_WEEK.map((d, day) => {
           const own = slots.map((s, i) => ({ ...s, i })).filter((s) => s.day === day);
           const rest = !own.length;
           return (
             <li key={d.key} className="sm:flex">
-              <div className="flex items-center justify-between bg-paper pl-3 pr-1 sm:w-24 sm:shrink-0 sm:flex-col sm:items-start sm:justify-start sm:border-r sm:border-line sm:py-2.5">
-                <span className="text-sm font-bold text-ink">{d.label} <span className="font-mono text-xs font-normal text-muted">{addDaysToDateKey(weekStart, day).slice(5).replace('-', '/')}</span></span>
-                <button type="button" aria-label={`${d.label}加一堂`} onClick={() => addToDay(day)} className="inline-flex min-h-10 items-center gap-0.5 px-2 font-bold text-muted hover:text-track sm:-ml-2"><Plus className="h-3.5 w-3.5" />加一堂</button>
+              <div className="flex items-center justify-between pl-2 pr-1 sm:w-24 sm:shrink-0 sm:flex-col sm:items-start sm:justify-start sm:py-2">
+                <span className="text-sm font-bold text-ink">{d.label} <span className="font-scoreboard text-sm font-semibold text-muted">{addDaysToDateKey(weekStart, day).slice(5).replace('-', '/')}</span></span>
+                <button type="button" aria-label={`${d.label}加一堂`} onClick={() => addToDay(day)} className="inline-flex min-h-10 items-center gap-0.5 px-2 font-bold text-muted hover:text-track sm:-ml-2">＋加一堂</button>
               </div>
-              <div className="min-w-0 flex-1 divide-y divide-line">
-                {rest && <input type="text" aria-label={`${d.label}休息備註`} value={plan.days[day]?.restNote || ''} onChange={(e) => mutateDay(day, (x) => ({ ...x, restNote: e.target.value }))} placeholder="休息" className="h-11 w-full bg-surface px-3 text-muted" />}
+              <div className={`min-w-0 flex-1 overflow-hidden ${rest ? 'wk-empty' : 'glass-sheet divide-y divide-line'}`}>
+                {rest && <input type="text" aria-label={`${d.label}休息備註`} value={plan.days[day]?.restNote || ''} onChange={(e) => mutateDay(day, (x) => ({ ...x, restNote: e.target.value }))} placeholder="休息" className="h-11 w-full bg-transparent px-3 text-muted" />}
                 {own.map((slot) => {
                   const session = sessionOf(slot);
                   const items = contents[slot.i];
@@ -110,13 +110,13 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
                   const clash = planner.conflicts.has(slot.i);
                   const text = session ? summaryOf(items, session, workoutMap) : null;
                   return (
-                    <div key={slot.id || key} ref={open ? openRow : null} className={open ? 'border-l-2 border-track' : ''}>
-                      <button type="button" aria-expanded={open} onClick={() => setOpenKey(open ? null : key)} className={`flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left hover:bg-paper ${clash ? 'bg-track-tint' : 'bg-surface'}`}>
-                        <span className="w-10 shrink-0 font-mono font-bold text-ink">{slot.start}</span>
+                    <div key={slot.id || key} ref={open ? openRow : null} data-tone={clash ? 'clash' : items?.some(isKey) ? 'hard' : text ? 'easy' : undefined} className="wk-row">
+                      <button type="button" aria-expanded={open} onClick={() => setOpenKey(open ? null : key)} className={`flex min-h-12 w-full items-center gap-3 px-3 text-left ${text ? 'py-2.5' : 'py-1'}`}>
+                        <span className={`w-10 shrink-0 whitespace-nowrap font-scoreboard text-base ${text ? 'font-bold text-ink' : 'font-semibold text-muted'}`}>{slot.start}</span>
                         {text ? (
                           <span className="min-w-0 flex-1">
                             <span className="flex flex-wrap items-center gap-1.5">
-                              <strong className="text-sm text-ink">{text.title}</strong>
+                              <strong className="text-base leading-snug text-ink">{text.title}</strong>
                               {items.some(isKey) && <span className="rounded-xs border border-track/35 bg-track-tint px-1 font-bold text-track">高強度</span>}
                               {session && !session.auto && items.length > 0 && <Lock aria-label="已固定" className="h-3 w-3 text-muted" />}
                               {clash && <span className="inline-flex items-center gap-0.5 font-bold text-track"><AlertTriangle className="h-3 w-3" />間隔不夠</span>}
@@ -168,7 +168,7 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
           );
         })}
       </ul>
-      <label className="block border-t border-line bg-paper p-3 font-bold text-ink">本週重點 <span className="font-normal text-muted">選手看得到，可不填</span>
+      <label className="mt-4 block px-2 font-bold text-ink">本週重點 <span className="font-normal text-muted">選手看得到，可不填</span>
         <input type="text" value={plan.phaseNote || ''} onChange={(e) => onChangePlan({ ...plan, phaseNote: e.target.value })} placeholder="例如：週三下雨改室內核心" className="mt-1.5 h-11 w-full rounded-xs border border-line bg-surface px-3 font-normal text-ink" />
       </label>
       {picker && (
