@@ -204,7 +204,7 @@ export default function WeeklyPlannerPage({
   const badge = { athletes: picked.length || null, suggest: urgent || null };
 
   return (
-    <div className="wk-page space-y-3 text-xs">
+    <div className="glass-page space-y-3 text-xs">
       <div className="items-start gap-3 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
         {/* 電腦：固定在左邊 */}
         <aside aria-label="排課選單" className="no-print sticky top-0 hidden lg:block">

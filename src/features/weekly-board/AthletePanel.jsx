@@ -17,7 +17,7 @@ function MultiPick({ label, options, selected, open, onOpen, onToggle }) {
         <ChevronDown className={`h-4 w-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <ul role="listbox" aria-multiselectable="true" aria-label={label} className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto border border-ink bg-surface">
+        <ul role="listbox" aria-multiselectable="true" aria-label={label} className="absolute inset-x-0 top-full z-20 mt-1 glass-menu max-h-80 overflow-y-auto">
           {options.map((o) => {
             const state = stateOf(o.ids);
             const Icon = state === 'all' ? CheckSquare : state === 'some' ? MinusSquare : Square;

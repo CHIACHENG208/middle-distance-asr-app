@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, ListChecks, Plus, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { fetchRaceMeets } from '../../services/raceDayService';
 import { fetchActiveConsentMap } from '../../services/supabase/consentsApi';
@@ -75,8 +75,8 @@ export default function CoachTodoCard({ today, leaves, coachRole }) {
   return (
     <section data-guide="todo" className="field-sheet overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-line bg-paper py-1 pl-4 pr-2">
-        <h2 className="flex items-center gap-2 text-base font-black text-ink"><ListChecks className="h-5 w-5 text-track" />待辦{total > 0 && <span className="tabular-nums text-muted">{total}</span>}</h2>
-        <button type="button" aria-expanded={adding} onClick={() => setAdding((v) => !v)} className="inline-flex h-11 items-center gap-1 px-2 text-sm font-bold text-track"><Plus className="h-4 w-4" />自己加</button>
+        <h2 className="flex items-center gap-2 text-base font-black text-ink">待辦{total > 0 && <span className="tabular-nums text-muted">{total}</span>}</h2>
+        <button type="button" aria-expanded={adding} onClick={() => setAdding((v) => !v)} className="inline-flex h-11 items-center gap-1 px-2 text-sm font-bold text-track">＋自己加</button>
       </div>
       {adding && (
         <form onSubmit={add} className="space-y-1.5 border-b border-line px-4 py-3">
@@ -90,7 +90,7 @@ export default function CoachTodoCard({ today, leaves, coachRole }) {
       {total === 0 ? <p className="px-4 py-4 text-base text-ink">目前沒有要處理的</p> : (
         <ul className="divide-y divide-line">
           {list.map((t) => (
-            <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 pl-4 pr-2">
+            <li key={t.id} data-tone={t.urgent ? 'hard' : undefined} className="wk-row flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 pl-4 pr-2">
               {t.auto ? (
                 <div className="min-w-[9rem] flex-1">
                   <p className="flex items-start gap-2 text-base font-bold leading-snug text-ink">{t.urgent && <span role="img" aria-label="先處理" className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-track" />}<span>{t.title}</span></p>

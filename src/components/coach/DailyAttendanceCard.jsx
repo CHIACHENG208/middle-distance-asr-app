@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { Copy } from 'lucide-react';
 import { copyTextToClipboard } from '../../utils/clipboardFormatter';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
@@ -112,7 +111,7 @@ export default function DailyAttendanceCard({ teamSnapshots = [], completedSessi
       {missing > 0 && (
         <div className="flex w-full gap-2 sm:w-auto">
           <button type="button" aria-pressed={missingOnly} onClick={onToggleMissing} className={`h-11 flex-auto whitespace-nowrap rounded-xs border px-2 sm:px-4 text-sm font-bold ${missingOnly ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>看沒回報的 {missing} 人</button>
-          <button type="button" onClick={copyMissing} className="inline-flex h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xs border border-line bg-surface px-2 sm:px-4 text-sm font-bold text-ink hover:border-ink"><Copy className="h-4 w-4" />複製名單</button>
+          <button type="button" onClick={copyMissing} className="inline-flex h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xs border border-line bg-surface px-2 sm:px-4 text-sm font-bold text-ink hover:border-ink">複製名單</button>
         </div>
       )}
     </section>

@@ -13,7 +13,7 @@ export default function UndoToast({ toast, onUndo, onDismiss }) {
       aria-live="polite"
       className="no-print fixed bottom-[calc(1.25rem+var(--page-bar,0px)+env(safe-area-inset-bottom,0px))] lg:bottom-5 left-1/2 -translate-x-1/2 z-[65] w-[calc(100%-2rem)] max-w-md"
     >
-      <div className="bg-ink text-white rounded-xs border-2 border-track overflow-hidden">
+      <div className="bg-ink text-white rounded-lg shadow-lg overflow-hidden">
         <div className="px-4 py-3 flex items-center justify-between gap-3">
           <div className="text-xs sm:text-sm font-bold text-white truncate">
             {toast.label}

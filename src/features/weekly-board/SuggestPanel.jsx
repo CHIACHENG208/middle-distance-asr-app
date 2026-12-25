@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import { AlertTriangle, Plus, Wrench } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { QUALITIES, QUALITY_IDS } from '../../engine/core/periodization/periodRules';
 import { nameOfAll, titleOfItems, whenOf } from '../../engine/core/periodization/suggestions';
 import { round } from '../periodization/usePeriodPlanner';
@@ -35,7 +35,7 @@ function Note({ note, fix, onApply }) {
       {fix && (
         <>
           <p className="mt-1 leading-relaxed text-ink">{fix.text}</p>
-          <button type="button" onClick={() => onApply(fix.changes)} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xs border border-track/40 bg-surface font-bold text-track"><Wrench className="h-3.5 w-3.5" />照這樣改</button>
+          <button type="button" onClick={() => onApply(fix.changes)} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xs bg-track/10 font-bold text-track">照這樣改</button>
         </>
       )}
       {note.problem && note.level === 3 && !fix && <p className="mt-1 text-muted">只改一堂解決不了，可以減少時段，或按「重排」。</p>}
@@ -91,7 +91,7 @@ export default function SuggestPanel({ planner, onOpenAthlete }) {
                   <div className="leading-relaxed text-ink">{nameOfAll(o.items)}</div>
                   <div className="text-muted">{o.workoutId ? '課表庫 · ' : ''}{o.why}</div>
                 </div>
-                <button type="button" aria-label={`把${titleOfItems(o.items)}排到${whenOf(o.slot)}`} onClick={() => planner.apply(o.changes)} className="flex w-14 shrink-0 flex-col items-center justify-center gap-0.5 border-l border-line font-bold text-track"><Plus className="h-4 w-4" />排入</button>
+                <button type="button" aria-label={`把${titleOfItems(o.items)}排到${whenOf(o.slot)}`} onClick={() => planner.apply(o.changes)} className="flex w-14 shrink-0 flex-col items-center justify-center gap-0.5 border-l border-line font-bold text-track">排入</button>
               </li>
             ))}
           </ul>

@@ -1,13 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BarChart3,
   Check,
-  Columns2,
-  Copy,
-  Edit3,
   ExternalLink,
-  Printer,
-  UserCheck,
 } from 'lucide-react';
 import { DAYS_OF_WEEK, getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
@@ -74,7 +68,7 @@ export default function WeeklyAudiencePreview({
 
   if (selectedAthletes.length === 0) {
     return (
-      <section className="field-sheet border-dashed p-8 text-center space-y-1.5">
+      <section className="field-sheet p-8 text-center space-y-1.5">
         <div className="font-editorial-title text-sm font-bold text-ink">
           每個人的配速與重量
         </div>
@@ -122,25 +116,23 @@ export default function WeeklyAudiencePreview({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <div className="inline-flex rounded-xs bg-surface border border-line p-0.5 font-bold">
+          <div className="wk-seg inline-flex rounded-full p-1 font-bold">
             <button
               type="button"
               onClick={() => setPreviewMode('tabs')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xs ${
-                previewMode === 'tabs' ? 'bg-ink text-white' : 'text-muted'
+              className={`min-h-9 rounded-full px-3 ${
+                previewMode === 'tabs' ? 'wk-seg-on text-ink' : 'text-muted'
               }`}
             >
-              <UserCheck className="w-3.5 h-3.5" />
               單人週表
             </button>
             <button
               type="button"
               onClick={() => setPreviewMode('compare')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xs ${
-                previewMode === 'compare' ? 'bg-track text-white' : 'text-muted'
+              className={`min-h-9 rounded-full px-3 ${
+                previewMode === 'compare' ? 'wk-seg-on text-ink' : 'text-muted'
               }`}
             >
-              <Columns2 className="w-3.5 h-3.5" />
               並排對照 ({selectedAthletes.length})
             </button>
           </div>
@@ -148,13 +140,9 @@ export default function WeeklyAudiencePreview({
           <button
             type="button"
             onClick={previewMode === 'compare' ? handleCopyAllSelected : handleCopySingle}
-            className="inline-flex items-center gap-1 px-3 h-8 rounded-xs bg-ink hover:bg-ink/90 text-white font-bold"
+            className="inline-flex items-center gap-1 px-3.5 h-11 rounded-xs bg-ink hover:bg-ink/90 text-white font-bold"
           >
-            {copiedKey ? (
-              <Check className="w-3.5 h-3.5 text-split" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" />
-            )}
+            {copiedKey && <Check className="w-3.5 h-3.5 text-split" />}
             {previewMode === 'compare' ? '批次複製 LINE' : '複製個人 LINE'}
           </button>
 
@@ -162,10 +150,9 @@ export default function WeeklyAudiencePreview({
             <button
               type="button"
               onClick={() => setTracksideWorkout(scheduledWorkoutBlocks[0])}
-              className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs border border-turf/40 bg-turf-tint hover:bg-turf-tint/80 text-turf font-bold"
+              className="inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-line bg-surface text-ink font-bold"
               title="產生全組一頁式橫向配速／配重總表"
             >
-              <Printer className="w-3.5 h-3.5" />
               場邊配速總表
             </button>
           )}
@@ -173,9 +160,8 @@ export default function WeeklyAudiencePreview({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs border border-line bg-surface hover:bg-subtle text-ink font-bold"
+            className="inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-line bg-surface text-ink font-bold"
           >
-            <Printer className="w-3.5 h-3.5" />
             列印
           </button>
 
@@ -183,9 +169,8 @@ export default function WeeklyAudiencePreview({
             <button
               type="button"
               onClick={onGoAnalytics}
-              className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs border border-track/40 bg-track-tint hover:bg-track-tint/80 text-track font-bold"
+              className="inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-line bg-surface text-ink font-bold"
             >
-              <BarChart3 className="w-3.5 h-3.5" />
               訓練分析
             </button>
           )}
@@ -199,7 +184,7 @@ export default function WeeklyAudiencePreview({
           onOpenWorkoutDetail={onOpenWorkoutDetail}
         />
       ) : (
-        <div className="p-4 sm:p-5 space-y-4 bg-surface">
+        <div className="p-4 sm:p-5 space-y-4">
           <div className="no-print flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
             <div className="flex flex-wrap gap-1.5">
               {selectedAthletes.map((ath) => (
@@ -207,9 +192,9 @@ export default function WeeklyAudiencePreview({
                   key={ath.id}
                   type="button"
                   onClick={() => setActiveAthId(ath.id)}
-                  className={`px-3 py-1.5 rounded-xs text-xs font-bold border transition ${
+                  className={`min-h-10 px-3 rounded-xs text-xs font-bold border transition ${
                     ath.id === activeAthlete?.id
-                      ? 'bg-track text-white border-track'
+                      ? 'bg-ink text-white border-ink'
                       : 'bg-paper text-ink border-line hover:bg-subtle'
                   }`}
                 >
@@ -229,9 +214,8 @@ export default function WeeklyAudiencePreview({
                   <button
                     type="button"
                     onClick={() => onOpenEditAthlete(activeAthlete)}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-paper hover:bg-subtle font-bold text-ink"
+                    className="inline-flex items-center gap-1 px-3 min-h-10 rounded-xs border border-line bg-paper font-bold text-ink"
                   >
-                    <Edit3 className="w-3 h-3" />
                     編輯測驗數據
                   </button>
                 )}
@@ -240,33 +224,31 @@ export default function WeeklyAudiencePreview({
           </div>
 
           {activeAthlete && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-x-4 gap-y-3">
               {DAYS_OF_WEEK.map((dMeta, idx) => {
                 const day = draftPlan.days[idx];
                 const isRest = !day || day.sessionCount === 0;
                 return (
                   <div
                     key={dMeta.key}
-                    className={`rounded-xs border p-3 space-y-2 ${
-                      isRest ? 'bg-paper border-line' : 'bg-surface border-line'
-                    }`}
+                    className="space-y-1.5 border-t border-line pt-3 first:border-t-0 first:pt-0 md:first:border-t md:first:pt-3"
                   >
-                    <div className="flex items-center justify-between border-b border-line pb-1.5">
-                      <span className="text-xs font-bold text-ink">{dMeta.label}</span>
-                      <span className="font-mono text-[0.625rem] font-bold text-muted">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold text-ink">{dMeta.label}</span>
+                      <span className="font-mono text-xs text-muted">
                         {isRest ? '休息' : `${day.sessionCount} 練`}
                       </span>
                     </div>
 
                     {isRest ? (
-                      <div className="text-[0.6875rem] text-muted py-2">
+                      <div className="text-xs text-muted">
                         {day?.restNote || '休息恢復'}
                       </div>
                     ) : (
                       <div className="space-y-2">
                         {day.sessions.map((slot) => (
-                          <div key={slot.id} className="space-y-1.5">
-                            <span className="inline-block px-1.5 py-0.5 rounded-xs bg-ink text-white text-[0.625rem] font-bold">
+                          <div key={slot.id}>
+                            <span className="text-xs font-bold text-muted">
                               {slot.periodLabel}
                             </span>
                             {(slot.blocks || []).map((blk) => {
@@ -286,10 +268,10 @@ export default function WeeklyAudiencePreview({
                               return (
                                 <div
                                   key={blk.id}
-                                  className="p-2 rounded-xs bg-paper border border-line text-[0.6875rem] space-y-1"
+                                  className="space-y-0.5 py-1.5 text-sm xl:text-xs"
                                 >
                                   <div className="flex items-center justify-between gap-1">
-                                    <span className="font-bold text-track">
+                                    <span className="text-xs font-bold text-track">
                                       {getBlockCategoryLabel(blk)}
                                     </span>
                                     {blk.mode === 'workout' && wk && (
@@ -310,7 +292,7 @@ export default function WeeklyAudiencePreview({
                                   </div>
                                   {seg ? (
                                     seg.isNonPaceMode ? (
-                                      <div className="font-mono text-[0.625rem] text-ink space-y-0.5">
+                                      <div className="font-mono text-xs text-ink space-y-0.5">
                                         <div className="font-bold text-track">
                                           {seg.formulaText}
                                         </div>
@@ -325,7 +307,7 @@ export default function WeeklyAudiencePreview({
                                     ) : seg.sprintView ? (
                                       <PaceSummary seg={seg} />
                                     ) : (
-                                      <div className="font-mono text-[0.625rem] text-muted num-precision">
+                                      <div className="font-mono text-xs text-muted num-precision">
                                         {needsRepTarget(seg) && (
                                           <strong className="block text-track">
                                             單趟 {seg.unitVal}m {seg.repTarget}
@@ -338,16 +320,16 @@ export default function WeeklyAudiencePreview({
                                       </div>
                                     )
                                   ) : (
-                                    <div className="font-mono text-[0.625rem] text-muted">
+                                    <div className="font-mono text-xs text-muted">
                                       {blk.distanceM > 0 ? `${(blk.distanceM / 1000).toFixed(1)}km ` : ''}
                                       {blk.durationMin > 0 ? `${blk.durationMin}min` : ''}
                                     </div>
                                   )}
                                   {blk.content && rx?.segments.flatMap((x) => (x.isNonPaceMode ? x.exercises || [] : [])).map((ex) => (
-                                    <div key={ex} className="text-[0.625rem] text-ink">{ex}</div>
+                                    <div key={ex} className="text-xs text-ink">{ex}</div>
                                   ))}
                                   {blk.note && (
-                                    <div className="text-[0.625rem] text-sand">注意：{blk.note}</div>
+                                    <div className="text-xs text-sand">注意：{blk.note}</div>
                                   )}
                                 </div>
                               );

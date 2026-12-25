@@ -47,7 +47,7 @@ export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
   };
 
   return (
-    <aside aria-label={`${athlete.name}的資料`} className="no-print fixed inset-0 z-50 flex flex-col overflow-hidden bg-paper lg:static lg:inset-auto lg:z-auto lg:w-[27rem] lg:shrink-0 lg:border-l lg:border-line">
+    <aside aria-label={`${athlete.name}的資料`} className="glass-page no-print fixed inset-0 z-50 flex flex-col overflow-hidden bg-paper lg:static lg:inset-auto lg:z-auto lg:w-[27rem] lg:shrink-0 lg:border-l lg:border-line">
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 pb-6">
         <header className="liquid-glass sticky top-0 z-20 mb-3 flex items-center rounded-full py-1 pl-5 pr-1">
           <div className="min-w-0 flex-1">

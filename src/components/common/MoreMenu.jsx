@@ -44,7 +44,7 @@ export default function MoreMenu({ items = [], label = '更多動作', up = fals
           ref={menu.ref}
           style={menu.style}
           role="menu"
-          className={`absolute right-0 z-30 w-60 max-w-[calc(100vw-1rem)] ${up ? 'bottom-full mb-1' : 'mt-1'} overflow-hidden rounded-xs border border-line bg-surface shadow-lg`}
+          className={`absolute right-0 z-30 w-60 max-w-[calc(100vw-1rem)] ${up ? 'bottom-full mb-1' : 'mt-1'} glass-menu overflow-hidden`}
         >
           {items.map((item) => {
             const Icon = item.icon;

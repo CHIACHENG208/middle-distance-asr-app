@@ -50,7 +50,7 @@ export default function WeekHeader({ weekStart, onChangeWeek, draft, labels, new
         {menu && (
           <>
             <button type="button" aria-label="關閉選單" onClick={() => setMenu(false)} className="fixed inset-0 z-30 cursor-default" />
-            <div ref={fit.ref} style={fit.style} className="absolute right-2 top-full z-40 w-64 divide-y divide-line border border-ink bg-surface">
+            <div ref={fit.ref} style={fit.style} className="absolute right-2 top-full z-40 glass-menu w-64 divide-y divide-line">
               <button type="button" disabled={!prevWeekSheet} onClick={run(onCopyPrevious)} className={item}>{prevWeekSheet ? `複製上週《${prevWeekSheet.title}》` : '沒有上週課表可複製'}</button>
               <div>
                 <p className="px-3 pt-2 text-muted">套用範本</p>

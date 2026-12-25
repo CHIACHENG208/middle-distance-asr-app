@@ -13,7 +13,7 @@ import AthleteDaysDialog from './AthleteDaysDialog';
 import { STATUS, buildTrackingRows, clockText, sortRows, summarize, windowDates } from './trackingModel';
 import { useTracking } from './useTracking';
 
-const chip = (on) => `h-10 rounded-xs border px-3 text-sm font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`;
+const chip = (on) => `h-11 rounded-xs border px-3 text-sm font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`;
 const WEEKDAY = ['日', '一', '二', '三', '四', '五', '六'];
 const weekdayOf = (d) => WEEKDAY[new Date(`${d}T00:00:00Z`).getUTCDay()];
 
@@ -71,7 +71,7 @@ export default function CheckinTrackingPage() {
   const waiting = view === 'week' ? sum.waitingWeek : sum.waitingToday;
 
   return (
-    <div className="space-y-4">
+    <div className="glass-page space-y-4">
       {open && <AthleteDaysDialog row={open} canDelete={canDelete} onReply={reply} onDelete={remove} onOpenProfile={() => navigate(personPath('/coach/monitor', open.athlete.id))} onClose={() => setOpenId(null)} />}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-black text-ink">{t('coach.nav.tracking')}</h1>
@@ -89,8 +89,8 @@ export default function CheckinTrackingPage() {
 
       <section className="field-sheet overflow-hidden">
         <div className="space-y-3 border-b border-line bg-paper px-4 py-3">
-          <div className="flex flex-wrap gap-1.5">
-            {[{ id: 'all', short_name: '全部' }, ...trainingGroups].map((g) => <button key={g.id} type="button" aria-pressed={group === g.id} onClick={() => setGroup(g.id)} className={chip(group === g.id)}>{g.short_name}</button>)}
+          <div className="wk-seg flex overflow-x-auto rounded-full p-1 sm:inline-flex">
+            {[{ id: 'all', short_name: '全部' }, ...trainingGroups].map((g) => <button key={g.id} type="button" aria-pressed={group === g.id} onClick={() => setGroup(g.id)} className={`h-10 flex-auto whitespace-nowrap rounded-full px-3.5 text-sm font-bold ${group === g.id ? 'wk-seg-on text-ink' : 'text-muted'}`}>{g.short_name}</button>)}
           </div>
           {view === 'day' && <p className="text-sm text-muted tabular-nums">{[`填了 ${sum.done} 人`, sum.pre && `只填練前 ${sum.pre} 人`, sum.missing && `沒填 ${sum.missing} 人`, sum.leave && `請假 ${sum.leave} 人`, sum.noPin && `還沒設 PIN ${sum.noPin} 人`, sum.noConsent && `沒有同意書 ${sum.noConsent} 人`].filter(Boolean).join('　')}</p>}
           <div data-guide="trackonly" className="flex flex-wrap gap-1.5">
@@ -103,7 +103,7 @@ export default function CheckinTrackingPage() {
           <ul className="divide-y divide-line">
             {shown.map((row) => (
               <li key={row.athlete.id} data-guide="trackrow">
-                <button type="button" onClick={() => setOpenId(row.athlete.id)} className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left hover:bg-subtle/60 ${(view === 'week' ? row.waiting : row.today.waiting) ? 'bg-track-tint/30' : ''}`}>
+                <button type="button" onClick={() => setOpenId(row.athlete.id)} data-tone={(view === 'week' ? row.waiting : row.today.waiting) ? 'hard' : undefined} className="wk-row grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left hover:bg-subtle/60">
                   <span className="min-w-0">
                     <span className="block text-[0.9375rem] font-bold text-ink">{row.athlete.name}</span>
                     <span className="block text-[0.75rem] text-muted">{[row.athlete.mainEvent, row.athlete.grade].filter(Boolean).join(' · ')}</span>

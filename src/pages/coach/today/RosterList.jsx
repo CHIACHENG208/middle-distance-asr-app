@@ -23,7 +23,7 @@ export default function RosterList({ rows, thresholds, activeId = null, onOpenAt
     return <p className="px-4 py-10 text-center text-sm text-muted">沒有符合篩選條件的選手</p>;
   }
   return (
-    <ul className="divide-y divide-line">
+    <ul className="divide-y divide-line max-lg:[&>li:nth-child(2)]:!border-t-0">
       <li className={`hidden items-center gap-4 px-4 py-2 text-[0.75rem] text-muted lg:grid ${activeId ? NARROW : COLS}`}>
         <span>選手</span>
         <span>今天的課</span>
@@ -44,8 +44,9 @@ const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onO
   return (
     <li data-guide="roster"
       className={`group grid cursor-pointer grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-subtle/60 lg:gap-4 ${narrow ? NARROW : COLS} ${
-        active ? 'bg-subtle' : row.attention ? 'bg-track-tint/30' : ''
-      }`}
+        active ? 'bg-subtle' : ''
+      } ${row.attention ? 'wk-row' : ''}`}
+      data-tone={row.attention ? 'hard' : undefined}
       onClick={() => onOpenAthlete(athlete.id)}
     >
       <div className="min-w-0">
@@ -85,7 +86,7 @@ const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onO
                       onQuickCheckin(athlete);
                     }}
                     aria-label={`幫${athlete.name}填回報`}
-                    className="h-9 rounded-xs border border-line bg-surface px-3 font-bold text-ink hover:border-ink"
+                    className="h-10 rounded-xs border border-line bg-surface px-3.5 font-bold text-ink"
                   >
                     代填
                   </button>

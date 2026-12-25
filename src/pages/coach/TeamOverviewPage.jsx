@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, QrCode, RefreshCw, Trophy, UserPlus } from 'lucide-react';
 import { personPath } from '../../features/team-first/useFocusAthlete';
 import { useAthletePanel } from '../../features/athlete-panel/AthletePanelHost';
 import { useApp } from '../../contexts/AppContext';
@@ -106,7 +105,7 @@ export default function TeamOverviewPage() {
   const order = useMemo(() => visibleRows.map((r) => r.athlete.id), [visibleRows]);
   const openMonitor = useCallback((athleteId) => (openPanel ? openPanel(athleteId, order) : navigate(personPath('/coach/monitor', athleteId))), [openPanel, order, navigate]);
   return (
-    <div className="space-y-4">
+    <div className="glass-page space-y-4">
       <CheckinQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
       <CoachPushCenterModal
         open={pushCenterOpen}
@@ -141,21 +140,19 @@ export default function TeamOverviewPage() {
             onClick={() => setQrOpen(true)}
             className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark"
           >
-            <QrCode className="h-3.5 w-3.5" />
             收回報 QR
           </button>
           <MoreMenu
             items={[
-              { label: '推播通知', icon: Bell, hint: '提醒未回報、發全隊公告', onClick: () => setPushCenterOpen(true) },
+              { label: '推播通知', hint: '提醒未回報、發全隊公告', onClick: () => setPushCenterOpen(true) },
               {
                 label: syncingAthleteId ? '手錶同步中…' : '全隊同步手錶',
-                icon: RefreshCw,
                 hint: '抓近 14 天 Garmin 紀錄',
                 disabled: Boolean(syncingAthleteId),
                 onClick: () => syncTeamGarmin(14),
               },
-              { label: '全隊最佳成績', icon: Trophy, onClick: () => navigate('/coach/results') },
-              { label: '新增選手', icon: UserPlus, onClick: () => setAthleteModalState({ open: true, athlete: null }) },
+              { label: '全隊最佳成績', onClick: () => navigate('/coach/results') },
+              { label: '新增選手', onClick: () => setAthleteModalState({ open: true, athlete: null }) },
             ]}
           />
         </div>
@@ -180,7 +177,7 @@ export default function TeamOverviewPage() {
       />
 
       <section className="field-sheet overflow-hidden">
-        <div data-guide="filters" className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3">
+        <div data-guide="filters" className="flex flex-wrap items-center gap-x-1.5 gap-y-2.5 border-b border-line bg-paper px-4 py-3 sm:justify-between sm:gap-3">
           <RosterFilters
             trainingGroups={trainingGroups}
             groupFilter={groupFilter}

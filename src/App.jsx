@@ -384,10 +384,10 @@ function AppShell() {
       {toast && (
         <div
           role={toast.type === 'error' ? 'alert' : 'status'}
-          className={`no-print fixed w-max ${window.location.pathname.startsWith('/coach') ? 'bottom-40' : 'bottom-8'} max-w-[calc(100vw-2rem)] lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xs border-2 text-xs sm:text-sm font-bold flex items-center gap-2 ${
+          className={`no-print fixed w-max ${window.location.pathname.startsWith('/coach') ? 'bottom-40' : 'bottom-8'} max-w-[calc(100vw-2rem)] lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full shadow-lg text-sm font-bold flex items-center gap-2 ${
             toast.type === 'error'
-              ? 'bg-track text-white border-ink'
-              : 'bg-ink text-white border-track'
+              ? 'bg-track text-white'
+              : 'bg-ink text-white'
           }`}
         >
           {toast.type === 'error' ? <AlertTriangle className="h-4 w-4 shrink-0" /> : <Check className="h-4 w-4 shrink-0 text-split" />}

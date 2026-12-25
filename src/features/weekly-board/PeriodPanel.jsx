@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Layers } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { PHASES, PROFILE_IDS, PROFILE_LABELS, QUALITIES, QUALITY_IDS } from '../../engine/core/periodization/periodRules';
 import { defaultWeights, weightsOf } from '../../engine/core/periodization/periodSettings';
 import { waveText } from '../../engine/core/periodization/periodContext';
@@ -102,7 +102,6 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
           onClick={() => setBlocksModalOpen(true)}
           className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xs border border-ink bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
         >
-          <Layers className="h-3.5 w-3.5 text-track" />
           自己排
         </button>
       </div>
@@ -135,9 +134,9 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
 
       <div className="space-y-2">
         <h3 className="font-bold text-ink">階段 <span className="font-normal text-muted">{why}</span></h3>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="wk-seg grid grid-cols-3 rounded-full p-1">
           {PHASES.map((p) => (
-            <button key={p.id} type="button" aria-pressed={phase === p.id} onClick={() => setPeriod({ phase: p.id, weights: undefined, weekInPhase: undefined })} className={`min-h-11 rounded-xs border px-1 font-bold ${phase === p.id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`}>{p.label}</button>
+            <button key={p.id} type="button" aria-pressed={phase === p.id} onClick={() => setPeriod({ phase: p.id, weights: undefined, weekInPhase: undefined })} className={`min-h-11 rounded-full px-1 font-bold ${phase === p.id ? 'wk-seg-on text-ink' : 'text-muted'}`}>{p.label}</button>
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2">

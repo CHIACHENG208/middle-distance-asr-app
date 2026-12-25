@@ -253,7 +253,7 @@ html[data-theme='mono'] {
   --bd-strong: 0 0 0;           /* #000000 */
 }
 html[data-theme='mono'] .field-sheet {
-  border-color: rgb(var(--bd-line));
+  border: 1px solid rgb(var(--bd-line));
 }
 
 /* ==================== 專業版（白金 pro ／ 黑金 pro-night） ====================
@@ -675,14 +675,15 @@ html[data-font-scale='xl'] { --fs: 1.25; }
   /* ==================== NYT 1px 印刷網格＋Stripe 跑道分道導引線 ==================== */
   .field-sheet {
     background-color: rgb(var(--bg-surface));
-    /* iOS inset grouped：白卡放在灰底上，不畫外框 */
-    border: 1px solid transparent;
+    /* iOS inset grouped：白卡放在灰底上，不畫外框。
+     * 以前留了一條透明框線，底色會從框線透出來，灰色標題外圍就多一圈白邊，所以寬度歸零 */
+    border: 0 solid rgb(var(--bd-line));
     border-radius: var(--r-card, 12px);
   }
 
   html.dark .field-sheet,
   [data-theme='stadium'] .field-sheet {
-    border-color: rgb(var(--bd-line));
+    box-shadow: 0 0 0 1px rgb(var(--bd-line));
   }
 
   /* 介面翻新：紅色分道格紋只是裝飾，會搶走注意力，預設不畫 */
@@ -813,9 +814,11 @@ html.dark .ios-tabbar,
   background-color: rgb(var(--bg-surface) / 0.68);
   -webkit-backdrop-filter: blur(10px) saturate(160%);
   backdrop-filter: blur(10px) saturate(160%);
-  border: 1px solid rgb(255 255 255 / 0.6);
+  /* 框線留著佔位但不上色，免得外圈一道白邊；反光只留上緣內側 */
+  border: 1px solid transparent;
   box-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.85),
+    inset 0 1px 0.5px rgb(255 255 255 / 0.55),
+    0 0 0 0.5px rgb(var(--fg-ink) / 0.09),
     0 8px 22px -8px rgb(0 0 0 / 0.22);
 }
 .liquid-glass::before {
@@ -834,9 +837,9 @@ html.dark .ios-tabbar,
 }
 html.dark .liquid-glass {
   background-color: rgb(var(--bg-surface) / 0.62);
-  border-color: rgb(255 255 255 / 0.16);
   box-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.28),
+    inset 0 1px 0.5px rgb(255 255 255 / 0.16),
+    0 0 0 0.5px rgb(255 255 255 / 0.12),
     0 10px 24px -10px rgb(0 0 0 / 0.62);
 }
 html.dark .liquid-glass::before {
@@ -927,22 +930,20 @@ html.dark .glass-lens {
  * 一天一片，不是一堂一張卡；每堂課左邊透出顏色：主題主色＝高強度、綠＝其他。 */
 .glass-sheet {
   border-radius: var(--r-card, 12px);
-  border: 1px solid rgb(255 255 255 / 0.75);
   background: rgb(var(--bg-surface) / 0.82);
+  /* 不畫框線：以前的白框會讓左邊的顏色在邊緣前停住，看起來像鑲白邊。輪廓只靠一道很淡的影子 */
   box-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.95),
-    inset 0 0 0 0.5px rgb(var(--fg-ink) / 0.07),
+    0 0 0 0.5px rgb(var(--fg-ink) / 0.09),
     0 5px 14px -10px rgb(0 0 0 / 0.22);
 }
 html.dark .glass-sheet {
-  border-color: rgb(255 255 255 / 0.12);
-  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.2);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1);
 }
-/* 墨白是白底，玻璃的白邊看不到，改用細框 */
-html[data-theme='mono'] .glass-sheet { border-color: rgb(var(--bd-line)); }
+/* 墨白整頁是白底，輪廓要深一點才看得到 */
+html[data-theme='mono'] .glass-sheet { box-shadow: 0 0 0 1px rgb(var(--bd-line)); }
 .wk-row {
   --tone: transparent;
-  background: radial-gradient(9rem 5.5rem at 0 2rem, var(--tone), transparent);
+  background-image: radial-gradient(9rem 5.5rem at 0 2rem, var(--tone), transparent);
 }
 .wk-row[data-tone='easy'] { --tone: rgb(var(--bg-turf) / 0.2); }
 .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) / 0.34); }
@@ -955,20 +956,55 @@ html[data-theme='forest'] .wk-row[data-tone='easy'] { --tone: rgb(var(--fg-ink) 
 html.dark .wk-row[data-tone='easy'] { --tone: rgb(var(--bg-turf) / 0.45); }
 html.dark .wk-row[data-tone='hard'],
 html.dark .wk-row[data-tone='clash'] { --tone: rgb(var(--bg-track) / 0.45); }
+/* 名單的灰字會壓在顏色上，調淡到對比至少 4.5:1 */
+.field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) / 0.16); }
+html.dark .field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) / 0.22); }
 .wk-empty {
   border-radius: var(--r-card, 12px);
   background-color: rgb(var(--fg-ink) / 0.035);
 }
 /* 圓角照用途分：可以按的較圓、要填的近方、標籤最小；次要按鈕用淡底不畫框，框線只留給要填的欄位 */
-.wk-page button.rounded-xs { border-radius: var(--r-md, 10px); }
-.wk-page input.rounded-xs,
-.wk-page select.rounded-xs { border-radius: min(var(--r-xs, 6px), 4px); }
-.wk-page span.rounded-xs { border-radius: 3px; }
-.wk-page button.rounded-xs.border-line:not(:disabled) {
+.glass-page button.rounded-xs { border-radius: var(--r-md, 10px); }
+.glass-page input.rounded-xs,
+.glass-page select.rounded-xs { border-radius: min(var(--r-xs, 6px), 4px); }
+.glass-page span.rounded-xs { border-radius: 3px; }
+.glass-page button.rounded-xs.border-line:not(:disabled) {
   border-color: transparent;
   background-color: rgb(var(--fg-ink) / 0.06);
 }
-.wk-page button.rounded-xs.border-line:not(:disabled):hover { background-color: rgb(var(--fg-ink) / 0.11); }
+.glass-page button.rounded-xs.border-line:not(:disabled):hover { background-color: rgb(var(--fg-ink) / 0.11); }
+
+/* 頁面裡原本的白卡也用同一種玻璃片；標題那一條不另外鋪灰底 */
+.glass-page .field-sheet {
+  background: rgb(var(--bg-surface) / 0.82);
+  box-shadow:
+    0 0 0 0.5px rgb(var(--fg-ink) / 0.09),
+    0 5px 14px -10px rgb(0 0 0 / 0.22);
+}
+html.dark .glass-page .field-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1); }
+html[data-theme='mono'] .glass-page .field-sheet { border-width: 0; box-shadow: 0 0 0 1px rgb(var(--bd-line)); }
+.glass-page .field-sheet > .bg-paper { background-color: transparent; }
+
+/* 彈出選單：實色底，字才好讀 */
+.glass-menu {
+  border-radius: var(--r-card, 12px);
+  background-color: rgb(var(--bg-surface));
+  box-shadow:
+    0 0 0 0.5px rgb(var(--fg-ink) / 0.12),
+    0 14px 34px -12px rgb(0 0 0 / 0.32);
+}
+html.dark .glass-menu {
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.16),
+    0 14px 34px -12px rgb(0 0 0 / 0.8);
+}
+/* 手機從底部拉起的面板 */
+.glass-panel {
+  overflow: hidden;
+  border-radius: calc(var(--r-card, 12px) * 1.5) calc(var(--r-card, 12px) * 1.5) 0 0;
+  background-color: rgb(var(--bg-surface));
+  box-shadow: 0 -12px 34px -14px rgb(0 0 0 / 0.4);
+}
 
 /* 一堂課裡的每一段：用線分開，不再框中框 */
 .wk-block { border-top: 1px solid rgb(var(--bd-line)); }
@@ -980,6 +1016,11 @@ html.dark .wk-row[data-tone='clash'] { --tone: rgb(var(--bg-track) / 0.45); }
   background-color: rgb(var(--bg-surface));
   box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.9), 0 2px 6px -2px rgb(0 0 0 / 0.28);
 }
+/* 白金、黑金的分頁是方角，滑片跟著方，不要混兩種 */
+html[data-theme='pro'] .wk-seg,
+html[data-theme='pro-night'] .wk-seg { border-radius: 10px; }
+html[data-theme='pro'] .wk-seg > button,
+html[data-theme='pro-night'] .wk-seg > button { border-radius: 7px; }
 html.dark .wk-seg-on {
   background-color: rgb(255 255 255 / 0.16);
   box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.25);
@@ -1024,7 +1065,7 @@ details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rot
   .nav-label { font-size: min(0.6875rem, 3.1vw); }
   body { overflow-wrap: break-word; }
   /* 表格可以左右滑時，右邊留一道陰影，滑到底就消失 */
-  .overflow-x-auto:not(.liquid-glass) {
+  .overflow-x-auto:not(.liquid-glass, .wk-seg) {
     background-image:
       linear-gradient(to left, rgb(var(--bg-surface)) 40%, transparent),
       linear-gradient(to left, rgb(var(--fg-ink) / 0.22), transparent);

@@ -18,7 +18,7 @@ export default function CoachTopBar({ onOpenMenu, onOpenQuickJump }) {
   const sections = buildCoachNav({ t, labels: appConfig?.custom_labels || {}, isSuperAdmin: true });
   const title = sections.find((x) => x.items.some((i) => pathname.startsWith(i.to)))?.title || '明德田徑';
   return (
-    <header className="no-print safe-top flex shrink-0 items-center justify-between gap-2 border-b border-line bg-paper px-3.5 pb-2 text-ink sm:px-4 lg:px-5">
+    <header className="glass-page no-print safe-top flex shrink-0 items-center justify-between gap-2 border-b border-line bg-paper px-3.5 pb-2 text-ink sm:px-4 lg:px-5">
       <div className="flex min-w-0 items-center gap-2">
         <button type="button" onClick={() => onOpenMenu?.()} aria-label="開啟功能選單" className={`lg:hidden ${square}`}><Menu className="h-4 w-4" /></button>
         <span className="truncate text-base font-bold">{title}</span>
