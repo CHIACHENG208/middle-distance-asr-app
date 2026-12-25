@@ -297,11 +297,11 @@ export default function WorkoutEditorModal({
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 text-xs lg:items-center lg:p-4" role="dialog" aria-modal="true" aria-label={title || '課表編輯'}>
       <div className="field-sheet flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden lg:h-[min(92dvh,60rem)]">
-        <div className="safe-top flex shrink-0 items-center justify-between gap-3 bg-ink pl-4 pr-1 text-white">
+        <div className="safe-top flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface pl-4 pr-1 text-ink">
           <h2 className="truncate py-3 font-editorial-title text-base font-bold">{title || (isEdit ? `編輯課表：${workout.name}` : '新增課表')}</h2>
           <div className="flex shrink-0 items-center gap-1">
-            <GuideButton resolve={editorGuide} className="border border-white/25 text-white hover:border-white" />
-            <button type="button" aria-label="關閉" onClick={close} className="flex h-12 w-12 items-center justify-center text-white/80 hover:text-white"><X className="h-5 w-5" /></button>
+            <GuideButton resolve={editorGuide} className="border border-line text-ink hover:border-ink" />
+            <button type="button" aria-label="關閉" onClick={close} className="flex h-12 w-12 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
           </div>
         </div>
 
@@ -338,12 +338,12 @@ export default function WorkoutEditorModal({
               {light && <span className="w-full text-muted sm:w-auto">只算時間和跑的距離，不算硬課。</span>}
             </div>
 
-            <ul data-guide="ed-list" className="divide-y divide-line border border-line bg-surface">
+            <ul data-guide="ed-list" className="field-sheet divide-y divide-line overflow-hidden">
               {blocks.map((b, idx) => {
                 const open = openId === b.id;
                 const set = (nb) => patchBlock(b.id, nb);
                 return (
-                  <li key={b.id || idx} ref={open ? openRef : null} className={open ? 'border-l-2 border-l-track' : ''}>
+                  <li key={b.id || idx} ref={open ? openRef : null}>
                     <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : b.id)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-paper">
                       <span className="w-4 shrink-0 text-center font-mono font-bold text-muted">{idx + 1}</span>
                       <span className="min-w-0 flex-1"><strong className="text-sm text-ink">{b.title || typeLabel(b.type)}</strong><span className={`block leading-relaxed ${blockLine(b) === '還沒填動作' ? 'text-sand' : 'text-muted'} ${open ? '' : 'line-clamp-2'}`}>{blockLine(b)}</span></span>
@@ -383,7 +383,7 @@ export default function WorkoutEditorModal({
         </div>
 
         {/* 手機：底部工具列 */}
-        <nav aria-label="編輯工具列" data-guide="ed-tools ed-save" className="grid shrink-0 grid-cols-[1fr_1fr_1fr_7.5rem] border-t-2 border-ink bg-surface pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
+        <nav aria-label="編輯工具列" data-guide="ed-tools ed-save" className="grid shrink-0 grid-cols-[1fr_1fr_1fr_7.5rem] border-t border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
           {Object.entries(panels).map(([id, { title: label, icon: Icon }]) => <button key={id} type="button" onClick={() => setSheet(id)} className="flex min-h-14 flex-col items-center justify-center gap-0.5 font-bold text-ink"><Icon className="h-4 w-4" />{label}</button>)}
           <button type="button" disabled={!blocks.length} onClick={submit} className="flex min-h-14 flex-col items-center justify-center gap-0.5 bg-track font-bold text-white disabled:opacity-40"><Check className="h-4 w-4" />{saveLabel}</button>
         </nav>

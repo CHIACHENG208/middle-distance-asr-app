@@ -97,7 +97,7 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, on
   return (
     <ModalPortal>
       <div role="dialog" aria-modal="true" aria-label={`代填${athlete.name}今天的回報`} className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/70 p-4">
-        <form onSubmit={handleSave} className="max-h-[90dvh] w-full max-w-md space-y-5 overflow-y-auto rounded-xs bg-surface p-5 text-sm">
+        <form onSubmit={handleSave} className="max-h-[90dvh] w-full max-w-md space-y-5 overflow-y-auto rounded-lg shadow-2xl bg-surface p-5 text-sm">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-black text-ink">代填：{athlete.name}</h2>
             <button type="button" aria-label="關閉" onClick={onClose} className="-mr-2 flex h-11 w-11 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>

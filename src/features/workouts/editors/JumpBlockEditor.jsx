@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, ListPlus, Minus, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Minus, Plus, Trash2 } from 'lucide-react';
 import { EXERCISES, toItem } from '../../../data/exerciseLibrary';
 import NumberInput from '../../../components/common/NumberInput';
 import ApproachDiagram from '../components/ApproachDiagram';
@@ -114,8 +114,8 @@ export default function JumpBlockEditor({ block, onChange }) {
 
   return (
     <div className="space-y-3 text-xs num-precision">
-      <div className="flex gap-1.5" role="group" aria-label="項目">
-        {JUMP_EVENTS.map((e) => <button key={e.id} type="button" aria-pressed={e.id === event.id} onClick={() => onChange(switchJumpEvent(block, e.id))} className={`${chip(e.id === event.id)} flex-1`}>{e.label}</button>)}
+      <div className="wk-seg flex rounded-full p-1" role="group" aria-label="項目">
+        {JUMP_EVENTS.map((e) => <button key={e.id} type="button" aria-pressed={e.id === event.id} onClick={() => onChange(switchJumpEvent(block, e.id))} className={`min-h-10 flex-1 rounded-full font-bold ${e.id === event.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>{e.label}</button>)}
       </div>
 
       {named.length > 0 && (
@@ -144,7 +144,7 @@ export default function JumpBlockEditor({ block, onChange }) {
       )}
 
       {named.length > 0 && (
-        <button type="button" aria-expanded={adding} onClick={() => setAdding(!adding)} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track"><ListPlus className="h-4 w-4 text-track" />{adding ? '收起動作' : '加動作'}</button>
+        <button type="button" aria-expanded={adding} onClick={() => setAdding(!adding)} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track">{adding ? '收起動作' : '加動作'}</button>
       )}
       {showLibrary && (
         <div className="space-y-2.5">

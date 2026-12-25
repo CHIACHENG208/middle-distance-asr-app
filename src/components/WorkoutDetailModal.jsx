@@ -1,16 +1,5 @@
 import React, { useState } from 'react';
-import {
-  AlertTriangle,
-  BatteryCharging,
-  Check,
-  Clock,
-  Copy,
-  Edit3,
-  Info,
-  ShieldAlert,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { AlertTriangle, Check, Info, ShieldAlert, Trash2, X } from 'lucide-react';
 import { getWorkoutGroupIds } from '../data/defaultGroups';
 import { GOAL_OPTIONS } from '../data/defaultWorkouts';
 import { fmtSpeedWithUnit } from '../engine/core/baselineStatus';
@@ -69,19 +58,19 @@ export default function WorkoutDetailModal({
       <div className="w-full max-w-2xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] flex flex-col field-sheet overflow-hidden">
         <div className="track-lane-bar shrink-0" />
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 px-5 safe-top sm:pt-4 pb-3.5 border-b border-white/15 bg-ink text-white shrink-0">
+        <div className="flex items-start justify-between gap-3 px-5 safe-top sm:pt-4 pb-3.5 border-b border-line bg-surface text-ink shrink-0">
           <div>
             <div className="flex flex-wrap items-center gap-1.5 mb-1 font-mono text-[0.6875rem]">
               <span className="font-bold px-2 py-0.5 rounded-xs bg-track text-white">
                 #{workout.code} {goalMeta?.short}
               </span>
               {workout.phases.map((p) => (
-                <span key={p} className="font-semibold px-2 py-0.5 rounded-xs bg-white/15 text-white/90">
+                <span key={p} className="font-semibold px-2 py-0.5 rounded-xs tint text-muted">
                   {p}
                 </span>
               ))}
               {workout.isExtended && (
-                <span className="font-bold px-2 py-0.5 rounded-xs bg-split/25 text-split">
+                <span className="font-bold px-2 py-0.5 rounded-xs bg-sand-tint text-sand">
                   進階課表
                 </span>
               )}
@@ -90,7 +79,7 @@ export default function WorkoutDetailModal({
               {workout.name}
             </h2>
             {!team && (
-            <p className="font-mono text-xs text-white/70 mt-0.5 num-precision">
+            <p className="font-mono text-xs text-muted mt-0.5 num-precision">
               套用選手：{athlete.name}（{metrics.effectiveLabel}｜MAS {fmtSpeedWithUnit(metrics.mas, metrics.pendingLabel)}｜MSS {fmtSpeedWithUnit(metrics.mss, metrics.pendingLabel)}）
             </p>
             )}
@@ -98,7 +87,7 @@ export default function WorkoutDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] min-w-[36px] p-2 rounded-xs text-white/75 hover:bg-white/10 hover:text-white shrink-0 flex items-center justify-center"
+            className="min-h-[36px] min-w-[36px] p-2 rounded-xs text-muted hover:bg-subtle hover:text-ink shrink-0 flex items-center justify-center"
             aria-label="關閉視窗"
           >
             <X className="w-5 h-5" />
@@ -107,18 +96,18 @@ export default function WorkoutDetailModal({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-surface">
-          <div className="inline-flex rounded-xs border border-line bg-paper p-0.5 text-xs font-bold">
+          <div className="wk-seg inline-flex rounded-full p-1 text-xs font-bold">
             <button
               type="button"
               onClick={() => setViewTab('single')}
-              className={`px-3 py-1 rounded-xs ${viewTab === 'single' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
+              className={`min-h-9 px-3.5 rounded-full ${viewTab === 'single' ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
             >
               {team ? '內容' : '個人配速與重量'}
             </button>
             <button
               type="button"
               onClick={() => setViewTab('matrix')}
-              className={`px-3 py-1 rounded-xs ${viewTab === 'matrix' ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
+              className={`min-h-9 px-3.5 rounded-full ${viewTab === 'matrix' ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
             >
               每個人的配速與重量
             </button>
@@ -138,10 +127,10 @@ export default function WorkoutDetailModal({
           {/* 負荷警示橫幅 */}
           {fatigueWarning && (
             <div
-              className={`p-3.5 rounded-xs border-l-4 border text-xs sm:text-sm space-y-2 ${
+              className={`p-3.5 rounded text-xs sm:text-sm space-y-2 ${
                 isHighRiskWhenFatigued
-                  ? 'bg-track-tint border-l-track border-track/35 text-ink'
-                  : 'bg-sand-tint border-l-sand border-sand/40 text-ink'
+                  ? 'bg-track-tint text-ink'
+                  : 'bg-sand-tint text-ink'
               }`}
             >
               <div className="flex items-start gap-2 font-semibold">
@@ -158,7 +147,6 @@ export default function WorkoutDetailModal({
                   onClick={onSwitchToRecovery}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark"
                 >
-                  <BatteryCharging className="w-4 h-4" />
                   切換為恢復課表（恢復跑 + 6×100m 漸速跑）
                 </button>
               )}
@@ -168,7 +156,7 @@ export default function WorkoutDetailModal({
           {/* 課表結構與組間休息 */}
           <div className="p-4 rounded-xs bg-paper border border-line space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-bold text-muted uppercase tracking-wider">訓練結構</span>
+              <span className="font-mono text-xs font-bold text-muted">訓練結構</span>
               <span
                 className={`text-xs font-bold px-2.5 py-0.5 rounded-xs border ${
                   structureInfo.isAdjusted
@@ -181,7 +169,6 @@ export default function WorkoutDetailModal({
             </div>
             <div className="text-base sm:text-lg font-bold text-ink">{structureInfo.display}</div>
             <div className="flex items-center gap-1.5 text-sm text-ink">
-              <Clock className="w-4 h-4 text-track shrink-0" />
               <span>組間休息：{structureInfo.restText}</span>
             </div>
             {workout.lactateRef && (
@@ -196,7 +183,7 @@ export default function WorkoutDetailModal({
             {segments.map((seg, idx) => (
               <div
                 key={idx}
-                className="rounded-xs border border-line border-t-2 border-t-ink bg-surface overflow-hidden"
+                className="field-sheet overflow-hidden"
               >
                 <div className="px-4 py-2.5 bg-paper border-b border-line flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-bold text-ink">{seg.label}</span>
@@ -315,7 +302,7 @@ export default function WorkoutDetailModal({
           </div>
 
           {!team && profileTips.length > 0 && (
-            <div className="p-3.5 rounded-xs bg-paper border-l-4 border-l-ink border border-line space-y-1">
+            <div className="p-3.5 rounded tint space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
                 <Info className="w-4 h-4 text-track" />
                 選手類型
@@ -339,7 +326,6 @@ export default function WorkoutDetailModal({
               onClick={() => onEdit(workout)}
               className="inline-flex items-center gap-1 px-3 h-10 rounded-xs border border-line bg-surface text-xs sm:text-sm font-bold text-ink hover:bg-subtle"
             >
-              <Edit3 className="w-4 h-4" />
               編輯
             </button>
             {onClone && (
@@ -348,7 +334,6 @@ export default function WorkoutDetailModal({
                 onClick={() => onClone(workout)}
                 className="inline-flex items-center gap-1 px-3 h-10 rounded-xs border border-line bg-surface text-xs sm:text-sm font-bold text-ink hover:bg-subtle"
               >
-                <Copy className="w-4 h-4" />
                 複製成新課表
               </button>
             )}
@@ -371,7 +356,7 @@ export default function WorkoutDetailModal({
                 : 'bg-ink text-white hover:bg-ink/90'
             }`}
           >
-            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+            {copied && <Check className="w-4 h-4" />}
             {copied ? '已複製課表文字' : '複製課表文字'}
           </button>
         </div>

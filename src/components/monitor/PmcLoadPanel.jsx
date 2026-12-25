@@ -11,7 +11,7 @@ import PmcActivityTable from './PmcActivityTable';
 const TONE = { red: 'text-track', amber: 'text-sand', green: 'text-turf' };
 const WINDOWS = [7, 14, 30];
 const TRACKS = [{ id: 'srpe', label: '整體' }, { id: 'pvl', label: '跳躍' }, { id: 'sel', label: '全速跑' }];
-const seg = (on) => `h-10 px-3 text-sm font-bold ${on ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`;
+const seg = (on) => `h-10 rounded-full px-3.5 text-sm font-bold ${on ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`;
 const signed = (n) => `${n > 0 ? '+' : ''}${n}`;
 
 function Stat({ label, value, sub, tone = '' }) {
@@ -36,7 +36,7 @@ function TrackDetail({ analytics }) {
     <section data-guide="track" className="field-sheet overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         <h3 className="text-base font-bold text-ink">分開看</h3>
-        <div className="flex overflow-hidden rounded-xs border border-line">{TRACKS.map((x) => <button key={x.id} type="button" aria-pressed={id === x.id} onClick={() => setId(x.id)} className={seg(id === x.id)}>{x.label}</button>)}</div>
+        <div className="wk-seg flex rounded-full p-1">{TRACKS.map((x) => <button key={x.id} type="button" aria-pressed={id === x.id} onClick={() => setId(x.id)} className={seg(id === x.id)}>{x.label}</button>)}</div>
       </div>
       {empty ? <p className="p-4 text-sm text-muted">{id === 'pvl' ? '還沒有跳躍紀錄' : id === 'sel' ? '還沒有全速跑紀錄' : '還沒有負荷紀錄'}</p> : (
         <div className="grid grid-cols-2 divide-x divide-line sm:grid-cols-3">
@@ -101,8 +101,8 @@ export default function PmcLoadPanel({ analytics, loadMode = 'auto', onChangeLoa
           </div>
           <div data-guide="chart" className="space-y-3 border-t border-line p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex overflow-hidden rounded-xs border border-line">{WINDOWS.map((d) => <button key={d} type="button" aria-pressed={days === d} onClick={() => { setDays(d); onUpdateChartPresets?.({ pmcWindowDays: d }); }} className={seg(days === d)}>{d} 筆</button>)}</div>
-              {onChangeLoadMode && (athlete.trainingLog || []).some((l) => Number(l.avgHr) > 0) ? <div className="flex overflow-hidden rounded-xs border border-line">{[['srpe', '用吃力程度算'], ['auto', '有心率就用心率']].map(([id, label]) => <button key={id} type="button" aria-pressed={loadMode === id} onClick={() => onChangeLoadMode(id)} className={seg(loadMode === id)}>{label}</button>)}</div> : null}
+              <div className="wk-seg flex rounded-full p-1">{WINDOWS.map((d) => <button key={d} type="button" aria-pressed={days === d} onClick={() => { setDays(d); onUpdateChartPresets?.({ pmcWindowDays: d }); }} className={seg(days === d)}>{d} 筆</button>)}</div>
+              {onChangeLoadMode && (athlete.trainingLog || []).some((l) => Number(l.avgHr) > 0) ? <div className="wk-seg flex rounded-full p-1">{[['srpe', '用吃力程度算'], ['auto', '有心率就用心率']].map(([id, label]) => <button key={id} type="button" aria-pressed={loadMode === id} onClick={() => onChangeLoadMode(id)} className={seg(loadMode === id)}>{label}</button>)}</div> : null}
             </div>
             {logs.length >= 2 ? <LoadChart logs={logs} /> : <p className="text-sm text-muted">再多一筆紀錄就會畫出走勢</p>}
           </div>

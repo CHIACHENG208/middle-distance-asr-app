@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarPlus, ChevronLeft, ChevronRight, Flag, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flag, Trash2 } from 'lucide-react';
 import {
   TEAM_EVENT_TYPE_MAP,
   buildMonthCalendarGrid,
@@ -158,7 +158,6 @@ export default function AthleteMonthCalendarPanel({
             onClick={() => setLeaveOpen((v) => !v)}
             className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 font-bold text-white hover:bg-track-dark"
           >
-            <CalendarPlus className="h-3.5 w-3.5" />
             {leaveOpen ? '收起來' : '我要請假'}
           </button>
         </div>

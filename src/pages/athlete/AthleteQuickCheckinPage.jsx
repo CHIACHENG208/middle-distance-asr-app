@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import { Upload } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import CheckinForm from '../../features/checkin/CheckinForm';
 import ConsentLockNotice from '../../features/checkin/ConsentLockNotice';
@@ -33,7 +32,6 @@ export default function AthleteQuickCheckinPage() {
             onClick={() => csvRef.current?.click()}
             className="inline-flex h-11 items-center gap-1 px-3 text-sm text-muted underline underline-offset-4"
           >
-            <Upload className="h-3.5 w-3.5" />
             {t('athlete.checkin.importCsv')}
           </button>
           <input

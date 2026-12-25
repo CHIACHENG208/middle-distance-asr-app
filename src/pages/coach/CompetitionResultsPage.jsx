@@ -52,9 +52,9 @@ export default function CompetitionResultsPage() {
       {tab === 'board' && (
         <>
           <div data-guide="filter" className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
-            {[['male', '國男'], ['female', '國女']].map(([id, text]) => (
-              <button key={id} type="button" aria-pressed={sex === id} onClick={() => setSex(id)} className={`h-11 rounded-xs border px-3 text-sm font-bold sm:px-5 ${sex === id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{text}</button>
-            ))}
+            <div role="group" aria-label="性別" className="wk-seg flex rounded-full p-1">{[['male', '國男'], ['female', '國女']].map(([id, text]) => (
+              <button key={id} type="button" aria-pressed={sex === id} onClick={() => setSex(id)} className={`h-10 rounded-full px-3.5 text-sm font-bold sm:px-5 ${sex === id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>{text}</button>
+            ))}</div>
             <select aria-label="年度" value={year} onChange={(e) => setYear(e.target.value)} className={field}>{years.map((y) => <option key={y} value={y}>{y} 年</option>)}<option value="all">歷年</option></select>
             <select aria-label="組別" value={group} onChange={(e) => setGroup(e.target.value)} className={field}><option value="all">全隊</option>{trainingGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
             <span className="ml-auto text-xs text-muted">{board.recordedEvents} 項有成績，{board.qualifiedEntries} 人次達標</span>

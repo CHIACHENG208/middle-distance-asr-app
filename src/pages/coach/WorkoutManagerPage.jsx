@@ -1,14 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  BatteryCharging,
-  Filter,
-  LayoutGrid,
-  Plus,
-  Search,
-  ShieldAlert,
-  Table2,
-} from 'lucide-react';
+import { Search, ShieldAlert } from 'lucide-react';
 import {
   GOAL_OPTIONS,
   PHASE_OPTIONS,
@@ -159,16 +151,16 @@ export default function WorkoutManagerPage() {
               <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
               <input type="text" aria-label="搜尋課表" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="課表名稱或編號" className="h-10 w-full rounded-xs border border-line bg-surface pl-8 pr-2.5 text-ink" />
             </div>
-            <div className="no-scrollbar flex max-w-full flex-wrap rounded-xs sm:flex-nowrap sm:overflow-x-auto border border-line bg-surface p-0.5">
+            <div className="wk-seg no-scrollbar flex max-w-full flex-wrap rounded-lg p-1 sm:flex-nowrap sm:overflow-x-auto">
               {WORKOUT_TYPE_FILTERS.map((tf) => (
-                <button key={tf.id} type="button" aria-pressed={typeFilter === tf.id} onClick={() => setTypeFilter(tf.id)} className={`min-h-9 shrink-0 rounded-xs px-2.5 font-bold ${typeFilter === tf.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{tf.label}</button>
+                <button key={tf.id} type="button" aria-pressed={typeFilter === tf.id} onClick={() => setTypeFilter(tf.id)} className={`min-h-9 shrink-0 rounded-full px-3 font-bold ${typeFilter === tf.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>{tf.label}</button>
               ))}
             </div>
             <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-ink">
-              <Filter className="h-3.5 w-3.5 text-track" />更多篩選{extraCount > 0 ? ` ${extraCount}` : ''}
+              更多篩選{extraCount > 0 ? ` ${extraCount}` : ''}
             </button>
             <button data-guide="new" type="button" onClick={() => setWorkoutEditorState({ open: true, workout: null })} className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-xs bg-track px-3.5 font-bold text-white hover:bg-track-dark">
-              <Plus className="h-3.5 w-3.5" />新增課表
+              新增課表
             </button>
           </div>
 
@@ -195,9 +187,9 @@ export default function WorkoutManagerPage() {
             <span className="text-muted">顯示 <strong className="font-mono text-ink">{visibleWorkouts.length}</strong> 份</span>
             {(extraCount > 0 || typeFilter !== 'all' || searchText) && <button type="button" onClick={resetFilters} className="min-h-9 font-bold text-track">清除篩選</button>}
             {person ? (
-              <div data-guide="readiness" className="flex rounded-xs border border-line bg-surface p-0.5">
+              <div data-guide="readiness" className="wk-seg flex rounded-full p-1">
                 {READINESS_OPTIONS.map((opt) => (
-                  <button key={opt.id} type="button" aria-pressed={readiness === opt.id} onClick={() => setReadiness(opt.id)} className={`min-h-9 rounded-xs px-2.5 font-bold ${readiness === opt.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{opt.label}</button>
+                  <button key={opt.id} type="button" aria-pressed={readiness === opt.id} onClick={() => setReadiness(opt.id)} className={`min-h-9 rounded-full px-3 font-bold ${readiness === opt.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>{opt.label}</button>
                 ))}
               </div>
             ) : (
@@ -215,9 +207,9 @@ export default function WorkoutManagerPage() {
             )}
             <div data-guide="view" className="ml-auto flex items-center gap-1.5">
               <button type="button" onClick={() => setLayoutStudioOpen(true)} className="min-h-9 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink">選欄位</button>
-              <div className="flex rounded-xs border border-line bg-surface p-0.5">
-                {[['table', '表格', Table2], ['grid', '卡片', LayoutGrid]].map(([id, label, Icon]) => (
-                  <button key={id} type="button" aria-pressed={viewMode === id} onClick={() => setViewMode(id)} className={`inline-flex min-h-9 items-center gap-1 rounded-xs px-2.5 font-bold ${viewMode === id ? 'bg-ink text-white' : 'text-muted'}`}><Icon className="h-3.5 w-3.5" />{label}</button>
+              <div className="wk-seg flex rounded-full p-1">
+                {[['table', '表格'], ['grid', '卡片']].map(([id, label]) => (
+                  <button key={id} type="button" aria-pressed={viewMode === id} onClick={() => setViewMode(id)} className={`min-h-9 rounded-full px-3 font-bold ${viewMode === id ? 'wk-seg-on text-ink' : 'text-muted'}`}>{label}</button>
                 ))}
               </div>
             </div>
@@ -226,9 +218,8 @@ export default function WorkoutManagerPage() {
       </section>
 
       {readiness === 'fatigued' && (
-        <div className="px-3.5 py-2.5 rounded-xs bg-sand-tint border-l-4 border-l-sand border border-sand/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="px-3.5 py-2.5 rounded bg-sand-tint flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 text-sand font-bold">
-            <BatteryCharging className="w-4 h-4 text-sand shrink-0" />
             <span>
               減量中：組數自動減 20–30%，衝刺和很痠的課會特別標示。
             </span>

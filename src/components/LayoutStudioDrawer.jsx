@@ -34,9 +34,9 @@ function Choice({ title, options, value, onPick }) {
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-bold text-ink">{title}</legend>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="wk-seg flex rounded-full p-1">
         {options.map((o) => (
-          <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onPick(o.id)} className={`min-h-11 flex-1 rounded-xs border px-3 text-sm font-bold ${value === o.id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{o.label}</button>
+          <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onPick(o.id)} className={`min-h-10 flex-1 rounded-full px-2 text-sm font-bold ${value === o.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>{o.label}</button>
         ))}
       </div>
     </fieldset>
@@ -80,7 +80,7 @@ export default function LayoutStudioDrawer({ open, onClose, appConfig, onUpdateC
               {COLUMNS.map((c) => {
                 const on = shown.includes(c.id);
                 return (
-                  <button key={c.id} type="button" aria-pressed={on} onClick={() => toggle(c.id)} className={`flex min-h-11 items-center gap-2 rounded-xs border px-3 text-left text-sm font-bold ${on ? 'border-ink bg-surface text-ink' : 'border-line bg-paper text-muted'}`}>
+                  <button key={c.id} type="button" aria-pressed={on} onClick={() => toggle(c.id)} className={`flex min-h-11 items-center gap-2 rounded-xs border px-3 text-left text-sm font-bold ${on ? 'border-line bg-surface text-ink' : 'border-transparent bg-transparent font-medium text-muted'}`}>
                     <Check className={`h-4 w-4 shrink-0 ${on ? 'text-track' : 'text-transparent'}`} />{c.label}
                   </button>
                 );

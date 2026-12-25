@@ -1,4 +1,4 @@
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { formatHrvBand, formatHrvLatest } from '../../engine/core/hrvMonitor';
 
 const TONE = { red: 'text-track', amber: 'text-sand', green: 'text-turf' };
@@ -38,7 +38,7 @@ export default function ReadinessHeaderCard({ analytics, readOnlyCoachFields = f
         </div>
         <div className="flex flex-wrap gap-2">
           {!readOnlyCoachFields && onApplyFatigued && readinessEval.isAlert && <button type="button" onClick={onApplyFatigued} className="h-11 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark">改成減量課表</button>}
-          {onSyncGarmin && hasWearableData && <button type="button" disabled={isSyncing} onClick={onSyncGarmin} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />{isSyncing ? '同步中…' : '同步手錶'}</button>}
+          {onSyncGarmin && hasWearableData && <button type="button" disabled={isSyncing} onClick={onSyncGarmin} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink disabled:opacity-60">{isSyncing ? '同步中…' : '同步手錶'}</button>}
         </div>
       </div>
       <div className="grid grid-cols-2 divide-x divide-y divide-line border-t border-line sm:grid-cols-4 sm:divide-y-0">

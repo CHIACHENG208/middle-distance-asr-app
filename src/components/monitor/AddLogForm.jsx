@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { Upload } from 'lucide-react';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { toNumberOrNull } from '../../utils/nullableNumber';
 
@@ -51,7 +50,7 @@ export default function AddLogForm({ gear = [], onAdd, onImport }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={!ready || busy} className="h-11 rounded-xs bg-track px-6 text-sm font-bold text-white hover:bg-track-dark disabled:opacity-40">{busy ? '儲存中…' : '加入'}</button>
-          <button type="button" onClick={() => file.current?.click()} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink"><Upload className="h-4 w-4" />匯入手錶的 CSV</button>
+          <button type="button" onClick={() => file.current?.click()} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink">匯入手錶的 CSV</button>
           <input ref={file} type="file" accept=".csv,text/csv" onChange={pickFile} className="hidden" />
         </div>
       </form>

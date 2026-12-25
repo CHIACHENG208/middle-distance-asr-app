@@ -1,16 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  CalendarPlus,
-  Check,
-  CheckSquare,
-  Copy,
-  Edit3,
-  ListChecks,
-  ShieldAlert,
-  Square,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Check, CheckSquare, Square, Trash2, X } from 'lucide-react';
 import { GOAL_OPTIONS } from '../data/defaultWorkouts';
 import { getWorkoutGroupIds } from '../data/defaultGroups';
 import { NO_ATHLETE } from '../features/team-first/noAthlete';
@@ -36,19 +25,19 @@ import V2BlockCardList from '../features/workouts/components/V2BlockCardList';
 /**
  * 統一暖白細框＋左側 3px 田徑語意色條（取代五顏六色泡泡標籤）
  */
-const GOAL_STRIPE_MAP = {
-  vo2max: 'border-l-track',
-  threshold: 'border-l-turf',
-  speed: 'border-l-ink',
-  specific: 'border-l-track',
-  recovery: 'border-l-turf',
-  strength_power: 'border-l-track',
-  contrast_pap: 'border-l-sand',
-  eccentric_post: 'border-l-ink',
-  circuit_core: 'border-l-turf',
-  plyo_ankle: 'border-l-sand',
-  mobility_control: 'border-l-turf',
-  jump_tech: 'border-l-sand',
+const GOAL_TEXT_MAP = {
+  vo2max: 'text-track',
+  threshold: 'text-turf',
+  speed: 'text-ink',
+  specific: 'text-track',
+  recovery: 'text-turf',
+  strength_power: 'text-track',
+  contrast_pap: 'text-sand',
+  eccentric_post: 'text-ink',
+  circuit_core: 'text-turf',
+  plyo_ankle: 'text-sand',
+  mobility_control: 'text-turf',
+  jump_tech: 'text-sand',
 };
 
 const DENSITY_ROW_PAD = {
@@ -207,7 +196,7 @@ export default function CompactWorkoutTable({
   if (rows.length === 0) {
     return (
       <div className="field-sheet p-10 text-center space-y-1.5">
-        <div className="font-mono text-xs font-bold tracking-widest uppercase text-muted">
+        <div className="font-mono text-xs font-bold text-muted">
           沒有符合的課表
         </div>
         <p className="text-sm font-medium text-ink">
@@ -233,7 +222,7 @@ export default function CompactWorkoutTable({
         <div className="overflow-x-auto">
           <table className={`w-full text-left border-collapse ${team ? 'md:min-w-[740px]' : 'min-w-[740px]'}`}>
             <thead>
-              <tr className="bg-subtle/70 border-b border-ink/25 font-mono text-[0.6875rem] font-bold text-muted uppercase tracking-wider">
+              <tr className="bg-subtle/70 border-b border-ink/25 font-mono text-[0.6875rem] font-bold text-muted">
                 {colSet.has('code') && (
                   <th className="py-2 px-3 w-36 whitespace-nowrap">編號 / 分類</th>
                 )}
@@ -282,7 +271,7 @@ export default function CompactWorkoutTable({
                     ? `${workout.structure.sets}×${workout.structure.reps}`
                     : seg.repTarget;
                 const allExercises = rx.segments.flatMap((s) => s.exercises || []);
-                const stripeCls = GOAL_STRIPE_MAP[workout.goal] || 'border-l-ink';
+                const goalCls = GOAL_TEXT_MAP[workout.goal] || 'text-ink';
                 const laneCode = workout.code || `L${String(idx + 1).padStart(2, '0')}`;
 
                 return (
@@ -304,7 +293,7 @@ export default function CompactWorkoutTable({
                             #{laneCode}
                           </span>
                           <span
-                            className={`text-[0.625rem] px-1.5 py-0.5 bg-surface border border-line border-l-[3px] ${stripeCls} font-bold text-ink rounded-xs`}
+                            className={`text-[0.6875rem] px-1.5 py-0.5 tint ${goalCls} font-bold rounded-xs`}
                           >
                             {goalMeta?.short || workout.goal}
                           </span>
@@ -327,7 +316,6 @@ export default function CompactWorkoutTable({
                         )}
                         {rx.isHighRiskWhenFatigued && (
                           <span className="inline-flex items-center gap-0.5 text-[0.625rem] px-1.5 py-0.5 bg-track text-white font-bold rounded-xs">
-                            <ShieldAlert className="w-3 h-3" />
                             高負荷
                           </span>
                         )}
@@ -431,11 +419,7 @@ export default function CompactWorkoutTable({
                             }`}
                             title="複製課表文字"
                           >
-                            {copiedId === workout.id ? (
-                              <Check className="w-3 h-3" />
-                            ) : (
-                              <Copy className="w-3 h-3" />
-                            )}
+                            {copiedId === workout.id && <Check className="w-3 h-3" />}
                             複製
                           </button>
                           {onCloneWorkout && (
@@ -457,7 +441,6 @@ export default function CompactWorkoutTable({
                             className="inline-flex items-center gap-1 px-2 h-7 text-[0.6875rem] font-bold rounded-xs bg-track text-white hover:bg-track-dark transition"
                             title="指派至本週課表"
                           >
-                            <CalendarPlus className="w-3 h-3" />
                             指派
                           </button>
                         </div>
@@ -481,16 +464,16 @@ export default function CompactWorkoutTable({
         >
           <div className="fixed inset-0 bg-ink/55" onClick={() => setActiveWorkoutId(null)} />
 
-          <aside className="relative z-10 w-full max-w-lg bg-paper h-full border-l-2 border-ink flex flex-col overflow-hidden">
+          <aside className="relative z-10 w-full max-w-lg bg-paper h-full shadow-2xl flex flex-col overflow-hidden">
             <div className="track-lane-bar shrink-0" />
 
-            <div className="px-5 safe-top pb-3.5 bg-ink text-white flex items-start justify-between gap-3 shrink-0">
+            <div className="px-5 safe-top pb-3.5 border-b border-line bg-surface text-ink flex items-start justify-between gap-3 shrink-0">
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[0.6875rem]">
                   <span className="px-1.5 py-0.5 bg-track text-white font-bold rounded-xs">
                     #{activeRow.workout.code}
                   </span>
-                  <span className="px-1.5 py-0.5 border border-white/25 text-white/85 rounded-xs">
+                  <span className="px-1.5 py-0.5 border border-line text-muted rounded-xs">
                     {activeRow.goalMeta?.label || activeRow.workout.goal}
                   </span>
                   {activeRow.rx.isHighRiskWhenFatigued && (
@@ -500,11 +483,11 @@ export default function CompactWorkoutTable({
                   )}
                 </div>
 
-                <h3 className="font-editorial-title text-lg sm:text-xl font-bold text-white leading-snug">
+                <h3 className="font-editorial-title text-lg sm:text-xl font-bold text-ink leading-snug">
                   {activeRow.workout.name}
                 </h3>
 
-                <p className="font-mono text-[0.6875rem] text-white/75 num-precision">
+                <p className="font-mono text-[0.6875rem] text-muted num-precision">
                   {team ? '' : `${athlete.name}（${activeRow.rx.metrics.effectiveLabel}） · `}
                   {activeRow.rx.structureInfo.display}
                 </p>
@@ -513,7 +496,7 @@ export default function CompactWorkoutTable({
               <button
                 type="button"
                 onClick={() => setActiveWorkoutId(null)}
-                className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-white/75 hover:text-white hover:bg-white/10 shrink-0 flex items-center justify-center"
+                className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle shrink-0 flex items-center justify-center"
                 aria-label="關閉抽屜 (Esc)"
                 title="關閉 (Esc)"
               >
@@ -522,18 +505,18 @@ export default function CompactWorkoutTable({
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              <div className="inline-flex rounded-xs border border-line bg-surface p-0.5 text-xs font-bold">
+              <div className="wk-seg inline-flex rounded-full p-1 text-xs font-bold">
                 <button
                   type="button"
                   onClick={() => setDrawerTab('single')}
-                  className={`px-3 py-1 rounded-xs ${drawerTab === 'single' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
+                  className={`min-h-9 px-3.5 rounded-full ${drawerTab === 'single' ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
                 >
                   {team ? '內容' : '個人配速'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setDrawerTab('matrix')}
-                  className={`px-3 py-1 rounded-xs ${drawerTab === 'matrix' ? 'bg-track text-white' : 'text-muted hover:text-ink'}`}
+                  className={`min-h-9 px-3.5 rounded-full ${drawerTab === 'matrix' ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
                 >
                   每個人的配速
                 </button>
@@ -556,7 +539,7 @@ export default function CompactWorkoutTable({
                     />
                   )}
               {activeRow.rx.structureInfo.isAdjusted && (
-                <div className="border-l-4 border-sand bg-sand-tint px-3.5 py-2.5 text-xs text-ink">
+                <div className="rounded bg-sand-tint px-3.5 py-2.5 text-xs text-ink">
                   <div className="font-bold text-sand">
                     偏疲勞減量調節：{activeRow.rx.structureInfo.reductionLabel}
                   </div>
@@ -570,7 +553,7 @@ export default function CompactWorkoutTable({
 
               {pacedSegments.length > 0 && <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-line pb-1">
-                  <span className="font-mono text-[0.6875rem] font-bold text-muted uppercase tracking-wider">
+                  <span className="font-mono text-[0.6875rem] font-bold text-muted">
                     {team ? '分段內容' : '分段配速與執行清單'}
                   </span>
                   <span className="font-mono text-[0.6875rem] text-muted">
@@ -589,9 +572,9 @@ export default function CompactWorkoutTable({
                   return (
                     <div
                       key={sIdx}
-                      className="bg-surface border border-line border-t-2 border-t-ink rounded-xs overflow-hidden num-precision"
+                      className="field-sheet overflow-hidden num-precision"
                     >
-                      <div className="px-3.5 py-2 bg-subtle/60 border-b border-line flex flex-wrap items-center justify-between gap-2">
+                      <div className="px-3.5 py-2 border-b border-line flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-bold text-ink">{seg.label}</span>
                         <span className="font-mono text-[0.6875rem] font-bold text-track">
                           {seg.formulaText}{(team && seg.isPendingBaseline) || !seg.pctMasText ? '' : ` · ${seg.pctMasText}`}
@@ -601,7 +584,7 @@ export default function CompactWorkoutTable({
                       {!team && !seg.isNonPaceMode && seg.unitType !== 'hill' && (
                         <div className="grid grid-cols-3 divide-x divide-line border-b border-line text-center">
                           <div className="py-2.5 px-2">
-                            <div className="font-mono text-[0.625rem] uppercase tracking-wider text-muted">
+                            <div className="font-mono text-[0.625rem] text-muted">
                               200m
                             </div>
                             <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
@@ -609,7 +592,7 @@ export default function CompactWorkoutTable({
                             </div>
                           </div>
                           <div className="py-2.5 px-2 bg-track-tint/60">
-                            <div className="font-mono text-[0.625rem] uppercase tracking-wider text-track font-bold">
+                            <div className="font-mono text-[0.625rem] text-track font-bold">
                               400m
                             </div>
                             <div className="font-scoreboard text-2xl font-extrabold text-track mt-0.5">
@@ -617,7 +600,7 @@ export default function CompactWorkoutTable({
                             </div>
                           </div>
                           <div className="py-2.5 px-2">
-                            <div className="font-mono text-[0.625rem] uppercase tracking-wider text-muted">
+                            <div className="font-mono text-[0.625rem] text-muted">
                               每公里
                             </div>
                             <div className="font-scoreboard text-xl font-bold text-ink mt-1">
@@ -631,7 +614,6 @@ export default function CompactWorkoutTable({
                         <div className="p-3 border-b border-line space-y-1.5">
                           <div className="flex items-center justify-between text-[0.6875rem] font-bold text-ink pb-1 border-b border-line">
                             <span className="inline-flex items-center gap-1.5">
-                              <ListChecks className="w-3.5 h-3.5 text-track" />
                               動作核取清單
                             </span>
                             <span className="font-mono text-muted">
@@ -683,8 +665,8 @@ export default function CompactWorkoutTable({
                 })}
               </div>}
 
-              <div className="bg-surface border border-line rounded-xs divide-y divide-line text-xs">
-                <div className="px-3.5 py-2.5 flex items-center justify-between bg-subtle/40">
+              <div className="field-sheet divide-y divide-line text-xs">
+                <div className="px-3.5 py-2.5 flex items-center justify-between">
                   <span className="font-bold text-ink">怎麼做與強度參考</span>
                   <span className="font-mono text-[0.6875rem] font-bold text-ink">
                     恢復：{activeRow.rx.recommendedRecovery}
@@ -705,7 +687,7 @@ export default function CompactWorkoutTable({
                     </div>
                   )}
                   {activeRow.workout.mistakes && (
-                    <div className="border-l-4 border-track bg-track-tint px-3 py-2 text-ink">
+                    <div className="rounded bg-track-tint px-3 py-2 text-ink">
                       <span className="font-bold text-track">容易犯的錯：</span>
                       {activeRow.workout.mistakes}
                     </div>
@@ -727,7 +709,6 @@ export default function CompactWorkoutTable({
                   }}
                   className="inline-flex items-center gap-1 px-3 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
                   編輯
                 </button>
                 {onCloneWorkout && (
@@ -740,7 +721,6 @@ export default function CompactWorkoutTable({
                     }}
                     className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
                   >
-                    <Copy className="w-3.5 h-3.5" />
                     複製新課表
                   </button>
                 )}
@@ -764,9 +744,8 @@ export default function CompactWorkoutTable({
                 <button
                   type="button"
                   onClick={(e) => handleCopy(e, activeRow.rx)}
-                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-ink bg-surface text-xs font-bold text-ink hover:bg-ink hover:text-white transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink transition"
                 >
-                  <Copy className="w-3.5 h-3.5" />
                   複製課表
                 </button>
                 <button
@@ -774,7 +753,6 @@ export default function CompactWorkoutTable({
                   onClick={(e) => openAssignModal(e, activeRow.workout)}
                   className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark transition"
                 >
-                  <CalendarPlus className="w-3.5 h-3.5" />
                   指派至週課表
                 </button>
               </div>
@@ -793,12 +771,12 @@ export default function CompactWorkoutTable({
         >
           <form
             onSubmit={confirmAssign}
-            className="w-full max-w-md bg-surface border-2 border-ink rounded-xs overflow-hidden"
+            className="w-full max-w-md bg-surface rounded-lg shadow-2xl overflow-hidden"
           >
             <div className="track-lane-bar" />
-            <div className="px-5 py-3.5 bg-ink text-white flex items-center justify-between gap-2">
+            <div className="px-5 py-3.5 border-b border-line bg-surface text-ink flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="font-mono text-[0.625rem] tracking-widest uppercase text-white/65">
+                <div className="font-mono text-[0.625rem] text-muted">
                   排進週課表 · #{assignTarget.code}
                 </div>
                 <h4 className="font-editorial-title text-base font-bold truncate mt-0.5">
@@ -808,7 +786,7 @@ export default function CompactWorkoutTable({
               <button
                 type="button"
                 onClick={() => setAssignTarget(null)}
-                className="p-1 text-white/70 hover:text-white"
+                className="p-1 text-muted hover:text-ink"
                 aria-label="關閉指派視窗"
               >
                 <X className="w-4 h-4" />
@@ -866,7 +844,7 @@ export default function CompactWorkoutTable({
 
               <div>
                 <label className="block font-bold text-ink mb-1.5">選擇星期</label>
-                <div className="grid grid-cols-7 border border-line divide-x divide-line bg-surface rounded-xs overflow-hidden">
+                <div className="wk-seg grid grid-cols-7 rounded-full p-1">
                   {DAYS_OF_WEEK.map((d) => {
                     const active = assignDay === d.key;
                     return (
@@ -874,8 +852,8 @@ export default function CompactWorkoutTable({
                         key={d.key}
                         type="button"
                         onClick={() => setAssignDay(d.key)}
-                        className={`h-9 font-bold transition ${
-                          active ? 'bg-track text-white' : 'bg-surface text-ink hover:bg-subtle'
+                        className={`h-9 rounded-full font-bold transition ${
+                          active ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
                         }`}
                       >
                         {d.short}

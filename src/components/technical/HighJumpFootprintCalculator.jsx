@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Check, Copy, Save } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import NumberInput from '../common/NumberInput';
 import HighJumpApproachDiagram from './HighJumpApproachDiagram';
 import { APPROACH_STAGES } from '../../data/highJumpApproachPlan';
@@ -26,7 +26,7 @@ function Field({ label, hint, unit = 'cm', ...input }) {
       <span className="block font-bold text-ink">{label}</span>
       {hint && <span className="block text-xs text-muted leading-relaxed">{hint}</span>}
       <span className="mt-1 flex items-center gap-1.5">
-        <NumberInput min="0" {...input} className="w-full h-11 px-3 rounded-xs border border-ink/70 bg-surface text-base font-bold text-ink num-precision" />
+        <NumberInput min="0" {...input} className="w-full h-11 px-3 rounded-xs border border-line bg-surface text-base font-bold text-ink num-precision" />
         <span className="text-xs text-muted shrink-0">{unit}</span>
       </span>
     </label>
@@ -37,9 +37,9 @@ function Choice({ label, value, options, onChange }) {
   return (
     <div>
       <div className="font-bold text-ink mb-1">{label}</div>
-      <div className="flex gap-1.5">
+      <div className="wk-seg flex rounded-full p-1">
         {options.map(([id, text]) => (
-          <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={`flex-1 min-w-0 h-11 px-1 rounded-xs border text-sm font-bold ${value === id ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line hover:bg-subtle'}`}>
+          <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={`flex-1 min-w-0 h-10 px-1 rounded-full text-sm font-bold ${value === id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>
             {text}
           </button>
         ))}
@@ -144,7 +144,7 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
             <div className="text-xs text-muted mb-1">從入彎點開始量。填幾格就平均幾格。</div>
             <div className="grid grid-cols-4 gap-1.5">
               {form.curveStepsCm.map((v, i) => (
-                <NumberInput key={i} min="0" aria-label={`弧線第 ${i + 1} 步，公分`} placeholder={`第 ${i + 1} 步`} value={v} onChange={(e) => set({ curveStepsCm: form.curveStepsCm.map((x, j) => (j === i ? e.target.value : x)) })} className="w-full h-11 px-2 rounded-xs border border-ink/70 bg-surface text-base font-bold text-ink num-precision placeholder:text-xs placeholder:font-normal" />
+                <NumberInput key={i} min="0" aria-label={`弧線第 ${i + 1} 步，公分`} placeholder={`第 ${i + 1} 步`} value={v} onChange={(e) => set({ curveStepsCm: form.curveStepsCm.map((x, j) => (j === i ? e.target.value : x)) })} className="w-full h-11 px-2 rounded-xs border border-line bg-surface text-base font-bold text-ink num-precision placeholder:text-xs placeholder:font-normal" />
               ))}
             </div>
             <div className="mt-1 text-xs text-muted">平均 {stepCm ? `${stepCm.toFixed(0)} cm` : '—'}</div>
@@ -182,7 +182,7 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
       </div>
 
       <div className="space-y-4">
-        <section aria-live="polite" className="bg-ink text-white rounded-xs overflow-hidden">
+        <section aria-live="polite" className="bg-ink text-white rounded-lg overflow-hidden">
           <div className="track-lane-bar" />
           <div className="p-4 space-y-3">
             {isExample && <p className="text-xs font-bold text-split">範例數字，不是選手的資料，不能儲存。</p>}
@@ -203,11 +203,11 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
                 {needStraight && <p className="text-xs text-split">填直線平均步長，就能算起跑點。</p>}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={handleCopy} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-white/10 hover:bg-white/20 text-sm font-bold">
-                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}複製到 LINE
+                    {copied && <Check className="w-4 h-4" />}複製到 LINE
                   </button>
                   {athlete && onSaveTechMark && (
                     <button type="button" disabled={isExample || saving} onClick={handleSave} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-track hover:bg-track-dark text-sm font-bold disabled:opacity-50">
-                      <Save className="w-4 h-4" />{saving ? '儲存中…' : `存給 ${athlete.name}`}
+                      {saving ? '儲存中…' : `存給 ${athlete.name}`}
                     </button>
                   )}
                 </div>
@@ -254,7 +254,7 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
               <React.Fragment key={i}>
                 <span className="font-bold">{i + 1}</span>
                 {[['curveCm', '入彎點差幾公分'], ['takeoffCm', '起跳點差幾公分'], ['timeSec', '全程秒數']].map(([k, name]) => (
-                  <NumberInput key={k} aria-label={`第 ${i + 1} 趟${name}`} step={k === 'timeSec' ? '0.01' : '1'} value={row[k]} onChange={(e) => setTrials(trials.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} className="w-full h-10 px-1 text-center rounded-xs border border-ink/70 bg-surface font-bold text-ink num-precision" />
+                  <NumberInput key={k} aria-label={`第 ${i + 1} 趟${name}`} step={k === 'timeSec' ? '0.01' : '1'} value={row[k]} onChange={(e) => setTrials(trials.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} className="w-full h-10 px-1 text-center rounded-xs border border-line bg-surface font-bold text-ink num-precision" />
                 ))}
               </React.Fragment>
             ))}

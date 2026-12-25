@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  CheckCircle2,
-  Download,
-  Laptop,
-  Share,
-  Smartphone,
-  Wifi,
-  WifiOff,
-  X,
-} from 'lucide-react';
+import { CheckCircle2, Wifi, WifiOff, X } from 'lucide-react';
 
 export default function PwaInstallModal({
   siteTitle = '明德田徑訓練課表管理系統',
@@ -22,18 +13,15 @@ export default function PwaInstallModal({
 }) {
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
-      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-surface rounded-t-sm sm:rounded-sm shadow-2xl border border-line">
+      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-surface rounded-t-lg sm:rounded-lg shadow-2xl">
         <div className="track-lane-bar" />
-        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-ink text-white border-b border-white/10">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 border-b border-line bg-surface text-ink">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xs bg-track flex items-center justify-center">
-              <Smartphone className="w-4 h-4 text-white" />
-            </div>
             <div>
               <h2 className="font-editorial-title text-base sm:text-lg font-bold leading-tight">
                 裝到手機或電腦桌面
               </h2>
-              <p className="text-[0.6875rem] text-white/70">
+              <p className="text-[0.6875rem] text-muted">
                 裝了以後像 App 一樣打開，沒網路也看得到課表
               </p>
             </div>
@@ -41,7 +29,7 @@ export default function PwaInstallModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xs text-white/70 hover:bg-white/10"
+            className="p-2 rounded-xs text-muted hover:bg-subtle"
             aria-label="關閉"
           >
             <X className="w-5 h-5" />
@@ -92,7 +80,6 @@ export default function PwaInstallModal({
               onClick={onPromptInstall}
               className="w-full h-12 rounded-xs bg-track hover:bg-track-dark text-white font-bold text-sm flex items-center justify-center gap-2 transition"
             >
-              <Download className="w-4 h-4" />
               安裝「{siteTitle}」
             </button>
           )}
@@ -106,7 +93,6 @@ export default function PwaInstallModal({
               }`}
             >
               <div className="flex items-center gap-1.5 font-bold text-ink text-xs sm:text-sm">
-                <Share className="w-4 h-4 text-track" />
                 iPhone / iPad（Safari）
                 {isIos && (
                   <span className="text-[0.625rem] px-1.5 py-0.5 rounded-xs bg-track text-white">
@@ -123,7 +109,6 @@ export default function PwaInstallModal({
 
             <div className="p-3.5 rounded-xs bg-surface border border-line space-y-1.5">
               <div className="flex items-center gap-1.5 font-bold text-ink text-xs sm:text-sm">
-                <Smartphone className="w-4 h-4 text-turf" />
                 Android（Chrome / Edge）
               </div>
               <p className="text-xs text-muted leading-relaxed">
@@ -133,7 +118,6 @@ export default function PwaInstallModal({
 
             <div className="p-3.5 rounded-xs bg-surface border border-line space-y-1.5">
               <div className="flex items-center gap-1.5 font-bold text-ink text-xs sm:text-sm">
-                <Laptop className="w-4 h-4 text-sand" />
                 電腦桌面（Mac / Windows）
               </div>
               <p className="text-xs text-muted leading-relaxed">

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CheckSquare, Copy, Search, Users } from 'lucide-react';
+import { AlertTriangle, CheckSquare, Search } from 'lucide-react';
 import { formatParentSummary } from '../raceDayModel';
 import { filterRosterRows, toggleAthleteInList } from '../raceRosterModel';
 
@@ -50,7 +50,7 @@ export default function AthleteRosterMatrix({
               type="button"
               onClick={() => setMode(tab.id)}
               className={`h-10 rounded border px-3 font-bold ${
-                mode === tab.id ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
+                mode === tab.id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
               }`}
             >
               {tab.label}
@@ -84,7 +84,6 @@ export default function AthleteRosterMatrix({
 
       {filtered.length === 0 ? (
         <div className="field-sheet p-6 text-center text-xs text-muted">
-          <Users className="mx-auto mb-1.5 h-5 w-5 opacity-50" />
           目前篩選條件下無隊員資料
         </div>
       ) : (
@@ -128,7 +127,6 @@ export default function AthleteRosterMatrix({
                         onClick={() => onCopyText(formatParentSummary(meet, row.athlete, packet), `已複製 ${row.athlete.name} 個人通知`)}
                         className="inline-flex h-10 items-center gap-1 rounded border border-line bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
                       >
-                        <Copy className="h-3 w-3" />
                         複製個人通知
                       </button>
                     )}

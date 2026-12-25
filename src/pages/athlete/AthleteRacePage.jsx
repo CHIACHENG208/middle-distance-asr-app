@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Copy } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { filterCompetitionsForScope } from '../../features/periodization/customPeriodBlocks';
 import MyEntries from '../../features/race-day/athlete/MyEntries';
@@ -147,7 +146,7 @@ export default function AthleteRacePage() {
       {!preview && <WinsCard facts={facts} wins={mind.wins} onAdd={(t) => setMind((prev) => addWin(prev, t, today))} onRemove={(id) => setMind((prev) => ({ ...prev, wins: prev.wins.filter((w) => w.id !== id) }))} />}
       {mode !== 'none' && <GearList items={DEFAULT_RACE_GEAR} done={gear} onToggle={(x) => setGear((prev) => ({ ...prev, [x]: !prev[x] }))} />}
       <BibRow number={String(bib || '')} onChange={setBib} canOpen={entries.length > 0} onOpen={() => setBibOpen(true)} />
-      {running && <button type="button" data-guide="parents" onClick={copyForParents} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xs border border-line bg-surface text-base font-bold text-ink"><Copy className="h-4 w-4" />複製給家長</button>}
+      {running && <button type="button" data-guide="parents" onClick={copyForParents} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xs border border-line bg-surface text-base font-bold text-ink">複製給家長</button>}
       <SeasonList schedule={schedule.filter((c) => c.id !== target?.id)} />
 
       {recording && <RaceResultDialog key={recording.id} entry={recording} onSave={saveResult} onClose={() => setRecording(null)}

@@ -1,7 +1,7 @@
 import NumberInput from '../../components/common/NumberInput';
 import { useMemo, useState } from 'react';
 import ModalPortal from '../../components/common/ModalPortal';
-import { Check, Plus, Search, Trash2, X } from 'lucide-react';
+import { Check, Search, Trash2, X } from 'lucide-react';
 import { allExercises, EXERCISE_PATTERNS, suppExercises } from '../../data/exerciseLibrary';
 import { SUPP_PATTERNS } from '../../data/suppExercises';
 import { MOVE_UNITS } from '../workouts/moves';
@@ -68,7 +68,7 @@ export default function ExercisePicker({ onAdd, onClose, startPattern = 'all' })
     <ModalPortal>
       <div className="fixed inset-0 z-[90] flex items-end justify-center bg-ink/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="動作庫">
         <div className="flex h-[90dvh] w-full max-w-2xl flex-col overflow-hidden field-sheet text-xs">
-        <div className="flex items-center justify-between bg-ink px-4 py-2 text-white">
+        <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2 text-ink">
           <h2 className="font-editorial-title text-base font-bold">動作庫</h2>
           <button type="button" aria-label="關閉動作庫" onClick={onClose} className="flex h-11 w-10 items-center justify-center"><X className="h-5 w-5" /></button>
         </div>
@@ -77,9 +77,9 @@ export default function ExercisePicker({ onAdd, onClose, startPattern = 'all' })
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input type="search" aria-label="搜尋動作" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜尋動作" className="h-11 w-full rounded-xs border border-line bg-surface pl-9 pr-3 text-sm text-ink" />
           </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
+          <div className="wk-seg no-scrollbar flex overflow-x-auto rounded-full p-1">
             {[{ id: 'all', label: '全部' }, ...EXERCISE_PATTERNS].map((p) => (
-              <button key={p.id} type="button" aria-pressed={pattern === p.id} onClick={() => setPattern(p.id)} className={`min-h-9 shrink-0 rounded-xs border px-2.5 font-bold ${pattern === p.id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`}>{p.label}</button>
+              <button key={p.id} type="button" aria-pressed={pattern === p.id} onClick={() => setPattern(p.id)} className={`min-h-9 shrink-0 rounded-full px-3 font-bold ${pattern === p.id ? 'wk-seg-on text-ink' : 'text-muted'}`}>{p.label}</button>
             ))}
           </div>
         </div>
@@ -101,7 +101,7 @@ export default function ExercisePicker({ onAdd, onClose, startPattern = 'all' })
           {cfg?.updateAppConfig && (adding ? (
             <CustomForm pattern={pattern} onCancel={() => setAdding(false)} onSave={(ex) => { const mine = { ...ex, id: `my-${Date.now().toString(36)}` }; saveCustom([...custom, mine]); setPicked((p) => [...p, ...allExercises([mine]).filter((x) => x.custom)]); setAdding(false); setQuery(''); setPattern(suppOf(ex.pattern) ? ex.pattern : 'all'); }} />
           ) : (
-            <button type="button" onClick={() => setAdding(true)} className="flex min-h-11 w-full items-center justify-center gap-1 rounded-xs border border-dashed border-line font-bold text-ink"><Plus className="h-4 w-4 text-track" />新增自己的動作</button>
+            <button type="button" onClick={() => setAdding(true)} className="flex min-h-11 w-full items-center justify-center gap-1 rounded-xs border border-dashed border-line font-bold text-ink">新增自己的動作</button>
           ))}
         </div>
         <div className="border-t border-line bg-paper p-3">

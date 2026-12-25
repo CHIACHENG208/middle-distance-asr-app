@@ -964,15 +964,34 @@ html.dark .field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) /
   background-color: rgb(var(--fg-ink) / 0.035);
 }
 /* 圓角照用途分：可以按的較圓、要填的近方、標籤最小；次要按鈕用淡底不畫框，框線只留給要填的欄位 */
-.glass-page button.rounded-xs { border-radius: var(--r-md, 10px); }
-.glass-page input.rounded-xs,
-.glass-page select.rounded-xs { border-radius: min(var(--r-xs, 6px), 4px); }
+.glass-page :is(button, a, label.cursor-pointer):is(.rounded-xs, .rounded) { border-radius: var(--r-md, 10px); }
+.glass-page :is(input, select, textarea):is(.rounded-xs, .rounded) { border-radius: min(var(--r-xs, 6px), 4px); }
 .glass-page span.rounded-xs { border-radius: 3px; }
-.glass-page button.rounded-xs.border-line:not(:disabled) {
+.glass-page :is(button, a, label.cursor-pointer).border-line:is(.rounded-xs, .rounded, .rounded-full):not(.border-dashed) {
   border-color: transparent;
   background-color: rgb(var(--fg-ink) / 0.06);
 }
-.glass-page button.rounded-xs.border-line:not(:disabled):hover { background-color: rgb(var(--fg-ink) / 0.11); }
+.glass-page :is(button, a, label.cursor-pointer).border-line:is(.rounded-xs, .rounded, .rounded-full):not(.border-dashed, :disabled):hover { background-color: rgb(var(--fg-ink) / 0.11); }
+/* 卡片裡的小灰框只留淡底，不再框中框 */
+.glass-page :is(div, section, li, p, details, label):is(.rounded-xs, .rounded).border-line:is(.bg-paper, .bg-subtle):not(.border-dashed, .cursor-pointer) {
+  border-color: transparent;
+  background-color: rgb(var(--fg-ink) / 0.04);
+}
+
+/* 淡底：用字色調，深淺主題都看得出來 */
+.tint { background-color: rgb(var(--fg-ink) / 0.055); }
+.tint-strong { background-color: rgb(var(--fg-ink) / 0.12); }
+.tint-btn { background-color: rgb(var(--fg-ink) / 0.06); }
+.tint-btn:hover { background-color: rgb(var(--fg-ink) / 0.11); }
+/* 深色時視窗和後面都是深的，加一圈細線才分得出邊界 */
+html.dark .fixed .shadow-2xl { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 24px 48px -12px rgb(0 0 0 / 0.75); }
+
+/* 白底小卡：同一種圓角，靠淡影分開，不畫實線框 */
+.glass-page :is(div, section, form, ul, ol):is(.rounded-xs, .rounded).border.border-line.bg-surface:not(.absolute, .fixed, .border-dashed) {
+  border-width: 0;
+  border-radius: var(--r-lg, 12px);
+  box-shadow: 0 0 0 0.5px rgb(var(--fg-ink) / 0.14), 0 3px 10px -8px rgb(0 0 0 / 0.25);
+}
 
 /* 頁面裡原本的白卡也用同一種玻璃片；標題那一條不另外鋪灰底 */
 .glass-page .field-sheet {
@@ -981,6 +1000,9 @@ html.dark .field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) /
     0 0 0 0.5px rgb(var(--fg-ink) / 0.09),
     0 5px 14px -10px rgb(0 0 0 / 0.22);
 }
+/* 視窗和抽屜浮在內容上面，要實色，後面的字才不會透出來 */
+.glass-page .fixed .field-sheet,
+.glass-page .fixed.field-sheet { background: rgb(var(--bg-surface)); }
 html.dark .glass-page .field-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1); }
 html[data-theme='mono'] .glass-page .field-sheet { border-width: 0; box-shadow: 0 0 0 1px rgb(var(--bd-line)); }
 .glass-page .field-sheet > .bg-paper { background-color: transparent; }

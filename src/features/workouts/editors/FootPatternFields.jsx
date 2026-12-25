@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Footprints, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import {
   FOOT_PRESETS, MAX_PATTERN_STEPS, footLabel, footPatternText, normalizeFootPattern, parseFootText, roundsOf,
 } from '../../../engine/core/footPattern';
@@ -31,7 +31,7 @@ export default function FootPatternFields({ item, onChange }) {
   if (!pattern && !open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className={`${btn} gap-1.5 border-dashed ${plain}`}>
-        <Footprints className="h-3.5 w-3.5 text-track" />排左右腳
+        排左右腳
       </button>
     );
   }

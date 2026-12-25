@@ -1,5 +1,5 @@
 import React from 'react';
-import { RotateCcw, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 /**
  * 附帶「↩ 回到上一步」按鈕之 8 秒浮動復原提示條 (v3.0 Track Editorial)
@@ -24,7 +24,6 @@ export default function UndoToast({ toast, onUndo, onDismiss }) {
               onClick={onUndo}
               className="inline-flex items-center gap-1 px-3 h-8 rounded-xs bg-split hover:opacity-90 text-ink text-xs font-extrabold transition"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
               回到上一步
             </button>
             <button

@@ -261,7 +261,7 @@ export default function CheckinForm({ athlete, locked }) {
       </fieldset>
 
       {saveError && (
-        <p role="alert" className="rounded-xs border-l-4 border-track bg-track-tint p-3 text-sm font-bold text-track">
+        <p role="alert" className="rounded bg-track-tint p-3 text-sm font-bold text-track">
           {saveError}
         </p>
       )}

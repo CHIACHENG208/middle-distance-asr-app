@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Bookmark, Check, ListChecks, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import {
   PLAN_STATUS_OPTIONS,
   applyWarmupTemplate,
@@ -153,7 +153,7 @@ export default function AthleteWarmupPlanner({
                 onClick={() => setCheckinTime('')}
                 className="inline-flex items-center gap-0.5 text-[0.6875rem] font-bold text-track"
               >
-                <RotateCcw className="h-3 w-3" />改回自動
+                改回自動
               </button>
             )}
           </div>
@@ -175,14 +175,14 @@ export default function AthleteWarmupPlanner({
               onClick={handleApplyTemplate}
               className="inline-flex h-11 items-center gap-1 rounded border border-line bg-paper px-2 font-bold text-ink"
             >
-              <ListChecks className="h-3 w-3 text-track" />套用慣用
+              套用慣用
             </button>
             <button
               type="button"
               onClick={handleSaveTemplate}
               className="inline-flex h-11 items-center gap-1 rounded border border-line bg-paper px-2 font-bold text-ink"
             >
-              <Bookmark className="h-3 w-3" />存成慣用
+              存成慣用
             </button>
             <button
               type="button"
@@ -191,7 +191,7 @@ export default function AthleteWarmupPlanner({
               }
               className="inline-flex h-11 items-center gap-1 rounded border border-track bg-track-tint px-2 font-bold text-track"
             >
-              <Plus className="h-3 w-3" />新增
+              新增
             </button>
           </div>
         </div>

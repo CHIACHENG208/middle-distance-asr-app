@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { suppExercises, toItem } from '../../../data/exerciseLibrary';
 import { SUPP_PATTERNS } from '../../../data/suppExercises';
 import { normalizePeriodSettings } from '../../../engine/core/periodization/periodSettings';
@@ -41,7 +41,7 @@ export default function SuppBlockEditor({ block, onChange }) {
       <TextTabs label="補強分類" value={pattern} onChange={setPattern} items={SUPP_PATTERNS} />
       <div className="flex flex-wrap gap-1.5">
         {shown.map((x) => <button key={x.id} type="button" aria-pressed={has(x.id)} onClick={() => toggle(x)} className={pill(has(x.id))}>{has(x.id) && <Check className="h-3.5 w-3.5" />}{x.name}</button>)}
-        {missing.length > 1 && <button type="button" onClick={() => setItems([...filled, ...missing])} className="inline-flex min-h-10 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-3 font-bold text-track"><Plus className="h-3.5 w-3.5" />常做的 {missing.length} 個一起加</button>}
+        {missing.length > 1 && <button type="button" onClick={() => setItems([...filled, ...missing])} className="inline-flex min-h-10 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-3 font-bold text-track">常做的 {missing.length} 個一起加</button>}
       </div>
 
       {filled.length > 0 && (
@@ -66,7 +66,7 @@ export default function SuppBlockEditor({ block, onChange }) {
           ))}
         </ul>
       )}
-      <button type="button" onClick={() => setItems([...items, newMove({ sets: 2, equip: SUPP_PATTERNS.find((p) => p.id === pattern).equip, band: '', unit: SUPP_PATTERNS.find((p) => p.id === pattern).unit })])} className="inline-flex h-10 items-center gap-1 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track"><Plus className="h-3.5 w-3.5 text-track" />自己寫一個動作</button>
+      <button type="button" onClick={() => setItems([...items, newMove({ sets: 2, equip: SUPP_PATTERNS.find((p) => p.id === pattern).equip, band: '', unit: SUPP_PATTERNS.find((p) => p.id === pattern).unit })])} className="inline-flex h-10 items-center gap-1 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track">自己寫一個動作</button>
     </div>
   );
 }

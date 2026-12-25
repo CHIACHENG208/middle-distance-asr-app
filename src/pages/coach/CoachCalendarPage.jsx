@@ -1,14 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Flag,
-  Plus,
-  Trash2,
-  UserMinus,
-} from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Flag, Trash2 } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import CalendarScopeBar from '../../features/calendar/CalendarScopeBar';
 import { buildDayPlans } from '../../features/calendar/dayPlans';
@@ -761,12 +753,12 @@ export default function CoachCalendarPage() {
                 <div className="space-y-3 border-t border-line pt-3">
                   <h4 className="text-sm font-bold text-ink">加到這天<span className="ml-2 font-normal text-muted">給 {scopeBadgeText}</span></h4>
 
-                  <div className="grid grid-cols-3 gap-1 rounded-xs border border-line bg-paper p-0.5 font-bold">
+                  <div className="wk-seg grid grid-cols-3 rounded-full p-1 font-bold">
                     <button
                       type="button"
                       onClick={() => setActionTab('event')}
-                      className={`min-h-10 rounded-xs text-sm ${
-                        actionTab === 'event' ? 'bg-ink text-white' : 'text-ink'
+                      className={`min-h-10 rounded-full text-sm ${
+                        actionTab === 'event' ? 'wk-seg-on text-ink' : 'text-muted'
                       }`}
                     >
                       停練和行程
@@ -774,8 +766,8 @@ export default function CoachCalendarPage() {
                     <button
                       type="button"
                       onClick={() => setActionTab('meet')}
-                      className={`min-h-10 rounded-xs text-sm ${
-                        actionTab === 'meet' ? 'bg-ink text-white' : 'text-ink'
+                      className={`min-h-10 rounded-full text-sm ${
+                        actionTab === 'meet' ? 'wk-seg-on text-ink' : 'text-muted'
                       }`}
                     >
                       比賽
@@ -783,8 +775,8 @@ export default function CoachCalendarPage() {
                     <button
                       type="button"
                       onClick={() => setActionTab('leave')}
-                      className={`min-h-10 rounded-xs text-sm ${
-                        actionTab === 'leave' ? 'bg-ink text-white' : 'text-ink'
+                      className={`min-h-10 rounded-full text-sm ${
+                        actionTab === 'leave' ? 'wk-seg-on text-ink' : 'text-muted'
                       }`}
                     >
                       請假
@@ -847,7 +839,6 @@ export default function CoachCalendarPage() {
                         type="submit"
                         className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark"
                       >
-                        <Plus className="h-3.5 w-3.5" />
                         加入行事曆
                       </button>
                     </form>
@@ -962,7 +953,6 @@ export default function CoachCalendarPage() {
                         type="submit"
                         className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xs bg-ink px-3 font-bold text-white hover:opacity-90"
                       >
-                        <UserMinus className="h-3.5 w-3.5 text-split" />
                         {selectedAthleteIds.length > 1
                           ? `登記 ${selectedAthleteIds.length} 人請假`
                           : '登記請假'}

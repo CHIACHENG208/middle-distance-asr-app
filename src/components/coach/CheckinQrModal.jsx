@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { QrCode, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 // G1：收操集合時，教練拿出這個 QR，選手掃了直接進入回報頁（20 秒完成）。
 // 把回報綁在固定時刻，而不是靠選手自己記得。
@@ -24,10 +24,9 @@ export default function CheckinQrModal({ open, onClose }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-label="收操回報 QR code">
-      <div className="w-full max-w-sm space-y-3 rounded-xs bg-surface p-5 text-center">
+      <div className="w-full max-w-sm space-y-3 rounded-lg shadow-2xl bg-surface p-5 text-center">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-sm font-bold text-ink">
-            <QrCode className="h-4 w-4 text-track" />
             收操回報
           </span>
           <button type="button" onClick={onClose} aria-label="關閉" className="h-8 w-8 rounded-xs hover:bg-subtle">

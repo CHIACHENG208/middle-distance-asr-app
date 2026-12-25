@@ -71,7 +71,7 @@ export default function CheckinTrackingPage() {
   const waiting = view === 'week' ? sum.waitingWeek : sum.waitingToday;
 
   return (
-    <div className="glass-page space-y-4">
+    <div className="space-y-4">
       {open && <AthleteDaysDialog row={open} canDelete={canDelete} onReply={reply} onDelete={remove} onOpenProfile={() => navigate(personPath('/coach/monitor', open.athlete.id))} onClose={() => setOpenId(null)} />}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-black text-ink">{t('coach.nav.tracking')}</h1>

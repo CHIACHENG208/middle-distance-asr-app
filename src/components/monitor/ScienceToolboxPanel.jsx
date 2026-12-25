@@ -1,6 +1,5 @@
 import NumberInput from '../common/NumberInput';
 import React, { useState } from 'react';
-import { Thermometer } from 'lucide-react';
 import {
   calcDewPointAndHeatAdjust,
   calcMinettiGap,
@@ -55,7 +54,6 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
         {/* 工具 1：溫濕度露點配速折減計算器 */}
         <section className="field-sheet p-4 sm:p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Thermometer className="w-5 h-5 text-sand" />
             <div>
               <h3 className="font-editorial-title text-base font-bold text-ink">
                 天氣熱，配速放慢多少
@@ -103,7 +101,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
             </div>
           </div>
 
-          <div className="p-4 rounded-xs bg-ink text-white space-y-2 tabular-nums">
+          <div className="p-4 rounded-lg bg-ink text-white space-y-2 tabular-nums">
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="text-white/80">
                 露點 <strong className="text-split">{heatCalc.dewPointC}°C</strong>
@@ -178,7 +176,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
             </div>
           </div>
 
-          <div className="p-4 rounded-xs bg-ink text-white space-y-2 tabular-nums">
+          <div className="p-4 rounded-lg bg-ink text-white space-y-2 tabular-nums">
             <div className="flex justify-between text-xs text-white/75 font-mono">
               <span>等於平地的配速</span>
               <span>比平地費力 {gapCalc.costFactor} 倍</span>
@@ -194,7 +192,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
           <h3 className="font-editorial-title text-base font-bold text-ink">
             各種練習該跑多快
           </h3>
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="wk-seg flex flex-wrap rounded-lg p-1 text-xs">
             {[
               { id: '1500m', label: '依 1500m 目標' },
               { id: '800m', label: '依 800m 目標' },
@@ -204,10 +202,10 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
                 key={tab.id}
                 type="button"
                 onClick={() => setVdotSource(tab.id)}
-                className={`px-2.5 h-8 rounded-xs font-bold border transition ${
+                className={`h-9 px-3 rounded-full font-bold transition ${
                   vdotSource === tab.id
-                    ? 'bg-ink text-white border-ink'
-                    : 'bg-paper text-muted border-line hover:text-ink'
+                    ? 'wk-seg-on text-ink'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 {tab.label}
@@ -216,7 +214,7 @@ export default function ScienceToolboxPanel({ analytics, masMetrics, onUpdateFie
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xs bg-ink text-white flex flex-wrap items-center justify-between gap-3 tabular-nums">
+        <div className="p-3.5 rounded-lg bg-ink text-white flex flex-wrap items-center justify-between gap-3 tabular-nums">
           <div>
             <div className="text-[0.6875rem] text-white/75">VDOT（照成績換算的跑步能力）</div>
             <div className="font-scoreboard text-3xl font-extrabold text-split">{activeVdotData?.vdot ?? '--'}</div>

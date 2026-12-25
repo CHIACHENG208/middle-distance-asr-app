@@ -1,18 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Copy,
-  Download,
-  FileCheck2,
-  KeyRound,
-  PenLine,
-  RotateCcw,
-  ShieldAlert,
-  Trash2,
-  UserX,
-  X,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Trash2, X } from 'lucide-react';
 import { needsResign, resolveConsentTemplate } from '../constants/legalTexts';
 import { useOptionalConfig } from '../contexts/ConfigContext';
 import { Link } from 'react-router-dom';
@@ -221,11 +208,11 @@ export default function ConsentStatusModal({
   return (
     <ModalPortal>
       <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
-        <div className="w-full max-w-2xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] bg-surface border border-line rounded-xs flex flex-col overflow-hidden">
+        <div className="w-full max-w-2xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] bg-surface sm:rounded-lg shadow-2xl flex flex-col overflow-hidden">
         <div className="track-lane-bar shrink-0" />
-        <div className="px-5 safe-top sm:pt-4 pb-3.5 bg-ink text-white flex items-center justify-between gap-2 shrink-0 border-b-2 border-track">
+        <div className="px-5 safe-top sm:pt-4 pb-3.5 border-b border-line bg-surface text-ink flex items-center justify-between gap-2 shrink-0">
           <div>
-            <div className="text-[0.6875rem] font-bold text-split">
+            <div className="text-[0.6875rem] font-bold text-track">
               同意書和個資（{template.version} 版）
             </div>
             <h2 className="font-editorial-title text-base sm:text-lg font-bold mt-0.5">
@@ -235,7 +222,7 @@ export default function ConsentStatusModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-white/75 hover:text-white hover:bg-white/10 flex items-center justify-center"
+            className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle flex items-center justify-center"
             aria-label="關閉"
           >
             <X className="w-5 h-5" />
@@ -247,7 +234,6 @@ export default function ConsentStatusModal({
           <section className="p-3.5 rounded-xs border border-line bg-paper space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-sm text-ink">
-                <FileCheck2 className="w-4 h-4 text-track" />
                 <span>家長同意書</span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -256,12 +242,10 @@ export default function ConsentStatusModal({
                   onClick={handleCopySignLink}
                   className="inline-flex h-7 items-center gap-1 rounded-xs border border-track/50 bg-track-tint px-2 text-[0.6875rem] font-bold text-track hover:bg-track hover:text-white"
                 >
-                  <Copy className="h-3 w-3" />
                   複製連結給家長簽
                 </button>
                 {isSuperAdmin && (
                   <Link to="/coach/settings?tab=copy" onClick={onClose} className="inline-flex h-7 items-center gap-1 rounded-xs border border-line bg-surface px-2 text-[0.6875rem] font-bold text-ink hover:bg-subtle">
-                    <PenLine className="h-3 w-3" />
                     改同意書內容
                   </Link>
                 )}
@@ -395,7 +379,6 @@ export default function ConsentStatusModal({
           {/* 3. 選手 PIN 安全重設 */}
           <section className="p-4 rounded-xs border border-line bg-paper space-y-3">
             <div className="font-bold text-ink flex items-center gap-1.5">
-              <KeyRound className="w-4 h-4 text-track" />
               <span>忘記 PIN</span>
             </div>
             <p className="text-[0.6875rem] text-muted">
@@ -408,7 +391,6 @@ export default function ConsentStatusModal({
                 onClick={handleResetPin}
                 className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink font-bold"
               >
-                <RotateCcw className="w-3.5 h-3.5 text-sand" />
                 清掉 PIN，登出所有手機
               </button>
             </div>
@@ -417,7 +399,6 @@ export default function ConsentStatusModal({
           {/* 4. 個資匯出、清掉姓名，只留統計與硬刪除 */}
           <section className="p-4 rounded-xs border border-track/35 bg-track-tint/40 space-y-3">
             <div className="font-bold text-ink flex items-center gap-1.5">
-              <ShieldAlert className="w-4 h-4 text-track" />
               <span>個人資料：下載、畢業或退隊後刪除（個資法第 3、11 條）</span>
             </div>
 
@@ -429,7 +410,6 @@ export default function ConsentStatusModal({
                   onClick={handleExportJson}
                   className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink font-bold"
                 >
-                  <Download className="w-3.5 h-3.5 text-turf" />
                   下載他的資料
                 </button>
               )}
@@ -445,7 +425,6 @@ export default function ConsentStatusModal({
                     }}
                     className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-sand text-white font-bold hover:opacity-90"
                   >
-                    <UserX className="w-3.5 h-3.5" />
                     清掉姓名，只留統計
                   </button>
                   <button

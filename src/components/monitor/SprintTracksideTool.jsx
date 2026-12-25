@@ -1,6 +1,6 @@
 import NumberInput from '../common/NumberInput';
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Plus, RotateCcw, Save, Zap } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import {
   SPRINT_ZONES,
   calc400mFirst200Target,
@@ -91,7 +91,6 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
     <section className="field-sheet p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line">
         <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-track" />
           <div>
             <h3 className="text-sm sm:text-base font-bold text-ink">
               短跑能力、訓練配速與場邊停課判斷
@@ -213,7 +212,6 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
                   onClick={handleSaveVlToAthlete}
                   className="inline-flex items-center gap-1 px-2.5 h-7 rounded-xs bg-track text-white text-[0.6875rem] font-bold"
                 >
-                  <Save className="w-3 h-3" />
                   寫入選手實測 VL
                 </button>
               )}
@@ -222,7 +220,6 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
                 onClick={() => setReps([])}
                 className="inline-flex items-center gap-1 px-2 h-7 rounded-xs border border-line bg-surface text-[0.6875rem] font-bold text-ink"
               >
-                <RotateCcw className="w-3 h-3" />
                 清空
               </button>
             </div>
@@ -259,7 +256,6 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
             className="h-9 px-2 rounded-xs border border-ink bg-surface font-mono font-bold"
           />
           <button type="submit" className="inline-flex items-center justify-center gap-1 h-9 rounded-xs bg-ink text-white font-bold hover:bg-ink/90">
-            <Plus className="w-3.5 h-3.5" />
             加入趟次
           </button>
         </form>

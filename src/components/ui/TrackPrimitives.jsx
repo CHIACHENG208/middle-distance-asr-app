@@ -222,7 +222,7 @@ export function EditorialStatStrip({ items = [] }) {
         {items.map((item, idx) => (
           <div key={idx} className="px-4 py-3">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[0.6875rem] font-medium tracking-wider uppercase text-muted">
+              <span className="text-[0.6875rem] font-medium text-muted">
                 {item.label}
               </span>
               {item.badge && (
@@ -262,13 +262,13 @@ export function EditorialStatStrip({ items = [] }) {
  */
 export function SplitScoreboardBar({ athleteName, groupLabel, event, splits = [] }) {
   return (
-    <div className="bg-ink text-white border-b-2 border-track px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div className="border-b border-line bg-surface text-ink px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
         <span className="w-1.5 h-5 bg-track inline-block shrink-0" />
         <span className="font-editorial-title text-base sm:text-lg font-bold tracking-tight">
           {athleteName}
         </span>
-        <span className="font-mono text-[0.6875rem] px-1.5 py-0.5 border border-white/25 text-white/85 rounded-xs">
+        <span className="font-mono text-[0.6875rem] px-1.5 py-0.5 border border-line text-muted rounded-xs">
           {groupLabel} · {event}
         </span>
       </div>
@@ -276,12 +276,12 @@ export function SplitScoreboardBar({ athleteName, groupLabel, event, splits = []
       <div className="flex flex-wrap items-center gap-4 sm:gap-6 num-precision">
         {splits.map((sp, i) => (
           <div key={i} className="flex items-baseline gap-1.5">
-            <span className="font-mono text-[0.625rem] uppercase tracking-wider text-white/60">
+            <span className="font-mono text-[0.625rem] text-muted">
               {sp.label}
             </span>
             <span
               className={`font-scoreboard text-xl sm:text-2xl font-bold ${
-                sp.accent ? 'text-split' : 'text-white'
+                sp.accent ? 'text-track' : 'text-ink'
               }`}
             >
               {sp.value}
@@ -329,7 +329,7 @@ export function FontPresetSwitcher({ value = 'editorial', onChange }) {
       <div className="text-xs font-bold text-ink tracking-wide">
         字體（馬上生效）
       </div>
-      <div className="divide-y divide-line border border-line bg-surface rounded-xs">
+      <div className="divide-y divide-line overflow-hidden border border-line bg-surface rounded-xs">
         {FONT_PRESETS.map((preset) => {
           const active = value === preset.id;
           return (
@@ -339,8 +339,8 @@ export function FontPresetSwitcher({ value = 'editorial', onChange }) {
               onClick={() => onChange(preset.id)}
               className={`w-full px-3 py-2.5 text-left flex items-center justify-between gap-2 transition ${
                 active
-                  ? 'bg-track-tint border-l-[3px] border-l-track'
-                  : 'hover:bg-subtle/60 border-l-[3px] border-l-transparent'
+                  ? 'bg-track-tint'
+                  : 'hover:bg-subtle/60'
               }`}
             >
               <div>
@@ -372,7 +372,7 @@ export function TripleJumpRatioRuler({ pHop = null, pStep = null, pJump = null, 
   if (!hasData) {
     return (
       <div className="field-sheet p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-mono font-bold text-ink uppercase tracking-wider">
+        <span className="font-mono font-bold text-ink">
           三級跳三跳比例（參考 35-30-35%）
         </span>
         <span className="text-muted">
@@ -385,7 +385,7 @@ export function TripleJumpRatioRuler({ pHop = null, pStep = null, pJump = null, 
   return (
     <div className="field-sheet p-3.5 space-y-2 num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] font-mono">
-        <span className="font-bold text-ink uppercase tracking-wider">
+        <span className="font-bold text-ink">
           三級跳三跳比例（參考 35-30-35%）{measuredAt ? ` (${measuredAt})` : ''}
         </span>
         <span className={stepCollapse ? 'text-track font-bold' : 'text-turf font-bold'}>
@@ -435,9 +435,9 @@ export function SprintVelocityLossBar({
   const stopMarkerLeft = Math.min(95, (stopLinePct / (stopLinePct * 1.5)) * 100);
 
   return (
-    <div className="bg-ink text-white border border-ink p-3.5 space-y-2 num-precision rounded-xs">
+    <div className="bg-ink text-white p-3.5 space-y-2 num-precision rounded-lg">
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6875rem]">
-        <span className="text-white/70 uppercase tracking-wider">
+        <span className="text-white/70">
           速度掉多少就停 · 停課線 {stopLinePct.toFixed(1)}%
           {measuredAt ? ` (${measuredAt})` : ''}
         </span>

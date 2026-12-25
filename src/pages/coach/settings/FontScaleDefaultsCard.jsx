@@ -30,7 +30,7 @@ export default function FontScaleDefaultsCard({ appConfig, updateAppConfig, show
       {SIDES.map((side) => (
         <div key={side.id} className="space-y-1.5">
           <div className="text-xs font-bold text-ink">{side.label}</div>
-          <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={side.label}>
+          <div className="wk-seg grid grid-cols-4 rounded-full p-1" role="radiogroup" aria-label={side.label}>
             {FONT_SCALES.map((s) => {
               const selected = current[side.id] === s.id;
               return (
@@ -40,8 +40,8 @@ export default function FontScaleDefaultsCard({ appConfig, updateAppConfig, show
                   role="radio"
                   aria-checked={selected}
                   onClick={() => change(side.id, s.id)}
-                  className={`min-h-11 rounded-xs border px-2 font-bold transition ${
-                    selected ? 'border-ink bg-ink text-white' : 'border-line bg-paper text-ink hover:bg-subtle'
+                  className={`min-h-11 rounded-full px-2 font-bold transition ${
+                    selected ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
                   }`}
                   style={{ fontSize: `${(s.percent / 100) * 0.875}rem` }}
                 >

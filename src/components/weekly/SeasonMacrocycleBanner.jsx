@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CalendarRange, ChevronDown, ChevronUp, Flag, Flame } from 'lucide-react';
+import { ChevronDown, ChevronUp, Flag } from 'lucide-react';
 import { buildSeasonMacrocycle } from '../../engine/seasonEngine';
 
 const TONE_PILL = {
@@ -35,20 +35,19 @@ export default function SeasonMacrocycleBanner({
     <section className="field-sheet overflow-hidden text-xs num-precision">
       {/* 賽前 2 週自動浮現之高顯眼「量與強度減量導引條」 */}
       {activePhase.isTaperWindow && activePhase.taperDirective && (
-        <div className="bg-ink text-white px-4 py-2.5 border-b-2 border-track flex flex-wrap items-center justify-between gap-2">
+        <div className="border-b border-line bg-surface text-ink px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-track text-white font-mono text-[0.625rem] font-bold uppercase tracking-wider">
-              <Flame className="w-3 h-3 text-split" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-track text-white font-mono text-[0.625rem] font-bold">
               賽前減量
             </span>
-            <span className="font-bold text-white leading-snug">{activePhase.taperDirective}</span>
+            <span className="font-bold text-ink leading-snug">{activePhase.taperDirective}</span>
           </div>
           <div className="flex items-center gap-3 font-mono text-[0.6875rem] shrink-0">
             <span>
-              建議總量 <strong className="text-split">{activePhase.volumePct}</strong>
+              建議總量 <strong className="text-track">{activePhase.volumePct}</strong>
             </span>
             <span>
-              專項強度 <strong className="text-white">{activePhase.intensityPct}</strong>
+              專項強度 <strong className="text-ink">{activePhase.intensityPct}</strong>
             </span>
           </div>
         </div>
@@ -57,7 +56,7 @@ export default function SeasonMacrocycleBanner({
       {/* 當週週期定位與建議訓練佔比列 */}
       <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-surface">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="font-mono text-[0.625rem] font-bold uppercase tracking-widest text-muted">
+          <span className="font-mono text-[0.625rem] font-bold text-muted">
             整季進度
           </span>
           {activePhase.targetCompetition && (
@@ -66,7 +65,6 @@ export default function SeasonMacrocycleBanner({
 
           {activePhase.targetCompetition ? (
             <span className="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] text-ink">
-              <Flag className="w-3.5 h-3.5 text-track shrink-0" />
               <strong>{activePhase.targetCompetition.name}</strong>
               <span className="text-muted">({activePhase.targetCompetition.date})</span>
               {activePhase.daysToMeet !== null && (
@@ -97,9 +95,8 @@ export default function SeasonMacrocycleBanner({
           <button
             type="button"
             onClick={() => setGanttOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-xs border border-ink bg-paper hover:bg-subtle text-ink font-bold transition"
+            className="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-xs border border-line bg-surface hover:bg-subtle text-ink font-bold transition"
           >
-            <CalendarRange className="w-3.5 h-3.5 text-track" />
             <span>{ganttOpen ? '收合 16 週行程' : '看 16 週行程'}</span>
             {ganttOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>

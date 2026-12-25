@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ClipboardPaste, Plus } from 'lucide-react';
 import { EXERCISES } from '../../../data/exerciseLibrary';
 import { movesFromText, newMove, summarizeMoves } from '../moves';
 import MoveRow, { BOX, rowsOf } from './MoveRow';
@@ -22,7 +21,7 @@ export default function MovesBlockEditor({ block, onChange }) {
       <datalist id={`mv-${block.id}`}>{WARM.map((w) => <option key={w.id} value={w.name} />)}</datalist>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-muted">約 <strong className="text-ink">{sum.minutes}</strong> 分{sum.meters > 0 && <>，跑 <strong className="text-ink">{sum.meters}</strong> 公尺（算進跑量）</>}</span>
-        <button type="button" onClick={() => setPaste((v) => (v === null ? '' : null))} className="inline-flex h-10 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:border-track"><ClipboardPaste className="h-3.5 w-3.5 text-track" />貼上文字</button>
+        <button type="button" onClick={() => setPaste((v) => (v === null ? '' : null))} className="inline-flex h-10 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:border-track">貼上文字</button>
       </div>
       {paste !== null && (
         <div className="flex gap-1.5">
@@ -40,7 +39,7 @@ export default function MovesBlockEditor({ block, onChange }) {
         ))}
         {!items.length && <li className="p-3 text-muted">還沒有動作。</li>}
       </ul>
-      <button type="button" onClick={() => setItems([...items, newMove()])} className="inline-flex h-10 items-center gap-1 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track"><Plus className="h-3.5 w-3.5 text-track" />加一個動作</button>
+      <button type="button" onClick={() => setItems([...items, newMove()])} className="inline-flex h-10 items-center gap-1 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track">加一個動作</button>
     </div>
   );
 }

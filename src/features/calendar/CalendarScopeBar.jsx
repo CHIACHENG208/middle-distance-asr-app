@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Download, Layers, Search, X } from 'lucide-react';
+import { Check, Download, Search, X } from 'lucide-react';
 import GlassTabs from '../../components/common/GlassTabs';
 import MoreMenu from '../../components/common/MoreMenu';
 
@@ -25,7 +25,7 @@ export default function CalendarScopeBar({ view, onView, groups, groupId, onGrou
         {picked.length > 0 && <button type="button" aria-label="改回看全部" onClick={() => onPick([])} className="flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-ink"><X className="h-4 w-4" /></button>}
         </span>
         <div className="ml-auto flex items-center gap-2">
-          <button data-guide="blocks" type="button" onClick={onOpenBlocks} className={btn}><Layers className="h-4 w-4" />設定週期</button>
+          <button data-guide="blocks" type="button" onClick={onOpenBlocks} className={btn}>設定週期</button>
           <MoreMenu items={[{ label: '匯出到手機行事曆', icon: Download, hint: '.ics 檔，iPhone 和 Google 行事曆都能用', onClick: onExport }]} />
         </div>
       </div>

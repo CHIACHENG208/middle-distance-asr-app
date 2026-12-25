@@ -62,13 +62,13 @@ function JumpsLoad({ draft, patch, external, plannedRef }) {
               onChange={(e) =>
                 patch({ pvlSets: { ...draft.pvlSets, [p.id]: Math.max(0, Number(e.target.value) || 0) } })
               }
-              className="h-11 w-16 rounded-xs border border-ink/70 bg-surface px-2 text-center font-mono font-bold"
+              className="h-11 w-16 rounded-xs border border-line bg-surface px-2 text-center font-mono font-bold"
             />
           </div>
         ))}
       </div>
       {pvlEval.warning && (
-        <div className="rounded-xs border-l-4 border-track bg-track-tint p-2.5 text-xs font-bold text-track">
+        <div className="rounded bg-track-tint p-2.5 text-xs font-bold text-track">
           {pvlEval.warning}
         </div>
       )}
@@ -112,13 +112,13 @@ function SprintLoad({ draft, patch, external, plannedRef }) {
               placeholder="0"
               value={draft.sprintDist[f.key]}
               onChange={(e) => patch({ sprintDist: { ...draft.sprintDist, [f.key]: e.target.value } })}
-              className="h-11 w-full rounded-xs border border-ink/70 bg-surface px-2.5 font-mono font-bold text-ink"
+              className="h-11 w-full rounded-xs border border-line bg-surface px-2.5 font-mono font-bold text-ink"
             />
           </label>
         ))}
       </div>
       {sprintLoadEval.warnings.length > 0 && (
-        <div className="space-y-0.5 rounded-xs border-l-4 border-track bg-track-tint p-2.5 text-xs font-bold text-track">
+        <div className="space-y-0.5 rounded bg-track-tint p-2.5 text-xs font-bold text-track">
           {sprintLoadEval.warnings.map((w, i) => (
             <div key={i}>{w}</div>
           ))}

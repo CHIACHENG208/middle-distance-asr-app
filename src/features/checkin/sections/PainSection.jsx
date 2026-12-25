@@ -76,7 +76,7 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
           {limitError && <p role="alert" className="text-[0.75rem] font-bold text-track">{limitError}</p>}
           <FieldError message={showErrors ? errors.painEntries : undefined} />
 
-          <div className="space-y-2 border-l-4 border-track bg-track-tint p-3.5">
+          <div className="space-y-2 rounded bg-track-tint p-3.5">
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 shrink-0 text-track" />
               <span className="text-sm font-bold text-ink">有這些情形嗎？可以選很多個</span>
@@ -104,7 +104,7 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
               })}
             </div>
             {flagEval.hasHardOverride && (
-              <div role="alert" className="space-y-1 border-l-4 border-split bg-ink p-3 text-xs text-white">
+              <div role="alert" className="space-y-1 rounded bg-ink p-3 text-xs text-white">
                 <div className="flex items-center gap-1.5 font-bold text-split">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   今天先不要跑跳，請馬上告訴教練

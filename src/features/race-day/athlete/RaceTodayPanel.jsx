@@ -44,7 +44,7 @@ export default function RaceTodayPanel({ title, steps, storageKey, onRecord }) {
 
   return (
     <section data-guide="race-now" className="space-y-3">
-      <div className="rounded-md bg-ink p-5 text-white" aria-live="polite">
+      <div className="rounded-lg bg-ink p-5 text-white" aria-live="polite">
         <div className="text-sm opacity-75">{next ? '下一件事' : title}</div>
         {next ? (
           <>
@@ -57,9 +57,9 @@ export default function RaceTodayPanel({ title, steps, storageKey, onRecord }) {
       </div>
 
       {waiting ? (
-        <button type="button" onClick={() => onRecord(waiting.entry)} className="h-14 w-full rounded-md bg-track text-base font-bold text-white">填 {waiting.entry.eventName} 成績</button>
+        <button type="button" onClick={() => onRecord(waiting.entry)} className="h-14 w-full rounded bg-track text-base font-bold text-white">填 {waiting.entry.eventName} 成績</button>
       ) : next && next.kind !== 'race' && (
-        <button type="button" onClick={() => toggle(next.id)} className="flex h-14 w-full items-center justify-center gap-2 rounded-md bg-track text-base font-bold text-white"><Check className="h-5 w-5" />做完了</button>
+        <button type="button" onClick={() => toggle(next.id)} className="flex h-14 w-full items-center justify-center gap-2 rounded bg-track text-base font-bold text-white"><Check className="h-5 w-5" />做完了</button>
       )}
 
       <ol data-guide="order" className="field-sheet divide-y divide-line" aria-label="今天的順序">

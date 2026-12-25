@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FileSpreadsheet, Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import TextTabs from '../../../components/common/TextTabs';
 import MoreMenu from '../../../components/common/MoreMenu';
 import { useApp } from '../../../contexts/AppContext';
@@ -130,8 +130,8 @@ export default function CoachRaceRosterPage() {
         {meet && <MeetSaveStatus meet={meet} status={status[meet.id]} onRetry={() => store.retry(meet.id)} onResolve={(mine) => store.resolve(meet.id, mine)} />}
         {canEdit && (
           <div className="flex items-center gap-2 sm:ml-auto">
-            <button type="button" onClick={() => create({}, '已新增，先填名稱和日期')} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink"><Plus className="h-4 w-4" />新增比賽</button>
-            <button type="button" onClick={() => setImportOpen(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink"><FileSpreadsheet className="h-4 w-4" />Excel 匯入</button>
+            <button type="button" onClick={() => create({}, '已新增，先填名稱和日期')} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink">新增比賽</button>
+            <button type="button" onClick={() => setImportOpen(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink">Excel 匯入</button>
           </div>
         )}
       </header>

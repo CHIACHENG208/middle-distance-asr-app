@@ -90,9 +90,11 @@ export default function HighJumpRhythmPlayer({ steps, initialSpeed = 'normal', o
         <button type="button" onClick={playing ? stop : play} className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xs bg-track hover:bg-track-dark text-white text-sm font-bold">
           {playing ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}{playing ? '停止' : '播放節奏'}
         </button>
+        <div role="group" aria-label="播放速度" className="wk-seg flex rounded-full p-1">
         {RHYTHM_SPEEDS.map((s) => (
-          <button key={s.id} type="button" aria-pressed={speed === s.id} onClick={() => { if (playing) stop(); setSpeed(s.id); onSpeedChange?.(s.id); }} className={`h-11 w-11 rounded-xs border text-sm font-bold ${speed === s.id ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line'}`}>{s.label}</button>
+          <button key={s.id} type="button" aria-pressed={speed === s.id} onClick={() => { if (playing) stop(); setSpeed(s.id); onSpeedChange?.(s.id); }} className={`h-9 min-w-11 rounded-full px-2 text-sm font-bold ${speed === s.id ? 'wk-seg-on text-ink' : 'text-muted'}`}>{s.label}</button>
         ))}
+        </div>
       </div>
       {noSound && <p className="text-xs text-track">這個瀏覽器不能播放聲音，請照上面的數字喊。</p>}
     </div>

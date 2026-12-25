@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { Activity, HeartPulse } from 'lucide-react';
 
 const HR_ZONE_STYLES = [
   { id: 'Z1', bar: 'bg-muted/60', dot: 'bg-muted/70', badge: 'bg-subtle text-ink border border-line' },
@@ -57,7 +56,6 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
       <section className="field-sheet p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-track" />
             <div>
               <h3 className="font-editorial-title text-sm font-bold text-ink">
                 主觀強度 (sRPE) 四區負荷分佈
@@ -108,7 +106,6 @@ export default function HrZoneOrSubjectiveCard({ currentAthlete, fullPhysiology 
     <section className="field-sheet p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <HeartPulse className="w-4 h-4 text-track" />
           <div>
             <h3 className="font-editorial-title text-sm font-bold text-ink">
               實測心率五區分佈與 80/20 極化檢視

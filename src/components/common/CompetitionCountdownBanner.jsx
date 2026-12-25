@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { Flag } from 'lucide-react';
 import { todayTaipei } from '../../utils/taipeiDate';
 
 /**
@@ -41,7 +40,6 @@ export default function CompetitionCountdownBanner({ competitions = [], compact 
       className={`no-print flex items-center justify-between gap-2 border-b border-line bg-surface px-3 text-xs text-ink num-precision sm:px-4 ${compact ? 'py-1.5' : 'py-2'}`}
     >
       <div className="flex min-w-0 items-center gap-2 font-bold">
-        <Flag className="w-3.5 h-3.5 shrink-0 text-track" />
         <span>
           {nextMeet.name}<span className="ml-2 font-normal text-muted">{`${Number(nextMeet.date.slice(5, 7))}/${Number(nextMeet.date.slice(8, 10))}`}{nextMeet.location && <span className="ml-2 inline-block">{nextMeet.location}</span>}</span>
         </span>

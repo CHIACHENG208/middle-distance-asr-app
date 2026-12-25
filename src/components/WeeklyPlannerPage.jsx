@@ -198,13 +198,13 @@ export default function WeeklyPlannerPage({
     suggest: { title: '建議', body: <SuggestPanel planner={planner} onOpenAthlete={onOpenEditAthlete} /> },
   };
   const autoLabel = planner.hasContent ? '重排，保留固定的' : '自動排一週';
-  const autoButton = (cls) => <button type="button" onClick={generate} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs border border-ink bg-surface px-3 font-bold text-ink ${cls}`}>{autoLabel}</button>;
+  const autoButton = (cls) => <button type="button" onClick={generate} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-ink ${cls}`}>{autoLabel}</button>;
   const publishLabel = publishing ? '發布中' : !isNew && !dirty ? '已發布' : `發布給 ${picked.length} 人`;
   const publishOff = publishing || empty || (!isNew && !dirty);
   const badge = { athletes: picked.length || null, suggest: urgent || null };
 
   return (
-    <div className="glass-page space-y-3 text-xs">
+    <div className="space-y-3 text-xs">
       <div className="items-start gap-3 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
         {/* 電腦：固定在左邊 */}
         <aside aria-label="排課選單" className="no-print sticky top-0 hidden lg:block">
@@ -257,7 +257,7 @@ export default function WeeklyPlannerPage({
                     {picked.length
                       ? <button type="button" onClick={generate} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white">自動排一週</button>
                       : <button type="button" onClick={() => show('athletes')} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xs bg-track px-3 text-sm font-bold text-white">選選手</button>}
-                    {prevWeekSheet && <button type="button" onClick={copyPrevious} className="min-h-12 rounded-xs border border-ink bg-surface px-3 font-bold text-ink">複製上週《{prevWeekSheet.title}》</button>}
+                    {prevWeekSheet && <button type="button" onClick={copyPrevious} className="min-h-12 rounded-xs border border-line bg-surface px-3 font-bold text-ink">複製上週《{prevWeekSheet.title}》</button>}
                   </div>
                   <p className="leading-relaxed text-muted">也可以直接點下面任何一個時段，一堂一堂排。範本在上面的「⋯」。</p>
                 </div>
@@ -299,8 +299,8 @@ export default function WeeklyPlannerPage({
         <ModalPortal>
           <div className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/65 p-4" role="dialog" aria-modal="true" aria-label="選手已有其他課表">
             <div className="field-sheet flex max-h-[85dvh] w-full max-w-md flex-col overflow-hidden">
-              <div className="flex items-center justify-between bg-ink pl-4 pr-1 text-sm font-bold text-white">
-                <span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-split" />{conflictNames.length} 人這週已經有課表</span>
+              <div className="flex items-center justify-between border-b border-line bg-surface pl-4 pr-1 text-sm font-bold text-ink">
+                <span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-track" />{conflictNames.length} 人這週已經有課表</span>
                 <button type="button" aria-label="關閉" onClick={() => setConflictNames(null)} className="flex h-12 w-12 items-center justify-center"><X className="h-4 w-4" /></button>
               </div>
               <div className="space-y-3 overflow-y-auto p-4 leading-relaxed text-ink">

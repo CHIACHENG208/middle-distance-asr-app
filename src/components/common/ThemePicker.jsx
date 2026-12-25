@@ -42,7 +42,7 @@ export default function ThemePicker({ placement = 'down', align = 'right', class
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`rounded-xs ${light ? 'bg-surface hover:bg-subtle text-ink/80' : 'bg-white/10 hover:bg-white/20 text-white/85'} flex items-center justify-center ${className}`}
+        className={`rounded-xs ${light ? 'tint-btn text-ink' : 'bg-white/10 hover:bg-white/20 text-white/85'} flex items-center justify-center ${className}`}
         title={`切換配色主題（目前：${currentMeta.label}）`}
         aria-label={`切換配色主題，目前為 ${currentMeta.label}`}
         aria-expanded={open}
@@ -56,7 +56,7 @@ export default function ThemePicker({ placement = 'down', align = 'right', class
           style={menu.style}
           role="menu"
           aria-label="選擇配色主題"
-          className={`absolute ${posCls} z-[85] max-h-[76vh] w-72 overflow-y-auto rounded-xs border border-line bg-surface p-2 text-xs text-ink shadow-xl`}
+          className={`absolute ${posCls} z-[85] max-h-[76vh] w-72 overflow-y-auto glass-menu p-2 text-xs text-ink`}
         >
           <div className="mb-1.5 flex items-center justify-between border-b border-line px-1.5 pb-1.5">
             <span className="font-extrabold text-ink">介面配色主題</span>

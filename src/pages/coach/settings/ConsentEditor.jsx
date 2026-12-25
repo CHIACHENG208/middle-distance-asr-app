@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ExternalLink, Trash2 } from 'lucide-react';
 import { buildConsentUpdate, DEFAULT_CONSENT_TEMPLATE, needsResign, resolveConsentTemplate } from '../../../constants/legalTexts';
 import { useApp } from '../../../contexts/AppContext';
 
@@ -103,7 +103,7 @@ export default function ConsentEditor({ canEdit }) {
                 <textarea aria-label={`第 ${i + 1} 條`} rows={rowsFor(text)} value={text} onChange={(e) => set({ items: form.items.map((x, k) => (k === i ? e.target.value : x)) })} className={box} />
               </div>
             ))}
-            <button type="button" onClick={() => set({ items: [...form.items, ''] })} className={add}><Plus className="h-4 w-4" />加一條</button>
+            <button type="button" onClick={() => set({ items: [...form.items, ''] })} className={add}>加一條</button>
           </div>
 
           <div className="space-y-3">
@@ -115,7 +115,7 @@ export default function ConsentEditor({ canEdit }) {
                 <textarea aria-label={`第 ${i + 1} 段內容`} rows={rowsFor(sec.content)} value={sec.content} onChange={(e) => set({ sections: form.sections.map((x, k) => (k === i ? { ...x, content: e.target.value } : x)) })} className={box} />
               </div>
             ))}
-            <button type="button" onClick={() => set({ sections: [...form.sections, { title: '', content: '' }] })} className={add}><Plus className="h-4 w-4" />加一段</button>
+            <button type="button" onClick={() => set({ sections: [...form.sections, { title: '', content: '' }] })} className={add}>加一段</button>
           </div>
 
           <label className="block space-y-1.5">

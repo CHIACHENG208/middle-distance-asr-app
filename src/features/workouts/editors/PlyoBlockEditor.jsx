@@ -1,5 +1,5 @@
 import NumberInput from '../../../components/common/NumberInput';
-import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import { computeMarkerGeometry, inferMarkerAutoIntensity } from '../../../engine/core/markerAndInOut';
 import FootPatternFields from './FootPatternFields';
 import MarkerSetupFields from './MarkerSetupFields';
@@ -101,14 +101,14 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded-xs border border-line bg-paper p-0.5 font-mono text-[0.6875rem] font-bold">
+              <div className="wk-seg inline-flex rounded-full p-1 font-mono text-[0.6875rem] font-bold">
                 {WF_CHOICES.map((c) => (
                   <button
                     key={c.wf}
                     type="button"
                     onClick={() => updateItem(idx, { wf: c.wf })}
-                    className={`min-h-9 px-2 rounded-xs ${
-                      Number(it.wf) === c.wf ? 'bg-ink text-white' : 'text-muted hover:text-ink'
+                    className={`min-h-9 px-2.5 rounded-full ${
+                      Number(it.wf) === c.wf ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
                     }`}
                   >
                     {c.label}
@@ -143,7 +143,7 @@ export default function PlyoBlockEditor({ block, onChange, phvCapWu = 112 }) {
         }
         className="inline-flex h-8 items-center gap-1 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track"
       >
-        <Plus className="h-3.5 w-3.5 text-track" />新增增強式動作
+        新增增強式動作
       </button>
 
       <MarkerSetupFields

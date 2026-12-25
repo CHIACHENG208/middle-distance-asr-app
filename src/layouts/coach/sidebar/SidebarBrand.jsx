@@ -1,5 +1,6 @@
-import { Gauge, PanelLeftClose, PanelLeftOpen, WifiOff, X } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, WifiOff, X } from 'lucide-react';
 import { useApp } from '../../../contexts/AppContext';
+import { TrackOvalCadMark } from '../../../components/ui/TrackPrimitives';
 
 // 側欄頂部：系統名稱、離線狀態、摺疊鈕（手機版為關閉鈕）
 export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCollapse, onNavigate }) {
@@ -16,9 +17,7 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-xs bg-track flex items-center justify-center shrink-0">
-              <Gauge className="w-4 h-4 text-white" />
-            </div>
+            <TrackOvalCadMark className="h-5 w-10 shrink-0 text-track" />
             {!collapsedView && (
               <div className="min-w-0">
                 <div className="font-editorial-title text-xs font-bold leading-tight truncate text-ink">

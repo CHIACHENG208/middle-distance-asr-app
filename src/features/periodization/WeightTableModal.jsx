@@ -32,7 +32,7 @@ export default function WeightTableModal({ settings, initialProfile, onSave, onC
     <ModalPortal>
       <div className="fixed inset-0 z-[80] flex items-end justify-center bg-ink/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="各項目比重表">
         <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden field-sheet text-xs">
-        <div className="flex items-center justify-between bg-ink px-4 py-3 text-white">
+        <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3 text-ink">
           <h2 className="font-editorial-title text-base font-bold">各項目比重表</h2>
           <button type="button" aria-label="關閉" onClick={onClose} className="flex h-10 w-10 items-center justify-center"><X className="h-5 w-5" /></button>
         </div>

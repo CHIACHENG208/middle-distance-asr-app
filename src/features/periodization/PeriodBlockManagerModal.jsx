@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import ModalPortal from '../../components/common/ModalPortal';
-import { CalendarRange, Layers, Plus, Trash2, Users, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { addDaysToDateKey, getMondayDateKey, todayTaipei } from '../../utils/taipeiDate';
 import {
   BLOCK_GROUP_OPTIONS,
@@ -147,11 +147,10 @@ export default function PeriodBlockManagerModal({
         aria-label="安排訓練階段"
         className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/70 p-3 sm:p-5"
       >
-        <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xs border-2 border-ink bg-paper text-sm text-ink shadow-xl">
+        <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-lg bg-paper text-sm text-ink shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
           <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-track" />
             <div>
               <h2 className="text-sm font-extrabold text-ink">
                 安排訓練階段
@@ -174,7 +173,6 @@ export default function PeriodBlockManagerModal({
           {selectedAthleteIds.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-track/45 bg-track-tint px-3.5 py-2.5">
               <div className="flex items-center gap-2 font-bold text-ink">
-                <Users className="h-4 w-4 shrink-0 text-track" />
                 <span>
                   你選了 <strong className="text-track">{selectedAthleteIds.length} 人</strong>（
                   {selectedAthleteIds
@@ -203,7 +201,7 @@ export default function PeriodBlockManagerModal({
               onClick={() => setPhaseMode('custom')}
               className={`rounded-xs border p-3 text-left transition ${
                 phaseMode === 'custom'
-                  ? 'border-track bg-track-tint text-ink ring-1 ring-track'
+                  ? 'border-track bg-track-tint text-ink'
                   : 'border-line bg-surface text-ink hover:bg-subtle'
               }`}
             >
@@ -225,7 +223,7 @@ export default function PeriodBlockManagerModal({
               onClick={() => setPhaseMode('auto')}
               className={`rounded-xs border p-3 text-left transition ${
                 phaseMode === 'auto'
-                  ? 'border-ink bg-subtle text-ink ring-1 ring-ink'
+                  ? 'border-ink bg-surface text-ink'
                   : 'border-line bg-surface text-ink hover:bg-subtle'
               }`}
             >
@@ -345,15 +343,13 @@ export default function PeriodBlockManagerModal({
           <section className="space-y-2">
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-1.5 font-extrabold text-ink">
-                <CalendarRange className="h-3.5 w-3.5 text-track" />
                 <span>訓練階段（{blocks.length} 段）</span>
               </h3>
               <button
                 type="button"
                 onClick={handleAddBlock}
-                className="inline-flex min-h-11 items-center gap-1 rounded-xs border border-ink bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
+                className="inline-flex min-h-11 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
               >
-                <Plus className="h-3.5 w-3.5" />
                 加一段
               </button>
             </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { BASE_LEVELS, PERM_LABELS, countAccountsUsing } from './roleModel';
 
 /**
@@ -58,7 +58,6 @@ export default function RoleTemplatesPanel({ templates = [], coaches = [], loadi
             onClick={create}
             className="inline-flex items-center justify-center gap-1 h-11 px-3 rounded-xs bg-track hover:bg-track-dark text-white font-bold disabled:opacity-45"
           >
-            <Plus className="w-3.5 h-3.5" />
             新增角色
           </button>
         </div>

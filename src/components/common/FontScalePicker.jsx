@@ -46,7 +46,7 @@ export default function FontScalePicker({ side, fontScaleConfig, placement = 'do
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`w-full h-full min-h-[2rem] rounded-xs ${light ? 'bg-surface hover:bg-subtle text-ink/80' : 'bg-white/10 hover:bg-white/20 text-white/90'} flex items-center justify-center font-bold`}
+        className={`w-full h-full min-h-[2rem] rounded-xs ${light ? 'tint-btn text-ink' : 'bg-white/10 hover:bg-white/20 text-white/90'} flex items-center justify-center font-bold`}
         title={`文字大小：${fontScaleLabel(effective)}`}
         aria-label={`文字大小，目前為${fontScaleLabel(effective)}`}
         aria-haspopup="menu"

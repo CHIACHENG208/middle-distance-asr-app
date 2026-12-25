@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Smartphone, Trash2 } from 'lucide-react';
+import { LogOut, Trash2 } from 'lucide-react';
 import { useApp } from '../../../contexts/AppContext';
 import FontScalePicker from '../../../components/common/FontScalePicker';
 import ThemePicker from '../../../components/common/ThemePicker';
@@ -47,7 +47,6 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
               }}
               className="w-full h-8 px-2.5 rounded-xs bg-surface hover:bg-subtle border border-line text-[0.6875rem] font-bold text-track flex items-center justify-center gap-1.5 transition"
             >
-              <Smartphone className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">選手端</span>
             </button>
           )}
@@ -60,7 +59,7 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="h-8 rounded-xs bg-surface hover:bg-subtle text-ink/80 flex items-center justify-center font-mono text-[0.6875rem] font-bold"
+                className="h-8 rounded-xs tint-btn text-ink flex items-center justify-center font-mono text-[0.6875rem] font-bold"
                 title="把系統加到桌面"
               >
                 安裝
@@ -72,7 +71,7 @@ export default function SidebarFooter({ collapsedView, forceExpanded, onNavigate
                 logout();
                 navigate('/login');
               }}
-              className="h-8 rounded-xs bg-surface hover:bg-track text-ink/80 hover:text-white flex items-center justify-center"
+              className="h-8 rounded-xs tint-btn text-ink flex items-center justify-center"
               title="登出"
               aria-label="登出"
             >

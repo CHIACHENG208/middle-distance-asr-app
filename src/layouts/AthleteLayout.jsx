@@ -1,19 +1,7 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import {
-  Activity,
-  ArrowLeft,
-  BarChart3,
-  BookOpen,
-  CalendarDays,
-  ClipboardCheck,
-  FileText,
-  Flag,
-  Gauge,
-  LogOut,
-  Megaphone,
-  Trophy,
-} from 'lucide-react';
+import { Activity, ArrowLeft, BarChart3, CalendarDays, ClipboardCheck, Flag, LogOut, Megaphone, Trophy } from 'lucide-react';
+import { TrackOvalCadMark } from '../components/ui/TrackPrimitives';
 import { NON_MEDICAL_NOTICE } from '../constants/legalTexts';
 import { useApp } from '../contexts/AppContext';
 import { useCopy } from '../features/site-copy/useCopy';
@@ -83,7 +71,7 @@ export default function AthleteLayout() {
       {isCoachPreview && (
         <div className="bg-track text-white px-4 safe-top pb-2 text-xs flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-wider">
+            <span className="font-mono text-[0.6875rem] font-bold">
               教練預覽
             </span>
             <select
@@ -110,7 +98,7 @@ export default function AthleteLayout() {
           <button
             type="button"
             onClick={() => navigate('/coach/overview')}
-            className="inline-flex h-10 items-center gap-1 px-3 rounded-xs bg-surface text-ink font-bold hover:bg-paper"
+            className="inline-flex h-10 items-center gap-1 px-3 rounded-xs tint-btn text-ink font-bold"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             {t('athlete.layout.backToCoach')}
@@ -127,9 +115,7 @@ export default function AthleteLayout() {
             } pb-2.5 flex items-center justify-between gap-2`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="hidden w-8 h-8 rounded-xs bg-track sm:flex items-center justify-center shrink-0">
-                <Gauge className="w-4 h-4 text-white" />
-              </div>
+              <TrackOvalCadMark className="hidden h-6 w-12 shrink-0 text-track sm:block" />
               <div className="min-w-0">
                 <div className="keep-line truncate text-base font-black leading-tight">{currentAthlete?.name || siteTitle}</div>
                 <div className="mt-0.5 truncate text-xs leading-tight text-muted">{[currentGroup?.short_name, currentAthlete?.mainEvent].filter(Boolean).join(' ')}</div>
@@ -151,7 +137,7 @@ export default function AthleteLayout() {
                   logout();
                   navigate('/login');
                 }}
-                className="h-10 px-3 rounded-xs bg-surface hover:bg-subtle flex items-center justify-center gap-1 text-xs font-bold text-ink transition-colors"
+                className="h-10 px-3 rounded-xs tint-btn flex items-center justify-center gap-1 text-xs font-bold text-ink transition-colors"
                 title="切換身分 / 登出"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
@@ -247,11 +233,9 @@ export default function AthleteLayout() {
           <p className="leading-relaxed">{NON_MEDICAL_NOTICE}</p>
           <div className="flex flex-wrap gap-x-5">
             <Link to="/athlete/glossary" className="inline-flex min-h-11 items-center gap-1 font-bold text-ink hover:text-track underline">
-              <BookOpen className="w-3 h-3 text-track" />
               {t('athlete.nav.glossary')}
             </Link>
             <Link to="/legal" className="inline-flex min-h-11 items-center gap-1 font-bold text-ink hover:text-track underline">
-              <FileText className="w-3 h-3 text-track" />
               個人資料和使用說明
             </Link>
           </div>

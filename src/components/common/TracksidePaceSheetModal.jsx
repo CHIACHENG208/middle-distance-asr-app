@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Copy, Printer, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
 import { DEFAULT_TRACK_M, lapPlan } from '../../engine/core/trackLaps';
 import { useTrackLength } from '../../features/workouts/useTrackLength';
@@ -113,14 +113,14 @@ export default function TracksidePaceSheetModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/70 p-3 sm:p-6">
-      <div className="w-full max-w-5xl max-h-[92vh] bg-surface rounded-sm shadow-2xl border border-line flex flex-col overflow-hidden">
+      <div className="w-full max-w-5xl max-h-[92vh] bg-surface rounded-lg shadow-2xl flex flex-col overflow-hidden">
         <div className="track-lane-bar no-print" />
-        <div className="no-print px-5 py-3.5 bg-ink text-white flex flex-wrap items-center justify-between gap-2.5">
+        <div className="no-print px-5 py-3.5 border-b border-line bg-surface text-ink flex flex-wrap items-center justify-between gap-2.5">
           <div className="min-w-0">
             <h2 className="font-editorial-title text-base font-bold">
               場邊秒數表（{rows.length} 人）
             </h2>
-            <p className="text-[0.6875rem] font-mono text-white/75 mt-0.5">
+            <p className="text-[0.6875rem] font-mono text-muted mt-0.5">
               {workout.code} {workout.name} · 組休：{recoveryText}
             </p>
           </div>
@@ -133,7 +133,7 @@ export default function TracksidePaceSheetModal({
                   if (found) onSelectBlock(found);
                 }}
                 aria-label="切換本週課表"
-                className="h-8 px-2.5 rounded-xs bg-white/10 border border-white/25 text-white text-xs font-bold outline-none focus:border-split"
+                className="h-8 px-2.5 rounded-xs tint border border-line text-ink text-xs font-bold outline-none focus:border-track"
               >
                 {scheduledBlocks.map((b) => (
                   <option key={b.key} value={b.key} className="text-ink bg-surface">
@@ -147,7 +147,6 @@ export default function TracksidePaceSheetModal({
               onClick={handleCopyLine}
               className="inline-flex items-center gap-1.5 px-3 h-8 rounded-xs bg-turf hover:bg-turf/90 text-white text-xs font-bold"
             >
-              <Copy className="w-3.5 h-3.5" />
               複製 LINE 總表
             </button>
             <button
@@ -155,13 +154,12 @@ export default function TracksidePaceSheetModal({
               onClick={() => window.print()}
               className="inline-flex items-center gap-1.5 px-3 h-8 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
             >
-              <Printer className="w-3.5 h-3.5" />
               橫式列印 / 存 PDF
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xs text-white/60 hover:text-white hover:bg-white/10"
+              className="p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
               aria-label="關閉"
             >
               <X className="w-4 h-4" />
@@ -181,7 +179,7 @@ export default function TracksidePaceSheetModal({
 
           <table className="w-full text-xs border-collapse border border-line bg-surface">
             <thead>
-              <tr className="bg-ink text-white font-mono text-[0.6875rem] uppercase tracking-wider">
+              <tr className="bg-ink text-white font-mono text-[0.6875rem]">
                 <th className="border border-line/40 px-2.5 py-2 text-left">座號</th>
                 <th className="border border-line/40 px-2.5 py-2 text-left">姓名</th>
                 <th className="border border-line/40 px-2.5 py-2 text-left">結構</th>

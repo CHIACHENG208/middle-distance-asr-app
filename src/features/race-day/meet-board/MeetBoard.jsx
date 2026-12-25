@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ListChecks, Send, Undo2 } from 'lucide-react';
+import { AlertTriangle, Undo2 } from 'lucide-react';
 import GlassTabs from '../../../components/common/GlassTabs';
 import { todayTaipei } from '../../../utils/taipeiDate';
 import { shiftMeetEntryTimes } from '../raceDayModel';
@@ -97,8 +97,8 @@ export default function MeetBoard({ meet, athletes, plans, workouts, planText, c
         <GlassTabs guide="days" label="哪一天" value={view} onChange={go} items={[...boards.map((b) => ({ id: b.date, label: `${short(b.date)} ${weekdayOf(b.date).replace('週', '')}`, sub: b.away.length ? `${b.away.length} 人` : '' })), ...(days.length > 1 ? [{ id: ALL, label: '整場' }] : [])]} />
         {board && (
           <div className="flex flex-wrap gap-2">
-            {canEdit && <button type="button" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : setSelecting(true))} className={btn}><ListChecks className="h-4 w-4" />{selecting ? '不選了' : '選多人'}</button>}
-            <button data-guide="notice" type="button" onClick={() => setNotice(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark"><Send className="h-4 w-4" />通知和公假</button>
+            {canEdit && <button type="button" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : setSelecting(true))} className={btn}>{selecting ? '不選了' : '選多人'}</button>}
+            <button data-guide="notice" type="button" onClick={() => setNotice(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark">通知和公假</button>
           </div>
         )}
       </div>

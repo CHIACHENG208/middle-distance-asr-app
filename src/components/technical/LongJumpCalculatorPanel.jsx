@@ -1,6 +1,6 @@
 import NumberInput from '../common/NumberInput';
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, Copy, Save, Zap } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import {
   JUMP_FLY10_SPEED_TABLE,
   LONG_JUMP_APPROACH_MODELS,
@@ -159,7 +159,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
   return (
     <div className="space-y-4">
       {/* 1. 炭黑即時丈量計分板 */}
-      <div data-guide="lj-result" className="bg-ink text-white border border-ink rounded-xs overflow-hidden">
+      <div data-guide="lj-result" className="bg-ink text-white rounded-lg overflow-hidden">
         <div className="track-lane-bar" />
         <div className="p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="grid grid-cols-2 gap-x-4 gap-y-3 num-precision sm:flex sm:flex-wrap sm:items-center sm:gap-6">
@@ -207,7 +207,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               onClick={handleCopyLine}
               className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs bg-white/10 hover:bg-white/20 text-white text-xs font-bold"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-split" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied && <Check className="w-3.5 h-3.5 text-split" />}
               複製 LINE 丈量
             </button>
             {athlete && onSaveTechMark && (
@@ -216,7 +216,6 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                 onClick={handleSaveMark}
                 className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
               >
-                <Save className="w-3.5 h-3.5" />
                 存給 {athlete.name}
               </button>
             )}
@@ -236,7 +235,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                 max="9.00"
                 value={targetLj}
                 onChange={(e) => setTargetLj(e.target.value)}
-                className="w-full h-9 px-3 rounded-xs border border-ink/70 bg-surface font-mono font-bold text-ink num-precision"
+                className="w-full h-9 px-3 rounded-xs border border-line bg-surface font-mono font-bold text-ink num-precision"
               />
             </div>
             <div className="flex-1 min-w-[180px]">
@@ -287,7 +286,6 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
         <section data-guide="lj-fly" className="field-sheet p-4 space-y-3 text-xs">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-bold text-ink text-sm">
-              <Zap className="w-4 h-4 text-track" />
               <span>用 Flying 10m 估跳遠距離</span>
             </div>
             {athleteMss > 4 && (
@@ -310,7 +308,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
                 max="1.80"
                 value={fly10Input}
                 onChange={(e) => setFly10Input(e.target.value)}
-                className="w-full h-9 px-3 rounded-xs border border-ink/70 bg-surface font-mono font-bold text-ink num-precision"
+                className="w-full h-9 px-3 rounded-xs border border-line bg-surface font-mono font-bold text-ink num-precision"
               />
             </label>
             <div className="p-2 rounded-xs bg-paper border border-line num-precision">
@@ -325,7 +323,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
           </div>
 
           {mssPotential && (
-            <div className="p-2.5 rounded-xs bg-paper border-l-4 border-ink text-xs space-y-1">
+            <div className="p-2.5 rounded tint text-xs space-y-1">
               <div className="font-mono font-bold text-ink">
                 照 {athlete?.name} 的測驗：最快每秒 {mssPotential.mss} m，Flying 10m 大約 {mssPotential.estFly10} 秒
                 {mssPotential.actualLjMeters ? `，跳遠最佳 ${mssPotential.actualLjMeters} m` : ''}

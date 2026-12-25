@@ -255,12 +255,12 @@ export default function AthletePhysiologyFields({
             </div>
           )}
           <div className="flex justify-end">
-            <div className="inline-flex rounded-xs bg-surface border border-line p-0.5 text-[0.6875rem] font-bold">
+            <div className="wk-seg inline-flex rounded-full p-1 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setMssStatus('measured')}
-                className={`px-2 py-1 rounded-xs ${
-                  mssStatus === 'measured' ? 'bg-turf text-white' : 'text-muted'
+                className={`min-h-9 px-3 rounded-full ${
+                  mssStatus === 'measured' ? 'wk-seg-on text-turf' : 'text-muted'
                 }`}
               >
                 測過
@@ -268,8 +268,8 @@ export default function AthletePhysiologyFields({
               <button
                 type="button"
                 onClick={() => setMssStatus('estimated')}
-                className={`px-2 py-1 rounded-xs ${
-                  mssStatus === 'estimated' ? 'bg-sand text-white' : 'text-muted'
+                className={`min-h-9 px-3 rounded-full ${
+                  mssStatus === 'estimated' ? 'wk-seg-on text-sand' : 'text-muted'
                 }`}
               >
                 用估的，還沒測
@@ -304,7 +304,7 @@ export default function AthletePhysiologyFields({
       )}
 
       {preview.ok ? (
-        <div className="p-4 rounded-xs bg-ink text-white space-y-2">
+        <div className="p-4 rounded-lg bg-ink text-white space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="text-white/75">算出來</span>
             <span className="font-mono font-bold px-2.5 py-0.5 rounded-xs bg-white/10 text-split">

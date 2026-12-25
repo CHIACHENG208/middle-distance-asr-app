@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { ExternalLink, Smartphone } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import SiteCopyEditorPanel from './SiteCopyEditorPanel';
 
@@ -18,7 +18,6 @@ export default function AthleteCopyEditorPage() {
       <section data-guide="tips" className="field-sheet space-y-2 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Smartphone className="h-5 w-5 text-track" />
             <h1 className="text-lg font-bold text-ink">選手端文字</h1>
           </div>
           <a

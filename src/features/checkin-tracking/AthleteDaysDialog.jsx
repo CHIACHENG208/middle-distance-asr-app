@@ -18,7 +18,7 @@ export default function AthleteDaysDialog({ row, canDelete, onReply, onDelete, o
   return (
     <ModalPortal>
       <div role="dialog" aria-modal="true" aria-label={`${athlete.name}的回報`} className="fixed inset-0 z-[80] flex items-end justify-center bg-ink/70 sm:items-center sm:p-4">
-        <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-xs bg-surface">
+        <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-lg shadow-2xl bg-surface">
           <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line bg-surface py-2 pl-4 pr-2">
             <div className="min-w-0">
               <h2 className="text-lg font-black text-ink">{athlete.name}</h2>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyRound, Lock, ShieldCheck, X } from 'lucide-react';
+import { Lock, X } from 'lucide-react';
 
 function FourDigitInput({ digits, onChange, disabled, firstInputRef }) {
   const inputRefs = useRef([]);
@@ -111,13 +111,9 @@ export default function AthletePinModal({
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/65 p-4">
       <div className="w-full max-w-sm field-sheet overflow-hidden">
         <div className="track-lane-bar" />
-        <div className="px-5 py-4 bg-ink text-white flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-line bg-surface text-ink flex items-center justify-between">
           <div className="flex items-center gap-2">
-            {mode === 'verify' ? (
-              <Lock className="w-4 h-4 text-split" />
-            ) : (
-              <KeyRound className="w-4 h-4 text-split" />
-            )}
+            {mode === 'verify' && <Lock className="w-4 h-4 text-track" />}
             <h2 className="font-editorial-title text-sm font-bold">
               {mode === 'verify'
                 ? `${athleteName}，輸入 PIN`
@@ -129,7 +125,7 @@ export default function AthletePinModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xs text-white/70 hover:bg-white/10 hover:text-white"
+            className="p-1.5 rounded-xs text-muted hover:bg-subtle hover:text-ink"
             aria-label="關閉"
           >
             <X className="w-4 h-4" />
@@ -153,7 +149,7 @@ export default function AthletePinModal({
           />
 
           {errorMsg && (
-            <div className="p-2.5 rounded-xs bg-track-tint border-l-4 border-l-track border border-track/35 text-xs font-bold text-track text-center">
+            <div className="p-2.5 rounded bg-track-tint text-xs font-bold text-track text-center">
               {errorMsg}
             </div>
           )}
@@ -171,7 +167,6 @@ export default function AthletePinModal({
               disabled={!isComplete || submitting}
               className="w-2/3 h-11 rounded-xs bg-track hover:bg-track-dark disabled:opacity-40 text-white text-sm font-bold inline-flex items-center justify-center gap-1.5"
             >
-              <ShieldCheck className="w-4 h-4" />
               {submitting
                 ? '確認中…'
                 : mode === 'verify'

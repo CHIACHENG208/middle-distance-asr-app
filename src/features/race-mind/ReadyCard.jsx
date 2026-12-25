@@ -77,7 +77,7 @@ export default function ReadyCard({ mind, onChange, groupId, mainEvent, onStart,
         </fieldset>
       )}
 
-      {!preview && <button type="button" onClick={onStart} className="mt-4 h-12 w-full rounded-xs border border-ink text-base font-bold text-ink">照著做一次</button>}
+      {!preview && <button type="button" onClick={onStart} className="mt-4 h-12 w-full rounded-xs border border-line text-base font-bold text-ink">照著做一次</button>}
     </section>
   );
 }

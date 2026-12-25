@@ -1,14 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  AlertTriangle,
-  Ban,
-  CheckCircle2,
-  Copy,
-  KeyRound,
-  RefreshCw,
-  ShieldCheck,
-  Unlock,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { callProtectedApi } from '../../services/supabaseClient';
 import AuditLogTable from './staff/AuditLogTable';
 import CreateStaffForm from './staff/CreateStaffForm';
@@ -156,7 +147,6 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
     <section data-guide="staff" className="field-sheet p-5 space-y-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-track" />
           <div>
             <h2 className="font-editorial-title text-sm font-bold text-ink">
               教練和防護員的帳號
@@ -167,6 +157,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
           </div>
         </div>
         <div className="flex items-center gap-1.5">
+          <div className="wk-seg flex rounded-full p-1">
           {[
             { id: 'staff', label: `帳號 ${coaches.length}` },
             { id: 'roles', label: `角色 ${roleTemplates.length}` },
@@ -176,13 +167,14 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
               key={tb.id}
               type="button"
               onClick={() => setTab(tb.id)}
-              className={`px-2.5 h-11 rounded-xs font-bold border ${
-                tab === tb.id ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line'
+              className={`h-10 rounded-full px-3 font-bold ${
+                tab === tb.id ? 'wk-seg-on text-ink' : 'text-muted'
               }`}
             >
               {tb.label}
             </button>
           ))}
+          </div>
           <button
             type="button"
             disabled={loading}
@@ -196,7 +188,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
       </div>
 
       {cutoverPending && (
-        <div className="p-3.5 rounded-xs bg-sand-tint border-l-4 border-sand text-sand space-y-1">
+        <div className="p-3.5 rounded bg-sand-tint text-sand space-y-1">
           <div className="font-bold flex items-center gap-1.5">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>這一區還沒開通</span>
@@ -232,7 +224,6 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
               }}
               className="inline-flex items-center gap-1 px-3 h-11 rounded-xs bg-track hover:bg-track-dark text-white font-sans font-bold"
             >
-              <Copy className="w-3.5 h-3.5" />
               複製帳密
             </button>
             <button
@@ -307,7 +298,6 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                         className="inline-flex items-center gap-1 px-2.5 h-11 rounded-xs border border-line bg-paper hover:bg-subtle text-ink font-bold"
                         title="解除錯誤鎖定"
                       >
-                        <Unlock className="w-3 h-3" />
                         解鎖
                       </button>
                       <button
@@ -316,7 +306,6 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                         onClick={() => handleResetPassword(c)}
                         className="inline-flex items-center gap-1 px-2.5 h-11 rounded-xs border border-line bg-paper hover:bg-subtle text-ink font-bold"
                       >
-                        <KeyRound className="w-3 h-3 text-sand" />
                         重設密碼
                       </button>
                       {!isRoot && (
@@ -359,7 +348,6 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                         >
                           {c.is_active ? (
                             <>
-                              <Ban className="w-3 h-3" />
                               停權
                             </>
                           ) : (

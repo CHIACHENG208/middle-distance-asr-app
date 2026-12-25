@@ -71,9 +71,9 @@ export default function TrainingStandardsGuide() {
       <summary className="cursor-pointer bg-paper px-4 py-3 text-sm font-bold">重訓與體能規範</summary>
       <div className="space-y-3 p-4 leading-relaxed">
         <p>這頁是教練依 {CSCS_BOOK} 整理的規範。課表編輯、排課提醒都照這裡；和其他研究不同時，以這份規範為準，研究的說法列在「出處」。</p>
-        <div className="flex flex-wrap gap-1" role="tablist">
+        <div className="wk-seg flex flex-wrap rounded-lg p-1" role="tablist">
           {TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`h-9 rounded-xs border px-2.5 font-bold ${tab === t.id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-muted hover:text-ink'}`}>{t.label}</button>
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`h-9 rounded-full px-3 font-bold ${tab === t.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>{t.label}</button>
           ))}
         </div>
 

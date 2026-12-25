@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { BookOpen, TrendingUp } from 'lucide-react';
 import {
   CSCS_BOOK,
   CSCS_FREQUENCY,
@@ -36,7 +35,7 @@ function LoadIncreaseCalc() {
   );
   return (
     <div className="space-y-2 rounded-xs border border-line bg-paper/60 p-3">
-      <p className="flex items-center gap-1.5 font-bold text-ink"><TrendingUp className="h-4 w-4 text-track" />要不要加重（2-for-2）</p>
+      <p className="flex items-center gap-1.5 font-bold text-ink">要不要加重（2-for-2）</p>
       <div className="flex flex-wrap gap-2">
         {num('target', '目標', '下')}
         {num('s1', '上上次最後一組', '下')}
@@ -63,7 +62,6 @@ export default function StrengthPrescriptionGuide({ base1Rm, plateStep = 2.5 }) 
   return (
     <section className="field-sheet space-y-4 p-4" id="strength-prescription">
       <div className="flex items-center gap-1.5 border-b border-line pb-2.5 font-bold text-ink">
-        <BookOpen className="h-4 w-4 text-track" />
         <span>重訓怎麼排</span>
       </div>
 

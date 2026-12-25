@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { HeartHandshake } from 'lucide-react';
 import { useOptionalConfig } from '../../contexts/ConfigContext';
 import { painLogsToTissueSites, planTissueAdjustments } from '../../engine/core/tissueRules';
 import { fetchRecentPain } from '../../services/athleteSelfService';
@@ -76,7 +75,6 @@ export default function TissueAdjustmentNotice({ athlete, workout, painLogs: ext
   return (
     <div className="rounded-xs border border-sand/40 bg-sand-tint px-2.5 py-2 text-[0.75rem] text-ink space-y-1">
       <div className="flex items-center gap-1 font-bold">
-        <HeartHandshake className="h-3.5 w-3.5 text-sand" />
         {plan.workoutBlocked ? '今天換一種練法' : '今天的調整'}
       </div>
       {plan.workoutBlocked && plan.substitute && (

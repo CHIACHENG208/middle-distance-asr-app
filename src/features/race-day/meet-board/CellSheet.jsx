@@ -73,10 +73,10 @@ export default function CellSheet({ target, workouts, days, onPick, onRestore, o
   const title = one ? one.name : `${people.length} 人`;
   return (
     <BoardDialog title={title} sub={`${Number(date.slice(5, 7))}/${Number(date.slice(8))} ${HALF_LABEL[half]}`} onClose={close}>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="wk-seg grid grid-cols-3 rounded-lg p-1">
         {HALF_KINDS.map((k) => (
           <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => pick(k.id)}
-            className={`min-h-12 rounded-xs border font-bold ${kind === k.id ? 'border-ink bg-ink text-white' : 'border-line bg-surface hover:border-ink'}`}>{k.label}</button>
+            className={`min-h-11 rounded-full font-bold ${kind === k.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>{k.label}</button>
         ))}
       </div>
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 
 export default function NextWeekGuidanceCard({
   currentAthlete,
@@ -9,12 +9,11 @@ export default function NextWeekGuidanceCard({
 }) {
   return (
     <section data-guide="next" className="field-sheet overflow-hidden">
-      <div className="px-5 py-3.5 bg-ink text-white flex flex-wrap items-center justify-between gap-2 border-b-2 border-track">
+      <div className="px-5 py-3.5 border-b border-line bg-surface text-ink flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-split" />
           <div>
             <h3 className="font-editorial-title text-sm sm:text-base font-bold">下週課表怎麼調</h3>
-            <p className="text-[0.6875rem] text-white/75">
+            <p className="text-[0.6875rem] text-muted">
               照 {currentAthlete.name} 的主項（{currentAthlete.mainEvent}，{effectiveLabel}）和這週的比例來看
             </p>
           </div>

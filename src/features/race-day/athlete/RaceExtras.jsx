@@ -1,4 +1,4 @@
-import { Check, Maximize2, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import ModalPortal from '../../../components/common/ModalPortal';
 import { weekdayOf } from '../raceCountdown';
 
@@ -21,7 +21,7 @@ export function BibRow({ number, onChange, onOpen, canOpen }) {
   return (
     <section data-guide="bib" className="field-sheet flex items-center gap-3 px-4 py-3">
       <label className="flex min-w-0 flex-1 items-center gap-3 text-base font-bold text-ink"><span className="shrink-0">號碼布</span><input value={number} onChange={(e) => onChange(e.target.value)} placeholder="填號碼" className="h-11 w-full min-w-0 max-w-[8rem] rounded-xs border border-line bg-surface px-3 text-lg font-extrabold tabular-nums text-ink outline-none focus:border-track placeholder:text-sm placeholder:font-normal" /></label>
-      {canOpen && <button type="button" onClick={onOpen} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xs border border-line px-3 text-sm font-bold text-ink"><Maximize2 className="h-4 w-4" />檢錄時給人看</button>}
+      {canOpen && <button type="button" onClick={onOpen} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xs border border-line px-3 text-sm font-bold text-ink">檢錄時給人看</button>}
     </section>
   );
 }

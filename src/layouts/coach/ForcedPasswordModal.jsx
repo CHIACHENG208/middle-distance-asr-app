@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldAlert } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 
 // v4.0 強制變更密碼：首次登入或被總管重設後，須設定 >=10 碼英數強密碼才能進入後台
@@ -46,14 +45,13 @@ export default function ForcedPasswordModal() {
   if (!coachProfile?.must_change_password) return null;
   return (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/80 p-4">
-          <div className="w-full max-w-md bg-surface border-2 border-track rounded-xs overflow-hidden">
+          <div className="w-full max-w-md bg-surface rounded-lg shadow-2xl overflow-hidden">
             <div className="track-lane-bar" />
-            <div className="px-5 py-4 bg-ink text-white border-b-2 border-track">
-              <div className="text-[0.6875rem] font-bold text-split">
+            <div className="px-5 py-4 border-b border-line bg-surface text-ink">
+              <div className="text-[0.6875rem] font-bold text-track">
                 帳號安全設定
               </div>
               <h2 className="font-editorial-title text-lg font-bold mt-0.5 flex items-center gap-2">
-                <ShieldAlert className="w-5 h-5 text-split shrink-0" />
                 先換掉臨時密碼
               </h2>
             </div>
@@ -62,7 +60,7 @@ export default function ForcedPasswordModal() {
                 依資通安全防護基準，帳號 <strong>@{coachProfile.username}</strong> 首次啟用或經總管重設後，必須設定<strong>至少 10 碼且包含英文字母與數字</strong>的新密碼始可存取全隊個資。
               </p>
               {pwdErr && (
-                <div className="p-2.5 rounded-xs bg-track-tint border-l-4 border-track text-track font-bold">
+                <div className="p-2.5 rounded bg-track-tint text-track font-bold">
                   {pwdErr}
                 </div>
               )}

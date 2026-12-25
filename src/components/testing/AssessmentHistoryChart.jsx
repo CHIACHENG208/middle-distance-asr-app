@@ -1,5 +1,4 @@
 import React from 'react';
-import { TrendingUp } from 'lucide-react';
 
 /**
  * 選手歷史測驗進步曲線簡易 SVG 圖表 (P1-1)
@@ -44,7 +43,6 @@ export default function AssessmentHistoryChart({ title, unit = '', points = [], 
     <div className="field-sheet p-3.5 space-y-2">
       <div className="flex items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-1.5 font-extrabold text-ink">
-          <TrendingUp className="w-4 h-4 text-track" />
           <span>{title}</span>
         </div>
         <div className="flex items-center gap-2 font-mono tabular-nums">

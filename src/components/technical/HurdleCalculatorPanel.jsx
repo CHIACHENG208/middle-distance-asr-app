@@ -1,6 +1,6 @@
 import NumberInput from '../common/NumberInput';
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, Copy, Save } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import {
   HURDLE_110M_STANDARD,
   HURDLE_EVENT_STANDARDS,
@@ -86,7 +86,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
   return (
     <div className="space-y-4">
       {/* 1. 炭黑即時查詢結果計分板 */}
-      <div data-guide="hd-result" className="bg-ink text-white border border-ink rounded-xs overflow-hidden">
+      <div data-guide="hd-result" className="bg-ink text-white rounded-lg overflow-hidden">
         <div className="track-lane-bar" />
         <div className="p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="grid grid-cols-2 gap-x-4 gap-y-3 num-precision sm:flex sm:flex-wrap sm:items-center sm:gap-6">
@@ -135,7 +135,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
               onClick={handleCopyLine}
               className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs bg-white/10 hover:bg-white/20 text-white text-xs font-bold"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-split" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied && <Check className="w-3.5 h-3.5 text-split" />}
               複製 LINE 丈量
             </button>
             {athlete && onSaveTechMark && (
@@ -144,7 +144,6 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
                 onClick={handleSaveMark}
                 className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
               >
-                <Save className="w-3.5 h-3.5" />
                 存給 {athlete.name}
               </button>
             )}
@@ -172,16 +171,16 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
 
           <div>
             <label className="block font-bold text-ink mb-1">比賽速度百分比</label>
-            <div className="grid grid-cols-3 gap-1">
+            <div className="wk-seg grid grid-cols-3 rounded-full p-1">
               {[98, 96, 94].map((pct) => (
                 <button
                   key={pct}
                   type="button"
                   onClick={() => setSpeedPct(pct)}
-                  className={`h-9 rounded-xs font-mono font-bold border transition ${
+                  className={`h-9 rounded-full font-mono font-bold transition ${
                     speedPct === pct
-                      ? 'bg-ink text-white border-ink'
-                      : 'bg-paper text-ink border-line hover:bg-subtle'
+                      ? 'wk-seg-on text-ink'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {pct}%{pct === 98 ? '*' : ''}
@@ -226,7 +225,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
         </div>
 
         {!spacingRes.available && (
-          <div className="p-3 rounded-xs bg-sand-tint border-l-4 border-sand text-sand font-bold flex items-center gap-2">
+          <div className="p-3 rounded bg-sand-tint text-sand font-bold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{spacingRes.note}</span>
           </div>
@@ -351,7 +350,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
                 min="1"
                 value={customInches}
                 onChange={(e) => setCustomInches(e.target.value)}
-                className="w-20 h-8 px-2 rounded-xs border border-ink/70 bg-surface font-mono font-bold text-center"
+                className="w-20 h-8 px-2 rounded-xs border border-line bg-surface font-mono font-bold text-center"
               />
               in
             </label>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, Plus, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { GOAL_OPTIONS, PHASE_OPTIONS } from '../data/defaultWorkouts';
 import { WORKOUT_TYPE_FILTERS, matchesTypeFilter, summarizeWorkoutPlan } from '../features/workouts/workoutModel';
 import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
@@ -34,9 +34,9 @@ export default function WorkoutPickerModal({ dayLabel, periodLabel, workouts, cu
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 text-xs sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="選課表">
       <div className="field-sheet flex h-[92dvh] w-full max-w-2xl flex-col overflow-hidden sm:h-[85dvh]">
-        <div className="flex shrink-0 items-center justify-between gap-3 bg-ink pl-4 pr-1 text-white">
-          <h2 className="min-w-0 truncate py-3 font-editorial-title text-base font-bold">選課表 <span className="font-mono text-xs font-normal text-white/70">{dayLabel} {periodLabel}</span></h2>
-          <button type="button" aria-label="關閉" onClick={onClose} className="flex h-12 w-12 shrink-0 items-center justify-center text-white/80 hover:text-white"><X className="h-5 w-5" /></button>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface pl-4 pr-1 text-ink">
+          <h2 className="min-w-0 truncate py-3 font-editorial-title text-base font-bold">選課表 <span className="font-mono text-xs font-normal text-muted">{dayLabel} {periodLabel}</span></h2>
+          <button type="button" aria-label="關閉" onClick={onClose} className="flex h-12 w-12 shrink-0 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
         </div>
 
         <div role="tablist" aria-label="用在哪一段" className="flex shrink-0 border-b border-line bg-surface">
@@ -51,7 +51,7 @@ export default function WorkoutPickerModal({ dayLabel, periodLabel, workouts, cu
               <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <input type="search" aria-label="搜尋課表" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="名稱、編號或內容" className="h-11 w-full rounded-xs border border-line bg-surface pl-8 pr-2 text-sm text-ink" />
             </div>
-            {onCreateCustom && <button type="button" onClick={() => onCreateCustom(role)} className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark"><Plus className="h-4 w-4" />新增{role === 'all' ? '課表' : roleLabel}</button>}
+            {onCreateCustom && <button type="button" onClick={() => onCreateCustom(role)} className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xs bg-track px-3 font-bold text-white hover:bg-track-dark">新增{role === 'all' ? '課表' : roleLabel}</button>}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <select aria-label="組別" value={group} onChange={(e) => setGroup(e.target.value)} className="h-9 rounded-xs border border-line bg-surface px-1.5 font-bold text-ink">

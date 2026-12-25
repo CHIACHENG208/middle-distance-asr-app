@@ -1,6 +1,6 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, ClipboardPaste, Link2, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { LIFT_DEFINITIONS } from '../../technical/rmTableModel';
 import { EXERCISES } from '../../../data/exerciseLibrary';
 import { STRENGTH_ACTION_PRESETS } from '../presets/actionPresets';
@@ -118,7 +118,6 @@ export default function StrengthBlockEditor({ block, onChange }) {
           onClick={() => setPasteOpen((v) => !v)}
           className="inline-flex h-10 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:border-track"
         >
-          <ClipboardPaste className="h-3.5 w-3.5 text-track" />
           貼上文字
         </button>
       </div>
@@ -258,7 +257,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
                       onChange={(e) => updateItem(idx, { pairedWithPrev: e.target.checked })}
                       className="accent-[#C83E2B]"
                     />
-                    <Link2 className="h-3.5 w-3.5 text-track" />和上一項配對
+                    和上一項配對
                   </label>
                   <label className="flex items-center gap-1 text-ink">
                     組間休息
@@ -349,7 +348,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
         }
         className="inline-flex h-8 items-center gap-1 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track"
       >
-        <Plus className="h-3.5 w-3.5 text-track" />新增重訓動作
+        新增重訓動作
       </button>
     </div>
   );

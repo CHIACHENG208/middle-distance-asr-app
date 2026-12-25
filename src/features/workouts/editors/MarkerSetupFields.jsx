@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookmarkPlus, Wand2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import NumberInput from '../../../components/common/NumberInput';
 import { useOptionalConfig } from '../../../contexts/ConfigContext';
 import {
@@ -86,7 +86,6 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
               className="inline-flex h-7 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
               title="依器材高度、距離與種類自動帶入建議強度百分比與休息時間"
             >
-              <Wand2 className="h-3 w-3" />
               套用自動判定強度（{auto.lowPct}–{auto.highPct}%）
             </button>
           )}
@@ -120,7 +119,6 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
                 className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-2 text-[0.6875rem] font-bold text-track"
                 title="儲存到常用器材清單"
               >
-                <BookmarkPlus className="h-3.5 w-3.5" />
                 存常用
               </button>
             )}
@@ -200,7 +198,6 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
                 onClick={saveCustomDrill}
                 className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-2 text-[0.6875rem] font-bold text-track"
               >
-                <BookmarkPlus className="h-3.5 w-3.5" />
                 存常用
               </button>
             )}
@@ -243,14 +240,14 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
       <div className="space-y-2 rounded-xs border border-line bg-surface p-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-bold text-ink">間距模式</span>
-          <div className="inline-flex flex-wrap rounded-xs border border-line bg-paper p-0.5 font-bold">
+          <div className="wk-seg inline-flex flex-wrap rounded-lg p-1 font-bold">
             {MARKER_SPACING_MODES.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => patch({ spacingMode: m.id })}
-                className={`h-7 rounded-xs px-2.5 text-[0.6875rem] ${
-                  current.spacingMode === m.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'
+                className={`min-h-9 rounded-full px-3 text-xs ${
+                  current.spacingMode === m.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
                 }`}
               >
                 {m.label}

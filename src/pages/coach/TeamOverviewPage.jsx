@@ -105,7 +105,7 @@ export default function TeamOverviewPage() {
   const order = useMemo(() => visibleRows.map((r) => r.athlete.id), [visibleRows]);
   const openMonitor = useCallback((athleteId) => (openPanel ? openPanel(athleteId, order) : navigate(personPath('/coach/monitor', athleteId))), [openPanel, order, navigate]);
   return (
-    <div className="glass-page space-y-4">
+    <div className="space-y-4">
       <CheckinQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
       <CoachPushCenterModal
         open={pushCenterOpen}

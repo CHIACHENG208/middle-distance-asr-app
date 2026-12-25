@@ -1,5 +1,4 @@
 import React from 'react';
-import { RefreshCw, ShieldCheck } from 'lucide-react';
 import { useServerSnapshot } from '../../services/snapshotService';
 
 const ZONE_META = {
@@ -23,7 +22,6 @@ export default function ServerSnapshotStrip({ athleteId }) {
     <div className="field-sheet flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs">
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1 font-bold text-ink">
-          <ShieldCheck className="h-3.5 w-3.5 text-turf" />
           雲端運算快照
         </span>
         {snapshot ? (
@@ -51,7 +49,6 @@ export default function ServerSnapshotStrip({ athleteId }) {
         className="inline-flex h-7 items-center gap-1 rounded-xs border border-line bg-paper px-2 text-[0.6875rem] font-bold text-ink hover:bg-subtle disabled:opacity-50"
         title="立即在伺服器端重新計算並更新快照"
       >
-        <RefreshCw className={`h-3 w-3 text-track ${loading ? 'animate-spin' : ''}`} />
         重算快照
       </button>
     </div>

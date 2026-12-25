@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Search, UserPlus } from 'lucide-react';
+import { ChevronDown, ChevronRight, Search } from 'lucide-react';
 import { GROUP_BADGE_LIGHT } from '../data/defaultGroups';
 
 const READINESS_DOT = {
@@ -76,7 +76,7 @@ function GroupedAthleteSidebar({
           />
         </div>
         <button type="button" onClick={onAddAthlete} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-line px-2 text-xs font-bold text-track hover:text-ink">
-          <UserPlus className="h-3.5 w-3.5" />新增
+          新增
         </button>
       </div>
 

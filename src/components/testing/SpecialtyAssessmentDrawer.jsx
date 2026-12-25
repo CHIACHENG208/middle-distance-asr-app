@@ -1,6 +1,6 @@
 import NumberInput from '../common/NumberInput';
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Ruler, Save, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import {
   calcDropJumpRsi,
   calcHighJumpEfficiency,
@@ -296,20 +296,16 @@ export default function SpecialtyAssessmentDrawer({
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end bg-ink/60">
       <div className="w-full max-w-2xl h-full bg-paper border-l border-line flex flex-col overflow-hidden">
         <div className="track-lane-bar" />
-        <div className="px-5 safe-top pb-3.5 bg-ink text-white flex items-center justify-between gap-2 shrink-0">
+        <div className="px-5 safe-top pb-3.5 border-b border-line bg-surface text-ink flex items-center justify-between gap-2 shrink-0">
           <div>
-            <div className="font-mono text-[0.625rem] tracking-[0.14em] uppercase text-split">
-              MY JUMP 240FPS // BIOMECHANICAL DIAGNOSTICS
-            </div>
             <h2 className="font-editorial-title text-lg font-bold mt-0.5 flex items-center gap-2">
-              <Ruler className="w-4 h-4 text-track" />
-              跳部爆發力與專項轉換評估工作站
+              跳部詳細測驗
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xs text-white/70 hover:text-white hover:bg-white/10"
+            className="p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
             aria-label="關閉"
           >
             <X className="w-5 h-5" />
@@ -359,16 +355,16 @@ export default function SpecialtyAssessmentDrawer({
           </div>
 
           {/* 5 項檢測模式切換 */}
-          <div className="flex flex-wrap gap-1.5">
+          <div className="wk-seg flex flex-wrap rounded-lg p-1">
             {MODES.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setMode(m.id)}
-                className={`px-3 h-8 rounded-xs font-bold border transition ${
+                className={`min-h-9 px-3 rounded-full font-bold transition ${
                   mode === m.id
-                    ? 'bg-ink text-white border-ink'
-                    : 'bg-surface text-ink border-line hover:bg-subtle'
+                    ? 'wk-seg-on text-ink'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 {m.label}
@@ -545,7 +541,7 @@ export default function SpecialtyAssessmentDrawer({
                     type="button"
                     onClick={() => setConvEvent(ev.id)}
                     className={`px-2.5 h-8 rounded-xs font-bold border ${
-                      convEvent === ev.id ? 'bg-track text-white border-track' : 'bg-paper text-ink border-line'
+                      convEvent === ev.id ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line'
                     }`}
                   >
                     {ev.label}
@@ -662,7 +658,6 @@ export default function SpecialtyAssessmentDrawer({
             onClick={handleSaveDiagnosis}
             className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold disabled:opacity-50"
           >
-            <Save className="w-3.5 h-3.5" />
             {saving ? '寫入中...' : '儲存評估至選手紀錄'}
           </button>
         </div>

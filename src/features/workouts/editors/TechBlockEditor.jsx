@@ -1,5 +1,5 @@
 import NumberInput from '../../../components/common/NumberInput';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { jumpEventOf, switchJumpEvent, techUnit } from '../jumpSession';
 import JumpBlockEditor from './JumpBlockEditor';
 import MarkerSetupFields from './MarkerSetupFields';
@@ -124,7 +124,7 @@ export default function TechBlockEditor({ block, onChange }) {
         }
         className="inline-flex h-8 items-center gap-1 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track"
       >
-        <Plus className="h-3.5 w-3.5 text-track" />新增專項技術項目
+        新增專項技術項目
       </button>
 
       <MarkerSetupFields

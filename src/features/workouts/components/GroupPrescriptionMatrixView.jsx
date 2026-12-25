@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Copy, Users } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { copyTextToClipboard } from '../../../utils/clipboardFormatter';
 import { normalizeWorkoutToV2 } from '../workoutAdapter';
 import { buildGroupPrescriptionMatrix } from '../workoutFormatter';
@@ -41,7 +41,6 @@ export default function GroupPrescriptionMatrixView({ workout, athletes = [], de
     <div className="space-y-3 text-xs num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-track" />
           <span className="font-bold text-ink">每個人的配速與重量（{matrix.rows.length} 人）</span>
         </div>
         <div className="flex items-center gap-2">
@@ -63,7 +62,7 @@ export default function GroupPrescriptionMatrixView({ workout, athletes = [], de
               copied ? 'bg-turf' : 'bg-ink hover:bg-ink/90'
             }`}
           >
-            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+            {copied && <Check className="h-3 w-3" />}
             {copied ? '已複製全組表' : '複製全組表'}
           </button>
         </div>

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar } from 'lucide-react';
 import { todayTaipei } from '../../utils/taipeiDate';
 
 export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
@@ -133,7 +132,6 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
     <section className="field-sheet p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-track" />
           <div>
             <h3 className="font-editorial-title text-sm font-bold text-ink">近期 12 週訓練穩定度熱力圖</h3>
             <p className="text-[0.6875rem] text-muted">

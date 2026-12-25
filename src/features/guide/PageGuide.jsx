@@ -71,7 +71,7 @@ function Tour({ steps, done = '知道了', onClose }) {
   return createPortal(
     <div className="no-print fixed inset-0 z-[120] text-xs" role="dialog" aria-modal="true" aria-label="操作教學" onKeyDown={onKeyDown}>
       {place?.box ? <div aria-hidden="true" data-guide-box className="pointer-events-none fixed rounded-sm border-2 border-split transition-all duration-150" style={{ ...place.box, boxShadow: '0 0 0 9999px rgba(17,17,16,0.62)' }} /> : <div className="fixed inset-0 bg-[#111110]/60" />}
-      <div ref={card} data-guide-card className="fixed max-h-[60dvh] w-[calc(100%-1.5rem)] max-w-[22.5rem] overflow-y-auto border border-ink bg-surface text-ink" style={place ? { left: place.card.left, top: place.card.top } : { left: 12, top: 12, visibility: 'hidden' }}>
+      <div ref={card} data-guide-card className="fixed max-h-[60dvh] w-[calc(100%-1.5rem)] max-w-[22.5rem] overflow-y-auto rounded-lg shadow-2xl bg-surface text-ink" style={place ? { left: place.card.left, top: place.card.top } : { left: 12, top: 12, visibility: 'hidden' }}>
         <div className="flex items-center justify-between border-b border-line bg-paper pl-4">
           <h2 className="text-sm font-bold">{now.title}</h2>
           <button type="button" aria-label="關閉教學" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center text-muted"><X className="h-4 w-4" /></button>

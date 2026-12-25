@@ -1,5 +1,5 @@
 import NumberInput from '../../../components/common/NumberInput';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 
 export default function CircuitBlockEditor({ block, onChange }) {
   const items = block.items || [];
@@ -13,18 +13,18 @@ export default function CircuitBlockEditor({ block, onChange }) {
   return (
     <div className="space-y-3 text-xs num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-xs border border-line bg-paper p-0.5 font-bold">
+        <div className="wk-seg inline-flex rounded-full p-1 font-bold">
           <button
             type="button"
             onClick={() => patch({ mode: 'timed' })}
-            className={`px-2.5 py-1 rounded-xs ${block.mode === 'timed' ? 'bg-ink text-white' : 'text-muted'}`}
+            className={`min-h-9 px-3 rounded-full ${block.mode === 'timed' ? 'wk-seg-on text-ink' : 'text-muted'}`}
           >
             計時循環
           </button>
           <button
             type="button"
             onClick={() => patch({ mode: 'list' })}
-            className={`px-2.5 py-1 rounded-xs ${block.mode === 'list' ? 'bg-ink text-white' : 'text-muted'}`}
+            className={`min-h-9 px-3 rounded-full ${block.mode === 'list' ? 'wk-seg-on text-ink' : 'text-muted'}`}
           >
             逐項列出
           </button>
@@ -133,7 +133,7 @@ export default function CircuitBlockEditor({ block, onChange }) {
         }
         className="inline-flex h-8 items-center gap-1 rounded-xs border border-dashed border-line bg-surface px-3 font-bold text-ink hover:border-track"
       >
-        <Plus className="h-3.5 w-3.5 text-track" />新增核心／循環項目
+        新增核心／循環項目
       </button>
     </div>
   );

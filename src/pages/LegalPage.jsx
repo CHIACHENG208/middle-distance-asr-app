@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, FileText, PenLine, Printer, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { resolveConsentTemplate } from '../constants/legalTexts';
 import { useOptionalConfig } from '../contexts/ConfigContext';
 import { fetchLoginRoster, isSupabaseConfigured } from '../services/supabaseClient';
@@ -126,7 +126,6 @@ export default function LegalPage() {
                 onClick={() => window.print()}
                 className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink text-xs font-bold"
               >
-                <Printer className="w-3.5 h-3.5 text-track" />
                 列印紙本
               </button>
               <Link
@@ -141,9 +140,8 @@ export default function LegalPage() {
         />
 
         {/* 非醫療聲明醒目警示框 */}
-        <section className="field-sheet border-l-4 border-l-track p-4 sm:p-5 bg-track-tint/60 space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-mono font-extrabold uppercase tracking-wider text-track">
-            <ShieldCheck className="w-4 h-4 shrink-0" />
+        <section className="field-sheet p-4 sm:p-5 bg-track-tint/60 space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-mono font-extrabold text-track">
             <span>非醫療性質重要聲明</span>
           </div>
           <p className="text-xs sm:text-sm font-bold text-ink leading-relaxed">
@@ -152,15 +150,14 @@ export default function LegalPage() {
         </section>
 
         {/* 線上親筆簽署家長同意書區 */}
-        <section className="field-sheet overflow-hidden border-2 border-ink">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-ink px-4 py-3 text-white">
+        <section className="field-sheet overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-4 py-3 text-ink">
             <div className="flex items-center gap-2">
-              <PenLine className="h-4 w-4 text-split" />
               <h2 className="font-editorial-title text-base font-bold">
                 {template.title}（家長線上親簽）
               </h2>
             </div>
-            <span className="font-mono text-[0.6875rem] font-bold text-split">
+            <span className="font-mono text-[0.6875rem] font-bold text-track">
               版本 {template.version}
             </span>
           </div>
@@ -291,7 +288,6 @@ export default function LegalPage() {
                     disabled={submitting}
                     className="inline-flex h-10 items-center gap-1.5 rounded-xs bg-track px-5 text-xs font-extrabold text-white hover:bg-track-dark disabled:opacity-50"
                   >
-                    <PenLine className="h-3.5 w-3.5" />
                     {submitting ? '送出簽署中...' : '完成線上簽署並送出'}
                   </button>
                 </div>
@@ -339,9 +335,8 @@ export default function LegalPage() {
 
         {/* 列印用紙本回條（供無手機家長列印） */}
         <section className="hidden print:block field-sheet p-4 sm:p-6 space-y-4 print-break-avoid">
-          <div className="flex items-center justify-between border-b-2 border-ink pb-2.5">
+          <div className="flex items-center justify-between border-b border-line pb-2.5">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-track" />
               <h2 className="font-editorial-title text-base sm:text-lg font-bold text-ink">
                 {template.title}（紙本簽署留存聯）
               </h2>

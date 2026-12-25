@@ -1,20 +1,6 @@
 import NumberInput from './common/NumberInput';
 import React, { useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  CheckSquare,
-  Download,
-  Edit3,
-  FileCheck2,
-  Info,
-  RefreshCw,
-  Save,
-  Square,
-  Trash2,
-  X,
-  XCircle,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CheckSquare, Info, Square, Trash2, X, XCircle } from 'lucide-react';
 
 const STATUS_BADGE = {
   imported: {
@@ -170,19 +156,18 @@ export default function SyncAuditDrawer({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end bg-ink/60">
-      <div className="w-full max-w-3xl bg-paper h-full border-l-2 border-ink flex flex-col">
+      <div className="w-full max-w-3xl bg-paper h-full shadow-2xl flex flex-col">
         <div className="track-lane-bar shrink-0" />
         {/* Header */}
-        <div className="px-5 safe-top pb-3.5 bg-ink text-white flex items-start justify-between gap-3 shrink-0">
+        <div className="px-5 safe-top pb-3.5 border-b border-line bg-surface text-ink flex items-start justify-between gap-3 shrink-0">
           <div>
             <div className="flex items-center gap-2">
-              <FileCheck2 className="w-5 h-5 text-split" />
               <h2 className="font-editorial-title text-base font-bold">
                 手錶匯入檢查
               </h2>
             </div>
-            <p className="font-mono text-xs text-white/70 mt-1">
-              <strong className="text-white">{auditReport?.athleteName || '這位選手'}</strong>
+            <p className="font-mono text-xs text-muted mt-1">
+              <strong className="text-ink">{auditReport?.athleteName || '這位選手'}</strong>
               {auditReport?.dateRange ? `　${auditReport.dateRange}` : ''}
               {auditReport?.syncedAt
                 ? `　${new Date(auditReport.syncedAt).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false })}`
@@ -197,14 +182,13 @@ export default function SyncAuditDrawer({
                 disabled={syncing}
                 className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xs text-xs font-bold bg-track hover:bg-track-dark disabled:opacity-50 text-white whitespace-nowrap"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                 {syncing ? '同步中…' : '重新同步'}
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-white/75 hover:bg-white/10 hover:text-white flex items-center justify-center"
+              className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:bg-subtle hover:text-ink flex items-center justify-center"
               aria-label="關閉檢查結果"
             >
               <X className="w-5 h-5" />
@@ -246,7 +230,7 @@ export default function SyncAuditDrawer({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+            <div className="wk-seg flex rounded-full p-1">
               {[
                 { id: 'all', label: `全部 ${items.length}` },
                 { id: 'issues', label: `要看一下 ${issueCount}` },
@@ -256,10 +240,10 @@ export default function SyncAuditDrawer({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilterMode(tab.id)}
-                  className={`px-2.5 py-1 rounded-xs text-xs font-bold border transition ${
+                  className={`min-h-9 px-3 rounded-full text-xs font-bold transition ${
                     filterMode === tab.id
-                      ? 'bg-ink text-white border-ink'
-                      : 'bg-surface text-muted border-line hover:text-ink'
+                      ? 'wk-seg-on text-ink'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {tab.label}
@@ -303,7 +287,6 @@ export default function SyncAuditDrawer({
         <div className="flex-1 overflow-y-auto p-5 safe-main-pb bg-surface">
           {filteredItems.length === 0 ? (
             <div className="rounded-xs border border-dashed border-line bg-paper p-10 text-center space-y-2">
-              <FileCheck2 className="w-8 h-8 text-muted mx-auto" />
               <div className="text-sm font-bold text-ink">
                 {items.length === 0
                   ? '這次還沒有同步紀錄'
@@ -441,7 +424,6 @@ export default function SyncAuditDrawer({
                                     onClick={() => startEdit(item)}
                                     className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-line bg-surface hover:bg-subtle text-[0.6875rem] font-bold text-ink"
                                   >
-                                    <Edit3 className="w-3 h-3" />
                                     編輯數值
                                   </button>
                                   <button
@@ -460,7 +442,6 @@ export default function SyncAuditDrawer({
                                   onClick={() => onForceImportItem(item)}
                                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-sand hover:opacity-90 text-white text-[0.6875rem] font-bold"
                                 >
-                                  <Download className="w-3 h-3" />
                                   仍要匯入
                                 </button>
                               )}
@@ -530,7 +511,6 @@ export default function SyncAuditDrawer({
                                     onClick={() => saveEdit(item)}
                                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
                                   >
-                                    <Save className="w-3.5 h-3.5" />
                                     儲存修正
                                   </button>
                                   <button

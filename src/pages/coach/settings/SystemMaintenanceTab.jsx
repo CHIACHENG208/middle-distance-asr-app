@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { Download, RefreshCw, Upload } from 'lucide-react';
 import { useApp } from '../../../contexts/AppContext';
 import SchemaHealthPanel from '../../../components/settings/SchemaHealthPanel';
 import StaffManagementPanel from '../StaffManagementPanel';
@@ -77,8 +76,8 @@ export default function SystemMaintenanceTab() {
           <button type="button" disabled={cloudSyncing} onClick={() => refreshFromCloud({ silent: false })} className={BTN}>{cloudSyncing ? '讀取中…' : '重新讀取雲端'}</button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={handleExportBackup} className={BTN}><Download className="h-4 w-4" />下載備份</button>
-          <button type="button" onClick={() => fileInputRef.current?.click()} className={BTN}><Upload className="h-4 w-4" />用備份檔還原</button>
+          <button type="button" onClick={handleExportBackup} className={BTN}>下載備份</button>
+          <button type="button" onClick={() => fileInputRef.current?.click()} className={BTN}>用備份檔還原</button>
           <input
             ref={fileInputRef}
             type="file"
@@ -101,7 +100,7 @@ export default function SystemMaintenanceTab() {
             }}
             className={BTN}
           >
-            <RefreshCw className={`h-4 w-4 ${jumpSyncing ? 'animate-spin' : ''}`} />更新跳部和重訓課表（J01–J16）
+            更新跳部和重訓課表（J01–J16）
           </button>
         </div>
         <button type="button" onClick={handleResetDefaults} className="min-h-11 text-sm font-bold text-track underline underline-offset-4">清掉全部，回到剛安裝的樣子</button>

@@ -100,7 +100,7 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
         <button
           type="button"
           onClick={() => setBlocksModalOpen(true)}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xs border border-ink bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
         >
           自己排
         </button>

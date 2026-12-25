@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, Printer, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useOptionalConfig } from '../../contexts/ConfigContext';
 import { BUILTIN_TESTS, TEST_TIERS, calcRsi, sortTestsByTier } from '../../engine/core/cscsRules';
 
@@ -106,7 +106,7 @@ export default function TestDayPlanner() {
                 </select>
                 <input value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} placeholder="單位" className="h-9 w-20 rounded-xs border border-line bg-surface px-2" />
                 <button type="button" onClick={addCustom} disabled={!draft.name.trim() || !cfg?.updateAppConfig} className="inline-flex h-9 items-center gap-1 rounded-xs bg-track px-3 font-bold text-white disabled:opacity-40">
-                  <Plus className="h-3.5 w-3.5" />新增
+                  新增
                 </button>
               </div>
               <p className="text-[0.625rem] text-muted">選它屬於哪一類，系統就知道要排在第幾順位。自訂項目全隊教練共用。</p>
@@ -119,7 +119,7 @@ export default function TestDayPlanner() {
                 <p className="font-bold">今天的順序（{ordered.length} 項）</p>
                 {ordered.length > 0 && (
                   <button type="button" onClick={() => window.print()} className="inline-flex h-8 items-center gap-1 rounded-xs border border-line bg-surface px-2 font-bold text-ink">
-                    <Printer className="h-3.5 w-3.5" />列印
+                    列印
                   </button>
                 )}
               </div>

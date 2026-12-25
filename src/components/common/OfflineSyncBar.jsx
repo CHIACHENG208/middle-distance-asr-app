@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CloudUpload, RefreshCw, WifiOff } from 'lucide-react';
+import { CloudUpload, WifiOff } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 
 export default function OfflineSyncBar() {
@@ -63,7 +63,6 @@ export default function OfflineSyncBar() {
             onClick={handleFlush}
             className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xs border border-line bg-surface px-4 font-bold text-ink disabled:opacity-50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? '傳送中…' : '現在傳'}
           </button>
         )}

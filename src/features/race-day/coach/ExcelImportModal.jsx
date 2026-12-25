@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, Check, Download, FileSpreadsheet, Upload, X } from 'lucide-react';
+import { AlertTriangle, Check, X } from 'lucide-react';
 import { downloadRaceTemplateXlsx, parseRaceExcelBuffers } from '../excelNoticeParser';
 import { todayTaipei } from '../../../utils/taipeiDate';
 
@@ -49,7 +49,6 @@ export default function ExcelImportModal({ athletes = [], onImport, onClose }) {
       <div className="field-sheet w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2 font-bold text-ink">
-            <FileSpreadsheet className="h-4 w-4 text-track" />
             匯入比賽賽程與集合通知（Excel）
           </div>
           <button type="button" onClick={onClose} className="p-1 text-muted hover:text-ink" aria-label="關閉">
@@ -65,7 +64,6 @@ export default function ExcelImportModal({ athletes = [], onImport, onClose }) {
               onClick={() => downloadRaceTemplateXlsx()}
               className="inline-flex h-7 items-center gap-1 rounded border border-track bg-surface px-2.5 font-bold text-track hover:bg-track-tint"
             >
-              <Download className="h-3.5 w-3.5" />
               下載標準範本 (.xlsx)
             </button>
           </div>
@@ -74,18 +72,18 @@ export default function ExcelImportModal({ athletes = [], onImport, onClose }) {
           </p>
         </div>
 
-        <div className="flex gap-2 text-xs">
+        <div className="wk-seg flex rounded-full p-1 text-xs">
           <button
             type="button"
             onClick={() => { setMode('single'); setPreview(null); }}
-            className={`flex-1 h-9 rounded border font-bold ${mode === 'single' ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink'}`}
+            className={`min-h-10 flex-1 rounded-full font-bold ${mode === 'single' ? 'wk-seg-on text-ink' : 'text-muted'}`}
           >
             單檔雙分頁（賽程＋集合）
           </button>
           <button
             type="button"
             onClick={() => { setMode('dual'); setPreview(null); }}
-            className={`flex-1 h-9 rounded border font-bold ${mode === 'dual' ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink'}`}
+            className={`min-h-10 flex-1 rounded-full font-bold ${mode === 'dual' ? 'wk-seg-on text-ink' : 'text-muted'}`}
           >
             兩檔分開上傳
           </button>
@@ -93,7 +91,6 @@ export default function ExcelImportModal({ athletes = [], onImport, onClose }) {
 
         {mode === 'single' ? (
           <label className="block rounded border border-dashed border-line bg-paper p-4 text-center text-xs cursor-pointer hover:border-track">
-            <Upload className="mx-auto mb-1.5 h-5 w-5 text-track" />
             <div className="font-bold text-ink">{singleFile ? singleFile.name : '選有賽程表和集合通知單的 Excel 檔'}</div>
             <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => setSingleFile(e.target.files?.[0] || null)} />
           </label>

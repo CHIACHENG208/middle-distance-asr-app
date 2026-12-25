@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, FileCheck2, KeyRound, Trash2, X } from 'lucide-react';
+import { Check, Trash2, X } from 'lucide-react';
 import { PRESET_EVENTS } from '../data/defaultAthletes';
 import { DEFAULT_TRAINING_GROUPS } from '../data/defaultGroups';
 import { getDiscipline } from '../engine/disciplines';
@@ -243,12 +243,12 @@ export default function AthleteModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/55 p-0 sm:p-4">
-      <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-surface rounded-t-xs sm:rounded-xs shadow-2xl border border-line">
-        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-ink text-white border-b-2 border-track">
+      <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-surface rounded-t-lg sm:rounded-lg shadow-2xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 border-b border-line bg-surface text-ink">
           <h2 className="font-editorial-title text-lg font-bold">
             {isEdit ? base.name : '新增選手'}
           </h2>
-          <button type="button" onClick={onClose} className="p-2 rounded-xs text-white/75 hover:bg-white/10 hover:text-white" aria-label="關閉">
+          <button type="button" onClick={onClose} className="p-2 rounded-xs text-muted hover:bg-ink/5 hover:text-ink" aria-label="關閉">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -328,7 +328,6 @@ export default function AthleteModal({
           {isEdit && onOpenConsentModal && (
             <div className="p-3.5 rounded-xs bg-paper border border-line flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 text-ink font-bold">
-                <FileCheck2 className="w-4 h-4 text-track shrink-0" />
                 <span>同意書、離隊後的資料</span>
               </div>
               <button
@@ -347,7 +346,6 @@ export default function AthleteModal({
           {isEdit && base?.hasPin && !pinCleared && onResetPin && (
             <div className="p-3.5 rounded-xs bg-sand-tint border border-sand/35 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 text-sand font-semibold">
-                <KeyRound className="w-4 h-4 text-sand shrink-0" />
                 <span>有設 PIN，忘記可以清掉</span>
               </div>
               <button

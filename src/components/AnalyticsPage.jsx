@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookmarkPlus, FolderOpen, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { PHASE_OPTIONS } from '../data/defaultWorkouts';
 import {
   PHASE_TID_TARGETS,
@@ -240,8 +240,8 @@ export default function AnalyticsPage({
         title={isStrengthOrSpeed ? '這週負荷和重的課' : '這週跑量和強度'}
         mark={currentAthlete?.groupId === 'jumps' ? 'jump' : 'track'}
         actions={
-          <div role="group" aria-label="圖要看幾週" className="flex rounded-xs border border-line bg-surface p-0.5">
-            {[4, 6, 12].map((w) => <button key={w} type="button" aria-pressed={windowWeeks === w} onClick={() => handleChangeWindowWeeks(w)} className={`min-h-9 rounded-xs px-3 text-xs font-bold ${windowWeeks === w ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>近 {w} 週</button>)}
+          <div role="group" aria-label="圖要看幾週" className="wk-seg flex rounded-full p-1">
+            {[4, 6, 12].map((w) => <button key={w} type="button" aria-pressed={windowWeeks === w} onClick={() => handleChangeWindowWeeks(w)} className={`min-h-9 rounded-full px-3.5 text-xs font-bold ${windowWeeks === w ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>近 {w} 週</button>)}
           </div>
         }
       />
@@ -372,7 +372,6 @@ export default function AnalyticsPage({
               type="submit"
               className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs bg-ink hover:bg-track text-white text-xs font-bold transition-colors"
             >
-              <BookmarkPlus className="w-3.5 h-3.5" />
               把這週課表存起來比較
             </button>
           </form>
@@ -384,7 +383,6 @@ export default function AnalyticsPage({
                 onClick={() => onLoadHistoryToEditor?.(selectedEntry.plan, selectedEntry.label)}
                 className="inline-flex items-center gap-1 px-3 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
               >
-                <FolderOpen className="w-3.5 h-3.5" />
                 把這週拿回去編輯
               </button>
               <button

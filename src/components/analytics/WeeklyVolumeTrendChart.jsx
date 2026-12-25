@@ -94,12 +94,12 @@ export default function WeeklyVolumeTrendChart({
                 <span className="font-mono text-muted">km</span>
               </label>
 
-              <div className="inline-flex rounded-xs bg-paper p-0.5 border border-line text-xs font-bold">
+              <div className="wk-seg inline-flex rounded-full p-1 text-xs font-bold">
                 <button
                   type="button"
                   onClick={() => onChangeChartLineMode('load')}
-                  className={`px-2.5 py-1 rounded-xs transition ${
-                    chartLineMode === 'load' ? 'bg-ink text-white' : 'text-muted hover:text-ink'
+                  className={`min-h-9 px-3 rounded-full transition ${
+                    chartLineMode === 'load' ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
                   線：負荷
@@ -107,8 +107,8 @@ export default function WeeklyVolumeTrendChart({
                 <button
                   type="button"
                   onClick={() => onChangeChartLineMode('ef')}
-                  className={`px-2.5 py-1 rounded-xs transition ${
-                    chartLineMode === 'ef' ? 'bg-ink text-white' : 'text-muted hover:text-ink'
+                  className={`min-h-9 px-3 rounded-full transition ${
+                    chartLineMode === 'ef' ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
                   線：跑步效率

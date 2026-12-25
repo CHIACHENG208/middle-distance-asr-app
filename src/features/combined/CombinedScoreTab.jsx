@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { Check, Copy, RotateCcw, TrendingUp, UserCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { formatCombinedForLine } from '../../engine/combinedEvents';
 
 // 模式一：輸入成績 → 單項分數、兩日小計、總分、與目標差距、最值得加強的項目
@@ -39,16 +39,14 @@ export default function CombinedScoreTab({
           <div className="flex flex-wrap items-center gap-1.5">
             {onPrefill && (
               <button type="button" onClick={onPrefill} className="inline-flex h-8 items-center gap-1 rounded-xs border border-track/50 bg-track-tint px-2.5 text-xs font-bold text-track hover:bg-track hover:text-white">
-                <UserCheck className="h-3.5 w-3.5" />
                 {prefillLabel}
               </button>
             )}
             <button type="button" onClick={onClear} className="inline-flex h-8 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 text-xs text-muted hover:text-ink">
-              <RotateCcw className="h-3.5 w-3.5" />
               清空
             </button>
             <button type="button" onClick={copyLine} className="inline-flex h-8 items-center gap-1 rounded-xs bg-ink px-2.5 text-xs font-bold text-white hover:bg-track">
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied && <Check className="h-3.5 w-3.5" />}
               {copied ? '已複製' : '複製 LINE 戰報'}
             </button>
           </div>
@@ -95,7 +93,6 @@ export default function CombinedScoreTab({
                   <div className="col-span-12 text-right sm:col-span-3">
                     {marginal ? (
                       <span className="inline-flex items-center gap-1 rounded-xs border border-line bg-paper px-2 py-0.5 font-mono text-[0.6875rem] text-muted">
-                        <TrendingUp className="h-3 w-3 text-turf" />
                         {marginal.label} ≈ <strong className="text-ink">+{marginal.gain} 分</strong>
                       </span>
                     ) : raw && points === null ? (
@@ -110,7 +107,7 @@ export default function CombinedScoreTab({
       </section>
 
       <aside className="space-y-4 lg:col-span-4">
-        <section className="space-y-3 rounded-xs bg-ink p-4 text-white">
+        <section className="space-y-3 rounded-lg bg-ink p-4 text-white">
           <div className="flex justify-between font-mono text-[0.6875rem] text-white/65">
             <span>總分{handTiming ? '（手計）' : ''}</span>
             <span>{division.name}</span>

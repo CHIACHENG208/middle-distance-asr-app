@@ -1,6 +1,6 @@
 import NumberInput from '../../components/common/NumberInput';
 import { useMemo, useState } from 'react';
-import { Calculator, Dumbbell, Save, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import {
   LIFT_DEFINITIONS,
   buildRmLoadTable,
@@ -33,7 +33,6 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
       <section data-guide="rm-est" className="field-sheet space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
           <div className="flex items-center gap-1.5 font-bold text-ink">
-            <Calculator className="h-4 w-4 text-track" />
             <span>用實際重量推估 1RM（Wathen）</span>
           </div>
           <label className="inline-flex cursor-pointer items-center gap-1.5 font-bold text-muted">
@@ -99,14 +98,13 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
       <section data-guide="rm-table" className="field-sheet overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Dumbbell className="h-4 w-4 text-track" />
             <span className="font-bold text-ink">基準 1RM (kg)：</span>
             <NumberInput
               step="0.5"
               min="1"
               value={target1Rm}
               onChange={(e) => setTarget1Rm(e.target.value)}
-              className="h-8 w-24 rounded-xs border border-ink/70 bg-surface px-2.5 font-mono text-sm font-bold text-ink"
+              className="h-8 w-24 rounded-xs border border-line bg-surface px-2.5 font-mono text-sm font-bold text-ink"
             />
             {currentAthlete &&
               LIFT_DEFINITIONS.map((lk) => {
@@ -142,7 +140,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                   onClick={() => onSaveBenchmark(saveLiftKey, Number(target1Rm))}
                   className="inline-flex h-7 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
                 >
-                  <Save className="h-3 w-3" />存給這位選手
+                  存給這位選手
                 </button>
               </div>
             )}
@@ -150,33 +148,37 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1">
               <span className="text-muted">槓重：</span>
+              <div className="wk-seg flex rounded-full p-1">
               {[20, 15].map((b) => (
                 <button
                   key={b}
                   type="button"
                   onClick={() => setBarKg(b)}
-                  className={`h-7 rounded-xs border px-2 font-mono font-bold ${
-                    barKg === b ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
+                  className={`h-9 rounded-full px-3 font-mono font-bold ${
+                    barKg === b ? 'wk-seg-on text-ink' : 'text-muted'
                   }`}
                 >
                   {b}kg
                 </button>
               ))}
+              </div>
             </div>
             <div className="flex items-center gap-1">
               <span className="text-muted">進位：</span>
+              <div className="wk-seg flex rounded-full p-1">
               {[2.5, 1].map((step) => (
                 <button
                   key={step}
                   type="button"
                   onClick={() => setPlateStep(step)}
-                  className={`h-7 rounded-xs border px-2 font-mono font-bold ${
-                    plateStep === step ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
+                  className={`h-9 rounded-full px-3 font-mono font-bold ${
+                    plateStep === step ? 'wk-seg-on text-ink' : 'text-muted'
                   }`}
                 >
                   {step} kg
                 </button>
               ))}
+              </div>
             </div>
           </div>
         </div>

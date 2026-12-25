@@ -1,6 +1,6 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { useState } from 'react';
-import { ArrowUpRight, Clock, Plus, Trash2, Users } from 'lucide-react';
+import { ArrowUpRight, Trash2 } from 'lucide-react';
 import {
   DEFAULT_CHECKIN_MINS,
   inferEventCategory,
@@ -80,7 +80,6 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
         <div className="field-sheet p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div data-guide="delay" className="flex flex-wrap items-center gap-1.5">
-              <Clock className="h-4 w-4 text-track" />
               <span className="font-bold text-ink">大會延誤，全部順延：</span>
               <select
                 value={delayDate}
@@ -107,7 +106,6 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
               onClick={handleAddEntry}
               className="inline-flex h-10 items-center gap-1 rounded bg-track px-3 font-bold text-white hover:bg-track-dark"
             >
-              <Plus className="h-3.5 w-3.5" />
               新增場次
             </button>
           </div>
@@ -209,7 +207,6 @@ export default function MeetEntryEditor({ meet, athletes = [], canEditRace = fal
                         isPicking ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
                       }`}
                     >
-                      <Users className="h-3.5 w-3.5" />
                       名單 ({(entry.athleteIds || []).length})
                     </button>
                     {canEditRace && (

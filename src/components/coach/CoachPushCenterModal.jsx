@@ -1,17 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ModalPortal from '../common/ModalPortal';
-import {
-  AlertTriangle,
-  Bell,
-  CheckCircle2,
-  Megaphone,
-  RefreshCw,
-  Search,
-  Send,
-  UserCheck,
-  Users,
-  X,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Search, X } from 'lucide-react';
 import {
   coachBroadcastPush,
   coachFetchPushSummary,
@@ -149,10 +138,9 @@ export default function CoachPushCenterModal({
         aria-label="手機通知"
         className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/70 p-3 sm:p-5"
       >
-        <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xs border-2 border-ink bg-paper text-xs text-ink shadow-xl">
+        <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-lg bg-paper text-xs text-ink shadow-2xl">
         <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
           <div className="flex items-center gap-2 min-w-0">
-            <Bell className="h-4 w-4 shrink-0 text-track" />
             <div className="min-w-0">
               <h2 className="truncate text-sm font-extrabold text-ink">手機通知</h2>
               <p className="text-[0.6875rem] text-muted">
@@ -181,7 +169,6 @@ export default function CoachPushCenterModal({
                 onClick={loadSummary}
                 className="inline-flex h-8 items-center gap-1 rounded-xs border border-line bg-paper px-2.5 font-bold text-ink hover:bg-subtle disabled:opacity-50"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
                 重新檢查
               </button>
             </div>
@@ -210,7 +197,6 @@ export default function CoachPushCenterModal({
                 <div className="rounded-xs border border-line bg-paper p-2.5">
                   <div className="text-[0.6875rem] text-muted">開了通知的人</div>
                   <div className="mt-0.5 flex items-center gap-1 font-mono text-sm font-extrabold text-ink">
-                    <Users className="h-3.5 w-3.5 text-track" />
                     {summary.subscribedCount} / {summary.totalAthletes} 人
                   </div>
                 </div>
@@ -243,7 +229,6 @@ export default function CoachPushCenterModal({
               onClick={handleRemindUnchecked}
               className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xs bg-ink px-3.5 font-bold text-white hover:opacity-90 disabled:opacity-40"
             >
-              <Send className="h-3.5 w-3.5 text-split" />
               {sendingRemind ? '傳送中…' : '現在提醒'}
             </button>
           </section>
@@ -252,15 +237,14 @@ export default function CoachPushCenterModal({
           <form onSubmit={handleBroadcast} className="space-y-3 rounded-xs border border-line bg-surface p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 font-extrabold text-ink">
-                <Megaphone className="h-4 w-4 text-track" />
                 傳一則通知
               </div>
-              <div className="inline-flex rounded-xs border border-line bg-paper p-0.5 font-bold">
+              <div className="wk-seg inline-flex rounded-full p-1 font-bold">
                 <button
                   type="button"
                   onClick={() => setTargetMode('group')}
-                  className={`rounded-xs px-2.5 py-1 ${
-                    targetMode === 'group' ? 'bg-ink text-white' : 'text-ink'
+                  className={`min-h-9 rounded-full px-3 ${
+                    targetMode === 'group' ? 'wk-seg-on text-ink' : 'text-muted'
                   }`}
                 >
                   全隊或一組
@@ -268,11 +252,10 @@ export default function CoachPushCenterModal({
                 <button
                   type="button"
                   onClick={() => setTargetMode('athletes')}
-                  className={`inline-flex items-center gap-1 rounded-xs px-2.5 py-1 ${
-                    targetMode === 'athletes' ? 'bg-track text-white' : 'text-ink'
+                  className={`inline-flex min-h-9 items-center rounded-full px-3 ${
+                    targetMode === 'athletes' ? 'wk-seg-on text-ink' : 'text-muted'
                   }`}
                 >
-                  <UserCheck className="h-3.5 w-3.5" />
                   選人 {selectedAthleteIds.length || ''}
                 </button>
               </div>
@@ -383,7 +366,6 @@ export default function CoachPushCenterModal({
               disabled={sendingBroadcast || !body.trim() || !summary?.configured || summary?.tableMissing}
               className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xs bg-track px-4 font-bold text-white hover:bg-track-dark disabled:opacity-40"
             >
-              <Send className="h-3.5 w-3.5" />
               {sendingBroadcast
                 ? '傳送中…'
                 : targetMode === 'athletes'

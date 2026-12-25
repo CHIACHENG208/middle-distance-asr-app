@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
 import { buildConversionCsv, buildConversionTable } from '../../engine/combinedEvents';
 
 const STEPS = [100, 50, 10];
@@ -34,7 +33,7 @@ export default function CombinedTableTab({ division, handTiming }) {
   };
 
   const pill = (active) =>
-    `h-8 rounded-xs border px-2.5 font-mono text-xs ${active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`;
+    `h-9 rounded-xs border px-3 font-mono text-xs font-bold ${active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`;
 
   return (
     <section className="field-sheet overflow-hidden">
@@ -55,11 +54,9 @@ export default function CombinedTableTab({ division, handTiming }) {
         </div>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => download(false)} className="inline-flex h-8 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 text-xs font-bold text-ink">
-            <Download className="h-3.5 w-3.5" />
             下載目前表格
           </button>
           <button type="button" onClick={() => download(true)} className="inline-flex h-8 items-center gap-1 rounded-xs bg-track px-2.5 text-xs font-bold text-white">
-            <Download className="h-3.5 w-3.5" />
             下載完整表（1–1200 每 1 分）
           </button>
         </div>

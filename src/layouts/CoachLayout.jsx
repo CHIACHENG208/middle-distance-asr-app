@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { FileText } from 'lucide-react';
 import { NON_MEDICAL_NOTICE } from '../constants/legalTexts';
 import { useApp } from '../contexts/AppContext';
 import UndoToast from '../components/common/UndoToast';
@@ -116,7 +115,6 @@ export default function CoachLayout() {
                 to="/legal"
                 className="inline-flex shrink-0 items-center gap-1 font-bold text-ink underline hover:text-track"
               >
-                <FileText className="h-3 w-3 text-track" />
                 個人資料告知事項與家長同意書
               </Link>
             </footer>

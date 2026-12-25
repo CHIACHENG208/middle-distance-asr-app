@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, CloudRain } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { getBlockCategory, getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
 import V2BlockCardList from '../../features/workouts/components/V2BlockCardList';
@@ -57,7 +57,6 @@ export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorag
 
       {rainBackup && (
         <div className="inline-flex items-center gap-1 rounded-xs border border-line bg-paper px-2 py-1 text-xs text-muted">
-          <CloudRain className="h-3 w-3 text-track" />
           <span>
             下雨改做 {rainBackup.name}
           </span>

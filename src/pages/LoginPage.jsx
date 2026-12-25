@@ -297,7 +297,7 @@ export default function LoginPage() {
 
       {activeAthleteAuth && (
         <div role="dialog" aria-modal="true" aria-label="輸入 PIN" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/65 p-4" onKeyDown={(e) => e.key === 'Escape' && setActiveAthleteAuth(null)}>
-          <form onSubmit={handleAthleteAuthSubmit} className="w-full max-w-sm space-y-4 rounded-xs bg-surface p-5 text-sm">
+          <form onSubmit={handleAthleteAuthSubmit} className="w-full max-w-sm space-y-4 rounded-lg shadow-2xl bg-surface p-5 text-sm">
             <div>
               <h2 className="text-lg font-black text-ink">{activeAthleteAuth.athlete.maskedName || activeAthleteAuth.athlete.name}</h2>
               <p className="mt-0.5 text-muted">{claiming ? '第一次登入，設一組 4 到 6 位數字的 PIN。之後登入就打這組。' : '輸入你的 PIN。錯 5 次要等 15 分鐘。'}</p>

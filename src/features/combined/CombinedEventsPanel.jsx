@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Calculator, Table2, Target, Timer } from 'lucide-react';
+import { Calculator, Table2, Target } from 'lucide-react';
 import {
   COMBINED_DIVISIONS,
   DIVISION_ORDER,
@@ -13,9 +13,9 @@ import CombinedTargetTab from './CombinedTargetTab';
 import CombinedTableTab from './CombinedTableTab';
 
 const MODES = [
-  { id: 'score', label: '算總分', icon: Calculator },
-  { id: 'target', label: '想拿幾分', icon: Target },
-  { id: 'table', label: '換算表', icon: Table2 },
+  { id: 'score', label: '算總分' },
+  { id: 'target', label: '想拿幾分' },
+  { id: 'table', label: '換算表' },
 ];
 
 const STORE_KEY = 'mdjh_combined_events_v1';
@@ -104,7 +104,6 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
           </div>
           <label className="inline-flex cursor-pointer select-none items-center gap-2 rounded-xs border border-line bg-paper px-3 py-2 text-xs font-medium">
             <input type="checkbox" checked={handTiming} onChange={(e) => setHandTiming(e.target.checked)} className="h-4 w-4 accent-track" />
-            <Timer className="h-3.5 w-3.5 text-track" />
             手計時（短距離 +0.24 秒、400m +0.14 秒）
           </label>
         </div>
@@ -119,7 +118,7 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
                 type="button"
                 onClick={() => setDivisionId(id)}
                 aria-pressed={active}
-                className={`rounded-xs border px-3 py-2 text-left ${active ? 'border-track bg-track text-white' : 'border-line bg-paper text-ink hover:border-ink'}`}
+                className={`rounded-xs border px-3 py-2 text-left ${active ? 'border-ink bg-ink text-white' : 'border-line bg-paper text-ink hover:border-ink'}`}
               >
                 <div className="text-sm font-bold">{d.name}</div>
                 <div className={`font-mono text-[0.6875rem] ${active ? 'text-white/85' : 'text-muted'}`}>
@@ -130,9 +129,8 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
           })}
         </div>
 
-        <div data-guide="ce-mode" className="flex flex-wrap gap-1.5 border-t border-line pt-3">
+        <div className="border-t border-line pt-3"><div data-guide="ce-mode" className="wk-seg flex rounded-full p-1 sm:max-w-md">
           {MODES.map((m) => {
-            const Icon = m.icon;
             const active = mode === m.id;
             return (
               <button
@@ -140,14 +138,13 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
                 type="button"
                 onClick={() => setMode(m.id)}
                 aria-pressed={active}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-xs border px-3 text-xs font-bold ${active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:bg-paper'}`}
+                className={`h-9 flex-1 rounded-full px-3 text-xs font-bold ${active ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
               >
-                <Icon className="h-3.5 w-3.5" />
                 {m.label}
               </button>
             );
           })}
-        </div>
+        </div></div>
       </section>
 
       <div data-guide="ce-body">

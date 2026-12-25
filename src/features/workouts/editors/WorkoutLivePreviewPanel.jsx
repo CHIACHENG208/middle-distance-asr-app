@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Check, Copy } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import { getWorkoutGroupIds } from '../../../data/defaultGroups';
 import { copyTextToClipboard } from '../../../utils/clipboardFormatter';
 import { useTrackLength } from '../useTrackLength';
@@ -99,7 +99,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
       )}
 
       {summary.exceedsPhvCap && (
-        <div className="flex items-start gap-1.5 rounded-xs border-l-4 border-track bg-track-tint p-2 font-bold text-track">
+        <div className="flex items-start gap-1.5 rounded bg-track-tint p-2 font-bold text-track">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>跳躍量超過 112。正在長高的選手一天不要跳這麼多，減幾組比較好。</span>
         </div>
@@ -134,7 +134,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
           copied ? 'bg-turf' : 'bg-ink hover:bg-ink/90'
         }`}
       >
-        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+        {copied && <Check className="h-3.5 w-3.5" />}
         {copied ? '已複製預覽文字' : '複製成 LINE 文字'}
       </button>
     </div>

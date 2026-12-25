@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { UserPlus } from 'lucide-react';
 import { parseRoleChoice, roleOptions } from './roleModel';
 
 /**
@@ -35,7 +34,6 @@ export default function CreateStaffForm({ trainingGroups = [], roleTemplates = [
   return (
     <div className="p-4 rounded-xs border border-line bg-paper space-y-3">
       <div className="font-bold text-ink flex items-center gap-1.5">
-        <UserPlus className="w-4 h-4 text-track" />
         <span>新增帳號</span>
       </div>
 

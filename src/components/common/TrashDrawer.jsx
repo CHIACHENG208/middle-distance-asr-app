@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, RotateCcw, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Trash2, X } from 'lucide-react';
 import { calcDaysRemaining, TRASH_RETENTION_DAYS, TRASH_TYPES } from '../../hooks/useTrashBin';
 
 /**
@@ -40,16 +40,13 @@ export default function TrashDrawer({
 
   return (
     <div role="dialog" aria-modal="true" className="no-print fixed inset-0 z-50 flex justify-end bg-ink/60">
-      <div className="w-full max-w-lg bg-paper h-full border-l-2 border-ink flex flex-col">
+      <div className="w-full max-w-lg bg-paper h-full shadow-2xl flex flex-col">
         <div className="track-lane-bar shrink-0" />
-        <div className="px-5 safe-top pb-3.5 bg-ink text-white flex items-center justify-between gap-2 shrink-0">
+        <div className="px-5 safe-top pb-3.5 border-b border-line bg-surface text-ink flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xs bg-track flex items-center justify-center">
-              <Trash2 className="w-4 h-4 text-white" />
-            </div>
             <div>
               <h2 className="font-editorial-title text-sm font-bold">垃圾桶</h2>
-              <p className="font-mono text-[0.6875rem] text-white/65">
+              <p className="font-mono text-[0.6875rem] text-muted">
                 刪掉的東西會留 {TRASH_RETENTION_DAYS} 天
               </p>
             </div>
@@ -58,14 +55,14 @@ export default function TrashDrawer({
             type="button"
             onClick={onClose}
             aria-label="關閉垃圾桶"
-            className="p-1.5 rounded-xs text-white/70 hover:text-white hover:bg-white/10"
+            className="p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* 5 大類型分頁 */}
-        <div className="px-4 py-2.5 bg-paper border-b border-line grid grid-cols-5 gap-1">
+        <div className="border-b border-line px-3 py-2.5"><div className="wk-seg grid grid-cols-5 rounded-full p-1">
           {TRASH_TYPES.map((t) => {
             const count = countsByType[t.id] || 0;
             const active = activeTab === t.id;
@@ -74,17 +71,17 @@ export default function TrashDrawer({
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`py-1.5 px-1.5 rounded-xs text-[0.6875rem] font-bold border transition flex items-center justify-center gap-1 ${
+                className={`min-h-9 px-1 rounded-full text-[0.6875rem] font-bold transition flex items-center justify-center gap-1 ${
                   active
-                    ? 'bg-ink text-white border-ink'
-                    : 'bg-surface text-muted border-line hover:text-ink'
+                    ? 'wk-seg-on text-ink'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 <span className="truncate">{t.label}</span>
                 {count > 0 && (
                   <span
                     className={`px-1 py-0 rounded-xs font-mono text-[0.625rem] ${
-                      active ? 'bg-track text-white' : 'bg-subtle text-ink'
+                      active ? 'tint-strong text-ink' : 'tint text-muted'
                     }`}
                   >
                     {count}
@@ -93,7 +90,7 @@ export default function TrashDrawer({
               </button>
             );
           })}
-        </div>
+        </div></div>
 
         {expiredCount > 0 && (
           <div className="mx-4 mt-3 p-3 rounded-xs bg-sand-tint border border-sand/40 flex items-center justify-between gap-2 text-xs text-sand">
@@ -158,7 +155,6 @@ export default function TrashDrawer({
                       onClick={() => onRestore(entry)}
                       className="inline-flex items-center gap-1 px-3 h-8 rounded-xs bg-turf hover:opacity-90 text-white text-xs font-bold"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" />
                       還原
                     </button>
                     <button

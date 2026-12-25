@@ -134,7 +134,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
         type="button"
         onClick={submit}
         disabled={disabled}
-        className="h-12 w-full rounded-xs border border-ink bg-surface text-base font-bold text-ink disabled:opacity-40"
+        className="h-12 w-full rounded-xs border border-line bg-surface text-base font-bold text-ink disabled:opacity-40"
       >
         {t('athlete.pain.addButton')}
       </button>

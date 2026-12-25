@@ -19,7 +19,7 @@ export default function HighJumpCalculatorPanel(props) {
   const id = props.athlete?.id || 'none';
   return (
     <div className="space-y-4">
-      <div data-guide="hj-modes" role="tablist" aria-label="跳高" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:max-w-xl">
+      <div data-guide="hj-modes" role="tablist" aria-label="跳高" className="wk-seg grid grid-cols-2 rounded-lg p-1 sm:max-w-xl sm:grid-cols-4">
         {VIEWS.map((v) => (
           <button
             key={v.id}
@@ -27,7 +27,7 @@ export default function HighJumpCalculatorPanel(props) {
             role="tab"
             aria-selected={view === v.id}
             onClick={() => setView(v.id)}
-            className={`h-11 rounded-xs border text-sm font-bold ${view === v.id ? 'bg-ink text-white border-ink' : 'bg-surface text-ink border-line hover:bg-subtle'}`}
+            className={`h-11 rounded-full text-sm font-bold ${view === v.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
           >
             {v.label}
           </button>

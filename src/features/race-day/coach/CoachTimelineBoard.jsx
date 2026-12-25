@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Check, Edit3, Plus, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Check, Trash2, X } from 'lucide-react';
 import { PLAN_STATUS_OPTIONS, sortWarmupItems } from '../raceDayModel';
 
 const STATUS_LABEL = Object.fromEntries(PLAN_STATUS_OPTIONS.map((o) => [o.id, o.label]));
@@ -112,7 +112,6 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                     onClick={() => openEditor(item)}
                     className="inline-flex h-10 items-center gap-1 rounded border border-line bg-surface px-3 font-bold text-ink hover:bg-subtle"
                   >
-                    <Edit3 className="h-3.5 w-3.5" />
                     {canEditRace ? '編輯／看熱身表' : '檢視熱身表'}
                   </button>
                 </div>
@@ -194,7 +193,7 @@ export default function CoachTimelineBoard({ meet, rosterRows = [], canEditRace 
                     }
                     className="inline-flex h-10 items-center gap-1 rounded border border-line bg-paper px-2 font-bold text-ink"
                   >
-                    <Plus className="h-3 w-3" />新增步驟
+                    新增步驟
                   </button>
                 )}
               </div>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Copy, Minus, Plus, Save } from 'lucide-react';
+import { Check, Minus, Plus } from 'lucide-react';
 import NumberInput from '../common/NumberInput';
 import HighJumpApproachDiagram from './HighJumpApproachDiagram';
 import HighJumpRhythmPlayer from './HighJumpRhythmPlayer';
@@ -19,9 +19,9 @@ function Choice({ label, value, options, onChange }) {
   return (
     <div>
       <div className="font-bold text-ink mb-1">{label}</div>
-      <div className="flex gap-1.5">
+      <div className="wk-seg flex rounded-full p-1">
         {options.map(([id, text]) => (
-          <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={`flex-1 h-11 rounded-xs border text-sm font-bold ${value === id ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line hover:bg-subtle'}`}>{text}</button>
+          <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={`flex-1 h-10 rounded-full text-sm font-bold ${value === id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>{text}</button>
         ))}
       </div>
     </div>
@@ -103,7 +103,7 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
         <section data-guide="hj-data" className="field-sheet p-4 space-y-3 text-sm">
           <h3 className="font-bold text-base text-ink">1. 確認資料</h3>
           {heightChanged && (
-            <p className="p-2.5 border-l-4 border-track bg-track-tint text-xs font-bold text-track">身高從 {heightChanged} 變成 {form.heightCm} cm，標記已經重算。請再跑 3 趟確認，然後存檔。</p>
+            <p className="p-2.5 rounded bg-track-tint text-xs font-bold text-track">身高從 {heightChanged} 變成 {form.heightCm} cm，標記已經重算。請再跑 3 趟確認，然後存檔。</p>
           )}
           <Choice label="全程幾步" value={Number(form.steps)} options={STEP_OPTIONS.map((n) => [n, `${n} 步`])} onChange={(steps) => set({ steps, runM: '', fix: NO_FIX })} />
           <p className="text-xs text-muted leading-relaxed">9 步是直線 4、弧線 5；11 步是直線 6、弧線 5。最後幾步會變慢，或起跳點常跑掉，先用 9 步。</p>
@@ -111,18 +111,18 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="block font-bold text-ink mb-1">身高 cm</span>
-              <NumberInput min="130" max="200" value={form.heightCm} onChange={(e) => set({ heightCm: e.target.value })} className="w-full h-11 px-3 rounded-xs border border-ink/70 bg-surface text-base font-bold text-ink num-precision" />
+              <NumberInput min="130" max="200" value={form.heightCm} onChange={(e) => set({ heightCm: e.target.value })} className="w-full h-11 px-3 rounded-xs border border-line bg-surface text-base font-bold text-ink num-precision" />
             </label>
             <Choice label="性別" value={form.sex} options={[['male', '男'], ['female', '女']]} onChange={(sex) => set({ sex })} />
           </div>
           <label className="block">
             <span className="block font-bold text-ink mb-1">直線跑 {form.steps} 步的總長 m（可不填）</span>
-            <NumberInput step="0.1" min="5" max="25" value={form.runM} onChange={(e) => set({ runM: e.target.value })} className="w-full h-11 px-3 rounded-xs border border-ink/70 bg-surface text-base font-bold text-ink num-precision" />
+            <NumberInput step="0.1" min="5" max="25" value={form.runM} onChange={(e) => set({ runM: e.target.value })} className="w-full h-11 px-3 rounded-xs border border-line bg-surface text-base font-bold text-ink num-precision" />
             <span className="block mt-1 text-xs text-muted leading-relaxed">填了會更準：用助跑的節奏直直跑 {form.steps} 步，量起跑線到最後一步腳尖，只量這一次。沒填就用身高估計。</span>
           </label>
         </section>
 
-        <section data-guide="hj-result" className="bg-ink text-white rounded-xs overflow-hidden" aria-live="polite">
+        <section data-guide="hj-result" className="bg-ink text-white rounded-lg overflow-hidden" aria-live="polite">
           <div className="track-lane-bar" />
           <div className="p-4 space-y-3">
             {ok ? (
@@ -163,9 +163,9 @@ export default function HighJumpPresetPlanner({ athlete, onSaveTechMark, showToa
                   第 {form.steps} 步起跳，最後一步和橫桿夾角約 {result.finalStepDeg}°。{result.measured ? '步長用他自己跑的總長。' : '步長用身高估計。'}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={handleCopy} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-white/10 hover:bg-white/20 text-sm font-bold">{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}複製到 LINE</button>
+                  <button type="button" onClick={handleCopy} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-white/10 hover:bg-white/20 text-sm font-bold">{copied && <Check className="w-4 h-4" />}複製到 LINE</button>
                   {athlete && onSaveTechMark && (
-                    <button type="button" disabled={saving} onClick={handleSave} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-track hover:bg-track-dark text-sm font-bold disabled:opacity-50"><Save className="w-4 h-4" />{saving ? '儲存中…' : `存給 ${athlete.name}`}</button>
+                    <button type="button" disabled={saving} onClick={handleSave} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-track hover:bg-track-dark text-sm font-bold disabled:opacity-50">{saving ? '儲存中…' : `存給 ${athlete.name}`}</button>
                   )}
                 </div>
               </>

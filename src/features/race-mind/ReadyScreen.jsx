@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import ModalPortal from '../../components/common/ModalPortal';
 import { BREATH_TOTAL, FEELS, readyPlans, SAY_CUE, breathAt } from './mindModel';
 
-const BIG = 'min-h-14 w-full rounded-md border border-white/40 px-4 text-lg font-bold text-white';
+const BIG = 'min-h-14 w-full rounded border border-white/40 px-4 text-lg font-bold text-white';
 
 function Breath({ onDone }) {
   const [sec, setSec] = useState(0);

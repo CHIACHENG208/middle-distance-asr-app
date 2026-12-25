@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
 
 /**
  * 支援手機／iPad 觸控與電腦滑鼠的線上親筆簽名板（HTML5 Canvas，零外部套件）
@@ -90,7 +89,6 @@ export default function SignaturePad({ onChange, disabled = false }) {
           disabled={disabled || !hasStroke}
           className="inline-flex items-center gap-1 rounded-xs border border-line bg-surface px-2 py-1 text-[0.6875rem] font-bold text-muted hover:text-ink disabled:opacity-40"
         >
-          <RotateCcw className="h-3 w-3" />
           清除重簽
         </button>
       </div>

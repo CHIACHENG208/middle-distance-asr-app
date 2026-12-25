@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CalendarOff, RefreshCw, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { addDaysToDateKey, getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
@@ -247,12 +247,12 @@ export default function AthleteTodayPage() {
       <div className="grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
         {!todayLeave && (
           <button data-guide="leave" type="button" onClick={() => navigate('/athlete/plan?tab=calendar&leave=1')} className={ACTION}>
-            <CalendarOff className="h-4 w-4 text-track" />我要請假
+            我要請假
           </button>
         )}
         {ui.allow_self_sync !== false && isBound && currentAthlete.wearableSyncEnabled && (
           <button type="button" disabled={isSyncing} onClick={() => syncAthleteGarmin(currentAthlete.id)} className={ACTION}>
-            <RefreshCw className={`h-4 w-4 text-track ${isSyncing ? 'animate-spin' : ''}`} />{isSyncing ? t('athlete.today.syncing') : t('athlete.today.syncNow')}
+            {isSyncing ? t('athlete.today.syncing') : t('athlete.today.syncNow')}
           </button>
         )}
       </div>

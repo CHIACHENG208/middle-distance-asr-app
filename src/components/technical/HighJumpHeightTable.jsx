@@ -1,6 +1,6 @@
 import NumberInput from '../common/NumberInput';
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, Copy, Save } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import {
   HIGH_JUMP_APPROACH_DATA,
   HIGH_JUMP_ERROR_CHECKS,
@@ -114,7 +114,7 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
       </p>
       {/* 1. 炭黑即時丈量計分板 */}
       {result && (
-        <div className="bg-ink text-white border border-ink rounded-xs overflow-hidden">
+        <div className="bg-ink text-white rounded-lg overflow-hidden">
           <div className="track-lane-bar" />
           <div className="p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 num-precision sm:flex sm:flex-wrap sm:items-center sm:gap-6">
@@ -153,7 +153,7 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
                 onClick={handleCopyLine}
                 className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs bg-white/10 hover:bg-white/20 text-white text-xs font-bold"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-split" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied && <Check className="w-3.5 h-3.5 text-split" />}
                 複製 LINE 丈量
               </button>
               {athlete && onSaveTechMark && (
@@ -162,7 +162,6 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
                   onClick={handleSaveMark}
                   className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold"
                 >
-                  <Save className="w-3.5 h-3.5" />
                   存給 {athlete.name}
                 </button>
               )}
@@ -176,16 +175,16 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="block font-bold text-ink mb-1">助跑步數</label>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="wk-seg grid grid-cols-4 rounded-full p-1">
               {[4, 6, 8, 10].map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => setSteps(s)}
-                  className={`h-9 rounded-xs font-mono font-bold border transition ${
+                  className={`h-9 rounded-full font-mono font-bold transition ${
                     steps === s
-                      ? 'bg-ink text-white border-ink'
-                      : 'bg-paper text-ink border-line hover:bg-subtle'
+                      ? 'wk-seg-on text-ink'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {s} 步
@@ -202,7 +201,7 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
               max="2.50"
               value={targetHeight}
               onChange={(e) => setTargetHeight(e.target.value)}
-              className="w-full h-9 px-3 rounded-xs border border-ink/70 bg-surface font-mono font-bold text-ink num-precision"
+              className="w-full h-9 px-3 rounded-xs border border-line bg-surface font-mono font-bold text-ink num-precision"
             />
           </div>
 
@@ -231,7 +230,7 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
         </div>
 
         {result?.isClamped && result.clampNote && (
-          <div className="p-2.5 rounded-xs bg-sand-tint border-l-4 border-sand text-sand font-bold flex items-center gap-2">
+          <div className="p-2.5 rounded bg-sand-tint text-sand font-bold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{result.clampNote}</span>
           </div>

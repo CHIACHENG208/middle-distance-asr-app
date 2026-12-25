@@ -170,7 +170,7 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
   return (
     <div className="space-y-3 text-xs num-precision">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex flex-wrap rounded-xs border border-line bg-paper p-0.5 font-bold">
+        <div className="wk-seg inline-flex flex-wrap rounded-lg p-1 font-bold">
           {[
             { id: 'standard', label: '標準間歇' },
             { id: 'inout', label: 'In-and-Out' },
@@ -184,8 +184,8 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
                 key={m.id}
                 type="button"
                 onClick={() => changeRunMode(m.id)}
-                className={`min-h-9 px-3 rounded-xs ${
-                  active ? 'bg-ink text-white' : 'text-muted hover:text-ink'
+                className={`min-h-9 px-3 rounded-full ${
+                  active ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
                 }`}
               >
                 {m.label}

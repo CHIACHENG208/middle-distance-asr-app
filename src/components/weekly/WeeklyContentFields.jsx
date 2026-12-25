@@ -1,5 +1,4 @@
 import { lazy, Suspense, useState } from 'react';
-import { Pencil, Save } from 'lucide-react';
 import { itemLine, runLine } from '../../features/workouts/blockSummary';
 
 const WorkoutEditorModal = lazy(() => import('../WorkoutEditorModal'));
@@ -30,8 +29,8 @@ export default function WeeklyContentFields({ blk, athletes, workouts = [], star
             </ul>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xs border border-ink bg-surface px-3 font-bold text-ink"><Pencil className="h-3.5 w-3.5" />編輯內容</button>
-            {onSaveWorkout && <button type="button" onClick={() => onSaveWorkout(blk)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-muted"><Save className="h-3.5 w-3.5" />存成課表</button>}
+            <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-ink">編輯內容</button>
+            {onSaveWorkout && <button type="button" onClick={() => onSaveWorkout(blk)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-muted">存成課表</button>}
           </div>
         </>
       )}
