@@ -205,14 +205,15 @@ export function dbAthleteToApp(row, logs = []) {
     personalBests = built;
   }
 
+  // 沒有目標也沒有 PB 就是空的；以前補 5:00／2:33，存檔時又寫回資料庫，永遠清不掉
   const parsed1500 =
     Number(row.target_1500_sec) > 0
       ? Number(row.target_1500_sec)
-      : parseTimeToSec(row.pb_1500m) || 300;
+      : parseTimeToSec(row.pb_1500m) || null;
   const parsed800 =
     Number(row.target_800_sec) > 0
       ? Number(row.target_800_sec)
-      : parseTimeToSec(row.pb_800m) || Math.round(parsed1500 * 0.51);
+      : parseTimeToSec(row.pb_800m) || null;
 
   const mappedLogs = (Array.isArray(logs) ? logs : []).map(dbLogToApp);
 
@@ -316,9 +317,9 @@ export function appAthleteToDb(athlete, { includeV21Columns = true } = {}) {
       classSeat: norm.classSeat || '',
       birthDate: norm.birthDate || '',
       specialtyMetrics: norm.specialtyMetrics || {},
+      heightCm: norm.heightCm,
+      weightKg: norm.weightKg,
       // 沒量過的存成空的，不把計算用的估計值寫進資料庫
-      heightCm: norm.heightMeasured ? norm.heightCm : null,
-      weightKg: norm.weightMeasured ? norm.weightKg : null,
       rhrBaseline: norm.rhrBaselineMeasured ? norm.rhrBaseline : null,
       hrMaxMeasured: norm.hrMaxMeasured,
       cpWatts: norm.cpWatts,

@@ -278,7 +278,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
                           }}
                           className={`border border-line px-2 py-1.5 text-right font-mono transition ${
                             val == null
-                              ? 'text-muted/40 bg-paper/60'
+                              ? 'text-muted bg-paper/60'
                               : isSelected
                                 ? 'bg-track text-white font-extrabold cursor-pointer'
                                 : 'text-ink hover:bg-subtle cursor-pointer'

@@ -85,7 +85,7 @@ export default function CombinedScoreTab({
                     className="col-span-6 h-10 rounded-xs border border-line bg-paper px-2.5 font-mono text-base text-ink focus:border-ink focus:outline-none sm:col-span-3"
                   />
                   <div className="col-span-6 text-right sm:col-span-2">
-                    <span className={`font-scoreboard text-2xl font-extrabold ${points !== null ? 'text-ink' : 'text-line'}`}>
+                    <span className={`font-scoreboard text-2xl font-extrabold ${points !== null ? 'text-ink' : 'text-muted'}`}>
                       {points ?? '—'}
                     </span>
                     <span className="ml-0.5 font-mono text-[0.625rem] text-muted">分</span>

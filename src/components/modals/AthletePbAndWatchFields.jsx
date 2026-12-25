@@ -87,7 +87,7 @@ export default function AthletePbAndWatchFields({
                   type="text"
                   value={row.meetName || ''}
                   onChange={(e) => onUpdatePbRow(row.id, { meetName: e.target.value })}
-                  placeholder="比賽，例 全中運"
+                  placeholder="例：全中運"
                   className="flex-1 min-w-[100px] h-10 px-2.5 rounded-xs border border-line bg-surface text-ink text-xs font-semibold outline-none focus:border-track"
                 />
 
@@ -155,7 +155,7 @@ export default function AthletePbAndWatchFields({
               <button
                 type="button"
                 onClick={() => setShowKey((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-muted hover:text-ink"
                 aria-label={showKey ? '隱藏金鑰' : '顯示金鑰'}
               >
                 {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

@@ -280,10 +280,11 @@ export default function WeeklyAudiencePreview({
                                         onClick={() =>
                                           onOpenWorkoutDetail?.(wk.id, blk.readiness || 'normal')
                                         }
-                                        className="no-print text-muted hover:text-track"
-                                        title="檢視完整課表"
+                                        className="no-print -my-3 -mr-2 flex h-10 w-10 items-center justify-center text-muted hover:text-track"
+                                        aria-label="看完整課表"
+                                        title="看完整課表"
                                       >
-                                        <ExternalLink className="w-3 h-3" />
+                                        <ExternalLink className="w-4 h-4" />
                                       </button>
                                     )}
                                   </div>

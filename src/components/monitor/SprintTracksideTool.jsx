@@ -8,18 +8,25 @@ import {
   calcSprintTargetTime,
   evaluateRepVelocityLoss,
 } from '../../engine/disciplines/sprint';
+import { resolvePbSpeed } from '../../engine/core/pbIntensity';
 import { todayTaipei } from '../../utils/taipeiDate';
+
+/** 這位選手的 PB 秒數；沒有就留空，不填範例數字（按「寫入」會存進他的資料） */
+const pbSec = (athlete, event) => {
+  const { v } = resolvePbSpeed(`PB_${event}`, athlete);
+  return v ? String(Math.round((parseInt(event, 10) / v) * 100) / 100) : '';
+};
 
 /**
  * 短跑專項三維輪廓、6 大區間目標秒數與場邊 VL_rep 逐趟停課計算器 (模組 A)
  */
 export default function SprintTracksideTool({ athlete, onUpdateField, showToast }) {
   const spec = athlete?.specialtyMetrics || {};
-  const [fly30, setFly30] = useState(String(spec.fly30m || athlete?.mssValue || '3.45'));
-  const [t30Static, setT30Static] = useState(String(spec.static30m || '4.25'));
-  const [pb100, setPb100] = useState(String(spec.pb100 || '11.80'));
-  const [pb200, setPb200] = useState(String(spec.pb200 || '24.10'));
-  const [pb400, setPb400] = useState(String(spec.pb400 || '54.50'));
+  const [fly30, setFly30] = useState(String(spec.fly30m || athlete?.mssValue || ''));
+  const [t30Static, setT30Static] = useState(String(spec.static30m || ''));
+  const [pb100, setPb100] = useState(() => pbSec(athlete, '100m'));
+  const [pb200, setPb200] = useState(() => pbSec(athlete, '200m'));
+  const [pb400, setPb400] = useState(() => pbSec(athlete, '400m'));
   const [timingSource, setTimingSource] = useState(athlete?.mssTimingSource || 'FAT');
 
   // 場邊 VL_rep 逐趟停課監測
@@ -109,23 +116,23 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
         <label className="space-y-1">
           <span className="text-muted font-medium">Flying 30m (s)</span>
-          <NumberInput step="0.01" value={fly30} onChange={(e) => setFly30(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={fly30} placeholder="還沒測" onChange={(e) => setFly30(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">30m 靜止 (s)</span>
-          <NumberInput step="0.01" value={t30Static} onChange={(e) => setT30Static(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={t30Static} placeholder="還沒測" onChange={(e) => setT30Static(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">100m PB (s)</span>
-          <NumberInput step="0.01" value={pb100} onChange={(e) => setPb100(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={pb100} placeholder="沒有紀錄" onChange={(e) => setPb100(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">200m PB (s)</span>
-          <NumberInput step="0.01" value={pb200} onChange={(e) => setPb200(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={pb200} placeholder="沒有紀錄" onChange={(e) => setPb200(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">400m PB (s)</span>
-          <NumberInput step="0.01" value={pb400} onChange={(e) => setPb400(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
+          <NumberInput step="0.01" value={pb400} placeholder="沒有紀錄" onChange={(e) => setPb400(e.target.value)} className="w-full h-9 px-2 rounded-xs border border-line font-mono font-bold text-ink" />
         </label>
         <label className="space-y-1">
           <span className="text-muted font-medium">計時來源</span>

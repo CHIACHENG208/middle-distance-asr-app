@@ -45,7 +45,7 @@ export default function StandardsPanel({ standards, config, trainingGroups, onUp
             <div><h2 className="text-base font-bold text-ink">參賽標準</h2><p className="mt-0.5 text-sm text-muted">預設是 116 年全中運國中組。選手和紀錄頁會照這裡算還差多少。</p></div>
             <button type="button" onClick={reset} className="h-10 shrink-0 rounded-xs border border-line px-3 text-sm font-bold text-ink hover:border-ink">改回預設</button>
           </div>
-          <form data-guide="std-edit" onSubmit={add} className="grid grid-cols-[6rem_1fr_1fr_auto] gap-2">
+          <form data-guide="std-edit" onSubmit={add} className="grid grid-cols-2 gap-2 sm:grid-cols-[6rem_1fr_1fr_auto]">
             <select aria-label="性別" value={sex} onChange={(e) => setSex(e.target.value)} className={field}>{SEX.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
             <input aria-label="項目" list="md-track-events-list" value={event} onChange={(e) => setEvent(e.target.value)} placeholder="項目" className={field} />
             <input aria-label="標準" value={mark} onChange={(e) => setMark(e.target.value)} placeholder="例：11.58" className={field} />

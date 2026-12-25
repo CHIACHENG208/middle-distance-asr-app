@@ -16,7 +16,7 @@ export default function FocusBar({ athlete, athletes, groups, backLabel = '回�
       <div className="liquid-glass relative flex min-w-0 flex-1 items-center gap-1 rounded-full p-1">
         <button type="button" onClick={onBack} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm sm:px-3.5 font-bold text-ink hover:bg-ink/5"><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">{backLabel}</span></button>
         <button type="button" aria-label="上一位選手" onClick={() => step(-1)} className={`${round} ml-auto`}><ChevronLeft className="h-5 w-5" /></button>
-        <select aria-label="換選手" value={athlete.id} onChange={(e) => onSwitch(e.target.value)} className="h-11 min-w-0 max-w-[15rem] flex-1 rounded-full bg-transparent px-0 text-center sm:px-2 text-base font-bold text-ink outline-none">
+        <select aria-label="換選手" value={athlete.id} onChange={(e) => onSwitch(e.target.value)} className="h-11 min-w-0 max-w-[15rem] flex-1 rounded-full bg-transparent px-0 text-center text-sm sm:px-2 sm:text-base font-bold text-ink outline-none">
           {groups.map((g) => {
             const own = athletes.filter((a) => (a.groupId || 'distance') === g.id);
             return own.length ? <optgroup key={g.id} label={g.name}>{own.map((a) => <option key={a.id} value={a.id}>{a.name} {a.mainEvent}</option>)}</optgroup> : null;

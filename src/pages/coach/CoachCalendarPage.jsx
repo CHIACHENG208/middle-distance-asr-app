@@ -807,7 +807,7 @@ export default function CoachCalendarPage() {
                             type="text"
                             value={evTitle}
                             onChange={(e) => setEvTitle(e.target.value)}
-                            placeholder="例：移地訓練、測驗"
+                            placeholder="例：移地訓練"
                             className={INPUT_CLS}
                           />
                         </label>

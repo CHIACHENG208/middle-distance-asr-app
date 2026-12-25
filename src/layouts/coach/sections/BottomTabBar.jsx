@@ -25,7 +25,7 @@ function TabBar() {
       data-guide="nav"
       data-guide-bar="bottom"
       aria-label="教練主要分頁"
-      className={`liquid-glass glass-bar no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] z-40 grid grid-cols-5 gap-0.5 rounded-full p-1 lg:hidden${
+      className={`liquid-glass glass-bar no-print fixed inset-x-3 bottom-bar z-40 grid grid-cols-5 gap-0.5 rounded-full p-1 lg:hidden${
         minimized ? ' is-minimized' : ''
       }`}
     >

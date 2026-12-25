@@ -150,7 +150,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
               key={opt.id}
               type="button"
               onClick={() => setHeatmapMetric(opt.id)}
-              className={`px-2 py-1 rounded-xs transition ${
+              className={`min-h-9 px-2.5 rounded-xs transition ${
                 heatmapMetric === opt.id
                   ? 'bg-ink text-white'
                   : 'text-muted hover:text-ink'
@@ -166,7 +166,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
         <div className="inline-flex items-start gap-1.5 min-w-full">
           <div className="flex flex-col gap-1 pt-5 pr-1 font-mono text-[0.625rem] font-bold text-muted">
             {['一', '二', '三', '四', '五', '六', '日'].map((d) => (
-              <div key={d} className="h-5 flex items-center">
+              <div key={d} className="h-7 sm:h-5 flex items-center">
                 {d}
               </div>
             ))}
@@ -189,7 +189,7 @@ export default function ConsistencyHeatmap({ athleteId, historyLogs = [] }) {
                       type="button"
                       onClick={() => setSelectedHeatmapDate(cell.date)}
                       title={titleText}
-                      className={`h-5 w-full rounded-xs border transition ${getCellColor(cell)} ${
+                      className={`h-7 w-full sm:h-5 rounded-xs border transition ${getCellColor(cell)} ${
                         isPicked ? 'ring-2 ring-ink ring-offset-1' : ''
                       }`}
                     />

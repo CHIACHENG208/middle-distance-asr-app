@@ -30,7 +30,7 @@ export default function UndoToast({ toast, onUndo, onDismiss }) {
               type="button"
               onClick={onDismiss}
               aria-label="關閉提示"
-              className="p-1.5 rounded-xs text-white/60 hover:text-white hover:bg-white/10"
+              className="-my-1.5 flex h-10 w-10 items-center justify-center rounded-xs text-white/70 hover:text-white hover:bg-white/10"
             >
               <X className="w-4 h-4" />
             </button>

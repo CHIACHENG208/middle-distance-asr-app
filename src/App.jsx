@@ -384,7 +384,7 @@ function AppShell() {
       {toast && (
         <div
           role={toast.type === 'error' ? 'alert' : 'status'}
-          className={`no-print fixed w-max ${window.location.pathname.startsWith('/coach') ? 'bottom-40' : 'bottom-8'} max-w-[calc(100vw-2rem)] lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full shadow-lg text-sm font-bold flex items-center gap-2 ${
+          className={`no-print fixed w-max ${window.location.pathname.startsWith('/coach') ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))]' : 'bottom-8'} max-w-[calc(100vw-2rem)] lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full shadow-lg text-sm font-bold flex items-center gap-2 ${
             toast.type === 'error'
               ? 'bg-track text-white'
               : 'bg-ink text-white'

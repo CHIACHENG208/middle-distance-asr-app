@@ -41,11 +41,11 @@ export default function ReadinessHeaderCard({ analytics, readOnlyCoachFields = f
           {onSyncGarmin && hasWearableData && <button type="button" disabled={isSyncing} onClick={onSyncGarmin} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink disabled:opacity-60">{isSyncing ? '同步中…' : '同步手錶'}</button>}
         </div>
       </div>
-      <div className="grid grid-cols-2 divide-x divide-y divide-line border-t border-line sm:grid-cols-4 sm:divide-y-0">
+      <div className="cell-grid grid grid-cols-2 border-t border-line sm:grid-cols-4">
         {FEEL.map(([label, key]) => <Cell key={key} label={label} value={hooper?.[key] ? `${hooper[key]} / 5` : '沒填'} />)}
       </div>
       {(hasWearableData || sleep.hours) && (
-        <div className="grid grid-cols-2 divide-x divide-line border-t border-line sm:grid-cols-3">
+        <div className="cell-grid grid grid-cols-2 border-t border-line sm:grid-cols-3">
           {hasWearableData && <Cell label="早上 HRV" value={formatHrvLatest(hrv)} sub={hrv.baselineReady ? `平常 ${formatHrvBand(hrv)}` : `平常值${formatHrvBand(hrv)}`} />}
           {hasWearableData && <Cell label="靜息心率" value={hrv.todayRhr ? `${hrv.todayRhr} 下` : '沒有資料'} sub={hrv.rhrBaseline ? `平常 ${hrv.rhrBaseline}` : hrv.rhrLabel} />}
           {sleep.hours ? <Cell label="睡眠" value={`${sleep.hours} 小時`} sub={sleep.score ? `手錶 ${sleep.score} 分` : ''} /> : null}

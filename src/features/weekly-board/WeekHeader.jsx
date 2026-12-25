@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import useMenuFit from '../../components/common/useMenuFit';
 import { formatWeekRangeLabel, getAthleteIdsForSheet, getWeekStartMonday, shiftWeekStart } from '../../utils/weeklySheetsEngine';
@@ -13,6 +13,16 @@ export default function WeekHeader({ weekStart, onChangeWeek, draft, labels, new
   const { rangeText, relativeTag } = formatWeekRangeLabel(weekStart);
   const { weekSheets, plan, setPlan, isNew, sheetId, dirty } = draft;
   const current = getWeekStartMonday();
+  // 正在看的那一份要整個看得到，不要被右邊的「＋新課表」蓋住一半
+  const tabsRef = useRef(null);
+  useEffect(() => {
+    const box = tabsRef.current;
+    const on = box?.querySelector('[aria-pressed="true"]');
+    if (!on) return;
+    const over = on.getBoundingClientRect().right - box.getBoundingClientRect().right;
+    const under = on.getBoundingClientRect().left - box.getBoundingClientRect().left;
+    if (under < 0 || over > 0) box.scrollLeft += under < 0 ? under - 8 : Math.min(over + 8, under);
+  }, [sheetId, isNew, weekStart, newLabel]);
   const run = (fn) => () => {
     setMenu(false);
     fn();
@@ -31,15 +41,15 @@ export default function WeekHeader({ weekStart, onChangeWeek, draft, labels, new
         {weekStart !== current && <button type="button" onClick={() => onChangeWeek(current)} className="min-h-10 shrink-0 px-2 font-bold text-track">回本週</button>}
       </div>
       <div className="flex items-stretch">
-        <div className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto px-1.5">
+        <div ref={tabsRef} className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto px-1.5">
           {weekSheets.map((s) => (
             <button key={s.id} type="button" title={s.title} aria-pressed={s.id === sheetId} onClick={() => s.id !== sheetId && draft.openSheet(s)} className={tab(s.id === sheetId)}>
-              <span className="max-w-[14rem] truncate text-left text-sm">{labels.get(s.id) || s.title}</span>
+              {draft.draftOf(s.id) && <span className="rounded-xs bg-sand-tint whitespace-nowrap px-1 text-sand">未發布</span>}
+              <span className="whitespace-nowrap text-left text-sm">{labels.get(s.id) || s.title}</span>
               <span className="inline-flex items-center gap-0.5 font-mono font-normal text-muted">{getAthleteIdsForSheet(assignments, s.id, weekStart).length} 人</span>
-              {draft.draftOf(s.id) && <span className="rounded-xs bg-sand-tint px-1 text-sand">未發布</span>}
             </button>
           ))}
-          {(isNew || draft.draftOf(null)) && <button type="button" aria-pressed={isNew} onClick={() => !isNew && draft.openNew()} className={tab(isNew)}><span className="max-w-[14rem] truncate text-left text-sm">{newLabel || '新課表'}</span><span className="rounded-xs bg-sand-tint px-1 text-sand">未發布</span></button>}
+          {(isNew || draft.draftOf(null)) && <button type="button" aria-pressed={isNew} onClick={() => !isNew && draft.openNew()} className={tab(isNew)}><span className="rounded-xs bg-sand-tint whitespace-nowrap px-1 text-sand">未發布</span><span className="whitespace-nowrap text-left text-sm">{newLabel || '新課表'}</span></button>}
         </div>
         <button type="button" onClick={onNew} className="flex min-h-11 shrink-0 items-center gap-1 border-l border-line px-3 font-bold text-track">＋新課表</button>
       </div>

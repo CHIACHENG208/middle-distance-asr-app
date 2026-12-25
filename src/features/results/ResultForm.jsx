@@ -45,7 +45,7 @@ export default function ResultForm({ athletes, trainingGroups, competitions, eve
         <Label text="賽別"><select value={form.round} onChange={(e) => set({ round: e.target.value })} className={field}>{[['預賽', '預賽'], ['準決賽', '準決賽'], ['決賽', '決賽'], ['測驗賽', '隊內測驗']].map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></Label>
         <Label text="項目"><input required list="md-track-events-list" value={form.event} onChange={(e) => set({ event: e.target.value })} placeholder="例：1500m" className={field} /></Label>
         {!relay && <Label text="選手"><select required value={form.athleteId} onChange={(e) => { const a = athletes.find((x) => x.id === e.target.value); set({ athleteId: e.target.value, ...(a?.mainEvent && !form.event ? { event: a.mainEvent } : {}) }); }} className={field}><option value="">選一位</option>{options}</select></Label>}
-        <Label text="成績"><input required value={form.markRaw} onChange={(e) => set({ markRaw: e.target.value })} placeholder="例：11.42、4:15.30、6.24" className={`${field} font-bold tabular-nums`} /></Label>
+        <Label text="成績"><input required value={form.markRaw} onChange={(e) => set({ markRaw: e.target.value })} placeholder="例：4:15.30" className={`${field} font-bold tabular-nums`} /></Label>
         {windy && <Label text="風速，不知道可以空著"><input value={form.wind} onChange={(e) => set({ wind: e.target.value })} placeholder="例：+1.2" className={field} /></Label>}
         <Label text="名次，可以不填"><input value={form.place} onChange={(e) => set({ place: e.target.value })} placeholder="例：第 2 名" className={field} /></Label>
       </div>

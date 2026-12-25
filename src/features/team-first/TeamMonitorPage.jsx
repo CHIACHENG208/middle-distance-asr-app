@@ -21,7 +21,7 @@ function Figure({ label, value, of, tone = 'text-ink' }) {
   );
 }
 
-/** 近 7 天負荷，黑線是前 7 天 */
+/** 近 7 天負荷，直線是前 7 天 */
 function LoadBar({ pmc, max }) {
   if (!pmc.weekLoad && !pmc.prevWeekLoad) return <span className="text-muted">沒有強度紀錄</span>;
   return (
@@ -67,7 +67,7 @@ export default function TeamMonitorPage({ group, onGroup, onOpen }) {
       <section className="field-sheet overflow-hidden">
         <div className="track-lane-bar" />
         <GroupTabs groups={trainingGroups} value={group} onChange={onGroup} countOf={(id) => (id === 'all' ? rows.length : rows.filter((r) => groupOf(r.athlete) === id).length)} />
-        <div data-guide="figures" className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
+        <div data-guide="figures" className="cell-grid grid grid-cols-2 sm:grid-cols-4">
           <Figure label="要減量或處理" value={attention} of={shown.length} tone={attention ? 'text-track' : 'text-ink'} />
           <Figure label="負荷增加太快" value={rising} of={shown.length} tone={rising ? 'text-sand' : 'text-ink'} />
           <Figure label="今天已回報" value={shown.filter((r) => r.reportStatus !== 'missing').length} of={shown.length} />
@@ -78,7 +78,7 @@ export default function TeamMonitorPage({ group, onGroup, onOpen }) {
       <section className="field-sheet overflow-hidden">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line bg-paper px-4 py-2.5">
           <h2 className="text-sm font-bold text-ink">有紀錄的選手 {active.length} 人</h2>
-          <p className="text-muted">負荷是分鐘 × 吃力程度，綠色是近 7 天，黑線是前 7 天</p>
+          <p className="text-muted">負荷是分鐘 × 吃力程度，綠色是近 7 天，直線是前 7 天</p>
         </div>
         {active.length ? (
           <ul className="divide-y divide-line">

@@ -218,7 +218,7 @@ export function EditorialStatStrip({ items = [] }) {
 
   return (
     <section className="field-sheet">
-      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-line">
+      <div className="cell-grid grid grid-cols-2 lg:grid-cols-4">
         {items.map((item, idx) => (
           <div key={idx} className="px-4 py-3">
             <div className="flex items-center justify-between gap-1">

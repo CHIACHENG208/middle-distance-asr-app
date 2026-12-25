@@ -64,7 +64,7 @@ export function calcVerticalFV({
   const bw = Number(bodyWeightKg);
   const hpo = Number(legLengthM) - Number(startHeightM);
   if (!Number.isFinite(bw) || bw <= 0 || !Number.isFinite(hpo) || hpo <= 0.1) {
-    return { valid: false, blocked: true, reason: '體重或推蹬行程 h_po 無效。' };
+    return { valid: false, blocked: true, reason: bw > 0 ? '起始高度要比腿長低 10 公分以上。' : '這位選手還沒填體重，先到編輯資料補上。' };
   }
 
   const points = (Array.isArray(loads) ? loads : [])
