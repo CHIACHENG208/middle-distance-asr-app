@@ -26,7 +26,9 @@ export function computeAthleteServerSnapshot({
   asOfDate = todayTaipeiServer(),
 } = {}) {
   const tel = athlete?.telemetry || {};
-  const rhr = Number(tel.rhrBaseline) || 46;
+  // 沒量過安靜心率時，和畫面（metricsEngine 的 defaultRhr）用同一個估計值，兩邊負荷才會一樣
+  const event = athlete?.main_event || athlete?.mainEvent;
+  const rhr = Number(tel.rhrBaseline) || (event === '1500m' || event === '5000m' ? 52 : 54);
   const hrMax =
     Number(tel.hrMaxMeasured) > 100
       ? Number(tel.hrMaxMeasured)

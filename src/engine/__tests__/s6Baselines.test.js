@@ -148,3 +148,14 @@ describe('S6：短跑選手的 LINE 文字', () => {
     expect(txt).toContain('Flying 30m 待測');
   });
 });
+
+describe('沒量過安靜心率', () => {
+  it('伺服器快照和畫面用同一個估計值（1500m、5000m 52 下，其他 54 下）', async () => {
+    const { computeAthleteServerSnapshot } = await import('../../../netlify/functions/_engine/snapshotEngine.mjs');
+    const logs = [{ id: 'l1', log_date: '2026-12-20', duration_min: 40, avg_hr: 160 }];
+    const run = (main_event, rhrBaseline) => computeAthleteServerSnapshot({ athlete: { main_event, sex: 'male', age: 14, telemetry: { rhrBaseline } }, logs, asOfDate: '2026-12-21' });
+    expect(run('1500m', null)).toEqual(run('1500m', 52));
+    expect(run('200m', null)).toEqual(run('200m', 54));
+    expect(run('200m', null)).not.toEqual(run('200m', 46));
+  });
+});

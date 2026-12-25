@@ -32,7 +32,7 @@ export default async function handler(req) {
   try {
     const supabase = caller.adminDb;
     const [{ data: athleteRow, error: athErr }, { data: dbLogs, error: logErr }] = await Promise.all([
-      supabase.from('athletes').select('id, sex, age, telemetry').eq('id', athleteId).maybeSingle(),
+      supabase.from('athletes').select('id, sex, age, main_event, telemetry').eq('id', athleteId).maybeSingle(),
       supabase
         .from('training_logs')
         .select('*')
