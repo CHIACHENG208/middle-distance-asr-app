@@ -36,6 +36,10 @@ describe('PWA 離線桌面安裝資源與設定檢核', () => {
       width: 512,
       height: 512,
     });
+    expect(readPngDimensions(path.join(publicDir, 'push-badge-96.png'))).toEqual({
+      width: 96,
+      height: 96,
+    });
   });
 
   it('index.html 具備系統名稱與 iOS 獨立視窗標籤', () => {

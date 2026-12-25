@@ -28,7 +28,7 @@ self.addEventListener('push', (event) => {
   const options = {
     body: String(payload.body || ''),
     icon: '/pwa-192x192.png',
-    badge: '/pwa-192x192.png',
+    badge: '/push-badge-96.png',
     tag: String(payload.tag || 'mdjh-push'),
     renotify: true,
     data: {

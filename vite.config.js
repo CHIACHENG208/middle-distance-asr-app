@@ -14,6 +14,7 @@ export default defineConfig({
         'pwa-192x192.png',
         'pwa-512x512.png',
         'pwa-maskable-512x512.png',
+        'push-badge-96.png',
       ],
       manifest: {
         id: '/',
