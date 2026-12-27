@@ -19,7 +19,7 @@ export default function ResultsTab({ athlete, results, standards }) {
   return (
     <div className="space-y-4">
       <section data-guide="bests" className="field-sheet">
-        <h2 className="px-4 pt-4 text-base font-black text-ink">最佳成績</h2>
+        <h2 className="card-band px-4 py-2.5 text-base font-black text-ink">最佳成績</h2>
         {!bests.length && <p className="p-4 text-sm text-muted">還沒有成績。比完賽到「比賽日」填，或等教練登錄。</p>}
         <ul className="divide-y divide-line">
           {bests.map((b) => {
@@ -45,7 +45,7 @@ export default function ResultsTab({ athlete, results, standards }) {
 
       {rows.length > 0 && (
         <section data-guide="all" className="field-sheet">
-          <div className="flex items-center justify-between gap-2 px-4 pt-4">
+          <div className="card-band flex min-h-12 items-center justify-between gap-2 px-4 py-1">
             <h2 className="text-base font-black text-ink">每一場</h2>
             {bests.length > 1 && (
               <select aria-label="項目" value={event} onChange={(e) => setEvent(e.target.value)} className="h-11 rounded-xs border border-line bg-surface px-2 text-sm font-bold text-ink">

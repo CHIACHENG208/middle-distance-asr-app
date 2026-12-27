@@ -33,7 +33,7 @@ export default function AboutTab({ athlete, group, metrics, allowSelfSync, showT
   return (
     <div className="space-y-4">
       <section data-guide="about" className="field-sheet p-4">
-        <h2 className="text-base font-black text-ink">{athlete.name}</h2>
+        <h2 className="band-top text-base font-black text-ink">{athlete.name}</h2>
         <dl className="mt-1 divide-y divide-line text-sm">
           {basics.map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-2.5"><dt className="text-muted">{k}</dt><dd className="font-bold text-ink">{v}</dd></div>)}
           {rows.map((r) => <div key={r.label} className="flex justify-between gap-3 py-2.5"><dt className="text-muted">{r.label}<span className="block text-xs">{r.note}</span></dt><dd className="font-bold tabular-nums text-ink">{r.value}</dd></div>)}

@@ -1,205 +1,77 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CheckSquare, Search } from 'lucide-react';
+import { Copy, Search } from 'lucide-react';
+import { dayOf, md } from '../../coach-home/dateText';
+import { smallBtn } from '../../coach-home/HomeCard';
 import { formatParentSummary } from '../raceDayModel';
 import { filterRosterRows, toggleAthleteInList } from '../raceRosterModel';
 
-export default function AthleteRosterMatrix({
-  meet,
-  rosterRows = [],
-  trainingGroups = [],
-  canEditRace = false,
-  onUpdateMeet,
-  onCopyText,
-}) {
+const field = 'h-11 rounded-xs border border-line bg-surface px-3 text-base text-ink outline-none focus:border-track';
+const day = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? md(dayOf(d)) : d || '');
+const Choice = ({ on, onClick, children }) => <button type="button" aria-pressed={on} onClick={onClick} className={`min-h-11 rounded-xs px-3 py-1.5 text-left text-sm font-bold ${on ? 'bg-ink text-white' : 'tint-btn text-ink'}`}>{children}</button>;
+
+/** 換個方向看：一個人比哪些項目。有出賽的排前面 */
+export default function AthleteRosterMatrix({ meet, rosterRows = [], trainingGroups = [], canEditRace = false, onUpdateMeet, onCopyText }) {
   const [mode, setMode] = useState('all'); // 'all' | 'competing' | 'idle'
   const [groupFilter, setGroupFilter] = useState('all');
   const [query, setQuery] = useState('');
-  const [editingAthleteId, setEditingAthleteId] = useState(null);
+  const [editingId, setEditingId] = useState(null);
 
-  const filtered = useMemo(
-    () => filterRosterRows(rosterRows, { mode, groupFilter, query }),
-    [rosterRows, mode, groupFilter, query]
-  );
-
-  const competingCount = useMemo(() => rosterRows.filter((r) => r.hasRace).length, [rosterRows]);
-  const idleCount = rosterRows.length - competingCount;
-
-  const handleToggleEntry = (entryId, athleteId) => {
-    if (!canEditRace) return;
-    const nextEntries = toggleAthleteInList(meet.entries || [], entryId, athleteId);
-    onUpdateMeet({ ...meet, entries: nextEntries });
-  };
-
-  const handleToggleAssembly = (asmId, athleteId) => {
-    if (!canEditRace) return;
-    const nextAssemblies = toggleAthleteInList(meet.assemblies || [], asmId, athleteId);
-    onUpdateMeet({ ...meet, assemblies: nextAssemblies });
-  };
+  const list = useMemo(() => {
+    const rows = filterRosterRows(rosterRows, { mode, groupFilter, query });
+    return [...rows.filter((r) => r.hasRace), ...rows.filter((r) => !r.hasRace)];
+  }, [rosterRows, mode, groupFilter, query]);
+  const racing = useMemo(() => rosterRows.filter((r) => r.hasRace).length, [rosterRows]);
+  const toggle = (key, itemId, athleteId) => canEditRace && onUpdateMeet({ ...meet, [key]: toggleAthleteInList(meet[key] || [], itemId, athleteId) });
 
   return (
-    <div className="space-y-3">
-      <div data-guide="find" className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex flex-wrap gap-1.5">
-          {[
-            { id: 'all', label: `全隊 (${rosterRows.length})` },
-            { id: 'competing', label: `有出賽 (${competingCount})` },
-            { id: 'idle', label: `無賽程／正常上課 (${idleCount})` },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setMode(tab.id)}
-              className={`h-10 rounded border px-3 font-bold ${
-                mode === tab.id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
-              }`}
-            >
-              {tab.label}
-            </button>
+    <section className="field-sheet overflow-hidden">
+      <div data-guide="find" className="card-band flex flex-wrap items-center gap-2 px-4 py-2">
+        <div role="group" aria-label="看誰" className="wk-seg flex rounded-full p-1">
+          {[['all', '全隊', rosterRows.length], ['competing', '有出賽', racing], ['idle', '沒出賽', rosterRows.length - racing]].map(([id, text, n]) => (
+            <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className={`h-10 whitespace-nowrap rounded-full px-3.5 text-sm font-bold ${mode === id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>{text} <span className="font-normal tabular-nums">{n}</span></button>
           ))}
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={groupFilter}
-            onChange={(e) => setGroupFilter(e.target.value)}
-            className="h-10 rounded border border-line bg-surface px-2.5 text-ink"
-          >
-            <option value="all">全部組別</option>
-            {trainingGroups.map((g) => (
-              <option key={g.id} value={g.id}>{g.name}</option>
-            ))}
-          </select>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-3 h-3.5 w-3.5 text-muted" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜尋姓名、座號或項目"
-              className="h-10 w-44 rounded border border-line bg-surface pl-8 pr-2.5 text-ink"
-            />
-          </div>
-        </div>
+        <select aria-label="組別" value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} className={`${field} sm:ml-auto`}><option value="all">全部組別</option>{trainingGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+        <label className="relative min-w-[10rem] flex-1 sm:flex-none"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /><input aria-label="找人" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="姓名、座號或項目" className={`${field} w-full pl-9 sm:w-52`} /></label>
       </div>
-
-      {filtered.length === 0 ? (
-        <div className="field-sheet p-6 text-center text-xs text-muted">
-          目前篩選條件下無隊員資料
-        </div>
-      ) : (
-        <div className="divide-y divide-line field-sheet overflow-hidden text-xs">
-          {filtered.map((row) => {
-            const isEditing = editingAthleteId === row.athlete.id;
-            const packet = {
-              assemblies: row.assemblies,
-              entries: row.entries,
-              notices: meet?.notices || [],
-            };
+      {list.length === 0 ? <p className="border-t border-line p-6 text-center text-base text-muted">找不到符合的人。</p> : (
+        <ul className="roster-cols">
+          {list.map(({ athlete, hasRace, entryCount, entries, assemblies, conflicts }) => {
+            const editing = editingId === athlete.id;
             return (
-              <div data-guide="row" key={row.athlete.id} className="p-3.5 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-sm text-ink">{row.athlete.name}</span>
-                    {row.athlete.classSeat && (
-                      <span className="rounded bg-paper px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted">
-                        {row.athlete.classSeat}
-                      </span>
-                    )}
-                    {row.hasRace ? (
-                      <span className="rounded bg-turf-tint px-2 py-0.5 font-bold text-turf">
-                        出賽 {row.entryCount} 項
-                      </span>
-                    ) : (
-                      <span className="rounded bg-paper px-2 py-0.5 text-muted">無賽程（正常上課）</span>
-                    )}
-                    {row.conflicts.length > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded bg-sand-tint px-2 py-0.5 font-bold text-sand">
-                        <AlertTriangle className="h-3 w-3" />
-                        撞場：{row.conflicts.map((c) => `${c.first}↔${c.second} (${c.gapMins}分)`).join('、')}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    {row.hasRace && (
-                      <button
-                        type="button"
-                        onClick={() => onCopyText(formatParentSummary(meet, row.athlete, packet), `已複製 ${row.athlete.name} 個人通知`)}
-                        className="inline-flex h-10 items-center gap-1 rounded border border-line bg-surface px-2.5 font-bold text-ink hover:bg-subtle"
-                      >
-                        複製個人通知
-                      </button>
-                    )}
-                    {canEditRace && (
-                      <button
-                        type="button"
-                        onClick={() => setEditingAthleteId(isEditing ? null : row.athlete.id)}
-                        className={`inline-flex h-10 items-center gap-1 rounded border px-2.5 font-bold ${
-                          isEditing ? 'border-track bg-track text-white' : 'border-line bg-surface text-ink hover:bg-subtle'
-                        }`}
-                      >
-                        <CheckSquare className="h-3 w-3" />
-                        {isEditing ? '收合派項' : '勾選項目'}
-                      </button>
-                    )}
-                  </div>
+              <li data-guide="row" key={athlete.id} className="space-y-2 px-4 py-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="min-w-0 text-base font-bold text-ink">{athlete.name}<span className="ml-2 text-sm font-normal text-muted">{[athlete.classSeat, hasRace ? `${entryCount} 項` : '沒出賽'].filter(Boolean).join('　')}</span></p>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                  {hasRace && <button type="button" aria-label={`複製 ${athlete.name} 個人通知`} title="複製個人通知" onClick={() => onCopyText(formatParentSummary(meet, athlete, { assemblies, entries, notices: meet?.notices || [] }), `已複製 ${athlete.name} 個人通知`)} className="tint-btn flex h-11 w-11 items-center justify-center rounded-xs text-ink"><Copy className="h-4 w-4" /></button>}
+                  {canEditRace && <button type="button" aria-expanded={editing} onClick={() => setEditingId(editing ? null : athlete.id)} className={smallBtn}>{editing ? '好了' : '加項目'}</button>}
+                  </span>
                 </div>
-
-                {row.hasRace && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {row.assemblies.map((a) => (
-                      <span key={a.id} className="rounded border border-line bg-paper px-2 py-0.5 text-[0.6875rem] text-ink">
-                        集合 {a.dateLabel} {a.time} {a.location}
-                      </span>
-                    ))}
-                    {row.entries.map(({ entry, times }) => (
-                      <span key={entry.id} className="rounded border border-track/30 bg-track-tint px-2 py-0.5 text-[0.6875rem] font-bold text-track">
-                        {entry.date} {entry.eventName}({entry.round}) {times.raceTime}
-                      </span>
-                    ))}
-                  </div>
+                {hasRace && (
+                  <ul className="space-y-1 text-base text-ink">
+                    {entries.map(({ entry, times }) => <li key={entry.id} className="cell grid grid-cols-[2.75rem_minmax(0,1fr)_auto] gap-2 rounded-xs px-2.5 py-1.5"><span className="text-muted tabular-nums">{day(entry.date)}</span><span className="font-bold">{entry.eventName}<span className="ml-1.5 font-normal">{entry.round}</span></span><span className="tabular-nums">{times.raceTime || '時間未定'}</span></li>)}
+                    {assemblies.map((a) => <li key={a.id} className="px-2.5 text-sm text-muted">集合 {[a.dateLabel, a.time, a.location].filter(Boolean).join(' ')}</li>)}
+                  </ul>
                 )}
-
-                {isEditing && canEditRace && (
-                  <div className="mt-2 rounded border border-line bg-paper p-3 space-y-2.5">
-                    <div>
-                      <div className="mb-1.5 font-bold text-ink">指派比賽場次</div>
-                      <div className="flex flex-wrap gap-2">
-                        {(meet.entries || []).length === 0 && <span className="text-muted">還沒有賽程，先到「賽程」加</span>}
-                        {(meet.entries || []).map((e) => {
-                          const checked = (e.athleteIds || []).includes(row.athlete.id);
-                          return (
-                            <label key={e.id} className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-2.5 py-1 cursor-pointer">
-                              <input type="checkbox" checked={checked} onChange={() => handleToggleEntry(e.id, row.athlete.id)} />
-                              <span>{e.date} {e.eventName}({e.round})</span>
-                            </label>
-                          );
-                        })}
-                      </div>
+                {conflicts.map((c) => <p key={`${c.date}-${c.first}-${c.second}`} className="text-sm font-bold text-alert">撞場：{c.first}和{c.second}只差 {c.gapMins} 分鐘</p>)}
+                {editing && (
+                  <div className="space-y-3 rounded-xs bg-paper p-3">
+                    <div role="group" aria-label="比哪幾場" className="flex flex-wrap gap-1.5">
+                      {(meet.entries || []).length === 0 && <span className="text-sm text-muted">還沒有賽程，先到「賽程」加。</span>}
+                      {(meet.entries || []).map((e) => <Choice key={e.id} on={(e.athleteIds || []).includes(athlete.id)} onClick={() => toggle('entries', e.id, athlete.id)}>{day(e.date)} {e.eventName} {e.round}</Choice>)}
                     </div>
                     {(meet.assemblies || []).length > 0 && (
-                      <div>
-                        <div className="mb-1.5 font-bold text-ink">指派集合梯次</div>
-                        <div className="flex flex-wrap gap-2">
-                          {(meet.assemblies || []).map((a) => {
-                            const checked = (a.athleteIds || []).includes(row.athlete.id);
-                            return (
-                              <label key={a.id} className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-2.5 py-1 cursor-pointer">
-                                <input type="checkbox" checked={checked} onChange={() => handleToggleAssembly(a.id, row.athlete.id)} />
-                                <span>{a.dateLabel} {a.time} {a.location}</span>
-                              </label>
-                            );
-                          })}
-                        </div>
+                      <div role="group" aria-label="跟哪一車" className="flex flex-wrap gap-1.5">
+                        {meet.assemblies.map((a) => <Choice key={a.id} on={(a.athleteIds || []).includes(athlete.id)} onClick={() => toggle('assemblies', a.id, athlete.id)}>集合 {[a.dateLabel, a.time, a.location].filter(Boolean).join(' ')}</Choice>)}
                       </div>
                     )}
                   </div>
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

@@ -18,7 +18,7 @@ import { addDaysToDateKey, getTaipeiDayKey } from '../../../utils/taipeiDate';
 const ATTENTION_ACTIONS = new Set(['refer', 'confirm', 'modify', 'reduce']);
 
 /** 痛點存在獨立的表，引擎算建議時看不到；在這裡併進今日建議，避免有痛的選手仍顯示「照課表」 */
-function withPain(snapshots, painByAthlete) {
+export function withPain(snapshots, painByAthlete) {
   return snapshots.map((snap) => {
     const entries = painByAthlete.get(snap.athlete.id);
     if (!entries?.length || !snap.phys.dailyAction) return snap;

@@ -57,7 +57,7 @@ export default function TrainingTab({ physiology, compliance, ui = {}, threshold
     <div className="space-y-4">
       {compliance?.hasPlan && (
         <section data-guide="week" className="field-sheet space-y-2 p-4">
-          <div className="flex items-baseline justify-between gap-2"><h2 className="text-base font-black text-ink">{t('athlete.records.weekProgress')}</h2><span className="text-lg font-black tabular-nums text-ink">{compliance.compliancePct ?? 0}%</span></div>
+          <div className="band-top flex items-baseline justify-between gap-2"><h2 className="text-base font-black text-ink">{t('athlete.records.weekProgress')}</h2><span className="text-lg font-black tabular-nums text-ink">{compliance.compliancePct ?? 0}%</span></div>
           <div className="h-2.5 overflow-hidden rounded-xs bg-subtle"><div className="h-full bg-turf" style={{ width: `${Math.min(100, compliance.compliancePct || 0)}%` }} /></div>
           <p className="text-sm text-muted">{compliance.plannedKm > 0 ? `跑了 ${compliance.actualKm} km，課表 ${compliance.plannedKm} km。` : ''}{compliance.status === 'over' ? '比課表多，接下來幾天不要自己加練。' : ''}</p>
         </section>
@@ -65,7 +65,7 @@ export default function TrainingTab({ physiology, compliance, ui = {}, threshold
 
       <section data-guide="bars" className="field-sheet space-y-3 p-4">
         <div>
-          <h2 className="text-base font-black text-ink">最近兩週練多少</h2>
+          <h2 className="band-top mb-3 text-base font-black text-ink">最近兩週練多少</h2>
           <p className="text-sm text-muted">
             {!wow.days ? t('athlete.status.noHistory') : `最近 7 天練了 ${wow.days} 天${wow.pct === null ? '' : wow.pct === 0 ? '，和前一週一樣' : `，比前一週${wow.pct > 0 ? '多' : '少'} ${Math.abs(wow.pct)}%`}。`}
           </p>
@@ -75,7 +75,7 @@ export default function TrainingTab({ physiology, compliance, ui = {}, threshold
       </section>
 
       <section data-guide="body" className="field-sheet space-y-4 p-4">
-        <h2 className="text-base font-black text-ink">身體恢復</h2>
+        <h2 className="band-top text-base font-black text-ink">身體恢復</h2>
         {showHrv && (
           <Band label="早上 HRV" value={formatHrvLatest(hrv)} left={hrv.baselineReady ? hp(hrv.swcLow) : null} right={hp(hrv.swcHigh)} at={hp(hrv.todayRmssd)} tone={hrv.hrvStatus === 'red' ? 'bg-track' : 'bg-mark'} note={hrv.baselineReady ? `綠色是你平常的範圍 ${formatHrvBand(hrv)}` : `還在記錄你平常的範圍，${formatHrvBand(hrv)}`} />
         )}
@@ -92,7 +92,7 @@ export default function TrainingTab({ physiology, compliance, ui = {}, threshold
       </section>
 
       <section data-guide="logs" className="field-sheet">
-        <h2 className="px-4 pt-4 text-base font-black text-ink">{t('athlete.records.recentTitle')}</h2>
+        <h2 className="card-band px-4 py-2.5 text-base font-black text-ink">{t('athlete.records.recentTitle')}</h2>
         {!logs.length && <p className="p-4 text-sm text-muted">{t('athlete.records.empty')}</p>}
         <ul className="divide-y divide-line">
           {logs.map((row) => (

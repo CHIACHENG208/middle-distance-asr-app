@@ -113,9 +113,9 @@ export default function PreCheckCard({ athlete, today }) {
 
   return (
     <section data-guide="check" className="field-sheet space-y-3 p-4 text-sm">
-      <div className="flex items-center justify-between gap-2">
+      <div className="band-top flex items-center justify-between gap-2 py-0.5">
         <h2 className="text-base font-black text-ink">今天身體怎麼樣？</h2>
-        <Link to="/athlete/checkin" className="inline-flex h-11 items-center font-bold text-muted underline underline-offset-4">已經練完了</Link>
+        <Link to="/athlete/checkin" className="inline-flex h-11 items-center font-bold text-ink underline underline-offset-4">已經練完了</Link>
       </div>
       <div className="grid grid-cols-3 gap-2">
         {/* 三個一樣大、一樣顏色，要答的題目也一樣多：哪個比較省事，就會有人為了省事按哪個 */}

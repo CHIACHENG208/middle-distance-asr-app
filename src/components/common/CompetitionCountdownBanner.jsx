@@ -37,7 +37,7 @@ export default function CompetitionCountdownBanner({ competitions = [], compact 
 
   return (
     <div
-      className={`no-print flex items-center justify-between gap-2 border-b border-line bg-surface px-3 text-xs text-ink num-precision sm:px-4 ${compact ? 'py-1.5' : 'py-2'}`}
+      className={`no-print flex items-center justify-between gap-2 card-band border-b border-line px-3 text-xs text-ink num-precision sm:px-4 ${compact ? 'py-1.5' : 'py-2'}`}
     >
       <div className="flex min-w-0 items-center gap-2 font-bold">
         <span>

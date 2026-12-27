@@ -438,7 +438,7 @@ export default function CoachCalendarPage() {
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* 左側：月曆矩陣 */}
           <section data-guide="month" className="field-sheet overflow-hidden xl:col-span-8">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line card-band px-4 py-2.5">
               <div className="flex w-full items-center justify-between gap-1 sm:w-auto sm:gap-2">
                 <button
                   type="button"
@@ -525,7 +525,7 @@ export default function CoachCalendarPage() {
                                 isSelected
                                   ? 'bg-track-tint/60 ring-2 ring-inset ring-track'
                                   : d.inCurrentMonth
-                                    ? 'bg-surface hover:bg-paper'
+                                    ? 'bg-surface/50 hover:bg-surface'
                                     : 'bg-paper/60 text-muted hover:bg-subtle'
                               }`}
                             >

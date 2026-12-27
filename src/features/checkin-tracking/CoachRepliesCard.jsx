@@ -38,7 +38,7 @@ export default function CoachRepliesCard({ athleteId, today, preview = false }) 
   }
   return (
     <section data-guide="replies" className="field-sheet space-y-3 p-4">
-      <h2 className="text-base font-black text-ink">{unread.some((r) => r.body) ? '教練回你了' : '教練看過了'}</h2>
+      <h2 className="band-top card-second text-base font-black text-ink">{unread.some((r) => r.body) ? '教練回你了' : '教練看過了'}</h2>
       <ul className="space-y-3">{unread.map(line)}</ul>
       {!preview && <button type="button" disabled={busy} onClick={done} className="h-11 w-full rounded-xs border border-line bg-surface text-sm font-bold text-ink hover:border-ink disabled:opacity-40">知道了</button>}
     </section>

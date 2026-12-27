@@ -14,8 +14,8 @@ export default function WinsCard({ facts, wins, onAdd, onRemove }) {
     setValue('');
   };
   return (
-    <section data-guide="wins" className="field-sheet px-4 py-3">
-      <h2 className="flex min-h-11 items-center text-base font-bold text-ink">做到過的</h2>
+    <section data-guide="wins" className="field-sheet px-4 pb-3 pt-4">
+      <h2 className="band-top mb-1 text-base font-black text-ink">做到過的</h2>
       <ul className="divide-y divide-line text-base text-ink">
         {facts.map((f) => <li key={f.id} className="flex min-h-11 items-center justify-between gap-3"><strong className="tabular-nums">{f.text}</strong><span className="shrink-0 text-sm tabular-nums text-muted">{winDate(f.date)}</span></li>)}
         {shown.map((w) => <li key={w.id} className="flex min-h-11 items-center gap-3"><span className="min-w-0 flex-1 break-words">{w.text}</span><span className="shrink-0 text-sm tabular-nums text-muted">{winDate(w.date)}</span><button type="button" aria-label={`刪除${w.text}`} onClick={() => onRemove(w.id)} className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-muted"><X className="h-4 w-4" /></button></li>)}
