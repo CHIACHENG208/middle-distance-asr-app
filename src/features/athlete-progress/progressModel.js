@@ -1,10 +1,18 @@
 /** 選手看得到的進步：只跟自己以前比，只用查得到的紀錄，沒有就回傳 null。純函式 */
 import { isReportedLog } from '../checkin/reportedLog';
-import { isHigherBetterEvent, normalizeEventKey, parseAthleticMark } from '../../engine/seasonEngine';
+import { isHigherBetterEvent, parseAthleticMark } from '../../engine/seasonEngine';
 import { completionPctOf } from '../checkin/sessionResult';
-import { bestMarks, resultRows } from '../athlete-records/recordsModel';
+import { resultRows } from '../athlete-records/recordsModel';
 
 const EPS = 0.0001;
+
+/** 差距寫成看得懂的單位：秒、公分、公尺、分 */
+export function diffAmount(event, d) {
+  if (/全能/.test(event)) return `${Math.round(d)} 分`;
+  if (isHigherBetterEvent(event)) return d >= 1 ? `${d.toFixed(2)} m` : `${Math.round(d * 100)} cm`;
+  const sec = Math.round(d * 100) / 100;
+  return sec >= 60 ? `${Math.floor(sec / 60)} 分 ${(sec % 60).toFixed(2)} 秒` : `${sec.toFixed(2)} 秒`;
+}
 
 /** 兩個成績差多少，a 比 b 好才有字 */
 export function gainText(event, a, b) {
@@ -12,9 +20,7 @@ export function gainText(event, a, b) {
   const up = isHigherBetterEvent(event);
   const d = up ? a - b : b - a;
   if (d <= EPS) return '';
-  if (/全能/.test(event)) return `多了 ${Math.round(d)} 分`;
-  if (up) return d >= 1 ? `多了 ${d.toFixed(2)} m` : `多了 ${Math.round(d * 100)} cm`;
-  return `快了 ${d.toFixed(2)} 秒`;
+  return `${up ? '多了' : '快了'} ${diffAmount(event, d)}`;
 }
 
 /** 一個項目的正式成績，舊到新；超風不算 */
@@ -33,17 +39,6 @@ export function eventProgress(results = [], event) {
   const up = isHigherBetterEvent(event);
   const best = series.reduce((m, r) => ((up ? r.val > m.val : r.val < m.val) ? r : m), series[0]);
   return { event, series, best, gain: gainText(event, best.val, series[0].val) };
-}
-
-/** 「今天」頁放一個就好：主項有進步先說主項，沒有就說最近進步的那一項，都沒有就只放最佳成績 */
-export function headlineProgress(athlete, results = []) {
-  const bests = bestMarks(athlete, results).filter((b) => !/接力/.test(b.event));
-  if (!bests.length) return null;
-  const list = bests.map((b) => ({ ...b, gain: eventProgress(results, b.event)?.gain || '', on: eventProgress(results, b.event)?.best.date || '' }));
-  const main = list.find((b) => b.event === normalizeEventKey(athlete?.mainEvent));
-  if (main?.gain) return main;
-  const improved = list.filter((b) => b.gain).sort((a, b) => b.on.localeCompare(a.on))[0];
-  return improved || main || list[0];
 }
 
 /** 折線的點；往上永遠是變好 */

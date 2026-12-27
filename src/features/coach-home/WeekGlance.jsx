@@ -63,7 +63,7 @@ function Row({ row, days, roomy, tight, onOpen }) {
       </div>
       {row.cells.map((c, i) => {
         const text = c.sessions.map((s) => `${s.when ? `${s.when} ` : ''}${s.names.join('＋')}`).join('；');
-        const tone = c.stop ? 'bg-sand-tint text-sand' : !c.sessions.length ? 'text-muted' : c.hard ? 'tint-strong font-bold text-ink' : 'tint text-ink';
+        const tone = c.stop ? 'bg-sand-tint text-sand' : !c.sessions.length ? 'text-muted' : c.hard ? 'cell-hard font-bold text-ink' : 'cell text-ink';
         return (
           <button key={c.iso} type="button" onClick={onOpen} title={text || undefined} aria-label={`${row.label} ${days[i].short} ${md(c.iso)}：${c.stop ? '停練' : text || '休息'}${c.hard && !c.stop ? '，高強度' : ''}`}
             className={`week-cell flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[7px] px-1.5 py-1 text-center text-[0.8125rem] leading-snug hover:outline hover:outline-1 hover:outline-line-strong ${tone} ${days[i].isToday ? 'is-today' : ''}`}>

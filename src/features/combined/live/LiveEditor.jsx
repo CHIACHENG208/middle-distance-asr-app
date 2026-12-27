@@ -35,9 +35,9 @@ export default function LiveEditor({ session, athleteName, sessions, conflicts =
   return (
     <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="field-sheet overflow-hidden" data-guide="ce-body">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <div><h2 className="text-base font-bold text-ink">{athleteName}　{session.meet_name}</h2><p className="text-xs text-muted">{score.division.name}｜{session.start_date} 開始｜填好 {score.completed}/{score.totalEvents} 項</p></div>
-          {detailed.length > 0 && <label className="flex items-center gap-2 text-xs font-bold text-muted">對比<select value={ref ? refId : ''} onChange={(e) => setRefId(e.target.value)} className="h-11 max-w-[13rem] rounded-xs border border-line bg-surface px-2 text-sm font-bold text-ink"><option value="best">最佳那場</option>{detailed.map((s, i) => <option key={s.id} value={s.id}>{i === 0 ? '上一場 ' : ''}{s.start_date} {s.meet_name}</option>)}</select></label>}
+        <header className="card-band flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
+          <div><h2 className="text-base font-black text-ink">{athleteName}　{session.meet_name}</h2><p className="text-sm text-muted">{score.division.name}｜{session.start_date} 開始｜填好 {score.completed}/{score.totalEvents} 項</p></div>
+          {detailed.length > 0 && <label className="flex items-center gap-2 text-sm font-bold text-muted">對比<select value={ref ? refId : ''} onChange={(e) => setRefId(e.target.value)} className="h-11 max-w-[13rem] rounded-xs border border-line bg-surface px-2 text-sm font-bold text-ink"><option value="best">最佳那場</option>{detailed.map((s, i) => <option key={s.id} value={s.id}>{i === 0 ? '上一場 ' : ''}{s.start_date} {s.meet_name}</option>)}</select></label>}
         </header>
 
         {conflicts.map((c) => {
@@ -61,14 +61,14 @@ export default function LiveEditor({ session, athleteName, sessions, conflicts =
         <footer className="space-y-3 border-t border-line p-4">
           {score.complete && !conflicts.length && loggable.length > 0 && (
             <fieldset className="space-y-2">
-              <legend className="text-xs font-bold text-muted">單項也要記進成績庫的，勾起來（手動計時的不列）</legend>
+              <legend className="text-sm font-bold text-muted">單項也要記進成績庫的，勾起來（手動計時的不列）</legend>
               <div className="flex flex-wrap gap-2">{loggable.map((i) => <label key={i.event.id} className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink"><input type="checkbox" checked={Boolean(singles[i.event.id])} onChange={(e) => setSingles((p) => ({ ...p, [i.event.id]: e.target.checked }))} className="h-4 w-4 accent-track" />{i.event.short} {formatMark(i.event, i.value)}</label>)}</div>
             </fieldset>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" disabled={saving || conflicts.length > 0 || !(score.complete || score.abandoned)} onClick={finish} className="h-11 rounded-xs bg-track px-5 text-sm font-bold text-white hover:bg-track-dark disabled:opacity-40">{saving ? '儲存中…' : score.abandoned ? '記成棄賽' : '比完，存成績'}</button>
             <button type="button" onClick={() => onCopy(session, score)} className="h-11 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink">複製戰報</button>
-            {!score.complete && !score.abandoned && <span className="text-xs text-muted">還有 {score.totalEvents - score.completed} 項沒填，填的都存著</span>}
+            {!score.complete && !score.abandoned && <span className="text-sm text-muted">還有 {score.totalEvents - score.completed} 項沒填，填的都存著</span>}
             <button type="button" onClick={() => onDelete(session)} className="ml-auto h-11 px-2 text-sm font-bold text-muted hover:text-alert">刪掉這場</button>
           </div>
         </footer>

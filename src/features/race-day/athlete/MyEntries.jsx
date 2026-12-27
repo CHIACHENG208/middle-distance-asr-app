@@ -32,7 +32,7 @@ export default function MyEntries({ entries, meet, plans, athlete, defaultDate, 
   const planOf = (id) => plans.find((p) => p.entry_id === id) || null;
   return (
     <section data-guide="entries" className="field-sheet overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2.5"><h2 className="text-base font-bold text-ink">我的項目</h2><button type="button" onClick={() => setAdding((v) => !v)} className="min-h-11 px-2 text-sm font-bold text-track">＋自己加一項</button></div>
+      <div className="card-band card-second flex items-center justify-between px-4 py-0.5"><h2 className="text-base font-black text-ink">我的項目</h2><button type="button" onClick={() => setAdding((v) => !v)} className="-mr-2 min-h-11 px-2 text-sm font-bold text-ink">＋自己加一項</button></div>
       {adding && <AddForm date={defaultDate} mainEvent={athlete?.mainEvent} onAdd={onAdd} onClose={() => setAdding(false)} />}
       {conflicts.map((c) => <p key={`${c.firstId}-${c.secondId}`} className="border-t border-line bg-sand-tint px-4 py-2.5 text-sm text-ink">{c.clash ? `${clashText(c.clash)}先跟教練說。` : `${c.firstLabel}和${c.secondLabel}只差 ${c.gapMins} 分鐘。先跟檢錄處和教練說。`}</p>)}
       {!entries.length && !adding && <p className="border-t border-line p-4 text-sm text-muted">還沒有項目。教練排好會出現在這裡，也可以自己先加。</p>}

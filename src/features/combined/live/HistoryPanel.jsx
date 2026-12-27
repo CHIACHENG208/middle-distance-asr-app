@@ -18,9 +18,9 @@ function TeamHistory({ athletes, sessions, onOpen }) {
     <section className="field-sheet divide-y divide-line overflow-hidden">
       {rows.map((r) => (
         <button key={`${r.a.id}-${r.divisionId}`} type="button" onClick={() => onOpen(r.a.id)} className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 px-4 py-3 text-left hover:bg-paper">
-          <span><strong className="block text-sm text-ink">{r.a.name}</strong><span className="text-xs text-muted">{COMBINED_DIVISIONS[r.divisionId].name}｜{r.n} 場</span></span>
-          <span className="text-right text-xs text-muted">最近 {r.last.start_date}<strong className="block text-base tabular-nums text-ink">{r.lastTotal}</strong></span>
-          <span className="text-right text-xs text-muted">最佳<strong className="block font-scoreboard text-2xl font-extrabold tabular-nums text-ink">{r.best}</strong></span>
+          <span><strong className="block text-sm text-ink">{r.a.name}</strong><span className="text-sm text-muted">{COMBINED_DIVISIONS[r.divisionId].name}｜{r.n} 場</span></span>
+          <span className="text-right text-sm text-muted">最近 {r.last.start_date}<strong className="block text-base tabular-nums text-ink">{r.lastTotal}</strong></span>
+          <span className="text-right text-sm text-muted">最佳<strong className="block font-scoreboard text-2xl font-extrabold tabular-nums text-ink">{r.best}</strong></span>
         </button>
       ))}
     </section>
@@ -44,26 +44,26 @@ function AthleteHistory({ athlete, sessions, results, onEdit, onDelete }) {
         const isBest = ranked && bestSession(peers)?.id === s.id;
         return (
           <section key={s.id} className="field-sheet overflow-hidden">
-            <header className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-              <div className="mr-auto min-w-0"><h3 className="text-sm font-bold text-ink">{s.meet_name}{isBest && <span className="ml-2 rounded-xs bg-turf-tint px-2 py-0.5 text-xs text-turf">個人最佳</span>}</h3><p className="text-xs text-muted">{s.start_date}｜{score.division.name}</p></div>
-              {ranked && prev && <span className="text-xs text-muted">比前一場 <strong className={`text-sm ${tone(score.total - prev.total)}`}>{signed(score.total - prev.total)}</strong></span>}
+            <header className="card-band flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
+              <div className="mr-auto min-w-0"><h3 className="text-base font-black text-ink">{s.meet_name}{isBest && <span className="ml-2 rounded-xs bg-turf-tint px-2 py-0.5 text-sm text-turf">個人最佳</span>}</h3><p className="text-sm text-muted">{s.start_date}｜{score.division.name}</p></div>
+              {ranked && prev && <span className="text-sm text-muted">比前一場 <strong className={`text-sm ${tone(score.total - prev.total)}`}>{signed(score.total - prev.total)}</strong></span>}
               <strong className="font-scoreboard text-3xl font-extrabold tabular-nums text-ink">{score.abandoned ? '棄賽' : score.total}</strong>
               <span className="flex gap-2">{(score.detailed || score.abandoned) && <button type="button" onClick={() => onEdit(s)} className={btn}>改成績</button>}<button type="button" onClick={() => onDelete(s)} className={btn}>刪除</button></span>
             </header>
             {score.detailed && (
               <div className="grid grid-cols-3 gap-px border-t border-line bg-line sm:grid-cols-5">
                 {score.items.map((it, i) => (
-                  <div key={it.event.id} className="bg-surface px-3 py-2 text-xs text-muted">{it.event.short}<strong className="block text-sm tabular-nums text-ink">{cell(it)}</strong><span className="tabular-nums">{it.points === null ? '—' : `${it.points} 分`}{prev?.complete && it.points !== null && <b className={`ml-1 ${tone(it.points - prev.items[i].points)}`}>{signed(it.points - prev.items[i].points)}</b>}</span></div>
+                  <div key={it.event.id} className="bg-surface px-3 py-2 text-sm text-muted">{it.event.short}<strong className="block text-sm tabular-nums text-ink">{cell(it)}</strong><span className="tabular-nums">{it.points === null ? '—' : `${it.points} 分`}{prev?.complete && it.points !== null && <b className={`ml-1 ${tone(it.points - prev.items[i].points)}`}>{signed(it.points - prev.items[i].points)}</b>}</span></div>
                 ))}
               </div>
             )}
-            {!score.detailed && <p className="border-t border-line px-4 py-2 text-xs text-muted">只有總分，不能比單項</p>}
+            {!score.detailed && <p className="border-t border-line px-4 py-2 text-sm text-muted">只有總分，不能比單項</p>}
           </section>
         );
       })}
       {others.length > 0 && (
         <section className="field-sheet p-4">
-          <h3 className="text-sm font-bold text-ink">成績庫裡只有總分的</h3>
+          <h3 className="band-top text-base font-black text-ink">成績庫裡只有總分的</h3>
           <ul className="mt-2 divide-y divide-line text-sm">{others.map((r) => <li key={r.id} className="flex justify-between gap-3 py-2"><span className="text-muted">{String(r.meet_date || r.meetDate || '').slice(0, 10)}　{r.meet_name || r.meetName}</span><strong className="tabular-nums text-ink">{Math.round(Number(r.mark_value ?? r.markValue) || 0) || r.mark_raw || r.markRaw} 分</strong></li>)}</ul>
         </section>
       )}

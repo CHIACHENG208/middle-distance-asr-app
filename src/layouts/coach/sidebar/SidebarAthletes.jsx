@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import GroupedAthleteSidebar from '../../../components/GroupedAthleteSidebar';
 import { useApp } from '../../../contexts/AppContext';
+import { useLeaveLogs } from '../../../services/leaveService';
+import { buildLights } from '../../../features/status-light/statusLight';
+import { usePainToday } from '../../../pages/coach/today/usePainToday';
+import { todayTaipei } from '../../../utils/taipeiDate';
 import { useAthletePanel } from '../../../features/athlete-panel/AthletePanelHost';
 import { TEAM_FIRST, personPath } from '../../../features/team-first/useFocusAthlete';
 
@@ -14,6 +18,15 @@ const KEY = 'mdjh_sidebar_roster_v1';
 const saved = () => {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 };
+
+/** 名單打開才讀今天的痛點和請假 */
+function LitAthletes({ snapshots, ...props }) {
+  const today = todayTaipei();
+  const { byAthlete } = usePainToday(today);
+  const { leaves } = useLeaveLogs();
+  const lights = useMemo(() => buildLights(snapshots, { painByAthlete: byAthlete, leaves, today }), [snapshots, byAthlete, leaves, today]);
+  return <GroupedAthleteSidebar teamSnapshots={snapshots} lights={lights} {...props} />;
+}
 
 /** 左邊的選手名單：看單一選手時打開，其他頁收起。教練自己開關過就記得 */
 export default function SidebarAthletes({ collapsedView, onNavigate }) {
@@ -46,9 +59,9 @@ export default function SidebarAthletes({ collapsedView, onNavigate }) {
         <Arrow className="h-4 w-4 text-muted" />選手名單<span className="font-normal text-muted">{teamSnapshots.length}</span>
       </button>
       {open && (
-        <GroupedAthleteSidebar
+        <LitAthletes
           groups={trainingGroups}
-          teamSnapshots={teamSnapshots}
+          snapshots={teamSnapshots}
           selectedAthleteId={stay ? currentAthlete?.id : panel?.activeId || params.get('who')}
           onSelectAthlete={pick}
           onAddAthlete={() => { onNavigate?.(); setAthleteModalState({ open: true, athlete: null }); }}

@@ -14,10 +14,9 @@ export default function AthleteQuickCheckinPage() {
 
   return (
     <div className="field-sheet overflow-hidden">
+      <h1 className="card-band px-4 py-3 text-xl font-black text-ink sm:px-6">{t('athlete.checkin.title')}</h1>
       <div className="space-y-6 p-4 sm:p-6">
         {isConsentLocked && <ConsentLockNotice />}
-
-        <h1 className="text-xl font-black text-ink">{t('athlete.checkin.title')}</h1>
 
         {/* key 讓切換選手時表單整個重置，避免 A 的數字寫進 B */}
         <CheckinForm

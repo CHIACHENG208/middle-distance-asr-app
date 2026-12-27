@@ -1,4 +1,4 @@
-// 全能逐項成績（combined_event_sessions，見 migration_v6_19）。
+// 全能逐項成績（combined_event_sessions，見 migration_v6_20）。
 // 每改一格先存這台裝置，再傳雲端；沒網路或資料表還沒建時留在裝置上，之後自動補傳。
 // 用 updated_at 判斷別台裝置有沒有改過：不同項目各自保留，同一項不同成績才問教練。
 import { mergeSessions } from '../engine/combinedSession';

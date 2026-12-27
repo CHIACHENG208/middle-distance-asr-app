@@ -28,10 +28,10 @@ function Row({ e, year }) {
       <RankBadge rank={e.rank} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 break-words text-base font-bold leading-snug text-ink">{names}{!e.isRelay && e.grade && <span className="ml-1.5 text-xs font-normal text-muted">{e.grade}</span>}</span>
+          <span className="min-w-0 break-words text-base font-bold leading-snug text-ink">{names}{!e.isRelay && e.grade && <span className="ml-1.5 text-sm font-normal text-muted">{e.grade}</span>}</span>
           <strong className="shrink-0 font-scoreboard text-xl font-extrabold leading-7 tabular-nums text-ink">{record.formattedMark}</strong>
         </div>
-        <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
+        <div className="flex items-baseline justify-between gap-3 text-sm text-muted">
           <span className="min-w-0">{[when, record.meetName].filter(Boolean).join('　')}{record.wind !== null && record.wind !== undefined && <span className="ml-1.5 inline-block align-middle"><WindGaugeBadge wind={record.wind} /></span>}</span>
           {gap?.hasStandard && <span className={`shrink-0 tabular-nums ${gap.qualified ? 'font-bold text-turf' : ''}`}>{gap.shortBadge}</span>}
         </div>
@@ -46,15 +46,15 @@ function Row({ e, year }) {
 function EventCard({ sec, year, onEditTeam, onLog, cardRef }) {
   const { teamRecord } = sec;
   return (
-    <section ref={cardRef} data-guide="event" aria-label={`${sec.event}排名`} className="field-sheet scroll-mt-3 overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-x-2 bg-ink py-1.5 pl-4 pr-2 text-white">
-        <h2 className="text-lg font-black leading-tight">{sec.event}<span className="ml-2 text-xs font-normal text-white/70">{sec.entries.length ? `${sec.entries.length} ${sec.isRelay ? '組' : '人'}` : ''}</span></h2>
+    <section ref={cardRef} data-guide="event" aria-label={`${sec.event}排名`} className="field-sheet scroll-mt-3 overflow-hidden break-inside-avoid">
+      <div className="card-band flex min-h-[3rem] flex-wrap items-center justify-between gap-x-2 py-0.5 pl-4 pr-2">
+        <h2 className="text-lg font-black leading-tight text-ink">{sec.event}<span className="ml-2 text-base font-normal text-muted">{sec.entries.length ? `${sec.entries.length} ${sec.isRelay ? '組' : '人'}` : ''}</span></h2>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          {sec.standard?.mark && <span className="text-xs tabular-nums text-white/80">標準 <strong className="text-sm text-white">{sec.standard.mark}</strong></span>}
-          <button type="button" data-guide="event-more" aria-label={`登錄 ${sec.event} 的成績`} onClick={() => onLog(sec.event)} className="inline-flex h-10 items-center gap-1 rounded-xs border border-white/40 px-2.5 text-xs font-bold text-white hover:bg-white/10"><Plus className="h-3.5 w-3.5" />成績</button>
+          {sec.standard?.mark && <span className="text-sm tabular-nums text-muted">標準 <strong className="text-base text-ink">{sec.standard.mark}</strong></span>}
+          <button type="button" data-guide="event-more" aria-label={`登錄 ${sec.event} 的成績`} onClick={() => onLog(sec.event)} className="tint-btn inline-flex h-11 items-center gap-1 rounded-xs px-3 text-sm font-bold text-ink"><Plus className="h-3.5 w-3.5" />成績</button>
         </div>
       </div>
-      <button type="button" data-guide="team" aria-label={`${sec.event}，改隊史紀錄`} onClick={() => onEditTeam(sec)} className="flex min-h-11 w-full items-center gap-2 border-b border-line bg-paper px-4 py-1.5 text-left text-sm text-muted">
+      <button type="button" data-guide="team" aria-label={`${sec.event}，改隊史紀錄`} onClick={() => onEditTeam(sec)} className="flex min-h-11 w-full items-center gap-2 border-y border-line px-4 py-1.5 text-left text-sm text-muted hover:bg-subtle">
         <span className="shrink-0">隊史</span>
         {teamRecord ? <span className="min-w-0 flex-1 text-ink"><strong className="mr-2 font-scoreboard text-base tabular-nums">{teamRecord.mark || '—'}</strong>{[teamRecord.holderName, teamRecord.year].filter(Boolean).join(' ')}</span> : <span className="flex-1">還沒填</span>}
         <Pencil className="h-3.5 w-3.5 shrink-0 opacity-60" />
@@ -64,6 +64,9 @@ function EventCard({ sec, year, onEditTeam, onLog, cardRef }) {
   );
 }
 
+/** 一欄至少排兩張，項目少的時候才不會右邊空一塊 */
+const colsOf = (list) => ({ columns: `${Math.max(1, Math.ceil(list.length / 2))} 21rem` });
+
 /** 每個項目一張排名表：全部的人依成績排，看得到名次和離標準多少。沒成績的項目收在最下面 */
 export default function RecordBoard({ board, year, onEditTeam, onLog }) {
   const cards = useRef({});
@@ -71,17 +74,17 @@ export default function RecordBoard({ board, year, onEditTeam, onLog }) {
   const empty = board.sections.filter((s) => !s.entries.length);
   const card = (sec) => <EventCard key={sec.teamRecordKey} sec={sec} year={year} onEditTeam={onEditTeam} onLog={onLog} cardRef={(el) => { cards.current[sec.teamRecordKey] = el; }} />;
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       {used.length > 1 && (
         <nav aria-label="跳到項目" data-guide="jump" className="flex flex-wrap gap-1.5">
-          {used.map((s) => <button key={s.teamRecordKey} type="button" onClick={() => cards.current[s.teamRecordKey]?.scrollIntoView({ block: 'start', behavior: 'smooth' })} className="h-10 rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink hover:border-ink">{s.event}</button>)}
+          {used.map((s) => <button key={s.teamRecordKey} type="button" onClick={() => cards.current[s.teamRecordKey]?.scrollIntoView({ block: 'start', behavior: 'smooth' })} className="h-11 rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink hover:border-ink">{s.event}</button>)}
         </nav>
       )}
-      {used.length > 0 && <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">{used.map(card)}</div>}
+      {used.length > 0 && <div className="event-cols" style={colsOf(used)}>{used.map(card)}</div>}
       {empty.length > 0 && (
         <details open={used.length === 0}>
           <summary className="field-sheet flex min-h-12 cursor-pointer items-center px-4 text-sm font-bold text-ink">還沒有成績的項目<span className="ml-2 font-normal text-muted">{empty.length} 項</span></summary>
-          <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">{empty.map(card)}</div>
+          <div className="event-cols mt-3.5" style={colsOf(empty)}>{empty.map(card)}</div>
         </details>
       )}
     </div>

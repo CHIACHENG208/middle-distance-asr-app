@@ -9,13 +9,13 @@ function Need({ title, result }) {
   const { event, value, reached, assumed, need, hand } = result;
   const lap = value ? per200(event, value) : null;
   return (
-    <section className="field-sheet space-y-1 p-4">
-      <h3 className="text-xs font-bold text-muted">{title}</h3>
+    <section className="field-sheet p-4">
+      <h3 className="band-top mb-2 text-base font-black text-ink">{title}</h3>
       {reached ? <p className="text-sm font-bold text-turf">{assumed.length ? `${assumed.map((i) => i.event.short).join('、')}照對比那場，就到了` : '已經到了'}</p> : (
         <>
           <p className="text-sm text-ink">{assumed.length > 0 && `${assumed.map((i) => (i.status === 'nm' ? `${i.event.short} 0 分` : `${i.event.short} ${i.raw}`)).join('、')} 的話，`}{event.name}{event.type === 'track' ? '要跑進' : '要到'}</p>
           {value ? (
-            <p className="flex flex-wrap items-baseline gap-x-3"><strong className="font-scoreboard text-2xl font-extrabold tabular-nums text-ink">{formatMark(event, value, hand)}{event.type === 'track' ? '' : ' 公尺'}</strong><span className="text-xs text-muted">{lap ? `每 200m ${lap.toFixed(1)} 秒，` : ''}{need} 分</span></p>
+            <p className="flex flex-wrap items-baseline gap-x-3"><strong className="font-scoreboard text-2xl font-extrabold tabular-nums text-ink">{formatMark(event, value, hand)}{event.type === 'track' ? '' : ' 公尺'}</strong><span className="text-sm text-muted">{lap ? `每 200m ${lap.toFixed(1)} 秒，` : ''}{need} 分</span></p>
           ) : <p className="text-sm font-bold text-alert">光靠這一項補不回來</p>}
         </>
       )}
@@ -37,7 +37,7 @@ export default function LiveSide({ score, session, comparison, versusLabel, best
         {bestTotal > 0 && <Line label="個人最佳">{bestTotal} 分</Line>}
         <div className="flex items-center justify-between gap-3 border-t border-white/20 pt-2 text-sm">
           <label htmlFor="combined-live-target">這次目標</label>
-          <span className="inline-flex items-center gap-1"><NumberInput id="combined-live-target" min="0" max="10000" value={session.target ?? ''} onChange={(e) => onTarget(Math.max(0, Math.min(10000, Math.round(Number(e.target.value) || 0))) || null)} className="h-10 w-24 rounded-xs border border-line bg-surface px-2 text-right text-base font-bold tabular-nums text-ink" /> 分</span>
+          <span className="inline-flex items-center gap-1"><NumberInput id="combined-live-target" min="0" max="10000" value={session.target ?? ''} onChange={(e) => onTarget(Math.max(0, Math.min(10000, Math.round(Number(e.target.value) || 0))) || null)} className="h-11 w-24 rounded-xs border border-line bg-surface px-2 text-right text-base font-bold tabular-nums text-ink" /> 分</span>
         </div>
       </section>
       <Need title={`要到 ${target} 分`} result={needForLast(score, comparison, target)} />

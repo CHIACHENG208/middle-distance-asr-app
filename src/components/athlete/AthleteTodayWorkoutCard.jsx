@@ -29,7 +29,7 @@ export default function AthleteTodayWorkoutCard({
     .find((blk) => blk.category === 'main')?.id;
   return (
     <section data-guide="today" className="field-sheet p-4 space-y-3">
-      <div className="space-y-2">
+      <div className="band-top space-y-2 py-3">
         <h1 className="text-2xl font-black leading-tight text-ink">{t('athlete.card.title', { day: todayMeta.label })}</h1>
         <WeekBar week={week} />
       </div>
@@ -51,7 +51,7 @@ export default function AthleteTodayWorkoutCard({
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="!mt-0 space-y-3">
           {todayPlan.sessions.map((slot) => {
             const done = isSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart);
             const last = lastSameText(lastSame(currentAthlete.trainingLog, sessionPlanOf(slot, workoutMap, currentAthlete), todayIso));

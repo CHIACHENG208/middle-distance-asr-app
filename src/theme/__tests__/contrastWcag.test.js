@@ -45,6 +45,27 @@ describe('v6.0 三套語意主題 WCAG AA / AAA 對比度數學護欄', () => {
     });
   }
 
+  it('18 套都有側邊欄、標題列、課表格子、搭配色，上面的字都讀得清楚', () => {
+    expect(Object.keys(THEME_PALETTES)).toHaveLength(18);
+    for (const [name, { bg, fg, heroAccent }] of Object.entries(THEME_PALETTES)) {
+      for (const key of ['band', 'side', 'cell', 'cellHard', 'second']) expect(contrastRatio(fg.ink, bg[key]), `${name}: ink on ${key}`).toBeGreaterThanOrEqual(7);
+      for (const key of ['band', 'side', 'cell', 'second']) expect(contrastRatio(fg.muted, bg[key]), `${name}: muted on ${key}`).toBeGreaterThanOrEqual(4.5);
+      for (const key of ['track', 'turf', 'sand']) for (const on of ['band', 'side']) expect(contrastRatio(fg[key], bg[on]), `${name}: ${key} on ${on}`).toBeGreaterThanOrEqual(4.5);
+      for (const key of ['second', 'surface']) expect(contrastRatio(fg.second, bg[key]), `${name}: second on ${key}`).toBeGreaterThanOrEqual(4.5);
+      if (fg.alert) for (const key of ['surface', 'alertTint']) expect(contrastRatio(fg.alert, bg[key]), `${name}: alert on ${key}`).toBeGreaterThanOrEqual(4.5);
+      if (heroAccent) {
+        expect(contrastRatio(heroAccent.accent, bg.ink), `${name}: 大塊重點`).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(heroAccent.onAccent, heroAccent.accent), `${name}: 大塊按鈕字`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('淺色配色的底和卡片都不是純白（墨白也是淺灰）', () => {
+    for (const { id } of THEME_OPTIONS.filter((o) => !o.isDark)) {
+      for (const key of ['paper', 'surface', 'band', 'side']) expect(THEME_PALETTES[id].bg[key], `${id}: ${key}`).not.toBe('#FFFFFF');
+    }
+  });
+
   it('新 8 套：深色大塊與「要留意」的字都讀得清楚', () => {
     const fresh = Object.entries(THEME_PALETTES).filter(([, pal]) => pal.hero);
     expect(fresh).toHaveLength(8);
@@ -65,7 +86,7 @@ describe('v6.0 三套語意主題 WCAG AA / AAA 對比度數學護欄', () => {
   it('src/index.css 內宣告之 RGB 變數與 themePalettes.js 完全一致', () => {
     const css = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf-8');
     for (const [, pal] of Object.entries(THEME_PALETTES)) {
-      for (const hex of [pal.bg.paper, pal.bg.surface, pal.fg.ink, pal.fg.track, pal.fg.turf, pal.fg.sand, ...(pal.hero ? [pal.fg.alert, ...Object.values(pal.hero)] : [])]) {
+      for (const hex of [pal.bg.paper, pal.bg.surface, pal.bg.band, pal.bg.side, pal.bg.cell, pal.bg.cellHard, pal.bg.second, pal.fg.second, pal.fg.muted, pal.fg.ink, pal.fg.track, pal.fg.turf, pal.fg.sand, ...(pal.hero ? [pal.fg.alert, ...Object.values(pal.hero)] : [])]) {
         const tuple = hexToRgbTuple(hex).join(' ');
         expect(css).toContain(tuple);
       }

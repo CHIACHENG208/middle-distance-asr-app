@@ -178,6 +178,7 @@ export default function TrainingStandardsGuide() {
             <ul className="space-y-0.5">{RESISTANCE_SOURCES.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{s.label}</a></li>)}
               <li><a href="https://doi.org/10.1519/JSC.0b013e31819df407" target="_blank" rel="noreferrer" className="underline underline-offset-2">NSCA 2009（Faigenbaum 等）：青少年阻力訓練立場聲明</a></li>
             </ul>
+            <p><strong>成績的近期趨勢</strong>：同一個人每場本來就會上下，100–1500m 約 1.0%、3000–10000m 1.4%、跳高和三級跳 1.7%、跳遠和撐竿跳 2.4%、鉛球鐵餅標槍 2.8%，在這個範圍內寫「差不多」。這是成人菁英的數字，國高中生先照用，是起始值。<a href="https://sportsci.org/jour/05/wghtrack.htm" target="_blank" rel="noreferrer" className="underline underline-offset-2">Hopkins 2005</a></p>
             <p className="text-muted">ACSM 2026 只研究 18 歲以上成人。本頁依運動科學文獻與 CSCS 原則整理，僅供訓練教學參考，不是醫療診斷或處方。</p>
             <p className="text-muted">規範版本 {CSCS_RULES_VERSION}</p>
           </div>

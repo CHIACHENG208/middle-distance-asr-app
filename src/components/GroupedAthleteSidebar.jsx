@@ -1,17 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Search } from 'lucide-react';
 import { GROUP_BADGE_LIGHT } from '../data/defaultGroups';
+import { LIGHTS, LIGHT_ORDER, countLights } from '../features/status-light/statusLight';
 
-const READINESS_DOT = {
-  green: 'bg-[#5EEAD4]',
-  normal: 'bg-muted/60',
-  amber: 'bg-split',
-  red: 'bg-track',
-};
+const NO_LIGHTS = new Map();
 
 function GroupedAthleteSidebar({
   groups,
   teamSnapshots,
+  lights = NO_LIGHTS,
   selectedAthleteId,
   onSelectAthlete,
   onAddAthlete,
@@ -53,10 +50,11 @@ function GroupedAthleteSidebar({
       const members = filteredSnapshots.filter(
         ({ athlete }) => (athlete.groupId || 'distance') === g.id
       );
-      const alertCount = members.filter(({ phys }) => phys.readinessEval.isAlert).length;
-      return { ...g, members, alertCount };
+      const found = members.map(({ athlete }) => lights.get(athlete.id)?.light);
+      return { ...g, members, stop: found.filter((x) => x === 'stop').length, care: found.filter((x) => x === 'care').length };
     });
-  }, [groups, filteredSnapshots, activeGroupFilter]);
+  }, [groups, filteredSnapshots, activeGroupFilter, lights]);
+  const totals = useMemo(() => countLights(lights), [lights]);
 
   const toggleGroup = (id) => setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
 
@@ -89,6 +87,10 @@ function GroupedAthleteSidebar({
         ))}
       </div>
 
+      <ul aria-label="燈號說明" className="mb-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 px-1.5 text-[0.6875rem] text-muted">
+        {LIGHT_ORDER.map((id) => <li key={id} className="flex items-center gap-1 whitespace-nowrap"><span aria-hidden="true" className={LIGHTS[id].dot} />{LIGHTS[id].label} {totals[id]}</li>)}
+      </ul>
+
       {/* 可摺疊分組選手清單 */}
       <div className="space-y-1.5">
         {groupedList.filter((g) => g.members.length).map((group) => {
@@ -109,12 +111,9 @@ function GroupedAthleteSidebar({
                     <ChevronDown className="w-3.5 h-3.5 shrink-0 text-muted" />
                   )}
                   <span className="truncate">{group.name}</span>
-                  {group.alertCount > 0 && (
-                    <span
-                      className="w-2 h-2 rounded-xs bg-split shrink-0"
-                      title={`本組有 ${group.alertCount} 位選手觸發疲勞／ACWR 警戒`}
-                    />
-                  )}
+                  {['stop', 'care'].filter((id) => group[id] > 0).map((id) => (
+                    <span key={id} className={`flex shrink-0 items-center gap-1 ${LIGHTS[id].text}`}><span aria-hidden="true" className={LIGHTS[id].dot} />{LIGHTS[id].label} {group[id]}</span>
+                  ))}
                 </span>
                 <span className={`px-1.5 py-0 rounded-xs border font-mono text-[0.625rem] num-precision ${badgeCls}`}>
                   {group.members.length}
@@ -130,8 +129,8 @@ function GroupedAthleteSidebar({
                   ) : (
                     group.members.map(({ athlete, phys }) => {
                       const active = athlete.id === selectedAthleteId;
-                      const dotCls =
-                        READINESS_DOT[phys.readinessEval.verdictStatus] || READINESS_DOT.green;
+                      const { light = 'off', why = '' } = lights.get(athlete.id) || {};
+                      const lamp = LIGHTS[light];
 
                       return (
                         <button
@@ -145,10 +144,7 @@ function GroupedAthleteSidebar({
                           }`}
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span
-                              className={`w-2 h-2 rounded-xs shrink-0 ${dotCls}`}
-                              title={`準備度 ${phys.readinessEval.scoreText}/100`}
-                            />
+                            <span role="img" aria-label={lamp.label} title={why} className={lamp.dot} />
                             <span className="font-bold truncate">{athlete.name}</span>
                             {athlete.grade && (
                               <span className="text-[0.625rem] text-muted shrink-0">
@@ -157,9 +153,10 @@ function GroupedAthleteSidebar({
                             )}
                           </div>
                           <div className="flex items-center gap-1 shrink-0 num-precision">
-                            <span className="font-mono text-[0.625rem] text-muted">
-                              {phys.readinessEval.scoreText}
-                            </span>
+                            {(light === 'stop' || light === 'care') && <span aria-hidden="true" className={`text-[0.6875rem] font-bold ${lamp.text}`}>{lamp.label}</span>}
+                            {phys.readinessEval.hasEvidence && (
+                              <span title="準備度" className="font-mono text-[0.625rem] text-muted">{phys.readinessEval.scoreText}</span>
+                            )}
                             <span className="font-mono text-[0.625rem] px-1.5 py-0.5 rounded-xs bg-surface text-ink/80 font-semibold">
                               {athlete.mainEvent}
                             </span>

@@ -90,7 +90,7 @@ export default function CombinedLive({ mode, setMode, athlete, onSelectAthlete }
     }
   };
 
-  const status = <p role="status" className="text-xs text-muted">{syncText(data)}</p>;
+  const status = <p role="status" className="text-sm text-muted">{syncText(data)}</p>;
   const form = adding && <SessionForm key={adding} past={adding === 'past'} athletes={athletes} trainingGroups={trainingGroups} competitions={appConfig?.competitions} athlete={athlete} onSubmit={start} onCancel={() => setAdding(null)} />;
 
   if (mode === 'history') {
@@ -111,7 +111,7 @@ export default function CombinedLive({ mode, setMode, athlete, onSelectAthlete }
           const on = s.id === opened?.id;
           return (
             <button key={s.id} type="button" aria-pressed={on} onClick={() => (on ? setOpenId(null) : open(s))} className={`field-sheet flex min-h-16 items-center justify-between gap-3 px-4 py-3 text-left ${on ? 'outline outline-2 outline-[rgb(var(--fg-ink))]' : ''}`}>
-              <span className="min-w-0"><strong className="block truncate text-sm text-ink">{nameOf(s.athlete_id)}</strong><span className="block truncate text-xs text-muted">{conflicts[s.id]?.length ? '有一項要確認' : `${score.division.name}　${score.completed}/${score.totalEvents} 項`}　{s.meet_name}</span></span>
+              <span className="min-w-0"><strong className="block truncate text-sm text-ink">{nameOf(s.athlete_id)}</strong><span className="block truncate text-sm text-muted">{conflicts[s.id]?.length ? '有一項要確認' : `${score.division.name}　${score.completed}/${score.totalEvents} 項`}　{s.meet_name}</span></span>
               <strong className="font-scoreboard text-2xl font-extrabold tabular-nums text-ink">{score.abandoned ? '棄賽' : score.completed ? score.total : '—'}</strong>
             </button>
           );

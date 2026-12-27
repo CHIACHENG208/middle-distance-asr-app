@@ -54,7 +54,7 @@ export default function WatchCard({ athlete }) {
   return (
     <section data-guide="watch" className="field-sheet space-y-3 p-4">
       <div>
-        <h2 className="text-base font-black text-ink">{t('athlete.records.garminTitle')}</h2>
+        <h2 className="band-top mb-3 text-base font-black text-ink">{t('athlete.records.garminTitle')}</h2>
         <p className="text-sm text-muted">{!bound ? '還沒接手錶。用 Intervals.icu 把 Garmin 的紀錄帶進來。' : athlete.wearableSyncEnabled ? '每天自動同步。' : '現在暫停同步。'}</p>
       </div>
       {!allowed && !bound && <p className="text-sm font-bold text-sand">家長同意書還沒有勾選手錶同步，先找教練。</p>}

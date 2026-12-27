@@ -4,7 +4,7 @@ import { COMBINED_DIVISIONS, DIVISION_ORDER, guessDivisionForAthlete } from '../
 import { addDaysToDateKey, todayTaipei } from '../../../utils/taipeiDate';
 
 const field = 'h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm text-ink outline-none focus:border-track';
-const Label = ({ text, children, className = '' }) => <label className={`block space-y-1 ${className}`}><span className="text-xs font-bold text-muted">{text}</span>{children}</label>;
+const Label = ({ text, children, className = '' }) => <label className={`block space-y-1 ${className}`}><span className="text-sm font-bold text-muted">{text}</span>{children}</label>;
 
 /** 開一場新的，或補登以前的。past：補登，可以只填總分 */
 export default function SessionForm({ athletes, trainingGroups, competitions, athlete, past = false, onSubmit, onCancel }) {
@@ -35,12 +35,12 @@ export default function SessionForm({ athletes, trainingGroups, competitions, at
   };
   return (
     <form onSubmit={submit} className="field-sheet space-y-4 p-4">
-      <h2 className="text-base font-bold text-ink">{past ? '補登以前的全能成績' : '開始一場全能'}</h2>
+      <h2 className="band-top text-base font-black text-ink">{past ? '補登以前的全能成績' : '開始一場全能'}</h2>
       {near.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {near.map((c) => {
             const on = form.meetName === c.name && form.date === c.date;
-            return <button key={c.id || c.name} type="button" aria-pressed={on} onClick={() => set({ meetName: c.name, date: c.date })} className={`h-10 rounded-xs border px-3 text-sm font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{c.name}</button>;
+            return <button key={c.id || c.name} type="button" aria-pressed={on} onClick={() => set({ meetName: c.name, date: c.date })} className={`h-11 rounded-xs border px-3 text-sm font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{c.name}</button>;
           })}
         </div>
       )}
