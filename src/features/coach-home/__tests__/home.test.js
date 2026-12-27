@@ -7,7 +7,7 @@ import { buildCalendarWindow } from '../calendarWindow';
 import { rangeText } from '../dateText';
 import { buildFeedback, painFollowUps } from '../feedbackModel';
 import { HOME_BLOCKS, forVisible, hiddenGroupIds, normalizeHomeSettings, toggleBlock, toggleGroup } from '../homeSettings';
-import { STRIP, buildSeasonStrip, buildSeasonStrips } from '../seasonStrip';
+import { STRIP, buildSeasonStrip, buildSeasonStrips, mergeStrips } from '../seasonStrip';
 import { upcomingRaces } from '../upcomingRaces';
 import { MAX_ROWS, buildWeekGlance } from '../weekGlance';
 
@@ -96,6 +96,14 @@ describe('整季進度', () => {
     const own = [...race, { id: 'r2', name: '短跑賽', date: '2027-01-09', groupId: 'sprint' }];
     expect(buildSeasonStrips({ today, competitions: own, groups: groups.slice(0, 2), athletes }).map((x) => x.next.name)).toEqual(['春季賽', '短跑賽']);
     expect(buildSeasonStrips({ today, competitions: own, groups, athletes, groupId: 'sprint' })).toHaveLength(1);
+  });
+  it('手機一組一行：進度一樣的合成一行，不一樣的分開', () => {
+    const block = (id, groupId, startDate, endDate) => ({ id, phase: 'GPP', label: '打基礎', startDate, endDate, groupId });
+    const strips = (customBlocks) => mergeStrips(buildSeasonStrips({ today, competitions: [...race, { id: 'r2', name: '短跑賽', date: '2027-02-18', groupId: 'sprint' }], groups, athletes, periodSettings: { phaseMode: 'custom', customBlocks } }));
+    expect(strips([block('x', 'all', '2026-12-14', '2027-01-17')]).map((s) => [s.label, s.current.weekInPhase])).toEqual([['全隊', 3]]);
+    const rows = strips([block('x', 'distance', '2026-12-14', '2027-01-17'), block('y', 'sprint', '2026-12-21', '2027-01-17'), block('z', 'grp-9', '2026-12-14', '2027-01-17')]);
+    expect(rows.find((s) => s.label === '短跑').current.weekInPhase).toBe(2);
+    expect(rows.reduce((n, s) => n + s.label.split('、').length, 0)).toBe(3);
   });
 });
 

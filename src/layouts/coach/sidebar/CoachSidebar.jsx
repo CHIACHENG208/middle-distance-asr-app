@@ -6,10 +6,11 @@ import SidebarAthletes from './SidebarAthletes';
 import SidebarFooter from './SidebarFooter';
 
 // 側欄組裝：摺疊狀態在這裡決定，四個區塊各自負責自己的畫面
-export default function CoachSidebar({ forceExpanded = false, onNavigate }) {
+// collapsed／onToggle：平板橫放時由外面決定，只影響這台，不改大家共用的設定
+export default function CoachSidebar({ forceExpanded = false, collapsed, onToggle, onNavigate }) {
   const { appConfig, updateAppConfig } = useApp();
   const { isCollapsed, layout } = readLayoutSettings(appConfig);
-  const collapsedView = !forceExpanded && isCollapsed;
+  const collapsedView = !forceExpanded && (collapsed ?? isCollapsed);
 
   const toggleCollapse = () => {
     updateAppConfig(
@@ -23,7 +24,7 @@ export default function CoachSidebar({ forceExpanded = false, onNavigate }) {
       <SidebarBrand
         collapsedView={collapsedView}
         forceExpanded={forceExpanded}
-        onToggleCollapse={toggleCollapse}
+        onToggleCollapse={onToggle || toggleCollapse}
         onNavigate={onNavigate}
       />
       <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">

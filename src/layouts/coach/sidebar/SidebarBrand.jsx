@@ -16,8 +16,9 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
             collapsedView ? 'px-2.5 flex-col' : 'px-4'
           }`}
         >
-          <div className="flex items-center gap-2 min-w-0">
+          <div className={`flex min-w-0 items-center gap-2 ${collapsedView ? 'flex-col' : ''}`}>
             <TrackOvalCadMark className="h-5 w-10 shrink-0 text-track" />
+            {collapsedView && !pwa.isOnline && <WifiOff role="img" aria-label="離線" className="h-4 w-4 text-track" />}
             {!collapsedView && (
               <div className="min-w-0">
                 <div className="font-editorial-title text-xs font-bold leading-tight truncate text-ink">
@@ -40,8 +41,9 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="hidden lg:inline-flex p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
-              title={collapsedView ? '展開側邊選單' : '摺疊為圖示選單'}
+              className="hidden h-11 w-11 items-center justify-center rounded-xs text-muted hover:bg-subtle hover:text-ink lg:inline-flex"
+              title={collapsedView ? '打開側邊選單' : '收起側邊選單'}
+              aria-label={collapsedView ? '打開側邊選單' : '收起側邊選單'}
             >
               {collapsedView ? (
                 <PanelLeftOpen className="w-4 h-4" />

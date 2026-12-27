@@ -112,6 +112,18 @@ export function buildSeasonStrip(input) {
   return { weeks, segments, current, next, weeksToNext, sign: segments.map((s) => `${s.label}${s.span}`).join('|') + `|${current?.weekInPhase}|${next?.id || next?.name || ''}` };
 }
 
+/** 手機版一組一行：進度完全一樣的組別合成一行，全部都一樣就寫「全隊」 */
+export function mergeStrips(strips) {
+  const rows = new Map();
+  for (const s of strips) {
+    const key = s.sign.slice(0, s.sign.lastIndexOf('|')); // 不管下一場比賽是哪一場，只看階段和第幾週
+    const same = rows.get(key);
+    rows.set(key, same ? { ...same, label: `${same.label}、${s.label}` } : s);
+  }
+  const list = [...rows.values()];
+  return list.length === 1 && strips.length > 1 ? [{ ...list[0], label: '全隊' }] : list;
+}
+
 /** 每一組都算一次；都一樣就只留「全隊」，不用讓人切 */
 export function buildSeasonStrips({ groups = [], groupId = 'all', ...input }) {
   if (groupId !== 'all') return [{ id: groupId, label: groups.find((g) => g.id === groupId)?.short_name || '', ...buildSeasonStrip({ ...input, groupId }) }];

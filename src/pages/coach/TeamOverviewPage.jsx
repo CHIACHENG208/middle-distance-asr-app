@@ -13,6 +13,8 @@ import useMedia from '../../hooks/useMedia';
 import { InTopBar, useTopBarSlot } from '../../layouts/coach/topbar/TopBarSlot';
 import { useCopy } from '../../features/site-copy/useCopy';
 import CoachTodoCard from '../../features/coach-todo/CoachTodoCard';
+import DayPlan from '../../features/coach-home/DayPlan';
+import SeasonLines from '../../features/coach-home/SeasonLines';
 import SeasonStrip from '../../features/coach-home/SeasonStrip';
 import WeekGlance from '../../features/coach-home/WeekGlance';
 import CalendarGlance from '../../features/coach-home/CalendarGlance';
@@ -63,7 +65,7 @@ export default function TeamOverviewPage() {
   const panel = useAthletePanel();
   const t = useCopy();
   const slot = useTopBarSlot();
-  const roomy = useMedia('(min-width: 768px)'); // 手機不放整季進度、這週的課、行事曆
+  const roomy = useMedia('(min-width: 700px)'); // 手機放不下七天一排，整季進度、課表和行事曆換成直的排法
   const isPhysio = coachProfile?.role === 'physio';
 
   // 「首頁顯示」關掉的組別，這一頁的人數、待辦、比賽都不算進來
@@ -218,6 +220,9 @@ export default function TeamOverviewPage() {
         {roomy && !off.has('season') && (
           <SeasonStrip today={today} competitions={competitions} periodSettings={appConfig?.period_settings} sheets={weeklySheets} assignments={weeklyAssignments} athletes={people} groups={trainingGroups} groupId={groupFilter} onOpenWeek={openWeek} onOpenSeason={() => navigate('/coach/calendar')} />
         )}
+        {!roomy && !off.has('season') && (
+          <SeasonLines today={today} competitions={competitions} periodSettings={appConfig?.period_settings} sheets={weeklySheets} assignments={weeklyAssignments} athletes={people} groups={trainingGroups} groupId={groupFilter} onOpenWeek={openWeek} onOpenSeason={() => navigate('/coach/calendar')} />
+        )}
         <DailyAttendanceCard
           teamSnapshots={groupSnapshots}
           completedSessions={completedSessions}
@@ -245,6 +250,9 @@ export default function TeamOverviewPage() {
         )}
         {!off.has('attention') && followUps.length > 0 && <FollowUpList people={followUps} footer={elsewhereLine} onOpen={openMonitor} />}
         {!off.has('attention') && !attentionRows.length && !followUps.length && elsewhereLine && <HomeCard block="attention" guide="attention" title="需要留意">{elsewhereLine}</HomeCard>}
+        {!roomy && !(off.has('week') && off.has('calendar')) && (
+          <DayPlan plans={!off.has('week')} calendar={!off.has('calendar')} today={today} sheets={weeklySheets} assignments={weeklyAssignments} athletes={people} groups={shownGroups} workouts={workouts} competitions={competitions} examWeeks={examWeeks} teamEvents={teamEvents} onOpenWeek={openWeek} onOpenDay={openDay} />
+        )}
         {!isPhysio && !off.has('feedback') && (
           <FeedbackCard inbox={inboxHere} today={today} elsewhere={elsewhere} onOpenAthlete={openMonitor} onOpenAll={() => navigate('/coach/tracking?view=week')} onOpenConsent={() => navigate('/coach/tracking?only=noConsent')} showToast={showToast} />
         )}
