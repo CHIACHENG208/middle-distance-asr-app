@@ -194,7 +194,9 @@ export function formatCombinedForLine(evaluation, athleteName = '', handTiming =
   const { division, items, total, day1, day2 } = evaluation;
   const lines = [`【${athleteName ? `${athleteName}｜` : ''}${division.name}】${handTiming ? '（手計）' : ''}`];
   items.forEach((it, i) => {
-    const mark = it.value === null ? '未填' : formatMark(it.event, it.value, handTiming && it.event.type === 'track');
+    const hand = it.hand ?? handTiming; // 比賽中的每一項各自記計時方式
+    const mark = it.status === 'nm' ? '沒成績' : it.status === 'dns' ? '沒出賽'
+      : it.value === null ? '未填' : `${formatMark(it.event, it.value, hand && it.event.type === 'track')}${it.hand ? '（手計）' : ''}`;
     lines.push(`${i + 1}. ${it.event.short}：${mark} → ${it.points === null ? '—' : `${it.points} 分`}`);
   });
   lines.push('──────────', `第一天 ${day1} 分｜第二天 ${day2} 分`, `總分 ${total} 分`);

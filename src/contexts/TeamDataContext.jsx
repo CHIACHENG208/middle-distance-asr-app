@@ -71,6 +71,7 @@ import { useTeamCrud } from '../hooks/useTeamCrud';
 import { useUndoStack } from '../hooks/useUndoStack';
 import { useTrashBin } from '../hooks/useTrashBin';
 import { useCompetitionResults } from '../hooks/useCompetitionResults';
+import { combinedStore } from '../services/combinedSessionService';
 import { useConfig } from './ConfigContext';
 import { useAuth } from './AuthContext';
 import { reportCloudWriteFailure } from '../services/cloudWriteMonitor';
@@ -866,6 +867,11 @@ export function TeamDataProvider({ initialState, children }) {
     undoApi,
     showToast,
   });
+
+  // 全能成績上次沒傳完的，教練一打開系統就補傳，不用等點進全能那一頁
+  useEffect(() => {
+    if (session?.role === 'coach' && cloudStatus === 'connected') combinedStore.start();
+  }, [session?.role, cloudStatus]);
 
   const handleAthleteLifecycleChanged = useCallback(
     async (evt) => {
