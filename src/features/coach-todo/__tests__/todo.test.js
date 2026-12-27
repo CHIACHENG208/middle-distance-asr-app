@@ -34,6 +34,11 @@ describe('教練待辦', () => {
     expect(run({ competitions, meetsReady: false })).toEqual([]);
     expect(run({ meets: [{ id: 'old', name: '校際', entries: [{ date: '2026-12-20', athleteIds: ['a', 'b'], results: { a: '12.1' } }] }] })[0].title).toBe('校際還有 1 筆成績沒記');
   });
+  it('首頁沒顯示的組別，課表不催，但請假照樣列出來', () => {
+    const leaves = [{ id: '9', athleteId: 'b', startDate: T, endDate: T, status: 'pending', reason: '' }];
+    const list = run({ athletes: athletes.slice(0, 1), everyone: athletes, assignments: full.filter((x) => x.athleteId === 'a'), leaves });
+    expect(list.map((t) => [t.id, t.title])).toEqual([['leave:9', '乙要請假']]);
+  });
   it('讀不到同意書就不說誰沒交', () => {
     expect(run({ consents: null })).toEqual([]);
     expect(ids(run({ consents: new Set(['a']) }))).toEqual(['consent']);

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Flag, Trash2 } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import CalendarScopeBar from '../../features/calendar/CalendarScopeBar';
@@ -56,13 +56,16 @@ export default function CoachCalendarPage() {
   const navigate = useNavigate();
 
   const todayIso = useMemo(() => todayTaipei(), []);
-  const initialYm = useMemo(() => parseYearMonth(todayIso), [todayIso]);
+  // 從首頁點某一天進來會帶日期
+  const [params] = useSearchParams();
+  const [startIso] = useState(() => (/^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : todayIso));
+  const initialYm = useMemo(() => parseYearMonth(startIso), [startIso]);
 
   const [viewMode, setViewMode] = useState('month'); // 'month' | 'gantt'
   const [year, setYear] = useState(initialYm.year);
   const [month, setMonth] = useState(initialYm.month);
   const [groupId, setGroupId] = useState('all');
-  const [selectedDate, setSelectedDate] = useState(todayIso);
+  const [selectedDate, setSelectedDate] = useState(startIso);
   const [blocksModalOpen, setBlocksModalOpen] = useState(false);
   const [actionTab, setActionTab] = useState('event'); // 'event' | 'meet' | 'leave'
 
@@ -72,7 +75,7 @@ export default function CoachCalendarPage() {
   // 新增行程／停練／段考／個別事務表單
   const [evCategory, setEvCategory] = useState('stop_practice');
   const [evTitle, setEvTitle] = useState('');
-  const [evEndDate, setEvEndDate] = useState(todayIso);
+  const [evEndDate, setEvEndDate] = useState(startIso);
   const [evNote, setEvNote] = useState('');
 
   // 新增賽事表單
@@ -83,7 +86,7 @@ export default function CoachCalendarPage() {
   // 教練登記選手請假表單
   const [leaveAthleteId, setLeaveAthleteId] = useState('');
   const [leaveType, setLeaveType] = useState('official');
-  const [leaveEndDate, setLeaveEndDate] = useState(todayIso);
+  const [leaveEndDate, setLeaveEndDate] = useState(startIso);
   const [leaveReason, setLeaveReason] = useState('');
 
   const { leaves: leaveLogs, reload: reloadLeaves } = useLeaveLogs();

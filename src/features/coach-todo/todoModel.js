@@ -22,10 +22,11 @@ function byGroup(list, groups) {
 /**
  * 每一項：{ id, title, detail, urgent, act, to, week, leave }
  * tracking：回報追蹤 buildTrackingRows 的結果；consents：有同意書的 id（Set），讀不到傳 null
+ * everyone：包含首頁沒顯示的組別。請假要教練同意，不管哪一組都要列出來
  */
-export function buildTodos({ today, athletes = [], groups = [], assignments = [], tracking = [], leaves = [], competitions = [], meets = [], meetsReady = true, plansReady = true, consents = null }) {
+export function buildTodos({ today, athletes = [], groups = [], assignments = [], tracking = [], leaves = [], competitions = [], meets = [], meetsReady = true, plansReady = true, consents = null, everyone = athletes }) {
   const out = [];
-  const nameOf = new Map(athletes.map((a) => [String(a.id), a.name]));
+  const nameOf = new Map(everyone.map((a) => [String(a.id), a.name]));
 
   const waiting = tracking.filter((r) => r.waiting);
   if (waiting.length) {

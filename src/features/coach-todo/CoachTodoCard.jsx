@@ -3,19 +3,17 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronDown, X } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { fetchRaceMeets } from '../../services/raceDayService';
-import { fetchActiveConsentMap } from '../../services/supabase/consentsApi';
 import { cancelLeaveLog, updateLeaveStatus } from '../../services/leaveService';
-import { buildTrackingRows, windowDates } from '../checkin-tracking/trackingModel';
-import { useTracking } from '../checkin-tracking/useTracking';
+import HomeCard from '../coach-home/HomeCard';
 import { buildTodos, hideKey, hideUntil, visibleTodos } from './todoModel';
 import useTodoStore, { OWN_MAX } from './useTodoStore';
 
-const PREVIEW = 4;
+const PREVIEW = 3; // 起始值，和旁邊的區塊差不多高
 const btn = 'h-11 shrink-0 rounded-xs border px-3 text-sm font-bold disabled:opacity-40';
 
-/** 「今天」最上面的待辦：要回的話、請假、課表、比賽名單，做完就自己消失 */
-export default function CoachTodoCard({ today, leaves, coachRole }) {
-  const { athletes, trainingGroups, weeklyAssignments, setActiveWeekStart, appConfig, showToast } = useApp();
+/** 首頁的待辦：請假、課表、比賽名單，做完就自己消失。inbox 是 useCoachInbox 讀好的回報和同意書；選手回饋有顯示時，留言就不重複列 */
+export default function CoachTodoCard({ today, leaves, athletes, groups, competitions, inbox, withReplies = false }) {
+  const { athletes: everyone, weeklyAssignments, setActiveWeekStart, showToast } = useApp();
   const navigate = useNavigate();
   const store = useTodoStore();
   const [open, setOpen] = useState(false);
@@ -23,29 +21,20 @@ export default function CoachTodoCard({ today, leaves, coachRole }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState('');
   const [meets, setMeets] = useState(null);
-  const [consents, setConsents] = useState(null);
-  const from = useMemo(() => windowDates(today)[0], [today]);
-  const { checkins, replies } = useTracking({ from, to: today });
 
   useEffect(() => {
     let alive = true;
     fetchRaceMeets().then((rows) => alive && setMeets(rows || [])).catch(() => null); // 讀不到就先不列比賽的事
-    fetchActiveConsentMap()
-      .then(({ schemaReady, map }) => alive && schemaReady && Object.keys(map).length > 0 && setConsents(new Set(Object.keys(map))))
-      .catch(() => null); // 讀不到同意書就不列，不亂說誰沒交
     return () => { alive = false; };
   }, []);
 
   const todos = useMemo(() => buildTodos({
-    today, athletes, groups: trainingGroups, assignments: weeklyAssignments, leaves, consents,
-    tracking: buildTrackingRows({ athletes, checkins, replies, leaves, consents, date: today }),
-    competitions: appConfig?.competitions || [], meets: meets || [], meetsReady: meets !== null,
-  }), [today, athletes, trainingGroups, weeklyAssignments, leaves, consents, checkins, replies, appConfig?.competitions, meets]);
+    today, athletes, everyone, groups, assignments: weeklyAssignments, leaves, consents: inbox.consents,
+    tracking: withReplies ? inbox.rows : [], competitions, meets: meets || [], meetsReady: meets !== null,
+  }), [today, athletes, everyone, groups, weeklyAssignments, leaves, inbox.consents, inbox.rows, withReplies, competitions, meets]);
   const shown = visibleTodos(todos, store.hidden, today);
   const hiddenCount = todos.length - shown.length;
   const total = shown.length + store.own.length;
-
-  if (coachRole === 'physio') return null;
 
   const go = (t) => {
     if (t.week) setActiveWeekStart(t.week);
@@ -73,13 +62,9 @@ export default function CoachTodoCard({ today, leaves, coachRole }) {
   const list = open ? rows : rows.slice(0, PREVIEW);
 
   return (
-    <section data-guide="todo" className="field-sheet overflow-hidden">
-      <div className="flex items-center justify-between gap-2 border-b border-line bg-paper py-1 pl-4 pr-2">
-        <h2 className="flex items-center gap-2 text-base font-black text-ink">待辦{total > 0 && <span className="tabular-nums text-muted">{total}</span>}</h2>
-        <button type="button" aria-expanded={adding} onClick={() => setAdding((v) => !v)} className="inline-flex h-11 items-center gap-1 px-2 text-sm font-bold text-track">＋自己加</button>
-      </div>
+    <HomeCard block="todo" guide="todo" title="待辦" count={total || ''} action={<button type="button" aria-expanded={adding} onClick={() => setAdding((v) => !v)} className="inline-flex h-11 items-center gap-1 px-2 text-sm font-bold text-track">＋自己加</button>}>
       {adding && (
-        <form onSubmit={add} className="space-y-1.5 border-b border-line px-4 py-3">
+        <form onSubmit={add} className="space-y-1.5 border-t border-line px-4 py-3">
           <div className="flex gap-2">
             <input autoFocus value={text} maxLength={OWN_MAX} onChange={(e) => setText(e.target.value)} aria-label="要記的事" placeholder="例：跟學校借器材室鑰匙" className="h-11 min-w-0 flex-1 rounded-xs border border-line bg-surface px-3 text-base text-ink" />
             <button type="submit" disabled={!text.trim()} className={`${btn} border-track bg-track text-white`}>加上去</button>
@@ -87,8 +72,8 @@ export default function CoachTodoCard({ today, leaves, coachRole }) {
           <p className="text-sm text-muted">自己加的只存在這台裝置。</p>
         </form>
       )}
-      {total === 0 ? <p className="px-4 py-4 text-base text-ink">目前沒有要處理的</p> : (
-        <ul className="divide-y divide-line">
+      {total === 0 ? <p className="border-t border-line px-4 py-4 text-base text-ink">目前沒有要處理的</p> : (
+        <ul className="flex-1 divide-y divide-line border-t border-line">
           {list.map((t) => (
             <li key={t.id} data-tone={t.urgent ? 'hard' : undefined} className="wk-row flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 pl-4 pr-2">
               {t.auto ? (
@@ -113,6 +98,6 @@ export default function CoachTodoCard({ today, leaves, coachRole }) {
           {hiddenCount > 0 && <button type="button" onClick={store.showAll} className="h-11 text-sm text-muted underline underline-offset-4">{hiddenCount} 件這週不提醒，叫回來</button>}
         </div>
       )}
-    </section>
+    </HomeCard>
   );
 }

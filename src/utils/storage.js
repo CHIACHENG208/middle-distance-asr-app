@@ -1,3 +1,4 @@
+import { normalizeHomeSettings } from '../features/coach-home/homeSettings';
 import { DEFAULT_ATHLETES } from '../data/defaultAthletes';
 import { DEFAULT_TRAINING_GROUPS, normalizeTrainingGroup } from '../data/defaultGroups';
 import { DEFAULT_TRACK_M, normalizeTrackLength } from '../engine/core/trackLaps';
@@ -93,6 +94,7 @@ export const DEFAULT_APP_CONFIG = {
     gridColumns: 3, // 2 | 3 | 4
     visibleWorkoutColumns: [...DEFAULT_VISIBLE_WORKOUT_COLUMNS],
     dashboardWidgets: DEFAULT_DASHBOARD_WIDGETS.map((w) => ({ ...w })),
+    home: { hiddenGroups: null, hiddenBlocks: [] }, // 教練首頁不顯示的組別、區塊；null＝還沒設定，投擲先不放
   },
   shoe_options: [
     '日常有氧慢跑鞋',
@@ -346,6 +348,7 @@ export function normalizeAppConfig(raw) {
           ? rawLayout.visibleWorkoutColumns
           : [...DEFAULT_VISIBLE_WORKOUT_COLUMNS],
       dashboardWidgets: mergedWidgets,
+      home: normalizeHomeSettings(rawLayout.home),
     },
     shoe_options:
       Array.isArray(src.shoe_options) && src.shoe_options.length > 0
