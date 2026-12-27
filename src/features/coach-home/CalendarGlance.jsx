@@ -6,7 +6,7 @@ import HomeCard, { linkCls } from './HomeCard';
 import { buildCalendarWindow, WINDOW_WEEKS } from './calendarWindow';
 import { md, rangeText } from './dateText';
 
-const TONE = {
+export const TONE = {
   meet: 'race-fill',
   stop: 'bg-sand-tint text-sand',
   exam: 'bg-grape-tint text-grape',

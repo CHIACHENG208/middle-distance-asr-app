@@ -35,9 +35,12 @@ export default function CoachLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [swUpdatePending, setSwUpdatePending] = useState(false);
-  const oneRow = useMedia('(min-width: 1280px)'); // 寬螢幕：子分頁併進頂端那一列，多出來的高度留給內容
+  const oneRow = useMedia('(min-width: 700px)'); // 平板和電腦：子分頁併進頂端那一列，多出來的高度留給內容
+  const tablet = useMedia('(min-width: 1024px) and (max-width: 1279px)'); // 平板橫放：側邊欄先收成圖示，按一下再打開
+  const [railOpen, setRailOpen] = useState(false);
   const [topSlot, setTopSlot] = useState(null);
   const { sidebarWidthCls, mainPadCls } = readLayoutSettings(appConfig);
+  const rail = tablet && !railOpen;
   useFontScale('coach', appConfig?.font_scale, { apply: true });
 
   useEffect(() => {
@@ -72,9 +75,9 @@ export default function CoachLayout() {
     <TopBarSlotContext.Provider value={oneRow ? topSlot : null}>
     <div className="flex h-[100dvh] w-full overflow-hidden bg-paper text-ink">
       <aside
-        className={`no-print hidden shrink-0 border-r border-line transition-all duration-150 lg:block ${sidebarWidthCls}`}
+        className={`no-print hidden shrink-0 border-r border-line transition-all duration-150 lg:block ${rail ? 'w-16' : tablet ? 'w-64' : sidebarWidthCls}`}
       >
-        <CoachSidebar />
+        <CoachSidebar collapsed={tablet ? rail : undefined} onToggle={tablet ? () => setRailOpen((v) => !v) : undefined} />
       </aside>
 
       {mobileMenuOpen && (
@@ -111,7 +114,7 @@ export default function CoachLayout() {
         )}
 
         {/* 首頁的整季進度和比賽倒數已經寫了，寬螢幕不重複一條 */}
-        {!(oneRow && pathname === '/coach/overview') && <CompetitionCountdownBanner competitions={appConfig?.competitions || []} compact />}
+        {pathname !== '/coach/overview' && <CompetitionCountdownBanner competitions={appConfig?.competitions || []} compact />}
         {!oneRow && <SectionTabs />}
 
         <div className="relative flex min-h-0 flex-1 overflow-hidden">

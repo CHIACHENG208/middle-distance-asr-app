@@ -1,10 +1,9 @@
 // 教練首頁要顯示哪些組別、哪些區塊（純函式）。存在 coach_ui_layout.home，換電腦也一樣
 
-/** wide：手機放不下，只有電腦和平板才顯示 */
 export const HOME_BLOCKS = [
-  { id: 'season', label: '整季進度', wide: true },
-  { id: 'week', label: '這週的課', wide: true },
-  { id: 'calendar', label: '行事曆', wide: true },
+  { id: 'season', label: '整季進度' },
+  { id: 'week', label: '這週的課' },
+  { id: 'calendar', label: '行事曆' },
   { id: 'attention', label: '要留意的人' },
   { id: 'feedback', label: '選手回饋', coachOnly: true },
   { id: 'todo', label: '待辦', coachOnly: true },

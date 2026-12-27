@@ -1488,6 +1488,20 @@ details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rot
   .home-flow > :is([data-block='week'], [data-block='calendar']) { display: flex; }
   .home-flow > :is([data-block='calendar'], [data-block='attention'], [data-block='feedback'], [data-block='todo'], [data-block='races']) { flex-basis: 18rem; }
 }
+/* 平板直放：回報和留意並排，課表佔滿一列，其他兩塊一列 */
+@container home (min-width: 37rem) and (max-width: 57.99rem) {
+  .home-flow > :is([data-block='attendance'], [data-block='attention']) { flex: 1 1 20rem; }
+  .home-flow > [data-block='attention'] { order: 1; }
+  .home-flow > [data-block='week'] { order: 2; }
+  .home-flow > [data-block='feedback'] { order: 3; }
+  .home-flow > [data-block='todo'] { order: 4; }
+  .home-flow > [data-block='calendar'] { order: 5; }
+  .home-flow > [data-block='races'] { order: 6; }
+}
+.home-flow > [data-block='attendance'] { container: hero / inline-size; }
+@container hero (min-width: 38rem) {
+  .hero-block .hero-groups { flex-basis: 14rem; }
+}
 @container home (min-width: 58rem) {
   .home-flow > [data-block='attendance'] { flex: 1 1 20.5rem; }
   .home-flow > [data-block='week'] { flex: 10000 1 34rem; }

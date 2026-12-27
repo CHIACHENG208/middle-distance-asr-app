@@ -36,7 +36,7 @@ export default function HomeDisplay({ settings, groups, athletes, isPhysio = fal
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-muted">區塊</h3>
-                  {HOME_BLOCKS.filter((b) => !(b.coachOnly && isPhysio)).map((b) => <Switch key={b.id} label={b.label} hint={b.wide ? '電腦版' : ''} on={!hiddenBlocks.includes(b.id)} onToggle={() => onChange(toggleBlock(settings, b.id))} />)}
+                  {HOME_BLOCKS.filter((b) => !(b.coachOnly && isPhysio)).map((b) => <Switch key={b.id} label={b.label} on={!hiddenBlocks.includes(b.id)} onToggle={() => onChange(toggleBlock(settings, b.id))} />)}
                 </div>
               </div>
               <p className="mt-4 border-t border-line pt-3 text-sm leading-relaxed text-muted">只影響首頁，每位教練看到的一樣。關掉的組別，課表和回報都還在，有人要留意時還是會提醒你。</p>
