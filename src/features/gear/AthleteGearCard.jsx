@@ -20,7 +20,7 @@ export default function AthleteGearCard({ athlete, showToast }) {
 
   return (
     <section data-guide="shoes" className="field-sheet space-y-3 p-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="band-top flex items-center justify-between gap-2 py-0.5">
         <h2 className="text-base font-black text-ink">
           {t('athlete.gear.title')}
         </h2>

@@ -53,8 +53,8 @@ import {
 } from '../raceDayService';
 
 const SAMPLE_ATHLETES = [
-  { id: 'ath-1', name: '王品諺', classSeat: '801-01', groupId: 'distance', mainEvent: '1500m' },
-  { id: 'ath-2', name: '林宥辰', classSeat: '802-05', groupId: 'sprint', mainEvent: '100m' },
+  { id: 'ath-1', name: '王大明', classSeat: '801-01', groupId: 'distance', mainEvent: '1500m' },
+  { id: 'ath-2', name: '林小華', classSeat: '802-05', groupId: 'sprint', mainEvent: '100m' },
   { id: 'ath-3', name: '陳采薇', classSeat: '901-12', groupId: 'jumps', mainEvent: '跳遠' },
   { id: 'ath-4', name: '張宇軒', classSeat: '701-08', groupId: 'distance', mainEvent: '800m' },
 ];
@@ -173,7 +173,7 @@ describe('v4.5 raceDayModel 純函式', () => {
         notices: ['請帶號碼布與釘鞋'],
       }
     );
-    expect(summary).toContain('【115年全中錦】王品諺');
+    expect(summary).toContain('【115年全中錦】王大明');
     expect(summary).toContain('起賽 09:30（檢錄 09:05）');
 
     const leaveText = formatOfficialLeaveList(
@@ -185,7 +185,7 @@ describe('v4.5 raceDayModel 純函式', () => {
       ]
     );
     expect(leaveText).toContain('公假人數：1 人（其餘 1 人無賽程，正常上課）');
-    expect(leaveText).toContain('801-01 王品諺');
+    expect(leaveText).toContain('801-01 王大明');
   });
 });
 
@@ -234,8 +234,8 @@ describe('v4.5 excelNoticeParser（合併儲存格、三段人名配對、雙模
   it('展開 !merges 並正確辨識工作表類型', () => {
     const ws = XLSX.utils.aoa_to_sheet([
       ['日期', '項目', '賽別', '起賽時間', '出賽選手'],
-      ['2026-04-18', '1500m', '預賽', '09:30', '王品諺'],
-      ['', '800m', '預賽', '11:00', '品諺'],
+      ['2026-04-18', '1500m', '預賽', '09:30', '王大明'],
+      ['', '800m', '預賽', '11:00', '大明'],
     ]);
     ws['!merges'] = [{ s: { r: 1, c: 0 }, e: { r: 2, c: 0 } }];
     const expanded = expandMergedSheet(ws);
@@ -244,7 +244,7 @@ describe('v4.5 excelNoticeParser（合併儲存格、三段人名配對、雙模
   });
 
   it('三段人名配對：全名、兩字簡稱、組別／主項反查與未配對提示', () => {
-    const res = matchTokensToAthletes('王品諺、宥辰、跳部、神祕客', SAMPLE_ATHLETES);
+    const res = matchTokensToAthletes('王大明、小華、跳部、神祕客', SAMPLE_ATHLETES);
     expect(res.matchedIds).toEqual(expect.arrayContaining(['ath-1', 'ath-2', 'ath-3']));
     expect(res.unmatchedTokens).toEqual(['神祕客']);
   });

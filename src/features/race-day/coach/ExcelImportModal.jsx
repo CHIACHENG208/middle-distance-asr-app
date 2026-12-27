@@ -1,181 +1,60 @@
 import { useState } from 'react';
-import { AlertTriangle, Check, X } from 'lucide-react';
-import { downloadRaceTemplateXlsx, parseRaceExcelBuffers } from '../excelNoticeParser';
 import { todayTaipei } from '../../../utils/taipeiDate';
+import { downloadRaceTemplateXlsx, parseRaceExcelBuffers } from '../excelNoticeParser';
+import BoardDialog from '../meet-board/BoardDialog';
 
+const FileBox = ({ title, hint, file, onPick }) => (
+  <label className="block cursor-pointer rounded-xs border border-dashed border-line bg-paper p-4 text-center hover:border-track">
+    <span className="block text-base font-bold text-ink">{title}</span>
+    <span className="mt-0.5 block break-all text-sm text-muted">{file ? file.name : hint}</span>
+    <input type="file" accept=".xlsx,.xls,.csv" className="sr-only" onChange={(e) => onPick(e.target.files?.[0] || null)} />
+  </label>
+);
+
+/** 大會賽程和集合通知單的 Excel，先看讀到什麼再匯入 */
 export default function ExcelImportModal({ athletes = [], onImport, onClose }) {
   const [mode, setMode] = useState('single'); // 'single' | 'dual'
-  const [singleFile, setSingleFile] = useState(null);
-  const [scheduleFile, setScheduleFile] = useState(null);
-  const [assemblyFile, setAssemblyFile] = useState(null);
+  const [files, setFiles] = useState({ single: null, schedule: null, assembly: null });
   const [preview, setPreview] = useState(null);
   const [meetName, setMeetName] = useState('');
   const [error, setError] = useState('');
-  const [parsing, setParsing] = useState(false);
+  const [reading, setReading] = useState(false);
+  const pick = (key) => (file) => { setFiles((f) => ({ ...f, [key]: file })); setPreview(null); };
+  const chosen = (mode === 'single' ? [files.single] : [files.schedule, files.assembly]).filter(Boolean);
 
-  const handleParse = async () => {
+  const read = async () => {
     setError('');
-    const files = mode === 'single' ? [singleFile].filter(Boolean) : [scheduleFile, assemblyFile].filter(Boolean);
-    if (files.length === 0) {
-      setError('先選一個 Excel 檔（.xlsx 或 .xls）');
-      return;
-    }
-    setParsing(true);
+    setReading(true);
     try {
-      const inputs = await Promise.all(
-        files.map(async (f) => ({ name: f.name, buffer: await f.arrayBuffer() }))
-      );
-      const year = todayTaipei().slice(0, 4);
-      const parsed = parseRaceExcelBuffers(inputs, athletes, { defaultYear: year });
+      const inputs = await Promise.all(chosen.map(async (f) => ({ name: f.name, buffer: await f.arrayBuffer() })));
+      const parsed = parseRaceExcelBuffers(inputs, athletes, { defaultYear: todayTaipei().slice(0, 4) });
       setPreview(parsed);
-      setMeetName(parsed.meetName || '未命名賽會');
+      setMeetName(parsed.meetName || '');
     } catch (e) {
-      setError(`解析失敗：${e?.message || '請確認檔案格式為標準 Excel'}`);
+      setError(`讀不到這個檔案：${e?.message || '確認是 Excel 檔（.xlsx 或 .xls）'}`);
     } finally {
-      setParsing(false);
+      setReading(false);
     }
-  };
-
-  const handleConfirm = () => {
-    if (!preview) return;
-    onImport({
-      ...preview,
-      meetName: meetName.trim() || preview.meetName || '未命名賽會',
-    });
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
-      <div className="field-sheet w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface p-5 space-y-4">
-        <div className="flex items-center justify-between border-b border-line pb-3">
-          <div className="flex items-center gap-2 font-bold text-ink">
-            匯入比賽賽程與集合通知（Excel）
-          </div>
-          <button type="button" onClick={onClose} className="p-1 text-muted hover:text-ink" aria-label="關閉">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="rounded border border-line bg-paper p-3 text-xs space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-ink">格式說明與範本</span>
-            <button
-              type="button"
-              onClick={() => downloadRaceTemplateXlsx()}
-              className="inline-flex h-7 items-center gap-1 rounded border border-track bg-surface px-2.5 font-bold text-track hover:bg-track-tint"
-            >
-              下載標準範本 (.xlsx)
-            </button>
-          </div>
-          <p className="text-muted leading-relaxed">
-            支援合併儲存格自動展開、兩字簡稱（如「品諺」）與組別反查（全體／中長跑組／短跑組／跳部）。多波次時間可用 <code className="font-mono">/</code> 分隔（如 <code className="font-mono">10:30 / 10:48</code>）。
-          </p>
-        </div>
-
-        <div className="wk-seg flex rounded-full p-1 text-xs">
-          <button
-            type="button"
-            onClick={() => { setMode('single'); setPreview(null); }}
-            className={`min-h-10 flex-1 rounded-full font-bold ${mode === 'single' ? 'wk-seg-on text-ink' : 'text-muted'}`}
-          >
-            單檔雙分頁（賽程＋集合）
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMode('dual'); setPreview(null); }}
-            className={`min-h-10 flex-1 rounded-full font-bold ${mode === 'dual' ? 'wk-seg-on text-ink' : 'text-muted'}`}
-          >
-            兩檔分開上傳
-          </button>
-        </div>
-
-        {mode === 'single' ? (
-          <label className="block rounded border border-dashed border-line bg-paper p-4 text-center text-xs cursor-pointer hover:border-track">
-            <div className="font-bold text-ink">{singleFile ? singleFile.name : '選有賽程表和集合通知單的 Excel 檔'}</div>
-            <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => setSingleFile(e.target.files?.[0] || null)} />
-          </label>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <label className="block rounded border border-dashed border-line bg-paper p-3 text-center cursor-pointer hover:border-track">
-              <div className="font-bold text-ink">1. 賽程表檔案</div>
-              <div className="mt-1 truncate text-muted">{scheduleFile ? scheduleFile.name : '選擇 .xlsx'}</div>
-              <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => setScheduleFile(e.target.files?.[0] || null)} />
-            </label>
-            <label className="block rounded border border-dashed border-line bg-paper p-3 text-center cursor-pointer hover:border-track">
-              <div className="font-bold text-ink">2. 集合通知單檔案</div>
-              <div className="mt-1 truncate text-muted">{assemblyFile ? assemblyFile.name : '選擇 .xlsx'}</div>
-              <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => setAssemblyFile(e.target.files?.[0] || null)} />
-            </label>
-          </div>
-        )}
-
-        <div className="flex justify-end">
-          <button
-            type="button"
-            disabled={parsing}
-            onClick={handleParse}
-            className="h-9 rounded bg-ink px-4 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
-          >
-            {parsing ? '解析中…' : '解析並預覽'}
-          </button>
-        </div>
-
-        {error && (
-          <div className="rounded border border-track bg-track-tint px-3 py-2 text-xs font-bold text-track">
-            {error}
-          </div>
-        )}
-
-        {preview && (
-          <div className="space-y-3 rounded border border-line bg-paper p-3.5 text-xs">
-            <div>
-              <label className="block font-bold text-ink mb-1">賽會名稱</label>
-              <input
-                type="text"
-                value={meetName}
-                onChange={(e) => setMeetName(e.target.value)}
-                className="w-full h-9 rounded border border-line bg-surface px-3 text-ink"
-              />
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded bg-surface p-2 border border-line">
-                <div className="text-muted">賽程場次</div>
-                <div className="text-base font-bold text-ink">{preview.entries.length}</div>
-              </div>
-              <div className="rounded bg-surface p-2 border border-line">
-                <div className="text-muted">集合梯次</div>
-                <div className="text-base font-bold text-ink">{preview.assemblies.length}</div>
-              </div>
-              <div className="rounded bg-surface p-2 border border-line">
-                <div className="text-muted">注意事項</div>
-                <div className="text-base font-bold text-ink">{preview.notices.length}</div>
-              </div>
-            </div>
-            {preview.unmatchedTokens.length > 0 && (
-              <div className="flex items-start gap-2 rounded border border-sand bg-sand-tint p-2.5 text-sand">
-                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-bold">以下文字未自動配對到隊員（匯入後可手動勾選）：</div>
-                  <div className="mt-0.5 text-ink">{preview.unmatchedTokens.join('、')}</div>
-                </div>
-              </div>
-            )}
-            <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={onClose} className="h-9 rounded border border-line bg-surface px-3 font-bold text-ink">
-                取消
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirm}
-                className="inline-flex h-9 items-center gap-1 rounded bg-track px-4 font-bold text-white hover:bg-track-dark"
-              >
-                <Check className="h-4 w-4" />
-                確認匯入建立賽會
-              </button>
-            </div>
-          </div>
-        )}
+    <BoardDialog wide title="Excel 匯入" sub="賽程和集合通知單" onClose={onClose}>
+      <div className="wk-seg flex rounded-full p-1">
+        {[['single', '一個檔案，兩個分頁'], ['dual', '分成兩個檔案']].map(([id, text]) => <button key={id} type="button" aria-pressed={mode === id} onClick={() => { setMode(id); setPreview(null); }} className={`min-h-11 flex-1 rounded-full px-2 text-sm font-bold ${mode === id ? 'wk-seg-on text-ink' : 'text-muted'}`}>{text}</button>)}
       </div>
-    </div>
+      {mode === 'single' ? <FileBox title="選檔案" hint="裡面有賽程表和集合通知單" file={files.single} onPick={pick('single')} /> : (
+        <div className="grid gap-3 sm:grid-cols-2"><FileBox title="賽程表" hint="選檔案" file={files.schedule} onPick={pick('schedule')} /><FileBox title="集合通知單" hint="選檔案" file={files.assembly} onPick={pick('assembly')} /></div>
+      )}
+      <p className="text-sm leading-relaxed text-muted">名字可以只寫兩個字，也可以寫「全體」「短跑組」這種組別。同一項分好幾組，時間用 / 隔開，例如 10:30 / 10:48。<button type="button" onClick={() => downloadRaceTemplateXlsx()} className="ml-1 min-h-11 font-bold text-ink underline underline-offset-4">下載範本</button></p>
+      {error && <p role="alert" className="rounded-xs bg-[rgb(var(--bg-alert-tint))] px-3 py-2.5 text-base font-bold text-alert">{error}</p>}
+      {!preview ? <button type="button" disabled={reading || !chosen.length} onClick={read} className="h-12 w-full rounded-xs bg-track text-base font-bold text-white disabled:opacity-40">{reading ? '讀取中…' : chosen.length ? '看讀到什麼' : '先選檔案'}</button> : (
+        <div className="space-y-3 border-t border-line pt-4">
+          <label className="block space-y-1"><span className="block text-sm font-bold text-muted">比賽名稱</span><input value={meetName} onChange={(e) => setMeetName(e.target.value)} placeholder="例：市中運" className="h-11 w-full rounded-xs border border-line bg-surface px-3 text-base font-bold text-ink outline-none focus:border-track" /></label>
+          <p className="text-base text-ink">讀到 {preview.entries.length} 場比賽、{preview.assemblies.length} 個集合時間、{preview.notices.length} 則提醒。</p>
+          {preview.unmatchedTokens.length > 0 && <p className="rounded-xs bg-sand-tint px-3 py-2.5 text-base text-ink">找不到這些人，匯入後要自己選：{preview.unmatchedTokens.join('、')}</p>}
+          <button type="button" onClick={() => onImport({ ...preview, meetName: meetName.trim() || preview.meetName || '未命名賽會' })} className="h-12 w-full rounded-xs bg-track text-base font-bold text-white">匯入</button>
+        </div>
+      )}
+    </BoardDialog>
   );
 }

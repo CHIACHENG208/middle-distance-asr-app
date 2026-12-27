@@ -101,7 +101,7 @@ export default function AthleteWeeklyPlanPage() {
                 const done = isSessionCompleted(currentAthlete.id, day.dayKey, slot.id, weekStart);
                 return (
                   <section data-guide="day" key={slot.id} className={`field-sheet space-y-4 p-4 ${done ? 'bg-turf-tint/60' : ''}`}>
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="band-top flex items-center justify-between gap-2 py-1.5">
                       <h3 className="text-base font-black text-ink">{slot.periodLabel}</h3>
                       <button data-guide="done" type="button" aria-pressed={done} onClick={() => toggleSessionCompleted(currentAthlete.id, day.dayKey, slot.id, weekStart)} className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${done ? 'border-turf bg-turf text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>
                           <CheckCircle2 className="h-4 w-4" />{done ? t('athlete.plan.done') : t('athlete.plan.markDone')}

@@ -44,11 +44,11 @@ export default function RaceTodayPanel({ title, steps, storageKey, onRecord }) {
 
   return (
     <section data-guide="race-now" className="space-y-3">
-      <div className="rounded-lg bg-ink p-5 text-white" aria-live="polite">
-        <div className="text-sm opacity-75">{next ? '下一件事' : title}</div>
+      <div className="hero-block p-5" aria-live="polite">
+        <div className="text-sm text-muted">{next ? '下一件事' : title}</div>
         {next ? (
           <>
-            <div className="mt-1 font-scoreboard text-5xl font-extrabold tabular-nums leading-none">{next.time}</div>
+            <div className="mt-1 font-scoreboard text-5xl font-extrabold tabular-nums leading-none text-track">{next.time}</div>
             <div className="mt-2 text-xl font-bold leading-snug">{next.label}</div>
             <div className="mt-1 text-lg font-bold tabular-nums">{untilText(next.minutes, now)}</div>
             {next.detail && <p className="mt-2 text-sm leading-relaxed opacity-85">{next.detail}</p>}

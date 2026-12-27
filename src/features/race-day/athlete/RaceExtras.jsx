@@ -6,9 +6,9 @@ import { weekdayOf } from '../raceCountdown';
 export function GearList({ items, done, onToggle }) {
   const count = items.filter((x) => done[x]).length;
   return (
-    <details data-guide="gear" className="field-sheet px-4 py-2" open={count < items.length}>
-      <summary className="flex min-h-11 cursor-pointer items-center justify-between"><h2 className="text-base font-bold text-ink">要帶的東西</h2><span className="text-sm tabular-nums text-muted">{count}/{items.length}</span></summary>
-      <ul className="grid gap-x-4 pb-2 sm:grid-cols-2">
+    <details data-guide="gear" className="field-sheet" open={count < items.length}>
+      <summary className="card-band flex min-h-12 cursor-pointer items-center justify-between px-4"><h2 className="text-base font-black text-ink">要帶的東西</h2><span className="text-sm tabular-nums text-muted">{count}/{items.length}</span></summary>
+      <ul className="grid gap-x-4 px-4 py-2 sm:grid-cols-2">
         {items.map((x) => (
           <li key={x}><button type="button" aria-pressed={Boolean(done[x])} onClick={() => onToggle(x)} className={`flex min-h-11 w-full items-center gap-3 text-left text-base ${done[x] ? 'text-muted' : 'text-ink'}`}><span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-xs border ${done[x] ? 'border-turf bg-turf text-white' : 'border-muted'}`}>{done[x] && <Check className="h-4 w-4" />}</span>{x}</button></li>
         ))}
@@ -45,9 +45,9 @@ export function SeasonList({ schedule }) {
   const rest = schedule.filter((c) => c.daysLeft >= 0);
   if (!rest.length) return null;
   return (
-    <details className="field-sheet px-4 py-2">
-      <summary className="flex min-h-11 cursor-pointer items-center justify-between"><h2 className="text-base font-bold text-ink">之後的比賽</h2><span className="text-sm text-muted">{rest.length} 場</span></summary>
-      <ul className="divide-y divide-line pb-2">{rest.map((c) => <li key={c.id || c.name} className="flex items-baseline justify-between gap-3 py-2.5"><span className="min-w-0"><strong className="block truncate text-base text-ink">{c.name}</strong><span className="text-sm text-muted">{Number(c.dateIso.slice(5, 7))}/{Number(c.dateIso.slice(8, 10))}（{weekdayOf(c.dateIso).replace('週', '')}）{c.location ? `　${c.location}` : ''}</span></span><span className="shrink-0 text-sm tabular-nums text-muted">{c.daysLeft === 0 ? '今天' : `${c.daysLeft} 天後`}</span></li>)}</ul>
+    <details className="field-sheet">
+      <summary className="card-band card-second flex min-h-12 cursor-pointer items-center justify-between px-4"><h2 className="text-base font-black text-ink">之後的比賽</h2><span className="text-sm text-muted">{rest.length} 場</span></summary>
+      <ul className="divide-y divide-line px-4 pb-2">{rest.map((c) => <li key={c.id || c.name} className="flex items-baseline justify-between gap-3 py-2.5"><span className="min-w-0"><strong className="block truncate text-base text-ink">{c.name}</strong><span className="text-sm text-muted">{Number(c.dateIso.slice(5, 7))}/{Number(c.dateIso.slice(8, 10))}（{weekdayOf(c.dateIso).replace('週', '')}）{c.location ? `　${c.location}` : ''}</span></span><span className="shrink-0 text-sm tabular-nums text-muted">{c.daysLeft === 0 ? '今天' : `${c.daysLeft} 天後`}</span></li>)}</ul>
     </details>
   );
 }

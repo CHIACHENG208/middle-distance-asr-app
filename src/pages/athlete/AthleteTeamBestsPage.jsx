@@ -223,7 +223,7 @@ export default function AthleteTeamBestsPage() {
 
           {recent.length > 0 && (
             <section data-guide="recent" className="field-sheet">
-              <h2 className="px-4 pt-4 text-base font-black text-ink">最近創下最佳的隊友</h2>
+              <h2 className="card-band px-4 py-2.5 text-base font-black text-ink">最近創下最佳的隊友</h2>
               <ul className="divide-y divide-line">
                 {recent.map((r) => (
                   <li key={`${r.athleteKey}-${r.event}`}>

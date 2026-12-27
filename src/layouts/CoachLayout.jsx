@@ -18,6 +18,8 @@ import { useFontScale } from '../theme/useFontScale';
 import { AthletePanelProvider, AthletePanelSlot } from '../features/athlete-panel/AthletePanelHost';
 
 // 教練端外框：側欄、頂部狀態條、主內容與全域浮層。細節都在 coach/ 底下
+const OWN_COUNTDOWN = ['/coach/overview', '/coach/raceday', '/coach/results'];
+
 export default function CoachLayout() {
   const {
     appConfig,
@@ -113,8 +115,8 @@ export default function CoachLayout() {
           </div>
         )}
 
-        {/* 首頁的整季進度和比賽倒數已經寫了，寬螢幕不重複一條 */}
-        {pathname !== '/coach/overview' && <CompetitionCountdownBanner competitions={appConfig?.competitions || []} compact />}
+        {/* 首頁和比賽的兩頁自己就有倒數，不重複一條 */}
+        {!OWN_COUNTDOWN.includes(pathname) && <CompetitionCountdownBanner competitions={appConfig?.competitions || []} compact />}
         {!oneRow && <SectionTabs />}
 
         <div className="relative flex min-h-0 flex-1 overflow-hidden">

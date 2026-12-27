@@ -1,15 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Undo2 } from 'lucide-react';
+import { Undo2 } from 'lucide-react';
 import GlassTabs from '../../../components/common/GlassTabs';
-import { todayTaipei } from '../../../utils/taipeiDate';
+import HomeCard, { linkCls } from '../../coach-home/HomeCard';
 import { shiftMeetEntryTimes } from '../raceDayModel';
-import { advanceTo, clearDelay, dayBoard, delayOf, HALF_LABEL, halfKindMeta, meetDays, setCells, setGather, setResult, timingOf } from '../meetDayModel';
-import { clashAdvice, clashesOfBoard, clashText } from '../clashModel';
+import { advanceTo, clearDelay, delayOf, HALF_LABEL, halfKindMeta, setCells, setGather, setResult } from '../meetDayModel';
 import { tripNotice } from '../meetNotices';
 import { weekdayOf } from '../raceCountdown';
 import CellSheet from './CellSheet';
 import MeetMatrix from './MeetMatrix';
-import NoticeSheet from './NoticeSheet';
 import PeopleTable from './PeopleTable';
 import TimingPanel from './TimingPanel';
 import TripList from './TripList';
@@ -19,15 +17,11 @@ const short = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`;
 const btn = 'inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink';
 
 /** 多日比賽：一天看去比賽和留在學校的人，或整場一起看 */
-export default function MeetBoard({ meet, athletes, plans, workouts, planText, canEdit, onUpdate, onCopy, onSaveResult }) {
-  const days = useMemo(() => meetDays(meet), [meet]);
-  const boards = useMemo(() => days.map((d) => dayBoard(meet, d, athletes, plans)), [days, meet, athletes, plans]);
-  const today = todayTaipei();
-  const [picked, setPicked] = useState(() => (days.includes(today) ? today : days[0] || ''));
+export default function MeetBoard({ meet, boards, day: picked, onDay: setPicked, athletes, workouts, planText, canEdit, roomy, onUpdate, onCopy, onSaveResult }) {
+  const days = useMemo(() => boards.map((b) => b.date), [boards]);
   const [target, setTarget] = useState(null); // 點開的格子
   const [selecting, setSelecting] = useState(false);
   const [selection, setSelection] = useState(new Set());
-  const [notice, setNotice] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [undo, setUndo] = useState(null);
   const latest = useRef(meet);
@@ -81,8 +75,6 @@ export default function MeetBoard({ meet, athletes, plans, workouts, planText, c
     if (cell.kind === 'school_train' && cell.workoutId) return workoutName(cell.workoutId);
     return cell.kind === 'school_train' || cell.kind === 'class' ? planText(athlete.id, view, half) : '';
   };
-  const minutes = timingOf(meet);
-  const clashes = (board ? [board] : boards).flatMap((b) => clashesOfBoard(b, minutes));
   const late = board ? delayOf(meet, view) : 0;
 
   if (!days.length) return <p className="field-sheet p-6 text-center text-sm text-muted">先填比賽日期，每天的安排就會出現在這裡。</p>;
@@ -92,15 +84,10 @@ export default function MeetBoard({ meet, athletes, plans, workouts, planText, c
   const racers = athletes.filter((a) => boards.some((b) => { const { day } = b.rows.find((r) => r.athlete.id === a.id); return day.away || day.am.manual || day.pm.manual; }));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <GlassTabs guide="days" label="哪一天" value={view} onChange={go} items={[...boards.map((b) => ({ id: b.date, label: `${short(b.date)} ${weekdayOf(b.date).replace('週', '')}`, sub: b.away.length ? `${b.away.length} 人` : '' })), ...(days.length > 1 ? [{ id: ALL, label: '整場' }] : [])]} />
-        {board && (
-          <div className="flex flex-wrap gap-2">
-            {canEdit && <button type="button" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : setSelecting(true))} className={btn}>{selecting ? '不選了' : '選多人'}</button>}
-            <button data-guide="notice" type="button" onClick={() => setNotice(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark">通知和公假</button>
-          </div>
-        )}
+        {board && canEdit && <button type="button" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : setSelecting(true))} className={btn}>{selecting ? '不選了' : '選多人'}</button>}
       </div>
 
       {undo && (
@@ -110,53 +97,37 @@ export default function MeetBoard({ meet, athletes, plans, workouts, planText, c
         </div>
       )}
 
-      {clashes.length > 0 && (
-        <section data-guide="clash" className="field-sheet overflow-hidden text-sm">
-          <h2 className="flex items-center gap-2 bg-sand-tint px-4 py-2.5 text-base font-bold text-ink"><AlertTriangle className="h-4 w-4 shrink-0 text-sand" />{clashes.length} 人有兩項時間撞到</h2>
-          <ul className="divide-y divide-line">
-            {clashes.map(({ athlete, date, clashes: list }) => (
-              <li key={`${date}-${athlete.id}`} className="px-4 py-3">
-                <strong className="text-ink">{athlete.name}{view === ALL && <span className="ml-2 font-medium text-muted">{short(date)}</span>}</strong>
-                {list.map((c) => <p key={`${c.first.id}-${c.second.id}`} className="mt-0.5 text-ink">{clashText(c)}<span className="block text-muted">{clashAdvice(c)}</span></p>)}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {view === ALL && (
         <section className="field-sheet overflow-hidden">
-          {racers.length ? <MeetMatrix boards={boards} athletes={racers} canEdit={canEdit} onDay={go} onCell={openCell} /> : <p className="p-6 text-center text-sm text-muted">還沒有人排進場次。到「名單」或「賽程」把選手加進去。</p>}
+          {racers.length ? <MeetMatrix boards={boards} athletes={racers} canEdit={canEdit} onDay={go} onCell={openCell} /> : <p className="p-6 text-center text-base text-muted">還沒有人排進場次。到「名單」或「賽程」把選手加進去。</p>}
         </section>
       )}
 
       {board && (
-        <>
-          <section className="field-sheet overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-              <h2 className="text-base font-bold text-ink">去比賽<span className="ml-2 text-sm font-medium text-muted">{board.away.length} 人</span></h2>
+        <div className="day-grid">
+          {(board.trips.length > 0 || board.unscheduled.length > 0) && (
+            <HomeCard block="trips" guide="trips" title="幾點集合" count={board.trips.length ? `${board.trips.length} 車` : ''}>
+              {board.trips.length > 0 && <TripList trips={board.trips} canEdit={canEdit} onGather={(key, time) => change(setGather(latest.current, view, key, time), time ? `集合改成 ${time}` : '集合時間改回自動')} onCopy={(t) => onCopy(tripNotice(meet, board, t), `已複製${t.label}通知`)} />}
+              {board.unscheduled.length > 0 && <p className="border-t border-line px-4 py-2.5 text-sm text-ink">{board.unscheduled.map((a) => a.name).join('、')} 的比賽時間還沒填，先當全天公假。填好後會自動算集合時間。</p>}
               {canEdit && board.trips.length > 0 && (
-                <div data-guide="late" className="flex items-center gap-1.5 text-sm">
-                  <span className="text-muted">{late ? `已延後 ${late} 分` : '賽程延後'}</span>
-                  {[10, 20, 30].map((m) => <button key={m} type="button" onClick={() => change({ ...latest.current, entries: shiftMeetEntryTimes(latest.current.entries, { date: view, deltaMins: m }) }, `${short(view)} 全部延後 ${m} 分`)} className="h-10 rounded-xs border border-line px-2.5 font-bold tabular-nums hover:border-ink">+{m}</button>)}
-                  {late > 0 && <button type="button" onClick={() => change(clearDelay(latest.current, view), '回到原本時間')} className="h-10 px-2 font-bold text-muted hover:text-ink">取消延後</button>}
+                <div data-guide="late" className="flex flex-wrap items-center gap-1.5 border-t border-line px-4 py-2.5 text-sm">
+                  <span className="mr-auto text-muted">{late ? `已延後 ${late} 分` : '大會賽程延後'}</span>
+                  {[10, 20, 30].map((m) => <button key={m} type="button" onClick={() => change({ ...latest.current, entries: shiftMeetEntryTimes(latest.current.entries, { date: view, deltaMins: m }) }, `${short(view)} 全部延後 ${m} 分`)} className="tint-btn h-11 rounded-xs px-3 font-bold tabular-nums text-ink">+{m} 分</button>)}
+                  {late > 0 && <button type="button" onClick={() => change(clearDelay(latest.current, view), '回到原本時間')} className="h-11 px-2 font-bold text-ink underline underline-offset-4">取消延後</button>}
                 </div>
               )}
-            </div>
-            {board.trips.length > 0 && <div data-guide="trips" className="border-b border-line bg-paper"><TripList trips={board.trips} canEdit={canEdit} onGather={(key, time) => change(setGather(latest.current, view, key, time), time ? `集合改成 ${time}` : '集合時間改回自動')} onCopy={(t) => onCopy(tripNotice(meet, board, t), `已複製${t.label}通知`)} /></div>}
-            {board.unscheduled.length > 0 && <p className="border-b border-line bg-sand-tint px-4 py-2.5 text-sm text-ink">{board.unscheduled.map((a) => a.name).join('、')} 的比賽時間還沒填，先當全天公假。填好後會自動算集合時間。</p>}
-            {board.away.length ? <div data-guide="away"><PeopleTable rows={board.away} lastHead="公假" lastOf={(day) => <><span className="sm:hidden">公假 </span>{day.leave}{day.trip && board.trips.length > 1 && <span className="ml-2 text-muted sm:ml-0 sm:block">{day.trip.label}</span>}</>} {...common} /></div> : <p className="p-6 text-center text-sm text-muted">這天沒有人比賽</p>}
-          </section>
+            </HomeCard>
+          )}
 
-          <section data-guide="stay" className="field-sheet overflow-hidden">
-            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-              <h2 className="text-base font-bold text-ink">留在學校<span className="ml-2 text-sm font-medium text-muted">{board.stay.length} 人</span></h2>
-              {usual > 0 && !selecting && <button type="button" onClick={() => setShowAll((v) => !v)} className="h-10 px-2 text-sm font-bold text-muted hover:text-ink">{showAll ? '只看有特別安排的' : `照常上課 ${usual} 人`}</button>}
-            </div>
-            {stay.length ? <PeopleTable rows={stay} {...common} /> : <p className="p-4 text-sm text-muted">{board.stay.length ? '都照常上課。要另外安排，按右上角打開名單。' : '全隊都去比賽'}</p>}
-          </section>
-          <TimingPanel meet={meet} onUpdate={(next) => { latest.current = next; onUpdate(next); }} />
-        </>
+          <HomeCard block="away" title="去比賽" count={`${board.away.length} 人`}>
+            {board.away.length ? <div data-guide="away" className="border-t border-line"><PeopleTable rows={board.away} lastHead="公假" lastOf={(day) => <><span className="table-narrow">公假 </span>{day.leave}{day.trip && board.trips.length > 1 && <span className="trip-tag text-muted">{day.trip.label}</span>}</>} {...common} /></div> : <p className="border-t border-line px-4 py-4 text-base text-muted">這天沒有人比賽。</p>}
+          </HomeCard>
+
+          <HomeCard block="stay" guide="stay" title="留在學校" count={`${board.stay.length} 人`} action={usual > 0 && !selecting && <button type="button" onClick={() => setShowAll((v) => !v)} className={linkCls}>{showAll ? '只看有特別安排的' : `照常上課 ${usual} 人`}</button>}>
+            <div className="border-t border-line">{stay.length ? <PeopleTable rows={stay} {...common} /> : <p className="px-4 py-3 text-base text-muted">{board.stay.length ? '都照常上課。要另外安排，按右上角打開名單。' : '全隊都去比賽。'}</p>}</div>
+          </HomeCard>
+          <TimingPanel meet={meet} open={roomy} onUpdate={(next) => { latest.current = next; onUpdate(next); }} />
+        </div>
       )}
 
       {selecting && selection.size > 0 && (
@@ -184,7 +155,6 @@ export default function MeetBoard({ meet, athletes, plans, workouts, planText, c
           onClose={() => { setTarget(null); if (target.bulk) stopSelecting(); }}
         />
       )}
-      {notice && board && <NoticeSheet meet={meet} board={board} boards={boards} workoutName={workoutName} onCopy={onCopy} onClose={() => setNotice(false)} />}
     </div>
   );
 }

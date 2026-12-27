@@ -23,7 +23,7 @@ export default function EventBests({ athlete, results, standards, view: rawView,
 
   return (
     <section data-guide="best" aria-label="成績" className={`${className} num-precision`}>
-      <div className="flex min-h-11 items-center justify-between gap-2 pl-4 pr-2 pt-1">
+      <div className="card-band flex min-h-[3rem] items-center justify-between gap-2 py-0.5 pl-4 pr-2">
         <h2 className="text-base font-black text-ink">最佳成績</h2>
         <span className="flex shrink-0 items-center">
           {allHref && <Link to={allHref} className={linkCls}>每一場</Link>}
@@ -31,12 +31,12 @@ export default function EventBests({ athlete, results, standards, view: rawView,
         </span>
       </div>
       {editing && (
-        <div className="space-y-3 border-y border-line px-4 py-3">
+        <div className="space-y-3 border-b border-line px-4 py-3">
           <Picker title="項目，最多兩個" items={choices.map((c) => ({ id: c.event, label: c.event }))} on={events} onPick={(id) => save({ events: toggleEvent(events, id) })} />
           <Picker title="要看的比較" items={COMPARES} on={compares} onPick={(id) => save({ compares: toggleCompare(compares, id) })} />
         </div>
       )}
-      <div className={`grid divide-x divide-line pb-3 ${editing ? 'pt-3' : 'pt-1'} ${COLS[cards.length]}`}>
+      <div className={`grid divide-x divide-line pb-3 pt-3 ${COLS[cards.length]}`}>
         {cards.map(({ best, series, lines }) => (
           <div key={best.event} className="min-w-0 px-4">
             <div className="text-sm text-muted">{best.event}</div>
