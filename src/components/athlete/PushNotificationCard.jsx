@@ -102,7 +102,7 @@ export default function PushNotificationCard({ showToast, quiet = false }) {
   return (
     <section data-guide="push" className="field-sheet space-y-3 p-4 text-sm">
       <div>
-        <h2 className="text-base font-black text-ink">手機通知</h2>
+        <h2 className="band-top mb-3 text-base font-black text-ink">手機通知</h2>
         <p className="text-muted">
           {support.needsIosInstall
             ? 'iPhone 要先加到主畫面：用 Safari 打開，按「分享」，再按「加入主畫面」，從桌面的圖示打開就能開通知。'
