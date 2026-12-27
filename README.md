@@ -21,7 +21,7 @@ v6.0 將所有訓練與賽務模組串接為單一資料來源的雙向閉環：
 ## 二、核心功能總覽
 
 ### 教練／防護員後台（`/coach/*`）
-- **今日名單與 3 秒代填（`overview`）**：即時掌握當日回報率（自動扣除請假人數）、Hooper 疲勞紅黃燈、痛點警示、傷病歸隊負荷緩衝、每日單一行動建議、教練 3 秒快速代填、收操回報 QR Code 與一鍵推播提醒未回報選手。
+- **今日名單與 3 秒代填（`overview`）**：即時掌握當日回報率（自動扣除請假人數）、Hooper 疲勞紅黃燈、痛點警示、傷病歸隊負荷緩衝、每日單一行動建議、教練 3 秒快速代填，以及看過名單再送的未回報提醒。
 - **全隊賽季行事曆與 32 週甘特圖（`calendar`）**：支援「月曆總覽」與「32 週大週期戰情甘特圖」雙視圖切換、新增賽事／停練日／移地訓練／隊內測驗／段考週、登記與撤銷選手請假、一鍵直通任意週次課表排程，以及匯出 RFC 5545 `.ics` 行事曆（相容 iPhone / Google Calendar）。
 - **多高峰自訂週期與週課表排程（`weekly`）**：支援「教練自訂週期區塊優先」（可從已完成的歷史週數無縫接續第 X/Y 週、組別獨立覆寫、一鍵雙高峰範本）與「目標賽事自動推導」雙軌模式，內建訓練比重滑桿、時段與高強度課上限檢核。
 - **課表庫與積木編輯器（`workouts`）**：支援跑步（%MAS / %MSS / %ASR / %PB / 負重雪橇）、肌力（%1RM / 初學依年級自動降階）、增強式跳躍、專項技術與熱身收操積木。
@@ -45,7 +45,7 @@ v6.0 將所有訓練與賽務模組串接為單一資料來源的雙向閉環：
 
 ## 三、技術架構與目錄
 
-- **前端**：React 18、Vite 5（主入口拆包 `< 350 kB`）、React Router 7、Tailwind CSS 3（RGB CSS Custom Properties）、Lucide Icons、`vite-plugin-pwa`、SheetJS（`xlsx`）、`qrcode`
+- **前端**：React 18、Vite 5（主入口拆包 `< 350 kB`）、React Router 7、Tailwind CSS 3（RGB CSS Custom Properties）、Lucide Icons、`vite-plugin-pwa`、SheetJS（`xlsx`）
 - **後端函式**：Netlify Functions（Node.js 24 ESM，含認證、人員管理、Garmin 同步與 Web Push 排程推播）
 - **資料庫與認證**：Supabase（PostgreSQL + Auth + RLS + SECURITY DEFINER RPC）
 - **自動化測試**：Vitest（涵蓋運動科學引擎、WCAG 對比度數學驗算、14 天長效認證、自訂週期與雙高峰、行事曆請假閉環、SSR 防白屏與資安 RLS 護欄）

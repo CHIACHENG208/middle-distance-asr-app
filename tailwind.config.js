@@ -31,6 +31,7 @@ export default {
           DEFAULT: 'rgb(var(--bg-sand) / <alpha-value>)',
           tint: 'rgb(var(--bg-sand-tint) / <alpha-value>)',
         },
+        alert: { tint: 'rgb(var(--bg-alert-tint) / <alpha-value>)' },
         sky: {
           DEFAULT: 'rgb(var(--bg-sky) / <alpha-value>)',
           tint: 'rgb(var(--bg-sky-tint) / <alpha-value>)',
@@ -52,6 +53,7 @@ export default {
         sand: {
           DEFAULT: 'rgb(var(--fg-sand) / <alpha-value>)',
         },
+        alert: 'rgb(var(--fg-alert) / <alpha-value>)', // 要留意的人：有些配色的主色是綠或黑，警示另外一色
         sky: {
           DEFAULT: 'rgb(var(--fg-sky) / <alpha-value>)',
         },

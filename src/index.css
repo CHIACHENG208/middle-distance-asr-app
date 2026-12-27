@@ -35,6 +35,33 @@
 
   --bd-line: 209 209 214;       /* #D1D1D6 systemGray4：格子之間分得出來 */
   --bd-strong: 18 18 17;        /* #121211 */
+
+  /* 要留意的字色與淡底：沒有另外指定的配色，就用主色 */
+  --fg-alert: var(--fg-track);
+  --bg-alert-tint: var(--bg-track-tint);
+  /* 深色大塊（.hero-block）：沒有另外指定的配色，用原本的深色底配白 */
+  --hero-bg: var(--bg-ink);
+  --hero-fg: 255 255 255;
+  --hero-soft: 214 214 219;
+  --hero-accent: 255 255 255;
+  --hero-on-accent: 28 28 30;
+  --hero-off: 92 92 97;
+  --hero-mid: 160 160 166;
+  /* 名單的名字方塊（今天有回報的填滿） */
+  --tile: var(--bg-track-tint);
+  --on-tile: var(--fg-track);
+}
+/* 兩套專業版的大塊用原本的霧金 */
+html:is([data-theme='pro'], [data-theme='pro-night']) {
+  --hero-soft: 211 203 185;
+  --hero-accent: 214 166 58;    /* #D6A63A */
+  --hero-on-accent: 23 18 6;    /* #171206 */
+  --hero-off: 91 81 57;
+  --hero-mid: 156 134 80;
+}
+html:is([data-theme='meadow'], [data-theme='mint'], [data-theme='brick'], [data-theme='navy'], [data-theme='lemon'], [data-theme='berry'], [data-theme='pine'], [data-theme='gold']) {
+  --tile: var(--hero-accent);
+  --on-tile: var(--hero-on-accent);
 }
 
 html.dark {
@@ -218,6 +245,295 @@ html[data-theme='midnight'] {
   color-scheme: dark;
 }
 
+/* ==================== 2026-12 新 8 套（教練給的樣張） ====================
+ * 每套多一組「大塊」變數 --hero-*（見下方 .hero-block），一頁只有一塊深色大塊。
+ * --fg-alert 是「要留意」的字色：主色是綠或黑的配色，警示不能跟主色同色。 */
+html[data-theme='meadow'] {
+  /* 晨間草場（淺色） */
+  --bg-paper: 231 236 228; /* #E7ECE4 */
+  --bg-surface: 255 255 255; /* #FFFFFF */
+  --bg-subtle: 228 233 225; /* #E4E9E1 */
+  --bg-ink: 30 59 44; /* #1E3B2C */
+  --bg-track: 30 59 44; /* #1E3B2C */
+  --bg-track-dark: 24 47 35; /* #182F23 */
+  --bg-track-tint: 235 237 236; /* #EBEDEC */
+  --bg-turf: 43 107 69; /* #2B6B45 */
+  --bg-turf-tint: 234 240 236; /* #EAF0EC */
+  --bg-sand: 143 72 5; /* #8F4805 */
+  --bg-sand-tint: 253 242 226; /* #FDF2E2 */
+  --c-split: 245 158 11; /* #F59E0B */
+  --bg-alert-tint: 247 228 223; /* #F7E4DF */
+  --fg-ink: 30 59 44; /* #1E3B2C */
+  --fg-muted: 85 98 90; /* #55625A */
+  --fg-track: 30 59 44; /* #1E3B2C */
+  --fg-turf: 43 107 69; /* #2B6B45 */
+  --fg-sand: 143 72 5; /* #8F4805 */
+  --fg-split: 143 72 5; /* #8F4805 */
+  --fg-alert: 155 51 36; /* #9B3324 */
+  --bd-line: 203 211 205; /* #CBD3CD */
+  --bd-strong: 30 59 44; /* #1E3B2C */
+  --hero-bg: 30 59 44; /* #1E3B2C */
+  --hero-fg: 255 255 255; /* #FFFFFF */
+  --hero-soft: 213 224 216; /* #D5E0D8 */
+  --hero-accent: 203 227 176; /* #CBE3B0 */
+  --hero-on-accent: 30 59 44; /* #1E3B2C */
+  --hero-off: 69 99 84; /* #456354 */
+  --hero-mid: 143 179 156; /* #8FB39C */
+  color-scheme: light;
+}
+
+html[data-theme='mint'] {
+  /* 薄荷深青（淺色） */
+  --bg-paper: 226 237 235; /* #E2EDEB */
+  --bg-surface: 255 255 255; /* #FFFFFF */
+  --bg-subtle: 223 233 232; /* #DFE9E8 */
+  --bg-ink: 14 69 71; /* #0E4547 */
+  --bg-track: 14 69 71; /* #0E4547 */
+  --bg-track-dark: 11 55 57; /* #0B3739 */
+  --bg-track-tint: 233 238 238; /* #E9EEEE */
+  --bg-turf: 31 107 69; /* #1F6B45 */
+  --bg-turf-tint: 233 240 236; /* #E9F0EC */
+  --bg-sand: 143 72 5; /* #8F4805 */
+  --bg-sand-tint: 253 242 226; /* #FDF2E2 */
+  --c-split: 245 158 11; /* #F59E0B */
+  --bg-alert-tint: 249 228 221; /* #F9E4DD */
+  --fg-ink: 14 58 60; /* #0E3A3C */
+  --fg-muted: 76 97 99; /* #4C6163 */
+  --fg-track: 14 69 71; /* #0E4547 */
+  --fg-turf: 31 107 69; /* #1F6B45 */
+  --fg-sand: 143 72 5; /* #8F4805 */
+  --fg-split: 143 72 5; /* #8F4805 */
+  --fg-alert: 168 52 31; /* #A8341F */
+  --bd-line: 196 209 208; /* #C4D1D0 */
+  --bd-strong: 14 58 60; /* #0E3A3C */
+  --hero-bg: 14 69 71; /* #0E4547 */
+  --hero-fg: 255 255 255; /* #FFFFFF */
+  --hero-soft: 207 227 225; /* #CFE3E1 */
+  --hero-accent: 168 224 206; /* #A8E0CE */
+  --hero-on-accent: 11 51 53; /* #0B3335 */
+  --hero-off: 53 102 106; /* #35666A */
+  --hero-mid: 127 179 174; /* #7FB3AE */
+  color-scheme: light;
+}
+
+html[data-theme='brick'] {
+  /* 跑道磚紅（淺色） */
+  --bg-paper: 245 236 232; /* #F5ECE8 */
+  --bg-surface: 255 255 255; /* #FFFFFF */
+  --bg-subtle: 240 227 222; /* #F0E3DE */
+  --bg-ink: 55 26 19; /* #371A13 */
+  --bg-track: 163 46 24; /* #A32E18 */
+  --bg-track-dark: 130 37 19; /* #822513 */
+  --bg-track-tint: 247 236 234; /* #F7ECEA */
+  --bg-turf: 22 101 62; /* #16653E */
+  --bg-turf-tint: 232 240 236; /* #E8F0EC */
+  --bg-sand: 143 72 5; /* #8F4805 */
+  --bg-sand-tint: 253 242 226; /* #FDF2E2 */
+  --c-split: 245 158 11; /* #F59E0B */
+  --bg-alert-tint: 241 221 213; /* #F1DDD5 */
+  --fg-ink: 55 26 19; /* #371A13 */
+  --fg-muted: 110 87 80; /* #6E5750 */
+  --fg-track: 163 46 24; /* #A32E18 */
+  --fg-turf: 22 101 62; /* #16653E */
+  --fg-sand: 143 72 5; /* #8F4805 */
+  --fg-split: 143 72 5; /* #8F4805 */
+  --fg-alert: 55 26 19; /* #371A13 */
+  --bd-line: 220 206 202; /* #DCCECA */
+  --bd-strong: 55 26 19; /* #371A13 */
+  --hero-bg: 163 46 24; /* #A32E18 */
+  --hero-fg: 255 255 255; /* #FFFFFF */
+  --hero-soft: 255 225 214; /* #FFE1D6 */
+  --hero-accent: 255 208 181; /* #FFD0B5 */
+  --hero-on-accent: 74 21 10; /* #4A150A */
+  --hero-off: 196 97 77; /* #C4614D */
+  --hero-mid: 227 154 134; /* #E39A86 */
+  color-scheme: light;
+}
+
+html[data-theme='navy'] {
+  /* 海軍蜜桃（淺色） */
+  --bg-paper: 234 238 241; /* #EAEEF1 */
+  --bg-surface: 255 255 255; /* #FFFFFF */
+  --bg-subtle: 227 232 236; /* #E3E8EC */
+  --bg-ink: 19 40 58; /* #13283A */
+  --bg-track: 19 40 58; /* #13283A */
+  --bg-track-dark: 15 32 46; /* #0F202E */
+  --bg-track-tint: 234 236 237; /* #EAECED */
+  --bg-turf: 22 101 62; /* #16653E */
+  --bg-turf-tint: 232 240 236; /* #E8F0EC */
+  --bg-sand: 143 72 5; /* #8F4805 */
+  --bg-sand-tint: 253 242 226; /* #FDF2E2 */
+  --c-split: 245 158 11; /* #F59E0B */
+  --bg-alert-tint: 251 229 221; /* #FBE5DD */
+  --fg-ink: 19 40 58; /* #13283A */
+  --fg-muted: 83 98 112; /* #536270 */
+  --fg-track: 19 40 58; /* #13283A */
+  --fg-turf: 22 101 62; /* #16653E */
+  --fg-sand: 143 72 5; /* #8F4805 */
+  --fg-split: 143 72 5; /* #8F4805 */
+  --fg-alert: 168 52 31; /* #A8341F */
+  --bd-line: 201 209 215; /* #C9D1D7 */
+  --bd-strong: 19 40 58; /* #13283A */
+  --hero-bg: 19 40 58; /* #13283A */
+  --hero-fg: 255 255 255; /* #FFFFFF */
+  --hero-soft: 207 218 227; /* #CFDAE3 */
+  --hero-accent: 255 194 156; /* #FFC29C */
+  --hero-on-accent: 19 40 58; /* #13283A */
+  --hero-off: 61 84 104; /* #3D5468 */
+  --hero-mid: 130 153 171; /* #8299AB */
+  color-scheme: light;
+}
+
+html[data-theme='lemon'] {
+  /* 石墨檸檬（淺色） */
+  --bg-paper: 240 238 235; /* #F0EEEB */
+  --bg-surface: 255 255 255; /* #FFFFFF */
+  --bg-subtle: 232 229 225; /* #E8E5E1 */
+  --bg-ink: 26 25 25; /* #1A1919 */
+  --bg-track: 26 25 25; /* #1A1919 */
+  --bg-track-dark: 21 20 20; /* #151414 */
+  --bg-track-tint: 234 234 234; /* #EAEAEA */
+  --bg-turf: 22 101 62; /* #16653E */
+  --bg-turf-tint: 232 240 236; /* #E8F0EC */
+  --bg-sand: 143 72 5; /* #8F4805 */
+  --bg-sand-tint: 253 242 226; /* #FDF2E2 */
+  --c-split: 245 158 11; /* #F59E0B */
+  --bg-alert-tint: 250 227 221; /* #FAE3DD */
+  --fg-ink: 26 25 25; /* #1A1919 */
+  --fg-muted: 98 96 93; /* #62605D */
+  --fg-track: 26 25 25; /* #1A1919 */
+  --fg-turf: 22 101 62; /* #16653E */
+  --fg-sand: 143 72 5; /* #8F4805 */
+  --fg-split: 143 72 5; /* #8F4805 */
+  --fg-alert: 176 42 24; /* #B02A18 */
+  --bd-line: 209 207 204; /* #D1CFCC */
+  --bd-strong: 26 25 25; /* #1A1919 */
+  --hero-bg: 26 25 25; /* #1A1919 */
+  --hero-fg: 255 255 255; /* #FFFFFF */
+  --hero-soft: 211 209 206; /* #D3D1CE */
+  --hero-accent: 228 242 34; /* #E4F222 */
+  --hero-on-accent: 26 25 25; /* #1A1919 */
+  --hero-off: 76 75 73; /* #4C4B49 */
+  --hero-mid: 165 163 159; /* #A5A39F */
+  color-scheme: light;
+}
+
+html[data-theme='berry'] {
+  /* 莓果粉白（淺色） */
+  --bg-paper: 246 235 239; /* #F6EBEF */
+  --bg-surface: 255 255 255; /* #FFFFFF */
+  --bg-subtle: 241 227 233; /* #F1E3E9 */
+  --bg-ink: 122 27 69; /* #7A1B45 */
+  --bg-track: 122 27 69; /* #7A1B45 */
+  --bg-track-dark: 98 22 55; /* #621637 */
+  --bg-track-tint: 243 234 238; /* #F3EAEE */
+  --bg-turf: 22 101 62; /* #16653E */
+  --bg-turf-tint: 232 240 236; /* #E8F0EC */
+  --bg-sand: 143 72 5; /* #8F4805 */
+  --bg-sand-tint: 253 242 226; /* #FDF2E2 */
+  --c-split: 245 158 11; /* #F59E0B */
+  --bg-alert-tint: 251 230 214; /* #FBE6D6 */
+  --fg-ink: 69 19 42; /* #45132A */
+  --fg-muted: 114 88 99; /* #725863 */
+  --fg-track: 122 27 69; /* #7A1B45 */
+  --fg-turf: 22 101 62; /* #16653E */
+  --fg-sand: 143 72 5; /* #8F4805 */
+  --fg-split: 143 72 5; /* #8F4805 */
+  --fg-alert: 154 61 8; /* #9A3D08 */
+  --bd-line: 221 204 211; /* #DDCCD3 */
+  --bd-strong: 69 19 42; /* #45132A */
+  --hero-bg: 122 27 69; /* #7A1B45 */
+  --hero-fg: 255 255 255; /* #FFFFFF */
+  --hero-soft: 243 215 226; /* #F3D7E2 */
+  --hero-accent: 251 203 220; /* #FBCBDC */
+  --hero-on-accent: 79 15 43; /* #4F0F2B */
+  --hero-off: 160 85 122; /* #A0557A */
+  --hero-mid: 201 139 166; /* #C98BA6 */
+  color-scheme: light;
+}
+
+html[data-theme='pine'] {
+  /* 夜間松林（深色） */
+  --bg-sky: 91 124 149;
+  --bg-sky-tint: 24 34 42;
+  --fg-sky: 155 184 204;
+  --bg-grape: 122 138 46;
+  --bg-grape-tint: 30 34 16;
+  --fg-grape: 188 203 106;
+  --bg-paper: 14 20 17; /* #0E1411 */
+  --bg-surface: 26 34 29; /* #1A221D */
+  --bg-subtle: 43 54 47; /* #2B362F */
+  --bg-ink: 35 57 44; /* #23392C */
+  --bg-track: 203 227 176; /* #CBE3B0 */
+  --bg-track-dark: 162 182 141; /* #A2B68D */
+  --bg-track-tint: 49 59 48; /* #313B30 */
+  --bg-turf: 29 107 73; /* #1D6B49 */
+  --bg-turf-tint: 27 50 39; /* #1B3227 */
+  --bg-sand: 154 69 6; /* #9A4506 */
+  --bg-sand-tint: 47 47 31; /* #2F2F1F */
+  --c-split: 242 184 103; /* #F2B867 */
+  --bg-alert-tint: 62 33 26; /* #3E211A */
+  --fg-ink: 237 243 236; /* #EDF3EC */
+  --fg-muted: 163 176 166; /* #A3B0A6 */
+  --fg-track: 203 227 176; /* #CBE3B0 */
+  --fg-turf: 127 211 160; /* #7FD3A0 */
+  --fg-sand: 242 184 103; /* #F2B867 */
+  --fg-split: 242 184 103; /* #F2B867 */
+  --fg-alert: 255 155 128; /* #FF9B80 */
+  --fg-on-track: 20 38 27; /* #14261B */
+  --bd-line: 66 80 70; /* #425046 */
+  --bd-strong: 237 243 236; /* #EDF3EC */
+  --hero-bg: 35 57 44; /* #23392C */
+  --hero-fg: 255 255 255; /* #FFFFFF */
+  --hero-soft: 197 214 201; /* #C5D6C9 */
+  --hero-accent: 203 227 176; /* #CBE3B0 */
+  --hero-on-accent: 20 38 27; /* #14261B */
+  --hero-off: 72 99 79; /* #48634F */
+  --hero-mid: 127 163 139; /* #7FA38B */
+  color-scheme: dark;
+}
+
+html[data-theme='gold'] {
+  /* 夜間黑金（深色） */
+  --bg-sky: 91 124 149;
+  --bg-sky-tint: 24 34 42;
+  --fg-sky: 155 184 204;
+  --bg-grape: 122 138 46;
+  --bg-grape-tint: 30 34 16;
+  --fg-grape: 188 203 106;
+  --bg-paper: 12 12 11; /* #0C0C0B */
+  --bg-surface: 25 24 21; /* #191815 */
+  --bg-subtle: 45 42 36; /* #2D2A24 */
+  --bg-ink: 43 38 25; /* #2B2619 */
+  --bg-track: 224 182 86; /* #E0B656 */
+  --bg-track-dark: 179 146 69; /* #B39245 */
+  --bg-track-tint: 51 45 29; /* #332D1D */
+  --bg-turf: 29 107 73; /* #1D6B49 */
+  --bg-turf-tint: 26 42 32; /* #1A2A20 */
+  --bg-sand: 154 69 6; /* #9A4506 */
+  --bg-sand-tint: 46 38 24; /* #2E2618 */
+  --c-split: 242 184 103; /* #F2B867 */
+  --bg-alert-tint: 58 31 20; /* #3A1F14 */
+  --fg-ink: 244 240 230; /* #F4F0E6 */
+  --fg-muted: 173 166 153; /* #ADA699 */
+  --fg-track: 224 182 86; /* #E0B656 */
+  --fg-turf: 91 196 166; /* #5BC4A6 */
+  --fg-sand: 242 184 103; /* #F2B867 */
+  --fg-split: 242 184 103; /* #F2B867 */
+  --fg-alert: 255 148 104; /* #FF9468 */
+  --fg-on-track: 23 18 6; /* #171206 */
+  --bd-line: 74 69 58; /* #4A453A */
+  --bd-strong: 244 240 230; /* #F4F0E6 */
+  --hero-bg: 43 38 25; /* #2B2619 */
+  --hero-fg: 244 240 230; /* #F4F0E6 */
+  --hero-soft: 211 203 185; /* #D3CBB9 */
+  --hero-accent: 224 182 86; /* #E0B656 */
+  --hero-on-accent: 23 18 6; /* #171206 */
+  --hero-off: 91 81 57; /* #5B5139 */
+  --hero-mid: 156 134 80; /* #9C8650 */
+  color-scheme: dark;
+}
+
 /* ==================== 墨白（黑白主題）====================
  * 版面是黑白：白底、細框、近乎直角、主按鈕與選中狀態是黑色。
  * 但有意義的顏色保留：完成綠、注意橘、課表類型（熱身／輔助／收操／肌力）照常有色，
@@ -344,30 +660,24 @@ html[data-theme='pro-night'] .app-chrome {
 }
 
 /* 純粹霧面暖金按鈕與選中項：完全不使用金屬反光漸層，改用俐落微收邊與深墨高對比文字 */
-html[data-theme='pro'] body .bg-track,
-html[data-theme='pro-night'] body .bg-track {
+html:is([data-theme='pro'], [data-theme='pro-night'], [data-theme='pine'], [data-theme='gold']) body .bg-track {
   background-image: none;
   box-shadow: 0 1px 2px rgb(23 18 6 / 0.14);
 }
-html[data-theme='pro'] body .bg-track.text-white,
-html[data-theme='pro'] body .bg-track .text-white,
-html[data-theme='pro'] body .bg-track .text-white\/80,
-html[data-theme='pro'] body .bg-track .text-white\/85,
-html[data-theme='pro'] body .bg-track .text-white\/70,
-html[data-theme='pro-night'] body .bg-track.text-white,
-html[data-theme='pro-night'] body .bg-track .text-white,
-html[data-theme='pro-night'] body .bg-track .text-white\/80,
-html[data-theme='pro-night'] body .bg-track .text-white\/85,
-html[data-theme='pro-night'] body .bg-track .text-white\/70,
-html[data-theme='pro'] body .hover\:bg-track:hover,
-html[data-theme='pro-night'] body .hover\:bg-track:hover,
-html[data-theme='pro'] body .hover\:bg-track-dark.text-white,
-html[data-theme='pro-night'] body .hover\:bg-track-dark.text-white {
+/* 主色是亮色的配色（霧金、嫩綠），上面的字要用深色 */
+html:is([data-theme='pro'], [data-theme='pro-night'], [data-theme='pine'], [data-theme='gold']) body :is(
+  .bg-track.text-white,
+  .bg-track .text-white,
+  .bg-track .text-white\/80,
+  .bg-track .text-white\/85,
+  .bg-track .text-white\/70,
+  .hover\:bg-track:hover,
+  .hover\:bg-track-dark.text-white
+) {
   color: rgb(var(--fg-on-track));
 }
 /* 霧金導覽列裡若有反白數字徽章，轉為曜石深底配香檳金字 */
-html[data-theme='pro'] body .bg-track .bg-white.text-track,
-html[data-theme='pro-night'] body .bg-track .bg-white.text-track {
+html:is([data-theme='pro'], [data-theme='pro-night'], [data-theme='pine'], [data-theme='gold']) body .bg-track .bg-white.text-track {
   background-color: #171206;
   color: #f3d77e;
 }
@@ -874,6 +1184,14 @@ html.dark .glass-lens {
   background-color: rgb(255 255 255 / 0.12);
   box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.25);
 }
+/* 主要分頁列：底還是玻璃，只有選中那一格填主色，太陽下才看得出自己在哪一頁 */
+html body .tab-solid .glass-lens.glass-lens-slider {
+  border-color: transparent;
+  background: rgb(var(--bg-track));
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.35), 0 2px 8px -3px rgb(0 0 0 / 0.4);
+}
+.tab-solid .tab-on { color: rgb(var(--fg-on-track, 255 255 255)); }
+.tab-solid .tab-on .tab-badge { background-color: rgb(var(--fg-on-track, 255 255 255)); color: rgb(var(--bg-track)); }
 /* ---------- 液態玻璃的動態（GPU 加速輕量化：保留水滴回彈感但切換更快更跟手） ---------- */
 .glass-lens-slider {
   position: absolute;
@@ -962,13 +1280,15 @@ html[data-theme='mono'] .glass-sheet { box-shadow: 0 0 0 1px rgb(var(--bd-line))
 }
 .wk-row[data-tone='easy'] { --tone: rgb(var(--bg-turf) / 0.2); }
 .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) / 0.34); }
+.wk-row[data-tone='alert'] { --tone: rgb(var(--fg-alert) / 0.16); }
 .wk-row[data-tone='clash'] {
   --tone: rgb(var(--bg-track) / 0.34);
   background-color: rgb(var(--bg-track-tint));
 }
 /* 森林的主色本來就是綠，其他課改用中性色才分得出來 */
-html[data-theme='forest'] .wk-row[data-tone='easy'] { --tone: rgb(var(--fg-ink) / 0.07); }
+html:is([data-theme='forest'], [data-theme='meadow'], [data-theme='mint']) .wk-row[data-tone='easy'] { --tone: rgb(var(--fg-ink) / 0.07); }
 html.dark .wk-row[data-tone='easy'] { --tone: rgb(var(--bg-turf) / 0.45); }
+html[data-theme='pine'] .wk-row[data-tone='easy'] { --tone: rgb(var(--fg-ink) / 0.08); }
 html.dark .wk-row[data-tone='hard'],
 html.dark .wk-row[data-tone='clash'] { --tone: rgb(var(--bg-track) / 0.45); }
 /* 名單的灰字會壓在顏色上，調淡到對比至少 4.5:1 */
@@ -992,6 +1312,37 @@ html.dark .field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) /
   border-color: transparent;
   background-color: rgb(var(--fg-ink) / 0.04);
 }
+
+/* ---------- 深色大塊 ----------
+ * 一頁只用一塊，放這一頁最重要的東西（教練：誰還沒回報；選手：今天的主課）。
+ * 裡面的元件不用另外寫一套：在這裡把色票換成深底用的，照原本的 class 就會變。 */
+.hero-block {
+  --bg-paper: var(--hero-bg);
+  --bg-surface: var(--hero-bg);
+  --bg-subtle: var(--hero-off);
+  --bg-track: var(--hero-accent);
+  --bg-track-dark: var(--hero-soft);
+  --bg-track-tint: var(--hero-bg);
+  --bg-turf: var(--hero-mid);
+  --bg-turf-tint: var(--hero-bg);
+  --bg-sand: var(--hero-soft);
+  --bg-sand-tint: var(--hero-bg);
+  --fg-ink: var(--hero-fg);
+  --fg-muted: var(--hero-soft);
+  --fg-track: var(--hero-accent);
+  --fg-turf: var(--hero-accent);
+  --fg-sand: var(--hero-accent);
+  --fg-on-track: var(--hero-on-accent);
+  --bd-line: var(--hero-off);
+  --bd-strong: var(--hero-soft);
+  border-radius: var(--r-card, 12px);
+  background-color: rgb(var(--hero-bg));
+  color: rgb(var(--hero-fg));
+}
+html body .hero-block .bg-track.text-white,
+html body .hero-block .bg-turf.text-white { color: rgb(var(--hero-on-accent)); }
+/* 主課的組數和趟數：走在操場上拿著手機也看得到。26px 是起始值 */
+.hero-block .run-head { font-size: 1.625rem; line-height: 1.2; }
 
 /* 淡底：用字色調，深淺主題都看得出來 */
 .tint { background-color: rgb(var(--fg-ink) / 0.055); }

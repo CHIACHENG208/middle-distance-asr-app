@@ -14,6 +14,7 @@ import { filterCompetitionsForScope } from '../features/periodization/customPeri
 import GuideButton from '../features/guide/PageGuide';
 import { activeTab } from '../features/guide/guideDom';
 import { athleteGuide } from '../features/guide/guideFor';
+import useMinimizeOnScroll from '../hooks/useMinimizeOnScroll';
 import { useFontScale } from '../theme/useFontScale';
 
 export default function AthleteLayout() {
@@ -51,7 +52,6 @@ export default function AthleteLayout() {
   const announcement = isTodayPage ? appConfig?.athlete_ui?.announcement?.trim() : '';
   useFontScale('athlete', appConfig?.font_scale, { apply: true });
 
-  // 頂部單行 6 等分主導覽（避開 iOS 底部 Home Indicator 與右下角浮水印遮蔽）
   const tabs = [
     { to: '/athlete/today', label: t('athlete.nav.today'), icon: Activity },
     { to: '/athlete/plan', label: t('athlete.nav.plan'), icon: CalendarDays },
@@ -62,6 +62,7 @@ export default function AthleteLayout() {
   ];
   const activeTabIndex = tabs.findIndex((tab) => location.pathname.startsWith(tab.to));
   const { containerRef: tabsRef, lens: tabsLens } = useGlassLens(activeTabIndex);
+  const minimized = useMinimizeOnScroll('window');
 
   return (
     <div
@@ -106,7 +107,7 @@ export default function AthleteLayout() {
         </div>
       )}
 
-      {/* Sticky 頂部容器：深色頂欄（含 iOS Safe Area 下推）＋ 5 等分主分頁導覽列 */}
+      {/* 黏在上面的只剩頂欄，主要分頁在底部 */}
       <div data-guide-bar="top" className="sticky top-0 z-40">
         <header className="bg-paper text-ink">
           <div
@@ -147,44 +148,6 @@ export default function AthleteLayout() {
             </div>
           </div>
         </header>
-
-        {/* 6 等分單行主分頁導覽列（緊貼頂欄下方，文字不折行） */}
-        <nav
-          aria-label="選手功能分頁"
-          data-guide="nav"
-          className="athlete-top-tabs liquid-glass glass-bar relative mx-2 mb-1 rounded-full p-1 sm:mx-auto sm:max-w-3xl"
-        >
-          <div ref={tabsRef} className="relative max-w-3xl mx-auto grid grid-cols-6">
-            {tabsLens}
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <NavLink
-                  key={tab.to}
-                  to={tab.to}
-                  data-lens-item
-                  className={({ isActive }) =>
-                    `glass-item relative z-10 min-w-0 overflow-hidden min-h-[46px] rounded-full py-1.5 px-0.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[0.625rem] sm:text-xs font-semibold transition ${
-                      isActive ? 'text-track' : 'text-ink/70 hover:text-ink'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon
-                        className="w-5 h-5 shrink-0"
-                        strokeWidth={isActive ? 2.4 : 1.8}
-                      />
-                      <span className="nav-label keep-line max-w-full truncate leading-none tracking-tight">
-                        {tab.label}
-                      </span>
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
-          </div>
-        </nav>
       </div>
 
       {/* 離線與待同步紀錄提示條 */}
@@ -226,7 +189,7 @@ export default function AthleteLayout() {
         </div>
       )}
 
-      {/* 主內容捲動區（底部預留 safe-main-pb 避開 Home Indicator 與右下角浮水印） */}
+      {/* 主內容捲動區（底部留 safe-main-pb，最後一行才不會被分頁列蓋住） */}
       <main className="flex-1 w-full max-w-3xl mx-auto px-3.5 sm:px-5 pt-4 safe-main-pb">
         <Outlet />
         <footer className="no-print mt-8 pt-3 border-t border-line space-y-1.5 text-[0.6875rem] text-muted">
@@ -241,6 +204,37 @@ export default function AthleteLayout() {
           </div>
         </footer>
       </main>
+
+      {/* 主要分頁在手機底部，拇指按得到；浮在內容上的玻璃，選中那一格是主色 */}
+      <nav
+        ref={tabsRef}
+        aria-label="選手功能分頁"
+        data-guide="nav"
+        data-guide-bar="bottom"
+        className={`tab-solid liquid-glass glass-bar no-print fixed inset-x-2 bottom-bar z-40 mx-auto grid max-w-xl grid-cols-6 rounded-full p-1${minimized ? ' is-minimized' : ''}`}
+      >
+        {tabsLens}
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <NavLink
+              key={tab.to}
+              to={tab.to}
+              data-lens-item
+              className={({ isActive }) =>
+                `glass-item relative z-10 flex min-h-[3.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-0.5 text-[0.625rem] font-semibold ${isActive ? 'tab-on' : 'text-ink/80'}`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon className="h-[1.375rem] w-[1.375rem] shrink-0" strokeWidth={isActive ? 2.4 : 1.8} />
+                  <span className="glass-label nav-label keep-line max-w-full truncate leading-tight tracking-tight">{tab.label}</span>
+                </>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
     </div>
   );
 }

@@ -52,7 +52,7 @@ export function plainIntensity(step, athlete) {
   const unit = intensityUnit(step.mode, athlete).replace(/^%\s*/, '');
   const pct = pctText(step);
   if (!pct) return '';
-  return `${SPEED_NAME[unit] || unit.replace(/ PB$/, ' 最佳成績')}的 ${pct}%`;
+  return `${SPEED_NAME[unit] || unit.replace(/ PB$/, ' 最佳成績').replace(/^RP(\d+)$/, '$1m 比賽配速')}的 ${pct}%`;
 }
 
 function RunTarget({ rx, step, small = false }) {
@@ -102,7 +102,7 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-baseline justify-between gap-1.5">
-        <span className="text-sm font-extrabold text-ink">
+        <span className="run-head text-sm font-extrabold text-ink">
           {runText(block)}
         </span>
         {!stepped && !noOne && (

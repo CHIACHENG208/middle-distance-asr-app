@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 import DailyActionChip from '../../../components/common/DailyActionChip';
+import NameTile from './NameTile';
 import TrialScore from './TrialScore';
 
 const WEEKDAY = ['日', '一', '二', '三', '四', '五', '六'];
@@ -12,9 +13,9 @@ const DOT = {
 };
 const DOT_LABEL = { done: '有練習紀錄', leave: '請假', today: '今天還沒紀錄', none: '沒有紀錄' };
 
-const COLS = 'lg:grid-cols-[minmax(7rem,0.9fr)_minmax(12rem,1.8fr)_8.5rem_minmax(9rem,1.1fr)_minmax(8rem,0.9fr)_6.5rem_1rem]';
+const COLS = 'lg:grid-cols-[minmax(10.5rem,1.1fr)_minmax(12rem,1.8fr)_8.5rem_minmax(9rem,1.1fr)_minmax(8rem,0.9fr)_6.5rem_1rem]';
 // 右邊側欄打開時畫面變窄，只留是誰、今天的課、身體
-const NARROW = 'lg:grid-cols-[minmax(7rem,0.8fr)_minmax(9rem,1.5fr)_minmax(8rem,1fr)]';
+const NARROW = 'lg:grid-cols-[minmax(10.5rem,1fr)_minmax(9rem,1.5fr)_minmax(8rem,1fr)]';
 
 // 全隊名單：一人一列。是誰、今天練什麼、近 7 天練了沒、今天的身體狀況。點一下開右邊的課表。
 // 負荷曲線、HRV、手錶在選手個人頁，不擠在這裡
@@ -45,23 +46,26 @@ const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onO
       className={`group grid cursor-pointer grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-subtle/60 lg:gap-4 ${narrow ? NARROW : COLS} ${
         active ? 'bg-subtle' : ''
       } ${row.attention ? 'wk-row' : ''}`}
-      data-tone={row.attention ? 'hard' : undefined}
+      data-tone={row.attention ? 'alert' : undefined}
       onClick={() => onOpenAthlete(athlete.id)}
     >
-      <div className="min-w-0">
+      <div className="flex min-w-0 items-center gap-3">
+        <NameTile name={athlete.name} status={reportStatus} />
+        <div className="min-w-0">
         <div className="flex items-center gap-2">
-          {row.attention && <span className="h-2 w-2 shrink-0 rounded-full bg-track" aria-label="需要留意" />}
+          {row.attention && <span className="h-2 w-2 shrink-0 rounded-full bg-[rgb(var(--fg-alert))]" aria-label="需要留意" />}
           <button type="button" aria-pressed={active} className="-my-1.5 truncate py-1.5 text-left text-[0.9375rem] font-bold text-ink">{athlete.name}</button>
         </div>
         <div className="text-[0.75rem] text-muted">
           {[athlete.mainEvent, athlete.grade].filter(Boolean).join(' · ')}
-          {row.painEntries?.length > 0 && <span className="font-bold text-track"> · 痛點 {row.painEntries.length} 處</span>}
+          {row.painEntries?.length > 0 && <span className="font-bold text-alert"> · 痛點 {row.painEntries.length} 處</span>}
+        </div>
         </div>
       </div>
 
       <p className={`order-3 col-span-2 line-clamp-2 min-w-0 text-sm lg:order-none lg:col-span-1 ${row.todayPlan ? 'text-ink' : 'text-muted'}`}>{row.todayPlan || (row.hasSheet ? '今天沒課' : '還沒排課表')}</p>
 
-      <div className={narrow ? 'lg:hidden' : ''}><RecentDots days={row.recentDays} /></div>
+      <div className={narrow ? 'lg:hidden' : ''}><RecentBars days={row.recentDays} /></div>
 
       <div className="order-4 col-span-2 min-w-0 lg:order-none lg:col-span-1">
         {row.leaveInfo ? (
@@ -94,7 +98,7 @@ const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onO
             )}
           </div>
         )}
-        {row.reason && <div className="mt-1 text-[0.75rem] text-track">{row.reason}</div>}
+        {row.reason && <div className="mt-1 text-[0.75rem] text-alert">{row.reason}</div>}
       </div>
 
       <div className={narrow ? 'hidden' : 'hidden lg:block'} onClick={(e) => e.stopPropagation()}>
@@ -113,15 +117,19 @@ const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onO
   );
 });
 
-function RecentDots({ days = [] }) {
+// 直條最高代表 120 分鐘，每個人都用同一把尺才能上下比（120 是起始值）
+const FULL_MIN = 120;
+const barHeight = (d) => (d.status !== 'done' ? 12 : d.minutes ? Math.max(20, Math.min(100, (d.minutes / FULL_MIN) * 100)) : 20);
+
+function RecentBars({ days = [] }) {
   return (
-    <div className="flex items-center gap-1" aria-label="近 7 天練習紀錄">
+    <div className="flex items-end gap-1" role="img" aria-label={`近 7 天有 ${days.filter((d) => d.status === 'done').length} 天有紀錄`}>
       {days.map((d) => {
         const wd = WEEKDAY[new Date(`${d.date}T00:00:00Z`).getUTCDay()];
         return (
-          <span key={d.date} className="flex flex-col items-center gap-0.5" title={`${d.date}（${wd}）${DOT_LABEL[d.status]}`}>
-            <span className={`h-3 w-3 rounded-full ${DOT[d.status]}`} />
-            <span className="text-[0.5625rem] leading-none text-muted">{wd}</span>
+          <span key={d.date} className="flex flex-col items-center gap-0.5" title={`${d.date}（${wd}）${DOT_LABEL[d.status]}${d.minutes ? ` ${Math.round(d.minutes)} 分鐘` : ''}`}>
+            <span className="flex h-7 items-end"><span className={`w-3 rounded-[2px] ${DOT[d.status]}`} style={{ height: `${barHeight(d)}%` }} /></span>
+            <span className="text-[0.625rem] leading-none text-muted">{wd}</span>
           </span>
         );
       })}

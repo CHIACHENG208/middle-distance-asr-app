@@ -155,10 +155,11 @@ export function filterRows(rows, { groupFilter = 'all', gradeFilter = 'all', ale
 
 /**
  * 近 7 天的練習紀錄（參考 TrainingPeaks 教練首頁的完成度圓點）：
- * done = 那天有任何訓練紀錄或回報；leave = 請假；today = 今天還沒紀錄；none = 沒有紀錄
+ * done = 那天有任何訓練紀錄或回報（minutes 是當天合計幾分鐘，沒填是 0）；leave = 請假；today = 今天還沒紀錄；none = 沒有紀錄
  */
 export function buildRecentDays(athlete, today, leaveLogs = [], days = 7) {
-  const logDates = new Set((athlete.trainingLog || []).map((l) => l.date));
+  const logDates = new Map();
+  for (const l of athlete.trainingLog || []) logDates.set(l.date, (logDates.get(l.date) || 0) + (Number(l.durationMin) || 0));
   const out = [];
   for (let i = days - 1; i >= 0; i -= 1) {
     const date = addDaysToDateKey(today, -i);
@@ -166,7 +167,7 @@ export function buildRecentDays(athlete, today, leaveLogs = [], days = 7) {
     if (logDates.has(date)) status = 'done';
     else if (buildActiveLeaveByAthlete(leaveLogs, date).has(athlete.id)) status = 'leave';
     else if (i === 0) status = 'today';
-    out.push({ date, status });
+    out.push({ date, status, minutes: logDates.get(date) || 0 });
   }
   return out;
 }

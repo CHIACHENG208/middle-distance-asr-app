@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, Check, ChevronDown } from 'lucide-react';
 import { isKey } from '../../engine/core/periodization/weekPlanner';
+import { titleOfItems } from '../../engine/core/periodization/suggestions';
 import { getAssignmentsForWeek, shiftWeekStart } from '../../utils/weeklySheetsEngine';
 
 const DAYS = ['一', '二', '三', '四', '五', '六', '日'];
@@ -66,26 +67,31 @@ function SheetPart({ steps, onStep }) {
   );
 }
 
-/** 每天主課幾分鐘；紅色是高強度 */
+/** 每天主課幾分鐘。深色是高強度，課名寫在下面，不用只靠顏色看 */
 function DayPart({ days }) {
-  const max = Math.max(60, ...days.map((d) => d.total));
+  const max = Math.max(40, ...days.map((d) => d.total));
+  if (!days.some((d) => d.total)) return <p className="text-sm text-muted sm:col-span-2">排了主課，這裡會畫出每天練幾分鐘。</p>;
   return (
-    <div>
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="font-bold text-ink">每天主課幾分鐘</h3>
-        <span className="flex gap-2.5 text-[0.6875rem] text-muted"><span><span className="mr-1 inline-block h-2 w-2 bg-track" />高強度</span><span><span className="mr-1 inline-block h-2 w-2 bg-muted/50" />其他</span></span>
+    <div className="sm:col-span-2">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-sm font-bold text-ink">每天主課幾分鐘</h3>
+        <span className="flex gap-3 text-muted"><span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-[2px] bg-track" />高強度</span><span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-[2px] bg-muted/40" />其他</span></span>
       </div>
-      <ul className="grid h-32 grid-cols-7 gap-1.5">
-        {days.map((d, i) => (
-          <li key={DAYS[i]} title={`週${DAYS[i]}：高強度 ${d.hard} 分，其他 ${d.total - d.hard} 分`} className="flex flex-col items-center">
-            <span className="flex min-h-0 w-full flex-1 flex-col items-center justify-end gap-0.5 border-b border-line">
-              {d.total > 0 && <span className="font-mono text-[0.6875rem] leading-none text-ink">{d.total}</span>}
-              {d.total - d.hard > 0 && <span className="w-full max-w-[1.5rem] rounded-t-sm bg-muted/50" style={{ height: `${((d.total - d.hard) / max) * 85}%` }} />}
-              {d.hard > 0 && <span className={`w-full max-w-[1.5rem] bg-track ${d.total - d.hard > 0 ? '' : 'rounded-t-sm'}`} style={{ height: `${(d.hard / max) * 85}%` }} />}
-            </span>
-            <span className={`mt-1 ${d.total ? 'text-ink' : 'text-muted'}`}>{DAYS[i]}</span>
-          </li>
-        ))}
+      <ul className="grid grid-cols-7 gap-1.5 sm:gap-3">
+        {days.map((d, i) => {
+          const rest = d.total - d.hard;
+          return (
+            <li key={DAYS[i]} title={`週${DAYS[i]}：高強度 ${d.hard} 分，其他 ${rest} 分`} className="flex min-w-0 flex-col items-center">
+              <span className="flex h-32 w-full flex-col items-center justify-end border-b border-line sm:h-40">
+                {d.total > 0 && <span className="mb-1 font-scoreboard text-lg font-bold leading-none tabular-nums text-ink">{d.total}</span>}
+                {rest > 0 && <span className="w-full max-w-[3.5rem] rounded-t-[4px] bg-muted/40" style={{ height: `${(rest / max) * 84}%` }} />}
+                {d.hard > 0 && <span className={`w-full max-w-[3.5rem] bg-track ${rest > 0 ? 'border-t-2 border-surface' : 'rounded-t-[4px]'}`} style={{ height: `${(d.hard / max) * 84}%` }} />}
+              </span>
+              <span className={`mt-1.5 text-sm font-bold ${d.total ? 'text-ink' : 'text-muted'}`}>{DAYS[i]}</span>
+              <span className="line-clamp-3 hidden w-full break-words text-center leading-snug text-muted sm:block">{d.names.join('、')}</span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -119,7 +125,8 @@ export default function WeekProgress({ planner, plan, picked, published, groups,
     const own = slots.map((s, i) => i).filter((i) => slots[i].day === day);
     const items = own.flatMap((i) => contents[i]);
     const hard = Math.round(items.filter(isKey).reduce((a, o) => a + (o.minutes || 0), 0));
-    return { hard, total: Math.max(hard, Math.round(items.reduce((a, o) => a + (o.minutes || 0), 0))) };
+    const names = own.filter((i) => contents[i].length).map((i) => titleOfItems(contents[i]));
+    return { hard, names, total: Math.max(hard, Math.round(items.reduce((a, o) => a + (o.minutes || 0), 0))) };
   });
   const filled = (plan.days || []).reduce((n, d, day) => n + (d.sessions || []).filter((s) => slots.some((x, i) => x.day === day && x.id === s.id && (contents[i].length || x.hasCoachText))).length, 0);
   const clash = planner.notes.filter((n) => n.level === 3).length;
@@ -141,10 +148,10 @@ export default function WeekProgress({ planner, plan, picked, published, groups,
         <ChevronDown className={`h-4 w-4 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="grid gap-x-6 gap-y-4 border-t border-line p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
+        <div className="grid gap-x-6 gap-y-4 border-t border-line p-3 sm:grid-cols-2 sm:p-4">
+          <DayPart days={days} />
           <TeamPart groups={groups} athletes={athletes} assignedTo={assignedTo} assignments={assignments} weekStart={weekStart} onPick={onPick} onWeek={onWeek} />
           <SheetPart steps={steps} onStep={onStep} />
-          <DayPart days={days} />
         </div>
       )}
     </section>

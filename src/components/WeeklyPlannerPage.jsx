@@ -68,7 +68,15 @@ export default function WeeklyPlannerPage({
     }
     const own = weekSheets.find((s) => s.id === assignedTo.get(focusAthleteId));
     const name = athletes.find((a) => a.id === focusAthleteId)?.name || '這位選手';
-    if (own) draft.openSheet(own);
+    if (own) {
+      draft.openSheet(own);
+      // 這份常常是整組共用，先講清楚，免得只想改一個人卻改到全部
+      const shared = [...assignedTo.values()].filter((id) => id === own.id).length;
+      if (shared > 1) {
+        setTab('athletes');
+        showToast?.(`這份 ${shared} 人共用。只改${name}的話，在「選手」按「單獨排」`);
+      }
+    }
     else if (draft.draftOf(null)) showToast?.(`${name}這週還沒有課表。你有一份新課表還沒發布，先處理那份`);
     else {
       draft.resetNew([focusAthleteId]);

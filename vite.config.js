@@ -98,7 +98,7 @@ export default defineConfig({
           if (id.includes('node_modules')) {
             if (id.includes('xlsx')) return 'vendor-xlsx';
             if (id.includes('@supabase/supabase-js')) return 'vendor-supabase';
-            if (id.includes('lucide-react') || id.includes('qrcode')) return 'vendor-ui';
+            if (id.includes('lucide-react')) return 'vendor-ui';
             if (
               id.includes('/react/') ||
               id.includes('/react-dom/') ||

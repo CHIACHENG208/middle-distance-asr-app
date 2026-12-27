@@ -22,10 +22,15 @@ export default function AthleteTodayWorkoutCard({
   readyToReport = false,
 }) {
   const t = useCopy();
+  // 還沒做完的第一堂主課放深色大塊；做完就換下一堂，都做完就不放
+  const heroId = (todayPlan?.sessions || [])
+    .filter((slot) => !isSessionCompleted(currentAthlete?.id, todayKey, slot.id, currentWeekStart))
+    .flatMap((slot) => slot.blocks || [])
+    .find((blk) => blk.category === 'main')?.id;
   return (
     <section data-guide="today" className="field-sheet p-4 space-y-3">
       <div className="space-y-2">
-        <h1 className="text-lg font-black text-ink">{t('athlete.card.title', { day: todayMeta.label })}</h1>
+        <h1 className="text-2xl font-black leading-tight text-ink">{t('athlete.card.title', { day: todayMeta.label })}</h1>
         <WeekBar week={week} />
       </div>
 
@@ -81,6 +86,7 @@ export default function AthleteTodayWorkoutCard({
                       blk={blk}
                       workoutMap={workoutMap}
                       athlete={currentAthlete}
+                      hero={blk.id === heroId}
                       checkStorageKey={`mdjh_blk_chk_${currentWeekStart}_${todayKey}_${currentAthlete?.id}_${blk.id}`}
                     />
                   ))}

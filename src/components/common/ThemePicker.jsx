@@ -1,11 +1,11 @@
 import useMenuFit from './useMenuFit';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Check, Moon, Palette, Sun } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { THEME_OPTIONS, THEME_PALETTES } from '../../theme/themePalettes';
 
 /**
- * 多主題配色選擇器（保留原版紅土紀錄紙與夜跑暗色，並提供多款高對比運動主題即時切換）
+ * 多主題配色選擇器：新的 8 套在前面，原本的 10 套在後面，都能選
  */
 export default function ThemePicker({ placement = 'down', align = 'right', className = '', light = false }) {
   const { themeId, setThemeId } = useApp();
@@ -64,12 +64,13 @@ export default function ThemePicker({ placement = 'down', align = 'right', class
           </div>
 
           <div className="space-y-1">
-            {THEME_OPTIONS.map((opt) => {
+            {THEME_OPTIONS.map((opt, i) => {
               const pal = THEME_PALETTES[opt.id];
               const active = opt.id === themeId;
               return (
+                <Fragment key={opt.id}>
+                {i > 0 && !opt.isNew && THEME_OPTIONS[i - 1].isNew && <div className="border-t border-line px-1.5 pb-0.5 pt-2 text-muted">原本的配色</div>}
                 <button
-                  key={opt.id}
                   type="button"
                   role="menuitemradio"
                   aria-checked={active}
@@ -95,7 +96,7 @@ export default function ThemePicker({ placement = 'down', align = 'right', class
                       />
                       <span
                         className="h-3.5 w-3.5 rounded-xs"
-                        style={{ backgroundColor: pal.bg.turf }}
+                        style={{ backgroundColor: pal.hero?.accent || pal.bg.turf }}
                       />
                     </span>
                     <div className="min-w-0">
@@ -112,6 +113,7 @@ export default function ThemePicker({ placement = 'down', align = 'right', class
                   </div>
                   {active && <Check className="h-3.5 w-3.5 shrink-0 text-track" />}
                 </button>
+                </Fragment>
               );
             })}
           </div>
