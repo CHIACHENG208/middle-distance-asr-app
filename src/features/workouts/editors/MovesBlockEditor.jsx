@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { EXERCISES } from '../../../data/exerciseLibrary';
 import { movesFromText, newMove, summarizeMoves } from '../moves';
+import useListMove from '../../../components/common/useListMove';
 import MoveRow, { BOX, rowsOf } from './MoveRow';
 
 const WARM = EXERCISES.filter((x) => x.type === 'moves');
 
 /** 熱身、活動、收操：一行一個動作 */
 export default function MovesBlockEditor({ block, onChange }) {
+  const listRef = useListMove();
   const [paste, setPaste] = useState(null);
   const items = block.items || [];
   const setItems = (next) => onChange({ ...block, items: next });
@@ -29,7 +31,7 @@ export default function MovesBlockEditor({ block, onChange }) {
           <button type="button" disabled={!paste.trim()} onClick={() => { setItems([...items.filter((it) => it.name.trim()), ...movesFromText(paste)]); setPaste(null); }} className="h-10 rounded-xs bg-ink px-3 font-bold text-white disabled:opacity-40">加入</button>
         </div>
       )}
-      <ul className="divide-y divide-line rounded-xs border border-line bg-surface">
+      <ul ref={listRef} className="divide-y divide-line rounded-xs border border-line bg-surface">
         {items.map((it, i) => (
           <MoveRow key={it.id || i} it={it} i={i} count={items.length} listId={`mv-${block.id}`} placeholder="動作名稱（如：擺腿）" onSet={(p) => rows.set(i, p)} onRename={(name) => rename(i, name)} onMove={(d) => rows.move(i, d)} onRemove={() => rows.remove(i)}>
             {['m', 'seconds', 'min'].includes(it.unit) && (

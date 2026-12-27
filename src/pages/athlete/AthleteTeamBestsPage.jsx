@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import RankBadge from '../../components/common/RankBadge';
 import TextTabs from '../../components/common/TextTabs';
+import useListMove from '../../components/common/useListMove';
 import { useApp } from '../../contexts/AppContext';
 import { fetchTeamBests } from '../../services/supabaseClient';
 import { eventProgress } from '../../features/athlete-progress/progressModel';
@@ -27,6 +28,7 @@ function BoardRow({ row, groupName, gain = '' }) {
   const isRelay = Boolean(row.isRelay && row.relayMembers?.length > 0);
   return (
     <li
+      data-row={row.athleteKey}
       className={`flex items-center gap-2.5 border-b border-line px-4 py-3 last:border-b-0 ${
         row.isMe
           ? 'bg-track-tint text-ink'
@@ -95,6 +97,7 @@ export default function AthleteTeamBestsPage() {
   const [sex, setSex] = useState('all');
   const [groupId, setGroupId] = useState('all');
   const [event, setEvent] = useState('');
+  const listRef = useListMove();
 
   useEffect(() => {
     let alive = true;
@@ -198,7 +201,7 @@ export default function AthleteTeamBestsPage() {
           {/* 單項排行榜 */}
           {activeBoard && (
             <section data-guide="board" className="field-sheet overflow-hidden">
-              <ul>
+              <ul ref={listRef}>
                 {topEntries.map((row) => (
                   <BoardRow
                     key={row.athleteKey}

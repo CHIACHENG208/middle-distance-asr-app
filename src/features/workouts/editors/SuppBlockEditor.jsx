@@ -8,6 +8,7 @@ import TextTabs from '../../../components/common/TextTabs';
 import { newMove, summarizeMoves } from '../moves';
 import { BAND_LEVELS, SUPP_EQUIP } from '../supp';
 import { suppSetItems, suppTitle } from '../suppLibrary';
+import useListMove from '../../../components/common/useListMove';
 import MoveRow, { BOX, rowsOf } from './MoveRow';
 
 // 帶子和輕重放在同一個選單，少點一次
@@ -16,6 +17,7 @@ const pill = (on) => `inline-flex min-h-10 items-center gap-1 rounded-xs border 
 
 /** 平常的補強：上面點動作，下面改組數、帶子和輕重 */
 export default function SuppBlockEditor({ block, onChange }) {
+  const listRef = useListMove();
   const cfg = useOptionalConfig();
   const custom = normalizePeriodSettings(cfg?.appConfig?.period_settings).exercises;
   const [pattern, setPattern] = useState(SUPP_PATTERNS[0].id);
@@ -58,7 +60,7 @@ export default function SuppBlockEditor({ block, onChange }) {
         </div>
       )}
       {items.length > 0 && (
-        <ul className="divide-y divide-line rounded-xs border border-line bg-surface">
+        <ul ref={listRef} className="divide-y divide-line rounded-xs border border-line bg-surface">
           {items.map((it, i) => (
             <MoveRow key={it.id || i} it={it} i={i} count={items.length} listId={`sp-${block.id}`} placeholder="動作名稱（如：腿後收）" onSet={(p) => rows.set(i, p)} onRename={(name) => rename(i, name)} onMove={(d) => rows.move(i, d)} onRemove={() => rows.remove(i)}>
               <select aria-label="帶子" value={`${it.equip || ''}|${it.band || ''}`} onChange={(e) => { const [equip, band] = e.target.value.split('|'); rows.set(i, { equip, band }); }} className={`${BOX} w-full px-1`}>{BAND_CHOICES.map((c) => <option key={`${c.equip}|${c.band}`} value={`${c.equip}|${c.band}`}>{c.label}</option>)}</select>

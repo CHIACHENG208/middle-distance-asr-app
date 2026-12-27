@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Minus, Plus, Trash2 } from 'lucide-react';
 import { EXERCISES, toItem } from '../../../data/exerciseLibrary';
+import useListMove from '../../../components/common/useListMove';
 import NumberInput from '../../../components/common/NumberInput';
 import ApproachDiagram from '../components/ApproachDiagram';
 import FootPatternFields from './FootPatternFields';
@@ -61,7 +62,7 @@ function JumpItem({ item, index, count, block, event, onChange, onMove, onRemove
   const unit = techUnit(item.unit);
   const choices = JUMP_EVENTS.find((e) => e.id === own)?.steps || event.steps;
   return (
-    <li className="space-y-2.5 rounded-xs border border-line bg-surface p-2.5">
+    <li data-row={item.id} className="space-y-2.5 rounded-xs border border-line bg-surface p-2.5">
       <div className="flex items-center gap-1">
         <span className="w-5 shrink-0 text-center font-mono font-bold text-muted">{index + 1}</span>
         <input type="text" aria-label={`第 ${index + 1} 個動作`} value={item.name} onChange={(e) => onChange({ name: e.target.value })} placeholder="動作名稱" className={`${input} min-w-0 flex-1 text-sm font-bold`} />
@@ -101,6 +102,7 @@ export default function JumpBlockEditor({ block, onChange }) {
   const items = block.items || [];
   const named = items.filter((it) => String(it.name || '').trim());
   const [adding, setAdding] = useState(false);
+  const listRef = useListMove();
   const setItems = (next) => onChange({ ...block, items: next });
   const patch = (i, partial) => setItems(items.map((it, k) => (k === i ? { ...it, ...partial } : it)));
   const move = (i, dir) => {
@@ -136,7 +138,7 @@ export default function JumpBlockEditor({ block, onChange }) {
       )}
 
       {named.length > 0 && (
-        <ol className="space-y-2">
+        <ol ref={listRef} className="space-y-2">
           {items.map((it, i) => (
             <JumpItem key={it.id || i} item={it} index={i} count={items.length} block={block} event={event} onChange={(p) => patch(i, p)} onMove={(d) => move(i, d)} onRemove={() => setItems(items.filter((_, k) => k !== i))} />
           ))}

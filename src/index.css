@@ -1043,6 +1043,14 @@ html.dark .glass-menu {
   box-shadow: 0 -12px 34px -14px rgb(0 0 0 / 0.4);
 }
 
+/* 手機面板從底部升起。關閉時直接收掉，不讓人等 */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-dim { animation: sheet-dim 0.25s ease-out; }
+  .sheet-rise { animation: sheet-rise 0.25s cubic-bezier(0.25, 1, 0.5, 1); }
+}
+@keyframes sheet-dim { from { background-color: transparent; } }
+@keyframes sheet-rise { from { transform: translateY(100%); } }
+
 /* 一堂課裡的每一段：用線分開，不再框中框 */
 .wk-block { border-top: 1px solid rgb(var(--bd-line)); }
 .wk-seg {

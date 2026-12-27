@@ -8,7 +8,7 @@ const num = (e) => Math.max(0, Number(e.target.value) || 0);
 /** 熱身和補強共用的一列：名稱、幾組、量、單位、做法。children 放各自多出來的欄位 */
 export default function MoveRow({ it, i, count, listId, placeholder, onSet, onRename, onMove, onRemove, children = null }) {
   return (
-    <li className="px-2.5 pb-1 pt-2">
+    <li data-row={it.id} className="bg-surface px-2.5 pb-1 pt-2 first:rounded-t-xs last:rounded-b-xs">
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
         <input type="text" list={listId} aria-label={`第 ${i + 1} 個動作`} value={it.name} onChange={(e) => onRename(e.target.value)} placeholder={placeholder} className={`${BOX} min-w-[9rem] flex-1 px-2 font-bold sm:max-w-xs`} />
         <span className="order-2 flex items-center gap-1 text-muted sm:order-none"><NumberInput min="1" aria-label="組數" value={it.sets} onChange={(e) => onSet({ sets: Math.max(1, num(e)) })} className={`${BOX} w-11 px-1 text-center font-mono`} />組</span>
