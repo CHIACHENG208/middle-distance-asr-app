@@ -20,6 +20,7 @@ import AthleteWeeklyPlanPage from './pages/athlete/AthleteWeeklyPlanPage';
 import PwaInstallModal from './components/PwaInstallModal';
 import WorkoutDetailModal from './components/WorkoutDetailModal';
 import FocusBar from './features/team-first/FocusBar';
+import CoachEventBests from './features/athlete-progress/CoachEventBests';
 import { personPath, useFocusAthlete } from './features/team-first/useFocusAthlete';
 import { NO_ATHLETE } from './features/team-first/noAthlete';
 
@@ -204,6 +205,7 @@ function CoachMonitorRoute() {
   return (
     <div className="space-y-3">
       <FocusBar athlete={focus.athlete} athletes={athletes} groups={trainingGroups} onBack={focus.backToTeam} onSwitch={focus.switchAthlete} />
+    <CoachEventBests athlete={focus.athlete} />
     <MetricsDashboard
       athlete={currentAthlete}
       masMetrics={currentMetrics}

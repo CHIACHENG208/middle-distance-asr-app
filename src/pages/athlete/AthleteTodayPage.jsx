@@ -12,7 +12,9 @@ import AthleteTodayWorkoutCard from '../../components/athlete/AthleteTodayWorkou
 import PreCheckCard from '../../components/athlete/PreCheckCard';
 import CheckinFeedbackCard from '../../components/athlete/CheckinFeedbackCard';
 import ProgressStrip from '../../features/athlete-progress/ProgressStrip';
-import { earnedText, headlineProgress, weekSessions } from '../../features/athlete-progress/progressModel';
+import EventBests from '../../features/athlete-progress/EventBests';
+import { useOwnEventView } from '../../features/athlete-progress/useEventView';
+import { earnedText, weekSessions } from '../../features/athlete-progress/progressModel';
 import CoachRepliesCard from '../../features/checkin-tracking/CoachRepliesCard';
 import { mergeResults } from '../../features/athlete-records/recordsModel';
 import { hasCheckedInToday } from '../coach/today/rosterModel';
@@ -119,7 +121,7 @@ export default function AthleteTodayPage() {
   const awayToday = useMemo(() => Boolean(currentAthlete?.id && myDay(meet, todayIso, currentAthlete.id, racePlans)?.away), [meet, todayIso, currentAthlete?.id, racePlans]);
 
   const myResults = useMemo(() => mergeResults(competitionResults, currentAthlete), [competitionResults, currentAthlete]);
-  const best = useMemo(() => headlineProgress(currentAthlete, myResults), [currentAthlete, myResults]);
+  const [eventView, setEventView] = useOwnEventView(currentAthlete);
   const isDone = (dayKey, slotId) => isSessionCompleted(currentAthlete?.id, dayKey, slotId, currentWeekStart);
   const week = weekSessions(myWeeklyPlan, isDone);
   const todays = todayPlan?.sessions || [];
@@ -242,7 +244,8 @@ export default function AthleteTodayPage() {
         </section>
       )}
 
-      <ProgressStrip best={best} results={myResults} status={statusItems} />
+      <EventBests key={currentAthlete?.id} athlete={currentAthlete} results={myResults} standards={appConfig.qualifying_standards} view={eventView} allHref="/athlete/analytics?tab=results" onChange={session?.role === 'coach' ? undefined : setEventView} />
+      <ProgressStrip status={statusItems} />
 
       <div className="grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
         {!todayLeave && (
