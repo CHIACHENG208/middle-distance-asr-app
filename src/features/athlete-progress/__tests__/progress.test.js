@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { earnedText, eventProgress, gainText, headlineProgress, lastSame, lastSameText, sparkPoints, weekSessions } from '../progressModel';
+import { earnedText, eventProgress, gainText, lastSame, lastSameText, sparkPoints, weekSessions } from '../progressModel';
 import { recentBests } from '../../team-bests/teamBestsModel';
 import { summarizeAthleteStatus, describePacingTone } from '../../athlete-today/todayViewModel';
 
@@ -23,12 +23,6 @@ describe('只跟自己以前比', () => {
     expect(p.gain).toBe('快了 0.35 秒');
     expect(eventProgress([row('100m', '12.3', '2026-09-20'), row('100m', '12.9', '2026-10-20')], '100m').gain).toBe('');
     expect(eventProgress([], '100m')).toBeNull();
-  });
-  it('主項沒進步就改說有進步的那一項；沒成績就什麼都不放', () => {
-    const r = [row('100m', '12.3', '2026-09-20'), row('200m', '26.0', '2026-09-20'), row('200m', '25.1', '2026-10-20')];
-    expect(headlineProgress({ mainEvent: '100m' }, r)).toMatchObject({ event: '200m', gain: '快了 0.90 秒' });
-    expect(headlineProgress({ mainEvent: '100m' }, r.slice(0, 1))).toMatchObject({ event: '100m', gain: '' });
-    expect(headlineProgress({ mainEvent: '100m' }, [])).toBeNull();
   });
   it('折線往上就是變好，跑步和跳遠都一樣', () => {
     const [a, b] = sparkPoints('100m', [{ val: 12.9 }, { val: 12.3 }]);

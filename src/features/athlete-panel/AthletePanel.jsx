@@ -8,6 +8,7 @@ import { useApp } from '../../contexts/AppContext';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { addDaysToDateKey, getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
+import CoachEventBests from '../athlete-progress/CoachEventBests';
 import { personPath } from '../team-first/useFocusAthlete';
 import { sorePartsOf } from './panelModel';
 
@@ -34,7 +35,6 @@ export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
   if (!snapshot) return null;
 
   const { athlete, phys } = snapshot;
-  const best = (athlete.personalBests || []).filter((p) => p?.event && p?.mark).slice(0, 2).map((p) => `${p.event} ${p.mark}`).join('　');
   const day = byDay.get(dayKey);
   const sessions = day?.sessions || [];
   const sore = sorePartsOf(athlete.injuryStatus);
@@ -52,7 +52,7 @@ export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
         <header className="liquid-glass sticky top-0 z-20 mb-3 flex items-center rounded-full py-1 pl-5 pr-1">
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-base font-bold text-ink">{athlete.name}</h2>
-            <p className="truncate text-xs text-muted">{[athlete.grade, best || athlete.mainEvent].filter(Boolean).join('　') || '還沒填基本資料'}</p>
+            <p className="truncate text-xs text-muted">{[athlete.grade, athlete.mainEvent].filter(Boolean).join('　') || '還沒填基本資料'}</p>
           </div>
           {canStep && <button type="button" aria-label="上一位" onClick={() => onStep(-1)} className={round}><ArrowUp className="h-5 w-5" /></button>}
           {canStep && <button type="button" aria-label="下一位" onClick={() => onStep(1)} className={round}><ArrowDown className="h-5 w-5" /></button>}
@@ -75,6 +75,8 @@ export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
             {(s.blocks || []).map((b) => <AthletePlanBlock key={b.id} blk={b} workoutMap={workoutMap} athlete={athlete} />)}
           </section>
         )) : <p className="field-sheet mb-3 p-4 text-sm text-muted">{sheet ? day?.restNote || '這天沒有排課' : '這週還沒有課表'}</p>}
+
+        <CoachEventBests athlete={athlete} className="field-sheet mb-3" />
 
         <section className="field-sheet space-y-2 p-4 text-sm">
           <h3 className="font-bold text-ink">身體</h3>
