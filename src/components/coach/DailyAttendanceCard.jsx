@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import AttendanceRing from './AttendanceRing';
+import RemindDialog from './RemindDialog';
 import { copyTextToClipboard } from '../../utils/clipboardFormatter';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { todayTaipei } from '../../utils/taipeiDate';
@@ -79,18 +81,19 @@ export function buildDailyAttendanceSummary(
   };
 }
 
-/** 今天回報到哪裡。沒回報的人在下面名單用「沒回報」篩選，這裡不再列一次 */
-export default function DailyAttendanceCard({ teamSnapshots = [], completedSessions = {}, trainingGroups = [], leaveIds = null, missingOnly = false, onToggleMissing, showToast }) {
+const NAMES_SHOWN = 6;
+
+/** 今天回報到哪裡：這一頁唯一的深色大塊。人數、還差誰、提醒，都在這裡 */
+export default function DailyAttendanceCard({ teamSnapshots = [], completedSessions = {}, trainingGroups = [], leaveIds = null, scopeName = '', missingOnly = false, onToggleMissing, showToast }) {
   const summary = useMemo(() => buildDailyAttendanceSummary(teamSnapshots, completedSessions, undefined, leaveIds), [teamSnapshots, completedSessions, leaveIds]);
   const groupMap = useMemo(() => new Map(trainingGroups.map((g) => [g.id, g.short_name])), [trainingGroups]);
+  const [reminding, setReminding] = useState(false);
   const missing = summary.missingCheckin.length;
+  const groupNameOf = (a) => groupMap.get(a.groupId || 'distance') || '未分組';
 
   const copyMissing = async () => {
     const byGroup = new Map();
-    for (const a of summary.missingCheckin) {
-      const name = groupMap.get(a.groupId || 'distance') || '未分組';
-      byGroup.set(name, [...(byGroup.get(name) || []), a.name]);
-    }
+    for (const a of summary.missingCheckin) byGroup.set(groupNameOf(a), [...(byGroup.get(groupNameOf(a)) || []), a.name]);
     const text = [
       `${Number(summary.todayStr.slice(5, 7))}/${Number(summary.todayStr.slice(8, 10))} 還沒回報（${missing} 人）`,
       ...[...byGroup].map(([name, names]) => `${name}：${names.join('、')}`),
@@ -100,24 +103,34 @@ export default function DailyAttendanceCard({ teamSnapshots = [], completedSessi
     showToast?.(ok === false ? '瀏覽器不讓系統複製，請按「看沒回報的」查看名單' : '已複製，可以貼到 LINE', ok === false ? 'error' : undefined);
   };
 
+  const shown = summary.missingCheckin.slice(0, NAMES_SHOWN);
+  const details = [`練後 ${summary.postCount} 人`, summary.preOnlyCount && `只填練前 ${summary.preOnlyCount} 人`, `課表打勾 ${summary.completedWorkout.length} 人`, summary.onLeave && `請假 ${summary.onLeave} 人`, summary.injuredOrRedFlag.length && `會痛 ${summary.injuredOrRedFlag.length} 人`, summary.tightList.length && `緊繃 ${summary.tightList.length} 人`].filter(Boolean);
+
   return (
-    <section data-guide="attendance" className="field-sheet flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
-      <div className="min-w-[12rem] flex-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-sm font-bold text-ink">今天回報</h2>
-          <span className="text-sm tabular-nums text-muted"><strong className="text-lg text-ink">{summary.checkedIn.length}</strong> / {summary.total - summary.onLeave} 人</span>
+    <section data-guide="attendance" className="hero-block p-4 sm:p-5">
+      <div className="flex items-center gap-4 sm:gap-5">
+        <AttendanceRing post={summary.postCount} pre={summary.preOnlyCount} missing={missing} />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-black leading-snug text-ink">{scopeName}已回報 {summary.checkedIn.length} 人</h2>
+          <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm leading-relaxed text-muted">{details.map((d) => <span key={d} className="whitespace-nowrap">{d}</span>)}</p>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-subtle"><div className="h-full bg-turf" style={{ width: `${summary.checkinRatePct}%` }} /></div>
-        <p className="mt-2 text-xs text-muted">
-          {[`練後 ${summary.postCount} 人`, summary.preOnlyCount && `只填練前 ${summary.preOnlyCount} 人`, `課表打勾 ${summary.completedWorkout.length} 人`, summary.onLeave && `請假 ${summary.onLeave} 人`, summary.injuredOrRedFlag.length && `會痛 ${summary.injuredOrRedFlag.length} 人`, summary.tightList.length && `緊繃 ${summary.tightList.length} 人`].filter(Boolean).join('　')}
-        </p>
       </div>
+      <p className="mt-3 text-base leading-relaxed text-ink">
+        {missing > 0 ? (
+          <>
+            <span className="mr-2 text-sm text-muted">還沒回報</span>
+            {shown.map((a, i) => <span key={a.id} className="inline-block">{a.name}{i < shown.length - 1 ? '、' : ''}</span>)}
+            {missing > NAMES_SHOWN ? ` 等 ${missing} 人` : ''}
+          </>
+        ) : summary.checkedIn.length ? '今天要回報的人都填了' : '今天沒有人要回報'}
+      </p>
       {missing > 0 && (
-        <div className="flex w-full gap-2 sm:w-auto">
-          <button type="button" aria-pressed={missingOnly} onClick={onToggleMissing} className={`h-11 flex-auto whitespace-nowrap rounded-xs border px-2 sm:px-4 text-sm font-bold ${missingOnly ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>看沒回報的 {missing} 人</button>
-          <button type="button" onClick={copyMissing} className="inline-flex h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xs border border-line bg-surface px-2 sm:px-4 text-sm font-bold text-ink hover:border-ink">複製名單</button>
+        <div className="mt-3 flex gap-2">
+          <button type="button" onClick={() => setReminding(true)} className="h-12 flex-1 whitespace-nowrap rounded-xs bg-track px-2 text-base font-bold text-white">提醒 {missing} 人</button>
+          <button type="button" aria-pressed={missingOnly} onClick={onToggleMissing} className={`h-12 flex-1 whitespace-nowrap rounded-xs px-2 text-base font-bold tint-strong ${missingOnly ? 'underline underline-offset-4' : ''}`}>{missingOnly ? '看全部的人' : '看沒回報的'}</button>
         </div>
       )}
+      {reminding && <RemindDialog people={summary.missingCheckin} groupNameOf={groupNameOf} onCopy={copyMissing} onClose={() => setReminding(false)} showToast={showToast} />}
     </section>
   );
 }

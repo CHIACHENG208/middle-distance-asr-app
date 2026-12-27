@@ -1,11 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { personPath } from '../../features/team-first/useFocusAthlete';
 import { useAthletePanel } from '../../features/athlete-panel/AthletePanelHost';
 import { useApp } from '../../contexts/AppContext';
 import MoreMenu from '../../components/common/MoreMenu';
 import DailyAttendanceCard from '../../components/coach/DailyAttendanceCard';
-import CheckinQrModal from '../../components/coach/CheckinQrModal';
 import CoachPushCenterModal from '../../components/coach/CoachPushCenterModal';
 import CoachQuickCheckinModal from '../../components/coach/CoachQuickCheckinModal';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
@@ -24,7 +23,6 @@ const ATTENTION_PREVIEW = 6;
 
 // 「今天」頁：先看誰需要留意，再看全隊名單。組裝元件，資料邏輯在 today/rosterModel.js
 export default function TeamOverviewPage() {
-  const [qrOpen, setQrOpen] = useState(false);
   const [pushCenterOpen, setPushCenterOpen] = useState(false);
   const [proxyAthlete, setProxyAthlete] = useState(null);
   const {
@@ -38,6 +36,7 @@ export default function TeamOverviewPage() {
     setAthleteModalState,
     submitAthleteCheckin,
     syncTeamGarmin,
+    setSelectedAthleteId,
     syncingAthleteId,
     showToast,
     coachProfile,
@@ -104,9 +103,22 @@ export default function TeamOverviewPage() {
   const openPanel = panel?.openPanel;
   const order = useMemo(() => visibleRows.map((r) => r.athlete.id), [visibleRows]);
   const openMonitor = useCallback((athleteId) => (openPanel ? openPanel(athleteId, order) : navigate(personPath('/coach/monitor', athleteId))), [openPanel, order, navigate]);
+  const rosterRef = useRef(null);
+  // 名單在下面，按了要看得到結果
+  const toggleMissing = () => {
+    if (!missingOnly) requestAnimationFrame(() => rosterRef.current?.scrollIntoView({ block: 'start' }));
+    setMissingOnly((v) => !v);
+  };
+  const editPlan = (athleteId) => {
+    setSelectedAthleteId(athleteId);
+    navigate(personPath('/coach/weekly', athleteId));
+  };
+  const missingCount = allRows.filter((r) => r.reportStatus === 'missing' && !r.leaveInfo).length;
+  const sideBySide = !panel?.activeId; // 右邊側欄打開時畫面變窄，改成上下排
+  const headline = attentionRows.length ? `先看 ${attentionRows.length} 人` : missingCount ? `還有 ${missingCount} 人沒回報` : t('coach.today.title');
+
   return (
     <div className="space-y-4">
-      <CheckinQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
       <CoachPushCenterModal
         open={pushCenterOpen}
         onClose={() => setPushCenterOpen(false)}
@@ -122,12 +134,12 @@ export default function TeamOverviewPage() {
           onClose={() => setProxyAthlete(null)}
         />
       )}
-      {/* 頁首只留一行：今天日期與回報進度、收回報 QR；偶爾才用的動作收進「⋯」 */}
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      {/* 頁首只留一行：今天先看誰；偶爾才用的動作收進「⋯」 */}
+      <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-black text-ink">{t('coach.today.title')}</h1>
-          <p className="text-[0.8125rem] text-muted tabular-nums">
-            {`${Number(today.slice(5, 7))}/${Number(today.slice(8, 10))}`}
+          <h1 className="text-[1.625rem] font-black leading-tight text-ink">{headline}</h1>
+          <p className="mt-1 text-[0.8125rem] text-muted tabular-nums">
+            {t('coach.today.title')}　{`${Number(today.slice(5, 7))}/${Number(today.slice(8, 10))}`}
             {summary.onLeaveCount ? ` · ${summary.onLeaveCount} 人請假` : ''}
             {summary.total > 0 && summary.boundGarmin < summary.total
               ? `　${summary.total - summary.boundGarmin} 人沒接手錶，用回報算`
@@ -135,13 +147,6 @@ export default function TeamOverviewPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button data-guide="qr"
-            type="button"
-            onClick={() => setQrOpen(true)}
-            className="inline-flex h-11 items-center gap-1.5 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark"
-          >
-            收回報 QR
-          </button>
           <MoreMenu
             items={[
               { label: '推播通知', hint: '提醒未回報、發全隊公告', onClick: () => setPushCenterOpen(true) },
@@ -158,27 +163,31 @@ export default function TeamOverviewPage() {
         </div>
       </header>
 
-      <AttentionList
-        rows={attentionRows.slice(0, ATTENTION_PREVIEW)}
-        total={attentionRows.length}
-        reported={allRows.filter((r) => r.reportStatus !== 'missing').length}
-        missing={allRows.filter((r) => r.reportStatus === 'missing' && !r.leaveInfo).length}
-        onOpen={openMonitor}
-      />
+      <div className={`grid items-start gap-4 ${sideBySide ? 'lg:grid-cols-2 lg:grid-rows-[auto_1fr]' : ''}`}>
+        <DailyAttendanceCard
+          teamSnapshots={groupSnapshots}
+          completedSessions={completedSessions}
+          trainingGroups={trainingGroups}
+          leaveIds={leaveIds}
+          scopeName={groupFilter === 'all' ? '' : trainingGroups.find((g) => g.id === groupFilter)?.short_name || ''}
+          missingOnly={missingOnly}
+          onToggleMissing={toggleMissing}
+          showToast={showToast}
+        />
+        <div className={sideBySide ? 'lg:col-start-2 lg:row-span-2 lg:row-start-1' : ''}>
+          <AttentionList
+            rows={attentionRows.slice(0, ATTENTION_PREVIEW)}
+            total={attentionRows.length}
+            reported={allRows.filter((r) => r.reportStatus !== 'missing').length}
+            missing={missingCount}
+            onOpen={openMonitor}
+            onEditPlan={editPlan}
+          />
+        </div>
+        <CoachTodoCard today={today} leaves={leaveLogs} coachRole={coachProfile?.role} />
+      </div>
 
-      <CoachTodoCard today={today} leaves={leaveLogs} coachRole={coachProfile?.role} />
-
-      <DailyAttendanceCard
-        teamSnapshots={teamSnapshots}
-        completedSessions={completedSessions}
-        trainingGroups={trainingGroups}
-        leaveIds={leaveIds}
-        missingOnly={missingOnly}
-        onToggleMissing={() => setMissingOnly((v) => !v)}
-        showToast={showToast}
-      />
-
-      <section className="field-sheet overflow-hidden">
+      <section ref={rosterRef} className="field-sheet scroll-mt-2 overflow-hidden">
         <div data-guide="filters" className="flex flex-wrap items-center gap-x-1.5 gap-y-2.5 border-b border-line bg-paper px-4 py-3 sm:justify-between sm:gap-3">
           <RosterFilters
             trainingGroups={trainingGroups}

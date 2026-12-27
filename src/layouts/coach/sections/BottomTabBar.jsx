@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import useGlassLens from '../../../components/common/useGlassLens';
+import useMinimizeOnScroll from '../../../hooks/useMinimizeOnScroll';
 import { lastSectionPage, useCoachSections } from './useCoachSections';
 
 // 這幾頁自己有底部工具列，主要分頁收起來，讓出畫面；左上角選單一樣去得了每一頁
@@ -25,7 +25,7 @@ function TabBar() {
       data-guide="nav"
       data-guide-bar="bottom"
       aria-label="教練主要分頁"
-      className={`liquid-glass glass-bar no-print fixed inset-x-3 bottom-bar z-40 grid grid-cols-5 gap-0.5 rounded-full p-1 lg:hidden${
+      className={`tab-solid liquid-glass glass-bar no-print fixed inset-x-3 bottom-bar z-40 grid grid-cols-5 gap-0.5 rounded-full p-1 lg:hidden${
         minimized ? ' is-minimized' : ''
       }`}
     >
@@ -42,13 +42,13 @@ function TabBar() {
             data-lens-item
             aria-current={isActive ? 'page' : undefined}
             className={`glass-item relative z-10 flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full text-[0.625rem] font-semibold ${
-              isActive ? 'text-track' : 'text-ink/70'
+              isActive ? 'tab-on' : 'text-ink/80'
             }`}
           >
             <Icon className="h-6 w-6" strokeWidth={isActive ? 2.4 : 1.8} />
             <span className="glass-label nav-label">{section.title}</span>
             {badge !== null && (
-              <span className="absolute right-[calc(50%-1.4rem)] top-1 min-w-[1.125rem] rounded-full bg-track px-1 text-center text-[0.625rem] font-bold leading-[1.125rem] text-white">
+              <span className="tab-badge absolute right-[calc(50%-1.4rem)] top-1 min-w-[1.125rem] rounded-full bg-track px-1 text-center text-[0.625rem] font-bold leading-[1.125rem] text-white">
                 {badge}
               </span>
             )}
@@ -57,24 +57,4 @@ function TabBar() {
       })}
     </nav>
   );
-}
-
-/** 往下捲超過一段距離就縮小，往上捲就展開（iOS 26 分頁列的行為） */
-function useMinimizeOnScroll() {
-  const [minimized, setMinimized] = useState(false);
-  useEffect(() => {
-    const main = document.querySelector('main');
-    if (!main) return undefined;
-    let last = main.scrollTop;
-    const onScroll = () => {
-      const now = main.scrollTop;
-      const delta = now - last;
-      if (Math.abs(delta) < 8) return;
-      setMinimized(delta > 0 && now > 80);
-      last = now;
-    };
-    main.addEventListener('scroll', onScroll, { passive: true });
-    return () => main.removeEventListener('scroll', onScroll);
-  }, []);
-  return minimized;
 }

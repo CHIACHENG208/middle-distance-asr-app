@@ -52,7 +52,7 @@ describe('PWA 離線桌面安裝資源與設定檢核', () => {
     expect(html).toContain('viewport-fit=cover');
   });
 
-  it('iOS PWA 全螢幕安全區與底部浮水印防護（safe-top / safe-bottom / safe-main-pb / 100dvh / 頂置 5 分頁）', () => {
+  it('iOS PWA 全螢幕安全區與底部浮水印防護（safe-top / safe-bottom / safe-main-pb / 100dvh / 分頁列不貼死在底邊）', () => {
     const css = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf-8');
     expect(css).toContain('.safe-top');
     expect(css).toContain('safe-area-inset-top');

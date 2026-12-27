@@ -7,7 +7,7 @@ import { useCopy } from '../../features/site-copy/useCopy';
 import TissueAdjustmentNotice from './TissueAdjustmentNotice';
 
 /** 選手看到的一段課（今天與週課表共用，確保趟數、目標秒數與休息時間一致顯示） */
-export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorageKey = '' }) {
+export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorageKey = '', hero = false }) {
   const t = useCopy();
   const catLabel = getBlockCategoryLabel(blk);
   const cat = getBlockCategory(blk);
@@ -71,6 +71,9 @@ export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorag
       )}
     </div>
   );
+
+  // 今天的主課：整頁唯一的深色大塊
+  if (hero && !collapsible) return <div className="hero-block space-y-2 p-4">{head}{body}</div>;
 
   // 一段課 = 左邊一條分類色條＋內容，不再框中有框
   return (

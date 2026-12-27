@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { THEME_PALETTES, contrastRatio, hexToRgbTuple } from '../themePalettes';
+import { THEME_OPTIONS, THEME_PALETTES, contrastRatio, hexToRgbTuple } from '../themePalettes';
 
 const ROOT = path.resolve(process.cwd());
 
@@ -45,10 +45,27 @@ describe('v6.0 三套語意主題 WCAG AA / AAA 對比度數學護欄', () => {
     });
   }
 
+  it('新 8 套：深色大塊與「要留意」的字都讀得清楚', () => {
+    const fresh = Object.entries(THEME_PALETTES).filter(([, pal]) => pal.hero);
+    expect(fresh).toHaveLength(8);
+    for (const [name, { bg, fg, hero }] of fresh) {
+      for (const key of ['fg', 'soft', 'accent']) expect(contrastRatio(hero[key], hero.bg), `${name}: hero.${key}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hero.onAccent, hero.accent), `${name}: 按鈕字`).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hero.mid, hero.bg), `${name}: 只填練前那一段`).toBeGreaterThanOrEqual(3);
+      for (const key of ['surface', 'alertTint']) expect(contrastRatio(fg.alert, bg[key]), `${name}: alert on ${key}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('原本的 10 套都還在，選單裡新的排前面', () => {
+    const old = ['light', 'mono', 'pro', 'pro-night', 'olympic', 'forest', 'sunrise', 'dark', 'midnight', 'stadium'];
+    expect(THEME_OPTIONS.filter((o) => !o.isNew).map((o) => o.id)).toEqual(old);
+    expect(THEME_OPTIONS.slice(0, 8).every((o) => o.isNew && THEME_PALETTES[o.id])).toBe(true);
+  });
+
   it('src/index.css 內宣告之 RGB 變數與 themePalettes.js 完全一致', () => {
     const css = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf-8');
     for (const [, pal] of Object.entries(THEME_PALETTES)) {
-      for (const hex of [pal.bg.paper, pal.bg.surface, pal.fg.ink, pal.fg.track, pal.fg.turf, pal.fg.sand]) {
+      for (const hex of [pal.bg.paper, pal.bg.surface, pal.fg.ink, pal.fg.track, pal.fg.turf, pal.fg.sand, ...(pal.hero ? [pal.fg.alert, ...Object.values(pal.hero)] : [])]) {
         const tuple = hexToRgbTuple(hex).join(' ');
         expect(css).toContain(tuple);
       }
