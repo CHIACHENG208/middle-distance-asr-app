@@ -26,7 +26,7 @@ const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id
 export default function WeeklyPlannerPage({
   weekStart: propWeekStart, onChangeWeekStart, trainingGroups = [], athletes = [], workouts = [], weeklySheets = [], weeklyAssignments = [], competitions = [],
   onSaveSheetAndAssignments, onDeleteSheet, onSplitAthlete, onOpenNewAthlete, onOpenEditAthlete, onOpenWorkoutDetail, onOpenCreateCustomWorkout, onGoAnalytics, onGoSettings,
-  appConfig = null, onUpdateConfig, onSaveWorkout, showToast, focusAthleteId = '', onFocusDone,
+  appConfig = null, onUpdateConfig, onSaveWorkout, showToast, focusAthleteId = '', focusSheetId = '', onFocusDone,
 }) {
   const [localWeek, setLocalWeek] = useState(() => getWeekStartMonday());
   const weekStart = propWeekStart || localWeek;
@@ -85,6 +85,14 @@ export default function WeeklyPlannerPage({
     }
     onFocusDone?.();
   }, [focusAthleteId, weekStart]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 從首頁點某一份課表進來：打開那一份。只是切過去，沒發布的修改照樣留著
+  useEffect(() => {
+    if (!focusSheetId) return;
+    const own = weekSheets.find((s) => s.id === focusSheetId);
+    if (own) draft.openSheet(own);
+    onFocusDone?.();
+  }, [focusSheetId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const empty = planIsEmpty(plan);
   const phaseLabel = PHASES.find((p) => p.id === planner.phase).label;

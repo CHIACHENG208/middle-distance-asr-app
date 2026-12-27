@@ -12,6 +12,8 @@ import BottomTabBar from './coach/sections/BottomTabBar';
 import QuickJumpModal from './coach/QuickJumpModal';
 import ForcedPasswordModal from './coach/ForcedPasswordModal';
 import { readLayoutSettings } from './coach/layoutSettings';
+import { TopBarSlotContext } from './coach/topbar/TopBarSlot';
+import useMedia from '../hooks/useMedia';
 import { useFontScale } from '../theme/useFontScale';
 import { AthletePanelProvider, AthletePanelSlot } from '../features/athlete-panel/AthletePanelHost';
 
@@ -33,6 +35,8 @@ export default function CoachLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [swUpdatePending, setSwUpdatePending] = useState(false);
+  const oneRow = useMedia('(min-width: 1280px)'); // 寬螢幕：子分頁併進頂端那一列，多出來的高度留給內容
+  const [topSlot, setTopSlot] = useState(null);
   const { sidebarWidthCls, mainPadCls } = readLayoutSettings(appConfig);
   useFontScale('coach', appConfig?.font_scale, { apply: true });
 
@@ -65,6 +69,7 @@ export default function CoachLayout() {
 
   return (
     <AthletePanelProvider>
+    <TopBarSlotContext.Provider value={oneRow ? topSlot : null}>
     <div className="flex h-[100dvh] w-full overflow-hidden bg-paper text-ink">
       <aside
         className={`no-print hidden shrink-0 border-r border-line transition-all duration-150 lg:block ${sidebarWidthCls}`}
@@ -85,6 +90,8 @@ export default function CoachLayout() {
         <CoachTopBar
           onOpenMenu={() => setMobileMenuOpen(true)}
           onOpenQuickJump={() => setQuickJumpOpen(true)}
+          oneRow={oneRow}
+          slotRef={setTopSlot}
         />
 
         {swUpdatePending && (
@@ -103,8 +110,9 @@ export default function CoachLayout() {
           </div>
         )}
 
-        <CompetitionCountdownBanner competitions={appConfig?.competitions || []} compact />
-        <SectionTabs />
+        {/* 首頁的整季進度和比賽倒數已經寫了，寬螢幕不重複一條 */}
+        {!(oneRow && pathname === '/coach/overview') && <CompetitionCountdownBanner competitions={appConfig?.competitions || []} compact />}
+        {!oneRow && <SectionTabs />}
 
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
           <main ref={mainRef} className={`min-w-0 flex-1 overflow-y-auto ${mainPadCls} safe-main-pb`}>
@@ -137,6 +145,7 @@ export default function CoachLayout() {
         onPurgeExpired={purgeExpired}
       />
     </div>
+    </TopBarSlotContext.Provider>
     </AthletePanelProvider>
   );
 }

@@ -1471,3 +1471,85 @@ details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rot
     background-attachment: local, scroll;
   }
 }
+
+/* ---------- 教練首頁（.home-flow）----------
+ * 一條會換行的列：每塊有自己的最小寬度，放得下就並排。關掉某一塊，後面的會自動補上來。
+ * 量的是這一區的寬度，不是螢幕：右邊選手側欄打開、側邊欄收起來都會跟著重排。
+ * grow 10000 的吃掉剩下的寬度；1 的只有同一列沒有人要時才變寬。 */
+.home-wrap { container: home / inline-size; }
+.home-flow { display: flex; flex-direction: column; gap: 0.875rem; }
+.home-flow > [data-block='season'],
+.home-flow > [data-block='week'],
+.home-flow > [data-block='calendar'] { display: none; }
+@container home (min-width: 37rem) {
+  .home-flow { flex-flow: row wrap; }
+  .home-flow > * { flex: 1 1 100%; min-width: 0; }
+  .home-flow > [data-block='season'] { display: grid; }
+  .home-flow > :is([data-block='week'], [data-block='calendar']) { display: flex; }
+  .home-flow > :is([data-block='calendar'], [data-block='attention'], [data-block='feedback'], [data-block='todo'], [data-block='races']) { flex-basis: 18rem; }
+}
+@container home (min-width: 58rem) {
+  .home-flow > [data-block='attendance'] { flex: 1 1 20.5rem; }
+  .home-flow > [data-block='week'] { flex: 10000 1 34rem; }
+  .home-flow > [data-block='calendar'] { flex: 1 1 20rem; }
+  .home-flow > [data-block='attention'] { flex: 1 1 18rem; }
+  .home-flow > [data-block='feedback'] { flex: 10000 1 17.5rem; }
+  .home-flow > [data-block='todo'] { flex: 10000 1 24rem; }
+  .home-flow > [data-block='races'] { flex: 1 1 20rem; }
+}
+/* 筆電寬度：先放要處理的三塊，行事曆排到下一列，日期和事項並排 */
+@container home (min-width: 58rem) and (max-width: 80.99rem) {
+  .home-flow > :is([data-block='calendar'], [data-block='races']) { order: 1; }
+  .home-flow > [data-block='calendar'] { flex: 10000 1 34rem; }
+  .home-flow > [data-block='todo'] { flex-basis: 18rem; }
+}
+/* 一列四塊：左右兩塊的寬度上下對齊 */
+@container home (min-width: 81rem) {
+  .home-flow > :is([data-block='attendance'], [data-block='attention']) { flex-basis: 21.875rem; }
+  .home-flow > :is([data-block='calendar'], [data-block='races']) { flex-basis: 22.5rem; }
+  .home-flow > :is([data-block='feedback'], [data-block='todo']) { flex-basis: 15rem; }
+}
+/* 大螢幕：這週的課至少留這麼寬，字才不會斷成很多行 */
+@container home (min-width: 96rem) {
+  .home-flow > [data-block='week'] { flex-basis: 42rem; }
+}
+/* 清單比旁邊的區塊長時，在卡片裡捲，不把整列撐高 */
+@container home (min-width: 37rem) {
+  .home-fill { flex: 1 1 0; min-height: 12.125rem; overflow-y: auto; overscroll-behavior: contain; }
+}
+
+.season-strip { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.625rem 1.25rem; }
+.season-strip .season-band { grid-column: 1 / -1; grid-row: 2; }
+.season-strip .season-next { text-align: right; }
+.season-week { min-height: 2rem; }
+@container home (min-width: 72rem) {
+  .season-strip { grid-template-columns: minmax(11rem, auto) minmax(0, 1fr) fit-content(15rem); }
+  .season-strip .season-band { grid-column: 2; grid-row: 1; }
+}
+
+.home-flow > [data-block='calendar'] { container: calcard / inline-size; }
+.cal-body { display: flex; flex: 1; flex-direction: column; }
+@container calcard (min-width: 32rem) {
+  .cal-body { flex-direction: row; gap: 0.5rem; padding-bottom: 0.75rem; }
+  .cal-body > ul { width: 40%; padding-block: 0.25rem 0; }
+}
+
+/* 比賽自己佔一整列時分成幾欄，不拉成一條很長的線 */
+.home-flow > [data-block='races'] { container: racecard / inline-size; }
+@container racecard (min-width: 42rem) {
+  .race-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); flex: none; min-height: 0; padding-block: 0.375rem; }
+  .home-flow .race-list > li:not([hidden]) { border-top-width: 0; }
+}
+
+.week-grid { display: grid; grid-template-columns: 4.5rem repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+:is(.week-cell, .cal-day).is-today { box-shadow: inset 0 0 0 2px rgb(var(--fg-ink)); }
+/* 「現在」：和文字同色的實心塊，深色主題會變淺，才看得出來 */
+.now-fill { background-color: rgb(var(--fg-ink)); color: rgb(var(--bg-surface)); }
+/* 比賽用主色。這兩套的主色和「本週」的深色一樣，改用亮色才分得出來 */
+.race-fill { background-color: rgb(var(--bg-track)); color: rgb(var(--fg-on-track, 255 255 255)); }
+html:is([data-theme='navy'], [data-theme='lemon']) .race-fill { background-color: rgb(var(--tile)); color: rgb(var(--on-tile)); }
+
+/* 「首頁顯示」：手機從底部升起，電腦浮在右上角 */
+.home-display { border-radius: calc(var(--r-card, 12px) * 1.5) calc(var(--r-card, 12px) * 1.5) 0 0; background-color: rgb(var(--bg-surface)); box-shadow: 0 0 0 0.5px rgb(var(--fg-ink) / 0.12), 0 14px 34px -12px rgb(0 0 0 / 0.4); }
+@media (min-width: 640px) { .home-display { border-radius: calc(var(--r-card, 12px) * 1.25); } }
+html.dark .home-display { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 34px -12px rgb(0 0 0 / 0.8); }
