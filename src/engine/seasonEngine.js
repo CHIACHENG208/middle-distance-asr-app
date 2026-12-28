@@ -508,6 +508,12 @@ export function parseAthleticMark(rawMark, event = '') {
   const str = String(rawMark).trim();
   if (!str) return null;
 
+  // 全能是總分，存成「2909 分」；這裡的「分」不是分鐘
+  if (isCombinedPointsEvent(event)) {
+    const points = Number(str.replace(/\s*分$/, ''));
+    return Number.isFinite(points) && points > 0 ? points : null;
+  }
+
   // 分:秒 格式 (4:15.30 或 4'15"30 或 4分15秒30)
   const colonMatch = str.match(/^(\d+)\s*[:'分]\s*(\d+(?:\.\d+)?)\s*["秒]?$/);
   if (colonMatch) {

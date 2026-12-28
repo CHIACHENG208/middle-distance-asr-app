@@ -176,7 +176,7 @@ export default function TechnicalTrainingPage() {
         />
       )}
 
-      {activeTab === 'combined' && <CombinedEventsPanel key={currentAthlete?.id || 'none'} athlete={currentAthlete} showToast={showToast} />}
+      {activeTab === 'combined' && <CombinedEventsPanel athlete={currentAthlete} onSelectAthlete={pick} showToast={showToast} />}
 
       {activeTab === 'rm_table' && (
         <RmConversionTableTab

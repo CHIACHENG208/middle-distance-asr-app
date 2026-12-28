@@ -8,28 +8,33 @@ import {
   guessDivisionForAthlete,
 } from '../../engine/combinedEvents';
 import { normalizeEventKey } from '../../engine/seasonEngine';
+import GlassTabs from '../../components/common/GlassTabs';
+import CombinedLive from './live/CombinedLive';
 import CombinedScoreTab from './CombinedScoreTab';
 import CombinedTargetTab from './CombinedTargetTab';
 import CombinedTableTab from './CombinedTableTab';
 
 const MODES = [
+  { id: 'live', label: '比賽中' },
+  { id: 'history', label: '歷次成績' },
   { id: 'score', label: '算總分' },
   { id: 'target', label: '想拿幾分' },
   { id: 'table', label: '換算表' },
 ];
 
-const STORE_KEY = 'mdjh_combined_events_v1';
-function loadStore() {
+// 每位選手分開記。舊的 v1 沒有記是誰的，不帶進來
+const STORE_KEY = 'mdjh_combined_events_v2';
+function readAll() {
   try {
-    const raw = window.localStorage.getItem(STORE_KEY);
-    return raw ? JSON.parse(raw) : {};
+    return JSON.parse(window.localStorage.getItem(STORE_KEY) || '{}') || {};
   } catch {
     return {}; // 無痕模式或被封鎖時從空白開始
   }
 }
-function saveStore(data) {
+export const loadStore = (athleteId) => readAll()[athleteId] || {};
+export function saveStore(athleteId, data) {
   try {
-    window.localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    window.localStorage.setItem(STORE_KEY, JSON.stringify({ ...readAll(), [athleteId]: data }));
   } catch {
     // 儲存失敗只影響「下次打開還記得」，不影響計算
   }
@@ -46,19 +51,19 @@ export function marksFromPersonalBests(athlete, divisionId) {
   return out;
 }
 
-// 全能運動計分與換算（技術分析頁的一個分頁）
-export default function CombinedEventsPanel({ athlete, showToast }) {
-  const stored = useMemo(loadStore, []);
+/** 試算：算總分、想拿幾分、換算表。換選手時整塊重新掛載，讀那一位自己的 */
+function CombinedCalculator({ athlete, mode, showToast }) {
+  const athleteId = athlete?.id || 'none';
+  const stored = useMemo(() => loadStore(athleteId), [athleteId]);
   const [divisionId, setDivisionId] = useState(() => stored.divisionId || guessDivisionForAthlete(athlete));
-  const [mode, setMode] = useState('score');
   const [handTiming, setHandTiming] = useState(Boolean(stored.handTiming));
   const [marksByDiv, setMarksByDiv] = useState(() => stored.marksByDiv || {});
   const [targetByDiv, setTargetByDiv] = useState(() => stored.targetByDiv || {});
   const [allocByDiv, setAllocByDiv] = useState(() => stored.allocByDiv || {});
 
   useEffect(() => {
-    saveStore({ divisionId, handTiming, marksByDiv, targetByDiv, allocByDiv });
-  }, [divisionId, handTiming, marksByDiv, targetByDiv, allocByDiv]);
+    saveStore(athleteId, { divisionId, handTiming, marksByDiv, targetByDiv, allocByDiv });
+  }, [athleteId, divisionId, handTiming, marksByDiv, targetByDiv, allocByDiv]);
 
   const division = COMBINED_DIVISIONS[divisionId];
   const marks = marksByDiv[divisionId] || {};
@@ -128,23 +133,6 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
             );
           })}
         </div>
-
-        <div className="border-t border-line pt-3"><div data-guide="ce-mode" className="wk-seg flex rounded-full p-1 sm:max-w-md">
-          {MODES.map((m) => {
-            const active = mode === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setMode(m.id)}
-                aria-pressed={active}
-                className={`h-9 flex-1 rounded-full px-3 text-xs font-bold ${active ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
-              >
-                {m.label}
-              </button>
-            );
-          })}
-        </div></div>
       </section>
 
       <div data-guide="ce-body">
@@ -174,6 +162,19 @@ export default function CombinedEventsPanel({ athlete, showToast }) {
       )}
       {mode === 'table' && <CombinedTableTab division={division} handTiming={handTiming} />}
       </div>
+    </div>
+  );
+}
+
+// 全能（技術分析頁的一個分頁）
+export default function CombinedEventsPanel({ athlete, onSelectAthlete, showToast }) {
+  const [mode, setMode] = useState('live');
+  return (
+    <div className="space-y-4 text-ink">
+      <GlassTabs guide="ce-mode" label="全能" items={MODES} value={mode} onChange={setMode} />
+      {mode === 'live' || mode === 'history'
+        ? <CombinedLive mode={mode} setMode={setMode} athlete={athlete} onSelectAthlete={onSelectAthlete} />
+        : <CombinedCalculator key={athlete?.id || 'none'} athlete={athlete} mode={mode} showToast={showToast} />}
     </div>
   );
 }
