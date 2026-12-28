@@ -2,10 +2,12 @@ import { formatSeconds as formatRest, isHiitMode, isInOutMode, isStepped, reduce
 import { computeMarkerGeometry, formatHiitRestEn, formatInOutRestEn } from '../../engine/core/markerAndInOut';
 import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { libraryBlocksOf } from './libraryBlocks';
-import { parseStrengthLines } from './workoutTextParser';
+import { inferLiftKey } from './workoutTextParser';
 import { moveText } from './moves';
 import { suppLine, suppText } from './supp';
 import { fixedLoadText } from './strengthLoad';
+import { LEGACY_REST, hasOwnDose, isAsWritten, markAsWritten, readDoseLine } from './legacyDose';
+import { EXERCISES } from '../../data/exerciseLibrary';
 
 const LEGACY_MODE_MAP = {
   RM: 'strength',
@@ -13,6 +15,39 @@ const LEGACY_MODE_MAP = {
   PLYO: 'plyo',
   TECH: 'tech',
 };
+
+/** 舊課表的一行重訓：拆得開就拆成組、次、%1RM；拆不開就照原文，不猜 */
+function legacyStrengthItem(line, id, { sets, reps }) {
+  const d = readDoseLine(line);
+  const base = {
+    id, name: d?.name || line, sets: d?.sets || sets, measureMode: d?.unit || 'reps', repsValue: d?.reps || reps,
+    loadMode: d?.pct ? 'pct_1rm' : 'bodyweight', loadValue: d?.pct || '', loadUnknown: !d?.pct,
+    refLift: inferLiftKey(d?.name || line), restSec: d?.restSec || LEGACY_REST, restUnknown: !d?.restSec, pairedWithPrev: false, tempo: '',
+    pyramidText: d?.repsText || '', maleSpec: '', femaleSpec: '', cue: d?.note || '',
+  };
+  return !d && hasOwnDose(line) ? markAsWritten(base) : base;
+}
+
+/** 舊課表的一行跳躍或技術：同上；名稱和動作庫一樣時，帶出動作庫的腳步圖 */
+function legacyMoveItem(line, base, key) {
+  const d = readDoseLine(line);
+  const foot = EXERCISES.find((x) => x.name === (d?.name || line) && x.footPattern)?.footPattern;
+  const item = { ...base, name: d?.name || line, ...(foot ? { footPattern: foot } : {}) };
+  if (!d) return hasOwnDose(line) ? markAsWritten(item) : item;
+  const side = d.unit === 'per_side' ? '左右各做' : '';
+  return { ...item, ...(d.restSec ? { restSec: d.restSec, restUnknown: false } : {}), sets: d.sets, [key]: d.reps, unit: d.unit === 'per_side' ? 'reps' : d.unit, cue: [side, d.repsText && `每組 ${d.repsText}`, d.note].filter(Boolean).join('；') };
+}
+
+/** 「1. 後踢 ｜ 2. 推髖」是兩站寫在同一行，拆開並拿掉編號（畫面會自己編） */
+const stationsOf = (line) => {
+  const parts = String(line).split(/\s*｜\s*/);
+  return parts.every((x) => /^\d+\.\s/.test(x)) ? parts.map((x) => x.replace(/^\d+\.\s*/, '')) : [line];
+};
+
+/** 舊編輯器按「加區塊」留下的空白預設段：沒有內容，數字全是預設值。不是教練排的 200m */
+const isLeftover = (seg, idx, all) =>
+  idx > 0 && all[0].mode in LEGACY_MODE_MAP && seg.label === `區塊 ${idx + 1}` && seg.mode === 'MAS' && !seg.exercises?.length &&
+  seg.unitType === 'dist' && Number(seg.unitVal) === 200 && Number(seg.lowPct) === 0.9 && Number(seg.highPct) === 0.95;
 
 /** 讀取任何課表時皆經此函式：v2 原樣回傳；v1 舊課表自動轉為 blocks[]，不破壞原欄位 */
 export function normalizeWorkoutToV2(workout) {
@@ -23,9 +58,17 @@ export function normalizeWorkoutToV2(workout) {
   if (library) return { ...workout, schemaVersion: 2, blocks: library, rainBackupWorkoutId: workout.rainBackupWorkoutId || '' };
 
   const segments = Array.isArray(workout.segments) ? workout.segments : [];
-  const blocks = segments.map((seg, idx) => {
+  const blocks = segments.filter((seg, idx) => !isLeftover(seg, idx, segments)).map((seg, idx) => {
     const mappedType = LEGACY_MODE_MAP[seg.mode] || 'run';
     const id = `legacy-${workout.id || 'w'}-${idx}`;
+
+    // 距離填 0、單位寫「次」的是徒手動作（例如背肌 2×12 次），不是跑步
+    if (mappedType === 'run' && seg.unitType === 'dist' && seg.unitVal !== undefined && Number(seg.unitVal) === 0 && workout.structure?.unitDesc === '次') {
+      return {
+        id, type: 'moves', title: workout.name || seg.label, fatigueRule: 'keep',
+        items: [{ id: `${id}-m0`, name: workout.name || seg.label, sets: Number(workout.structure?.sets) || 1, amount: Number(workout.structure?.reps) || 0, unit: 'reps', run: false, cue: '' }],
+      };
+    }
 
     if (mappedType === 'run') {
       return {
@@ -37,6 +80,7 @@ export function normalizeWorkoutToV2(workout) {
         unit: seg.unitType === 'time' ? 'time' : 'dist',
         durationSec: seg.unitType === 'time' ? Number(seg.unitVal) || 0 : undefined,
         distanceM: seg.unitType === 'dist' ? Number(seg.unitVal) || 400 : 400,
+        restNote: workout.structure?.restText || '',
         restUnknown: true, // 舊格式只有文字說明，下面的秒數是預設值，不能拿來判讀
         sets: Number(workout.structure?.sets) || 1,
         reps: Number(workout.structure?.reps) || 4,
@@ -53,13 +97,12 @@ export function normalizeWorkoutToV2(workout) {
     }
 
     if (mappedType === 'strength') {
-      const parsed = parseStrengthLines((seg.exercises || []).join('\n'));
       return {
         id,
         type: 'strength',
         title: seg.label || '重量訓練',
         fatigueRule: 'reduce',
-        items: parsed,
+        items: (seg.exercises || []).map((ex, i) => legacyStrengthItem(ex, `${id}-s${i}`, { sets: Number(workout.structure?.sets) || 4, reps: Number(seg.unitVal) || 8 })),
       };
     }
 
@@ -71,16 +114,14 @@ export function normalizeWorkoutToV2(workout) {
         fatigueRule: 'keep',
         mode: seg.unitType === 'sec' ? 'timed' : 'list',
         workSec: seg.unitType === 'sec' ? Number(seg.unitVal) || 30 : 30,
+        restUnknown: true, // 站間和圈間休息是預設值，畫面改寫原課表的休息說明
         stationRestSec: 15,
         rounds: Number(workout.structure?.sets) || 3,
         roundRestSec: 120,
-        items: (seg.exercises || []).map((ex, i) => ({
-          id: `${id}-c${i}`,
-          name: ex,
-          sets: 3,
-          repsText: String(seg.unitVal || 12),
-          equip: '',
-        })),
+        items: (seg.exercises || []).flatMap(stationsOf).map((ex, i) => {
+          const item = { id: `${id}-c${i}`, name: ex, sets: 3, repsText: String(seg.unitVal || 12), equip: '' };
+          return seg.unitType !== 'sec' && hasOwnDose(ex) ? markAsWritten(item) : item;
+        }),
       };
     }
 
@@ -90,17 +131,17 @@ export function normalizeWorkoutToV2(workout) {
         type: 'plyo',
         title: seg.label || '增強式／足踝',
         fatigueRule: 'skip_on_red',
-        items: (seg.exercises || []).map((ex, i) => ({
+        items: (seg.exercises || []).map((ex, i) => legacyMoveItem(ex, {
           id: `${id}-p${i}`,
-          name: ex,
           sets: Number(workout.structure?.sets) || 4,
           value: Number(seg.unitVal) || 8,
           unit: seg.unitType === 'dist' ? 'm' : 'reps',
           wf: 2.0,
-          restSec: 120,
+          restSec: LEGACY_REST,
+          restUnknown: true,
           equip: '',
           cue: '',
-        })),
+        }, 'value')),
       };
     }
 
@@ -111,9 +152,8 @@ export function normalizeWorkoutToV2(workout) {
       fatigueRule: 'reduce',
       discipline: 'longJump',
       autoInjectTechMarks: true,
-      items: (seg.exercises || []).map((ex, i) => ({
+      items: (seg.exercises || []).map((ex, i) => legacyMoveItem(ex, {
         id: `${id}-t${i}`,
-        name: ex,
         sets: Number(workout.structure?.sets) || 1,
         reps: Number(seg.unitVal) || 6,
         unit: 'reps',
@@ -121,12 +161,13 @@ export function normalizeWorkoutToV2(workout) {
         maleSpec: '',
         femaleSpec: '',
         cue: '',
-      })),
+      }, 'reps')),
     };
   });
 
   return {
     ...workout,
+    restNote: blocks.some((b) => b.type === 'run') ? '' : workout.structure?.restText || '',
     schemaVersion: 2,
     blocks: blocks.length > 0 ? blocks : [],
     rainBackupWorkoutId: workout.rainBackupWorkoutId || '',
@@ -137,7 +178,8 @@ export function normalizeWorkoutToV2(workout) {
 export function restTextOf(block) {
   if (isInOutMode(block)) return formatInOutRestEn(block);
   if (isHiitMode(block)) return formatHiitRestEn(block);
-  const setRest = setsOf(block) > 1 ? `組休 ${formatRest(block.setRestSec)}` : '';
+  if (block.restUnknown) return block.restNote || ''; // 舊課表照原文，不拿預設秒數充數
+  const setRest = setsOf(block) > 1 ? (Number(block.setRestSec) > 0 ? `組休 ${formatRest(block.setRestSec)}` : '組間不停') : '';
   if (!isStepped(block)) {
     if (!(Number(block.reps) > 1)) return setRest || '連續跑';
     return [`趟休 ${formatRest(block.repRestSec)}`, setRest].filter(Boolean).join(' / ');
@@ -222,7 +264,7 @@ export function compileV2WorkoutPayload(v2Workout) {
         unitVal: Number(b.items?.[0]?.repsValue) || 8,
         exercises: (b.items || [])
           .filter((it) => it.name)
-          .map((it) => `${it.name} ${it.sets}×${it.pyramidText || `${it.repsValue}${{ meters: ' 公尺', seconds: ' 秒' }[it.measureMode] || ''}`}${fixedLoadText(it)}`),
+          .map((it) => isAsWritten(it) ? it.name : `${it.name} ${it.sets}×${it.pyramidText || `${it.repsValue}${{ meters: ' 公尺', seconds: ' 秒' }[it.measureMode] || ''}`}${fixedLoadText(it)}`),
       };
     }
     if (b.type === 'circuit') {
@@ -248,7 +290,7 @@ export function compileV2WorkoutPayload(v2Workout) {
         unitVal: Number(b.items?.[0]?.value) || 8,
         exercises: (b.items || [])
           .filter((it) => it.name)
-          .map((it) => `${it.name} ${it.sets}×${it.value}${it.unit} (WF ${it.wf})`),
+          .map((it) => isAsWritten(it) ? it.name : `${it.name} ${it.sets}×${it.value}${it.unit} (WF ${it.wf})`),
       };
     }
     if (b.type === 'supp') {
@@ -266,7 +308,7 @@ export function compileV2WorkoutPayload(v2Workout) {
       unitVal: Number(b.items?.[0]?.reps) || 6,
       exercises: (b.items || [])
         .filter((it) => it.name)
-        .map((it) => `${it.name} ${it.sets}×${it.reps}${it.unit}${it.cue ? ` (${it.cue})` : ''}`),
+        .map((it) => isAsWritten(it) ? it.name : `${it.name} ${it.sets}×${it.reps}${it.unit}${it.cue ? ` (${it.cue})` : ''}`),
     };
   });
 

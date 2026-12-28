@@ -1,6 +1,6 @@
 import NumberInput from '../common/NumberInput';
 import React, { useState } from 'react';
-import { FilePlus2, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, FilePlus2, Trash2 } from 'lucide-react';
 import { workoutPlanOf } from '../../features/workouts/planBlocks';
 import { CustomRunFields, SessionTargetFields } from './WeeklyRunFields';
 import WeeklyContentFields from './WeeklyContentFields';
@@ -26,6 +26,8 @@ export default function WeeklyBlockEditorRow({
   canRemove,
   onChange,
   onRemove,
+  onMove,
+  position = null,
   onOpenPicker,
   workouts = [],
   onSaveWorkout,
@@ -42,7 +44,7 @@ export default function WeeklyBlockEditorRow({
         : [];
 
   return (
-    <div data-tone={blk.category} className="wk-block space-y-2 py-3 text-xs">
+    <div data-tone={blk.category} data-block={blk.id} className="wk-block scroll-mt-2 space-y-2 py-3 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 flex-wrap">
           <select
@@ -88,14 +90,22 @@ export default function WeeklyBlockEditorRow({
         </div>
 
         {canRemove && (
-          <button
-            type="button"
-            onClick={onRemove}
-            className="flex h-10 w-9 items-center justify-center text-muted hover:text-track"
-            title="移除此項目"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex shrink-0">
+            {onMove && position && [['上移', ArrowUp, -1, position.first], ['下移', ArrowDown, 1, position.last]].map(([label, Icon, dir, off]) => (
+              <button key={label} type="button" data-move={dir} aria-label={`${label}第 ${position.no} 項`} title={label} disabled={off} onClick={() => onMove(dir)} className="flex h-11 w-10 items-center justify-center text-ink hover:text-track disabled:opacity-25">
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={onRemove}
+              className="flex h-11 w-9 items-center justify-center text-muted hover:text-track"
+              aria-label={position ? `移除第 ${position.no} 項` : '移除此項目'}
+              title="移除此項目"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
         )}
       </div>
 

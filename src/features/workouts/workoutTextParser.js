@@ -20,11 +20,13 @@ export function parseStrengthLines(rawText) {
       const pctMatch = line.match(/[（(]\s*(\d{2,3})\s*%?\s*[）)]/);
       const pct = pctMatch ? Number(pctMatch[1]) : null;
       const withoutPct = line.replace(/[（(][^）)]*[）)]/g, ' ').trim();
+      // 「4×8」是 4 組 8 下；「8(67%) x4」中間隔著括號，才是 8 下 4 組
+      const pair = line.match(/(\d+)\s*[x×*]\s*(\d+(?:\s*\/\s*side|\s*秒|\s*下)?)/i);
       const setMatch = withoutPct.match(/(\d+)\s*組|[x×*]\s*(\d+)/i);
-      const sets = setMatch ? Number(setMatch[1] || setMatch[2]) : 4;
+      const sets = pair ? Number(pair[1]) : setMatch ? Number(setMatch[1] || setMatch[2]) : 4;
       const unitMatch = withoutPct.match(/(\d+\s*\/\s*side|\d+\s*秒|\d+\s*下?)/i);
-      const repsText = unitMatch ? unitMatch[1].replace(/\s+/g, '') : '8';
-      const name = withoutPct.split(/\s+/)[0] || `動作 ${idx + 1}`;
+      const repsText = pair ? pair[2].replace(/\s+/g, '') : unitMatch ? unitMatch[1].replace(/\s+/g, '') : '8';
+      const name = (pair ? line.slice(0, pair.index).replace(/[（(][^）)]*[）)]/g, ' ').replace(/[：:\s]+$/, '').trim() : withoutPct.split(/\s+/)[0]) || `動作 ${idx + 1}`;
       return {
         id: `ex-${Date.now()}-${idx}`,
         name,

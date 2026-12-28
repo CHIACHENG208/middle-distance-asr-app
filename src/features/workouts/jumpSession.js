@@ -7,6 +7,7 @@
 import { EXERCISE_MAP, addExercises, pick } from '../../data/exerciseLibrary';
 import { formatSeconds } from '../../engine/core/runSteps';
 import { eventOfItem } from './approachVisual';
+import { isAsWritten } from './legacyDose';
 
 export const JUMP_EVENTS = [
   { id: 'highJump', label: '跳高', pattern: 'highjump', steps: ['3', '5', '7', '9', '全程'] },
@@ -33,6 +34,7 @@ export function techDose(item, reduced = false) {
 }
 
 export function techDoseText(item, reduced = false) {
+  if (isAsWritten(item)) return '';
   const { sets, reps } = techDose(item, reduced);
   const each = `${reps} ${item.unit === 'm' ? '公尺' : techUnit(item.unit)}`;
   return sets > 1 ? `${sets} 組 × ${each}` : each;
@@ -44,7 +46,8 @@ export const techRestText = (item) => (num(item?.restSec) > 0 ? `每${techUnit(i
 export const isJumpItem = (item, block) => Boolean(eventOfItem(item, block)) && !flag(item, 'noJump');
 
 /** 整段起跳幾次 */
-export const takeoffsOf = (block, reduced = false) => (block?.items || [])
+// 有一行照原文顯示就算不出總數，不寫一個不準的數字
+export const takeoffsOf = (block, reduced = false) => ((block?.items || []).some(isAsWritten) ? [] : block?.items || [])
   .filter((it) => String(it.name || '').trim() && isJumpItem(it, block))
   .reduce((sum, it) => {
     const { sets, reps } = techDose(it, reduced);

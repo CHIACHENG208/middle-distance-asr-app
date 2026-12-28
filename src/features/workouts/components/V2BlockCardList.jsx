@@ -24,6 +24,7 @@ import { moveDose } from '../moves';
 import { equipText, sameEquip, suppDose } from '../supp';
 import { BAND_CHECK, LOOP_CHECK } from '../../../data/exerciseSafety';
 import { DOSE_UNIT } from '../strengthLoad';
+import { isAsWritten, showsRest } from '../legacyDose';
 
 function readBlockChecks(storageKey) {
   if (!storageKey) return {};
@@ -125,6 +126,9 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
           {plainIntensity(first.step, athlete)}
         </div>
       )}
+      {block.restUnknown && block.compoundText
+        ? <ul className="space-y-0.5 text-ink">{block.compoundText.split('；').map((x) => <li key={x}>{x}</li>)}</ul>
+        : !block.restUnknown && block.cue && <p className="text-ink">{block.cue}</p>}
       {stepped && (
         <ul className="space-y-1">
           {targets.map(({ step, rx }, i) => (
@@ -239,20 +243,21 @@ export default function V2BlockCardList({
                         {it.pairedWithPrev && <Link2 className="inline h-3 w-3 mr-1 text-track" />}
                         {it.name}
                         {resolveGenderSpec(it, athlete?.sex)}
-                        <span className="ml-1.5 font-mono font-normal text-muted">
+                        {!isAsWritten(it) && <span className="ml-1.5 font-mono font-normal text-muted">
                           {sets}×{it.pyramidText || `${it.repsValue}${unit}`}
-                        </span>
+                        </span>}
                       </span>
                       <span className="flex flex-wrap items-center gap-1">
-                        <span className="rounded-xs bg-surface border border-line px-1.5 py-0.5 font-mono text-xs font-bold text-track">
+                        {!(it.loadUnknown && it.loadMode === 'bodyweight') && <span className="rounded-xs bg-surface border border-line px-1.5 py-0.5 font-mono text-xs font-bold text-track">
                           {resolveStrengthLoadLabel(it, athlete)}
-                        </span>
-                        {Number(it.restSec) > 0 && (
+                        </span>}
+                        {showsRest(it) && (
                           <span className="rounded-xs bg-paper border border-line px-1.5 py-0.5 font-mono text-xs text-muted">
                             休 {formatSeconds(it.restSec)}
                           </span>
                         )}
                       </span>
+                      {(it.tempo || it.cue) && <span className="w-full text-muted">{[it.tempo, it.cue].filter(Boolean).join('；')}</span>}
                     </li>
                   );
                 })}
@@ -261,7 +266,7 @@ export default function V2BlockCardList({
               <div className="space-y-1">
                 {b.mode === 'timed' && (
                   <div className="font-mono text-xs font-bold text-track">
-                    每站 {b.workSec} 秒，休 {b.stationRestSec} 秒，做 {b.rounds} 圈，圈間休 {formatSeconds(b.roundRestSec)}
+                    {b.restUnknown ? `每站 ${b.workSec} 秒，做 ${b.rounds} 圈` : `每站 ${b.workSec} 秒，休 ${b.stationRestSec} 秒，做 ${b.rounds} 圈，圈間休 ${formatSeconds(b.roundRestSec)}`}
                   </div>
                 )}
                 <div className="flex flex-wrap gap-1.5">
@@ -269,7 +274,7 @@ export default function V2BlockCardList({
                     <span key={it.id || i} className="rounded-xs border border-line bg-surface px-2 py-0.5 text-xs text-ink">
                       {b.mode === 'timed'
                         ? `${i + 1}. ${it.name}${it.equip ? ` (${it.equip})` : ''}`
-                        : `${it.name} ${it.sets}×${it.repsText}`}
+                        : isAsWritten(it) ? it.name : `${it.name} ${it.sets}×${it.repsText}`}
                     </span>
                   ))}
                 </div>
@@ -299,11 +304,11 @@ export default function V2BlockCardList({
                     <li key={it.id || i} className="space-y-1 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-ink">{it.name}</span>
-                        <span className="font-mono text-muted">
-                          {it.sets}×{it.value}{it.unit === 'reps' ? ' 下' : it.unit === 'seconds' ? ' 秒' : it.unit}
-                          {Number(it.restSec) > 0 ? ` · 休 ${formatSeconds(it.restSec)}` : ''}
+                        <span className="shrink-0 font-mono text-muted">
+                          {[!isAsWritten(it) && `${it.sets}×${it.value}${it.unit === 'reps' ? ' 下' : it.unit === 'seconds' ? ' 秒' : it.unit}`, showsRest(it) && `休 ${formatSeconds(it.restSec)}`].filter(Boolean).join(' · ')}
                         </span>
                       </div>
+                      {it.cue && <p className="text-muted">{it.cue}</p>}
                       {it.footPattern && <FootPatternDiagram pattern={it.footPattern} contacts={it.value} unit={it.unit} athlete={athlete} />}
                     </li>
                   ))}
@@ -324,6 +329,8 @@ export default function V2BlockCardList({
           </div>
         );
       })}
+
+      {v2.restNote && <RestChip text={v2.restNote} />}
 
       {(distance || sum.types.includes('run') || sum.plannedKm > 0 || sum.plannedPvl > 0 || sum.takeoffs > 0) && (
         <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-xs text-muted">
