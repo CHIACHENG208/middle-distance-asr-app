@@ -303,6 +303,7 @@ export default function V2BlockCardList({
                         <span className="min-w-0 flex-1"><strong className={ticked ? 'text-muted line-through' : 'text-ink'}>{it.name}</strong>{equipText(it) && !sameEquip(b.items) && <span className="ml-1.5 text-muted">{equipText(it)}</span>}{it.cue && <span className="block text-muted">{it.cue}</span>}</span>
                         <span className="shrink-0 font-mono text-ink">{b.type === 'supp' ? suppDose(it, fatigued && b.fatigueRule === 'reduce') : moveDose(it)}</span>
                       </button>
+                      {b.type === 'supp' && hasMovePicture(it) && <div className="pb-2"><MovePictures item={it} block={b} athlete={athlete} /></div>}
                     </li>
                   );
                 })}

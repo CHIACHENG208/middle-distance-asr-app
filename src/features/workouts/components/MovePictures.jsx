@@ -28,7 +28,7 @@ export default function MovePictures({ item, block = null, athlete = null, drawn
       <div className="space-y-2 px-2.5 pb-2.5">
         {ids.map((id) => (
           <div key={id} className="space-y-1">
-            <div className="text-xs font-bold text-ink">{libraryItem(id)?.name || poseOf(id)?.title}</div>
+            {libraryItem(id) && <div className="text-xs font-bold text-ink">{libraryItem(id).name}</div>}
             <Picture id={id} block={block} athlete={athlete} />
           </div>
         ))}

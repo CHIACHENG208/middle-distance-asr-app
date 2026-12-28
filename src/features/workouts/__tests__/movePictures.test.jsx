@@ -35,6 +35,26 @@ describe('動作要配哪些圖', () => {
     for (const code of ['J11', 'J12', 'J12-1', 'J13', 'J13-1', 'J15', 'J16', 'L02', 'H12', 'FD01']) expect(pictures(code), code).toBeGreaterThan(0);
   });
 
+  it('重訓、核心、補強 23 份都有圖；熱身和收操不放圖', () => {
+    const codes = ['J01', 'J02', 'J03', 'J04', 'J06', 'J07', 'J08', 'J09', 'J10', 'J01-1', 'J02-1', 'J03-1', 'J04-1', 'J06-1', 'J07-1', 'J08-1', 'J10-1', 'P01', 'P02', 'B01', 'B02', 'B03', 'B04'];
+    for (const code of codes) expect(pictures(code), code).toBeGreaterThan(0);
+    for (const code of ['U01', 'U02', 'U03', 'U04', 'U05', 'U06']) expect(pictures(code), code).toBe(0);
+  });
+
+  it('重訓名稱接近的動作各配各的圖', () => {
+    const of = (name) => pictureIdsOf({ name });
+    expect(of('Kbox 分腿 1/4 蹲')).toEqual(['kbox-split']);
+    expect(of('分腿蹲推舉')).toEqual(['split-push-press']);
+    expect(of('分腿借力推舉')).toEqual(['split-push-press']);
+    expect(of('頸後借力推舉')).toEqual(['back-push-press']);
+    expect(of('等長 Kbox 硬舉：5 秒 × 3 次 × 3 組')).toEqual(['iso-kbox']);
+    expect(of('羅馬尼亞硬舉 (RDL)')).toEqual(['rdl']);
+    expect(of('單腳單手臥推')).toEqual(['single-bench']);
+    expect(of('Hang Power Clean')).toEqual(['hang-clean']);
+    expect(of('分腿蹲／分腿蹲跳')).toEqual(['split-squat', 'split-jump']);
+    for (const name of ['藥球屈髖 BOSU 側拋', '羅馬尼亞分腿蹲腳踝藥球', '藥球背肌前丟', '腹背肌等長維持']) expect(of(name), name).toEqual([]);
+  });
+
   it('姿勢圖：每個姿勢最低點都在地面上，也不會超出圖框', () => {
     for (const [id, pose] of Object.entries(POSES)) {
       const wide = pose.frames.some((f) => f.wide);

@@ -1,3 +1,5 @@
+import { POSE_ALIASES, STRENGTH_POSES } from './poseStrength';
+
 /**
  * 動作姿勢圖要畫什麼（純函式）。側面看，人面向右邊。
  *
@@ -6,6 +8,7 @@
  * - 手腳各節：0 垂直往下，90 指向前面，-90 指向後面，180 往上
  * - a／A 近側和遠側手臂 [上臂, 前臂]；l／L 近側和遠側腿 [大腿, 小腿, 腳掌]（腳掌 90 平放、45 踮腳）
  * - 不寫 A、L 就和近側一樣；up 離地高度；on 站在多高的東西上；x 這格的中心
+ * - front 正面看（l、a 是畫面右邊，L、A 是左邊）；top 從上面看；wide 橫躺，格子加寬
  * - props：box 箱子、wall 牆、bar 橫桿、bench 椅子、ball 球、plate 槓片、hurdle 欄架、mat 墊子
  */
 const STAND = { t: 0, a: [5, 15], l: [2, -2, 90] };
@@ -73,9 +76,10 @@ export const POSES = {
   ] },
   'split-squat': { title: '一前一後站，直直往下蹲', frames: [{ t: 2, a: [3, 10], l: [22, 6, 90], L: [-18, -32, 45] }, { t: 5, a: [3, 10], l: [82, -4, 90], L: [-8, -82, 15] }] },
   'back-ext': { title: '趴著把胸口抬起來，再慢慢放下', frames: [{ t: 90, a: [80, 80], l: [-90, -90, -80], wide: true }, { t: 66, a: [70, 95], l: [-90, -90, -80], wide: true }] },
+  ...STRENGTH_POSES,
 };
 
-export const poseOf = (id) => POSES[id] || null;
+export const poseOf = (id) => POSES[POSE_ALIASES[id] || id] || null;
 
 const LEN = { torso: 30, arm: 14, fore: 13, thigh: 21, shin: 21, foot: 9 };
 const HEAD = 6.5;
@@ -89,7 +93,7 @@ export function skeletonOf(frame) {
   const shoulder = [up[0] * LEN.torso, up[1] * LEN.torso];
   const head = [up[0] * (LEN.torso + HEAD + 4), up[1] * (LEN.torso + HEAD + 4)];
   const arm = ([u, f]) => { const e = go(shoulder, u, LEN.arm); return [shoulder, e, go(e, f, LEN.fore)]; };
-  const leg = ([th, sh, ft]) => { const k = go(hip, th, LEN.thigh); const a = go(k, sh, LEN.shin); return [hip, k, a, go(a, ft, LEN.foot)]; };
+  const leg = ([th, sh, ft]) => { const k = go(hip, th, LEN.thigh); const a = go(k, sh, LEN.shin); return [hip, k, a, go(a, ft, frame.front ? 4 : LEN.foot)]; };
   const parts = {
     torso: [hip, shoulder], head: [head],
     armNear: arm(frame.a), armFar: arm(frame.A || frame.a), legNear: leg(frame.l), legFar: leg(frame.L || frame.l),
@@ -104,5 +108,5 @@ export function skeletonOf(frame) {
 
 /** 這個動作要多高才畫得下 */
 export const heightOf = (pose) => Math.ceil(Math.max(44, ...pose.frames.flatMap((f) => [
-  -skeletonOf(f).head[0][1] + HEAD, ...Object.values(skeletonOf(f)).flat().map((q) => -q[1] + 3), ...(f.props || []).map((x) => (x.kind === 'wall' ? 104 : (x.h || 0) + 4)), f.label ? 104 : 0,
+  -skeletonOf(f).head[0][1] + HEAD, ...(f.props || []).filter((x) => /^hand/.test(x.at || '')).map((x) => -skeletonOf(f)[x.at === 'handFar' ? 'armFar' : 'armNear'][2][1] + (x.r || 6) + 2), (f.props || []).some((x) => x.kind === 'sled') ? 16 - skeletonOf(f).legNear[3][1] : 0, ...Object.values(skeletonOf(f)).flat().map((q) => -q[1] + 3), ...(f.props || []).map((x) => (x.kind === 'wall' ? 104 : (x.h || 0) + 4)), f.label ? 104 : 0,
 ])));
