@@ -9,6 +9,7 @@ import {
   HeartPulse,
   LayoutGrid,
   MessageSquare,
+  NotebookPen,
   Settings,
   Smartphone,
   Trophy,
@@ -28,6 +29,7 @@ const SECTIONS = [
       { id: 'overview', to: '/coach/overview', fallback: '今日名單', icon: Users },
       // 選手寫給教練的話，防護員看不到（資料庫也會擋）
       { id: 'tracking', to: '/coach/tracking', fallback: '回報追蹤', icon: MessageSquare, coachOnly: true },
+      { id: 'journal', to: '/coach/journal', fallback: '日誌管理', icon: NotebookPen, coachOnly: true },
     ],
   },
   {

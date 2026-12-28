@@ -1,0 +1,97 @@
+/* 訓練日誌：網頁和 PDF 用同一份版面。尺寸一律用 em，網頁跟著字級設定放大，PDF 固定 14px 一頁 A4。
+ * 寬窄看日誌自己的寬度，不看螢幕：放得下是表格，放不下改成一天一列。 */
+.jr { container: jr / inline-size; font-size: 0.9375rem; line-height: 1.5; color: rgb(var(--fg-ink)); }
+.jr-body { display: grid; gap: 1.6em; }
+.jr-num { font-family: var(--font-timer); font-weight: 700; font-variant-numeric: tabular-nums; }
+.jr h2 { font-size: 1.2em; font-weight: 800; line-height: 1.35; }
+.jr-sub { font-size: 0.875em; color: rgb(var(--fg-muted)); }
+
+.jr-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.3em 1em; }
+.jr-head h1 { font-size: 1.9em; font-weight: 900; line-height: 1.2; }
+.jr-hero { display: flex; align-items: center; gap: 1.3em; padding: 1.2em 1.4em; border-radius: 1em; }
+.jr-hero .jr-big { font-size: 3.4em; line-height: 1; color: rgb(var(--hero-accent)); white-space: nowrap; }
+.jr-hero h2 { font-size: 1.4em; }
+
+.jr-shade-0 { color: rgb(var(--fg-muted)); }
+.jr-shade-1 { background: rgb(var(--bg-cell)); }
+.jr-shade-2 { background: linear-gradient(rgb(var(--bg-track) / 0.16), rgb(var(--bg-track) / 0.16)) rgb(var(--bg-cell)); }
+.jr-shade-3 { background: linear-gradient(rgb(var(--bg-track) / 0.38), rgb(var(--bg-track) / 0.38)) rgb(var(--bg-cell)); }
+.jr-shade-4 { background: rgb(var(--bg-track)); color: #fff; }
+.jr-heat-text { font-size: 0.8em; white-space: nowrap; }
+.jr-four svg { max-width: 17em; }
+/* 主色是亮色的配色，格子裡的字用深色 */
+html:is([data-theme='pro'], [data-theme='pro-night'], [data-theme='pine'], [data-theme='gold']) :not(.journal-paper *).jr-shade-4 { color: rgb(var(--fg-on-track)); }
+.jr-bar { background: rgb(var(--bg-cell-hard)); }
+.jr-bar-hi { background: rgb(var(--bg-track)); }
+
+.jr table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.jr th { font-weight: 700; text-align: center; }
+.jr th[scope='row'] { text-align: left; }
+.jr td { text-align: center; }
+
+/* 一週：寬的時候是表格，窄的時候一天一列 */
+.jr-week-table { display: none; }
+.jr-week-list { display: grid; }
+.jr-day { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto; gap: 0.2em 0.7em; padding: 0.8em 0; border-top: 1px solid rgb(var(--bd-line)); }
+.jr-two { display: grid; gap: 1.6em; }
+.jr-four { display: grid; grid-template-columns: 1fr 1fr; gap: 1em 1.2em; }
+.jr-three { display: grid; gap: 1.6em; }
+.jr-wide { display: none; }
+@container jr (min-width: 44em) {
+  .jr-week-table { display: table; }
+  .jr-week-list, .jr-narrow { display: none; }
+  .jr-two { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .jr-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .jr-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .jr-wide { display: revert; }
+}
+
+.jr-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.28em; }
+.jr-cal > div { min-height: 4.7em; padding: 0.35em 0.45em; border-radius: 0.5em; overflow: hidden; line-height: 1.3; }
+.jr-cal > .jr-shade-0 { box-shadow: inset 0 0 0 1px rgb(var(--bd-line)); }
+.jr-cal .jr-cal-text { display: none; font-size: 0.86em; }
+@container jr (min-width: 44em) { .jr-cal .jr-cal-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+
+.jr-look { display: grid; gap: 0.8em; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); }
+.jr-look > * { border-radius: 0.9em; padding: 0.8em 1em; background: rgb(var(--bg-cell)); text-align: left; }
+.journal-grid thead th { font-size: 0.9em; }
+.jr-team-name { width: 19%; }
+.jr-team-sum { width: 15%; }
+.jr-heat { display: flex; align-items: center; justify-content: center; height: 1.95em; border-radius: 0.35em; margin: 1px; font-size: 0.86em; }
+.jr-team td.jr-num { font-size: 1em; }
+@container jr (min-width: 34em) { .jr-heat { font-size: 1em; margin: 0.12em; } .jr-team-name { width: 24%; } .jr-team-sum { width: 13%; } .jr-team td.jr-num { font-size: 1.2em; } .jr-look { grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); } }
+@container jr (max-width: 33.99em) { .jr-hero { gap: 1em; padding: 1em; } .jr-hero .jr-big { font-size: 2.5em; } .jr-hero h2 { font-size: 1.2em; } }
+
+.jr-effort { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 5.6em; align-items: center; gap: 0 0.8em; }
+.jr-effort-line { position: relative; height: 2.6em; }
+
+/* PDF：不管現在用哪套配色，印出來都是白底深字的固定一套 */
+.journal-paper {
+  --bg-paper: 255 255 255; --bg-surface: 255 255 255; --bg-subtle: 246 241 236; --bg-band: 247 239 230; --bg-cell: 242 227 214; --bg-cell-hard: 201 183 164;
+  --bg-second: 211 236 250; --fg-second: 40 83 104; --bg-ink: 28 28 30; --bg-track: 184 50 32; --fg-ink: 28 28 30; --fg-muted: 98 91 84; --fg-track: 173 47 30;
+  --fg-alert: 173 47 30; --bd-line: 222 211 200; --bd-strong: 18 18 17;
+  --hero-bg: 28 28 30; --hero-fg: 255 255 255; --hero-soft: 214 214 219; --hero-accent: 162 222 253; --hero-on-accent: 16 34 43;
+  box-sizing: border-box; width: 794px; height: 1122px; overflow: hidden; padding: 38px 40px 28px; background: #fff; color: #1c1c1e; display: flex; flex-direction: column;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.journal-paper .jr { font-size: 14px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.journal-paper .jr-body { gap: 18px; }
+.journal-paper .jr-foot { margin-top: auto; }
+
+.journal-preview { position: fixed; inset: 0; z-index: 70; overflow: auto; background: rgb(var(--bg-paper)); }
+.journal-pages { display: grid; justify-content: center; gap: 20px; padding: 20px 12px 60px; }
+.journal-pages > .journal-paper { box-shadow: 0 6px 24px -8px rgb(0 0 0 / 0.35); }
+@media print {
+  body.journal-printing > *:not(.journal-preview) { display: none !important; }
+  body.journal-printing .journal-preview { position: static; overflow: visible; background: #fff; }
+  body.journal-printing .journal-pages { display: block; padding: 0; zoom: 1 !important; }
+  body.journal-printing .journal-paper { box-shadow: none; break-after: page; break-inside: avoid; }
+  body.journal-printing .journal-paper:last-child { break-after: auto; }
+}
+
+/* 管理頁：放得下就左邊名單、右邊匯出 */
+.journal-manage { display: grid; gap: 0.875rem; }
+.journal-side { display: grid; gap: 0.875rem; align-content: start; }
+.journal-grid .journal-old { display: none; }
+@container jr (min-width: 36em) { .journal-grid .journal-old { display: table-cell; } }
+@container home (min-width: 56rem) { .journal-manage { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; } }

@@ -6,12 +6,14 @@ import { computeWeeklyCompliance } from '../../engine/analyticsEngine';
 import AboutTab from '../../features/athlete-records/AboutTab';
 import ResultsTab from '../../features/athlete-records/ResultsTab';
 import TrainingTab from '../../features/athlete-records/TrainingTab';
+import JournalTab from '../../features/journal/JournalTab';
 import { mergeResults } from '../../features/athlete-records/recordsModel';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 
 const TABS = [
   { id: 'training', label: '訓練' },
+  { id: 'journal', label: '日誌' },
   { id: 'results', label: '成績' },
   { id: 'about', label: '我的資料' },
 ];
@@ -31,6 +33,7 @@ export default function AthleteRecordsPage() {
     <div className="space-y-4">
       <TextTabs label="我的紀錄" items={TABS} value={tab} onChange={(id) => setParams({ tab: id }, { replace: true })} />
       {tab === 'training' && <TrainingTab physiology={fullPhysiology} compliance={compliance} ui={appConfig.athlete_ui} thresholds={appConfig.thresholds} />}
+      {tab === 'journal' && <JournalTab key={currentAthlete.id} athlete={currentAthlete} />}
       {tab === 'results' && <ResultsTab athlete={currentAthlete} results={results} standards={appConfig.qualifying_standards} />}
       {tab === 'about' && <AboutTab athlete={currentAthlete} group={currentGroup} metrics={currentMetrics} allowSelfSync={appConfig.athlete_ui?.allow_self_sync !== false} showToast={showToast} />}
     </div>

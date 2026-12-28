@@ -4,10 +4,13 @@ import { NO_MEDICAL_RECORD_PLACEHOLDER } from '../../../constants/legalTexts';
 import { choice } from '../../../components/athlete/choice';
 import { CR10_VALUES, CR10_WORDS, FIELD_CLASS } from '../checkinConfig';
 import { SectionHead, FieldError } from './formAtoms';
+import { addDaysToDateKey, todayTaipei } from '../../../utils/taipeiDate';
 import { useCopy } from '../../site-copy/useCopy';
 
 export default function TrainingSection({ draft, patch, errors, showErrors, plannedMinutes = 0, plannedReps = null, hasPlan = false, showDistance = false }) {
-  const t = useCopy();
+  const copy = useCopy();
+  // 補寫前幾天的，題目裡的「今天」換成「那天」
+  const t = (key) => (draft.date && draft.date < todayTaipei() ? copy(key).replace('今天', '那天') : copy(key));
   const errorFor = (key) => (showErrors ? errors[key] : undefined);
 
   return (
@@ -44,6 +47,8 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
             id="chk-date"
             type="date"
             value={draft.date}
+            min={addDaysToDateKey(todayTaipei(), -60)}
+            max={todayTaipei()}
             onChange={(e) => patch({ date: e.target.value, sessionPlanKey: '', completedReps: null, incompleteReason: null })}
             className={FIELD_CLASS}
           />

@@ -106,6 +106,10 @@ export function usePlanDraft({ weekStart, sheets, assignments }) {
     /** 回到還沒發布的新課表；沒有的話開一份空的 */
     openNew: (athleteIds = []) => open((({ ...s }) => (athleteIds.length ? { ...s, athleteIds } : s))(restore({ ...emptyState(weekStart), started: true }))),
     resetNew: (athleteIds = []) => open({ ...emptyState(weekStart, athleteIds), started: true }),
+    /** 帶著內容開一份新的（只改一個人）；發布前只留在這台裝置，原本那份不動 */
+    openCopy: (plan, athleteIds) => open({ ...emptyState(weekStart, athleteIds), plan: normalizeWeeklyPlan(plan), dirty: true, edited: true, started: true }),
+    /** 還沒發布的新課表是給誰的；沒有就是 null */
+    newDraftIds: () => (state.sheetId ? readDrafts()[keyOf(weekStart, null)]?.athleteIds : state.dirty ? state.athleteIds : null) || null,
     discard: () => {
       const sheet = weekSheets.find((s) => s.id === state.sheetId);
       open(sheet ? fromSheet(sheet, assignments) : { ...emptyState(weekStart, state.athleteIds), started: true });

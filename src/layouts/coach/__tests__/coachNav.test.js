@@ -7,9 +7,9 @@ describe('側欄導覽', () => {
   const items = nav.flatMap((s) => s.items);
   const byTo = (to) => items.find((i) => i.to === to);
 
-  it('5 個分組、13 個頁面（含賽季行事曆與出賽名單），路由不變', () => {
+  it('5 個分組、14 個頁面（含賽季行事曆與出賽名單），路由不變', () => {
     expect(nav).toHaveLength(5);
-    expect(items).toHaveLength(13);
+    expect(items).toHaveLength(14);
     expect(byTo('/coach/calendar')?.label).toBe('賽季行事曆');
     expect(byTo('/coach/raceday')?.label).toBe('出賽名單');
   });
@@ -27,9 +27,9 @@ describe('側欄導覽', () => {
 });
 
 describe('防護員', () => {
-  it('看不到回報追蹤，其他頁面照舊', () => {
+  it('看不到回報追蹤和日誌，其他頁面照舊', () => {
     const to = (o) => buildCoachNav(o).flatMap((s) => s.items).map((i) => i.to);
-    expect(to({ isPhysio: true })).toEqual(to({}).filter((x) => x !== '/coach/tracking'));
+    expect(to({ isPhysio: true })).toEqual(to({}).filter((x) => !['/coach/tracking', '/coach/journal'].includes(x)));
   });
 });
 

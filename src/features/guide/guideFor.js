@@ -20,7 +20,7 @@ const firstOf = (guides, page) => (page ? Object.keys(guides).find((k) => k.star
 /** who：網址上有沒有指定看哪一位選手；tab：畫面上停在哪個分頁 */
 export function coachGuide({ pathname, tab = '', who = '' }) {
   const page = pageOf(pathname, 'coach');
-  const ids = [page === 'monitor' && who ? `monitor:${tab || 'plan'}` : '', page === 'analytics' && who ? 'analytics:who' : '', tab ? `${page}:${tab}` : '', page];
+  const ids = [page === 'monitor' && who ? `monitor:${tab || 'plan'}` : '', page === 'analytics' && who ? 'analytics:who' : '', page === 'journal' && who ? 'journal:who' : '', tab ? `${page}:${tab}` : '', page];
   const id = ids.find((x) => COACH_GUIDES[x]) || firstOf(COACH_GUIDES, page);
   return id ? pack(id, COACH_GUIDES[id]) : null;
 }

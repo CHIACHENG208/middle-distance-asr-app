@@ -62,7 +62,7 @@ describe('教學說的和畫面上的一樣', () => {
     expect(JSON.stringify(athleteGuide({ pathname: '/athlete/today', t }))).not.toContain('{{');
   });
   it('教練可以改名的頁面，說明裡不直接叫名字', () => {
-    const nav = ['今日名單', '賽季行事曆', '選手狀態', '訓練紀錄', '技術分析', '出賽名單', '成績與紀錄', '系統設定'];
+    const nav = ['今日名單', '賽季行事曆', '選手狀態', '訓練紀錄', '技術分析', '日誌管理', '出賽名單', '成績與紀錄', '系統設定'];
     for (const [id, rows] of Object.entries(COACH_GUIDES)) for (const n of nav) expect(rows.map(wordsOf).join(''), id).not.toContain(n);
   });
   it('每一步都短，用字平常', () => {

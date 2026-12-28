@@ -1,5 +1,6 @@
 const PAGE_ENTRIES = [
   { to: '/coach/overview', copyKey: 'coach.nav.overview', fallback: '今日名單', keywords: '今天 點名 總覽 overview' },
+  { to: '/coach/journal', copyKey: 'coach.nav.journal', fallback: '日誌管理', keywords: '日誌 報告 匯出 PDF Excel 補寫 分析 journal' },
   { to: '/coach/tracking', copyKey: 'coach.nav.tracking', fallback: '回報追蹤', keywords: '回報 追蹤 心得 回應 時間 tracking' },
   { to: '/coach/calendar', copyKey: 'coach.nav.calendar', fallback: '賽季行事曆', keywords: '行事曆 週期 甘特圖 請假 停練 段考 calendar' },
   { to: '/coach/weekly', copyKey: 'coach.nav.weekly', fallback: '週課表', keywords: '排課 週表 weekly' },

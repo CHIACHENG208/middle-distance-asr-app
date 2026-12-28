@@ -7,7 +7,7 @@ import MoreMenu from '../../components/common/MoreMenu';
 import { useApp } from '../../contexts/AppContext';
 import { DAYS_OF_WEEK } from '../../data/defaultWeeklyPlan';
 import { addDaysToDateKey, getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
-import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
+import { getSharedSheet, getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import CoachEventBests from '../athlete-progress/CoachEventBests';
 import { personPath } from '../team-first/useFocusAthlete';
 import { sorePartsOf } from './panelModel';
@@ -16,7 +16,7 @@ const round = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full 
 
 /** 點名字就在右邊看到今天的課表和秒數，名單不會不見。手機是整頁 */
 export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
-  const { teamSnapshots, workouts, getAthleteWeeklySheet, setSelectedAthleteId, setAthleteModalState, submitAthleteCheckin, loadFullHistoryForAthlete } = useApp();
+  const { teamSnapshots, workouts, weeklySheets, weeklyAssignments, getAthleteWeeklySheet, setSelectedAthleteId, setAthleteModalState, submitAthleteCheckin, loadFullHistoryForAthlete } = useApp();
   const navigate = useNavigate();
   const today = todayTaipei();
   const todayKey = getTaipeiDayKey();
@@ -27,6 +27,7 @@ export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
   const snapshot = useMemo(() => teamSnapshots.find((s) => s.athlete.id === athleteId) || null, [teamSnapshots, athleteId]);
   const workoutMap = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
   const sheet = useMemo(() => getAthleteWeeklySheet(athleteId, getWeekStartMonday(today)), [athleteId, getAthleteWeeklySheet, today]);
+  const shared = useMemo(() => getSharedSheet(weeklySheets, weeklyAssignments, athleteId, getWeekStartMonday(today)).count, [weeklySheets, weeklyAssignments, athleteId, today]);
   const byDay = useMemo(() => new Map((sheet?.payload?.days || []).map((d) => [d.dayKey, d])), [sheet]);
   const recent = useMemo(() => {
     const logs = [...(snapshot?.athlete.trainingLog || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -45,6 +46,8 @@ export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
     onClose();
     navigate(path);
   };
+
+  const editButton = (label) => <button type="button" onClick={() => go(personPath('/coach/weekly', athlete.id))} className="h-11 flex-1 rounded-xs bg-track text-sm font-bold text-white hover:bg-track-dark">{label}</button>;
 
   return (
     <aside aria-label={`${athlete.name}的資料`} className="no-print fixed inset-0 z-50 flex flex-col overflow-hidden bg-paper lg:static lg:inset-auto lg:z-auto lg:w-[27rem] lg:shrink-0 lg:border-l lg:border-line">
@@ -92,15 +95,23 @@ export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
         </section>
       </div>
 
-      <footer className="flex shrink-0 items-center gap-2 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <button type="button" onClick={() => go(personPath('/coach/weekly', athlete.id))} className="h-11 flex-1 rounded-xs bg-track text-sm font-bold text-white hover:bg-track-dark">改課表</button>
-        <button type="button" onClick={() => setCheckinFor(athlete)} className="h-11 flex-1 rounded-xs border border-line bg-surface text-sm font-bold text-ink hover:border-ink">代填回報</button>
-        <button type="button" onClick={() => go(personPath('/coach/monitor', athlete.id))} className="h-11 flex-1 rounded-xs border border-line bg-surface text-sm font-bold text-ink hover:border-ink">完整紀錄</button>
-        <MoreMenu up items={[
-          { label: '編輯資料', onClick: () => setAthleteModalState({ open: true, athlete }) },
-          { label: '訓練分析', onClick: () => go(personPath('/coach/analytics', athlete.id)) },
-          { label: '技術分析', onClick: () => go('/coach/technical') },
-        ]} />
+      <footer className="shrink-0 space-y-2 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {shared > 1 && (
+          <div className="flex gap-2">
+            {editButton(`改課表（整組 ${shared} 人）`)}
+            <button type="button" onClick={() => go(`${personPath('/coach/weekly', athlete.id)}&only=1`)} className="h-11 rounded-xs border border-track bg-surface px-5 text-sm font-bold text-track hover:bg-subtle">只改他</button>
+          </div>
+        )}
+        <div className="flex items-center gap-2">
+          {shared <= 1 && editButton('改課表')}
+          <button type="button" onClick={() => setCheckinFor(athlete)} className="h-11 flex-1 rounded-xs border border-line bg-surface text-sm font-bold text-ink hover:border-ink">代填回報</button>
+          <button type="button" onClick={() => go(personPath('/coach/monitor', athlete.id))} className="h-11 flex-1 rounded-xs border border-line bg-surface text-sm font-bold text-ink hover:border-ink">完整紀錄</button>
+          <MoreMenu up items={[
+            { label: '編輯資料', onClick: () => setAthleteModalState({ open: true, athlete }) },
+            { label: '訓練分析', onClick: () => go(personPath('/coach/analytics', athlete.id)) },
+            { label: '技術分析', onClick: () => go('/coach/technical') },
+          ]} />
+        </div>
       </footer>
 
       {checkinFor && <CoachQuickCheckinModal key={checkinFor.id} athlete={checkinFor} onSubmit={submitAthleteCheckin} onClose={() => setCheckinFor(null)} />}

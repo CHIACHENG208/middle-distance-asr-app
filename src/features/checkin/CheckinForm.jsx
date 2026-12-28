@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
-import { getTaipeiDayKey, todayTaipei } from '../../utils/taipeiDate';
+import { todayTaipei } from '../../utils/taipeiDate';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { normalizeWorkoutToV2 } from '../workouts/workoutAdapter';
 import { summarizeWorkoutPlan } from '../workouts/workoutModel';
@@ -37,7 +37,8 @@ function describeSaveError(err) {
   return '沒有送出去，可能是網路不穩。你填的還在，再按一次送出；還是不行就直接跟教練說。';
 }
 
-export default function CheckinForm({ athlete, locked }) {
+/** date：從日誌的「補寫」進來時是那一天，沒有就是今天。afterSave：送出後要去哪裡，沒有就回今天頁 */
+export default function CheckinForm({ athlete, locked, date = '', afterSave = null }) {
   const t = useCopy();
   const { session, appConfig, workouts, getAthleteWeeklySheet, submitAthleteCheckin } = useApp();
   const navigate = useNavigate();
@@ -46,7 +47,9 @@ export default function CheckinForm({ athlete, locked }) {
   const shoeOptions = appConfig.shoe_options || [];
   const { rows: athleteGear, addShoe } = useAthleteGear(athlete?.id);
 
-  const todayIso = useMemo(() => todayTaipei(), []);
+  const realToday = useMemo(() => todayTaipei(), []);
+  const todayIso = date || realToday; // 要填的那一天
+  const todayCheck = todayIso === realToday ? athlete?.todayCheck : null; // 今天的身體狀況不能帶到補寫的那天
   const existingTodayLog = useMemo(
     () => (athlete?.trainingLog || []).find((l) => l && l.source === 'Manual' && l.date === todayIso) || null,
     [athlete?.trainingLog, todayIso]
@@ -67,12 +70,12 @@ export default function CheckinForm({ athlete, locked }) {
         durationMin: existingTodayLog.durationMin ? String(existingTodayLog.durationMin) : base.durationMin,
         cr10: existingTodayLog.cr10 ?? base.cr10,
         hooper: {
-          sleep: existingTodayLog.hooperSleep ?? athlete?.todayCheck?.sleep ?? base.hooper.sleep,
-          fatigue: existingTodayLog.hooperFatigue ?? athlete?.todayCheck?.fatigue ?? base.hooper.fatigue,
-          doms: existingTodayLog.doms ?? athlete?.todayCheck?.doms ?? base.hooper.doms,
-          stress: existingTodayLog.hooperStress ?? athlete?.todayCheck?.stress ?? base.hooper.stress,
+          sleep: existingTodayLog.hooperSleep ?? todayCheck?.sleep ?? base.hooper.sleep,
+          fatigue: existingTodayLog.hooperFatigue ?? todayCheck?.fatigue ?? base.hooper.fatigue,
+          doms: existingTodayLog.doms ?? todayCheck?.doms ?? base.hooper.doms,
+          stress: existingTodayLog.hooperStress ?? todayCheck?.stress ?? base.hooper.stress,
         },
-        hasPain: typeof athlete?.todayCheck?.hasPain === 'boolean' ? athlete.todayCheck.hasPain : false,
+        hasPain: typeof todayCheck?.hasPain === 'boolean' ? todayCheck.hasPain : false,
         sleepHours: existingTodayLog.sleepHours ? String(existingTodayLog.sleepHours) : base.sleepHours,
       };
     }
@@ -90,17 +93,18 @@ export default function CheckinForm({ athlete, locked }) {
             doms: todayGarminLog.doms ?? base.hooper.doms,
             stress: todayGarminLog.hooperStress ?? base.hooper.stress,
           },
-          hasPain: typeof athlete?.todayCheck?.hasPain === 'boolean' ? athlete.todayCheck.hasPain : base.hasPain,
+          hasPain: typeof todayCheck?.hasPain === 'boolean' ? todayCheck.hasPain : base.hasPain,
         } : {}),
       };
     }
     return base;
   });
+  // 那天練前答過四題，就不再問一次
+  const answered = athlete?.todayCheck?.date === rawDraft.date ? athlete.todayCheck : (athlete?.preChecks || []).find((c) => c.date === rawDraft.date) || null;
   const isPreAnswered = Boolean(
-    athlete?.todayCheck?.timing === 'pre' &&
-      athlete?.todayCheck?.date === (rawDraft.date || todayIso)
+    answered?.timing === 'pre' && answered.date === rawDraft.date
   );
-  const draft = useMemo(() => withPreAnswers(rawDraft, athlete?.todayCheck), [rawDraft, athlete?.todayCheck]);
+  const draft = useMemo(() => withPreAnswers(rawDraft, answered), [rawDraft, answered]);
   const isCoach = session?.role === 'coach';
   const tracked = useTracking({ from: draft.date, to: draft.date, athleteId: athlete?.id, enabled: Boolean(athlete?.id && draft.date) });
   const savedNote = tracked.checkins.find((c) => c.date === draft.date)?.note || '';
@@ -121,13 +125,11 @@ export default function CheckinForm({ athlete, locked }) {
   const missingCount = Object.keys(errors).length;
   const external = useMemo(() => computeExternalLoad({ athlete, draft }), [athlete, draft]);
 
-  // 彙算今日指派課表之計畫 PVL / HSSD_90（僅供選手主動點擊帶入，嚴守零預設原則）
+  // 彙算那天指派課表之計畫 PVL / HSSD_90（僅供選手主動點擊帶入，嚴守零預設原則）
   const plannedExternalRef = useMemo(() => {
     if (!athlete?.id || !getAthleteWeeklySheet) return null;
-    const todayIso = todayTaipei();
-    const sheet = getAthleteWeeklySheet(athlete.id, getWeekStartMonday(todayIso));
-    const dayKey = getTaipeiDayKey();
-    const dayPlan = sheet?.payload?.days?.find((d) => d.dayKey === dayKey);
+    const sheet = getAthleteWeeklySheet(athlete.id, getWeekStartMonday(draft.date));
+    const dayPlan = sheet?.payload?.days?.[(new Date(`${draft.date}T12:00:00Z`).getUTCDay() + 6) % 7];
     if (!dayPlan) return null;
     const wkMap = new Map((workouts || []).map((w) => [w.id, w]));
     let plannedPvl = 0;
@@ -147,7 +149,7 @@ export default function CheckinForm({ athlete, locked }) {
       }
     }
     return { plannedPvl, plannedHssd90, plannedMinutes: Math.round(plannedMinutes) };
-  }, [athlete?.id, getAthleteWeeklySheet, workouts]);
+  }, [athlete?.id, getAthleteWeeklySheet, workouts, draft.date]);
 
   // 回報日期那天的主課計畫；改日期就換成那一天
   const sessionPlans = useMemo(() => {
@@ -196,7 +198,8 @@ export default function CheckinForm({ athlete, locked }) {
         ...(isCoach ? {} : { note: draft.note }),
       });
       // G1：回到今日頁時顯示「回報後得到什麼」的即時回饋
-      navigate('/athlete/today', { state: { justCheckedIn: true, hadPain: draft.hasPain === true } });
+      if (afterSave) navigate(afterSave, { replace: true });
+      else navigate('/athlete/today', { state: { justCheckedIn: true, hadPain: draft.hasPain === true } });
     } catch (err) {
       setSaveError(describeSaveError(err));
     } finally {
@@ -207,11 +210,11 @@ export default function CheckinForm({ athlete, locked }) {
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
       {(isUpdatingToday || (isMergingGarmin && isReportedLog(todayGarminLog))) && (
-        <p className="text-sm text-muted">今天填過了。改完再送出，會蓋掉原本那一筆。</p>
+        <p className="text-sm text-muted">{date ? '這天填過了' : '今天填過了'}。改完再送出，會蓋掉原本那一筆。</p>
       )}
       {isMergingGarmin && todayGarminLog && !isReportedLog(todayGarminLog) && (
         <div className="text-sm text-muted">
-          手錶有今天的紀錄（{Math.round(Number(todayGarminLog.durationMin) || 0)} 分
+          手錶有{date ? '這天' : '今天'}的紀錄（{Math.round(Number(todayGarminLog.durationMin) || 0)} 分
           {todayGarminLog.distanceKm ? ` · ${todayGarminLog.distanceKm} km` : ''}），已經幫你填好，補上感覺就可以送出。
         </div>
       )}
