@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo } from 'react';
+import { nextWorkoutCode } from './features/workouts/nextCode';
 import {
   BrowserRouter,
   Navigate,
@@ -369,7 +370,7 @@ function AppShell() {
     );
   }, [detailState, workouts, currentAthlete, readiness]);
 
-  const nextWorkoutCode = String(workouts.length + 1).padStart(2, '0');
+  const nextCode = useMemo(() => nextWorkoutCode(workouts), [workouts]);
 
   // 啟動與雲端設定同步時即時套用 3 套田徑字體排印方案
   useEffect(() => {
@@ -506,7 +507,7 @@ function AppShell() {
             athletes={athletes}
             currentAthlete={currentAthlete}
             trainingGroups={trainingGroups}
-            nextCode={nextWorkoutCode}
+            nextCode={nextCode}
             roles={workoutEditorState.roles}
             onSave={(saved) => {
               handleSaveWorkout(saved);
