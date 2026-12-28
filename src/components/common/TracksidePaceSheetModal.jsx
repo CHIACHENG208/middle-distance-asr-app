@@ -112,8 +112,8 @@ export default function TracksidePaceSheetModal({
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/70 p-3 sm:p-6">
-      <div className="w-full max-w-5xl max-h-[92vh] bg-surface rounded-lg shadow-2xl flex flex-col overflow-hidden">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[60] flex items-center justify-center safe-dialog bg-ink/70 p-3 sm:p-6">
+      <div className="w-full max-w-5xl max-h-[min(92vh,100%)] bg-surface rounded-lg shadow-2xl flex flex-col overflow-hidden">
         <div className="track-lane-bar no-print" />
         <div className="no-print px-5 py-3.5 border-b border-line bg-surface text-ink flex flex-wrap items-center justify-between gap-2.5">
           <div className="min-w-0">

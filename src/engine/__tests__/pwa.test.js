@@ -90,6 +90,22 @@ describe('PWA 離線桌面安裝資源與設定檢核', () => {
     expect(coachLayout).toContain('safe-main-pb');
   });
 
+  it('手機整頁面板和置中視窗會讓開狀態列與動態島', () => {
+    const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf-8');
+    expect(read('src/index.css')).toMatch(/\.safe-page-top \{\s*padding-top: env\(safe-area-inset-top/);
+    expect(read('src/features/athlete-panel/AthletePanel.jsx')).toMatch(/<aside[^>]*safe-page-top/);
+    expect(read('src/features/race-day/athlete/RaceExtras.jsx')).toContain('env(safe-area-inset-top)');
+    for (const file of [
+      'src/components/coach/CoachQuickCheckinModal.jsx',
+      'src/components/coach/CoachPushCenterModal.jsx',
+      'src/components/common/TracksidePaceSheetModal.jsx',
+      'src/features/periodization/PeriodBlockManagerModal.jsx',
+    ]) {
+      expect(read(file)).toMatch(/safe-dialog/);
+      expect(read(file)).toMatch(/max-h-\[min\(9\dd?vh,100%\)\]/);
+    }
+  });
+
   it('打包輸出 dist/ 具備 manifest.json 與 Workbox Service Worker 離線快取清單', () => {
     const distDir = path.join(ROOT, 'dist');
     if (!fs.existsSync(distDir)) return;

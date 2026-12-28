@@ -145,9 +145,9 @@ export default function PeriodBlockManagerModal({
         role="dialog"
         aria-modal="true"
         aria-label="安排訓練階段"
-        className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/70 p-3 sm:p-5"
+        className="fixed inset-0 z-[80] flex items-center justify-center safe-dialog bg-ink/70 p-3 sm:p-5"
       >
-        <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-lg bg-paper text-sm text-ink shadow-2xl">
+        <div className="flex max-h-[min(90dvh,100%)] w-full max-w-4xl flex-col overflow-hidden rounded-lg bg-paper text-sm text-ink shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
           <div className="flex items-center gap-2">
