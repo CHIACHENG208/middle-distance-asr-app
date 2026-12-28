@@ -255,7 +255,7 @@ export default function StrengthBlockEditor({ block, onChange }) {
                       type="checkbox"
                       checked={Boolean(it.pairedWithPrev)}
                       onChange={(e) => updateItem(idx, { pairedWithPrev: e.target.checked })}
-                      className="accent-[#C83E2B]"
+                      className="accent-track"
                     />
                     和上一項配對
                   </label>

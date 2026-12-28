@@ -199,7 +199,7 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
             type="checkbox"
             checked={Boolean(block.isNonMotorized)}
             onChange={(e) => patch({ isNonMotorized: e.target.checked })}
-            className="h-3.5 w-3.5 accent-[#C83E2B]"
+            className="h-3.5 w-3.5 accent-track"
           />
           用無動力跑步機
         </label>
@@ -279,7 +279,7 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
                 type="checkbox"
                 checked={Boolean(block.restFloat)}
                 onChange={(e) => patch({ restFloat: e.target.checked })}
-                className="h-3.5 w-3.5 accent-[#C83E2B]"
+                className="h-3.5 w-3.5 accent-track"
               />
               FLOAT (Jog OFF)
             </label>

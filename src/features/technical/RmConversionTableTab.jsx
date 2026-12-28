@@ -40,7 +40,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
               type="checkbox"
               checked={isOlympic}
               onChange={(e) => setIsOlympic(e.target.checked)}
-              className="h-3.5 w-3.5 accent-[#C83E2B]"
+              className="h-4 w-4 accent-track"
             />
             奧林匹克舉重（上搏／抓舉）
           </label>

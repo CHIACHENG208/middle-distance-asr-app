@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TextTabs from '../../../components/common/TextTabs';
+import { confirmAction } from '../../../components/common/ConfirmDialog';
 import { useApp } from '../../../contexts/AppContext';
 import useMedia from '../../../hooks/useMedia';
 import { InTopBar, useTopBarSlot } from '../../../layouts/coach/topbar/TopBarSlot';
@@ -117,7 +118,12 @@ export default function CoachRaceRosterPage() {
   };
   const build = (draft) => create(draft, `「${draft.name}」可以開始排了`);
   const remove = async () => {
-    if (!window.confirm(`確定刪除「${meet.name}」嗎？賽程、名單和每天的安排都會刪掉。`)) return;
+    const ok = await confirmAction({
+      title: `要永久刪除「${meet.name}」嗎？`,
+      detail: '這場比賽的賽程、名單和每天安排都會一併刪掉，刪除後無法復原。',
+      confirmLabel: '刪除比賽',
+    });
+    if (!ok) return;
     try {
       await deleteRaceMeet(meet.id);
     } catch (err) {

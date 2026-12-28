@@ -4,6 +4,7 @@ import { callProtectedApi } from '../../services/supabaseClient';
 import AuditLogTable from './staff/AuditLogTable';
 import CreateStaffForm from './staff/CreateStaffForm';
 import RoleTemplatesPanel from './staff/RoleTemplatesPanel';
+import { confirmAction } from '../../components/common/ConfirmDialog';
 import { PERM_LABELS, parseRoleChoice, roleChoiceOf, roleNameOf, roleOptions } from './staff/roleModel';
 
 
@@ -105,9 +106,12 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
   };
 
   const handleResetPassword = async (coach) => {
-    if (!window.confirm(`確定要重設「${coach.display_name} (${coach.username})」的密碼並踢出所有連線嗎？`)) {
-      return;
-    }
+    const ok = await confirmAction({
+      title: `要重設「${coach.display_name} (${coach.username})」的密碼嗎？`,
+      detail: '重設後會產生一組臨時密碼，並踢出他目前已登入的所有裝置連線。',
+      confirmLabel: '重設密碼',
+    });
+    if (!ok) return;
     setLoading(true);
     try {
       const res = await callProtectedApi('/api/manage-coaches', {

@@ -52,7 +52,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
             type="checkbox"
             checked={simFatigued}
             onChange={(e) => setSimFatigued(e.target.checked)}
-            className="accent-[#C83E2B]"
+            className="accent-track"
           />
           疲勞時的版本
         </label>

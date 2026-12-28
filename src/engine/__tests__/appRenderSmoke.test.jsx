@@ -85,11 +85,16 @@ describe('全站頁面 SSR Render Smoke Test（捕捉白屏／ReferenceError／R
       ['CoachWebSettingsPage', <CoachWebSettingsPage />],
     ];
     for (const [name, el] of pages) {
-      const html = renderToString(
-        <AppProvider>
-          <MemoryRouter initialEntries={['/coach/overview']}>{el}</MemoryRouter>
-        </AppProvider>
-      );
+      let html = '';
+      try {
+        html = renderToString(
+          <AppProvider>
+            <MemoryRouter initialEntries={['/coach/overview']}>{el}</MemoryRouter>
+          </AppProvider>
+        );
+      } catch (err) {
+        throw new Error(`[${name}] ${err.message}`);
+      }
       expect(html.length, `${name} rendered empty`).toBeGreaterThan(100);
     }
   });

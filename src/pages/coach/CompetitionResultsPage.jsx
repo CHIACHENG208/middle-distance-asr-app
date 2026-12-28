@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../contexts/AppContext';
 import TextTabs from '../../components/common/TextTabs';
 import { buildQualifyingStandardRows116 } from '../../data/qualifyingStandards116';
-import UpcomingRaces from '../../features/coach-home/UpcomingRaces';
+import UpcomingRaces from '../../features/coach-home/UpcomingRaces.jsx';
 import { buildAnnualRecordsBoard, getAvailableRecordYears } from '../../features/results/annualRecordsModel';
 import { collectResults } from '../../features/results/collectResults';
 import NearStandard from '../../features/results/NearStandard';

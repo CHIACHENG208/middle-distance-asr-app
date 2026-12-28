@@ -341,7 +341,7 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
                       type="checkbox"
                       checked={active}
                       onChange={() => toggleErrorTag(err.id)}
-                      className="w-4 h-4 accent-[#111110]"
+                      className="w-4 h-4 accent-track"
                     />
                     <span>{err.label}</span>
                   </label>

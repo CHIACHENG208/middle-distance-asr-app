@@ -67,8 +67,8 @@ export default function WeeklyVolumeTrendChart({
 
         <div className="flex flex-wrap items-center gap-2">
           {isStrengthOrSpeed ? (
-            <label className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-xs bg-paper border border-line text-xs font-bold text-ink">
-              <span>目標</span>
+            <label className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-paper border border-line text-sm font-bold text-ink">
+              <span>參考目標（起始值）</span>
               <NumberInput
                 min="300"
                 max="5000"
@@ -77,19 +77,19 @@ export default function WeeklyVolumeTrendChart({
                 onChange={(e) => onChangeTargetWeeklyAu?.(Number(e.target.value) || 1200)}
                 className="h-9 w-20 text-center font-mono font-bold text-ink bg-surface border border-line rounded-xs px-1 num-precision"
               />
-              
+              <span className="font-mono text-xs text-muted">AU</span>
             </label>
           ) : (
             <>
-              <label className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-xs bg-paper border border-line text-xs font-bold text-ink">
-                <span>週目標</span>
+              <label className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-paper border border-line text-sm font-bold text-ink">
+                <span>週目標（起始值）</span>
                 <NumberInput
                   min="10"
                   max="180"
                   step="2"
                   value={targetWeeklyKm}
                   onChange={(e) => onChangeTargetWeeklyKm(Number(e.target.value) || 40)}
-                  className="w-12 text-center font-mono font-bold text-ink bg-surface border border-line rounded-xs px-1 py-0.5 num-precision"
+                  className="h-9 w-14 text-center font-mono font-bold text-ink bg-surface border border-line rounded-xs px-1 num-precision"
                 />
                 <span className="font-mono text-muted">km</span>
               </label>

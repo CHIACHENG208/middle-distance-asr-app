@@ -8,6 +8,7 @@ import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import AthleteBasicFields from './modals/AthleteBasicFields';
 import AthletePhysiologyFields from './modals/AthletePhysiologyFields';
 import AthletePbAndWatchFields from './modals/AthletePbAndWatchFields';
+import { confirmAction } from './common/ConfirmDialog';
 
 function createEmptyPbRow() {
   return {
@@ -56,6 +57,7 @@ export default function AthleteModal({
   const base = useMemo(() => (athlete ? normalizeAthleteTelemetry(athlete) : null), [athlete]);
   const [pinCleared, setPinCleared] = useState(false);
   const [resettingPin, setResettingPin] = useState(false);
+  const [pinErr, setPinErr] = useState('');
 
   const [name, setName] = useState(base?.name || '');
   const [groupId, setGroupId] = useState(base?.groupId || 'distance');
@@ -341,25 +343,32 @@ export default function AthleteModal({
 
           {isEdit && base?.hasPin && !pinCleared && onResetPin && (
             <div className="p-3.5 rounded-xs bg-sand-tint border border-sand/35 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 text-sand font-semibold">
+              <div className="flex flex-col gap-0.5 text-sand font-semibold">
                 <span>有設 PIN，忘記可以清掉</span>
+                {pinErr && <span className="text-track font-bold">{pinErr}</span>}
               </div>
               <button
                 type="button"
                 disabled={resettingPin}
                 onClick={async () => {
-                  if (!window.confirm(`清掉「${base.name}」的 PIN？`)) return;
+                  const okConfirm = await confirmAction({
+                    title: `要清掉「${base.name}」的 PIN 嗎？`,
+                    detail: '下次他登入時再自己重設一組新的。',
+                    confirmLabel: '清掉 PIN',
+                  });
+                  if (!okConfirm) return;
+                  setPinErr('');
                   setResettingPin(true);
                   try {
                     const ok = await onResetPin(base.id);
                     if (ok) setPinCleared(true);
                   } catch (err) {
-                    window.alert(err?.message || '重設失敗');
+                    setPinErr(err?.message || '重設失敗');
                   } finally {
                     setResettingPin(false);
                   }
                 }}
-                className="px-3 h-8 rounded-xs bg-sand hover:bg-sand/90 text-white font-bold disabled:opacity-50"
+                className="px-4 h-11 rounded-xs bg-sand hover:bg-sand/90 text-white text-sm font-bold disabled:opacity-50"
               >
                 {resettingPin ? '清除中…' : '清掉 PIN'}
               </button>

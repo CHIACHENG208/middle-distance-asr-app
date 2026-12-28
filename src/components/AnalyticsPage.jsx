@@ -23,7 +23,6 @@ import ConsistencyHeatmap from './analytics/ConsistencyHeatmap';
 import NextWeekGuidanceCard from './analytics/NextWeekGuidanceCard';
 import {
   SprintVelocityLossBar,
-  TrackMasthead,
   TripleJumpRatioRuler,
 } from './ui/TrackPrimitives';
 
@@ -234,17 +233,37 @@ export default function AnalyticsPage({
   );
 
   return (
-    <div className="space-y-4">
-      <TrackMasthead
-        eyebrow={`訓練分析 · ${effectivePhase}`}
-        title={isStrengthOrSpeed ? '這週負荷和重的課' : '這週跑量和強度'}
-        mark={currentAthlete?.groupId === 'jumps' ? 'jump' : 'track'}
-        actions={
-          <div role="group" aria-label="圖要看幾週" className="wk-seg flex rounded-full p-1">
-            {[4, 6, 12].map((w) => <button key={w} type="button" aria-pressed={windowWeeks === w} onClick={() => handleChangeWindowWeeks(w)} className={`min-h-9 rounded-full px-3.5 text-xs font-bold ${windowWeeks === w ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}>近 {w} 週</button>)}
+    <div className="home-wrap space-y-4">
+      <section className="hero-block flex flex-wrap items-end justify-between gap-4 p-4 sm:p-5">
+        <div className="space-y-1">
+          <div className="text-sm text-[rgb(var(--hero-soft))]">
+            {currentAthlete?.name || '選手'} · {effectivePhase} · {selectedEntry.label}
           </div>
-        }
-      />
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-scoreboard text-4xl font-black leading-none text-[rgb(var(--hero-accent))] tabular-nums">
+              {isStrengthOrSpeed ? a.totalLoadAu : a.totalDistKm}
+            </span>
+            <span className="text-base font-bold">
+              {isStrengthOrSpeed ? `AU 預估週負荷（重的課 ${a.highCnsDays || 0} 天）` : `km 預估週跑量（總時長 ${a.totalDurationMin} 分）`}
+            </span>
+          </div>
+        </div>
+        <div role="group" aria-label="圖要看幾週" className="flex rounded-full bg-white/12 p-1">
+          {[4, 6, 12].map((w) => (
+            <button
+              key={w}
+              type="button"
+              aria-pressed={windowWeeks === w}
+              onClick={() => handleChangeWindowWeeks(w)}
+              className={`min-h-10 rounded-full px-3.5 text-sm font-bold ${
+                windowWeeks === w ? 'bg-[rgb(var(--hero-accent))] text-[rgb(var(--hero-on-accent))]' : 'text-white/80 hover:text-white'
+              }`}
+            >
+              近 {w} 週
+            </button>
+          ))}
+        </div>
+      </section>
 
       <ServerSnapshotStrip athleteId={currentAthlete?.id} />
 
@@ -332,7 +351,7 @@ export default function AnalyticsPage({
             <select
               value={selectedEntry.id}
               onChange={(e) => setActiveSourceId(e.target.value)}
-              className="w-full h-10 px-3 rounded-xs border border-line bg-surface text-xs sm:text-sm font-bold text-ink outline-none focus:border-track"
+              className="w-full h-11 px-3 rounded-xs border border-line bg-surface text-sm font-bold text-ink outline-none focus:border-track"
             >
               {timeline.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -347,7 +366,7 @@ export default function AnalyticsPage({
             <select
               value={effectivePhase}
               onChange={(e) => setPhaseOverride(e.target.value)}
-              className="w-full h-10 px-3 rounded-xs border border-line bg-surface text-xs sm:text-sm font-bold text-ink outline-none focus:border-track"
+              className="w-full h-11 px-3 rounded-xs border border-line bg-surface text-sm font-bold text-ink outline-none focus:border-track"
             >
               {PHASE_OPTIONS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -366,11 +385,11 @@ export default function AnalyticsPage({
               onChange={(e) => setSaveLabel(e.target.value)}
               aria-label="這一週的名稱"
               placeholder={`取個名字，例：第 ${(weeklyHistory?.length || 0) + 1} 週`}
-              className="w-56 h-9 px-3 rounded-xs border border-line bg-surface text-ink text-xs outline-none focus:border-track"
+              className="w-56 h-11 px-3 rounded-xs border border-line bg-surface text-ink text-sm outline-none focus:border-track"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs bg-ink hover:bg-track text-white text-xs font-bold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 h-11 rounded-xs bg-ink hover:bg-track text-white text-sm font-bold transition-colors"
             >
               把這週課表存起來比較
             </button>
@@ -381,7 +400,7 @@ export default function AnalyticsPage({
               <button
                 type="button"
                 onClick={() => onLoadHistoryToEditor?.(selectedEntry.plan, selectedEntry.label)}
-                className="inline-flex items-center gap-1 px-3 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
+                className="inline-flex items-center gap-1 px-3.5 h-11 rounded-xs border border-line bg-surface text-sm font-bold text-ink hover:bg-subtle"
               >
                 把這週拿回去編輯
               </button>
@@ -391,7 +410,7 @@ export default function AnalyticsPage({
                   onDeleteHistoryItem?.(selectedEntry.id);
                   setActiveSourceId('current');
                 }}
-                className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xs border border-track/35 bg-track-tint text-xs font-bold text-track hover:bg-track hover:text-white transition-colors"
+                className="inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/35 bg-track-tint text-sm font-bold text-track hover:bg-track hover:text-white transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 刪掉這週

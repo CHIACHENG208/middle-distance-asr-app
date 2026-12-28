@@ -18,6 +18,7 @@ import WeekHeader from '../features/weekly-board/WeekHeader';
 import WeekProgress from '../features/weekly-board/WeekProgress';
 import WeeklyAudiencePreview from './weekly/WeeklyAudiencePreview';
 import ModalPortal from './common/ModalPortal';
+import { confirmAction } from './common/ConfirmDialog';
 import useMainRoom from '../hooks/useMainRoom';
 
 const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id));
@@ -103,8 +104,15 @@ export default function WeeklyPlannerPage({
     setView('board');
   };
 
-  const startNew = () => {
-    if (isNew && !empty && !window.confirm('目前的新課表還沒發布，要清掉重新開始嗎？')) return;
+  const startNew = async () => {
+    if (isNew && !empty) {
+      const ok = await confirmAction({
+        title: '目前的新課表還沒發布，要清掉重新開始嗎？',
+        detail: '清空後這份尚未發布的草稿會重設為空白。',
+        confirmLabel: '清空重排',
+      });
+      if (!ok) return;
+    }
     const own = sheetId ? weeklyAssignments.filter((a) => a.sheetId === sheetId && a.weekStart === weekStart).map((a) => a.athleteId) : [];
     // 已經先勾好別的選手就沿用；還是原課表那批人就清空，免得把人從原課表搬走
     const keep = sameIds(own, athleteIds) ? [] : athleteIds;
@@ -129,9 +137,9 @@ export default function WeeklyPlannerPage({
     showToast?.(`已排好 ${placed} 堂${lockedCount ? `，保留你排的 ${lockedCount} 堂` : ''}${left ? `；${left} 個時段留空，量已足夠` : ''}`);
   };
   const applyTemplate = (id, label) => {
-    if (!empty && !window.confirm(`套用「${label}」會換掉目前的內容，可以按「復原」拿回來。要套用嗎？`)) return;
+    // 範本套用可由頁首「復原」直接退回上一步，不跳確認窗
     setPlan({ ...buildSheetPayloadFromTemplate(id), title: plan.title });
-    showToast?.(`已套用「${label}」`);
+    showToast?.(`已套用「${label}」（可按復原退回）`);
   };
   const copyPrevious = () => {
     // 內容沿用，階段與週次依這一週重新算
@@ -170,14 +178,23 @@ export default function WeeklyPlannerPage({
     else publish();
   };
   const splitAthlete = async (athleteId) => {
-    if (dirty && !window.confirm('這份還有沒發布的修改，單獨排會用已發布的內容。要繼續嗎？')) return;
+    if (dirty) {
+      const ok = await confirmAction({
+        title: '這份還有沒發布的修改，要先用已發布版本拆出單獨排嗎？',
+        detail: '單獨排會複製目前已發布的課表內容給這位選手。',
+        confirmLabel: '繼續單獨排',
+        danger: false,
+      });
+      if (!ok) return;
+    }
     const created = await onSplitAthlete?.(sheetId, athleteId);
     if (created) draft.markSaved(created, [athleteId]);
     setSheet(null);
   };
   const deleteSheet = async () => {
     const current = weekSheets.find((s) => s.id === sheetId);
-    if (!current || !window.confirm(`確定刪除《${current.title}》嗎？這份上的 ${athleteIds.length} 位選手會變成還沒排課。`)) return;
+    if (!current) return;
+    // 刪除週課表會進垃圾桶並顯示底部復原列（連同選手指派一併還原），不跳確認窗
     await onDeleteSheet?.(sheetId);
     const next = weekSheets.find((s) => s.id !== sheetId);
     if (next) draft.openSheet(next);

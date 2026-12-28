@@ -282,7 +282,7 @@ export default function CompactWorkoutTable({
                       isSelected
                         ? '!bg-track-tint shadow-[inset_3px_0_0_0_rgb(var(--bg-track))]'
                         : rx.isHighRiskWhenFatigued
-                          ? '!bg-track-tint/55 shadow-[inset_3px_0_0_0_#A12E1E] hover:!bg-track-tint'
+                          ? '!bg-track-tint/55 shadow-[inset_3px_0_0_0_rgb(var(--bg-track))] hover:!bg-track-tint'
                           : 'hover:shadow-[inset_3px_0_0_0_rgb(var(--bg-track))]'
                     }`}
                   >
@@ -727,13 +727,12 @@ export default function CompactWorkoutTable({
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm(`確定將課表「${activeRow.workout.name}」移至垃圾桶嗎？`)) {
-                      const id = activeRow.workout.id;
-                      setActiveWorkoutId(null);
-                      onDeleteWorkout?.(id);
-                    }
+                    // 可從垃圾桶與底部復原列一鍵救回，不跳確認窗打斷操作
+                    const id = activeRow.workout.id;
+                    setActiveWorkoutId(null);
+                    onDeleteWorkout?.(id);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
+                  className="inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   刪除

@@ -35,7 +35,7 @@ export default function MovesBlockEditor({ block, onChange }) {
         {items.map((it, i) => (
           <MoveRow key={it.id || i} it={it} i={i} count={items.length} listId={`mv-${block.id}`} placeholder="動作名稱（如：擺腿）" onSet={(p) => rows.set(i, p)} onRename={(name) => rename(i, name)} onMove={(d) => rows.move(i, d)} onRemove={() => rows.remove(i)}>
             {['m', 'seconds', 'min'].includes(it.unit) && (
-              <label className="inline-flex min-h-10 items-center gap-1.5 font-bold text-ink"><input type="checkbox" checked={Boolean(it.run)} onChange={(e) => rows.set(i, { run: e.target.checked })} className="accent-[#C83E2B]" />算跑量</label>
+              <label className="inline-flex min-h-11 items-center gap-1.5 font-bold text-ink"><input type="checkbox" checked={Boolean(it.run)} onChange={(e) => rows.set(i, { run: e.target.checked })} className="accent-track" />算跑量</label>
             )}
           </MoveRow>
         ))}

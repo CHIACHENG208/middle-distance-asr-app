@@ -50,7 +50,7 @@ export default function GroupPrescriptionMatrixView({ workout, athletes = [], de
                 type="checkbox"
                 checked={onlySameGroup}
                 onChange={(e) => setOnlySameGroup(e.target.checked)}
-                className="accent-[#C83E2B]"
+                className="accent-track"
               />
               僅看同組
             </label>

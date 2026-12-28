@@ -55,7 +55,7 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
             <button
               type="button"
               onClick={() => onNavigate?.()}
-              className="lg:hidden min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-ink/80 hover:text-ink hover:bg-subtle flex items-center justify-center"
+              className="lg:hidden min-h-11 min-w-11 p-2 rounded-xs text-ink/80 hover:text-ink hover:bg-subtle flex items-center justify-center"
               aria-label="關閉選單"
             >
               <X className="w-4 h-4" />

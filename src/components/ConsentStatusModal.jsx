@@ -4,6 +4,7 @@ import { needsResign, resolveConsentTemplate } from '../constants/legalTexts';
 import { useOptionalConfig } from '../contexts/ConfigContext';
 import { Link } from 'react-router-dom';
 import ModalPortal from './common/ModalPortal';
+import { confirmAction } from './common/ConfirmDialog';
 import {
   callProtectedApi,
   fetchAthleteConsents,
@@ -115,9 +116,12 @@ export default function ConsentStatusModal({
   };
 
   const handleRevoke = async (consentId) => {
-    if (!window.confirm(`撤回「${athlete.name}」的家長同意？撤回後他不能填回報，也不能同步手錶。`)) {
-      return;
-    }
+    const ok = await confirmAction({
+      title: `要撤回「${athlete.name}」的家長同意嗎？`,
+      detail: '撤回後他不能填回報，也不能同步手錶。',
+      confirmLabel: '撤回同意',
+    });
+    if (!ok) return;
     setLoading(true);
     try {
       await revokeAthleteConsent(consentId);
@@ -137,7 +141,12 @@ export default function ConsentStatusModal({
   };
 
   const handleResetPin = async () => {
-    if (!window.confirm(`清掉「${athlete.name}」的 PIN，並登出他所有的手機？`)) return;
+    const ok = await confirmAction({
+      title: `要清掉「${athlete.name}」的 PIN 嗎？`,
+      detail: '清除後會同時登出他所有的手機，下次登入需重新設定。',
+      confirmLabel: '清掉 PIN',
+    });
+    if (!ok) return;
     setLoading(true);
     try {
       const res = await callProtectedApi('/api/athlete-lifecycle', {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { confirmAction } from '../../components/common/ConfirmDialog';
 import { Trash2 } from 'lucide-react';
 import { QUALIFYING_STANDARDS_116_META, QUALIFYING_STANDARDS_116_VERSION, buildQualifyingStandardRows116 } from '../../data/qualifyingStandards116';
 import { smallBtn } from '../coach-home/HomeCard';
@@ -35,7 +36,12 @@ export default function StandardsPanel({ standards, config, trainingGroups, onUp
     }
   };
   const reset = async () => {
-    if (!window.confirm('改回 116 年全中運標準？你自己改過的標準會被蓋掉。')) return;
+    const ok = await confirmAction({
+      title: '要改回 116 年全中運預設標準嗎？',
+      detail: '你自己調整過的參賽標準會被預設值覆蓋。',
+      confirmLabel: '改回預設',
+    });
+    if (!ok) return;
     if (await saveStandards(buildQualifyingStandardRows116())) showToast('已改回 116 年全中運標準');
   };
   return (

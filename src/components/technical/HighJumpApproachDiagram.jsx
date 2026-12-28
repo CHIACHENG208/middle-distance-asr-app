@@ -29,7 +29,7 @@ export default function HighJumpApproachDiagram({ geometry: g, takeoffFoot = 'le
   return (
     <figure className="space-y-2">
       <svg viewBox={`0 0 ${width.toFixed(0)} ${((bottom + 1.9) * S).toFixed(0)}`} role="img" aria-label="跳高助跑俯視圖：先垂直橫桿直跑，再沿弧線跑到起跳點" className="w-full max-w-[420px] mx-auto block bg-paper border border-line">
-        <rect x={Math.min(X(0.3), X(-4.3))} y={Y(-1.6)} width={4.6 * S} height={1.35 * S} fill="#EFECE4" stroke="rgb(var(--fg-ink))" />
+        <rect x={Math.min(X(0.3), X(-4.3))} y={Y(-1.6)} width={4.6 * S} height={1.35 * S} fill="rgb(var(--bg-cell))" stroke="rgb(var(--fg-ink))" />
         <text x={X(-2)} y={Y(-0.8)} textAnchor="middle" fill="rgb(var(--fg-ink))" {...text}>海綿墊</text>
         <line x1={X(0)} y1={Y(0)} x2={X(-4)} y2={Y(0)} stroke="rgb(var(--fg-track))" strokeWidth="3" />
         <circle cx={X(0)} cy={Y(0)} r="4" fill="rgb(var(--fg-ink))" />

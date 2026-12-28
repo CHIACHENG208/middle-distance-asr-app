@@ -1612,8 +1612,8 @@ details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rot
   .text-\[0\.5625rem\]:not(text) {
     font-size: max(0.6875rem, 11px);
   }
-  /* 分頁列的字跟著螢幕寬走，六格都放得下 */
-  .nav-label { font-size: min(0.6875rem, 3.1vw); }
+  /* 分頁列的字跟著螢幕寬走，六格都放得下，且窄手機保底 11px */
+  .nav-label { font-size: max(11px, min(0.6875rem, 3.1vw)); }
   body { overflow-wrap: break-word; }
   /* 表格可以左右滑時，右邊留一道陰影，滑到底就消失 */
   .overflow-x-auto:not(.liquid-glass, .wk-seg) {

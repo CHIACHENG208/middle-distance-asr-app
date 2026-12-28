@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useApp } from '../../../contexts/AppContext';
 import SchemaHealthPanel from '../../../components/settings/SchemaHealthPanel';
+import { confirmAction } from '../../../components/common/ConfirmDialog';
 import StaffManagementPanel from '../StaffManagementPanel';
 
 const INPUT = 'h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm text-ink';
@@ -86,7 +87,13 @@ export default function SystemMaintenanceTab() {
             onChange={async (e) => {
               const file = e.target.files?.[0];
               e.target.value = '';
-              if (!file || !window.confirm(`用「${file.name}」蓋掉現在的名單、課表和設定？`)) return;
+              if (!file) return;
+              const ok = await confirmAction({
+                title: `要用「${file.name}」蓋掉現在的資料嗎？`,
+                detail: '匯入後會覆蓋目前的名單、課表和系統設定。',
+                confirmLabel: '確定覆蓋匯入',
+              });
+              if (!ok) return;
               handleImportBackupText(await file.text());
             }}
           />

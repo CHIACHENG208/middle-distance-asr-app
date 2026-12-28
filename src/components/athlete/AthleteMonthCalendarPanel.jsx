@@ -13,6 +13,7 @@ import {
   useLeaveLogs,
 } from '../../services/leaveService';
 import { todayTaipei } from '../../utils/taipeiDate';
+import { confirmAction } from '../common/ConfirmDialog';
 
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
 
@@ -115,7 +116,11 @@ export default function AthleteMonthCalendarPanel({
   };
 
   const handleCancel = async (id) => {
-    if (!window.confirm('取消這次請假？')) return;
+    const ok = await confirmAction({
+      title: '要取消這次請假嗎？',
+      confirmLabel: '取消請假',
+    });
+    if (!ok) return;
     await cancelLeaveLog(id);
     await reload();
     showToast?.('請假取消了');

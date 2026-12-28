@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { confirmAction } from '../components/common/ConfirmDialog';
 import { DEFAULT_ATHLETES } from '../data/defaultAthletes';
 import { getWorkoutGroupIds } from '../data/defaultGroups';
 import { ALL_DEFAULT_WORKOUTS } from '../data/defaultWorkouts';
@@ -89,10 +90,13 @@ export function useTeamBackup({
     ]
   );
 
-  const handleResetDefaults = useCallback(() => {
-    if (!window.confirm('確定要還原明德國中選手名單與內建標準課表（不含任何示範假紀錄）嗎？')) {
-      return;
-    }
+  const handleResetDefaults = useCallback(async () => {
+    const ok = await confirmAction({
+      title: '要還原出廠名單與標準課表嗎？',
+      detail: '本機的名單、課表與設定會改回出廠初始狀態（不含示範假紀錄）。',
+      confirmLabel: '確定還原',
+    });
+    if (!ok) return;
     setAthletes(DEFAULT_ATHLETES.map(normalizeAthleteTelemetry));
     setWorkouts(mergeBuiltinWorkouts(ALL_DEFAULT_WORKOUTS).map((w) => ({ ...w, groupIds: getWorkoutGroupIds(w) })));
     setSelectedAthleteId(DEFAULT_ATHLETES[0].id);

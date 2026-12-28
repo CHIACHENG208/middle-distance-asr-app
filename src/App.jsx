@@ -19,6 +19,7 @@ import AthletePreCheckPage from './pages/athlete/AthletePreCheckPage';
 import AthleteWeeklyPlanPage from './pages/athlete/AthleteWeeklyPlanPage';
 import PwaInstallModal from './components/PwaInstallModal';
 import WorkoutDetailModal from './components/WorkoutDetailModal';
+import { ConfirmDialogHost } from './components/common/ConfirmDialog';
 import FocusBar from './features/team-first/FocusBar';
 import CoachEventBests from './features/athlete-progress/CoachEventBests';
 import { personPath, useFocusAthlete } from './features/team-first/useFocusAthlete';
@@ -589,6 +590,7 @@ function AppShell() {
           onClose={() => setPwaModalOpen(false)}
         />
       )}
+      <ConfirmDialogHost />
     </>
   );
 }

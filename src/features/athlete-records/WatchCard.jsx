@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { confirmAction } from '../../components/common/ConfirmDialog';
 import { useApp } from '../../contexts/AppContext';
 import {
   clearAthleteGarminKeySecure, saveAthleteGarminKeySecure, toggleAthleteWearableSyncSecure,
@@ -43,8 +44,13 @@ export default function WatchCard({ athlete }) {
     const enabled = await toggleAthleteWearableSyncSecure(athlete.id, !athlete.wearableSyncEnabled);
     await handleInlineUpdateAthlete({ ...athlete, wearableSyncEnabled: enabled });
   });
-  const remove = () => {
-    if (!window.confirm('解除手錶？之前的紀錄會留著，之後不會再同步。')) return;
+  const remove = async () => {
+    const ok = await confirmAction({
+      title: '要解除手錶綁定嗎？',
+      detail: '之前已經同步進來的訓練紀錄會留著，之後不會再自動同步。',
+      confirmLabel: '解除手錶',
+    });
+    if (!ok) return;
     run(async () => {
       await clearAthleteGarminKeySecure(athlete.id);
       await handleInlineUpdateAthlete({ ...athlete, hasGarminKey: false, wearableSyncEnabled: false, intervalsApiKey: '' });

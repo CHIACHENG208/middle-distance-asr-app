@@ -28,6 +28,7 @@ import { addExercises } from '../data/exerciseLibrary';
 import { autoNameOf, blockLine } from '../features/workouts/blockSummary';
 import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
 import BottomSheet from '../features/weekly-board/BottomSheet';
+import { confirmAction } from './common/ConfirmDialog';
 import WorkoutLivePreviewPanel from '../features/workouts/editors/WorkoutLivePreviewPanel';
 import GuideButton from '../features/guide/PageGuide';
 import { editorGuide } from '../features/guide/guideFor';
@@ -192,9 +193,17 @@ export default function WorkoutEditorModal({
   };
 
   const first = useRef({ rawBlocks, name });
-  const close = () => {
+  const close = async () => {
     const changed = rawBlocks !== first.current.rawBlocks || name !== first.current.name;
-    if (changed && !window.confirm('內容還沒儲存，要離開嗎？')) return;
+    if (changed) {
+      const ok = await confirmAction({
+        title: '課表內容還沒儲存，要直接離開嗎？',
+        detail: '離開後這次未儲存的修改會捨棄。',
+        confirmLabel: '不存離開',
+        cancelLabel: '繼續編輯',
+      });
+      if (!ok) return;
+    }
     onClose();
   };
   const submit = () => {

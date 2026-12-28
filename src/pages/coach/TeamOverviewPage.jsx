@@ -15,11 +15,12 @@ import { useCopy } from '../../features/site-copy/useCopy';
 import CoachTodoCard from '../../features/coach-todo/CoachTodoCard';
 import DayPlan from '../../features/coach-home/DayPlan';
 import SeasonLines from '../../features/coach-home/SeasonLines';
-import SeasonStrip from '../../features/coach-home/SeasonStrip';
-import WeekGlance from '../../features/coach-home/WeekGlance';
+import SeasonStrip from '../../features/coach-home/SeasonStrip.jsx';
+import WeekGlance from '../../features/coach-home/WeekGlance.jsx';
 import CalendarGlance from '../../features/coach-home/CalendarGlance';
 import FeedbackCard from '../../features/coach-home/FeedbackCard';
-import UpcomingRaces from '../../features/coach-home/UpcomingRaces';
+// 寫明 .jsx：同資料夾有 upcomingRaces.js，macOS 不分大小寫會抓錯檔
+import UpcomingRaces from '../../features/coach-home/UpcomingRaces.jsx';
 import HomeCard from '../../features/coach-home/HomeCard';
 import HomeDisplay from '../../features/coach-home/HomeDisplay';
 import { painFollowUps } from '../../features/coach-home/feedbackModel';

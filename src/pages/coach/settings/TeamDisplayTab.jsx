@@ -4,6 +4,7 @@ import { GROUP_BADGE_LIGHT, GROUP_COLOR_OPTIONS } from '../../../data/defaultGro
 import { useApp } from '../../../contexts/AppContext';
 import { TRACK_LENGTHS, normalizeTrackLength } from '../../../engine/core/trackLaps';
 import ExamWeeksCard from './ExamWeeksCard';
+import { confirmAction } from '../../../components/common/ConfirmDialog';
 import { createCustomGroupDraft } from './settingsModel';
 
 const INPUT = 'h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm text-ink';
@@ -34,8 +35,13 @@ export default function TeamDisplayTab() {
     handleSaveTrainingGroup(draft);
     setGroup(EMPTY_GROUP);
   };
-  const removeGroup = (g) => {
-    if (window.confirm(`刪除「${g.name}」？這一組的選手要另外換到別組。`)) handleDeleteTrainingGroup(g.id);
+  const removeGroup = async (g) => {
+    const ok = await confirmAction({
+      title: `要刪除組別「${g.name}」嗎？`,
+      detail: '這一組底下的選手需要另外換到別組。',
+      confirmLabel: '刪除組別',
+    });
+    if (ok) handleDeleteTrainingGroup(g.id);
   };
   const addShoe = () => {
     const name = shoe.trim();

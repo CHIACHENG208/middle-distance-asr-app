@@ -38,7 +38,7 @@ export default function TechBlockEditor({ block, onChange }) {
             type="checkbox"
             checked={block.autoInjectTechMarks !== false}
             onChange={(e) => patch({ autoInjectTechMarks: e.target.checked })}
-            className="h-3.5 w-3.5 accent-[#C83E2B]"
+            className="h-4 w-4 accent-track"
           />
           選手看得到自己的步點
         </label>

@@ -393,7 +393,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
               type="checkbox"
               checked={current.paceExempt !== false}
               onChange={(e) => patch({ paceExempt: e.target.checked })}
-              className="h-3.5 w-3.5 accent-[#C83E2B]"
+              className="h-4 w-4 accent-track"
             />
             看出力 %（不套平地 PB 秒數）
           </label>

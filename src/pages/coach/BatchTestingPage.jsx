@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Search } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
-import { parseTimeToSec } from '../../engine/physiology';
 import { convertToFat, computeCmj3Avg } from '../../engine/core/noiseGate';
 import { calcWathenE1rm, evaluateYouthRelativeStrength } from '../../engine/disciplines/strength';
 import { GV_MIN_DAYS, calcGrowthVelocity } from '../../engine/core/youthSafety';
@@ -9,6 +8,13 @@ import {
   parseBatchPasteText,
   saveAssessmentLogsCloud,
 } from '../../services/assessmentService';
+import {
+  parseStrict3000mSec,
+  pruneEmptyDrafts,
+  readTestingDrafts,
+  writeTestingDrafts,
+} from '../../features/testing/batchTestingModel';
+import { InTopBar, useTopBarSlot } from '../../layouts/coach/topbar/TopBarSlot';
 import AssessmentHistoryChart from '../../components/testing/AssessmentHistoryChart';
 import SpecialtyAssessmentDrawer from '../../components/testing/SpecialtyAssessmentDrawer';
 import TestDayPlanner from '../../components/testing/TestDayPlanner';
@@ -41,6 +47,7 @@ export default function BatchTestingPage() {
     pushUndo,
     showToast,
   } = useApp();
+  const slot = useTopBarSlot();
 
   const [testType, setTestType] = useState('fly30m');
   const [testDate, setTestDate] = useState(() => todayTaipei());
@@ -51,10 +58,24 @@ export default function BatchTestingPage() {
   const [groupFilter, setGroupFilter] = useState('all');
   const [gradeFilter, setGradeFilter] = useState('all');
   const [search, setSearch] = useState('');
-  // 每個項目各自記著填到一半的數字，切換項目不會不見
-  const [drafts, setDrafts] = useState({});
+
+  // 每個項目各自記著填到一半的數字，同步寫入本機 localStorage，重新整理或切去回訊息也不會消失
+  const [drafts, setDrafts] = useState(() => readTestingDrafts());
+  useEffect(() => {
+    writeTestingDrafts(drafts);
+  }, [drafts]);
+
+  // 按過儲存後沒過關的名單，標紅框提醒修正
+  const [failedByType, setFailedByType] = useState({});
+  const failedMap = failedByType[testType] || EMPTY_DRAFT;
+
   const draftValues = drafts[testType] || EMPTY_DRAFT;
-  const setDraftValues = (next) => setDrafts((prev) => ({ ...prev, [testType]: typeof next === 'function' ? next(prev[testType] || {}) : next }));
+  const setDraftValues = (next) =>
+    setDrafts((prev) => ({
+      ...prev,
+      [testType]: typeof next === 'function' ? next(prev[testType] || {}) : next,
+    }));
+
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState('');
   const [saving, setSaving] = useState(false);
@@ -85,7 +106,15 @@ export default function BatchTestingPage() {
       .sort((a, b) => String(a.classSeat || a.name).localeCompare(String(b.classSeat || b.name)));
   }, [athletes, groupFilter, gradeFilter, search]);
 
-  const filledCount = Object.values(draftValues).filter((v) => String(v || '').trim() !== '').length;
+  const filledEntries = useMemo(
+    () => Object.entries(draftValues).filter(([, v]) => String(v || '').trim() !== ''),
+    [draftValues]
+  );
+  const filledCount = filledEntries.length;
+  const totalDraftCount = useMemo(
+    () => Object.values(pruneEmptyDrafts(drafts)).reduce((sum, obj) => sum + Object.keys(obj).length, 0),
+    [drafts]
+  );
 
   const handleApplyPaste = () => {
     const res = parseBatchPasteText(pasteText, athletes);
@@ -95,6 +124,22 @@ export default function BatchTestingPage() {
     showToast(
       `填好 ${res.matchedCount} 人${res.unmatchedCount > 0 ? `（另有 ${res.unmatchedCount} 行未匹配）` : ''}`
     );
+  };
+
+  const handleClearCurrentDraft = () => {
+    if (!filledCount) return;
+    const backup = { ...draftValues };
+    setDraftValues({});
+    setFailedByType((prev) => ({ ...prev, [testType]: {} }));
+    if (pushUndo) {
+      pushUndo({
+        label: `已清空 ${activeMeta.label} 未儲存草稿（${filledCount} 人）`,
+        undoFn: () => setDrafts((prev) => ({ ...prev, [testType]: backup })),
+        redoFn: () => setDrafts((prev) => ({ ...prev, [testType]: {} })),
+      });
+    } else {
+      showToast(`已清空 ${activeMeta.label} 草稿`);
+    }
   };
 
   const evaluateSingleInput = (ath, rawStr) => {
@@ -123,13 +168,18 @@ export default function BatchTestingPage() {
     }
 
     if (testType === 'mas3000m') {
-      const sec = parseTimeToSec(clean);
-      if (!Number.isFinite(sec) || sec < 400) return { ok: false, error: '3000m 格式請填 mm:ss（如 10:35）' };
+      const parsed = parseStrict3000mSec(clean);
+      if (!parsed.ok) return { ok: false, error: parsed.error };
       return {
         ok: true,
-        numericValue: sec,
-        displaySummary: `${clean} (${sec}s)`,
-        patchAthlete: (a) => ({ ...a, masMethod: '3000m', masValue: sec }),
+        numericValue: parsed.sec,
+        displaySummary: `${parsed.normalized} (${parsed.sec}s)`,
+        patchAthlete: (a) => ({
+          ...a,
+          masMethod: '3000m',
+          masValue: parsed.sec,
+          masStatus: 'measured',
+        }),
       };
     }
 
@@ -148,7 +198,7 @@ export default function BatchTestingPage() {
       return {
         ok: true,
         numericValue: kg,
-        displaySummary: `${kg} kg (${rel.sRel ? `${rel.sRel}×BW` : ''})`,
+        displaySummary: `${kg} kg${rel.sRel ? ` (${rel.sRel}×BW)` : ''}`,
         warning: warn,
         patchAthlete: (a) => ({
           ...a,
@@ -193,7 +243,6 @@ export default function BatchTestingPage() {
     if (testType === 'heightCm') {
       const h = Number(clean);
       if (!Number.isFinite(h) || h < 110 || h > 220) return { ok: false, error: '身高請填 110–220 cm' };
-      // BUG-P1-8：依 assessmentHistory 上一筆身高紀錄真實間隔天數計算 GV，不再寫死 90 天
       const history = Array.isArray(ath.specialtyMetrics?.assessmentHistory)
         ? ath.specialtyMetrics.assessmentHistory
             .filter((item) => item && item.testType === 'heightCm' && Number(item.value) > 100 && item.date)
@@ -202,7 +251,6 @@ export default function BatchTestingPage() {
       const dayDiff = (d) =>
         Math.round((new Date(`${testDate}T12:00:00`) - new Date(`${d}T12:00:00`)) / 86400000);
       const earlier = history.filter((item) => String(item.date) < String(testDate));
-      // C3：取「距今 ≥ 90 天」的最近一筆作為比較基準，避免短間隔的量測誤差被放大成生長速率
       const prevEntry = earlier.filter((item) => dayDiff(item.date) >= GV_MIN_DAYS).slice(-1)[0] || null;
       const latestEarlier = earlier.slice(-1)[0] || null;
       const daysBetween = prevEntry ? dayDiff(prevEntry.date) : 0;
@@ -231,26 +279,40 @@ export default function BatchTestingPage() {
     return null;
   };
 
+  const scrollFirstInvalidIntoView = () => {
+    if (typeof document === 'undefined') return;
+    requestAnimationFrame(() => {
+      const el = document.querySelector('[data-test-invalid="true"]');
+      if (el) {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.focus?.();
+      }
+    });
+  };
+
   const handleBatchSave = async () => {
-    const entries = Object.entries(draftValues).filter(([, val]) => String(val || '').trim() !== '');
-    if (entries.length === 0) {
+    if (filledEntries.length === 0) {
       showToast('還沒有填任何數字', 'error');
       return;
     }
 
+    // 若因篩選把有錯的選手藏起來了，自動展開篩選確保教練看得到沒存進去的紅框
     setSaving(true);
     try {
       const prevSnapshots = [];
       const nextSnapshots = [];
       const cloudLogs = [];
-      let blockedCount = 0;
+      const remainingDraft = {};
+      const nextFailed = {};
 
-      for (const [athId, rawVal] of entries) {
+      for (const [athId, rawVal] of filledEntries) {
         const ath = athletes.find((a) => a.id === athId);
         if (!ath) continue;
         const evalRes = evaluateSingleInput(ath, rawVal);
         if (!evalRes || !evalRes.ok) {
-          blockedCount += 1;
+          // 格式不符的絕不清空！留在原框並記錄錯誤訊息
+          remainingDraft[athId] = rawVal;
+          nextFailed[athId] = evalRes?.error || '格式有誤';
           continue;
         }
         prevSnapshots.push(ath);
@@ -284,14 +346,33 @@ export default function BatchTestingPage() {
         });
       }
 
-      for (const upd of nextSnapshots) {
-        await handleInlineUpdateAthlete(upd);
+      const blockedCount = Object.keys(remainingDraft).length;
+      setFailedByType((prev) => ({ ...prev, [testType]: nextFailed }));
+
+      if (blockedCount > 0) {
+        // 若被擋下的選手不在目前篩選範圍內，自動重設篩選避免看不到紅框
+        const visibleSet = new Set(filteredAthletes.map((a) => a.id));
+        if (Object.keys(remainingDraft).some((id) => !visibleSet.has(id))) {
+          setGroupFilter('all');
+          setGradeFilter('all');
+          setSearch('');
+        }
       }
-      await saveAssessmentLogsCloud(cloudLogs).catch(reportCloudWriteFailure('測驗紀錄'));
+
+      if (nextSnapshots.length > 0) {
+        for (const upd of nextSnapshots) {
+          await handleInlineUpdateAthlete(upd);
+        }
+        await saveAssessmentLogsCloud(cloudLogs).catch(reportCloudWriteFailure('測驗紀錄'));
+      }
+
+      // 只清除已成功寫入的格子，保留格式有誤的格子在原位
+      setDraftValues(remainingDraft);
 
       if (nextSnapshots.length > 0 && pushUndo) {
+        const suffix = blockedCount > 0 ? `（另有 ${blockedCount} 人格式有誤留在框內待改）` : '';
         pushUndo({
-          label: `已登錄 ${nextSnapshots.length} 人的 ${activeMeta.label}`,
+          label: `已登錄 ${nextSnapshots.length} 人的 ${activeMeta.label}${suffix}`,
           undoFn: async () => {
             for (const oldAth of prevSnapshots) {
               await handleInlineUpdateAthlete(oldAth);
@@ -303,12 +384,18 @@ export default function BatchTestingPage() {
             }
           },
         });
-      } else {
+      } else if (nextSnapshots.length > 0) {
         showToast(
-          `已儲存 ${nextSnapshots.length} 筆測驗紀錄${blockedCount > 0 ? `（略過 ${blockedCount} 筆格式或器材不符）` : ''}`
+          `已登錄 ${nextSnapshots.length} 人${blockedCount > 0 ? `；另有 ${blockedCount} 人格式有誤留在框內待改` : ''}`,
+          blockedCount > 0 ? 'error' : undefined
         );
+      } else if (blockedCount > 0) {
+        showToast(`有 ${blockedCount} 人格式有誤，尚未儲存，請依紅字修正`, 'error');
       }
-      setDraftValues({});
+
+      if (blockedCount > 0) {
+        scrollFirstInvalidIntoView();
+      }
     } finally {
       setSaving(false);
     }
@@ -320,43 +407,138 @@ export default function BatchTestingPage() {
     return hist.filter((h) => h.testType === testType);
   }, [chartAthlete, testType]);
 
+  const failedRowsList = useMemo(
+    () =>
+      Object.entries(failedMap)
+        .filter(([athId]) => String(draftValues[athId] || '').trim() !== '')
+        .map(([athId, err]) => ({
+          athlete: athletes.find((a) => a.id === athId),
+          raw: draftValues[athId],
+          error: err,
+        }))
+        .filter((x) => x.athlete),
+    [failedMap, draftValues, athletes]
+  );
+
+  const tools = (
+    <>
+      <button
+        type="button"
+        onClick={() => setPasteOpen((v) => !v)}
+        className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink"
+      >
+        從 Excel 貼上
+      </button>
+      <button
+        type="button"
+        onClick={() => setSpecialtyOpen(true)}
+        className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink"
+      >
+        跳部詳細測驗
+      </button>
+    </>
+  );
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-black text-ink">測驗登錄</h1>
-        <div data-guide="tools" className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setPasteOpen((v) => !v)} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink">從 Excel 貼上</button>
-          <button type="button" onClick={() => setSpecialtyOpen(true)} className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink">跳部詳細測驗</button>
+    <div className="home-wrap space-y-3.5">
+      {slot ? (
+        <InTopBar>{tools}</InTopBar>
+      ) : (
+        <header className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-[1.625rem] font-black leading-tight text-ink">測驗登錄</h1>
+          <div data-guide="tools" className="flex flex-wrap gap-2">{tools}</div>
+        </header>
+      )}
+      {slot && <h1 className="sr-only">測驗登錄</h1>}
+
+      {/* 頁首重點大塊：目前測驗項目、已填人數、本機草稿狀態與主要儲存動作 */}
+      <section className="hero-block flex flex-wrap items-end justify-between gap-4 p-4 sm:p-5">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-[rgb(var(--hero-soft))]">
+            <span>{activeMeta.label}（{activeMeta.unit}）</span>
+            {totalDraftCount > 0 && (
+              <span className="rounded-full bg-[rgb(var(--hero-accent))] px-2.5 py-0.5 text-xs font-extrabold text-[rgb(var(--hero-on-accent))]">
+                草稿已自動存手機
+              </span>
+            )}
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="font-scoreboard text-4xl font-black leading-none text-[rgb(var(--hero-accent))] tabular-nums">
+              {filledCount}
+            </span>
+            <span className="text-base font-bold">
+              人待儲存{failedRowsList.length > 0 ? `（其中 ${failedRowsList.length} 筆需改格式）` : ''}
+            </span>
+          </div>
         </div>
-      </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {filledCount > 0 && (
+            <button
+              type="button"
+              onClick={handleClearCurrentDraft}
+              className="h-11 rounded-xs bg-white/15 px-3.5 text-sm font-bold text-white hover:bg-white/25"
+            >
+              清空本項草稿
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={saving || filledCount === 0}
+            onClick={handleBatchSave}
+            className="h-11 rounded-xs bg-track px-5 text-sm font-bold text-white hover:bg-track-dark disabled:opacity-45"
+          >
+            {saving ? '儲存中…' : filledCount > 0 ? `儲存 ${filledCount} 筆成績` : '填完按這裡儲存'}
+          </button>
+        </div>
+      </section>
+
+      {failedRowsList.length > 0 && (
+        <section role="alert" className="field-sheet overflow-hidden">
+          <div className="bg-alert-tint px-4 py-2.5 text-sm font-extrabold text-alert">
+            以下 {failedRowsList.length} 筆格式不符，已保留在輸入框內，修正後再按一次儲存：
+          </div>
+          <ul className="divide-y divide-line px-4 py-1 text-sm">
+            {failedRowsList.map(({ athlete, raw, error }) => (
+              <li key={athlete.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span>
+                  <strong className="text-ink">{athlete.name}</strong>
+                  <span className="ml-2 font-mono text-muted">目前填「{raw}」</span>
+                </span>
+                <span className="font-bold text-alert">{error}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <TestDayPlanner />
 
       {/* 測驗類型與器材閘門列 */}
-      <div data-guide="type" className="field-sheet p-4 space-y-3">
-        <div className="wk-seg flex flex-wrap rounded-lg p-1">
-          {TEST_TYPES.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => {
-                setTestType(t.id);
-              }}
-              aria-pressed={testType === t.id}
-              className={`min-h-10 rounded-full px-4 text-sm font-bold ${
-                testType === t.id
-                  ? 'wk-seg-on text-ink'
-                  : 'text-muted hover:text-ink'
-              }`}
-            >
-              {t.label}
-              {Object.values(drafts[t.id] || {}).some((v) => String(v || '').trim()) && t.id !== testType && <span className="ml-1.5 text-xs font-normal text-sand">還沒存</span>}
-            </button>
-          ))}
+      <div data-guide="type" className="field-sheet space-y-3 p-4">
+        <div className="wk-seg flex flex-wrap rounded-full p-1">
+          {TEST_TYPES.map((t) => {
+            const countInTab = Object.values(drafts[t.id] || {}).filter((v) => String(v || '').trim()).length;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTestType(t.id)}
+                aria-pressed={testType === t.id}
+                className={`min-h-11 rounded-full px-4 text-sm font-bold ${
+                  testType === t.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {t.label}
+                {countInTab > 0 && t.id !== testType && (
+                  <span className="ml-1.5 text-xs font-bold text-sand">未存 {countInTab}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs pt-2 border-t border-line">
-          <label className="flex items-center gap-1.5 font-bold text-ink">
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3 text-sm">
+          <label className="flex items-center gap-2 font-bold text-ink">
             日期
             <input
               type="date"
@@ -367,53 +549,53 @@ export default function BatchTestingPage() {
           </label>
 
           {testType === 'fly30m' && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="shrink-0 font-bold text-ink">怎麼計時</span>
               <div className="wk-seg flex rounded-full p-1">
-              {[
-                { id: 'FAT', label: '電動計時' },
-                { id: 'VIDEO_240', label: '手機慢動作' },
-                { id: 'HAND_RAW', label: '碼錶' },
-              ].map((src) => (
-                <button
-                  key={src.id}
-                  type="button"
-                  onClick={() => setTimingSource(src.id)}
-                  className={`h-9 rounded-full px-3 text-sm font-bold ${
-                    timingSource === src.id
-                      ? src.id === 'HAND_RAW'
-                        ? 'wk-seg-on text-sand'
-                        : 'wk-seg-on text-ink'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  {src.label}
-                </button>
-              ))}
+                {[
+                  { id: 'FAT', label: '電動計時' },
+                  { id: 'VIDEO_240', label: '手機慢動作' },
+                  { id: 'HAND_RAW', label: '碼錶' },
+                ].map((src) => (
+                  <button
+                    key={src.id}
+                    type="button"
+                    onClick={() => setTimingSource(src.id)}
+                    className={`min-h-10 rounded-full px-3.5 text-sm font-bold ${
+                      timingSource === src.id
+                        ? src.id === 'HAND_RAW'
+                          ? 'wk-seg-on text-sand'
+                          : 'wk-seg-on text-ink'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {src.label}
+                  </button>
+                ))}
               </div>
             </div>
           )}
 
           {testType === 'cmj3avg' && (
             <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-1 font-bold text-ink">
+              <label className="flex items-center gap-1.5 font-bold text-ink">
                 拍攝
                 <select
                   value={fps}
                   onChange={(e) => setFps(Number(e.target.value))}
-                  className="h-10 rounded-xs border border-line bg-surface px-2 text-sm text-ink"
+                  className="h-11 rounded-xs border border-line bg-surface px-2.5 text-sm text-ink"
                 >
                   <option value={240}>每秒 240 張</option>
                   <option value={120}>每秒 120 張（不能用）</option>
                   <option value={60}>每秒 60 張（不能用）</option>
                 </select>
               </label>
-              <label className="flex items-center gap-1 font-bold text-ink">
+              <label className="flex items-center gap-1.5 font-bold text-ink">
                 地面
                 <select
                   value={surface}
                   onChange={(e) => setSurface(e.target.value)}
-                  className="h-10 rounded-xs border border-line bg-surface px-2 text-sm text-ink"
+                  className="h-11 rounded-xs border border-line bg-surface px-2.5 text-sm text-ink"
                 >
                   <option value="hard">硬地</option>
                   <option value="sand">沙地或軟墊（不能用）</option>
@@ -424,9 +606,9 @@ export default function BatchTestingPage() {
         </div>
       </div>
 
-      {/* Excel 貼上視窗 */}
+      {/* 試算表貼上區 */}
       {pasteOpen && (
-        <div className="field-sheet bg-paper p-4 space-y-2.5 text-xs">
+        <div className="field-sheet space-y-2.5 bg-surface p-4 text-sm">
           <div className="font-bold text-ink">
             從試算表複製兩欄貼上：姓名、數字。有座號也可以一起貼
           </div>
@@ -434,21 +616,21 @@ export default function BatchTestingPage() {
             rows={5}
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
-            placeholder={`80101\t王小明\t3.48\n80102\t陳小華\t3.62`}
-            className="w-full p-2.5 rounded-xs border border-line bg-surface font-mono text-xs text-ink outline-none focus:border-track"
+            placeholder={`80101\t選手甲\t3.48\n80102\t選手乙\t3.62`}
+            className="w-full rounded-xs border border-line bg-paper p-3 font-mono text-sm text-ink outline-none focus:border-track"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setPasteOpen(false)}
-              className="h-11 rounded-xs px-4 border border-line bg-surface text-muted font-bold hover:text-ink"
+              className="h-11 rounded-xs border border-line bg-surface px-4 font-bold text-muted hover:text-ink"
             >
               取消
             </button>
             <button
               type="button"
               onClick={handleApplyPaste}
-              className="h-11 rounded-xs px-4 bg-track hover:bg-track-dark text-white font-bold"
+              className="h-11 rounded-xs bg-track px-4 font-bold text-white hover:bg-track-dark"
             >
               填進下面的表
             </button>
@@ -456,26 +638,25 @@ export default function BatchTestingPage() {
         </div>
       )}
 
-      {/* 個人歷史成長曲線預覽 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 field-sheet overflow-hidden">
-          {/* 篩選列 */}
-          <div data-guide="find" className="p-3 bg-paper border-b border-line flex flex-wrap items-center gap-2 text-xs">
-            <div className="relative flex-1 min-w-[150px]">
-              <Search className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+      {/* 名單輸入與右側個人歷史成長曲線 */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="field-sheet overflow-hidden lg:col-span-2">
+          <div data-guide="find" className="flex flex-wrap items-center gap-2 border-b border-line bg-paper p-3 text-sm">
+            <div className="relative min-w-[150px] flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="找選手"
                 placeholder="姓名或座號"
-                className="h-11 w-full pl-8 pr-2 rounded-xs border border-line bg-surface text-ink outline-none focus:border-track"
+                className="h-11 w-full rounded-xs border border-line bg-surface pl-9 pr-3 text-ink outline-none focus:border-track"
               />
             </div>
             <select
               value={groupFilter}
               onChange={(e) => setGroupFilter(e.target.value)}
-              className="h-11 rounded-xs border border-line bg-surface px-2 font-bold text-ink"
+              className="h-11 rounded-xs border border-line bg-surface px-3 font-bold text-ink"
             >
               <option value="all">全部組別</option>
               {trainingGroups.map((g) => (
@@ -485,7 +666,7 @@ export default function BatchTestingPage() {
             <select
               value={gradeFilter}
               onChange={(e) => setGradeFilter(e.target.value)}
-              className="h-11 rounded-xs border border-line bg-surface px-2 font-bold text-ink"
+              className="h-11 rounded-xs border border-line bg-surface px-3 font-bold text-ink"
             >
               <option value="all">全部年級</option>
               {availableGrades.map((gr) => (
@@ -493,66 +674,86 @@ export default function BatchTestingPage() {
               ))}
             </select>
           </div>
+
           <div data-guide="entry" className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-line bg-paper text-xs text-muted">
+            <table className="w-full text-left text-base">
+              <thead className="border-b border-line bg-paper text-sm text-muted">
                 <tr>
-                  <th className="px-3 py-2">選手</th>
-                  <th className="hidden px-3 py-2 sm:table-cell">組別</th>
-                  <th className="px-3 py-2">{activeMeta.label}（{activeMeta.unit}）</th>
-                  <th className="px-3 py-2">換算</th>
+                  <th className="px-3.5 py-2.5">選手</th>
+                  <th className="hidden px-3.5 py-2.5 sm:table-cell">組別</th>
+                  <th className="px-3.5 py-2.5">{activeMeta.label}（{activeMeta.unit}）</th>
+                  <th className="px-3.5 py-2.5">換算</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {filteredAthletes.map((ath) => {
                   const val = draftValues[ath.id] || '';
                   const check = val.trim() ? evaluateSingleInput(ath, val) : null;
+                  const isInvalid = Boolean(check && !check.ok);
                   return (
                     <tr
                       key={ath.id}
                       onClick={() => setChartAthleteId(ath.id)}
                       className={`spec-table-row cursor-pointer ${
-                        chartAthleteId === ath.id ? 'bg-track-tint' : ''
+                        isInvalid
+                          ? 'bg-alert-tint/60'
+                          : chartAthleteId === ath.id
+                            ? 'bg-track-tint'
+                            : ''
                       }`}
                     >
-                      <td className="px-3 py-2 font-bold text-ink whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-bold text-ink">
                         {ath.classSeat && (
-                          <span className="text-[0.625rem] text-muted font-mono mr-1.5">
+                          <span className="mr-1.5 font-mono text-xs text-muted">
                             {ath.classSeat}
                           </span>
                         )}
                         {ath.name}
-                        <span className="ml-1 text-[0.625rem] text-muted">{ath.grade}</span>
+                        <span className="ml-1.5 text-xs font-normal text-muted">{ath.grade}</span>
                       </td>
-                      <td className="hidden whitespace-nowrap px-3 py-2 text-muted sm:table-cell">
+                      <td className="hidden whitespace-nowrap px-3.5 py-2.5 text-sm text-muted sm:table-cell">
                         {groupMap.get(ath.groupId || 'distance') || '中長跑'}
                       </td>
-                      <td className="px-3 py-1.5">
+                      <td className="px-3.5 py-2">
                         <input
                           type="text"
                           value={val}
-                          onChange={(e) =>
-                            setDraftValues((prev) => ({ ...prev, [ath.id]: e.target.value }))
-                          }
+                          onChange={(e) => {
+                            const nextVal = e.target.value;
+                            setDraftValues((prev) => ({ ...prev, [ath.id]: nextVal }));
+                            if (failedMap[ath.id]) {
+                              setFailedByType((prev) => {
+                                const cur = { ...(prev[testType] || {}) };
+                                delete cur[ath.id];
+                                return { ...prev, [testType]: cur };
+                              });
+                            }
+                          }}
                           aria-label={`${ath.name} ${activeMeta.label}`}
+                          aria-invalid={isInvalid || undefined}
                           data-test-input
+                          data-test-invalid={isInvalid ? 'true' : undefined}
                           enterKeyHint="next"
                           onKeyDown={focusNextInput}
                           placeholder={activeMeta.placeholder}
-                          className="h-11 w-36 px-3 rounded-xs border border-line bg-surface font-mono font-bold text-ink num-precision outline-none focus:border-track"
+                          className={`h-11 w-36 rounded-xs border px-3 font-mono text-base font-bold text-ink num-precision outline-none ${
+                            isInvalid
+                              ? 'border-2 border-track bg-track-tint/40 focus:border-track'
+                              : 'border-line bg-surface focus:border-track'
+                          }`}
                         />
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-3.5 py-2.5 text-sm">
                         {!check ? (
-                          <span className="text-xs text-muted">—</span>
+                          <span className="text-muted">—</span>
                         ) : check.ok ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-[0.6875rem] font-bold text-turf">
-                            <Check className="w-3.5 h-3.5 shrink-0" />
+                          <span className="inline-flex items-center gap-1 font-mono font-bold text-turf">
+                            <Check className="h-4 w-4 shrink-0" />
                             {check.displaySummary}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-track">
-                            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                          <span className="inline-flex items-center gap-1 font-bold text-alert">
+                            <AlertTriangle className="h-4 w-4 shrink-0" />
                             {check.error}
                           </span>
                         )}
@@ -567,15 +768,13 @@ export default function BatchTestingPage() {
 
         {/* 右側成長曲線面板 */}
         <div className="space-y-3">
-          <div data-guide="history" className="field-sheet p-4 space-y-3">
+          <div data-guide="history" className="field-sheet space-y-3 p-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                <span>歷次成績</span>
-              </div>
+              <span className="text-base font-bold text-ink">歷次成績</span>
               <select
                 value={chartAthlete?.id || ''}
                 onChange={(e) => setChartAthleteId(e.target.value)}
-                className="h-8 px-2 rounded-xs border border-line text-xs font-bold bg-surface text-ink max-w-[160px]"
+                className="h-11 max-w-[180px] rounded-xs border border-line bg-surface px-2.5 text-sm font-bold text-ink"
               >
                 {athletes.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -598,7 +797,14 @@ export default function BatchTestingPage() {
         <div className="pointer-events-none sticky bottom-24 z-30 flex justify-center lg:bottom-4">
           <div data-guide="save" className="liquid-glass pointer-events-auto relative flex items-center gap-3 rounded-full p-1.5 pl-5 text-sm">
             <strong className="text-ink">{activeMeta.label} 填了 {filledCount} 人</strong>
-            <button type="button" disabled={saving} onClick={handleBatchSave} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-track px-6 font-bold text-white disabled:opacity-50">{saving ? '儲存中…' : '儲存'}</button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleBatchSave}
+              className="inline-flex h-11 items-center gap-1.5 rounded-full bg-track px-6 font-bold text-white disabled:opacity-50"
+            >
+              {saving ? '儲存中…' : '儲存'}
+            </button>
           </div>
         </div>
       )}

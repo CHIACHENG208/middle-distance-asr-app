@@ -5,7 +5,6 @@ import { resolveConsentTemplate } from '../constants/legalTexts';
 import { useOptionalConfig } from '../contexts/ConfigContext';
 import { fetchLoginRoster, isSupabaseConfigured } from '../services/supabaseClient';
 import SignaturePad from '../components/common/SignaturePad';
-import { TrackEightLanesStrip, TrackMasthead } from '../components/ui/TrackPrimitives';
 
 export default function LegalPage() {
   const cfg = useOptionalConfig();
@@ -115,29 +114,35 @@ export default function LegalPage() {
   return (
     <div className="min-h-[100dvh] bg-paper text-ink safe-top safe-main-pb px-3.5 sm:px-6 py-4">
       <div className="max-w-4xl mx-auto space-y-5">
-        <TrackMasthead
-          eyebrow={`隱私權與個資保護聲明（版本 ${template.version}）`}
-          title={`${template.title}與個資告知事項`}
-          subtitle="對齊台灣《個人資料保護法》（含 2025 修法）、《民法》未成年保護規範與運動科學非醫療界線"
-          actions={
-            <div className="no-print flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink text-xs font-bold"
-              >
-                列印紙本
-              </button>
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-ink hover:bg-track text-white text-xs font-bold transition-colors"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                返回首頁
-              </Link>
+        <header className="field-sheet flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
+          <div className="space-y-1">
+            <div className="font-mono text-xs font-bold text-track">
+              隱私權與個資保護聲明（版本 {template.version}）
             </div>
-          }
-        />
+            <h1 className="text-xl sm:text-2xl font-black text-ink">
+              {template.title}與個資告知事項
+            </h1>
+            <p className="text-sm text-muted leading-relaxed">
+              對齊台灣《個人資料保護法》（含 2025 修法）、《民法》未成年保護規範與運動科學非醫療界線
+            </p>
+          </div>
+          <div className="no-print flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-4 h-11 rounded-xs border border-line bg-surface hover:bg-subtle text-ink text-sm font-bold"
+            >
+              列印紙本
+            </button>
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1.5 px-4 h-11 rounded-xs bg-ink hover:bg-track text-white text-sm font-bold transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              返回首頁
+            </Link>
+          </div>
+        </header>
 
         {/* 非醫療聲明醒目警示框 */}
         <section className="field-sheet p-4 sm:p-5 bg-track-tint/60 space-y-1.5">
@@ -298,7 +303,9 @@ export default function LegalPage() {
 
         {/* 個資法第 6、8 條告知條款 */}
         <section className="field-sheet overflow-hidden">
-          <TrackEightLanesStrip caption={`個人資料保護法告知事項（${template.version}）`} />
+          <div className="card-band px-4 py-3 text-sm font-black text-ink">
+            個人資料保護法告知事項（{template.version}）
+          </div>
           <div className="p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
               <div>
@@ -318,15 +325,15 @@ export default function LegalPage() {
               {template.sections.map((sec, i) => (
                 <article
                   key={`${i}-${sec.title}`}
-                  className="p-3.5 rounded-xs bg-paper border border-line space-y-1"
+                  className="p-4 rounded-xs bg-paper space-y-1.5"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[0.625rem] font-extrabold px-1.5 py-0.5 rounded-xs bg-ink text-white">
+                    <span className="font-mono text-xs font-extrabold px-2 py-0.5 rounded-xs bg-ink text-white">
                       {i + 1}
                     </span>
-                    <h3 className="text-xs sm:text-sm font-extrabold text-ink">{sec.title}</h3>
+                    <h3 className="text-base font-extrabold text-ink">{sec.title}</h3>
                   </div>
-                  <p className="whitespace-pre-line text-xs text-muted leading-relaxed pl-1">{sec.content}</p>
+                  <p className="whitespace-pre-line text-sm text-muted leading-relaxed pl-1">{sec.content}</p>
                 </article>
               ))}
             </div>

@@ -36,7 +36,7 @@ export default function PasteImport({ athletes, onImport }) {
           <>
             <p className="text-sm text-ink">讀到 {preview.rows.length} 筆，可以匯入 {count} 筆{preview.skippedCount ? `，沒成績的 ${preview.skippedCount} 筆略過` : ''}</p>
             {preview.missingAthletes.length > 0 && (
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="h-5 w-5 accent-[#C83E2B]" /><span>系統裡沒有 {preview.missingAthletes.map((m) => m.name).join('、')}，幫他們新增選手資料</span></label>
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="h-5 w-5 accent-track" /><span>系統裡沒有 {preview.missingAthletes.map((m) => m.name).join('、')}，幫他們新增選手資料</span></label>
             )}
             <div className="max-h-64 overflow-auto rounded-xs border border-line">
               <table className="w-full text-left text-sm">

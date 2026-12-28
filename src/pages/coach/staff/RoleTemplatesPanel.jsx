@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { BASE_LEVELS, PERM_LABELS, countAccountsUsing } from './roleModel';
+import { confirmAction } from '../../../components/common/ConfirmDialog';
 
 /**
  * 角色設定（總管）：自訂角色名稱、資料層級與功能權限。
@@ -19,8 +20,13 @@ export default function RoleTemplatesPanel({ templates = [], coaches = [], loadi
 
   const remove = async (tpl) => {
     const n = countAccountsUsing(tpl.id, coaches);
-    const extra = n > 0 ? `\n目前有 ${n} 個帳號使用這個角色；刪除後他們會保留目前的權限。` : '';
-    if (!window.confirm(`確定要刪除角色「${tpl.name}」嗎？${extra}`)) return;
+    const detail = n > 0 ? `目前有 ${n} 個帳號使用這個角色；刪除後他們會保留目前的權限。` : '';
+    const ok = await confirmAction({
+      title: `要刪除角色「${tpl.name}」嗎？`,
+      detail,
+      confirmLabel: '刪除角色',
+    });
+    if (!ok) return;
     await callRoleApi({ action: 'delete_role', roleId: tpl.id }, `已刪除角色「${tpl.name}」`);
   };
 
