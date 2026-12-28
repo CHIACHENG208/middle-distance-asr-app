@@ -1,4 +1,5 @@
 import { plainWording } from '../../data/workoutWording';
+import { EXERCISE_MAP } from '../../data/exerciseLibrary';
 /**
  * 內建 22 份跑步課表的正確分段。
  * 舊格式只存一段強度與文字說明，轉成積木時分鐘制會變成 400m、休息會變成預設 90 秒，
@@ -43,7 +44,7 @@ export const LIBRARY_BLOCKS = {
   ],
   w21: [
     run({ title: '加速跑', distanceM: 20, reps: 4, repRestSec: 150, intensityMode: 'MSS', lowPct: 95, highPct: 100 }),
-    { type: 'plyo', title: '跨步跳', fatigueRule: 'skip_on_red', items: [{ id: 'w21-bound', name: '跨步跳（或跳深）', sets: 3, value: 6, unit: 'reps', wf: 2.5, restSec: 180, equip: '', cue: '觸地要短，膝蓋和腳踝穩住' }] },
+    { type: 'plyo', title: '跨步跳', fatigueRule: 'skip_on_red', items: [{ id: 'w21-bound', name: '跨步跳（或跳深）', sets: 3, value: 6, unit: 'reps', wf: 2.5, restSec: 180, equip: '', cue: '觸地要短，膝蓋和腳踝穩住', footPattern: EXERCISE_MAP.get('bound')?.footPattern }] },
   ],
   w22: [
     easy(15),

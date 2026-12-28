@@ -13,6 +13,7 @@ import { barTextOf, takeoffsOf, techDoseText, techRestText } from './jumpSession
 import { moveText } from './moves';
 import { equipText, suppDose } from './supp';
 import { DOSE_UNIT, fixedLoadText } from './strengthLoad';
+import { isAsWritten, showsRest } from './legacyDose';
 import { loadTargetFor } from '../../engine/core/runLoad';
 
 /** 依選手性別取出該動作對應規格（如欄高／器材重量） */
@@ -136,28 +137,32 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false, tra
     } else if (b.type === 'strength') {
       for (const it of b.items || []) {
         if (!it.name) continue;
+        if (isAsWritten(it)) {
+          lines.push(`• ${it.name}`);
+          continue;
+        }
         const sets = fatigued && b.fatigueRule === 'reduce' ? Math.max(1, Math.round(it.sets * 0.75)) : it.sets;
         const load = resolveStrengthLoadLabel(it, athlete);
         const unit = it.measureMode === 'per_side' ? '/side' : DOSE_UNIT[it.measureMode] || '下';
         const spec = resolveGenderSpec(it, athlete?.sex);
         lines.push(
-          `• ${it.pairedWithPrev ? '🔗 ' : ''}${it.name}${spec}：${sets}×${it.pyramidText || `${it.repsValue}${unit}`}｜${load}${it.tempo ? `｜${it.tempo}` : ''}`
+          `• ${it.pairedWithPrev ? '🔗 ' : ''}${it.name}${spec}：${sets}×${it.pyramidText || `${it.repsValue}${unit}`}${it.loadUnknown && it.loadMode === 'bodyweight' ? '' : `｜${load}`}${it.tempo ? `｜${it.tempo}` : ''}${it.cue ? `｜${it.cue}` : ''}`
         );
       }
     } else if (b.type === 'circuit') {
       if (b.mode === 'timed') {
-        lines.push(`• 計時循環：每站 ${b.workSec}s / 休 ${b.stationRestSec}s × ${b.rounds} 組`);
+        lines.push(`• 計時循環：每站 ${b.workSec}s${b.restUnknown ? '' : ` / 休 ${b.stationRestSec}s`} × ${b.rounds} 組`);
         (b.items || []).filter((it) => it.name).forEach((it, i) =>
           lines.push(`  ${i + 1}) ${it.name}${it.equip ? ` (${it.equip})` : ''}`)
         );
       } else {
         (b.items || []).filter((it) => it.name).forEach((it) =>
-          lines.push(`• ${it.name}：${it.sets}×${it.repsText}`)
+          lines.push(isAsWritten(it) ? `• ${it.name}` : `• ${it.name}：${it.sets}×${it.repsText}`)
         );
       }
     } else if (b.type === 'plyo') {
       (b.items || []).filter((it) => it.name).forEach((it) => {
-        lines.push(`• ${it.name}：${it.sets}×${it.value}${it.unit}（休 ${it.restSec}s）`);
+        lines.push(isAsWritten(it) ? `• ${it.name}` : `• ${it.name}：${it.sets}×${it.value}${it.unit}${showsRest(it) ? `（休 ${it.restSec}s）` : ''}${it.cue ? `｜${it.cue}` : ''}`);
         const foot = footPatternText(resolveFootPattern(it.footPattern, athlete), { contacts: it.value, unit: it.unit });
         if (foot) lines.push(`  腳步：${foot}`);
       });
@@ -173,7 +178,7 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false, tra
       (b.items || []).filter((it) => it.name).forEach((it) => {
         const steps = eventOfItem(it, b) && it.approachSteps ? `助跑 ${it.approachSteps}${/\d$/.test(it.approachSteps) ? ' 步' : ''}` : '';
         const detail = [steps, barTextOf(it, athlete, reduced), techRestText(it), it.cue].filter(Boolean).map((x) => `｜${x}`).join('');
-        lines.push(`• ${it.name}${resolveGenderSpec(it, athlete?.sex)}：${techDoseText(it, reduced)}${detail}`);
+        lines.push(`• ${it.name}${resolveGenderSpec(it, athlete?.sex)}${isAsWritten(it) ? '' : `：${techDoseText(it, reduced)}`}${detail}`);
         const foot = footPatternText(resolveFootPattern(it.footPattern, athlete));
         if (foot) lines.push(`  腳步：${foot}`);
       });

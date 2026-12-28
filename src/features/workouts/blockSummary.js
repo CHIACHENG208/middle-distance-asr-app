@@ -8,6 +8,7 @@ import { barTextOf, techUnit } from './jumpSession';
 import { moveText } from './moves';
 import { suppLine, suppText } from './supp';
 import { DOSE_UNIT, fixedLoadText } from './strengthLoad';
+import { isAsWritten } from './legacyDose';
 
 
 /** 跑步區塊的一行文字；其他類型回 null */
@@ -22,6 +23,7 @@ export function runLine(b) {
   return `${runText(b)}${stepped ? '' : b.load ? `，${loadEffortText({ kind: 'fast', lowPct: Number(b.lowPct), highPct: Number(b.highPct), load: b.load })}` : ` @ ${pctText(b)}${intensityUnit(b.intensityMode)}`}${!stepped && (b.reps > 1 || b.sets > 1) ? `，休 ${formatSeconds(b.repRestSec)}` : ''}`;
 }
 export function itemLine(b, it) {
+  if (isAsWritten(it)) return it.name;
   if (b.type === 'strength') return `${it.name} ${it.sets}×${it.pyramidText || `${it.repsValue}${DOSE_UNIT[it.measureMode] || ''}`}${fixedLoadText(it)}`;
   if (b.type === 'moves') return moveText(it);
   if (b.type === 'supp') return suppText(it);

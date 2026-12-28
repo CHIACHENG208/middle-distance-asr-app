@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import useGlassLens from '../../components/common/useGlassLens';
 import { Lock, Trash2 } from 'lucide-react';
 import { SESSION_LABEL_OPTIONS } from '../../data/defaultWeeklyPlan';
@@ -6,6 +6,7 @@ import WeeklyBlockEditorRow from '../../components/weekly/WeeklyBlockEditorRow';
 import { labelOfStart } from '../../engine/core/periodization/planReader';
 import { nameOfAll, titleOfItems, whenOf } from '../../engine/core/periodization/suggestions';
 import { resolvePlanWorkout } from '../workouts/planBlocks';
+import { moveBlock } from './moveBlock';
 
 const ADD = [['warmup', '熱身'], ['main', '主課'], ['strength', '肌力／跳躍'], ['aux', '輔助'], ['cooldown', '收操']];
 
@@ -65,6 +66,19 @@ export default function SessionEditor({ planner, index, slot, session, athletes,
   const tabs = [['swap', hasItems ? '換一堂' : '選一堂'], ...(session ? [['edit', '改內容']] : []), ...(hasItems ? [['move', '移到別天']] : [])];
   const shown = tabs.some(([id]) => id === tab) ? tab : 'swap';
   const blocks = session?.blocks || [];
+  // 換順序之後，畫面和焦點跟著剛移動的那一項，可以連按好幾下
+  const listRef = useRef(null);
+  const moved = useRef(null);
+  useLayoutEffect(() => {
+    if (!moved.current) return;
+    const { id, dir } = moved.current;
+    moved.current = null;
+    const row = [...(listRef.current?.children || [])].find((el) => el.dataset.block === id);
+    if (!row) return;
+    const button = [dir, -dir].map((d) => row.querySelector(`[data-move="${d}"]`)).find((b) => b && !b.disabled);
+    button?.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'nearest' });
+  }, [session?.blocks]);
   const { containerRef, lens } = useGlassLens(tabs.findIndex(([id]) => id === shown));
 
   return (
@@ -98,10 +112,16 @@ export default function SessionEditor({ planner, index, slot, session, athletes,
               </select>
             </label>
           </div>
+          <div ref={listRef} className="space-y-2">
           {blocks.map((blk, i) => (
             <WeeklyBlockEditorRow
               key={blk.id} blk={blk} selectedWk={resolvePlanWorkout(blk, workoutMap)} athletes={athletes} workouts={workouts} onSaveWorkout={onSaveWorkout}
               canRemove={blocks.length > 1}
+              position={{ no: i + 1, first: i === 0, last: i === blocks.length - 1 }}
+              onMove={(dir) => {
+                moved.current = { id: blk.id, dir };
+                onPatchBlocks((bs) => moveBlock(bs, blk.id, dir));
+              }}
               onChange={(patch) => onPatchBlocks((bs) => bs.map((b, k) => (k === i ? { ...b, ...patch } : b)))}
               onRemove={() => onPatchBlocks((bs) => bs.filter((_, k) => k !== i))}
               onOpenPicker={() => onOpenPicker(i)}
@@ -109,6 +129,7 @@ export default function SessionEditor({ planner, index, slot, session, athletes,
               onSaveText={() => onSaveText?.(i, blk)}
             />
           ))}
+          </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-muted">加：</span>
             {ADD.map(([cat, label]) => <button key={cat} type="button" onClick={() => onPatchBlocks((bs) => [...bs, cat])} className="min-h-10 rounded-xs border border-line bg-surface px-2.5 font-bold text-ink">＋{label}</button>)}
