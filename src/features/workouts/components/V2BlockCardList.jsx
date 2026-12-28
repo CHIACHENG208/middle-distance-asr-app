@@ -8,6 +8,7 @@ import { intensityUnit } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
 import FootPatternDiagram from './FootPatternDiagram';
 import LapStrip from './LapStrip';
+import MovePictures from './MovePictures';
 import RunVisual from './RunVisual';
 import TechItemList from './TechItemList';
 import { InOutZoneDiagram, MarkerTrackDiagram } from './TrackMiniDiagram';
@@ -24,6 +25,7 @@ import { moveDose } from '../moves';
 import { equipText, sameEquip, suppDose } from '../supp';
 import { BAND_CHECK, LOOP_CHECK } from '../../../data/exerciseSafety';
 import { DOSE_UNIT } from '../strengthLoad';
+import { isMixedLine, pictureIdsOf } from '../movePictures';
 import { isAsWritten, showsRest } from '../legacyDose';
 
 function readBlockChecks(storageKey) {
@@ -161,6 +163,8 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
   );
 }
 
+const hasMovePicture = (it) => Boolean(it?.name) && pictureIdsOf(it).length > 0;
+
 export default function V2BlockCardList({
   workout,
   athlete,
@@ -258,6 +262,7 @@ export default function V2BlockCardList({
                         )}
                       </span>
                       {(it.tempo || it.cue) && <span className="w-full text-muted">{[it.tempo, it.cue].filter(Boolean).join('；')}</span>}
+                      {hasMovePicture(it) && <div className="w-full"><MovePictures item={it} block={b} athlete={athlete} drawn={Boolean(it.exerciseId)} /></div>}
                     </li>
                   );
                 })}
@@ -278,6 +283,12 @@ export default function V2BlockCardList({
                     </span>
                   ))}
                 </div>
+                {(b.items || []).filter(hasMovePicture).map((it, i) => (
+                  <div key={it.id || i} className="space-y-1 pt-1">
+                    {!isMixedLine(it) && <div className="text-xs font-bold text-ink">{it.name}</div>}
+                    <MovePictures item={it} block={b} athlete={athlete} drawn={Boolean(it.exerciseId)} />
+                  </div>
+                ))}
               </div>
             ) : b.type === 'moves' || b.type === 'supp' ? (
               <ul className="space-y-0.5">
@@ -310,6 +321,7 @@ export default function V2BlockCardList({
                       </div>
                       {it.cue && <p className="text-muted">{it.cue}</p>}
                       {it.footPattern && <FootPatternDiagram pattern={it.footPattern} contacts={it.value} unit={it.unit} athlete={athlete} />}
+                      <MovePictures item={it} block={b} athlete={athlete} drawn={Boolean(it.footPattern || it.exerciseId)} />
                     </li>
                   ))}
                 </ul>

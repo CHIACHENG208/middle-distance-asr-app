@@ -9,7 +9,7 @@ import V2BlockCardList from '../components/V2BlockCardList';
 const item = (id) => toItem(EXERCISE_MAP.get(id));
 const count = (html, re) => (html.match(re) || []).length;
 
-describe('跨欄、接力、小欄架的場地圖', () => {
+describe('跨欄、小欄架的場地圖', () => {
   it('每個 id 都在動作庫裡，也都畫得出來', () => {
     for (const id of DRILL_VISUAL_IDS) {
       expect(EXERCISE_MAP.has(id), id).toBe(true);
@@ -44,13 +44,11 @@ describe('跨欄、接力、小欄架的場地圖', () => {
     expect(drillVisualOf(item('lj-full'))).toBeNull();
   });
 
-  it('11 份跨欄、接力、Wicket 課表，每個動作都有圖', () => {
-    const all = eventWorkouts().filter((w) => /^(FR0|FU0|FJ01)/i.test(w.code));
-    expect(all).toHaveLength(11);
-    for (const w of all) {
-      const html = renderToStaticMarkup(<V2BlockCardList workout={w} athlete={null} />);
-      const moves = w.blocks.flatMap((b) => b.items).length;
-      expect(count(html, /aria-label="(場地圖|腳步圖)/g), w.code).toBe(moves);
-    }
+  it('跨欄和 Wicket 課表，每個動作都有圖；接力不放圖', () => {
+    const html = (w) => renderToStaticMarkup(<V2BlockCardList workout={w} athlete={null} />);
+    const all = eventWorkouts().filter((w) => /^(FU0|FJ01)/i.test(w.code));
+    expect(all).toHaveLength(7);
+    for (const w of all) expect(count(html(w), /aria-label="(場地圖|腳步圖)/g), w.code).toBe(w.blocks.flatMap((b) => b.items).length);
+    for (const w of eventWorkouts().filter((x) => /^FR0/i.test(x.code))) expect(html(w)).not.toContain('<svg viewBox="0 0 340');
   });
 });
