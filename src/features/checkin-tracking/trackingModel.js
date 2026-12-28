@@ -1,5 +1,5 @@
 // 回報追蹤的資料邏輯（純函式）。只記幾點填的，不排快慢
-import { addDaysToDateKey } from '../../utils/taipeiDate';
+import { addDaysToDateKey, toTaipeiDateKey } from '../../utils/taipeiDate';
 import { buildActiveLeaveByAthlete } from '../calendar/leaveModel';
 import { isReportedLog } from '../checkin/reportedLog';
 
@@ -26,6 +26,9 @@ export function clockText(iso, date) {
   const clock = `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`;
   return day === date ? clock : `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))} ${clock}`;
 }
+
+/** 不是當天寫的 */
+export const wroteLate = (checkin) => Boolean(checkin?.postAt) && toTaipeiDateKey(checkin.postAt) > checkin.date;
 
 export const windowDates = (date) => Array.from({ length: TRACK_DAYS }, (_, i) => addDaysToDateKey(date, i - TRACK_DAYS + 1));
 
@@ -75,7 +78,7 @@ export function timeLines({ checkin, log, date }) {
   if (checkin?.postAt) {
     const first = clockText(checkin.postAt, date);
     const last = clockText(checkin.lastAt, date);
-    out.push(`練後 ${first}${checkin.filledBy === 'coach' ? '，教練代填' : ''}${last && last !== first ? `，${last} 改過` : ''}`);
+    out.push(`練後 ${first}${checkin.filledBy === 'coach' ? '，教練代填' : wroteLate(checkin) ? '，補寫' : ''}${last && last !== first ? `，${last} 改過` : ''}`);
   } else if (log) out.push('練後有填，當時還沒記時間');
   if (checkin?.offline) out.push('有一次是沒網路時填的，用手機的時間');
   return out;

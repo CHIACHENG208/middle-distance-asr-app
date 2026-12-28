@@ -10,7 +10,7 @@ import { addDaysToDateKey, todayTaipei } from '../../utils/taipeiDate';
 import { personPath } from '../team-first/useFocusAthlete';
 import { useCopy } from '../site-copy/useCopy';
 import AthleteDaysDialog from './AthleteDaysDialog';
-import { STATUS, buildTrackingRows, clockText, sortRows, summarize, windowDates } from './trackingModel';
+import { STATUS, buildTrackingRows, clockText, sortRows, summarize, windowDates, wroteLate } from './trackingModel';
 import { useTracking } from './useTracking';
 
 const chip = (on) => `h-11 rounded-xs border px-3 text-sm font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`;
@@ -129,6 +129,7 @@ function DayCell({ day }) {
       {c?.preAt && <span className="block">練前 {clockText(c.preAt, day.date)}</span>}
       {day.status === 'done' && <span className="block font-bold">{c?.postAt ? `練後 ${clockText(c.postAt, day.date)}` : '填了'}</span>}
       {c?.filledBy === 'coach' && <span className="block text-[0.75rem] text-muted">教練代填</span>}
+      {c?.filledBy !== 'coach' && wroteLate(c) && <span className="block text-[0.75rem] font-bold text-sand">補寫</span>}
       {noted && <span className={`inline-flex items-center gap-1 text-[0.75rem] font-bold ${day.waiting ? 'text-track' : 'text-muted'}`}><MessageSquare className="h-3.5 w-3.5" />{noted}</span>}
     </span>
   );

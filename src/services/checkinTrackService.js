@@ -8,11 +8,11 @@ const DEMO_KEY = 'mdjh_checkin_tracking_demo_v1';
 export const NOTE_MAX = 200;
 export const REPLY_MAX = 300;
 
-const mapCheckin = (r) => ({
+export const mapCheckin = (r) => ({
   athleteId: r.athlete_id, date: r.log_date, preAt: r.pre_at, postAt: r.post_first_at, lastAt: r.post_last_at,
   filledBy: r.filled_by, offline: Boolean(r.was_offline), note: r.note || '', noteAt: r.note_at,
 });
-const mapReply = (r) => ({
+export const mapReply = (r) => ({
   id: r.id, athleteId: r.athlete_id, date: r.log_date, body: r.body || '', coachId: r.coach_id, coachName: r.coach_name, at: r.created_at, readAt: r.read_at,
 });
 

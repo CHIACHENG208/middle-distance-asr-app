@@ -176,7 +176,9 @@ export function buildAthleteCheckinMutation(target, payload) {
   });
 
   const submittedHooper = readHooperFromPayload(payload);
-  const nextHooper = nextStoredHooper(target.hooper, submittedHooper);
+  // 補寫前幾天的回報，不能改到今天的身體狀況
+  const isToday = logDate === todayTaipei();
+  const nextHooper = isToday ? nextStoredHooper(target.hooper, submittedHooper) : target.hooper;
 
   const hasRedflagsPayload = payload.redflags && typeof payload.redflags === 'object';
   const nextRedflags = hasRedflagsPayload
@@ -207,8 +209,7 @@ export function buildAthleteCheckinMutation(target, payload) {
     hooper: nextHooper,
     hrv: {
       ...target.hrv,
-      // 補填前幾天的回報，不能改到今天的數字
-      ...(logDate === todayTaipei() && (Number(payload.hrvMs) > 10 || Number(payload.rhrBpm) > 30) ? {
+      ...(isToday && (Number(payload.hrvMs) > 10 || Number(payload.rhrBpm) > 30) ? {
         todayRmssd: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : target.hrv?.todayRmssd,
         todayRhr: Number(payload.rhrBpm) > 30 ? Number(payload.rhrBpm) : target.hrv?.todayRhr,
         measuredOn: logDate,
@@ -216,9 +217,9 @@ export function buildAthleteCheckinMutation(target, payload) {
     },
     sleep: {
       ...target.sleep,
-      ...(logDate === todayTaipei() && Number(payload.sleepHours) > 0 ? { hours: Number(payload.sleepHours), measuredOn: logDate } : {}),
+      ...(isToday && Number(payload.sleepHours) > 0 ? { hours: Number(payload.sleepHours), measuredOn: logDate } : {}),
     },
-    subjective: { borg, cr10, durationMin, doms, avgHr },
+    ...(isToday ? { subjective: { borg, cr10, durationMin, doms, avgHr } } : {}),
     injuryStatus: Array.isArray(payload.injuryStatus) ? payload.injuryStatus : target.injuryStatus,
     specialtyMetrics: {
       ...(target.specialtyMetrics || {}),
@@ -246,9 +247,9 @@ export function buildAthleteCheckinMutation(target, payload) {
   const updated = applyCheckToAthlete(normalized, redflagPayload);
 
   const wellnessSnapshot = {
-    hrvMs: Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : null,
-    rhrBpm: Number(payload.rhrBpm) > 30 ? Number(payload.rhrBpm) : null,
-    sleepHours: Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : null,
+    hrvMs: isToday && Number(payload.hrvMs) > 10 ? Number(payload.hrvMs) : null,
+    rhrBpm: isToday && Number(payload.rhrBpm) > 30 ? Number(payload.rhrBpm) : null,
+    sleepHours: isToday && Number(payload.sleepHours) > 0 ? Number(payload.sleepHours) : null,
   };
 
   return {
