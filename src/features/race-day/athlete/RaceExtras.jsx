@@ -30,7 +30,7 @@ export function BibRow({ number, onChange, onOpen, canOpen }) {
 export function BibScreen({ athlete, number, entries, onClose }) {
   return (
     <ModalPortal>
-      <div role="dialog" aria-modal="true" aria-label="檢錄資料" className="fixed inset-0 z-[70] flex flex-col bg-ink p-6 text-white">
+      <div role="dialog" aria-modal="true" aria-label="檢錄資料" className="fixed inset-0 z-[70] flex flex-col bg-ink px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] text-white">
         <div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="text-4xl font-extrabold leading-tight">{athlete?.name}</div>{number && <div className="mt-1 font-scoreboard text-7xl font-extrabold tabular-nums leading-none">{number}</div>}</div><button type="button" aria-label="關閉" onClick={onClose} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/40"><X className="h-6 w-6" /></button></div>
         <ul className="mt-6 min-h-0 flex-1 space-y-5 overflow-y-auto">
           {entries.map((e) => <li key={e.id} className="border-t border-white/25 pt-4"><div className="text-2xl font-bold">{e.eventName} {e.round}</div><div className="mt-1 text-lg tabular-nums opacity-85">{Number(e.date.slice(5, 7))}/{Number(e.date.slice(8, 10))} {weekdayOf(e.date)}　{e.checkinTime} 檢錄　{e.raceTime} 比賽</div>{e.laneOrHeat && <div className="text-lg opacity-85">{e.laneOrHeat}</div>}</li>)}

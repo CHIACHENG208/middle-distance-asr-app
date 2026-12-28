@@ -1064,6 +1064,12 @@ html[data-font-scale='xl'] { --fs: 1.25; }
   padding-top: calc(env(safe-area-inset-top, 0px) + 0.625rem);
 }
 
+/* 置中的視窗：內容很長時，頂端和底部也不能伸進安全區 */
+.safe-dialog {
+  padding-top: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
+  padding-bottom: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
+}
+
 .safe-bottom {
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.625rem);
 }
@@ -1080,6 +1086,16 @@ html[data-font-scale='xl'] { --fs: 1.25; }
   margin: -1px 0 0 -1px;
   border-top: 1px solid rgb(var(--bd-line));
   border-left: 1px solid rgb(var(--bd-line));
+}
+
+/* 手機整頁的面板：頂端先空出狀態列和動態島，捲動時內容也不會跑到下面 */
+.safe-page-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@media (min-width: 1024px) {
+  .safe-page-top {
+    padding-top: 0;
+  }
 }
 
 /* 浮在手機底部的列：iPhone 的安全區很高，整段讓開會離底部太遠，只要不壓到最下面那條橫線 */
