@@ -38,6 +38,9 @@ function legacyMoveItem(line, base, key) {
   return { ...item, ...(d.restSec ? { restSec: d.restSec, restUnknown: false } : {}), sets: d.sets, [key]: d.reps, unit: d.unit === 'per_side' ? 'reps' : d.unit, cue: [side, d.repsText && `每組 ${d.repsText}`, d.note].filter(Boolean).join('；') };
 }
 
+/** 舊課表沒存是哪個跳躍項目，看段落名稱；圓盤跑、欄架、輕鬆跑不是跳遠 */
+const disciplineOf = (label = '') => (/跳高/.test(label) ? 'highJump' : /三級跳/.test(label) ? 'tripleJump' : /跳遠|起跳|空中|落地/.test(label) ? 'longJump' : 'hurdle');
+
 /** 「1. 後踢 ｜ 2. 推髖」是兩站寫在同一行，拆開並拿掉編號（畫面會自己編） */
 const stationsOf = (line) => {
   const parts = String(line).split(/\s*｜\s*/);
@@ -150,7 +153,7 @@ export function normalizeWorkoutToV2(workout) {
       type: 'tech',
       title: seg.label || '專項技術',
       fatigueRule: 'reduce',
-      discipline: 'longJump',
+      discipline: disciplineOf(seg.label),
       autoInjectTechMarks: true,
       items: (seg.exercises || []).map((ex, i) => legacyMoveItem(ex, {
         id: `${id}-t${i}`,

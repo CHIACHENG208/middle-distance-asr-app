@@ -32,7 +32,7 @@ export function readDoseLine(line) {
 }
 
 /** 這一行自己寫了量，但拆不開（好幾個動作寫在一起） */
-export const hasOwnDose = (line) => /[×x]\s*\d|\d\s*(?:趟|次|下|組|秒|圈|\/side|\/邊)/.test(String(line || ''));
+export const hasOwnDose = (line) => /[×x]\s*(?:\d|Hold)|\d\s*(?:趟|次|下|組|秒|圈|\/side|\/邊)/.test(String(line || ''));
 
 const doseKey = (it) => `${it.sets}×${it.repsValue ?? it.value ?? it.reps ?? it.repsText}`;
 /** 舊課表沒寫每個動作休多久；120 秒只是計算用的預設值，畫面不顯示 */
