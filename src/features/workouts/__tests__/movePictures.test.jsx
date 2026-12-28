@@ -55,6 +55,12 @@ describe('動作要配哪些圖', () => {
     for (const name of ['藥球屈髖 BOSU 側拋', '羅馬尼亞分腿蹲腳踝藥球', '藥球背肌前丟', '腹背肌等長維持']) expect(of(name), name).toEqual([]);
   });
 
+  it('J02 腹背肌等長維持照原文顯示，不補預設的 5 下', () => {
+    const html = renderToStaticMarkup(<V2BlockCardList workout={byCode('J02')} athlete={null} />);
+    expect(html).toContain('腹背肌等長維持：3×Hold 1min');
+    expect(html.split('3×Hold 1min')[1].slice(0, 200)).not.toMatch(/3×5/);
+  });
+
   it('姿勢圖：每個姿勢最低點都在地面上，也不會超出圖框', () => {
     for (const [id, pose] of Object.entries(POSES)) {
       const wide = pose.frames.some((f) => f.wide);
