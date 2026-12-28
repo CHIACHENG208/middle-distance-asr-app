@@ -147,6 +147,20 @@ export function applySheetAssignments(assignments = [], weekStart, sheetId, sele
 }
 
 // 單人拆出微調：複製原課表為該選手專屬獨立課表，不影響原課表上的其他選手
+/** 只改一個人：複製整組那份的內容，標題加上他的名字。只給內容，不會存 */
+export function buildPersonalPlan(sheet, athlete) {
+  const mark = `（${athlete.name}微調）`;
+  const base = sheet.title || '本週課表';
+  const title = base.endsWith(mark) ? base : `${base}${mark}`;
+  return { ...JSON.parse(JSON.stringify(normalizeWeeklyPlan(sheet.payload))), title };
+}
+
+/** 這個人這週用哪一份、幾個人共用 */
+export function getSharedSheet(sheets = [], assignments = [], athleteId, weekStart = getWeekStartMonday()) {
+  const sheet = getAssignedSheetForAthleteWeek(sheets, assignments, athleteId, weekStart);
+  return { sheet, count: sheet ? getAthleteIdsForSheet(assignments, sheet.id, sheet.weekStart).length : 0 };
+}
+
 export function splitAthleteToPersonalSheet(sheets = [], assignments = [], { sourceSheet, athlete, weekStart }) {
   if (!sourceSheet || !athlete) return { sheets, assignments, newSheet: null };
   const normWeek = getWeekStartMonday(weekStart || sourceSheet.weekStart);

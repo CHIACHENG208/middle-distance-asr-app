@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applySheetAssignments,
+  buildPersonalPlan,
   buildJumpWeeklyTemplate,
   compute1RmTargetsForAthlete,
   createWeeklySheet,
@@ -10,6 +11,7 @@ import {
   getAssignedHistoryForAthlete,
   getAssignedSheetForAthleteWeek,
   getAthleteIdsForSheet,
+  getSharedSheet,
   getWeekStartMonday,
   shiftWeekStart,
   splitAthleteToPersonalSheet,
@@ -77,6 +79,28 @@ describe('v3.0 任意多選對象週課表引擎（課表本體 ＋ 選手週次
     // 修改拆出後的個人課表，絕不影響原本共用課表內容
     newSheet.payload.days[2].sessionCount = 0;
     expect(groupSheet.payload.days[2].sessionCount).toBe(1);
+  });
+
+  it('3b.「只改他」先給一份複本，沒有發布前整組那份和指派都不變', () => {
+    const week = '2026-12-07';
+    const group = createWeeklySheet({ weekStart: week, title: '男A專項週', payload: buildJumpWeeklyTemplate() });
+    const assigns = applySheetAssignments([], week, group.id, ['a1', 'a2', 'a3']);
+    expect(getSharedSheet([group], assigns, 'a2', week)).toEqual({ sheet: group, count: 3 });
+    expect(getSharedSheet([group], assigns, 'a9', week)).toEqual({ sheet: null, count: 0 });
+
+    const before = JSON.stringify(group);
+    const plan = buildPersonalPlan(group, { id: 'a2', name: '選手乙' });
+    expect(plan.title).toBe('男A專項週（選手乙微調）');
+    plan.days[2].sessions.length = 0;
+    expect(JSON.stringify(group)).toBe(before);
+    // 再改一次不會一直疊名字
+    expect(buildPersonalPlan({ ...group, title: plan.title }, { name: '選手乙' }).title).toBe(plan.title);
+
+    // 發布之後只有他換過去
+    const mine = createWeeklySheet({ weekStart: week, title: plan.title, payload: plan });
+    const next = applySheetAssignments(assigns, week, mine.id, ['a2']);
+    expect(getSharedSheet([group, mine], next, 'a1', week).count).toBe(2);
+    expect(getSharedSheet([group, mine], next, 'a2', week).sheet.id).toBe(mine.id);
   });
 
   it('4. 一鍵複製上週課表、選手端未指派回傳 null、分析歷週完全隔離跨組污染與 1RM 公斤換算', () => {

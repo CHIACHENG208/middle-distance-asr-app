@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { PROFILE_LABELS, PHASES } from '../engine/core/periodization/periodRules';
 import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
-import { buildSheetPayloadFromTemplate, createWeeklySheet, detectAssignmentConflicts, findPreviousWeekSheetForAthletes, getAssignmentsForWeek, getWeekStartMonday } from '../utils/weeklySheetsEngine';
+import { buildPersonalPlan, buildSheetPayloadFromTemplate, createWeeklySheet, detectAssignmentConflicts, findPreviousWeekSheetForAthletes, getAssignmentsForWeek, getWeekStartMonday } from '../utils/weeklySheetsEngine';
 import { eventProfileOf } from '../engine/core/eventIndicators';
 import { resolvePlanWorkout } from '../features/workouts/planBlocks';
 import useRaceMeets from '../features/periodization/useRaceMeets';
@@ -27,7 +27,7 @@ const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id
 export default function WeeklyPlannerPage({
   weekStart: propWeekStart, onChangeWeekStart, trainingGroups = [], athletes = [], workouts = [], weeklySheets = [], weeklyAssignments = [], competitions = [],
   onSaveSheetAndAssignments, onDeleteSheet, onSplitAthlete, onOpenNewAthlete, onOpenEditAthlete, onOpenWorkoutDetail, onOpenCreateCustomWorkout, onGoAnalytics, onGoSettings,
-  appConfig = null, onUpdateConfig, onSaveWorkout, showToast, focusAthleteId = '', focusSheetId = '', onFocusDone,
+  appConfig = null, onUpdateConfig, onSaveWorkout, showToast, focusAthleteId = '', focusOnly = false, focusSheetId = '', onFocusDone,
 }) {
   const [localWeek, setLocalWeek] = useState(() => getWeekStartMonday());
   const weekStart = propWeekStart || localWeek;
@@ -41,6 +41,8 @@ export default function WeeklyPlannerPage({
   const roomH = useMainRoom(); // 電腦左側選單的高度，「發布」一定看得到
   const [conflictNames, setConflictNames] = useState(null);
   const [publishing, setPublishing] = useState(false);
+  const [focus, setFocus] = useState(null); // 從某個人點「改課表」進來：{ athleteId, sheetId }
+  const [soloId, setSoloId] = useState(''); // 正在只改這個人，發布時不用再問要不要移過來
 
   const picked = useMemo(() => athletes.filter((a) => athleteIds.includes(a.id)), [athletes, athleteIds]);
   const assignedTo = useMemo(() => getAssignmentsForWeek(weeklyAssignments, weekStart), [weeklyAssignments, weekStart]);
@@ -59,7 +61,31 @@ export default function WeeklyPlannerPage({
     return () => root.removeProperty('--page-bar');
   }, []);
 
-  // 從選手側欄按「改課表」進來：直接打開他這週那一份；還沒有課表就幫他開新的
+  /** 只改一個人：複製一份給他改，按發布才算數。其他人的課表不動 */
+  const editOnly = async (athleteId, source) => {
+    const athlete = athletes.find((a) => a.id === athleteId);
+    if (!athlete || !source) return;
+    const waiting = draft.newDraftIds();
+    if (waiting?.length === 1 && waiting[0] === athleteId) {
+      draft.openNew();
+      showToast?.(`已打開${athlete.name}上次還沒發布的課表`);
+    } else {
+      const ok = !waiting || await confirmAction({
+        title: '你有一份新課表還沒發布',
+        detail: `要改${athlete.name}的，那份新課表會清掉。已經發布的課表不受影響。`,
+        confirmLabel: `清掉，改${athlete.name}的`,
+        cancelLabel: '先不要',
+      });
+      if (!ok) return;
+      draft.openCopy(buildPersonalPlan(source, athlete), [athleteId]);
+    }
+    setSoloId(athleteId);
+    setFocus(null);
+    setView('board');
+    setTab('suggest');
+  };
+
+  // 從選手側欄按「改課表」進來：打開他這週那一份，整組一起改；按「只改他」就複製一份。還沒有課表就幫他開新的
   useEffect(() => {
     if (!focusAthleteId) return;
     const now = getWeekStartMonday();
@@ -70,13 +96,10 @@ export default function WeeklyPlannerPage({
     const own = weekSheets.find((s) => s.id === assignedTo.get(focusAthleteId));
     const name = athletes.find((a) => a.id === focusAthleteId)?.name || '這位選手';
     if (own) {
-      draft.openSheet(own);
-      // 這份常常是整組共用，先講清楚，免得只想改一個人卻改到全部
       const shared = [...assignedTo.values()].filter((id) => id === own.id).length;
-      if (shared > 1) {
-        setTab('athletes');
-        showToast?.(`這份 ${shared} 人共用。只改${name}的話，在「選手」按「單獨排」`);
-      }
+      draft.openSheet(own);
+      setFocus(shared > 1 ? { athleteId: focusAthleteId, sheetId: own.id } : null);
+      if (shared > 1 && focusOnly) editOnly(focusAthleteId, own);
     }
     else if (draft.draftOf(null)) showToast?.(`${name}這週還沒有課表。你有一份新課表還沒發布，先處理那份`);
     else {
@@ -174,7 +197,8 @@ export default function WeeklyPlannerPage({
       return;
     }
     const moved = detectAssignmentConflicts(weeklyAssignments, weekSheets, weekStart, sheetId, athleteIds);
-    if (moved.length) setConflictNames(moved.map((c) => ({ ...c, name: athletes.find((a) => a.id === c.athleteId)?.name || '選手' })));
+    const solo = picked.length === 1 && picked[0].id === soloId;
+    if (moved.length && !solo) setConflictNames(moved.map((c) => ({ ...c, name: athletes.find((a) => a.id === c.athleteId)?.name || '選手' })));
     else publish();
   };
   const splitAthlete = async (athleteId) => {
@@ -234,6 +258,9 @@ export default function WeeklyPlannerPage({
   const autoButton = (cls) => <button type="button" onClick={generate} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-ink ${cls}`}>{autoLabel}</button>;
   const publishLabel = publishing ? '發布中' : !isNew && !dirty ? '已發布' : `發布給 ${picked.length} 人`;
   const publishOff = publishing || empty || (!isNew && !dirty);
+  const focusAthlete = focus && focus.sheetId === sheetId ? athletes.find((a) => a.id === focus.athleteId) : null;
+  const sharedCount = focusAthlete ? [...assignedTo.values()].filter((id) => id === sheetId).length : 0;
+  const soloAthlete = isNew && picked.length === 1 && picked[0].id === soloId && assignedTo.has(soloId) ? picked[0] : null;
   const badge = { athletes: picked.length || null, suggest: urgent || null };
 
   return (
@@ -262,6 +289,13 @@ export default function WeeklyPlannerPage({
             weekStart={weekStart} onChangeWeek={setWeekStart} draft={draft} labels={sheetTitles} newLabel={isNew ? whoLabel(picked, trainingGroups) : ''} assignments={weeklyAssignments} prevWeekSheet={prevWeekSheet}
             onNew={startNew} onTemplate={applyTemplate} onCopyPrevious={copyPrevious} onDelete={deleteSheet} onDiscard={draft.discard}
           />
+          {focusAthlete && sharedCount > 1 && (
+            <div className="field-sheet no-print flex flex-wrap items-center justify-between gap-x-3 gap-y-2 p-3">
+              <p className="text-sm text-ink">現在是<strong>整組一起改</strong>，發布後 {sharedCount} 人都會變</p>
+              <button type="button" onClick={() => editOnly(focusAthlete.id, weekSheets.find((s) => s.id === sheetId))} className="min-h-11 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink">只改{focusAthlete.name}</button>
+            </div>
+          )}
+          {soloAthlete && <p className="field-sheet no-print p-3 text-sm text-ink">現在<strong>只改{soloAthlete.name}</strong>。發布後他用這一份，其他人不變</p>}
           <WeekProgress
             planner={planner} plan={plan} picked={picked} published={!isNew && !dirty} groups={trainingGroups} athletes={athletes} assignedTo={assignedTo} assignments={weeklyAssignments} weekStart={weekStart}
             onWeek={setWeekStart} onPick={pickUnassigned}

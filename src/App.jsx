@@ -88,6 +88,7 @@ function CoachWeeklyRoute() {
   return (
     <WeeklyPlannerPage
       focusAthleteId={params.get('who') || ''}
+      focusOnly={params.get('only') === '1'}
       focusSheetId={params.get('sheet') || ''}
       onFocusDone={() => setParams({}, { replace: true })}
       weekStart={activeWeekStart}
