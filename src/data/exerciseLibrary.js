@@ -111,7 +111,7 @@ const RAW = [
   P('low-box', '低箱彈跳（15–20cm）', 'jump', 2, 5, 'reps', 2.5, 120, '落地就彈，膝蓋只彎一點', 2),
 
   T('hurdle-walk', '走欄', 'drill', 4, 8, '欄', '骨盆朝正前方'), T('hurdle-under', '穿欄', 'drill', 4, 8, '欄'), T('hurdle-side', '側欄', 'drill', 4, 8, '欄'),
-  T('a-skip', 'A Skip', 'drill', 3, 20, 'm', '腳踩在身體正下方'), T('b-skip', 'B Skip', 'drill', 3, 20, 'm'), T('straight-bound', '直膝跑', 'drill', 3, 20, 'm'),
+  T('a-skip', 'A Skip', 'drill', 3, 20, 'm', '腳踩在身體正下方', '', { foot: '左墊左右墊右' }), T('b-skip', 'B Skip', 'drill', 3, 20, 'm', '', '', { foot: '左墊左右墊右' }), T('straight-bound', '直膝跑', 'drill', 3, 20, 'm'),
   T('disc-run', '圓盤跑', 'drill', 6, 30, 'm', '前半慢、後半快'), T('three-step-hurdle', '三步過欄', 'drill', 5, 3, '欄', '節奏對了再拉開欄距'), T('lead-trail', '領腿與跟腿分解', 'drill', 4, 5, '欄'),
   // 接力與跨欄：次數是起始值，沒有直接對應的文獻
   T('wicket', 'Wicket Run（小欄架）', 'drill', 6, 6, '欄', '重心維持高，腳踩在身體下面', '', { restSec: 180 }),

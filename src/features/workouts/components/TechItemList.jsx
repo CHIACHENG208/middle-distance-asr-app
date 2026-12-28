@@ -2,6 +2,7 @@ import { Timer } from 'lucide-react';
 import { barTextOf, isJumpItem, techDoseText, techRestText } from '../jumpSession';
 import { resolveGenderSpec } from '../workoutFormatter';
 import ApproachDiagram from './ApproachDiagram';
+import DrillDiagram from './DrillDiagram';
 import FootPatternDiagram from './FootPatternDiagram';
 
 const tag = 'inline-flex min-h-7 items-center gap-1 rounded-xs border border-line bg-surface px-2 py-0.5 font-bold text-ink';
@@ -28,6 +29,7 @@ export default function TechItemList({ block, athlete, reduced = false }) {
               </div>
             )}
             <ApproachDiagram item={it} block={block} athlete={athlete} />
+            <DrillDiagram item={it} block={block} athlete={athlete} />
             {it.footPattern && <FootPatternDiagram pattern={it.footPattern} contacts={it.footPattern.steps?.length} athlete={athlete} />}
           </li>
         );
