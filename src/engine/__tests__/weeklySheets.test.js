@@ -96,6 +96,9 @@ describe('v3.0 任意多選對象週課表引擎（課表本體 ＋ 選手週次
     // 再改一次不會一直疊名字
     expect(buildPersonalPlan({ ...group, title: plan.title }, { name: '選手乙' }).title).toBe(plan.title);
 
+    expect(buildPersonalPlan(group, [{ name: '選手乙' }, { name: '選手丙' }]).title).toBe('男A專項週（選手乙、選手丙微調）');
+    expect(buildPersonalPlan(group, [{ name: '選手乙' }, { name: '選手丙' }, { name: '選手丁' }]).title).toBe('男A專項週（選手乙等 3 人微調）');
+
     // 發布之後只有他換過去
     const mine = createWeeklySheet({ weekStart: week, title: plan.title, payload: plan });
     const next = applySheetAssignments(assigns, week, mine.id, ['a2']);

@@ -147,9 +147,10 @@ export function applySheetAssignments(assignments = [], weekStart, sheetId, sele
 }
 
 // 單人拆出微調：複製原課表為該選手專屬獨立課表，不影響原課表上的其他選手
-/** 只改一個人：複製整組那份的內容，標題加上他的名字。只給內容，不會存 */
-export function buildPersonalPlan(sheet, athlete) {
-  const mark = `（${athlete.name}微調）`;
+/** 只改幾個人：複製整組那份的內容，標題加上名字。只給內容，不會存 */
+export function buildPersonalPlan(sheet, people) {
+  const names = [people].flat().map((a) => a.name);
+  const mark = `（${names.length > 2 ? `${names[0]}等 ${names.length} 人` : names.join('、')}微調）`;
   const base = sheet.title || '本週課表';
   const title = base.endsWith(mark) ? base : `${base}${mark}`;
   return { ...JSON.parse(JSON.stringify(normalizeWeeklyPlan(sheet.payload))), title };
