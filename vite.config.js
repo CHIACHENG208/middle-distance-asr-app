@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -119,5 +120,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
+    // 有幾個核心就開幾個程序（預設會少開一個），排課測試才不會排隊等
+    poolOptions: { forks: { maxForks: availableParallelism() } },
   },
 });
