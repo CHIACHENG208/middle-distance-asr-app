@@ -196,6 +196,7 @@ export function computeHooperIndex(hooperInput = {}, trainingLog = []) {
     status,
     label,
     scaleNote: HOOPER_SCALE_NOTE,
+    latestDate: !hasDirectInput && latestFromLog ? latestFromLog.date : null,
     history,
   };
 }

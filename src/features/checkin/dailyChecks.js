@@ -1,4 +1,5 @@
-import { addDaysToDateKey, todayTaipei } from '../../utils/taipeiDate';
+import { addDaysToDateKey, toTaipeiDateKey, todayTaipei } from '../../utils/taipeiDate';
+import { isReportedLog } from './reportedLog';
 
 /**
  * 每日身體問卷（daily_redflag_logs，每人每天一列）。
@@ -144,3 +145,36 @@ export function applyCheckToAthlete(athlete, row, today = todayTaipei()) {
     todayCheck: toCheck({ ...merged, log_date: today }),
   };
 }
+
+/**
+ * 「身體恢復」要看的四題，照日期排好交給 computeHooperIndex。
+ * 四題只在練前問，所以同一天有練前就用練前的；以前存在練後回報裡的照舊。
+ * 練前比練後晚填、或填完又改，練後那筆裡的四題是舊的，這裡會換成新的。
+ * 最近一次的四題比最近一次回報舊 3 天以上，就當作不知道，不拿舊的感覺講今天。
+ */
+export function recoveryInputs(athlete, today = todayTaipei()) {
+  const logs = Array.isArray(athlete?.trainingLog) ? athlete.trainingLog : [];
+  const direct = athlete?.hooper || {};
+  const pres = [...(athlete?.preChecks || []), athlete?.todayCheck].filter((c) => c?.timing === 'pre' && c.date <= today);
+  if (!pres.length) return { direct: isOld(direct, logs, today) ? {} : direct, logs };
+  const byDate = new Map(pres.map((c) => [c.date, { hooperSleep: c.sleep, hooperFatigue: c.fatigue, doms: c.doms, hooperStress: c.stress }]));
+  const seen = new Set();
+  const merged = logs.map((l) => {
+    if (!byDate.has(l?.date)) return l;
+    seen.add(l.date);
+    return { ...l, ...byDate.get(l.date) };
+  });
+  for (const [date, answers] of byDate) if (!seen.has(date)) merged.push({ date, ...answers });
+  const lastPre = [...byDate.keys()].sort().pop();
+  const stamp = direct.updatedAt ? toTaipeiDateKey(direct.updatedAt) : '';
+  return { direct: stamp > lastPre && !isOld(direct, logs, today) ? direct : {}, logs: merged };
+}
+
+const STALE_DAYS = 3; // 和 dailyAction「近 3 天」同一個，起始值
+const lastReport = (logs) => logs.reduce((d, l) => (isReportedLog(l) && l.date > d ? l.date : d), '');
+const isOld = (direct, logs, today) => {
+  const stamp = direct.updatedAt ? toTaipeiDateKey(direct.updatedAt) : '';
+  return Boolean(stamp) && staleAnswers(stamp, logs, today);
+};
+/** 四題是 date 那天答的；之後還有回報、但四題已經隔太久 */
+export const staleAnswers = (date, logs, today) => Boolean(date) && lastReport(logs) > date && date <= addDaysToDateKey(today, -STALE_DAYS);

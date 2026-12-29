@@ -51,6 +51,7 @@ export default function PainSection({ draft, patch, errors, showErrors, step = '
 
       {hasPain === true && (
         <div className="space-y-4">
+          {draft.painSaved && <p className="text-sm text-ink">之前填的都還在。有別的地方痛再加。</p>}
           {painEntries.length > 0 && (
             <ul className="space-y-2">
               {painEntries.map((e) => (

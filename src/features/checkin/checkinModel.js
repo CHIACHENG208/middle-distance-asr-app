@@ -42,22 +42,21 @@ export function withPreAnswers(draft, todayCheck) {
 
 /** 練前問卷的必填檢查：四題與疼痛題 */
 export function validatePreCheck(draft) {
-  const errors = validateDraft(draft);
-  delete errors.durationMin;
-  delete errors.cr10;
-  return errors;
-}
-
-/** 必填檢查，回傳 { 欄位: 訊息 }；空物件代表可以送出 */
-export function validateDraft(draft) {
   const errors = {};
-  if (!(Number(draft.durationMin) > 0)) errors.durationMin = '請填實際訓練分鐘數';
-  if (draft.cr10 === null) errors.cr10 = '請選今天整堂的疲累程度';
   for (const key of HOOPER_KEYS) {
     if (draft.hooper[key] === null) errors[`hooper.${key}`] = '請選一個數字';
   }
   if (draft.hasPain === null) errors.hasPain = '請回答今天有沒有局部不適';
-  if (draft.hasPain === true && draft.painEntries.length === 0) {
+  return errors;
+}
+
+/** 練後的必填檢查。四題只在練前問，這裡沒有也能送出。回傳 { 欄位: 訊息 }；空物件代表可以送出 */
+export function validateDraft(draft) {
+  const errors = {};
+  if (!(Number(draft.durationMin) > 0)) errors.durationMin = '請填實際訓練分鐘數';
+  if (draft.cr10 === null) errors.cr10 = '請選今天整堂的疲累程度';
+  if (draft.hasPain === null) errors.hasPain = '請回答今天有沒有局部不適';
+  if (draft.hasPain === true && !draft.painSaved && draft.painEntries.length === 0) {
     errors.painEntries = '請至少記錄一個痛點，或改選「沒有不適」';
   }
   return errors;

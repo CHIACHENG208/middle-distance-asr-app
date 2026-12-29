@@ -9,6 +9,12 @@ import { normalizeLeaveList, normalizeLeaveLog } from '../features/calendar/leav
 
 const LOCAL_LEAVE_KEY = 'mdjh_leave_logs_v1';
 const LEAVE_EVENT = 'mdjh-leave-updated';
+// 起始值：畫面一直開著時多久重讀一次、切回來時至少隔多久才重讀
+const REFRESH_MS = 5 * 60 * 1000;
+const REOPEN_GAP_MS = 20 * 1000;
+
+let lastReadFailed = false;
+let lastReadAt = 0;
 
 function readLocalLeaves() {
   try {
@@ -85,9 +91,11 @@ async function flushPendingLocalLeaves(athleteId = null) {
 export async function fetchLeaveLogs({ athleteId = null } = {}) {
   const local = readLocalLeaves();
   if (!isSupabaseConfigured || !supabase || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    lastReadFailed = Boolean(isSupabaseConfigured && supabase);
     return athleteId ? local.filter((l) => l.athleteId === athleteId) : local;
   }
 
+  lastReadAt = Date.now();
   await getAccessToken();
   await flushPendingLocalLeaves(athleteId).catch(() => {}); // 背景補送失敗留在佇列下次重試
 
@@ -101,6 +109,7 @@ export async function fetchLeaveLogs({ athleteId = null } = {}) {
   }
 
   const { data, error } = await query;
+  lastReadFailed = Boolean(error);
   if (error) {
     const latestLocal = readLocalLeaves();
     return athleteId ? latestLocal.filter((l) => l.athleteId === athleteId) : latestLocal;
@@ -192,29 +201,26 @@ export async function createLeaveLog({
 
 export async function updateLeaveStatus(leaveId, status) {
   const nextStatus = ['pending', 'approved', 'cancelled'].includes(status) ? status : 'cancelled';
-  const updatedLocal = readLocalLeaves().map((l) =>
-    l.id === leaveId ? { ...l, status: nextStatus } : l
-  );
-  writeLocalLeaves(updatedLocal);
+  const setLocal = (value) =>
+    writeLocalLeaves(readLocalLeaves().map((l) => (l.id === leaveId ? { ...l, status: value } : l)));
 
-  if (
-    !isSupabaseConfigured ||
-    !supabase ||
-    String(leaveId).startsWith('local-lv-') ||
-    (typeof navigator !== 'undefined' && navigator.onLine === false)
-  ) {
+  if (!isSupabaseConfigured || !supabase || String(leaveId).startsWith('local-lv-')) {
+    setLocal(nextStatus);
     return true;
   }
+  // 沒存進資料庫就不改畫面，不然教練以為同意了，選手那邊還在等
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
 
   await getAccessToken();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('athlete_leave_logs')
     .update({ status: nextStatus })
-    .eq('id', leaveId);
+    .eq('id', leaveId)
+    .select('id');
 
-  if (error && !isSchemaMissingError(error)) {
-    return false;
-  }
+  // 沒有權限時資料庫不會報錯，只會改到 0 筆
+  if (error || !data?.length) return false;
+  setLocal(nextStatus);
   return true;
 }
 
@@ -228,8 +234,11 @@ export function useLeaveLogs({ athleteId = null } = {}) {
     return athleteId ? all.filter((l) => l.athleteId === athleteId) : all;
   });
 
+  const [failed, setFailed] = useState(false);
+
   const reload = useCallback(async () => {
     const list = await fetchLeaveLogs({ athleteId });
+    setFailed(lastReadFailed);
     setLeaves(list);
     return list;
   }, [athleteId]);
@@ -243,11 +252,19 @@ export function useLeaveLogs({ athleteId = null } = {}) {
     };
     window.addEventListener(LEAVE_EVENT, onLocalSync);
     window.addEventListener('online', reload);
+    // iPad 常常整天開著同一頁：切回來就重讀，一直開著也定時重讀
+    const refresh = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastReadAt > REOPEN_GAP_MS) reload().catch(() => null); // 背景重讀失敗就留著上次的名單，下次再讀
+    };
+    document.addEventListener('visibilitychange', refresh);
+    const timer = window.setInterval(refresh, REFRESH_MS);
     return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.clearInterval(timer);
       window.removeEventListener(LEAVE_EVENT, onLocalSync);
       window.removeEventListener('online', reload);
     };
   }, [athleteId, reload]);
 
-  return { leaves, reload };
+  return { leaves, reload, failed };
 }

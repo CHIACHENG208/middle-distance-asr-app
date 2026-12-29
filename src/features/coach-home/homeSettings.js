@@ -8,6 +8,7 @@ export const HOME_BLOCKS = [
   { id: 'feedback', label: '選手回饋', coachOnly: true },
   { id: 'todo', label: '待辦', coachOnly: true },
   { id: 'races', label: '接下來的比賽' },
+  { id: 'leave', label: '請假' },
 ];
 const BLOCK_IDS = new Set(HOME_BLOCKS.map((b) => b.id));
 const texts = (list) => [...new Set((Array.isArray(list) ? list : []).map((x) => String(x || '').trim()).filter(Boolean))];

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 import DailyActionChip from '../../../components/common/DailyActionChip';
+import { md } from '../../../features/coach-home/dateText';
 import NameTile from './NameTile';
 import TrialScore from './TrialScore';
 
@@ -19,7 +20,7 @@ const NARROW = 'lg:grid-cols-[minmax(10.5rem,1fr)_minmax(9rem,1.5fr)_minmax(8rem
 
 // 全隊名單：一人一列。是誰、今天練什麼、近 7 天練了沒、今天的身體狀況。點一下開右邊的課表。
 // 負荷曲線、HRV、手錶在選手個人頁，不擠在這裡
-export default function RosterList({ rows, thresholds, activeId = null, onOpenAthlete, onQuickCheckin }) {
+export default function RosterList({ rows, thresholds, today = '', activeId = null, onOpenAthlete, onQuickCheckin }) {
   if (rows.length === 0) {
     return <p className="px-4 py-10 text-center text-sm text-muted">沒有符合篩選條件的選手</p>;
   }
@@ -33,13 +34,13 @@ export default function RosterList({ rows, thresholds, activeId = null, onOpenAt
         {!activeId && <><span title="還在試行，不會改到課表">狀態分（試行）</span><span>本週</span><span /></>}
       </li>
       {rows.map((row) => (
-        <RosterRow key={row.athlete.id} row={row} narrow={Boolean(activeId)} active={activeId === row.athlete.id} thresholds={thresholds} onOpenAthlete={onOpenAthlete} onQuickCheckin={onQuickCheckin} />
+        <RosterRow key={row.athlete.id} row={row} narrow={Boolean(activeId)} active={activeId === row.athlete.id} thresholds={thresholds} today={today} onOpenAthlete={onOpenAthlete} onQuickCheckin={onQuickCheckin} />
       ))}
     </ul>
   );
 }
 
-const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onOpenAthlete, onQuickCheckin }) {
+const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, today, onOpenAthlete, onQuickCheckin }) {
   const { athlete, phys, compliance, reportStatus } = row;
   return (
     <li data-guide="roster"
@@ -69,9 +70,10 @@ const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, onO
 
       <div className="order-4 col-span-2 min-w-0 lg:order-none lg:col-span-1">
         {row.leaveInfo ? (
-          <span className="text-sm font-bold text-sand">請假 · {row.leaveInfo.label}</span>
+          <span className="inline-block rounded-full bg-sand-tint px-2.5 py-1 text-sm font-bold text-sand">請假 {row.leaveInfo.label}{row.leaveInfo.endDate > today ? `，到 ${md(row.leaveInfo.endDate)}` : ''}</span>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
+            {row.leaveAsking && <span className="text-sm font-bold text-alert">要請{row.leaveAsking.label}，等你同意</span>}
             {phys.dailyAction?.action !== 'checkin' && <DailyActionChip action={phys.dailyAction} compact fallbackScore={phys.readinessEval.scoreText ?? phys.readinessEval.readinessScore} />}
             {reportStatus === 'done' ? (
               <span className="inline-flex items-center gap-1 text-[0.75rem] font-bold text-turf">

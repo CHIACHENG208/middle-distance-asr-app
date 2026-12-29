@@ -105,7 +105,8 @@ export function buildJournalContext({ logs = new Map(), checkins = [], replies =
 }
 
 const bodyOf = (log, pre) => {
-  const pick = (a, b) => toNumberOrNull(a) ?? toNumberOrNull(b);
+  // 四題只在練前問，兩邊都有時以練前的為準
+  const pick = (a, b) => (pre?.timing === 'pre' ? toNumberOrNull(b) ?? toNumberOrNull(a) : toNumberOrNull(a) ?? toNumberOrNull(b));
   const body = { sleep: pick(log?.hooperSleep, pre?.sleep), fatigue: pick(log?.hooperFatigue, pre?.fatigue), doms: pick(log?.doms, pre?.doms), stress: pick(log?.hooperStress, pre?.stress) };
   return Object.values(body).some((v) => v >= 1) ? body : null;
 };
