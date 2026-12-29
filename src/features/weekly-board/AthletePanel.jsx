@@ -109,7 +109,7 @@ export default function AthletePanel({ groups, athletes, selectedIds, onChange, 
           })}
         </ul>
         {!list.length && <p className="py-3 text-muted">沒有符合的選手。</p>}
-        {onOpenNewAthlete && <button type="button" onClick={onOpenNewAthlete} className="mt-2 min-h-10 font-bold text-track">＋新增選手</button>}
+        {onOpenNewAthlete && <button type="button" onClick={onOpenNewAthlete} className="link-text mt-2 min-h-10 font-bold text-track">＋新增選手</button>}
       </div>
     </div>
   );

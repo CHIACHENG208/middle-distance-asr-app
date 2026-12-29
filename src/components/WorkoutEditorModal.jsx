@@ -235,7 +235,7 @@ export default function WorkoutEditorModal({
                 <Plus className="h-4 w-4 text-track" />{bt.label}
               </button>
             ))}
-            <button type="button" onClick={() => { setSheet(null); setPickerOpen(true); }} className="flex min-h-12 w-full items-center gap-2 rounded-xs border border-track/40 bg-track-tint px-3 text-left font-bold text-track">
+            <button type="button" onClick={() => { setSheet(null); setPickerOpen(true); }} className="link-btn flex min-h-12 w-full items-center gap-2 rounded-xs border border-track/40 bg-track-tint px-3 text-left font-bold text-track">
               <Plus className="h-4 w-4" /><span>從動作庫挑<span className="block font-normal text-muted">肌力、核心、彈力帶、跳躍、技術、熱身</span></span>
             </button>
           </div>

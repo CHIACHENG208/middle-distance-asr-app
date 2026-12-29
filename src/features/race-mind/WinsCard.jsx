@@ -20,7 +20,7 @@ export default function WinsCard({ facts, wins, onAdd, onRemove }) {
         {facts.map((f) => <li key={f.id} className="flex min-h-11 items-center justify-between gap-3"><strong className="tabular-nums">{f.text}</strong><span className="shrink-0 text-sm tabular-nums text-muted">{winDate(f.date)}</span></li>)}
         {shown.map((w) => <li key={w.id} className="flex min-h-11 items-center gap-3"><span className="min-w-0 flex-1 break-words">{w.text}</span><span className="shrink-0 text-sm tabular-nums text-muted">{winDate(w.date)}</span><button type="button" aria-label={`刪除${w.text}`} onClick={() => onRemove(w.id)} className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-muted"><X className="h-4 w-4" /></button></li>)}
       </ul>
-      {wins.length > 3 && <button type="button" onClick={() => setAll((v) => !v)} className="h-11 text-sm font-bold text-ink">{all ? '收起來' : `看全部 ${wins.length} 件`}</button>}
+      {wins.length > 3 && <button type="button" onClick={() => setAll((v) => !v)} className="link-text h-11 text-sm font-bold text-ink">{all ? '收起來' : `看全部 ${wins.length} 件`}</button>}
       <form onSubmit={add} className="flex gap-2 pt-2">
         <input aria-label="加一件做到的事" value={value} maxLength={40} onChange={(e) => setValue(e.target.value)} placeholder="加一件" className="h-11 min-w-0 flex-1 rounded-xs border border-line bg-surface px-3 text-base text-ink outline-none focus:border-track placeholder:text-muted" />
         <button type="submit" disabled={!value.trim()} className="h-11 shrink-0 rounded-xs border border-line px-4 text-sm font-bold text-ink disabled:opacity-40">加</button>

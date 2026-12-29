@@ -340,7 +340,7 @@ export default function WorkoutDetailModal({
             <button
               type="button"
               onClick={() => onDelete(workout.id)}
-              className="inline-flex items-center gap-1 px-3 h-10 rounded-xs border border-track/40 bg-track-tint text-xs sm:text-sm font-bold text-track hover:bg-track hover:text-white transition"
+              className="link-btn inline-flex items-center gap-1 px-3 h-10 rounded-xs border border-track/40 bg-track-tint text-xs sm:text-sm font-bold text-track hover:bg-track hover:text-white transition"
             >
               <Trash2 className="w-4 h-4" />
               刪除

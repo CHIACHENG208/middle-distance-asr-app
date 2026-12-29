@@ -1,10 +1,10 @@
 import useGlassLens from './useGlassLens';
 
-/** 液態玻璃分段切換鈕。items：[{ id, label, sub }]。選項太多時手機換行、電腦左右滑 */
+/** 頁面裡的小分頁（外觀選項「頁面裡的分頁用底線」關掉時是液態玻璃）。items：[{ id, label, sub }]。選項太多時手機換行、電腦左右滑 */
 export default function GlassTabs({ items, value, onChange, label, className = '', guide = undefined }) {
   const { containerRef, lens } = useGlassLens(items.findIndex((x) => x.id === value));
   return (
-    <div ref={containerRef} data-guide={guide} data-guide-tabs={guide ? '' : undefined} role="tablist" aria-label={label} className={`liquid-glass glass-bar no-print relative no-scrollbar inline-flex max-w-full flex-wrap gap-0.5 rounded-[1.5rem] p-1 sm:flex-nowrap sm:overflow-x-auto sm:rounded-full ${className}`}>
+    <div ref={containerRef} data-guide={guide} data-guide-tabs={guide ? '' : undefined} role="tablist" aria-label={label} className={`page-tabs liquid-glass glass-bar no-print relative no-scrollbar inline-flex max-w-full flex-wrap gap-0.5 rounded-[1.5rem] p-1 sm:flex-nowrap sm:overflow-x-auto sm:rounded-full ${className}`}>
       {lens}
       {items.map((x) => (
         <button

@@ -346,7 +346,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                           }
                           className={`inline-flex items-center gap-1 px-2.5 h-11 rounded-xs font-bold ${
                             c.is_active
-                              ? 'bg-track-tint text-track border border-track/40 hover:bg-track hover:text-white'
+                              ? 'link-btn bg-track-tint text-track border border-track/40 hover:bg-track hover:text-white'
                               : 'bg-turf text-white'
                           }`}
                         >

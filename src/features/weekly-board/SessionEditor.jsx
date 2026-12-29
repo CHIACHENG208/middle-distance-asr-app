@@ -84,7 +84,7 @@ export default function SessionEditor({ planner, index, slot, session, athletes,
   return (
     <div className="space-y-3 px-3 pb-3 pt-1 text-xs">
       <div className="flex flex-wrap items-center gap-2">
-        <div ref={containerRef} role="tablist" className="liquid-glass relative flex min-w-0 flex-1 basis-60 rounded-full p-1">
+        <div ref={containerRef} role="tablist" className="page-tabs liquid-glass relative flex min-w-0 flex-1 basis-60 rounded-full p-1">
           {lens}
           {tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={shown === id} onClick={() => setTab(id)} data-lens-item className={`glass-item relative z-10 min-h-10 flex-1 rounded-full px-2 text-sm font-bold ${shown === id ? 'text-ink' : 'text-muted'}`}>{label}</button>)}
         </div>

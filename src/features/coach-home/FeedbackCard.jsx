@@ -25,7 +25,7 @@ export default function FeedbackCard({ inbox, today, elsewhere = 0, onOpenAthlet
   return (
     <HomeCard block="feedback" guide="feedback" title="選手回饋" count={waiting.length ? `${waiting.length} 則沒看` : ''} action={<button type="button" onClick={onOpenAll} className={linkCls}>全部回報</button>}>
       <div className="flex-1 divide-y divide-line border-t border-line">
-        {inbox.failed && <p role="alert" className="px-4 py-3 text-base text-ink">讀不到選手寫的話。<button type="button" onClick={inbox.reload} className="min-h-11 px-2 font-bold text-track">再讀一次</button></p>}
+        {inbox.failed && <p role="alert" className="px-4 py-3 text-base text-ink">讀不到選手寫的話。<button type="button" onClick={inbox.reload} className="link-text min-h-11 px-2 font-bold text-track">再讀一次</button></p>}
         {inbox.missing && <p role="status" className="px-4 py-3 text-base text-ink">資料庫還沒更新，更新後才看得到選手寫的話。</p>}
         {list.map((n) => <Waiting key={n.id} note={n} today={today} open={n.id === active} onOpen={() => setOpenId(n.id)} onReply={(text) => reply(n, text)} onOpenAthlete={onOpenAthlete} />)}
         {waiting.length === 0 && seen.slice(0, 2).map((n) => (

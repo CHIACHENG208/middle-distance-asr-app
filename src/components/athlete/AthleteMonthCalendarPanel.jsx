@@ -265,7 +265,7 @@ export default function AthleteMonthCalendarPanel({
                       key={d.dateIso}
                       type="button"
                       onClick={() => handleSelectDate(d.dateIso)}
-                      className={`flex min-h-[54px] flex-col items-center justify-between rounded-xs border p-1 transition ${
+                      aria-pressed={isSel} className={`flex min-h-[54px] flex-col items-center justify-between rounded-xs border p-1 transition ${
                         isSel
                           ? 'border-track bg-track-tint text-ink ring-1 ring-track'
                           : d.inCurrentMonth
@@ -282,7 +282,7 @@ export default function AthleteMonthCalendarPanel({
                       </span>
                       <div className="flex flex-wrap items-center justify-center gap-0.5">
                         {hasMeet && (
-                          <span className="rounded-xs bg-track px-1 text-xs font-bold text-white">
+                          <span className="pt-race rounded-xs bg-track px-1 text-xs font-bold text-white">
                             賽
                           </span>
                         )}
@@ -292,7 +292,7 @@ export default function AthleteMonthCalendarPanel({
                           </span>
                         )}
                         {!hasMeet && !hasLeave && hasStopOrExam && (
-                          <span className="rounded-xs bg-subtle px-1 text-xs font-bold text-muted">
+                          <span className={`${d.isStopPractice ? 'pt-slash' : 'pt-line'} rounded-xs bg-subtle px-1 text-xs font-bold text-muted`}>
                             {d.isStopPractice ? '停' : '考'}
                           </span>
                         )}
@@ -362,7 +362,7 @@ export default function AthleteMonthCalendarPanel({
               <button
                 type="button"
                 onClick={() => handleCancel(lv.id)}
-                className="inline-flex h-11 shrink-0 items-center gap-1 px-2 font-bold text-muted hover:text-track"
+                className="link-text inline-flex h-11 shrink-0 items-center gap-1 px-2 font-bold text-muted hover:text-track"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 取消

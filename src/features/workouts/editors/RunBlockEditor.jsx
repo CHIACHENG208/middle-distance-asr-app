@@ -227,7 +227,7 @@ export default function RunBlockEditor({ block, onChange, context = {} }) {
                   key={preset}
                   type="button"
                   onClick={() => applyInOutPattern(preset)}
-                  className={`h-8 rounded-xs border px-2 font-mono text-[0.6875rem] font-bold ${
+                  aria-pressed={patternDraft === preset} className={`h-8 rounded-xs border px-2 font-mono text-[0.6875rem] font-bold ${
                     patternDraft === preset
                       ? 'border-ink bg-ink text-white'
                       : 'border-line bg-paper text-muted hover:text-ink'

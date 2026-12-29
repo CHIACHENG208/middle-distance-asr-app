@@ -38,7 +38,7 @@ export default function CombinedScoreTab({
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
             {onPrefill && (
-              <button type="button" onClick={onPrefill} className="inline-flex h-8 items-center gap-1 rounded-xs border border-track/50 bg-track-tint px-2.5 text-xs font-bold text-track hover:bg-track hover:text-white">
+              <button type="button" onClick={onPrefill} className="link-btn inline-flex h-8 items-center gap-1 rounded-xs border border-track/50 bg-track-tint px-2.5 text-xs font-bold text-track hover:bg-track hover:text-white">
                 {prefillLabel}
               </button>
             )}

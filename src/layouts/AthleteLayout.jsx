@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Activity, ArrowLeft, BarChart3, CalendarDays, ClipboardCheck, Flag, LogOut, Megaphone, Trophy } from 'lucide-react';
+import { ArrowLeft, LogOut, Megaphone } from 'lucide-react';
+import { FlagIcon, OvalIcon, PodiumIcon, SheetIcon, TapeIcon, TodayIcon } from '../components/ui/TrackIcons';
 import { TrackOvalCadMark } from '../components/ui/TrackPrimitives';
 import { NON_MEDICAL_NOTICE } from '../constants/legalTexts';
 import { useApp } from '../contexts/AppContext';
@@ -53,12 +54,12 @@ export default function AthleteLayout() {
   useFontScale('athlete', appConfig?.font_scale, { apply: true });
 
   const tabs = [
-    { to: '/athlete/today', label: t('athlete.nav.today'), icon: Activity },
-    { to: '/athlete/plan', label: t('athlete.nav.plan'), icon: CalendarDays },
-    { to: '/athlete/checkin', label: t('athlete.nav.checkin'), icon: ClipboardCheck, featured: true },
-    { to: '/athlete/race', label: t('athlete.nav.race'), icon: Flag },
-    { to: '/athlete/team', label: t('athlete.nav.team'), icon: Trophy },
-    { to: '/athlete/analytics', label: t('athlete.nav.analytics'), icon: BarChart3 },
+    { to: '/athlete/today', label: t('athlete.nav.today'), icon: TodayIcon },
+    { to: '/athlete/plan', label: t('athlete.nav.plan'), icon: OvalIcon },
+    { to: '/athlete/checkin', label: t('athlete.nav.checkin'), icon: SheetIcon, featured: true },
+    { to: '/athlete/race', label: t('athlete.nav.race'), icon: FlagIcon },
+    { to: '/athlete/team', label: t('athlete.nav.team'), icon: PodiumIcon },
+    { to: '/athlete/analytics', label: t('athlete.nav.analytics'), icon: TapeIcon },
   ];
   const activeTabIndex = tabs.findIndex((tab) => location.pathname.startsWith(tab.to));
   const { containerRef: tabsRef, lens: tabsLens } = useGlassLens(activeTabIndex);
@@ -109,7 +110,7 @@ export default function AthleteLayout() {
 
       {/* 黏在上面的只剩頂欄，主要分頁在底部 */}
       <div data-guide-bar="top" className="sticky top-0 z-40">
-        <header className="bg-paper text-ink">
+        <header className="top-chrome bg-paper text-ink">
           <div
             className={`max-w-3xl mx-auto px-3.5 sm:px-4 ${
               isCoachPreview ? 'pt-2.5' : 'safe-top'

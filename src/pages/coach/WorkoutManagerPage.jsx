@@ -205,7 +205,7 @@ export default function WorkoutManagerPage() {
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
             <span className="text-muted">顯示 <strong className="font-mono text-ink">{visibleWorkouts.length}</strong> 份</span>
-            {(extraCount > 0 || typeFilter !== 'all' || searchText) && <button type="button" onClick={resetFilters} className="min-h-10 px-1 font-bold text-track">清除篩選</button>}
+            {(extraCount > 0 || typeFilter !== 'all' || searchText) && <button type="button" onClick={resetFilters} className="link-text min-h-10 px-1 font-bold text-track">清除篩選</button>}
             {person ? (
               <div data-guide="readiness" className="wk-seg flex rounded-full p-1">
                 {READINESS_OPTIONS.map((opt) => (

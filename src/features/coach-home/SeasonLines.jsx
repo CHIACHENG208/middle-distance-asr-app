@@ -3,7 +3,7 @@ import { linkCls } from './HomeCard';
 import { md, weekdayText } from './dateText';
 import { buildSeasonStrips, mergeStrips } from './seasonStrip';
 
-const TONE = { turf: 'bg-turf', sand: 'bg-sand', sky: 'bg-sky', grape: 'bg-grape', race: 'race-fill', none: 'bg-subtle' };
+const TONE = { turf: 'pt-blank bg-turf', sand: 'pt-slash bg-sand', sky: 'pt-solid bg-sky', grape: 'pt-line bg-grape', race: 'pt-race race-fill', none: 'bg-subtle' };
 
 /** 手機版整季進度：一組一行，不用切換就看得到每一組在第幾週 */
 export default function SeasonLines({ onOpenWeek, onOpenSeason, ...input }) {
@@ -33,7 +33,7 @@ export default function SeasonLines({ onOpenWeek, onOpenSeason, ...input }) {
                 <span className="min-w-[3rem] max-w-[7.5rem] shrink-0 text-sm font-bold leading-tight text-ink">{s.label}</span>
                 <span className="min-w-[6.25rem] shrink-0 whitespace-nowrap text-sm text-ink">{s.current ? <>{s.current.label}{s.current.weekInPhase ? <> <strong>第 {s.current.weekInPhase} 週</strong></> : ''}</> : <span className="text-muted">還沒設定</span>}{s.current?.from === 'race' && <span title="照比賽日期推算" className="ml-1.5 text-xs text-muted">推算</span>}</span>
                 <span aria-hidden="true" className="relative grid h-2 min-w-0 flex-1 gap-[2px]" style={{ gridTemplateColumns: `repeat(${s.weeks.length}, minmax(0, 1fr))` }}>
-                  {s.segments.map((g) => <span key={g.start} style={{ gridColumn: `span ${g.span}` }} className={`rounded-[2px] opacity-60 ${TONE[g.tone]}`} />)}
+                  {s.segments.map((g) => <span key={g.start} style={{ gridColumn: `span ${g.span}` }} className={`pt-sm rounded-[2px] opacity-60 ${TONE[g.tone]}`} />)}
                   <span className="now-fill absolute -bottom-1 -top-1 w-1 rounded-full" style={{ left: `calc(${((at + 0.5) / s.weeks.length) * 100}% - 2px)` }} />
                 </span>
               </button>

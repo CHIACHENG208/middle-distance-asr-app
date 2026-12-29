@@ -1456,8 +1456,11 @@ html.dark .field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) /
 
 /* ---------- 深色大塊 ----------
  * 一頁只用一塊，放這一頁最重要的東西（教練：誰還沒回報；選手：今天的主課）。
- * 裡面的元件不用另外寫一套：在這裡把色票換成深底用的，照原本的 class 就會變。 */
-.hero-block {
+ * 裡面的元件不用另外寫一套：在這裡把色票換成深底用的，照原本的 class 就會變。
+ * 後面兩行是外觀選項用的深色底（選單、主課表），開關在 src/theme/look.js，其他樣式在 src/look.css。 */
+.hero-block,
+html[data-look~='nav'] :is(.app-chrome, .top-chrome),
+html[data-look~='main'] :is(.plan-main, .meet-list > li[data-on]) {
   --bg-paper: var(--hero-bg);
   --bg-surface: var(--hero-bg);
   --bg-subtle: var(--hero-off);
@@ -1476,10 +1479,10 @@ html.dark .field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) /
   --fg-on-track: var(--hero-on-accent);
   --bd-line: var(--hero-off);
   --bd-strong: var(--hero-soft);
-  border-radius: var(--r-card, 12px);
   background-color: rgb(var(--hero-bg));
   color: rgb(var(--hero-fg));
 }
+.hero-block { border-radius: var(--r-card, 12px); }
 html body .hero-block .bg-track.text-white,
 html body .hero-block .bg-turf.text-white { color: rgb(var(--hero-on-accent)); }
 /* 主課的組數和趟數：走在操場上拿著手機也看得到。26px 是起始值 */
