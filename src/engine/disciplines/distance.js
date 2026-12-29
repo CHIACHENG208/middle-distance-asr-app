@@ -75,6 +75,21 @@ function buildPendingPaceSegment(metrics, segment, missing, { athlete = null, pb
   };
 }
 
+/** 上限到 100% 才叫全力；90–95% 這類照實寫範圍，不然學生會跑太快 */
+const isAllOut = (lowPct, highPct) => highPct >= 0.995 && lowPct >= 0.95;
+const effortRange = (lowPct, highPct) => {
+  const lo = Math.round(lowPct * 100);
+  const hi = Math.round(highPct * 100);
+  return lo === hi ? `${hi}% 力跑` : `${lo}–${hi}% 力跑`;
+};
+
+/** 上坡不看平地秒數，只寫這一趟跑多久、用多少力；坡度由課表的提醒決定，這裡不寫死 */
+function hillTarget({ unitVal, hillUnit = 'time', lowPct = 0.9, highPct = 0.98 }) {
+  const size = Number(unitVal) > 0 ? `${unitVal}${hillUnit === 'dist' ? 'm' : ' 秒'}` : '';
+  const effort = highPct >= 0.9 ? '用力衝' : `${Math.round(lowPct * 100)}–${Math.round(highPct * 100)}% 力`;
+  return { repTargetLabel: '上坡怎麼跑', repTarget: `上坡${size ? ` ${size}` : ''}${effort}，不看平地秒數` };
+}
+
 const pctOrNull = (v) => (Number.isFinite(v) ? Number(v.toFixed(1)) : null);
 
 export function computeDistanceSegmentTarget(metrics, segment, athlete = null) {
@@ -83,7 +98,10 @@ export function computeDistanceSegmentTarget(metrics, segment, athlete = null) {
     return buildPendingPaceSegment(metrics, segment, [], { athlete, pbReason: pb.reason });
   }
   const missing = pb ? [] : missingBaselinesFor(metrics, segment?.mode);
-  if (missing.length > 0) return buildPendingPaceSegment(metrics, segment, missing);
+  if (missing.length > 0) {
+    const pending = buildPendingPaceSegment(metrics, segment, missing);
+    return segment.unitType === 'hill' ? { ...pending, ...hillTarget(segment) } : pending;
+  }
 
   const { mas, mss, asr, v800, v1500 } = metrics;
   const { mode, lowPct = 0.8, highPct = 0.85, unitType, unitVal, label, note, exercises } = segment;
@@ -150,10 +168,10 @@ export function computeDistanceSegmentTarget(metrics, segment, athlete = null) {
       pctMasText: `PB ${pb.markText}`,
       pctAsrText: '含起跑加速，不換算秒數',
       repTargetLabel: '執行方式',
-      repTarget: highPct >= 0.95 ? '全力跑' : `${Math.round(highPct * 100)}% 力跑`,
+      repTarget: isAllOut(lowPct, highPct) ? '全力跑' : effortRange(lowPct, highPct),
       sprintView: true,
       effortOnly: true,
-      speedMsText: highPct >= 0.95 ? '比當天最快慢 3% 就停' : '動作放鬆，不計秒',
+      speedMsText: lowPct >= 0.95 ? '比當天最快慢 3% 就停' : '動作放鬆，不計秒',
       ...Object.fromEntries(['t200Fast', 't200Slow', 't200Text', 't400Fast', 't400Slow', 't400Text', 'kmFast', 'kmSlow', 'kmText'].map((k) => [k, '--'])),
     };
   } else if (unitType === 'dist' && unitVal > 0) {
@@ -162,8 +180,7 @@ export function computeDistanceSegmentTarget(metrics, segment, athlete = null) {
     repTargetLabel = `單趟 ${unitVal}m 目標秒數`;
     repTarget = tf === ts ? tf : `${tf}–${ts}`;
   } else if (unitType === 'hill') {
-    repTargetLabel = '斜坡執行基準';
-    repTarget = '6–10% 陡坡全力衝刺 8–10 秒（不看平地秒數）';
+    ({ repTargetLabel, repTarget } = hillTarget(segment));
   }
 
   const formulaText = formulaTextOf(mode, lowPct, highPct, athlete);
