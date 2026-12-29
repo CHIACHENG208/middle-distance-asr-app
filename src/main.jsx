@@ -3,6 +3,10 @@ import ReactDOM from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import './index.css';
+import './look.css';
+import { applyLook } from './theme/look';
+
+applyLook();
 
 // v4.0 修正：若選手或教練正在填表 (window.__MDJH_FORM_DIRTY__ === true)，延後自動重新整理並改發更新通知橫幅，防止未存資料遺失
 let swReloading = false;

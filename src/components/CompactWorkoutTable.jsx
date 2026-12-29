@@ -732,7 +732,7 @@ export default function CompactWorkoutTable({
                     setActiveWorkoutId(null);
                     onDeleteWorkout?.(id);
                   }}
-                  className="inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
+                  className="link-btn inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   刪除
@@ -826,7 +826,7 @@ export default function CompactWorkoutTable({
                                   : [...prev, ath.id]
                               )
                             }
-                            className={`px-2 py-0.5 rounded-xs border text-[0.6875rem] font-bold transition ${
+                            aria-pressed={picked} className={`px-2 py-0.5 rounded-xs border text-[0.6875rem] font-bold transition ${
                               picked
                                 ? 'bg-track text-white border-track'
                                 : 'bg-paper text-ink border-line hover:bg-subtle'

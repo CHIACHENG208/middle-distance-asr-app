@@ -429,7 +429,7 @@ export default function SyncAuditDrawer({
                                   <button
                                     type="button"
                                     onClick={() => onRemoveItems && onRemoveItems([item.external_id])}
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-track/35 bg-track-tint hover:bg-track hover:text-white text-[0.6875rem] font-bold text-track transition"
+                                    className="link-btn inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-track/35 bg-track-tint hover:bg-track hover:text-white text-[0.6875rem] font-bold text-track transition"
                                   >
                                     <Trash2 className="w-3 h-3" />
                                     移除

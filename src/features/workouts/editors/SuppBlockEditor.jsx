@@ -43,7 +43,7 @@ export default function SuppBlockEditor({ block, onChange }) {
       <TextTabs label="補強分類" value={pattern} onChange={setPattern} items={SUPP_PATTERNS} />
       <div className="flex flex-wrap gap-1.5">
         {shown.map((x) => <button key={x.id} type="button" aria-pressed={has(x.id)} onClick={() => toggle(x)} className={pill(has(x.id))}>{has(x.id) && <Check className="h-3.5 w-3.5" />}{x.name}</button>)}
-        {missing.length > 1 && <button type="button" onClick={() => setItems([...filled, ...missing])} className="inline-flex min-h-10 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-3 font-bold text-track">常做的 {missing.length} 個一起加</button>}
+        {missing.length > 1 && <button type="button" onClick={() => setItems([...filled, ...missing])} className="link-btn inline-flex min-h-10 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-3 font-bold text-track">常做的 {missing.length} 個一起加</button>}
       </div>
 
       {filled.length > 0 && (

@@ -7,10 +7,10 @@ import { buildCalendarWindow, WINDOW_WEEKS } from './calendarWindow';
 import { md, rangeText } from './dateText';
 
 export const TONE = {
-  meet: 'race-fill',
-  stop: 'bg-sand-tint text-sand',
-  exam: 'bg-grape-tint text-grape',
-  test: 'bg-sky-tint text-sky',
+  meet: 'pt-race race-fill',
+  stop: 'pt-slash bg-sand-tint text-sand',
+  exam: 'pt-line bg-grape-tint text-grape',
+  test: 'pt-solid bg-sky-tint text-sky',
   other: 'tint-strong text-ink',
 };
 const SHOWN = 4; // 起始值
@@ -47,7 +47,7 @@ export default function CalendarGlance({ today, competitions, examWeeks, teamEve
           {view.items.length === 0 && <li className="text-muted">這 5 週沒有比賽、停練或考試</li>}
           {view.items.slice(0, view.items.length > SHOWN ? SHOWN - 1 : SHOWN).map((x, i) => (
             <li key={`${x.kind}-${x.from}-${i}`} className="flex items-baseline gap-2">
-              <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-[3px] ${TONE[x.kind]}`} style={{ boxShadow: 'inset 0 0 0 1px currentColor' }} />
+              <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-[3px] shadow-[inset_0_0_0_1px_currentColor] pt-sm ${TONE[x.kind]}`} />
               <span className="w-[4.75rem] shrink-0 text-muted tabular-nums">{rangeText(x.from, x.to, today)}</span>
               <span className="min-w-0 flex-1 truncate font-bold text-ink" title={x.label}>{x.label}</span>
             </li>

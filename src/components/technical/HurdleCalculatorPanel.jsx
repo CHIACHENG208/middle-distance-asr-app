@@ -133,7 +133,7 @@ export default function HurdleCalculatorPanel({ athlete, onSaveTechMark, showToa
             <button
               type="button"
               onClick={handleCopyLine}
-              className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xs bg-white/10 hover:bg-white/20 text-white text-xs font-bold"
+              className="link-btn inline-flex items-center gap-1.5 px-3 h-9 rounded-xs bg-white/10 hover:bg-white/20 text-white text-xs font-bold"
             >
               {copied && <Check className="w-3.5 h-3.5 text-split" />}
               複製 LINE 丈量

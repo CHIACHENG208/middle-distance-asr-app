@@ -38,7 +38,7 @@ export default function WeekHeader({ weekStart, onChangeWeek, draft, labels, new
           <p className="font-scoreboard text-sm font-semibold text-muted">{rangeText}</p>
         </div>
         <button type="button" aria-label="下一週" onClick={() => onChangeWeek(shiftWeekStart(weekStart, 1))} className="flex h-11 w-10 shrink-0 items-center justify-center text-ink"><ChevronRight className="h-5 w-5" /></button>
-        {weekStart !== current && <button type="button" onClick={() => onChangeWeek(current)} className="min-h-10 shrink-0 px-2 font-bold text-track">回本週</button>}
+        {weekStart !== current && <button type="button" onClick={() => onChangeWeek(current)} className="link-text min-h-10 shrink-0 px-2 font-bold text-track">回本週</button>}
       </div>
       <div className="flex items-stretch">
         <div ref={tabsRef} className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto px-1.5">

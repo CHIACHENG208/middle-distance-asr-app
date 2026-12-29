@@ -53,7 +53,7 @@ export default function FootPatternFields({ item, onChange }) {
     <div className="space-y-2.5 rounded-xs border border-line bg-paper p-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="font-bold text-ink">左右腳怎麼踩</span>
-        <button type="button" onClick={() => { onChange({ footPattern: undefined }); setOpen(false); }} className="min-h-10 px-2 font-bold text-muted hover:text-track">
+        <button type="button" onClick={() => { onChange({ footPattern: undefined }); setOpen(false); }} className="link-text min-h-10 px-2 font-bold text-muted hover:text-track">
           {pattern ? '不排左右腳' : '取消'}
         </button>
       </div>

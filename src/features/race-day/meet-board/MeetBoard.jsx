@@ -135,7 +135,7 @@ export default function MeetBoard({ meet, boards, day: picked, onDay: setPicked,
           <div className="liquid-glass pointer-events-auto relative flex items-center gap-1 rounded-full p-1.5 pl-5 text-sm">
             <strong className="mr-2 text-ink">已選 {selection.size} 格</strong>
             <button type="button" onClick={() => setTarget({ date: view, half: byHalf('am').length ? 'am' : 'pm', bulk: true, people: athletes.filter((a) => [...selection].some((k) => k.startsWith(`${a.id}|`))), cell: null })} className="h-11 rounded-full bg-track px-5 font-bold text-white">改成…</button>
-            <button type="button" onClick={() => setSelection(new Set())} className="h-11 rounded-full px-4 font-bold text-ink">清除</button>
+            <button type="button" onClick={() => setSelection(new Set())} className="link-text h-11 rounded-full px-4 font-bold text-ink">清除</button>
           </div>
         </div>
       )}

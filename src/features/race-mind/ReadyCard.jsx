@@ -25,7 +25,7 @@ export default function ReadyCard({ mind, onChange, groupId, mainEvent, onStart,
     <section data-guide="ready" className="field-sheet p-4">
       <div className="band-top mb-3 flex min-h-12 items-center justify-between gap-3 py-0">
         <h2 className="text-base font-black text-ink">上場前</h2>
-        {!preview && filled && <button type="button" onClick={() => setEditing((v) => !v)} className="-mr-2 h-11 px-2 text-sm font-bold text-ink">{editing ? '好了' : '改'}</button>}
+        {!preview && filled && <button type="button" onClick={() => setEditing((v) => !v)} className="link-text -mr-2 h-11 px-2 text-sm font-bold text-ink">{editing ? '好了' : '改'}</button>}
       </div>
 
       {preview && <p className="pb-2 text-sm text-muted">選手自己填，只存在他的手機，教練看不到。</p>}
@@ -50,7 +50,7 @@ export default function ReadyCard({ mind, onChange, groupId, mainEvent, onStart,
             )}
             {!full && (
               <div className="mt-2 flex flex-wrap gap-2">
-                {STEP_CHOICES.filter((s) => !mind.steps.includes(s)).map((s) => <button key={s} type="button" onClick={() => onChange({ steps: toggleStep(mind.steps, s) })} className="h-11 rounded-xs border border-line px-3 text-sm font-bold text-ink disabled:opacity-60">{s}</button>)}
+                {STEP_CHOICES.filter((s) => !mind.steps.includes(s)).map((s) => <button key={s} type="button" onClick={() => onChange({ steps: toggleStep(mind.steps, s) })} className="link-pick h-11 rounded-xs border border-line px-3 text-sm font-bold text-ink disabled:opacity-60">{s}</button>)}
                 <span className="flex min-w-0 flex-1 basis-40 gap-2"><input aria-label="自己加一個動作" value={own} maxLength={14} onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); addOwn(); } }} placeholder="自己打" className="h-11 min-w-0 flex-1 rounded-xs border border-line bg-surface px-3 text-base text-ink outline-none focus:border-track placeholder:text-muted" />{own.trim() && <button type="button" onClick={addOwn} className="h-11 shrink-0 rounded-xs border border-line px-3 text-sm font-bold text-ink">加</button>}</span>
               </div>
             )}

@@ -163,7 +163,7 @@ export default function TrashDrawer({
                         setConfirmTarget(entry);
                         setConfirmWord('');
                       }}
-                      className="px-2.5 h-8 rounded-xs border border-track/40 text-track hover:bg-track-tint text-xs font-bold"
+                      className="link-btn px-2.5 h-8 rounded-xs border border-track/40 text-track hover:bg-track-tint text-xs font-bold"
                     >
                       永久刪除
                     </button>

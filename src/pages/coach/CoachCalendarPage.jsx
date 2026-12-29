@@ -29,6 +29,7 @@ import {
   updateLeaveStatus,
   useLeaveLogs,
 } from '../../services/leaveService';
+import { phasePattern } from '../../theme/patterns';
 import { getMondayDateKey, todayTaipei } from '../../utils/taipeiDate';
 
 const WEEKDAY_HEADERS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
@@ -403,7 +404,7 @@ export default function CoachCalendarPage() {
                   key={wk.weekStart}
                   type="button"
                   onClick={() => handleOpenWeeklyPlanner(wk.weekStart)}
-                  className={`flex min-h-[92px] flex-col justify-between rounded-xs border p-2.5 text-left transition hover:opacity-95 ${toneCls} ${
+                  className={`flex min-h-[92px] flex-col justify-between rounded-xs border p-2.5 text-left transition hover:opacity-95 ${phasePattern(wk.phaseCode, wk.meets.length > 0)} ${toneCls} ${
                     wk.isCurrentActive ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : ''
                   }`}
                 >
@@ -465,7 +466,7 @@ export default function CoachCalendarPage() {
                 <button
                   type="button"
                   onClick={handleJumpToday}
-                  className="h-11 shrink-0 whitespace-nowrap px-1 text-sm font-bold text-track sm:px-3"
+                  className="link-text h-11 shrink-0 whitespace-nowrap px-1 text-sm font-bold text-track sm:px-3"
                 >
                   今天
                 </button>
@@ -498,7 +499,7 @@ export default function CoachCalendarPage() {
                         >
                           <div>
                             <span
-                              className={`inline-block rounded-xs border px-1.5 py-0.5 text-[0.6875rem] font-bold ${phaseTone}`}
+                              className={`inline-block rounded-xs border px-1.5 py-0.5 text-[0.6875rem] font-bold ${phasePattern(wk.phaseInfo.code)} ${phaseTone}`}
                             >
                               {wk.phaseInfo.shortLabel}
                             </span>
@@ -555,7 +556,7 @@ export default function CoachCalendarPage() {
                                 {d.meets.map((m) => (
                                   <div
                                     key={m.id || m.name}
-                                    className="truncate rounded-xs bg-track px-1 py-0.5 text-[0.6875rem] font-bold text-white"
+                                    className="pt-race truncate rounded-xs bg-track px-1 py-0.5 text-[0.6875rem] font-bold text-white"
                                   >
                                     {m.name}
                                     {m.athleteIds?.length > 0 ? `(${m.athleteIds.length}人)` : ''}
@@ -564,7 +565,7 @@ export default function CoachCalendarPage() {
                                 {d.exams.map((ex) => (
                                   <div
                                     key={`${ex.start}-${ex.label}`}
-                                    className="truncate rounded-xs border border-sand/45 bg-sand-tint px-1 py-0.5 text-[0.6875rem] font-bold text-sand"
+                                    className="pt-line truncate rounded-xs border border-sand/45 bg-sand-tint px-1 py-0.5 text-[0.6875rem] font-bold text-sand"
                                   >
                                     {ex.label}
                                   </div>
@@ -574,10 +575,10 @@ export default function CoachCalendarPage() {
                                     key={ev.id}
                                     className={`truncate rounded-xs border px-1 py-0.5 text-[0.6875rem] font-bold ${
                                       ev.type === 'stop_practice'
-                                        ? 'border-sand/50 bg-sand-tint text-sand'
+                                        ? 'pt-slash border-sand/50 bg-sand-tint text-sand'
                                         : ev.type === 'camp' || ev.type === 'physio'
                                           ? 'border-turf/45 bg-turf-tint text-turf'
-                                          : 'border-line bg-paper text-ink'
+                                          : `${ev.type === 'time_trial' ? 'pt-solid ' : ''}border-line bg-paper text-ink`
                                     }`}
                                   >
                                     {ev.title}
@@ -658,7 +659,7 @@ export default function CoachCalendarPage() {
                             <button
                               type="button"
                               onClick={() => handleAssignMeetToSelected(m.id)}
-                              className="rounded-xs border border-track/40 bg-surface px-2 py-0.5 font-bold text-track hover:bg-track hover:text-white"
+                              className="link-btn rounded-xs border border-track/40 bg-surface px-2 py-0.5 font-bold text-track hover:bg-track hover:text-white"
                             >
                               改成給 {selectedAthleteIds.length > 0 ? `已選的 ${selectedAthleteIds.length} 人` : scopeBadgeText}
                             </button>

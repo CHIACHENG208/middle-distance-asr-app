@@ -85,7 +85,7 @@ export default function CheckinTrackingPage() {
       <GlassTabs guide="trackview" label="看一天或一週" value={view} onChange={(v) => { setView(v); setOnly(''); }} items={[{ id: 'day', label: '這一天' }, { id: 'week', label: '7 天', sub: sum.waitingWeek ? `${sum.waitingWeek} 則沒看` : '' }]} />
 
       {data.missing && <p role="status" className="field-sheet bg-sand-tint p-4 text-base text-ink">資料庫還沒更新，時間和選手寫的話要更新後才會開始記。</p>}
-      {data.failed && <p role="alert" className="field-sheet bg-sand-tint p-4 text-base text-ink">讀不到回報時間。<button type="button" onClick={data.reload} className="min-h-11 px-2 font-bold text-track">再讀一次</button></p>}
+      {data.failed && <p role="alert" className="field-sheet bg-sand-tint p-4 text-base text-ink">讀不到回報時間。<button type="button" onClick={data.reload} className="link-text min-h-11 px-2 font-bold text-track">再讀一次</button></p>}
 
       <section className="field-sheet overflow-hidden">
         <div className="space-y-3 border-b border-line bg-paper px-4 py-3">
