@@ -4,7 +4,7 @@ import { NO_MEDICAL_RECORD_PLACEHOLDER } from '../../../constants/legalTexts';
 import { choice } from '../../../components/athlete/choice';
 import { CR10_VALUES, CR10_WORDS, FIELD_CLASS } from '../checkinConfig';
 import { SectionHead, FieldError } from './formAtoms';
-import { addDaysToDateKey, todayTaipei } from '../../../utils/taipeiDate';
+import { todayTaipei } from '../../../utils/taipeiDate';
 import { useCopy } from '../../site-copy/useCopy';
 
 export default function TrainingSection({ draft, patch, errors, showErrors, plannedMinutes = 0, plannedReps = null, hasPlan = false, showDistance = false }) {
@@ -29,7 +29,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
         </button>
       )}
 
-      <div data-guide="length" className="grid grid-cols-[2fr_3fr] items-end gap-3 sm:grid-cols-2 sm:gap-4">
+      <div data-guide="length">
         <GovAccessibleField id="chk-dur" label={t('athlete.checkin.durationLabel')}>
           <NumberInput
             id="chk-dur"
@@ -41,17 +41,6 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
             className={FIELD_CLASS}
           />
           <FieldError message={errorFor('durationMin')} />
-        </GovAccessibleField>
-        <GovAccessibleField id="chk-date" label={t('athlete.checkin.dateLabel')}>
-          <input
-            id="chk-date"
-            type="date"
-            value={draft.date}
-            min={addDaysToDateKey(todayTaipei(), -60)}
-            max={todayTaipei()}
-            onChange={(e) => patch({ date: e.target.value, sessionPlanKey: '', completedReps: null, incompleteReason: null })}
-            className={FIELD_CLASS}
-          />
         </GovAccessibleField>
       </div>
 

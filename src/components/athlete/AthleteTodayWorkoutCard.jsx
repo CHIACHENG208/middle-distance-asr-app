@@ -94,7 +94,7 @@ export default function AthleteTodayWorkoutCard({
               </div>
             );
           })}
-          {readyToReport && <Link to="/athlete/checkin" className="flex h-14 w-full items-center justify-center gap-1 rounded-xs bg-track text-base font-bold text-white">填回報<ChevronRight className="h-5 w-5" /></Link>}
+          {readyToReport && <Link to="/athlete/checkin?part=post" className="flex h-14 w-full items-center justify-center gap-1 rounded-xs bg-track text-base font-bold text-white">填回報<ChevronRight className="h-5 w-5" /></Link>}
         </div>
       )}
     </section>

@@ -30,3 +30,7 @@ export function completionPctOf(result) {
   const done = toNumberOrNull(result?.completedReps);
   return planned > 0 && done !== null ? (done / planned) * 100 : null;
 }
+
+/** 要改以前那筆時，把存過的趟數放回表單。課表那天有好幾堂時，用名稱找回是哪一堂 */
+export const resultDraft = (result) =>
+  toNumberOrNull(result?.completedReps) === null ? {} : { completedReps: Number(result.completedReps), incompleteReason: result.incompleteReason || null, resultTitle: result.title };

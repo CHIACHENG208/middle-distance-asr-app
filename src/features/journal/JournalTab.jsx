@@ -26,7 +26,7 @@ export default function JournalTab({ athlete }) {
   // 教練預覽選手畫面時不能替他補寫，免得算成選手自己寫的
   const canWrite = session?.role === 'athlete';
   const change = (patch) => setParams({ tab: 'journal', span, at, ...patch }, { replace: true });
-  const write = (date) => navigate(`/athlete/checkin?date=${date}`);
+  const write = (date) => navigate(`/athlete/checkin?date=${date}&from=journal`);
 
   // 沒寫的日子只看手上有的紀錄，不用等
   const missed = useMemo(() => {

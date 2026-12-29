@@ -35,8 +35,12 @@ describe('必填檢查', () => {
   const d = createDraft({ athlete, today: '2026-12-14' });
   const filled = { ...d, durationMin: '60', cr10: 6, hooper: { sleep: 2, fatigue: 3, doms: 2, stress: 2 }, hasPain: false };
 
-  it('空白草稿有 7 項必填', () => {
-    expect(Object.keys(validateDraft(d))).toHaveLength(7);
+  it('練後只有三項必填，四題只在練前問', () => {
+    expect(Object.keys(validateDraft(d)).sort()).toEqual(['cr10', 'durationMin', 'hasPain']);
+    expect(validateDraft({ ...filled, hooper: d.hooper })).toEqual({});
+  });
+  it('改以前那筆：之前存過痛點的，不用再填一次', () => {
+    expect(validateDraft({ ...filled, hasPain: true, painSaved: true, painEntries: [] })).toEqual({});
   });
   it('有不適但沒有記錄任何痛點時，不能送出', () => {
     const e = validateDraft({ ...filled, hasPain: true, painEntries: [] });

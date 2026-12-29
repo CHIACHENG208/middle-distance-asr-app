@@ -1,6 +1,7 @@
 // 教練待辦（純函式）：從現有資料算出來，處理完就自己消失，不用打勾
 import { addDaysToDateKey } from '../../utils/taipeiDate';
 import { getAssignmentsForWeek, getWeekStartMonday } from '../../utils/weeklySheetsEngine';
+import { waitingLeaves } from '../coach-home/leaveBoard';
 import { seasonSchedule, weekdayOf } from '../race-day/raceCountdown';
 
 // 起始值：比賽前幾天開始提醒名單、比完幾天內提醒補成績、星期幾之後下週課表算急（週四＝3）
@@ -33,8 +34,8 @@ export function buildTodos({ today, athletes = [], groups = [], assignments = []
     out.push({ id: 'reply', urgent: true, title: `${waiting.reduce((n, r) => n + r.waiting, 0)} 則選手的話還沒看`, detail: some(waiting.map((r) => r.athlete.name)), act: '去回', to: '/coach/tracking?view=week&only=waiting' });
   }
 
-  for (const lv of leaves.filter((l) => l.status === 'pending' && l.endDate >= today && nameOf.has(String(l.athleteId)))) {
-    out.push({ id: `leave:${lv.id}`, urgent: lv.startDate <= addDaysToDateKey(today, 1), leave: lv, title: `${nameOf.get(String(lv.athleteId))}要請假`, detail: `${md(lv.startDate)}${lv.endDate !== lv.startDate ? ` 到 ${md(lv.endDate)}` : ''}${lv.reason ? `，${lv.reason}` : ''}` });
+  for (const lv of waitingLeaves(leaves, today).filter((l) => nameOf.has(String(l.athleteId)))) {
+    out.push({ id: `leave:${lv.id}`, urgent: lv.startDate <= addDaysToDateKey(today, 1), leave: lv, title: `${nameOf.get(String(lv.athleteId))}要請假`, detail: `${md(lv.startDate)}${lv.endDate !== lv.startDate ? ` 到 ${md(lv.endDate)}` : ''}${lv.endDate < today ? '，日期已經過了' : ''}${lv.reason ? `，${lv.reason}` : ''}` });
   }
 
   if (plansReady && athletes.length) {
