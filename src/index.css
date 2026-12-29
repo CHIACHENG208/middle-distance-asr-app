@@ -1656,6 +1656,7 @@ details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rot
   .home-flow { flex-flow: row wrap; }
   .home-flow > * { flex: 1 1 100%; min-width: 0; }
   .home-flow > [data-block='season'] { display: grid; }
+  .home-flow > :is([data-block='season'], [data-block='leave']) { order: -1; } /* 請假排在整季進度下面，自己一列 */
   .home-flow > :is([data-block='week'], [data-block='calendar']) { display: flex; }
   .home-flow > :is([data-block='calendar'], [data-block='attention'], [data-block='feedback'], [data-block='todo'], [data-block='races']) { flex-basis: 18rem; }
 }
@@ -1717,6 +1718,15 @@ details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rot
 @container calcard (min-width: 32rem) {
   .cal-body { flex-direction: row; gap: 0.5rem; padding-bottom: 0.75rem; }
   .cal-body > ul { width: 40%; padding-block: 0.25rem 0; }
+}
+
+/* 請假：等同意、今天、接下來，放得下就並排 */
+.home-flow > [data-block='leave'] { container: leavecard / inline-size; }
+.leave-cols { display: grid; }
+.leave-cols > * + * { border-top: 1px solid rgb(var(--bd-line)); }
+@container leavecard (min-width: 40rem) {
+  .leave-cols { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .leave-cols > * + * { border-top: 0; border-left: 1px solid rgb(var(--bd-line)); }
 }
 
 /* 比賽自己佔一整列時分成幾欄，不拉成一條很長的線 */

@@ -2,6 +2,7 @@
 
 export const HOME_BLOCKS = [
   { id: 'season', label: '整季進度' },
+  { id: 'leave', label: '請假' },
   { id: 'week', label: '這週的課' },
   { id: 'calendar', label: '行事曆' },
   { id: 'attention', label: '要留意的人' },

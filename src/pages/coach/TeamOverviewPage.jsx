@@ -14,6 +14,7 @@ import { InTopBar, useTopBarSlot } from '../../layouts/coach/topbar/TopBarSlot';
 import { useCopy } from '../../features/site-copy/useCopy';
 import CoachTodoCard from '../../features/coach-todo/CoachTodoCard';
 import DayPlan from '../../features/coach-home/DayPlan';
+import LeaveStrip from '../../features/coach-home/LeaveStrip';
 import SeasonLines from '../../features/coach-home/SeasonLines';
 import SeasonStrip from '../../features/coach-home/SeasonStrip.jsx';
 import WeekGlance from '../../features/coach-home/WeekGlance.jsx';
@@ -35,6 +36,7 @@ import { useLeaveLogs } from '../../services/leaveService';
 import { buildActiveLeaveByAthlete } from '../../features/calendar/leaveModel';
 
 const ATTENTION_PREVIEW = 6;
+const NO_LEAVES = []; // 上面的「請假」已經列了，待辦不重複
 
 // 「今天」頁：電腦版一頁看完週期、課表、行事曆、回報、選手回饋、待辦和比賽，下面是全隊名單。
 // 這裡只組裝，資料邏輯在 features/coach-home 和 today/rosterModel.js。排版在 index.css 的 .home-flow
@@ -100,7 +102,7 @@ export default function TeamOverviewPage() {
   const examWeeks = useMemo(() => appConfig?.exam_weeks || [], [appConfig?.exam_weeks]);
 
   const pain = usePainToday(today);
-  const { leaves: leaveLogs } = useLeaveLogs();
+  const { leaves: leaveLogs, failed: leaveFailed } = useLeaveLogs();
   const summary = useMemo(
     () => summarizeRoster(groupSnapshots, today, pain.byAthlete, leaveLogs),
     [groupSnapshots, today, pain.byAthlete, leaveLogs]
@@ -235,6 +237,9 @@ export default function TeamOverviewPage() {
           onToggleMissing={toggleMissing}
           showToast={showToast}
         />
+        {!off.has('leave') && (
+          <LeaveStrip leaves={leaveLogs} people={people} everyone={everyone} today={today} failed={leaveFailed} canAnswer={!isPhysio} onOpenAthlete={openMonitor} onAdd={() => navigate('/coach/calendar?add=leave')} showToast={showToast} />
+        )}
         {roomy && !off.has('week') && (
           <WeekGlance today={today} sheets={weeklySheets} assignments={weeklyAssignments} athletes={people} groups={shownGroups} workouts={workouts} competitions={competitions} examWeeks={examWeeks} teamEvents={teamEvents} onOpenWeek={openWeek} />
         )}
@@ -257,7 +262,7 @@ export default function TeamOverviewPage() {
         {!isPhysio && !off.has('feedback') && (
           <FeedbackCard inbox={inboxHere} today={today} elsewhere={elsewhere} onOpenAthlete={openMonitor} onOpenAll={() => navigate('/coach/tracking?view=week')} onOpenConsent={() => navigate('/coach/tracking?only=noConsent')} showToast={showToast} />
         )}
-        {!isPhysio && !off.has('todo') && <CoachTodoCard today={today} leaves={leaveLogs} athletes={people} groups={shownGroups} competitions={competitions} inbox={inboxHere} withReplies={off.has('feedback')} />}
+        {!isPhysio && !off.has('todo') && <CoachTodoCard today={today} leaves={off.has('leave') ? leaveLogs : NO_LEAVES} athletes={people} groups={shownGroups} competitions={competitions} inbox={inboxHere} withReplies={off.has('feedback')} />}
         {!off.has('races') && <UpcomingRaces competitions={competitions} today={today} groups={allGroups} onOpenAll={() => navigate('/coach/raceday')} onAdd={() => navigate('/coach/calendar')} />}
       </div>
 
@@ -287,6 +292,7 @@ export default function TeamOverviewPage() {
         <RosterList
           rows={visibleRows}
           thresholds={thresholds}
+          today={today}
           activeId={panel?.activeId || null}
           onOpenAthlete={openMonitor}
           onQuickCheckin={setProxyAthlete}

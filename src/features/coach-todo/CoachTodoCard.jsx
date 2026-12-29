@@ -43,7 +43,8 @@ export default function CoachTodoCard({ today, leaves, athletes, groups, competi
   const answer = async (t, ok) => {
     setBusy(t.id);
     try {
-      await (ok ? updateLeaveStatus(t.leave.id, 'approved') : cancelLeaveLog(t.leave.id));
+      const saved = await (ok ? updateLeaveStatus(t.leave.id, 'approved') : cancelLeaveLog(t.leave.id));
+      if (!saved) throw new Error('not saved');
       showToast(ok ? '已同意請假' : '沒有同意這次請假');
     } catch {
       showToast('沒有存到，再按一次', 'error');

@@ -13,6 +13,7 @@ import {
   useLeaveLogs,
 } from '../../services/leaveService';
 import { todayTaipei } from '../../utils/taipeiDate';
+import { rangeText, weekdayText } from '../../features/coach-home/dateText';
 import { confirmAction } from '../common/ConfirmDialog';
 
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
@@ -73,6 +74,10 @@ export default function AthleteMonthCalendarPanel({
     return null;
   }, [grid, selectedDate]);
 
+  const leaveLast = leaveEnd >= leaveStart ? leaveEnd : leaveStart;
+  const leavePast = Boolean(leaveLast) && leaveLast < todayIso;
+  const leaveDates = !leaveStart ? '' : leaveLast === leaveStart ? `${rangeText(leaveStart)}（${weekdayText(leaveStart)}）` : rangeText(leaveStart, leaveLast);
+
   const handleShift = (delta) => {
     const next = shiftYearMonth(year, month, delta);
     setYear(next.year);
@@ -81,6 +86,10 @@ export default function AthleteMonthCalendarPanel({
 
   const handleSelectDate = (dateIso) => {
     setSelectedDate(dateIso);
+    // 月曆頭尾會露出上、下個月的日子，點了就翻到那個月，才不會把 11/30 當成 12/30
+    const ym = parseYearMonth(dateIso);
+    setYear(ym.year);
+    setMonth(ym.month);
     setLeaveStart(dateIso);
     setLeaveEnd(dateIso);
   };
@@ -88,6 +97,10 @@ export default function AthleteMonthCalendarPanel({
   const handleSubmitLeave = async (e) => {
     e.preventDefault();
     if (!athlete?.id || submitting) return;
+    if (leavePast) {
+      const sure = await confirmAction({ title: `${leaveDates}已經過了，要補請假嗎？`, detail: '如果是選錯日期，按取消回去改。', confirmLabel: '補請假', danger: false });
+      if (!sure) return;
+    }
     setSubmitting(true);
     try {
       const { synced, errorMessage } = await createLeaveLog({
@@ -121,9 +134,9 @@ export default function AthleteMonthCalendarPanel({
       confirmLabel: '取消請假',
     });
     if (!ok) return;
-    await cancelLeaveLog(id);
+    const saved = await cancelLeaveLog(id).catch(() => false);
     await reload();
-    showToast?.('請假取消了');
+    showToast?.(saved ? '請假取消了' : '沒有取消成功，連上網路再按一次', saved ? undefined : 'error');
   };
 
   const activeLeaves = useMemo(
@@ -221,12 +234,13 @@ export default function AthleteMonthCalendarPanel({
                 className="mt-1 h-11 w-full rounded-xs border border-line bg-surface px-2 font-normal text-ink"
               />
             </label>
+            {leavePast && <p role="status" className="font-bold text-track">{leaveDates}已經過了，看一下是不是選錯月份</p>}
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !leaveStart}
               className="min-h-11 w-full rounded-xs bg-track font-bold text-white disabled:opacity-50"
             >
-              {submitting ? '送出中…' : '送出'}
+              {submitting ? '送出中…' : `送出 ${leaveDates}的請假`}
             </button>
           </form>
         )}
