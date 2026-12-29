@@ -7,7 +7,7 @@ import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import { normalizeWorkoutToV2 } from '../workouts/workoutAdapter';
 import { summarizeWorkoutPlan } from '../workouts/workoutModel';
 import { dayPlansOf, resolvePlanWorkout } from '../workouts/planBlocks';
-import { buildSessionResult } from './sessionResult';
+import { buildSessionResult, resultDraft } from './sessionResult';
 import SessionResultSection from './sections/SessionResultSection';
 import { insertPainEntries } from '../../services/athleteSelfService';
 import { useAthleteGear } from '../gear/useAthleteGear';
@@ -20,8 +20,6 @@ import {
   withPreAnswers,
 } from './checkinModel';
 import TrainingSection, { DistanceField } from './sections/TrainingSection';
-import HooperSection from './sections/HooperSection';
-import PreAnsweredSection from './sections/PreAnsweredSection';
 import PainSection from './sections/PainSection';
 import ExternalLoadSection from './sections/ExternalLoadSection';
 import { isReportedLog } from './reportedLog';
@@ -75,7 +73,15 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
           doms: existingTodayLog.doms ?? todayCheck?.doms ?? base.hooper.doms,
           stress: existingTodayLog.hooperStress ?? todayCheck?.stress ?? base.hooper.stress,
         },
-        hasPain: typeof todayCheck?.hasPain === 'boolean' ? todayCheck.hasPain : false,
+        // 不知道那天答過什麼就空著請他再答，不當成不痛
+        hasPain: typeof todayCheck?.hasPain === 'boolean' ? todayCheck.hasPain : null,
+        painSaved: todayCheck?.hasPain === true,
+        redflags: todayCheck?.redflags || base.redflags,
+        // 只改一格時，原本填的其他格要留著
+        distanceKm: existingTodayLog.distanceKm ? String(existingTodayLog.distanceKm) : base.distanceKm,
+        avgHr: existingTodayLog.avgHr ? String(existingTodayLog.avgHr) : base.avgHr,
+        shoeName: existingTodayLog.shoeName || base.shoeName,
+        ...resultDraft(existingTodayLog.sessionResult),
         sleepHours: existingTodayLog.sleepHours ? String(existingTodayLog.sleepHours) : base.sleepHours,
       };
     }
@@ -94,16 +100,17 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
             stress: todayGarminLog.hooperStress ?? base.hooper.stress,
           },
           hasPain: typeof todayCheck?.hasPain === 'boolean' ? todayCheck.hasPain : base.hasPain,
+          painSaved: todayCheck?.hasPain === true,
+          redflags: todayCheck?.redflags || base.redflags,
+          shoeName: todayGarminLog.shoeName || base.shoeName,
+          ...resultDraft(todayGarminLog.sessionResult),
         } : {}),
       };
     }
     return base;
   });
-  // 那天練前答過四題，就不再問一次
+  // 那天練前答過的四題跟著這筆一起存，不在這裡再問
   const answered = athlete?.todayCheck?.date === rawDraft.date ? athlete.todayCheck : (athlete?.preChecks || []).find((c) => c.date === rawDraft.date) || null;
-  const isPreAnswered = Boolean(
-    answered?.timing === 'pre' && answered.date === rawDraft.date
-  );
   const draft = useMemo(() => withPreAnswers(rawDraft, answered), [rawDraft, answered]);
   const isCoach = session?.role === 'coach';
   const tracked = useTracking({ from: draft.date, to: draft.date, athleteId: athlete?.id, enabled: Boolean(athlete?.id && draft.date) });
@@ -159,6 +166,12 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
     return dayPlansOf(sheet?.payload?.days?.[dayIndex], new Map((workouts || []).map((w) => [w.id, w])), athlete);
   }, [athlete, getAthleteWeeklySheet, workouts, draft.date]);
 
+  // 改以前那筆、那天又有好幾堂課時，用課名找回原本填的是哪一堂
+  const result = useMemo(
+    () => (draft.sessionPlanKey || !draft.resultTitle ? draft : { ...draft, sessionPlanKey: sessionPlans.find((p) => p.label === draft.resultTitle)?.key || '' }),
+    [draft, sessionPlans]
+  );
+
   useEffect(() => {
     return () => {
       window.__MDJH_FORM_DIRTY__ = false;
@@ -193,13 +206,13 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
       await submitAthleteCheckin(athlete.id, {
         ...buildPayload({ draft, groupId, shoeChoices, external }),
         ...(isMergingGarmin && todayGarminLog?.id ? { mergeGarminLogId: todayGarminLog.id } : {}),
-        sessionResult: buildSessionResult(sessionPlans, draft),
+        sessionResult: buildSessionResult(sessionPlans, result),
         // 沒動過就不送，不會洗掉之前寫的
         ...(isCoach ? {} : { note: draft.note }),
       });
       // G1：回到今日頁時顯示「回報後得到什麼」的即時回饋
       if (afterSave) navigate(afterSave, { replace: true });
-      else navigate('/athlete/today', { state: { justCheckedIn: true, hadPain: draft.hasPain === true } });
+      else if (!date) navigate('/athlete/today', { state: { justCheckedIn: true, hadPain: draft.hasPain === true } });
     } catch (err) {
       setSaveError(describeSaveError(err));
     } finally {
@@ -231,13 +244,8 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
           hasPlan={sessionPlans.length > 0}
           showDistance={groupId === 'distance'}
         />
-        <SessionResultSection plans={sessionPlans} draft={draft} patch={patch} />
-        {isPreAnswered ? (
-          <PreAnsweredSection hooper={draft.hooper} />
-        ) : (
-          <HooperSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
-        )}
-        <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} />
+        <SessionResultSection plans={sessionPlans} draft={result} patch={patch} />
+        <PainSection draft={draft} patch={patch} errors={errors} showErrors={showErrors} step="2" />
 
         <details data-guide="extra" className="rounded-xs border border-line bg-paper px-3 text-sm">
           <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ink">

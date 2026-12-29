@@ -11,6 +11,7 @@ import { unifyLoadRatio } from './core/loadUnification';
 import { decideDailyAction, hasRecentReport, noReportText } from './core/dailyAction';
 import { mergeTrainingSessions, summarizeRpeCoverage } from './core/sessionMerge';
 import { orchestrateReadiness } from './core/readinessOrchestrator';
+import { recoveryInputs, staleAnswers } from '../features/checkin/dailyChecks';
 import { toNumberOrNull } from '../utils/nullableNumber';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';
 
@@ -1108,7 +1109,10 @@ export function computeFullAthleteAnalytics(rawAthlete, options = {}) {
   );
   const subjective = calcSubjectiveLoad(athlete.subjective);
   const hasWearableData = detectHasWearableData(athlete);
-  const hooper = computeHooperIndex(athlete.hooper, athlete.trainingLog);
+  const answers = recoveryInputs(athlete, endDate);
+  let hooper = computeHooperIndex(answers.direct, answers.logs);
+  // 之後還有回報、四題卻隔太久沒答：趨勢留著，不拿來講今天
+  if (hooper.latestDate && staleAnswers(hooper.latestDate, answers.logs, endDate)) hooper = { ...computeHooperIndex({}, []), history: hooper.history };
   const srpeDistribution = computeSrpeDistribution(pmc.history);
 
   const vdot800Val = calcVdot(800, athlete.target800Sec);

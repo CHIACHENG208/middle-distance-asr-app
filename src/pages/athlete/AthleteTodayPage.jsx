@@ -167,8 +167,8 @@ export default function AthleteTodayPage() {
 
       <CoachRepliesCard athleteId={currentAthlete?.id} today={todayIso} preview={session?.role === 'coach'} />
 
-      {/* 練完了就不再問練前的問題；剛送出時上面那張卡已經說了 */}
-      {!feedbackOpen && !readyToReport && <PreCheckCard athlete={currentAthlete} today={todayIso} />}
+      {/* 剛送出時上面那張卡已經說了 */}
+      {!feedbackOpen && <PreCheckCard key={`check|${currentAthlete?.id}`} athlete={currentAthlete} today={todayIso} trained={readyToReport} leaves={myLeaves} />}
 
       {todayLeave && (
         <div className="field-sheet bg-sand-tint px-4 py-3 text-sm text-ink">
