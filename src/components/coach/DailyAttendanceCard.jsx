@@ -31,6 +31,7 @@ export function buildDailyAttendanceSummary(
   const checkedIn = [];
   let postCount = 0;
   let onLeave = 0;
+  const leaveNames = [];
   const missingCheckin = [];
   const completedWorkout = [];
   const injuredOrRedFlag = [];
@@ -45,6 +46,7 @@ export function buildDailyAttendanceSummary(
       if (status === 'done') postCount += 1;
     } else if (leaveIds?.has(ath.id)) {
       onLeave += 1; // 請假的人不催
+      leaveNames.push(ath.name);
     } else {
       missingCheckin.push(ath);
     }
@@ -69,6 +71,7 @@ export function buildDailyAttendanceSummary(
     todayDayKey,
     total: teamSnapshots.length,
     onLeave,
+    leaveNames,
     checkedIn,
     postCount,
     preOnlyCount: checkedIn.length - postCount,
@@ -81,6 +84,7 @@ export function buildDailyAttendanceSummary(
   };
 }
 
+const LEAVE_NAMES = 3; // 起始值
 const NAMES_SHOWN = 6; // 起始值：再多就看下面的名單
 
 /** 每一組回報了幾個人。請假的不算在應回報裡 */
@@ -113,7 +117,7 @@ export default function DailyAttendanceCard({ teamSnapshots = [], completedSessi
     showToast?.(ok === false ? '瀏覽器不讓系統複製，請按「看沒回報的」查看名單' : '已複製，可以貼到 LINE', ok === false ? 'error' : undefined);
   };
 
-  const details = [summary.onLeave && `${summary.onLeave} 人請假`, summary.preOnlyCount && `${summary.preOnlyCount} 人只填練前`].filter(Boolean);
+  const details = [summary.onLeave && `請假：${summary.leaveNames.slice(0, LEAVE_NAMES).join('、')}${summary.onLeave > LEAVE_NAMES ? `等 ${summary.onLeave} 人` : ''}`, summary.preOnlyCount && `${summary.preOnlyCount} 人只填練前`].filter(Boolean);
 
   return (
     <section data-block="attendance" data-guide="attendance" className="hero-block flex flex-col justify-between gap-4 p-4 sm:p-5">
@@ -125,7 +129,7 @@ export default function DailyAttendanceCard({ teamSnapshots = [], completedSessi
             <h2 className="mt-1 text-[1.375rem] font-black leading-tight text-ink">
               {missing > 0 ? <><span className="inline-block">還有 {missing} 人</span><span className="inline-block">沒回報</span></> : summary.checkedIn.length ? '今天要回報的人都填了' : '今天沒有人要回報'}
             </h2>
-            {details.length > 0 && <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted">{details.map((d) => <span key={d} className="whitespace-nowrap">{d}</span>)}</p>}
+            {details.length > 0 && <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted">{details.map((d) => <span key={d} className="min-w-0">{d}</span>)}</p>}
           </div>
         </div>
         {progress.length > 1 && (

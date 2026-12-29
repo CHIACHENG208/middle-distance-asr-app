@@ -1656,7 +1656,7 @@ details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rot
   .home-flow { flex-flow: row wrap; }
   .home-flow > * { flex: 1 1 100%; min-width: 0; }
   .home-flow > [data-block='season'] { display: grid; }
-  .home-flow > :is([data-block='season'], [data-block='leave']) { order: -1; } /* 請假排在整季進度下面，自己一列 */
+  .home-flow > [data-block='leave'] { order: 9; } /* 請假自己一列，在名單上面 */
   .home-flow > :is([data-block='week'], [data-block='calendar']) { display: flex; }
   .home-flow > :is([data-block='calendar'], [data-block='attention'], [data-block='feedback'], [data-block='todo'], [data-block='races']) { flex-basis: 18rem; }
 }

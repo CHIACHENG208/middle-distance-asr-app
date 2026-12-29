@@ -10,8 +10,8 @@ const btn = 'h-11 shrink-0 rounded-xs border px-3.5 text-sm font-bold disabled:o
 /** 只有一天寫星期幾，好幾天寫起訖 */
 const dateText = (l, today) => (l.startDate === l.endDate ? `${rangeText(l.startDate, l.endDate, today)}（${weekdayText(l.startDate)}）` : rangeText(l.startDate, l.endDate, today));
 
-/** 誰等你同意、今天誰不來、接下來誰要請假。沒有人請假時只有一行 */
-export default function LeaveStrip({ leaves, people, everyone, today, failed = false, canAnswer = true, onOpenAthlete, onAdd, showToast }) {
+/** 今天誰不來、接下來誰要請假。沒有人請假時只有一行。withWaiting：首頁沒有待辦時，等同意的也放這裡 */
+export default function LeaveStrip({ leaves, people, everyone, today, failed = false, withWaiting = false, canAnswer = true, onOpenAthlete, onAdd, showToast }) {
   const board = useMemo(() => buildLeaveBoard({ leaves, people, everyone, today }), [leaves, people, everyone, today]);
   const [all, setAll] = useState(false);
   const [busy, setBusy] = useState('');
@@ -21,7 +21,8 @@ export default function LeaveStrip({ leaves, people, everyone, today, failed = f
     showToast(!saved ? '沒有存到，連上網路再按一次' : ok ? `已同意${l.athlete.name}請假` : `沒有同意${l.athlete.name}請假`, saved ? undefined : 'error');
     setBusy('');
   };
-  const { waiting, now, soon } = board;
+  const { now, soon } = board;
+  const waiting = withWaiting ? board.waiting : [];
   const empty = !waiting.length && !now.length && !soon.length;
   const more = !all && Math.max(now.length, soon.length) > SHOWN;
   const cut = (list) => (all ? list : list.slice(0, SHOWN));
