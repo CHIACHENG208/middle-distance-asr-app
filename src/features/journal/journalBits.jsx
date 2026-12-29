@@ -17,6 +17,6 @@ export function PeriodNav({ span, at, today, onChange }) {
 
 /** 讀不到、還在讀的時候共用的畫面 */
 export function Loading({ data }) {
-  if (data.failed) return <p role="alert" className="field-sheet bg-sand-tint p-4 text-base text-ink">讀不到日誌的資料。<button type="button" onClick={data.reload} className="min-h-11 px-2 font-bold text-track">再讀一次</button></p>;
+  if (data.failed) return <p role="alert" className="field-sheet bg-sand-tint p-4 text-base text-ink">讀不到日誌的資料。<button type="button" onClick={data.reload} className="link-text min-h-11 px-2 font-bold text-track">再讀一次</button></p>;
   return <p role="status" className="field-sheet p-10 text-center text-base text-muted">整理中</p>;
 }

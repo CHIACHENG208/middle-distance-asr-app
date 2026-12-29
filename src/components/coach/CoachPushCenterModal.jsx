@@ -309,7 +309,7 @@ export default function CoachPushCenterModal({
                         key={a.id}
                         type="button"
                         onClick={() => toggleAthlete(a.id)}
-                        className={`inline-flex items-center gap-1 rounded-xs border px-2 py-1 text-xs font-bold transition ${
+                        aria-pressed={active} className={`inline-flex items-center gap-1 rounded-xs border px-2 py-1 text-xs font-bold transition ${
                           active
                             ? 'border-track bg-track text-white'
                             : hasPush

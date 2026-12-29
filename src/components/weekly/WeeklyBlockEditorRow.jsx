@@ -124,7 +124,7 @@ export default function WeeklyBlockEditorRow({
           <button
             type="button"
             onClick={onOpenPicker}
-            className="flex-1 min-w-[200px] max-w-xl h-10 px-3 rounded-xs border border-track/35 bg-surface hover:bg-track-tint text-left font-bold text-ink flex items-center justify-between gap-2 transition-colors"
+            className="link-btn flex-1 min-w-[200px] max-w-xl h-10 px-3 rounded-xs border border-track/35 bg-surface hover:bg-track-tint text-left font-bold text-ink flex items-center justify-between gap-2 transition-colors"
           >
             <span className="truncate">
               {selectedWk

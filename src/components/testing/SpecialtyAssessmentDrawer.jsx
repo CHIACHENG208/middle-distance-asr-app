@@ -545,7 +545,7 @@ function AssessmentForm({
                     key={ev.id}
                     type="button"
                     onClick={() => setConvEvent(ev.id)}
-                    className={`px-2.5 h-8 rounded-xs font-bold border ${
+                    aria-pressed={convEvent === ev.id} className={`px-2.5 h-8 rounded-xs font-bold border ${
                       convEvent === ev.id ? 'bg-ink text-white border-ink' : 'bg-paper text-ink border-line'
                     }`}
                   >

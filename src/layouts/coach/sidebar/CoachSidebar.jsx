@@ -20,7 +20,7 @@ export default function CoachSidebar({ forceExpanded = false, collapsed, onToggl
   };
 
   return (
-    <div className="app-chrome flex h-full select-none flex-col overflow-hidden bg-paper text-ink">
+    <div className="app-chrome flex h-full select-none flex-col bg-paper text-ink">
       <SidebarBrand
         collapsedView={collapsedView}
         forceExpanded={forceExpanded}

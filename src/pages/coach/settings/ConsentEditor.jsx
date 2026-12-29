@@ -136,7 +136,7 @@ export default function ConsentEditor({ canEdit }) {
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={!dirty || saving} onClick={save} className="h-12 w-full whitespace-nowrap rounded-xs bg-track px-5 sm:w-auto sm:flex-1 text-base font-bold text-white hover:bg-track-dark disabled:opacity-40">{saving ? '儲存中…' : '存成新版本'}</button>
               {dirty && <button type="button" onClick={() => { setDraft(null); setError(''); }} className="h-12 rounded-xs border border-line bg-surface px-4 font-bold text-ink">放棄修改</button>}
-              <button type="button" onClick={() => setDraft(pick(DEFAULT_CONSENT_TEMPLATE))} className="h-12 rounded-xs px-3 font-bold text-muted hover:text-ink">換回系統原本的字</button>
+              <button type="button" onClick={() => setDraft(pick(DEFAULT_CONSENT_TEMPLATE))} className="link-text h-12 rounded-xs px-3 font-bold text-muted hover:text-ink">換回系統原本的字</button>
             </div>
           </div>
         </>

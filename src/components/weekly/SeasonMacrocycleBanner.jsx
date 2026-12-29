@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Flag } from 'lucide-react';
 import { buildSeasonMacrocycle } from '../../engine/seasonEngine';
+import { phasePattern } from '../../theme/patterns';
 
 const TONE_PILL = {
   turf: 'bg-turf-tint text-turf border-turf/40',
@@ -60,7 +61,7 @@ export default function SeasonMacrocycleBanner({
             整季進度
           </span>
           {activePhase.targetCompetition && (
-            <span className={`px-2 py-0.5 rounded-xs border font-bold ${pillCls}`}>{activePhase.name}</span>
+            <span className={`px-2 py-0.5 rounded-xs border font-bold ${phasePattern(activePhase.code)} ${pillCls}`}>{activePhase.name}</span>
           )}
 
           {activePhase.targetCompetition ? (
@@ -127,7 +128,7 @@ export default function SeasonMacrocycleBanner({
                     title={`${wk.weekStart}｜${wk.shortLabel}${
                       hasMeet ? `｜賽事：${wk.meets.map((m) => m.name).join('、')}` : ''
                     }`}
-                    className={`p-1.5 rounded-xs border text-left transition flex flex-col justify-between min-h-[66px] ${cellTone} ${
+                    className={`p-1.5 rounded-xs border text-left transition flex flex-col justify-between min-h-[66px] ${phasePattern(wk.phaseCode, hasMeet)} ${cellTone} ${
                       wk.isCurrentActive ? 'ring-2 ring-ink ring-offset-1 ring-offset-paper' : ''
                     }`}
                   >

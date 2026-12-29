@@ -4,6 +4,7 @@ import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 import HomeCard, { linkCls, smallBtn } from './HomeCard';
 import { md } from './dateText';
 import { buildWeekGlance } from './weekGlance';
+import { useLookOn } from '../../theme/look';
 
 /** 每份課表一列、一天一格。只看不改，點了才去週課表 */
 export default function WeekGlance({ today, onOpenWeek, ...input }) {
@@ -16,12 +17,13 @@ export default function WeekGlance({ today, onOpenWeek, ...input }) {
     [weekStart, today, sheets, assignments, athletes, groups, workouts, competitions, examWeeks, teamEvents]
   );
   const roomy = view.rows.length <= 2; // 列數少，格子高，就把每一項分行寫
+  const swatch = useLookOn('nav'); // 這個外觀的高強度格子是搭配色，不是深色
   const tight = view.rows.length > 3; // 列數多就壓矮，整塊不要比旁邊高太多
 
   return (
     <HomeCard
       block="week" guide="weekglance" title={offset ? '下週的課' : '這週的課'}
-      hint={view.rows.some((r) => r.cells.some((c) => c.hard)) ? '深色是高強度' : ''}
+      hint={view.rows.some((r) => r.cells.some((c) => c.hard)) ? (swatch ? <><span aria-hidden="true" className="cell-hard mr-1 inline-block h-3 w-3 rounded-[3px] align-[-1px]" />高強度</> : '深色是高強度') : ''}
       action={(
         <div className="flex items-center gap-1">
           <div className="wk-seg flex rounded-full p-0.5">
@@ -63,7 +65,7 @@ function Row({ row, days, roomy, tight, onOpen }) {
       </div>
       {row.cells.map((c, i) => {
         const text = c.sessions.map((s) => `${s.when ? `${s.when} ` : ''}${s.names.join('＋')}`).join('；');
-        const tone = c.stop ? 'bg-sand-tint text-sand' : !c.sessions.length ? 'text-muted' : c.hard ? 'cell-hard font-bold text-ink' : 'cell text-ink';
+        const tone = c.stop ? 'pt-slash bg-sand-tint text-sand' : !c.sessions.length ? 'text-muted' : c.hard ? 'cell-hard font-bold text-ink' : 'cell text-ink';
         return (
           <button key={c.iso} type="button" onClick={onOpen} title={text || undefined} aria-label={`${row.label} ${days[i].short} ${md(c.iso)}：${c.stop ? '停練' : text || '休息'}${c.hard && !c.stop ? '，高強度' : ''}`}
             className={`week-cell flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[7px] px-1.5 py-1 text-center text-[0.8125rem] leading-snug hover:outline hover:outline-1 hover:outline-line-strong ${tone} ${days[i].isToday ? 'is-today' : ''}`}>

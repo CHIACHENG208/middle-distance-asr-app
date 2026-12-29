@@ -43,6 +43,31 @@ export const THEME_OPTIONS = [
   { id: 'stadium', label: '體育場夜賽', desc: '黑底、跑道紅，大塊用計分板亮金', isDark: true },
 ];
 
+/**
+ * 外觀選項「選單用深色」打開時：內容區換成淺灰（paper），一般的課表格子換成中性灰（cell），
+ * 高強度的課、選手回饋、比賽都用搭配色（accent）。和 src/look.css 一致。
+ */
+export const NAV_LOOK = {
+  meadow: { paper: '#E6EBE2', cell: '#ECECE8', accent: '#CBE3B0', desc: '深綠選單，搭淺草綠' },
+  mint: { paper: '#E3EBE7', cell: '#ECECE8', accent: '#A8E0CE', desc: '深青選單，搭薄荷綠' },
+  brick: { paper: '#EEE8E1', cell: '#ECECE8', accent: '#FFD0B5', desc: '磚紅選單，搭淺杏' },
+  navy: { paper: '#E6EAEA', cell: '#ECECE8', accent: '#FFC29C', desc: '海軍藍選單，搭蜜桃' },
+  lemon: { paper: '#EAE9E3', cell: '#ECECE8', accent: '#E4F222', desc: '石墨選單，搭檸檬黃' },
+  berry: { paper: '#EEE7E6', cell: '#ECECE8', accent: '#FBCBDC', desc: '莓紅選單，搭淺粉' },
+  pine: { paper: '#0E1411', cell: '#2A332C', accent: '#CBE3B0', desc: '深色，松綠選單，搭淺草綠' },
+  gold: { paper: '#0C0C0B', cell: '#333029', accent: '#E0B656', desc: '深色，暖黑選單，搭霧金' },
+  mono: { paper: '#E9E9E6', cell: '#E6E6E6', accent: '#111111', desc: '黑白灰、細框直角；狀態和課表類型保留顏色' },
+  pro: { paper: '#EBE9E1', cell: '#ECECE8', accent: '#D6A63A', desc: '曜石黑選單，搭霧金' },
+  'pro-night': { paper: '#0C0C0B', cell: '#33302A', accent: '#D6A63A', desc: '深色，暖黑選單，搭霧金' },
+  light: { paper: '#ECE8E1', cell: '#ECECE8', accent: '#A2DEFD', desc: '墨黑選單，搭天藍' },
+  dark: { paper: '#0F1012', cell: '#2E3035', accent: '#FBB08E', desc: '深色，炭灰選單，搭淺橘' },
+  stadium: { paper: '#090A0D', cell: '#2D3036', accent: '#FFC107', desc: '深色，黑灰選單，搭計分板亮金' },
+  olympic: { paper: '#E4EAED', cell: '#ECECE8', accent: '#F4D078', desc: '深藍選單，搭金色' },
+  forest: { paper: '#E7EBE2', cell: '#ECECE8', accent: '#FCCA94', desc: '墨綠選單，搭杏色' },
+  sunrise: { paper: '#EDE8DF', cell: '#ECECE8', accent: '#A2DEFD', desc: '深褐選單，搭天藍' },
+  midnight: { paper: '#0A111D', cell: '#2A3139', accent: '#F7C56D', desc: '深色，深藍選單，搭蜂蜜黃' },
+};
+
 export const DARK_THEME_IDS = new Set(THEME_OPTIONS.filter((t) => t.isDark).map((t) => t.id));
 
 export function isValidThemeId(id) {

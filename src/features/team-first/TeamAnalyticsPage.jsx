@@ -224,7 +224,7 @@ export default function TeamAnalyticsPage({ group, onGroup, onOpen, onGoWeekly }
         <section data-guide="quiet" className="field-sheet p-4 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-black text-ink">沒有課表也沒有紀錄 {none.length} 人</h2>
-            <button type="button" onClick={onGoWeekly} className="min-h-11 px-2 text-sm font-bold text-track">
+            <button type="button" onClick={onGoWeekly} className="link-text min-h-11 px-2 text-sm font-bold text-track">
               去排課
             </button>
           </div>

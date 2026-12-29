@@ -64,7 +64,7 @@ export default function DayPlan({ today, plans = true, calendar = true, onOpenWe
         <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 px-4 pb-2.5 text-sm">
           {cal.items.slice(0, SHOWN).map((x, i) => (
             <li key={`${x.kind}-${x.from}-${i}`} className="flex min-w-0 items-baseline gap-1.5">
-              <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-[3px] ${TONE[x.kind]}`} style={{ boxShadow: 'inset 0 0 0 1px currentColor' }} />
+              <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-[3px] shadow-[inset_0_0_0_1px_currentColor] pt-sm ${TONE[x.kind]}`} />
               <span className="min-w-0 truncate text-ink"><span className="text-muted tabular-nums">{rangeText(x.from, x.to, today)}</span> {x.label}</span>
             </li>
           ))}

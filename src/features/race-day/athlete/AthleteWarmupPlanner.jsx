@@ -122,7 +122,7 @@ export default function AthleteWarmupPlanner({
               key={s.time}
               type="button"
               onClick={() => setRaceTime(s.time)}
-              className={`h-11 rounded border px-2 font-mono font-bold ${
+              aria-pressed={times.raceTime === s.time} className={`h-11 rounded border px-2 font-mono font-bold ${
                 times.raceTime === s.time
                   ? 'border-track bg-track text-white'
                   : 'border-line bg-paper text-ink'
@@ -151,7 +151,7 @@ export default function AthleteWarmupPlanner({
               <button
                 type="button"
                 onClick={() => setCheckinTime('')}
-                className="inline-flex items-center gap-0.5 text-[0.6875rem] font-bold text-track"
+                className="link-text inline-flex items-center gap-0.5 text-[0.6875rem] font-bold text-track"
               >
                 改回自動
               </button>

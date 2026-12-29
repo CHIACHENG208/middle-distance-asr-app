@@ -4,11 +4,11 @@ import { buildSeasonStrips } from './seasonStrip';
 import { linkCls } from './HomeCard';
 
 const TONE = {
-  turf: 'bg-turf-tint text-turf',
-  sand: 'bg-sand-tint text-sand',
-  sky: 'bg-sky-tint text-sky',
-  grape: 'bg-grape-tint text-grape',
-  race: 'race-fill',
+  turf: 'pt-blank bg-turf-tint text-turf',
+  sand: 'pt-slash bg-sand-tint text-sand',
+  sky: 'pt-solid bg-sky-tint text-sky',
+  grape: 'pt-line bg-grape-tint text-grape',
+  race: 'pt-race race-fill',
   none: 'tint text-muted',
 };
 const FROM = { race: '照比賽日期推算', sheet: '照週課表' };

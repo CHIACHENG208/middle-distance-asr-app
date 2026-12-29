@@ -105,7 +105,7 @@ export default function CellSheet({ target, workouts, days, onPick, onRestore, o
         </label>
       )}
       <div className="flex justify-between gap-2 border-t border-line pt-3">
-        {cell?.manual || !one ? <button type="button" onClick={() => { onRestore(); onClose(); }} className="flex h-11 items-center gap-1.5 rounded-xs px-2 font-bold text-muted hover:text-ink"><Undo2 className="h-4 w-4" />照賽程自動排</button> : <span />}
+        {cell?.manual || !one ? <button type="button" onClick={() => { onRestore(); onClose(); }} className="link-text flex h-11 items-center gap-1.5 rounded-xs px-2 font-bold text-muted hover:text-ink"><Undo2 className="h-4 w-4" />照賽程自動排</button> : <span />}
         <button type="button" onClick={close} className="h-11 rounded-xs border border-line px-5 font-bold hover:border-ink">完成</button>
       </div>
     </BoardDialog>

@@ -68,7 +68,7 @@ export default function WatchCard({ athlete }) {
         {bound && <button type="button" disabled={syncing || busy || !athlete.wearableSyncEnabled} onClick={() => syncAthleteGarmin(athlete.id)} className="h-11 rounded-xs bg-track px-5 text-sm font-bold text-white disabled:opacity-40">{syncing ? t('athlete.today.syncing') : t('athlete.today.syncNow')}</button>}
         {bound && <button type="button" disabled={busy} onClick={toggle} className={BTN}>{athlete.wearableSyncEnabled ? '暫停同步' : '恢復同步'}</button>}
         {!form && (bound || allowed) && <button type="button" onClick={openForm} className={BTN}>{bound ? '換金鑰' : '接手錶'}</button>}
-        {bound && <button type="button" disabled={busy} onClick={remove} className="h-11 px-3 text-sm font-bold text-track">解除</button>}
+        {bound && <button type="button" disabled={busy} onClick={remove} className="link-text h-11 px-3 text-sm font-bold text-track">解除</button>}
       </div>
       {form && (
         <form onSubmit={save} className="space-y-2 border-t border-line pt-3">

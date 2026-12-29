@@ -67,7 +67,7 @@ export default function AthleteTodayWorkoutCard({
                   <button data-guide="done"
                     type="button"
                     onClick={() => toggleSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart)}
-                    className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${
+                    aria-pressed={done} className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${
                       done
                         ? 'bg-turf text-white border-turf'
                         : 'bg-surface text-ink border-line hover:bg-subtle'

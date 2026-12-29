@@ -202,7 +202,7 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
                 </p>
                 {needStraight && <p className="text-xs text-split">填直線平均步長，就能算起跑點。</p>}
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={handleCopy} className="inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-white/10 hover:bg-white/20 text-sm font-bold">
+                  <button type="button" onClick={handleCopy} className="link-btn inline-flex items-center gap-1.5 px-3 h-11 rounded-xs bg-white/10 hover:bg-white/20 text-sm font-bold">
                     {copied && <Check className="w-4 h-4" />}複製到 LINE
                   </button>
                   {athlete && onSaveTechMark && (

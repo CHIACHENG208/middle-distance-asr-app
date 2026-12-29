@@ -25,7 +25,7 @@ export default function AthleteDaysDialog({ row, canDelete, onReply, onDelete, o
               <p className="text-sm text-muted">{[athlete.mainEvent, athlete.grade, `7 天填了 ${row.filled} 天`].filter(Boolean).join(' · ')}</p>
             </div>
             <div className="flex shrink-0 items-center">
-              <button type="button" onClick={onOpenProfile} className="h-11 px-2 text-sm font-bold text-track">看課表</button>
+              <button type="button" onClick={onOpenProfile} className="link-text h-11 px-2 text-sm font-bold text-track">看課表</button>
               <button type="button" aria-label="關閉" onClick={onClose} className="flex h-11 w-11 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
             </div>
           </div>
@@ -78,7 +78,7 @@ function Day({ day, canDelete, onReply, onDelete }) {
           {canDelete(r) && <button type="button" disabled={busy} onClick={() => run(() => onDelete(r.id))} className="h-11 shrink-0 px-2 text-muted hover:text-track">收回</button>}
         </div>
       ))}
-      {canReply && !checkin?.note && !writing && <button type="button" onClick={() => setWriting(true)} className="-ml-2 h-11 px-2 text-sm font-bold text-track">回他一句</button>}
+      {canReply && !checkin?.note && !writing && <button type="button" onClick={() => setWriting(true)} className="link-text -ml-2 h-11 px-2 text-sm font-bold text-track">回他一句</button>}
       {canReply && (checkin?.note || writing) && (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) run(async () => { await onReply(text); setText(''); setWriting(false); }); }}>
           <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={REPLY_MAX} rows={text ? 3 : 1} aria-label={`回應 ${dayText(day.date)}`} autoFocus={writing} placeholder="回他一句" className="block w-full rounded-xs border border-line bg-surface px-3 py-2.5 text-base text-ink" />

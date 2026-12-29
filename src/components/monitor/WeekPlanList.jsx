@@ -27,7 +27,7 @@ export default function WeekPlanList({ athlete }) {
         <button type="button" aria-label="前一週" onClick={() => move(-1)} className={arrow}><ChevronLeft className="h-5 w-5" /></button>
         <h2 className="min-w-[9rem] text-center text-sm font-bold text-ink">{isThisWeek ? '這週' : ''} {md(weekStart)}–{md(addDaysToDateKey(weekStart, 6))}</h2>
         <button type="button" aria-label="後一週" onClick={() => move(1)} className={arrow}><ChevronRight className="h-5 w-5" /></button>
-        {!isThisWeek && <button type="button" onClick={() => setWeekStart(thisWeek)} className="h-11 px-3 text-sm font-bold text-track">回這週</button>}
+        {!isThisWeek && <button type="button" onClick={() => setWeekStart(thisWeek)} className="link-text h-11 px-3 text-sm font-bold text-track">回這週</button>}
       </div>
       {!sheet?.payload?.days?.length ? <p className="field-sheet p-6 text-center text-sm text-muted">這週還沒有課表</p> : DAYS_OF_WEEK.map((d, i) => {
         const day = sheet.payload.days.find((x) => x.dayKey === d.key);

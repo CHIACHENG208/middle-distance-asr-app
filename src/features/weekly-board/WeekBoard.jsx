@@ -98,7 +98,7 @@ export default function WeekBoard({ planner, plan, weekStart, athletes, workouts
             <li key={d.key} className="sm:flex">
               <div className="flex items-center justify-between pl-2 pr-1 sm:w-24 sm:shrink-0 sm:flex-col sm:items-start sm:justify-start sm:py-2">
                 <span className="text-sm font-bold text-ink">{d.label} <span className="font-scoreboard text-sm font-semibold text-muted">{addDaysToDateKey(weekStart, day).slice(5).replace('-', '/')}</span></span>
-                <button type="button" aria-label={`${d.label}加一堂`} onClick={() => addToDay(day)} className="inline-flex min-h-10 items-center gap-0.5 px-2 font-bold text-muted hover:text-track sm:-ml-2">＋加一堂</button>
+                <button type="button" aria-label={`${d.label}加一堂`} onClick={() => addToDay(day)} className="link-text inline-flex min-h-10 items-center gap-0.5 px-2 font-bold text-muted hover:text-track sm:-ml-2">＋加一堂</button>
               </div>
               <div className={`min-w-0 flex-1 overflow-hidden ${rest ? 'wk-empty' : 'glass-sheet divide-y divide-line'}`}>
                 {rest && <input type="text" aria-label={`${d.label}休息備註`} value={plan.days[day]?.restNote || ''} onChange={(e) => mutateDay(day, (x) => ({ ...x, restNote: e.target.value }))} placeholder="休息" className="h-11 w-full bg-transparent px-3 text-muted" />}

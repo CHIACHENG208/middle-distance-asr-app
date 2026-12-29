@@ -122,7 +122,7 @@ export default function PushNotificationCard({ showToast, quiet = false }) {
           ) : hasBrowserSub ? (
             <>
               <button type="button" disabled={busy} onClick={handleTest} className={BTN}>傳一則試試看</button>
-              <button type="button" disabled={busy} onClick={handleDisable} className="h-11 px-3 font-bold text-muted hover:text-track disabled:opacity-40">關掉</button>
+              <button type="button" disabled={busy} onClick={handleDisable} className="link-text h-11 px-3 font-bold text-muted hover:text-track disabled:opacity-40">關掉</button>
             </>
           ) : (
             <button type="button" disabled={busy} onClick={handleEnable} className="h-11 rounded-xs bg-track px-6 font-bold text-white disabled:opacity-40">{busy ? '開啟中…' : '開啟通知'}</button>
