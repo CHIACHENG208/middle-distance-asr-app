@@ -1,0 +1,24 @@
+## 刪除｜正常
+查詢 training_groups#1：delete → eq
+    training_groups#1.1.delete = []
+    training_groups#1.2.eq = ["id", "g3"]
+回傳 = undefined
+
+## 刪除｜第一次缺欄位
+查詢 training_groups#1：delete → eq
+    training_groups#1.1.delete = []
+    training_groups#1.2.eq = ["id", "g3"]
+丟出錯誤 = {code: "42703", message: "虛構：欄位不存在"}
+
+## 刪除｜前兩次缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 刪除｜一直缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 刪除｜沒有權限 42501
+查詢 training_groups#1：delete → eq
+    training_groups#1.1.delete = []
+    training_groups#1.2.eq = ["id", "g3"]
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+

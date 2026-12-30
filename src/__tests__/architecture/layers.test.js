@@ -6,6 +6,7 @@ import {
   buildGraph,
   explainCycles,
   explainLayers,
+  explainUnclassified,
   explainUnreachable,
   findCycles,
   findLayerViolations,
@@ -40,6 +41,11 @@ describe('專案的分層', () => {
     expect(graph.unreadable, `這些引用檢查不到：\n${graph.unreadable.join('\n')}`).toEqual([]);
   });
 
+  test('每個檔案都放在分好層的資料夾', () => {
+    const message = explainUnclassified(graph);
+    expect(message === '', message).toBe(true);
+  });
+
   test('下層不引用上層，舊的違規只會減少', () => {
     const message = explainLayers(graph, KNOWN_LAYER_VIOLATIONS);
     expect(message === '', message).toBe(true);
@@ -72,7 +78,12 @@ describe('檢查規則本身', () => {
 
   test('乾淨的專案沒有訊息', async () => {
     const graph = await buildGraph(withModelUsed);
-    expect([explainLayers(graph, []), explainCycles(graph), explainUnreachable(graph, [])]).toEqual(['', '', '']);
+    expect([
+      explainUnclassified(graph),
+      explainLayers(graph, []),
+      explainCycles(graph),
+      explainUnreachable(graph, []),
+    ]).toEqual(['', '', '', '']);
   });
 
   test.each([
@@ -91,12 +102,50 @@ describe('檢查規則本身', () => {
     expect(explainLayers(graph, [OLD])).toBe('');
   });
 
-  test.each(['engine', 'utils', 'services', 'data'])('src/%s 引用任何一個上層都算違規', async (low) => {
+  test.each(['engine', 'utils', 'services', 'data', 'lib', 'theme', 'constants'])('src/%s 引用任何一個上層都算違規', async (low) => {
     const uppers = ['features', 'components', 'pages', 'contexts', 'hooks', 'layouts'];
     const files = Object.fromEntries(uppers.map((u) => [`src/${u}/a.jsx`, 'export default 1;']));
     files[`src/${low}/deep/b.js`] = uppers.map((u) => `import '../../${u}/a';`).join('\n');
     expect(findLayerViolations(await buildGraph(files))).toHaveLength(uppers.length);
   });
+
+  test.each(['lib', 'theme', 'constants'])('不能從 src/%s 繞過去引用上層', async (via) => {
+    const graph = await buildGraph({
+      ...withModelUsed,
+      'src/engine/add.js': `export * from '../${via}/bridge';`,
+      [`src/${via}/bridge.js`]: "export * from '../features/x/model';",
+    });
+    expect(explainLayers(graph, [])).toContain(`src/${via}/bridge.js -> src/features/x/model.js`);
+  });
+
+  test('下層引用 App.jsx 也算違規；「/src/…」的寫法一樣抓得到', async () => {
+    const graph = await buildGraph({
+      'src/App.jsx': 'export default 1;',
+      'src/engine/a.js': "import '../App';",
+      'src/engine/b.js': "import '/src/App.jsx';",
+    });
+    expect(findLayerViolations(graph)).toEqual(['src/engine/a.js -> src/App.jsx', 'src/engine/b.js -> src/App.jsx']);
+  });
+
+  test.each(['js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts'])('.%s 檔也會檢查', async (ext) => {
+    const file = `src/engine/typed.${ext}`;
+    const graph = await buildGraph({
+      ...withModelUsed,
+      'src/engine/add.js': "export * from './typed';\nexport const add = 1;",
+      [file]: "import { model } from '../features/x/model';",
+    });
+    expect(findLayerViolations(graph)).toEqual([`${file} -> src/features/x/model.js`]);
+    expect(findUnreachable(graph)).toEqual([]);
+  });
+
+  test.each(['src/shared/bridge.js', 'src/shared/bridge.ts', 'src/bridge.js', 'src/assets/bridge.js'])(
+    '沒分層的位置會失敗：%s',
+    async (file) => {
+      const message = explainUnclassified(await buildGraph({ ...withModelUsed, [file]: 'export default 1;' }));
+      expect(message).toContain(file);
+      expect(message).toContain('怎麼修');
+    }
+  );
 
   test('註解、字串、測試檔裡的引用不算', async () => {
     const graph = await buildGraph({

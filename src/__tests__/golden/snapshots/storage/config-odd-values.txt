@@ -1,0 +1,67 @@
+## 門檻太小（只列和預設不同的欄位）
+（全部等於預設）
+
+## 門檻剛好（只列和預設不同的欄位）
+設定.thresholds = {acwr_danger: 1.5, acwr_warning: 1.1, dew_point_alert: 0, hrv_min_pct_band: 0.1, hrv_sd_multiplier: 1, hrv_window_days: 7, readiness_alert: 20}
+
+## 版面亂填（只列和預設不同的欄位）
+（全部等於預設）
+
+## 手錶亂填（只列和預設不同的欄位）
+設定.watch_sync_rules.auto_show_audit_drawer = false
+
+## 門檻小於一（只列和預設不同的欄位）
+設定.thresholds = {acwr_danger: 0.9, acwr_warning: 0.8, dew_point_alert: 16.5, hrv_min_pct_band: 0.1, hrv_sd_multiplier: 0.5, hrv_window_days: 60, readiness_alert: 60}
+
+## 門檻是零（只列和預設不同的欄位）
+（全部等於預設）
+
+## 只選一項（只列和預設不同的欄位）
+設定.coach_ui_layout.visibleWorkoutColumns = ["name"]
+設定.shoe_options = ["只有一雙"]
+設定.watch_sync_rules.allowed_activity_types = ["Run"]
+設定.watch_sync_rules.default_sync_days = 1
+
+## 版面第一種（只列和預設不同的欄位）
+設定.coach_ui_layout.gridColumns = 2
+設定.coach_ui_layout.headerDensity = "full"
+設定.coach_ui_layout.tableDensity = "ultra_compact"
+
+## 版面第二種（只列和預設不同的欄位）
+設定.coach_ui_layout.fontPreset = "precision"
+設定.coach_ui_layout.headerDensity = "hidden"
+設定.coach_ui_layout.sidebarMode = "collapsed"
+
+## 應該是物件卻是文字（只列和預設不同的欄位）
+（全部等於預設）
+
+## 應該是物件卻是數字（只列和預設不同的欄位）
+（全部等於預設）
+
+## 標準是null（只列和預設不同的欄位）
+（全部等於預設）
+
+## 標準是空的（只列和預設不同的欄位）
+（全部等於預設）
+
+## 標準不是清單（只列和預設不同的欄位）
+（全部等於預設）
+
+## 很長的測驗項目（只列和預設不同的欄位）
+設定.test_day_items[0].custom = true
+設定.test_day_items[0].id = "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii"
+設定.test_day_items[0].name = "名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名"
+設定.test_day_items[0].tier = 1
+設定.test_day_items[0].unit = "uuuuuuuuuuuuuuuuuuuu"
+
+## 型別不對（只列和預設不同的欄位）
+（全部等於預設）
+
+## 舊標籤搬過來（只列和預設不同的欄位）
+設定.custom_labels = {nav_overview: "舊名單", nav_workouts: "舊標籤", 不認得: "x"}
+設定.site_copy = {coach.nav.overview: "舊名單", coach.nav.workouts: "舊標籤"}
+
+## 標準版本不同（只列和預設不同的欄位）
+（全部等於預設）
+
+測驗項目最多 100 項

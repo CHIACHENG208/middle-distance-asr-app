@@ -1,0 +1,59 @@
+## 今天的紀錄帶晨間數據
+結果.hrv.mean60 = 82
+結果.hrv.measuredOn = "2026-03-20"
+結果.hrv.sd60 = 11.5
+結果.hrv.todayRhr = 48
+結果.hrv.todayRmssd = 66
+結果.hrv.wellnessHistory = []
+結果.sleep = {hours: 6.1, measuredOn: "2026-03-20", score: 85}
+結果.subjective = {avgHr: 141, borg: 19, cr10: 9, doms: 5, durationMin: 41}
+
+## 強度回報 0 分
+結果.hrv.mean60 = 82
+結果.hrv.measuredOn = "2026-03-20"
+結果.hrv.sd60 = 11.5
+結果.hrv.todayRhr = 54
+結果.hrv.todayRmssd = 78
+結果.hrv.wellnessHistory = []
+結果.sleep = {hours: 7.75, measuredOn: "2026-03-20", score: 85}
+結果.subjective = {avgHr: 141, borg: 6, cr10: 0, doms: 1, durationMin: 41}
+
+## 痠痛在 2 天前：還有效
+結果.hrv.mean60 = 82
+結果.hrv.measuredOn = "2026-03-20"
+結果.hrv.sd60 = 11.5
+結果.hrv.todayRhr = 54
+結果.hrv.todayRmssd = 78
+結果.hrv.wellnessHistory = []
+結果.sleep = {hours: 7.75, measuredOn: "2026-03-20", score: 85}
+結果.subjective = {avgHr: 141, borg: 9, cr10: 2, doms: 3, durationMin: 41}
+
+## 痠痛在 3 天前：不算現在的狀態
+結果.hrv.mean60 = 82
+結果.hrv.measuredOn = "2026-03-20"
+結果.hrv.sd60 = 11.5
+結果.hrv.todayRhr = 54
+結果.hrv.todayRmssd = 78
+結果.hrv.wellnessHistory = []
+結果.sleep = {hours: 7.75, measuredOn: "2026-03-20", score: 85}
+結果.subjective = {avgHr: 141, borg: 9, cr10: 2, doms: null, durationMin: 41}
+
+## 較新的手錶紀錄沒有強度，不會蓋掉回報
+結果.hrv.mean60 = 82
+結果.hrv.measuredOn = "2026-03-20"
+結果.hrv.sd60 = 11.5
+結果.hrv.todayRhr = 54
+結果.hrv.todayRmssd = 78
+結果.hrv.wellnessHistory = []
+結果.sleep = {hours: 7.75, measuredOn: "2026-03-20", score: 85}
+結果.subjective = {avgHr: 141, borg: 20, cr10: 10, doms: 4, durationMin: 41}
+
+## 晨間數據不是今天量的
+結果.hrv.mean60 = 82
+結果.hrv.measuredOn = "2026-03-19"
+結果.hrv.sd60 = 11.5
+結果.hrv.todayRhr = null
+結果.hrv.todayRmssd = null
+結果.hrv.wellnessHistory = []
+結果.sleep = {hours: null, measuredOn: "2026-03-19", score: null}
+

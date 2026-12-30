@@ -44,6 +44,7 @@
 | 雲端存取 | `src/services/supabaseClient.js`（選手、訓練紀錄、組別）、`src/services/supabase/`（連線、同意書、課表、週課表、設定）、其他各表在 `src/services/` |
 | 手錶同步 | `src/hooks/useGarminSync.js`、`src/lib/garminSyncService.js`、`netlify/functions/sync-garmin.mjs` |
 | 後端函式 | `netlify/functions/*.mjs`，共用在 `_lib/`；網址 `/api/<檔名>`；排程是 `scheduled-*.mjs`；`scheduled-garmin-sync.mjs` 會引用 `src/engine/core/morningReading.js` |
+| 後端的另一套運算 | `netlify/functions/_engine/snapshotEngine.mjs`（體能、疲勞、負荷風險，門檻寫在它自己裡面）、`recalc-pmc.mjs`；改 `src/engine/` 的負荷計算時要一起看 |
 | 資料庫 | `supabase/schema.sql`、`supabase/migration_v*.sql`（接著往後編號，要能重複執行）；`archive/` 是舊檔；測試站見 `staging/README.md` |
 
 全站資料由 `src/contexts/` 提供，頁面用 `useApp()` 拿。`TeamDataContext.jsx` 是資料中心，載入、合併、存檔都在這裡。
@@ -52,7 +53,8 @@
 - **正本在 Supabase**：開站或重新同步時，`refreshFromCloud` 讀雲端並換掉畫面上的資料。訓練紀錄先讀近 60 天，看個人頁才讀完整。
 - **本機**：整包狀態存在 `localStorage` 的 `md_asr_coach_app_v1`（`src/utils/storage.js`），用來先顯示和離線時用。停手約 1.4 秒才寫，關頁或切到背景時補寫。登入、請假、比賽、成績、草稿、外觀另有自己的 key。
 - **離線佇列**：存在 `mdjh_offline_mutation_queue_v1`，只有 4 種：`checkin` 練後回報、`checkinMeta` 幾點填和留言、`precheck` 練前問卷、`completion` 完成勾選。
-  - 登入後開站、重新同步、恢復連線時逐筆補送；成功才移除，失敗留著下次再送。
+  - 登入後開站、重新同步、恢復連線時逐筆補送；成功就移除，沒網路之類的失敗留著下次再送。
+  - 重送也不會成功的，提示後移除，不再重送：身體警訊、練前問卷遇到 `42501`（沒有有效同意書），以及追蹤紀錄的最終錯誤（`checkinTrackService.js` 的 `isFinalTrackingError`；只有寫了留言才提示）。
   - 讀雲端後，會把還沒送出的練前、練後回報合併回畫面，不會被洗掉。
   - 週課表等教練端修改不進這個佇列。全能逐項成績有自己的補傳，在 `combinedSessionService.js`。
 - **週課表目前存兩份**：
@@ -62,7 +64,8 @@
   - 正本寫入失敗時，畫面和備份仍會更新，兩份可能不同。
 
 ## 分層規則
-- 下層 `src/engine`、`utils`、`services`、`data` 不可引用上層 `features`、`components`、`pages`、`contexts`、`hooks`、`layouts`。
+- 下層 `src/engine`、`utils`、`services`、`data`、`lib`、`theme`、`constants` 不可引用上層 `features`、`components`、`pages`、`contexts`、`hooks`、`layouts` 和 `App.jsx`。
+- 新增 `src/` 第一層資料夾時，要在 `src/__tests__/architecture/rules.js` 決定它是上層還是下層，不然測試會失敗。
 - 不可循環引用，不可多出從 `src/main.jsx` 走不到的檔案。
 - 由 `src/__tests__/architecture/layers.test.js` 檢查。舊的違規列在同目錄 `known.js`，只能減少；修好一筆就刪一筆。
 
