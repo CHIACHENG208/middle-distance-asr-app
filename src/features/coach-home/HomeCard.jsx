@@ -11,5 +11,5 @@ export default function HomeCard({ block, title, count, hint, action, guide, chi
   );
 }
 
-export const linkCls = 'inline-flex min-h-11 items-center whitespace-nowrap px-2 text-sm font-bold text-ink underline decoration-1 underline-offset-4 hover:text-track';
+export const linkCls = 'link-text inline-flex min-h-11 items-center whitespace-nowrap px-2 text-sm font-bold text-ink underline decoration-1 underline-offset-4 hover:text-track';
 export const smallBtn = 'tint-btn h-11 shrink-0 whitespace-nowrap rounded-xs px-3.5 text-sm font-bold text-ink disabled:opacity-40';

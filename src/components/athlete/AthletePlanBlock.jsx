@@ -75,10 +75,10 @@ export default function AthletePlanBlock({ blk, workoutMap, athlete, checkStorag
   // 今天的主課：整頁唯一的深色大塊
   if (hero && !collapsible) return <div className="hero-block space-y-2 p-4">{head}{body}</div>;
 
-  // 一段課 = 左邊一條分類色條＋內容，不再框中有框
+  // 一段課 = 左邊一條分類色條＋內容，不再框中有框。外觀選項「主課表用深色」打開時不畫色條，主課整塊深色、其他淡底
   return (
-    <div className="relative pl-3.5">
-      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 rounded-full ${cat.accentClass}`} />
+    <div className={`relative pl-3.5 ${blk.category === 'main' ? 'plan-main' : 'plan-side'}`}>
+      <span aria-hidden="true" className={`plan-bar absolute inset-y-0 left-0 w-1 rounded-full ${cat.accentClass}`} />
       {collapsible ? (
         <details className="group">
           <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">

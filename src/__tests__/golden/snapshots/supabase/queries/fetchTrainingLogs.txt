@@ -1,0 +1,67 @@
+## 一位選手｜正常
+查詢 training_logs#1：select → eq → order
+    training_logs#1.1.select = ["*"]
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.order[0] = "log_date"
+    training_logs#1.3.order[1] = {ascending: true}
+回傳[0].activityType = "Track"
+回傳[0].avgHr = 149
+回傳[0].cadenceSpm = 175
+回傳[0].cr10 = 7
+回傳[0].date = "2026-03-18"
+回傳[0].distanceKm = 8.76
+回傳[0].doms = 2
+回傳[0].durationMin = 57.5
+回傳[0].effectiveLoad = 310.5
+回傳[0].externalId = "ext-row-1"
+回傳[0].hooperFatigue = 4
+回傳[0].hooperSleep = 1
+回傳[0].hooperStress = 3
+回傳[0].hrvMs = 73
+回傳[0].id = "30000000-0000-4000-8000-000000000001"
+回傳[0].loadSource = "trimp"
+回傳[0].maxHr = 187
+回傳[0].note = "虛構間歇"
+回傳[0].plyoPvl = 83.5
+回傳[0].powerW = 232
+回傳[0].rhrBpm = 51
+回傳[0].sessionResult = {doneReps: 7, plannedReps: 10}
+回傳[0].shoeName = "測試釘鞋"
+回傳[0].sleepHours = 6.9
+回傳[0].source = "Strava"
+回傳[0].sprintHssd90 = 125.5
+回傳[0].sprintSel = 16.5
+回傳[0].srpeLoad = 402.5
+回傳[0].trimp = 95.5
+回傳[1].avgHr = 0
+回傳[1].cr10 = null
+回傳[1].date = "2026-03-10"
+回傳[1].doms = null
+回傳[1].durationMin = 0
+回傳[1].externalId = null
+回傳[1].id = "30000000-0000-4000-8000-000000000002"
+回傳[1].note = "另一位的紀錄"
+回傳[1].source = "Manual"
+
+## 一位選手｜第一次缺欄位
+查詢 training_logs#1：select → eq → order
+    training_logs#1.1.select = ["*"]
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.order[0] = "log_date"
+    training_logs#1.3.order[1] = {ascending: true}
+丟出錯誤 = {code: "42703", message: "虛構：欄位不存在"}
+
+## 一位選手｜前兩次缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 一位選手｜一直缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 一位選手｜沒有權限 42501
+查詢 training_logs#1：select → eq → order
+    training_logs#1.1.select = ["*"]
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.order[0] = "log_date"
+    training_logs#1.3.order[1] = {ascending: true}
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+

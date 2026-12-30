@@ -36,7 +36,7 @@ export function CustomRunFields({ blk, athletes = [], onChange }) {
       <button
         type="button"
         onClick={() => onChange({ run: prepareRun(createEmptyBlock('run', { sprint }), athletes) })}
-        className="min-h-9 rounded-xs border border-track/40 bg-track-tint px-3 text-[0.6875rem] font-bold text-track"
+        className="link-btn min-h-9 rounded-xs border border-track/40 bg-track-tint px-3 text-[0.6875rem] font-bold text-track"
       >
         設定跑步配速（可用 PB 百分比）
       </button>
@@ -46,7 +46,7 @@ export function CustomRunFields({ blk, athletes = [], onChange }) {
     <div className="space-y-2 rounded-xs border border-line bg-surface p-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="font-bold text-ink">跑步配速</span>
-        <button type="button" onClick={() => onChange({ run: null })} className="min-h-8 px-2 text-[0.6875rem] font-bold text-muted hover:text-track">
+        <button type="button" onClick={() => onChange({ run: null })} className="link-text min-h-8 px-2 text-[0.6875rem] font-bold text-muted hover:text-track">
           移除配速設定
         </button>
       </div>

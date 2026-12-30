@@ -77,6 +77,7 @@ export default function CompactWorkoutTable({
   const [drawerTab, setDrawerTab] = useState('single'); // 'single' | 'matrix'
   const [copiedId, setCopiedId] = useState(null);
   const [assignTarget, setAssignTarget] = useState(null);
+  const [assigning, setAssigning] = useState(false);
   const [checkedExerciseKeys, setCheckedExerciseKeys] = useState({});
 
   const [assignDay, setAssignDay] = useState('tue');
@@ -177,10 +178,11 @@ export default function CompactWorkoutTable({
     setAssignTargetAthleteIds(athlete.id ? [athlete.id] : []);
   };
 
-  const confirmAssign = (e) => {
+  const confirmAssign = async (e) => {
     e.preventDefault();
-    if (!assignTarget) return;
-    onAssignToWeekly?.({
+    if (!assignTarget || assigning) return;
+    setAssigning(true);
+    const ok = await onAssignToWeekly?.({
       dayKey: assignDay,
       periodLabel: assignPeriod,
       category: assignCategory,
@@ -190,7 +192,8 @@ export default function CompactWorkoutTable({
       targetSheetId: assignTargetSheetId || null,
       targetAthleteIds: !assignTargetSheetId ? assignTargetAthleteIds : [],
     });
-    setAssignTarget(null);
+    setAssigning(false);
+    if (ok !== false) setAssignTarget(null); // 沒存到就留著，選好的不用重選
   };
 
   if (rows.length === 0) {
@@ -732,7 +735,7 @@ export default function CompactWorkoutTable({
                     setActiveWorkoutId(null);
                     onDeleteWorkout?.(id);
                   }}
-                  className="inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
+                  className="link-btn inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   刪除
@@ -826,7 +829,7 @@ export default function CompactWorkoutTable({
                                   : [...prev, ath.id]
                               )
                             }
-                            className={`px-2 py-0.5 rounded-xs border text-[0.6875rem] font-bold transition ${
+                            aria-pressed={picked} className={`px-2 py-0.5 rounded-xs border text-[0.6875rem] font-bold transition ${
                               picked
                                 ? 'bg-track text-white border-track'
                                 : 'bg-paper text-ink border-line hover:bg-subtle'
@@ -916,10 +919,10 @@ export default function CompactWorkoutTable({
               </button>
               <button
                 type="submit"
-                disabled={!assignTargetSheetId && assignTargetAthleteIds.length === 0}
+                disabled={assigning || (!assignTargetSheetId && assignTargetAthleteIds.length === 0)}
                 className="px-4 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark transition disabled:opacity-40"
               >
-                確認排入週課表
+                {assigning ? '存檔中' : '確認排入週課表'}
               </button>
             </div>
           </form>

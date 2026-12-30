@@ -86,6 +86,7 @@ function compareRows(a, b) {
 export function buildRosterRows(snapshots, options) {
   const { today, weekStart, workouts, getSheet, competitionResults, standards, painByAthlete = new Map(), painLoaded = true, leaveLogs = [] } = options;
   const leaveMap = buildActiveLeaveByAthlete(leaveLogs, today);
+  const askingMap = buildActiveLeaveByAthlete(leaveLogs.filter((l) => l.status === 'pending'), today, { includePending: true });
   const workoutMap = new Map((workouts || []).map((w) => [w.id, w]));
   const dayKey = getTaipeiDayKey(new Date(`${today}T12:00:00+08:00`));
 
@@ -123,6 +124,7 @@ export function buildRosterRows(snapshots, options) {
         trial: { ...status, result: scoreStatus(status.input) },
         painEntries,
         leaveInfo,
+        leaveAsking: leaveInfo ? null : askingMap.get(athlete.id) || null,
         hasSheet: Boolean(sheet?.payload?.days?.length),
         todayPlan: dayTitle(sheet?.payload?.days?.find((d) => d.dayKey === dayKey), workoutMap),
         returnBuffer,

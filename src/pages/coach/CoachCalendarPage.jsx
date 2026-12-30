@@ -21,6 +21,7 @@ import {
   shiftYearMonth,
 } from '../../features/calendar/calendarModel';
 import { buildSeasonIcs, downloadIcsFile } from '../../features/calendar/icsExporter';
+import { rangeText } from '../../features/coach-home/dateText';
 import { LEAVE_TYPE_OPTIONS } from '../../features/calendar/leaveModel';
 import {
   cancelLeaveLog,
@@ -28,6 +29,7 @@ import {
   updateLeaveStatus,
   useLeaveLogs,
 } from '../../services/leaveService';
+import { phasePattern } from '../../theme/patterns';
 import { getMondayDateKey, todayTaipei } from '../../utils/taipeiDate';
 
 const WEEKDAY_HEADERS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
@@ -37,6 +39,8 @@ const PHASE_BADGE_TONE = {
   sand: 'border-sand/45 bg-sand-tint text-sand',
   track: 'border-track/45 bg-track-tint text-track',
 };
+
+const LEAVES_IN_CELL = 2; // 起始值，再多點那一天看
 
 const INPUT_CLS =
   'mt-1 h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm font-medium text-ink';
@@ -67,7 +71,7 @@ export default function CoachCalendarPage() {
   const [groupId, setGroupId] = useState('all');
   const [selectedDate, setSelectedDate] = useState(startIso);
   const [blocksModalOpen, setBlocksModalOpen] = useState(false);
-  const [actionTab, setActionTab] = useState('event'); // 'event' | 'meet' | 'leave'
+  const [actionTab, setActionTab] = useState(params.get('add') === 'leave' ? 'leave' : 'event'); // 'event' | 'meet' | 'leave'
 
   // 個別選手選取工作列（支援多選或單人檢視，直接連動週期、目標賽事、事務與批次請假）
   const [selectedAthleteIds, setSelectedAthleteIds] = useState([]);
@@ -362,15 +366,15 @@ export default function CoachCalendarPage() {
   };
 
   const handleApproveLeave = async (leaveId) => {
-    await updateLeaveStatus(leaveId, 'approved');
+    const saved = await updateLeaveStatus(leaveId, 'approved').catch(() => false);
     await reloadLeaves();
-    showToast?.('已同意請假');
+    showToast?.(saved ? '已同意請假' : '沒有存到，連上網路再按一次', saved ? undefined : 'error');
   };
 
   const handleCancelLeave = async (leaveId) => {
-    await cancelLeaveLog(leaveId);
+    const saved = await cancelLeaveLog(leaveId).catch(() => false);
     await reloadLeaves();
-    showToast?.('已取消請假');
+    showToast?.(saved ? '已取消請假' : '沒有存到，連上網路再按一次', saved ? undefined : 'error');
   };
 
   const sheetsByWeek = useMemo(() => {
@@ -400,7 +404,7 @@ export default function CoachCalendarPage() {
                   key={wk.weekStart}
                   type="button"
                   onClick={() => handleOpenWeeklyPlanner(wk.weekStart)}
-                  className={`flex min-h-[92px] flex-col justify-between rounded-xs border p-2.5 text-left transition hover:opacity-95 ${toneCls} ${
+                  className={`flex min-h-[92px] flex-col justify-between rounded-xs border p-2.5 text-left transition hover:opacity-95 ${phasePattern(wk.phaseCode, wk.meets.length > 0)} ${toneCls} ${
                     wk.isCurrentActive ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : ''
                   }`}
                 >
@@ -462,7 +466,7 @@ export default function CoachCalendarPage() {
                 <button
                   type="button"
                   onClick={handleJumpToday}
-                  className="h-11 shrink-0 whitespace-nowrap px-1 text-sm font-bold text-track sm:px-3"
+                  className="link-text h-11 shrink-0 whitespace-nowrap px-1 text-sm font-bold text-track sm:px-3"
                 >
                   今天
                 </button>
@@ -495,7 +499,7 @@ export default function CoachCalendarPage() {
                         >
                           <div>
                             <span
-                              className={`inline-block rounded-xs border px-1.5 py-0.5 text-[0.6875rem] font-bold ${phaseTone}`}
+                              className={`inline-block rounded-xs border px-1.5 py-0.5 text-[0.6875rem] font-bold ${phasePattern(wk.phaseInfo.code)} ${phaseTone}`}
                             >
                               {wk.phaseInfo.shortLabel}
                             </span>
@@ -542,7 +546,7 @@ export default function CoachCalendarPage() {
                                   {d.dayOfMonth}
                                 </span>
                                 {d.leaves.length > 0 && (
-                                  <span className="rounded-xs bg-subtle px-1 py-0.5 font-mono text-[0.5625rem] font-bold text-ink">
+                                  <span className="rounded-xs bg-sand-tint px-1 py-0.5 text-[0.6875rem] font-bold tabular-nums text-sand sm:hidden">
                                     假{d.leaves.length}
                                   </span>
                                 )}
@@ -552,7 +556,7 @@ export default function CoachCalendarPage() {
                                 {d.meets.map((m) => (
                                   <div
                                     key={m.id || m.name}
-                                    className="truncate rounded-xs bg-track px-1 py-0.5 text-[0.6875rem] font-bold text-white"
+                                    className="pt-race truncate rounded-xs bg-track px-1 py-0.5 text-[0.6875rem] font-bold text-white"
                                   >
                                     {m.name}
                                     {m.athleteIds?.length > 0 ? `(${m.athleteIds.length}人)` : ''}
@@ -561,7 +565,7 @@ export default function CoachCalendarPage() {
                                 {d.exams.map((ex) => (
                                   <div
                                     key={`${ex.start}-${ex.label}`}
-                                    className="truncate rounded-xs border border-sand/45 bg-sand-tint px-1 py-0.5 text-[0.6875rem] font-bold text-sand"
+                                    className="pt-line truncate rounded-xs border border-sand/45 bg-sand-tint px-1 py-0.5 text-[0.6875rem] font-bold text-sand"
                                   >
                                     {ex.label}
                                   </div>
@@ -571,15 +575,21 @@ export default function CoachCalendarPage() {
                                     key={ev.id}
                                     className={`truncate rounded-xs border px-1 py-0.5 text-[0.6875rem] font-bold ${
                                       ev.type === 'stop_practice'
-                                        ? 'border-sand/50 bg-sand-tint text-sand'
+                                        ? 'pt-slash border-sand/50 bg-sand-tint text-sand'
                                         : ev.type === 'camp' || ev.type === 'physio'
                                           ? 'border-turf/45 bg-turf-tint text-turf'
-                                          : 'border-line bg-paper text-ink'
+                                          : `${ev.type === 'time_trial' ? 'pt-solid ' : ''}border-line bg-paper text-ink`
                                     }`}
                                   >
                                     {ev.title}
                                   </div>
                                 ))}
+                                {d.leaves.slice(0, LEAVES_IN_CELL).map((lv) => (
+                                  <div key={lv.id} className="hidden truncate rounded-xs border border-sand/45 bg-sand-tint px-1 py-0.5 text-[0.6875rem] font-bold text-sand sm:block">
+                                    {lv.status === 'pending' ? '要請假' : '假'} {athleteMap.get(String(lv.athleteId))?.name || '選手'}
+                                  </div>
+                                ))}
+                                {d.leaves.length > LEAVES_IN_CELL && <div className="hidden text-xs font-bold text-sand sm:block">還有 {d.leaves.length - LEAVES_IN_CELL} 人請假</div>}
                                 {plans.length > 0 && <span className="mx-auto mt-1 block h-1.5 w-1.5 rounded-full bg-mark/40 sm:hidden" />}
                                 {plans.slice(0, 2).map((x) => (
                                   <div key={x.id} className="hidden text-xs leading-snug text-ink sm:line-clamp-2">{plans.length > 1 && <span className="text-muted">{x.label} </span>}{x.titles[dayIndex]}</div>
@@ -649,7 +659,7 @@ export default function CoachCalendarPage() {
                             <button
                               type="button"
                               onClick={() => handleAssignMeetToSelected(m.id)}
-                              className="rounded-xs border border-track/40 bg-surface px-2 py-0.5 font-bold text-track hover:bg-track hover:text-white"
+                              className="link-btn rounded-xs border border-track/40 bg-surface px-2 py-0.5 font-bold text-track hover:bg-track hover:text-white"
                             >
                               改成給 {selectedAthleteIds.length > 0 ? `已選的 ${selectedAthleteIds.length} 人` : scopeBadgeText}
                             </button>
@@ -711,22 +721,22 @@ export default function CoachCalendarPage() {
                     return (
                       <div
                         key={lv.id}
-                        className="flex items-center justify-between rounded-xs border border-line bg-subtle px-2.5 py-2"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-sand/45 bg-sand-tint px-2.5 py-2"
                       >
                         <div>
-                          <span className="font-extrabold text-ink">
+                          <span className="text-base font-bold text-ink">
                             {ath?.name || '選手'}
                           </span>
-                          <span className="ml-1.5 rounded-xs bg-surface px-1.5 py-0.5 text-[0.625rem] font-bold text-track">
+                          <span className="ml-2 text-sm font-bold text-ink">
                             {lv.meta.label}
                           </span>
                           {lv.status === 'pending' && (
-                            <span className="ml-1 rounded-xs bg-sand-tint px-1.5 py-0.5 text-[0.625rem] font-bold text-sand">
+                            <span className="ml-2 text-sm font-bold text-alert">
                               等你同意
                             </span>
                           )}
-                          <div className="mt-0.5 text-[0.6875rem] text-muted">
-                            {lv.startDate} 到 {lv.endDate}{lv.reason ? `　${lv.reason}` : ''}
+                          <div className="mt-0.5 text-sm text-ink">
+                            {rangeText(lv.startDate, lv.endDate, todayIso)}{lv.reason ? `　${lv.reason}` : ''}
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
@@ -734,7 +744,7 @@ export default function CoachCalendarPage() {
                             <button
                               type="button"
                               onClick={() => handleApproveLeave(lv.id)}
-                              className="rounded-xs bg-turf px-2 py-1 text-[0.6875rem] font-bold text-white hover:opacity-90"
+                              className="h-11 rounded-xs bg-ink px-3.5 text-sm font-bold text-white hover:opacity-90"
                             >
                               同意
                             </button>
@@ -742,7 +752,7 @@ export default function CoachCalendarPage() {
                           <button
                             type="button"
                             onClick={() => handleCancelLeave(lv.id)}
-                            className="rounded-xs border border-line bg-surface px-2 py-1 text-[0.6875rem] font-bold text-muted hover:border-track hover:text-track"
+                            className="h-11 rounded-xs border border-line bg-surface px-3.5 text-sm font-bold text-ink hover:border-ink"
                           >
                             {lv.status === 'pending' ? '不同意' : '取消'}
                           </button>

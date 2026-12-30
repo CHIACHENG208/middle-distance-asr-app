@@ -1,0 +1,48 @@
+## 登入名單｜正常
+查詢 rpc:get_login_roster#1：rpc
+    rpc:get_login_roster#1.1.rpc = []
+回傳.isMaskedRpc = true
+回傳.roster[0] = {groupId: "jumps", hasConsent: true, hasPin: true, id: "20000000-0000-4000-8000-000000000001", maskedName: "測○甲", name: "測○甲"}
+回傳.roster[1] = {groupId: "distance", hasConsent: false, hasPin: false, id: "20000000-0000-4000-8000-000000000002", maskedName: "選手", name: "選手"}
+
+## 登入名單｜第一次缺欄位
+查詢 athletes#1：select → is → order
+    athletes#1.1.select = ["id, name, group_id, grade, sex, main_event, has_pin, telemetry"]
+    athletes#1.2.is = ["deleted_at", null]
+    athletes#1.3.order[0] = "created_at"
+    athletes#1.3.order[1] = {ascending: true}
+查詢 athletes#2：select → order
+    athletes#2.1.select = ["id, name, grade, sex, main_event, telemetry"]
+    athletes#2.2.order[0] = "created_at"
+    athletes#2.2.order[1] = {ascending: true}
+查詢 rpc:get_login_roster#1：rpc
+    rpc:get_login_roster#1.1.rpc = []
+回傳.isMaskedRpc = false
+回傳.roster[0] = {grade: "高二", groupId: "sprint", hasConsent: false, hasPin: true, id: "20000000-0000-4000-8000-000000000001", maskedName: "測○己", name: "測○己"}
+回傳.roster[1] = {grade: "國二", groupId: "distance", hasConsent: false, hasPin: false, id: "20000000-0000-4000-8000-000000000002", maskedName: "測○癸", name: "測○癸"}
+回傳.roster[2] = {grade: "國二", groupId: "jumps", hasConsent: false, hasPin: false, id: "20000000-0000-4000-8000-000000000003", maskedName: "測○子", name: "測○子"}
+
+## 登入名單｜前兩次缺欄位
+查詢 athletes#1：select → is → order
+    athletes#1.1.select = ["id, name, group_id, grade, sex, main_event, has_pin, telemetry"]
+    athletes#1.2.is = ["deleted_at", null]
+    athletes#1.3.order[0] = "created_at"
+    athletes#1.3.order[1] = {ascending: true}
+查詢 athletes#2：select → order
+    athletes#2.1.select = ["id, name, grade, sex, main_event, telemetry"]
+    athletes#2.2.order[0] = "created_at"
+    athletes#2.2.order[1] = {ascending: true}
+查詢 rpc:get_login_roster#1：rpc
+    rpc:get_login_roster#1.1.rpc = []
+回傳.isMaskedRpc = false
+回傳.roster = []
+
+## 登入名單｜一直缺欄位
+（和「前兩次缺欄位」完全相同）
+
+## 登入名單｜沒有權限 42501
+查詢 rpc:get_login_roster#1：rpc
+    rpc:get_login_roster#1.1.rpc = []
+回傳.isMaskedRpc = false
+回傳.roster = []
+

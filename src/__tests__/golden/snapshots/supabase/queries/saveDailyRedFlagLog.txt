@@ -1,0 +1,102 @@
+## 和練前的合併｜正常
+查詢 daily_redflag_logs#1：select → eq → eq → is → maybeSingle
+    daily_redflag_logs#1.1.select = ["hooper_raw, hooper_total, redflags, triage_level, override_action"]
+    daily_redflag_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    daily_redflag_logs#1.3.eq = ["log_date", "2026-03-20"]
+    daily_redflag_logs#1.4.is = ["deleted_at", null]
+    daily_redflag_logs#1.5.maybeSingle = []
+查詢 daily_redflag_logs#2：upsert → select → single
+    daily_redflag_logs#2.1.upsert[0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    daily_redflag_logs#2.1.upsert[0].hooper_raw = {both: true, doms: 3, fatigue: 2, hasPain: true, sleep: 1, stress: 4, timing: "pre"}
+    daily_redflag_logs#2.1.upsert[0].hooper_total = 10
+    daily_redflag_logs#2.1.upsert[0].log_date = "2026-03-20"
+    daily_redflag_logs#2.1.upsert[0].override_action = "STOP"
+    daily_redflag_logs#2.1.upsert[0].redflags = {boneTender: true, limping: true}
+    daily_redflag_logs#2.1.upsert[0].triage_level = "red"
+    daily_redflag_logs#2.1.upsert[1] = {onConflict: "athlete_id,log_date"}
+    daily_redflag_logs#2.2.select = []
+    daily_redflag_logs#2.3.single = []
+回傳.athlete_id = "20000000-0000-4000-8000-000000000001"
+回傳.hooper_raw = {both: true, doms: 3, fatigue: 2, hasPain: true, sleep: 1, stress: 4, timing: "pre"}
+回傳.hooper_total = 10
+回傳.id = "40000000-0000-4000-8000-000000000000"
+回傳.log_date = "2026-03-20"
+回傳.override_action = "STOP"
+回傳.redflags = {boneTender: true, limping: true}
+回傳.triage_level = "red"
+
+## 和練前的合併｜第一次缺欄位
+查詢 daily_redflag_logs#1：select → eq → eq → is → maybeSingle
+    daily_redflag_logs#1.1.select = ["hooper_raw, hooper_total, redflags, triage_level, override_action"]
+    daily_redflag_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    daily_redflag_logs#1.3.eq = ["log_date", "2026-03-20"]
+    daily_redflag_logs#1.4.is = ["deleted_at", null]
+    daily_redflag_logs#1.5.maybeSingle = []
+回傳 = null
+
+## 和練前的合併｜前兩次缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 和練前的合併｜一直缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 和練前的合併｜沒有權限 42501
+查詢 daily_redflag_logs#1：select → eq → eq → is → maybeSingle
+    daily_redflag_logs#1.1.select = ["hooper_raw, hooper_total, redflags, triage_level, override_action"]
+    daily_redflag_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    daily_redflag_logs#1.3.eq = ["log_date", "2026-03-20"]
+    daily_redflag_logs#1.4.is = ["deleted_at", null]
+    daily_redflag_logs#1.5.maybeSingle = []
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+
+## 全用預設｜正常
+查詢 daily_redflag_logs#1：select → eq → eq → is → maybeSingle
+    daily_redflag_logs#1.1.select = ["hooper_raw, hooper_total, redflags, triage_level, override_action"]
+    daily_redflag_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    daily_redflag_logs#1.3.eq = ["log_date", "2026-03-20"]
+    daily_redflag_logs#1.4.is = ["deleted_at", null]
+    daily_redflag_logs#1.5.maybeSingle = []
+查詢 daily_redflag_logs#2：upsert → select → single
+    daily_redflag_logs#2.1.upsert[0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    daily_redflag_logs#2.1.upsert[0].hooper_raw = {both: true, doms: 3, fatigue: 2, hasPain: null, sleep: 1, stress: 4, timing: "pre"}
+    daily_redflag_logs#2.1.upsert[0].hooper_total = 10
+    daily_redflag_logs#2.1.upsert[0].log_date = "2026-03-20"
+    daily_redflag_logs#2.1.upsert[0].override_action = "STOP"
+    daily_redflag_logs#2.1.upsert[0].redflags = {boneTender: true}
+    daily_redflag_logs#2.1.upsert[0].triage_level = "red"
+    daily_redflag_logs#2.1.upsert[1] = {onConflict: "athlete_id,log_date"}
+    daily_redflag_logs#2.2.select = []
+    daily_redflag_logs#2.3.single = []
+回傳.athlete_id = "20000000-0000-4000-8000-000000000001"
+回傳.hooper_raw = {both: true, doms: 3, fatigue: 2, hasPain: null, sleep: 1, stress: 4, timing: "pre"}
+回傳.hooper_total = 10
+回傳.id = "40000000-0000-4000-8000-000000000000"
+回傳.log_date = "2026-03-20"
+回傳.override_action = "STOP"
+回傳.redflags = {boneTender: true}
+回傳.triage_level = "red"
+
+## 全用預設｜第一次缺欄位
+查詢 daily_redflag_logs#1：select → eq → eq → is → maybeSingle
+    daily_redflag_logs#1.1.select = ["hooper_raw, hooper_total, redflags, triage_level, override_action"]
+    daily_redflag_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    daily_redflag_logs#1.3.eq = ["log_date", "2026-03-20"]
+    daily_redflag_logs#1.4.is = ["deleted_at", null]
+    daily_redflag_logs#1.5.maybeSingle = []
+回傳 = null
+
+## 全用預設｜前兩次缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 全用預設｜一直缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 全用預設｜沒有權限 42501
+查詢 daily_redflag_logs#1：select → eq → eq → is → maybeSingle
+    daily_redflag_logs#1.1.select = ["hooper_raw, hooper_total, redflags, triage_level, override_action"]
+    daily_redflag_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    daily_redflag_logs#1.3.eq = ["log_date", "2026-03-20"]
+    daily_redflag_logs#1.4.is = ["deleted_at", null]
+    daily_redflag_logs#1.5.maybeSingle = []
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+

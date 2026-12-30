@@ -249,7 +249,7 @@ export default function ConsentStatusModal({
                 <button
                   type="button"
                   onClick={handleCopySignLink}
-                  className="inline-flex h-7 items-center gap-1 rounded-xs border border-track/50 bg-track-tint px-2 text-[0.6875rem] font-bold text-track hover:bg-track hover:text-white"
+                  className="link-btn inline-flex h-7 items-center gap-1 rounded-xs border border-track/50 bg-track-tint px-2 text-[0.6875rem] font-bold text-track hover:bg-track hover:text-white"
                 >
                   複製連結給家長簽
                 </button>
@@ -292,7 +292,7 @@ export default function ConsentStatusModal({
                     type="button"
                     disabled={loading}
                     onClick={() => handleRevoke(activeConsent.id)}
-                    className="px-2.5 h-8 rounded-xs border border-track/40 bg-track-tint text-track font-bold hover:bg-track hover:text-white transition-colors"
+                    className="link-btn px-2.5 h-8 rounded-xs border border-track/40 bg-track-tint text-track font-bold hover:bg-track hover:text-white transition-colors"
                   >
                     撤回同意
                   </button>

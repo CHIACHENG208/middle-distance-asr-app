@@ -1,14 +1,19 @@
 import { useApp } from '../../../contexts/AppContext';
 import { FontPresetSwitcher } from '../../../components/ui/TrackPrimitives';
 import { applyFontPreset, loadSavedFontPreset } from '../../../theme/fontPresets';
+import LookSettings from '../../../components/common/LookSettings';
 import FontScaleDefaultsCard from './FontScaleDefaultsCard';
 
-/** 外觀：字體、文字大小、側欄和間距、進階頁面 */
+/** 外觀：新的或原本的樣子、字體、文字大小、側欄和間距、進階頁面 */
 export default function AppearanceTab() {
   const { appConfig, updateAppConfig, setLayoutStudioOpen, showToast } = useApp();
   const advanced = appConfig.ui_mode === 'advanced';
   return (
     <div className="space-y-5">
+      <section data-guide="look" className="field-sheet space-y-3 p-5">
+        <h3 className="text-sm font-bold text-ink">畫面的樣子</h3>
+        <LookSettings />
+      </section>
       <FontScaleDefaultsCard appConfig={appConfig} updateAppConfig={updateAppConfig} showToast={showToast} />
       <section data-guide="font" className="field-sheet p-5">
         <FontPresetSwitcher

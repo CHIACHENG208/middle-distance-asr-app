@@ -43,7 +43,8 @@ export default function CoachTodoCard({ today, leaves, athletes, groups, competi
   const answer = async (t, ok) => {
     setBusy(t.id);
     try {
-      await (ok ? updateLeaveStatus(t.leave.id, 'approved') : cancelLeaveLog(t.leave.id));
+      const saved = await (ok ? updateLeaveStatus(t.leave.id, 'approved') : cancelLeaveLog(t.leave.id));
+      if (!saved) throw new Error('not saved');
       showToast(ok ? '已同意請假' : '沒有同意這次請假');
     } catch {
       showToast('沒有存到，再按一次', 'error');
@@ -62,7 +63,7 @@ export default function CoachTodoCard({ today, leaves, athletes, groups, competi
   const list = open ? rows : rows.slice(0, PREVIEW);
 
   return (
-    <HomeCard block="todo" guide="todo" title="待辦" count={total || ''} action={<button type="button" aria-expanded={adding} onClick={() => setAdding((v) => !v)} className="inline-flex h-11 items-center gap-1 px-2 text-sm font-bold text-track">＋自己加</button>}>
+    <HomeCard block="todo" guide="todo" title="待辦" count={total || ''} action={<button type="button" aria-expanded={adding} onClick={() => setAdding((v) => !v)} className="link-text inline-flex h-11 items-center gap-1 px-2 text-sm font-bold text-track">＋自己加</button>}>
       {adding && (
         <form onSubmit={add} className="space-y-1.5 border-t border-line px-4 py-3">
           <div className="flex gap-2">

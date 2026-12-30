@@ -23,7 +23,7 @@ export default function SidebarNav({ collapsedView, onNavigate }) {
               collapsedView ? 'min-h-[3.25rem] flex-col justify-center gap-0.5 px-1' : 'min-h-11 gap-2.5 px-2.5'
             } ${isActive ? 'bg-track text-white' : 'text-ink/80 hover:bg-subtle hover:text-ink'}`}
           >
-            <Icon className={`shrink-0 ${collapsedView ? 'h-5 w-5' : 'h-4 w-4'}`} />
+            <Icon className={`shrink-0 ${collapsedView ? 'h-5 w-5' : 'h-4 w-4'}`} big="!h-6 !w-6" />
             {collapsedView ? <span className="text-[0.6875rem] font-bold leading-none">{section.title}</span> : (
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold leading-tight">{section.title}</span>

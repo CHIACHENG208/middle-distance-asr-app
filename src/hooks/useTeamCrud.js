@@ -319,11 +319,11 @@ export function useTeamCrud({
         options.targetSheetId ||
         (Array.isArray(options.targetAthleteIds) && options.targetAthleteIds.length > 0)
       ) {
-        await assignWorkoutToSheetOrAthletes({ ...options, workoutName: targetWorkout?.name || '課表' });
-        return;
+        return Boolean(await assignWorkoutToSheetOrAthletes({ ...options, workoutName: targetWorkout?.name || '課表' }));
       }
       setWeeklyPlan((prev) => assignWorkoutToWeeklyPlan(prev, options));
       showToast(`已將「${targetWorkout?.name || '課表'}」指派至週課表`);
+      return true;
     },
     [workouts, assignWorkoutToSheetOrAthletes, setWeeklyPlan, showToast]
   );

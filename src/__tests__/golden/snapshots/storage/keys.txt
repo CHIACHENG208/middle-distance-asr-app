@@ -1,0 +1,2 @@
+SCHEMA_VERSION = 9
+STORAGE_KEY = "md_asr_coach_app_v1"

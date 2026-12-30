@@ -152,7 +152,7 @@ export default function AthletePhysiologyFields({
               key={opt.id}
               type="button"
               onClick={() => onMasMethodChange(opt.id)}
-              className={`py-2 px-2 rounded-xs text-xs font-semibold border transition ${
+              aria-pressed={masMethod === opt.id} className={`py-2 px-2 rounded-xs text-xs font-semibold border transition ${
                 masMethod === opt.id
                   ? 'bg-turf text-white border-turf'
                   : 'bg-surface text-ink border-line'
@@ -199,7 +199,7 @@ export default function AthletePhysiologyFields({
               key={opt.id}
               type="button"
               onClick={() => onMssMethodChange(opt.id)}
-              className={`py-2 px-2 rounded-xs text-xs font-semibold border transition ${
+              aria-pressed={mssMethod === opt.id} className={`py-2 px-2 rounded-xs text-xs font-semibold border transition ${
                 mssMethod === opt.id
                   ? 'bg-track text-white border-track'
                   : 'bg-surface text-ink border-line'
@@ -235,7 +235,7 @@ export default function AthletePhysiologyFields({
                     key={src.id}
                     type="button"
                     onClick={() => setMssTimingSource?.(src.id)}
-                    className={`py-1.5 px-2 rounded-xs text-[0.6875rem] font-bold border transition ${
+                    aria-pressed={mssTimingSource === src.id} className={`py-1.5 px-2 rounded-xs text-[0.6875rem] font-bold border transition ${
                       mssTimingSource === src.id
                         ? src.id === 'HAND_RAW'
                           ? 'bg-sand text-white border-sand'

@@ -15,6 +15,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
+import { BarsIcon, BibIcon, OvalIcon, PodiumIcon, WatchIcon } from '../../components/ui/TrackIcons';
 
 // 教練端 5 個分頁：照教練一天要做的事分，不照功能分。
 // 每個分頁底下的頁面在頁首以「子分頁」切換；手機上 5 個分頁變成畫面底部的分頁鈕。
@@ -24,7 +25,7 @@ const SECTIONS = [
     id: 'today',
     title: '今天',
     hint: '誰沒回報、誰要減量、今天練什麼',
-    icon: Users,
+    icon: WatchIcon,
     items: [
       { id: 'overview', to: '/coach/overview', fallback: '今日名單', icon: Users },
       // 選手寫給教練的話，防護員看不到（資料庫也會擋）
@@ -36,7 +37,7 @@ const SECTIONS = [
     id: 'plan',
     title: '排課',
     hint: '一個畫面排完一週',
-    icon: CalendarDays,
+    icon: OvalIcon,
     items: [
       { id: 'weekly', to: '/coach/weekly', fallback: '週課表', icon: CalendarDays },
       { id: 'calendar', to: '/coach/calendar', fallback: '賽季行事曆', icon: CalendarRange },
@@ -47,7 +48,7 @@ const SECTIONS = [
     id: 'athlete',
     title: '選手',
     hint: '點一位選手，所有數字都在他的個人頁',
-    icon: HeartPulse,
+    icon: BibIcon,
     // 這組頁面都可帶 ?who= 看一個人，切換子分頁時保留目前選手
     keepsWho: true,
     items: [
@@ -61,7 +62,7 @@ const SECTIONS = [
     id: 'meets',
     title: '比賽',
     hint: '出賽名單、成績與年度紀錄',
-    icon: Trophy,
+    icon: PodiumIcon,
     items: [
       { id: 'raceday', to: '/coach/raceday', fallback: '出賽名單', icon: Flag },
       { id: 'results', to: '/coach/results', fallback: '成績與紀錄', icon: Trophy },
@@ -71,7 +72,7 @@ const SECTIONS = [
     id: 'more',
     title: '更多',
     hint: '偶爾才用的設定與說明',
-    icon: Settings,
+    icon: BarsIcon,
     items: [
       { id: 'settings', to: '/coach/settings', fallback: '系統設定', icon: Settings },
       { id: 'glossary', to: '/coach/glossary', fallback: '名詞說明', icon: BookOpen },

@@ -108,7 +108,7 @@ export default function RoleTemplatesPanel({ templates = [], coaches = [], loadi
                       type="button"
                       disabled={loading}
                       onClick={() => remove(tpl)}
-                      className="inline-flex items-center gap-1 px-2.5 h-11 rounded-xs border border-track/40 bg-track-tint text-track font-bold hover:bg-track hover:text-white"
+                      className="link-btn inline-flex items-center gap-1 px-2.5 h-11 rounded-xs border border-track/40 bg-track-tint text-track font-bold hover:bg-track hover:text-white"
                     >
                       <Trash2 className="w-3 h-3" />
                       刪除

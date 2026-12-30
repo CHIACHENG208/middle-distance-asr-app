@@ -192,7 +192,7 @@ export default function WeeklyAudiencePreview({
                   key={ath.id}
                   type="button"
                   onClick={() => setActiveAthId(ath.id)}
-                  className={`min-h-10 px-3 rounded-xs text-xs font-bold border transition ${
+                  aria-pressed={ath.id === activeAthlete?.id} className={`min-h-10 px-3 rounded-xs text-xs font-bold border transition ${
                     ath.id === activeAthlete?.id
                       ? 'bg-ink text-white border-ink'
                       : 'bg-paper text-ink border-line hover:bg-subtle'

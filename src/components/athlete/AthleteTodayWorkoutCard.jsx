@@ -67,7 +67,7 @@ export default function AthleteTodayWorkoutCard({
                   <button data-guide="done"
                     type="button"
                     onClick={() => toggleSessionCompleted(currentAthlete.id, todayKey, slot.id, currentWeekStart)}
-                    className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${
+                    aria-pressed={done} className={`inline-flex h-11 items-center gap-1.5 rounded-xs border px-4 text-sm font-bold ${
                       done
                         ? 'bg-turf text-white border-turf'
                         : 'bg-surface text-ink border-line hover:bg-subtle'
@@ -94,7 +94,7 @@ export default function AthleteTodayWorkoutCard({
               </div>
             );
           })}
-          {readyToReport && <Link to="/athlete/checkin" className="flex h-14 w-full items-center justify-center gap-1 rounded-xs bg-track text-base font-bold text-white">填回報<ChevronRight className="h-5 w-5" /></Link>}
+          {readyToReport && <Link to="/athlete/checkin?part=post" className="flex h-14 w-full items-center justify-center gap-1 rounded-xs bg-track text-base font-bold text-white">填回報<ChevronRight className="h-5 w-5" /></Link>}
         </div>
       )}
     </section>

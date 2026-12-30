@@ -169,7 +169,7 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
         <div className="flex flex-wrap gap-2 pt-1">
           {!same(weights, saved) && (
             <>
-              <button type="button" onClick={() => save({ weights: { ...settings.weights, [profile]: { ...settings.weights[profile], [phase]: weights } } }, `已存成 ${PROFILE_LABELS[profile]}${phaseLabel}的預設比重`)} className="min-h-10 rounded-xs border border-track/40 bg-track-tint px-3 font-bold text-track">存成預設比重</button>
+              <button type="button" onClick={() => save({ weights: { ...settings.weights, [profile]: { ...settings.weights[profile], [phase]: weights } } }, `已存成 ${PROFILE_LABELS[profile]}${phaseLabel}的預設比重`)} className="link-btn min-h-10 rounded-xs border border-track/40 bg-track-tint px-3 font-bold text-track">存成預設比重</button>
               <button type="button" onClick={() => setPeriod({ weights: undefined })} className="min-h-10 px-2 font-bold text-muted">還原</button>
             </>
           )}
@@ -182,7 +182,7 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
         <SlotEditor slots={chosen} onChange={(slots) => setPeriod({ slots })} />
         {!same(chosen, settings.slots) && (
           <div className="flex gap-2">
-            <button type="button" onClick={() => save({ slots: chosen }, '已存成預設時段')} className="min-h-10 rounded-xs border border-track/40 bg-track-tint px-3 font-bold text-track">存成預設時段</button>
+            <button type="button" onClick={() => save({ slots: chosen }, '已存成預設時段')} className="link-btn min-h-10 rounded-xs border border-track/40 bg-track-tint px-3 font-bold text-track">存成預設時段</button>
             <button type="button" onClick={() => setPeriod({ slots: undefined })} className="min-h-10 px-2 font-bold text-muted">還原</button>
           </div>
         )}

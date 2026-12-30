@@ -44,6 +44,26 @@
 - 不寫死色碼，換配色才不會壞。
 - 字和底的對比至少 4.5:1（WCAG 1.4.3），`src/theme/__tests__/contrastWcag.test.js` 會檢查。
 
+## 外觀選項
+
+7 項新樣子都能換回原本的，每台裝置自己選（`localStorage` 的 `mingde_look_off`），不進資料庫。清單在 `src/theme/look.js`，畫面在「設定 → 外觀」和調色盤按鈕。
+
+- `src/index.css` 是原本的樣子。新樣子全部寫在 `src/look.css`，每一條用 `html[data-look~='…']` 開頭，測試會檢查。
+- 元件只加記號 class，記號本身沒有樣式。要換元件或文字才用 `useLookOn('…')`。
+- 改完兩種都要看：全部用新的、全部用原本的。
+
+| 項目 | 新的樣子 | 元件上的記號 |
+| --- | --- | --- |
+| `nav` | 側邊欄和最上面那列整塊主色，內容區淺灰，卡片標題下面一條 3px 的線 | `.app-chrome`、`.top-chrome` |
+| `main` | 主課整塊深色，熱身緩和淡底 | `.plan-main`、`.plan-side`、`.meet-list` |
+| `pattern` | 空白 打基礎、恢復；斜線 練專項、停練；橫線 減量、段考；實心 比賽期、測驗；搭配色加粗底線 比賽 | `phasePattern()` 給的 `pt-*`，小圖例加 `pt-sm` |
+| `link` | 一塊一顆實心按鈕，其他是底線字；要選的格子有框，選中的加粗 | `.border-line`、`.tint-btn` 會自動套用；其他加 `link-btn`、`link-text`，一定要有框的加 `link-pick` |
+| `tabs` | 玻璃只給主要分頁，頁面裡的分頁用底線 | `.wk-seg`、`.page-tabs` |
+| `icons` | 自己畫的田徑圖示 | `src/components/ui/TrackIcons.jsx` |
+| `num` | 數字用 Barlow Condensed，中文不變 | 不用加 |
+
+要選的按鈕要寫 `aria-pressed`、`aria-checked` 或 `role`，不然會被當成一般按鈕，只剩底線。
+
 ## 燈號
 
 停練紅 > 留意黃 > 已啟用綠 > 未啟用空心，一人只亮一顆，旁邊一定有字（WCAG 1.4.1）。判斷在 `src/features/status-light/statusLight.js`，「留意」和首頁「需要留意」用同一個。
@@ -56,7 +76,7 @@
 
 ## 其他
 
-- 保留液態玻璃：卡片 `.field-sheet`，分頁膠囊和手機分頁列 `.liquid-glass`。視窗和選單用實色。
+- 保留液態玻璃：卡片 `.field-sheet`，主要分頁和手機分頁列 `.liquid-glass`。視窗和選單用實色。
 - 不畫實線框，有框的是要填的欄位。能按的最矮 44px（WCAG 2.5.5）。
 - 表格在手機上改成一人一張，不左右拉。
 - 每個新頁面看過 1912×912、1180×820、820×1180、744×1133、390×844，加一次特大字和一套深色配色。

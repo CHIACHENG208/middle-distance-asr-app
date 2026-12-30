@@ -1,0 +1,41 @@
+## 組別｜正常
+查詢 training_groups#1：select → order
+    training_groups#1.1.select = ["*"]
+    training_groups#1.2.order[0] = "sort_order"
+    training_groups#1.2.order[1] = {ascending: true}
+回傳.groups[0].color = "rose"
+回傳.groups[0].default_events = ["100m"]
+回傳.groups[0].id = "sprint"
+回傳.groups[0].name = "短跑組"
+回傳.groups[0].primary_metrics = ["MSS"]
+回傳.groups[0].short_name = "短跑"
+回傳.groups[0].sort_order = 4
+回傳.groups[1].color = "violet"
+回傳.groups[1].default_events = ["100m", "800m"]
+回傳.groups[1].id = "g2"
+回傳.groups[1].name = "無順序"
+回傳.groups[1].primary_metrics = ["MSS", "CNS"]
+回傳.groups[1].short_name = "無順序"
+回傳.groups[1].sort_order = 2
+回傳.schemaReady = true
+
+## 組別｜第一次缺欄位
+查詢 training_groups#1：select → order
+    training_groups#1.1.select = ["*"]
+    training_groups#1.2.order[0] = "sort_order"
+    training_groups#1.2.order[1] = {ascending: true}
+回傳 = {groups: null, schemaReady: false}
+
+## 組別｜前兩次缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 組別｜一直缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 組別｜沒有權限 42501
+查詢 training_groups#1：select → order
+    training_groups#1.1.select = ["*"]
+    training_groups#1.2.order[0] = "sort_order"
+    training_groups#1.2.order[1] = {ascending: true}
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+

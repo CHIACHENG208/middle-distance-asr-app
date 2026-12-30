@@ -1,0 +1,468 @@
+## 紀錄沒有權限：選手照樣回來
+查詢 athletes#1：select → is → order
+    athletes#1.1.select = ["*"]
+    athletes#1.2.is = ["deleted_at", null]
+    athletes#1.3.order[0] = "created_at"
+    athletes#1.3.order[1] = {ascending: true}
+查詢 training_logs#1：select → gte → order → range → is
+    training_logs#1.1.select = ["*"]
+    training_logs#1.2.gte = ["log_date", "2026-01-19"]
+    training_logs#1.3.order[0] = "log_date"
+    training_logs#1.3.order[1] = {ascending: true}
+    training_logs#1.4.range = [0, 899]
+    training_logs#1.5.is = ["deleted_at", null]
+回傳 = [0]
+
+## 紀錄滿 900 筆就抓下一頁
+查詢 athletes#1：select → is → order
+    athletes#1.1.select = ["*"]
+    athletes#1.2.is = ["deleted_at", null]
+    athletes#1.3.order[0] = "created_at"
+    athletes#1.3.order[1] = {ascending: true}
+查詢 training_logs#1：select → gte → order → range → is
+    training_logs#1.1.select = ["*"]
+    training_logs#1.2.gte = ["log_date", "2026-01-19"]
+    training_logs#1.3.order[0] = "log_date"
+    training_logs#1.3.order[1] = {ascending: true}
+    training_logs#1.4.range = [0, 899]
+    training_logs#1.5.is = ["deleted_at", null]
+查詢 training_logs#2：select → gte → order → range → is
+    training_logs#2.1.select = ["*"]
+    training_logs#2.2.gte = ["log_date", "2026-01-19"]
+    training_logs#2.3.order[0] = "log_date"
+    training_logs#2.3.order[1] = {ascending: true}
+    training_logs#2.4.range = [900, 1799]
+    training_logs#2.5.is = ["deleted_at", null]
+查詢 training_logs#3：select → gte → order → range → is
+    training_logs#3.1.select = ["*"]
+    training_logs#3.2.gte = ["log_date", "2026-01-19"]
+    training_logs#3.3.order[0] = "log_date"
+    training_logs#3.3.order[1] = {ascending: true}
+    training_logs#3.4.range = [1800, 2699]
+    training_logs#3.5.is = ["deleted_at", null]
+回傳 = [1803]
+
+## 第二頁失敗：保留第一頁
+查詢 athletes#1：select → is → order
+    athletes#1.1.select = ["*"]
+    athletes#1.2.is = ["deleted_at", null]
+    athletes#1.3.order[0] = "created_at"
+    athletes#1.3.order[1] = {ascending: true}
+查詢 training_logs#1：select → gte → order → range → is
+    training_logs#1.1.select = ["*"]
+    training_logs#1.2.gte = ["log_date", "2026-01-19"]
+    training_logs#1.3.order[0] = "log_date"
+    training_logs#1.3.order[1] = {ascending: true}
+    training_logs#1.4.range = [0, 899]
+    training_logs#1.5.is = ["deleted_at", null]
+查詢 training_logs#2：select → gte → order → range → is
+    training_logs#2.1.select = ["*"]
+    training_logs#2.2.gte = ["log_date", "2026-01-19"]
+    training_logs#2.3.order[0] = "log_date"
+    training_logs#2.3.order[1] = {ascending: true}
+    training_logs#2.4.range = [900, 1799]
+    training_logs#2.5.is = ["deleted_at", null]
+回傳 = [900]
+
+## 第一頁缺欄位：後面各頁都不再加刪除條件
+查詢 athletes#1：select → is → order
+    athletes#1.1.select = ["*"]
+    athletes#1.2.is = ["deleted_at", null]
+    athletes#1.3.order[0] = "created_at"
+    athletes#1.3.order[1] = {ascending: true}
+查詢 training_logs#1：select → gte → order → range → is
+    training_logs#1.1.select = ["*"]
+    training_logs#1.2.gte = ["log_date", "2026-01-19"]
+    training_logs#1.3.order[0] = "log_date"
+    training_logs#1.3.order[1] = {ascending: true}
+    training_logs#1.4.range = [0, 899]
+    training_logs#1.5.is = ["deleted_at", null]
+查詢 training_logs#2：select → gte → order → range
+    training_logs#2.1.select = ["*"]
+    training_logs#2.2.gte = ["log_date", "2026-01-19"]
+    training_logs#2.3.order[0] = "log_date"
+    training_logs#2.3.order[1] = {ascending: true}
+    training_logs#2.4.range = [0, 899]
+查詢 training_logs#3：select → gte → order → range
+    training_logs#3.1.select = ["*"]
+    training_logs#3.2.gte = ["log_date", "2026-01-19"]
+    training_logs#3.3.order[0] = "log_date"
+    training_logs#3.3.order[1] = {ascending: true}
+    training_logs#3.4.range = [900, 1799]
+回傳 = [905]
+
+## 最多 10 頁
+查詢 athletes#1：select → is → order
+    athletes#1.1.select = ["*"]
+    athletes#1.2.is = ["deleted_at", null]
+    athletes#1.3.order[0] = "created_at"
+    athletes#1.3.order[1] = {ascending: true}
+查詢 training_logs#1：select → gte → order → range → is
+    training_logs#1.1.select = ["*"]
+    training_logs#1.2.gte = ["log_date", "2026-01-19"]
+    training_logs#1.3.order[0] = "log_date"
+    training_logs#1.3.order[1] = {ascending: true}
+    training_logs#1.4.range = [0, 899]
+    training_logs#1.5.is = ["deleted_at", null]
+查詢 training_logs#2：select → gte → order → range → is
+    training_logs#2.1.select = ["*"]
+    training_logs#2.2.gte = ["log_date", "2026-01-19"]
+    training_logs#2.3.order[0] = "log_date"
+    training_logs#2.3.order[1] = {ascending: true}
+    training_logs#2.4.range = [900, 1799]
+    training_logs#2.5.is = ["deleted_at", null]
+查詢 training_logs#3：select → gte → order → range → is
+    training_logs#3.1.select = ["*"]
+    training_logs#3.2.gte = ["log_date", "2026-01-19"]
+    training_logs#3.3.order[0] = "log_date"
+    training_logs#3.3.order[1] = {ascending: true}
+    training_logs#3.4.range = [1800, 2699]
+    training_logs#3.5.is = ["deleted_at", null]
+查詢 training_logs#4：select → gte → order → range → is
+    training_logs#4.1.select = ["*"]
+    training_logs#4.2.gte = ["log_date", "2026-01-19"]
+    training_logs#4.3.order[0] = "log_date"
+    training_logs#4.3.order[1] = {ascending: true}
+    training_logs#4.4.range = [2700, 3599]
+    training_logs#4.5.is = ["deleted_at", null]
+查詢 training_logs#5：select → gte → order → range → is
+    training_logs#5.1.select = ["*"]
+    training_logs#5.2.gte = ["log_date", "2026-01-19"]
+    training_logs#5.3.order[0] = "log_date"
+    training_logs#5.3.order[1] = {ascending: true}
+    training_logs#5.4.range = [3600, 4499]
+    training_logs#5.5.is = ["deleted_at", null]
+查詢 training_logs#6：select → gte → order → range → is
+    training_logs#6.1.select = ["*"]
+    training_logs#6.2.gte = ["log_date", "2026-01-19"]
+    training_logs#6.3.order[0] = "log_date"
+    training_logs#6.3.order[1] = {ascending: true}
+    training_logs#6.4.range = [4500, 5399]
+    training_logs#6.5.is = ["deleted_at", null]
+查詢 training_logs#7：select → gte → order → range → is
+    training_logs#7.1.select = ["*"]
+    training_logs#7.2.gte = ["log_date", "2026-01-19"]
+    training_logs#7.3.order[0] = "log_date"
+    training_logs#7.3.order[1] = {ascending: true}
+    training_logs#7.4.range = [5400, 6299]
+    training_logs#7.5.is = ["deleted_at", null]
+查詢 training_logs#8：select → gte → order → range → is
+    training_logs#8.1.select = ["*"]
+    training_logs#8.2.gte = ["log_date", "2026-01-19"]
+    training_logs#8.3.order[0] = "log_date"
+    training_logs#8.3.order[1] = {ascending: true}
+    training_logs#8.4.range = [6300, 7199]
+    training_logs#8.5.is = ["deleted_at", null]
+查詢 training_logs#9：select → gte → order → range → is
+    training_logs#9.1.select = ["*"]
+    training_logs#9.2.gte = ["log_date", "2026-01-19"]
+    training_logs#9.3.order[0] = "log_date"
+    training_logs#9.3.order[1] = {ascending: true}
+    training_logs#9.4.range = [7200, 8099]
+    training_logs#9.5.is = ["deleted_at", null]
+查詢 training_logs#10：select → gte → order → range → is
+    training_logs#10.1.select = ["*"]
+    training_logs#10.2.gte = ["log_date", "2026-01-19"]
+    training_logs#10.3.order[0] = "log_date"
+    training_logs#10.3.order[1] = {ascending: true}
+    training_logs#10.4.range = [8100, 8999]
+    training_logs#10.5.is = ["deleted_at", null]
+回傳 = [9000]
+
+## 問卷分頁
+查詢 daily_redflag_logs#1：select → gte → is → order → order → range
+    daily_redflag_logs#1.1.select = ["athlete_id, log_date, hooper_raw, redflags, triage_level"]
+    daily_redflag_logs#1.2.gte = ["log_date", "2026-01-20"]
+    daily_redflag_logs#1.3.is = ["deleted_at", null]
+    daily_redflag_logs#1.4.order[0] = "log_date"
+    daily_redflag_logs#1.4.order[1] = {ascending: false}
+    daily_redflag_logs#1.5.order[0] = "athlete_id"
+    daily_redflag_logs#1.5.order[1] = {ascending: true}
+    daily_redflag_logs#1.6.range = [0, 899]
+查詢 daily_redflag_logs#2：select → gte → is → order → order → range
+    daily_redflag_logs#2.1.select = ["athlete_id, log_date, hooper_raw, redflags, triage_level"]
+    daily_redflag_logs#2.2.gte = ["log_date", "2026-01-20"]
+    daily_redflag_logs#2.3.is = ["deleted_at", null]
+    daily_redflag_logs#2.4.order[0] = "log_date"
+    daily_redflag_logs#2.4.order[1] = {ascending: false}
+    daily_redflag_logs#2.5.order[0] = "athlete_id"
+    daily_redflag_logs#2.5.order[1] = {ascending: true}
+    daily_redflag_logs#2.6.range = [900, 1799]
+回傳 = 902
+
+## 問卷第二頁失敗
+查詢 daily_redflag_logs#1：select → gte → is → order → order → range
+    daily_redflag_logs#1.1.select = ["athlete_id, log_date, hooper_raw, redflags, triage_level"]
+    daily_redflag_logs#1.2.gte = ["log_date", "2026-01-20"]
+    daily_redflag_logs#1.3.is = ["deleted_at", null]
+    daily_redflag_logs#1.4.order[0] = "log_date"
+    daily_redflag_logs#1.4.order[1] = {ascending: false}
+    daily_redflag_logs#1.5.order[0] = "athlete_id"
+    daily_redflag_logs#1.5.order[1] = {ascending: true}
+    daily_redflag_logs#1.6.range = [0, 899]
+查詢 daily_redflag_logs#2：select → gte → is → order → order → range
+    daily_redflag_logs#2.1.select = ["athlete_id, log_date, hooper_raw, redflags, triage_level"]
+    daily_redflag_logs#2.2.gte = ["log_date", "2026-01-20"]
+    daily_redflag_logs#2.3.is = ["deleted_at", null]
+    daily_redflag_logs#2.4.order[0] = "log_date"
+    daily_redflag_logs#2.4.order[1] = {ascending: false}
+    daily_redflag_logs#2.5.order[0] = "athlete_id"
+    daily_redflag_logs#2.5.order[1] = {ascending: true}
+    daily_redflag_logs#2.6.range = [900, 1799]
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+
+## 當天還沒有問卷
+查詢 daily_redflag_logs#1：select → eq → eq → is → maybeSingle
+    daily_redflag_logs#1.1.select = ["hooper_raw, hooper_total, redflags, triage_level, override_action"]
+    daily_redflag_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    daily_redflag_logs#1.3.eq = ["log_date", "2026-03-20"]
+    daily_redflag_logs#1.4.is = ["deleted_at", null]
+    daily_redflag_logs#1.5.maybeSingle = []
+查詢 daily_redflag_logs#2：upsert → select → single
+    daily_redflag_logs#2.1.upsert[0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    daily_redflag_logs#2.1.upsert[0].hooper_raw = {doms: 5, fatigue: 5, hasPain: true, sleep: 5, stress: 5, timing: "post"}
+    daily_redflag_logs#2.1.upsert[0].hooper_total = 20
+    daily_redflag_logs#2.1.upsert[0].log_date = "2026-03-20"
+    daily_redflag_logs#2.1.upsert[0].override_action = "REDUCE"
+    daily_redflag_logs#2.1.upsert[0].redflags = {limping: true}
+    daily_redflag_logs#2.1.upsert[0].triage_level = "yellow"
+    daily_redflag_logs#2.1.upsert[1] = {onConflict: "athlete_id,log_date"}
+    daily_redflag_logs#2.2.select = []
+    daily_redflag_logs#2.3.single = []
+回傳.athlete_id = "20000000-0000-4000-8000-000000000001"
+回傳.hooper_raw = {doms: 5, fatigue: 5, hasPain: true, sleep: 5, stress: 5, timing: "post"}
+回傳.hooper_total = 20
+回傳.id = "40000000-0000-4000-8000-000000000000"
+回傳.log_date = "2026-03-20"
+回傳.override_action = "REDUCE"
+回傳.redflags = {limping: true}
+回傳.triage_level = "yellow"
+
+## 問卷讀得到、寫入缺欄位
+查詢 daily_redflag_logs#1：select → eq → eq → is → maybeSingle
+    daily_redflag_logs#1.1.select = ["hooper_raw, hooper_total, redflags, triage_level, override_action"]
+    daily_redflag_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    daily_redflag_logs#1.3.eq = ["log_date", "2026-03-20"]
+    daily_redflag_logs#1.4.is = ["deleted_at", null]
+    daily_redflag_logs#1.5.maybeSingle = []
+查詢 daily_redflag_logs#2：upsert → select → single
+    daily_redflag_logs#2.1.upsert[0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    daily_redflag_logs#2.1.upsert[0].hooper_raw = {both: true, doms: 3, fatigue: 2, hasPain: true, sleep: 1, stress: 4, timing: "pre"}
+    daily_redflag_logs#2.1.upsert[0].hooper_total = 10
+    daily_redflag_logs#2.1.upsert[0].log_date = "2026-03-20"
+    daily_redflag_logs#2.1.upsert[0].override_action = "STOP"
+    daily_redflag_logs#2.1.upsert[0].redflags = {boneTender: true, limping: true}
+    daily_redflag_logs#2.1.upsert[0].triage_level = "red"
+    daily_redflag_logs#2.1.upsert[1] = {onConflict: "athlete_id,log_date"}
+    daily_redflag_logs#2.2.select = []
+    daily_redflag_logs#2.3.single = []
+回傳 = null
+
+## 問卷讀得到、寫入沒有權限
+查詢 daily_redflag_logs#1：select → eq → eq → is → maybeSingle
+    daily_redflag_logs#1.1.select = ["hooper_raw, hooper_total, redflags, triage_level, override_action"]
+    daily_redflag_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    daily_redflag_logs#1.3.eq = ["log_date", "2026-03-20"]
+    daily_redflag_logs#1.4.is = ["deleted_at", null]
+    daily_redflag_logs#1.5.maybeSingle = []
+查詢 daily_redflag_logs#2：upsert → select → single
+    daily_redflag_logs#2.1.upsert[0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    daily_redflag_logs#2.1.upsert[0].hooper_raw = {both: true, doms: 3, fatigue: 2, hasPain: true, sleep: 1, stress: 4, timing: "pre"}
+    daily_redflag_logs#2.1.upsert[0].hooper_total = 10
+    daily_redflag_logs#2.1.upsert[0].log_date = "2026-03-20"
+    daily_redflag_logs#2.1.upsert[0].override_action = "STOP"
+    daily_redflag_logs#2.1.upsert[0].redflags = {boneTender: true, limping: true}
+    daily_redflag_logs#2.1.upsert[0].triage_level = "red"
+    daily_redflag_logs#2.1.upsert[1] = {onConflict: "athlete_id,log_date"}
+    daily_redflag_logs#2.2.select = []
+    daily_redflag_logs#2.3.single = []
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+
+## 登入名單回來的不是清單
+查詢 rpc:get_login_roster#1：rpc
+    rpc:get_login_roster#1.1.rpc = []
+回傳.isMaskedRpc = false
+回傳.roster = []
+
+## 批次：只有一筆、有外部編號
+查詢 training_logs#1：upsert → select
+    training_logs#1.1.upsert[0][0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    training_logs#1.1.upsert[0][0].avg_hr = null
+    training_logs#1.1.upsert[0][0].cr10 = null
+    training_logs#1.1.upsert[0][0].distance_km = null
+    training_logs#1.1.upsert[0][0].doms = null
+    training_logs#1.1.upsert[0][0].duration_min = null
+    training_logs#1.1.upsert[0][0].external_id = "ext-1"
+    training_logs#1.1.upsert[0][0].hrv_ms = null
+    training_logs#1.1.upsert[0][0].log_date = "2026-03-04"
+    training_logs#1.1.upsert[0][0].shoe_name = null
+    training_logs#1.1.upsert[0][0].sleep_hours = null
+    training_logs#1.1.upsert[0][0].source = "Manual"
+    training_logs#1.1.upsert[0][0].title = "一般訓練"
+    training_logs#1.1.upsert[0][0].trimp = null
+    training_logs#1.1.upsert[1] = {onConflict: "external_id"}
+    training_logs#1.2.select = []
+回傳[0].avgHr = 0
+回傳[0].cr10 = null
+回傳[0].date = "2026-03-04"
+回傳[0].doms = null
+回傳[0].durationMin = 0
+回傳[0].externalId = "ext-1"
+回傳[0].id = "40000000-0000-4000-8000-000000000000"
+回傳[0].note = "一般訓練"
+回傳[0].source = "Manual"
+
+## 批次：只有一筆、沒有外部編號
+查詢 training_logs#1：insert → select
+    training_logs#1.1.insert[0][0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    training_logs#1.1.insert[0][0].avg_hr = null
+    training_logs#1.1.insert[0][0].cr10 = null
+    training_logs#1.1.insert[0][0].distance_km = null
+    training_logs#1.1.insert[0][0].doms = null
+    training_logs#1.1.insert[0][0].duration_min = null
+    training_logs#1.1.insert[0][0].hrv_ms = null
+    training_logs#1.1.insert[0][0].log_date = "2026-03-04"
+    training_logs#1.1.insert[0][0].shoe_name = null
+    training_logs#1.1.insert[0][0].sleep_hours = null
+    training_logs#1.1.insert[0][0].source = "Manual"
+    training_logs#1.1.insert[0][0].title = "一般訓練"
+    training_logs#1.1.insert[0][0].trimp = null
+    training_logs#1.2.select = []
+回傳[0].avgHr = 0
+回傳[0].cr10 = null
+回傳[0].date = "2026-03-04"
+回傳[0].doms = null
+回傳[0].durationMin = 0
+回傳[0].externalId = null
+回傳[0].id = "40000000-0000-4000-8000-000000000000"
+回傳[0].note = "一般訓練"
+回傳[0].source = "Manual"
+
+## 批次：前半寫入成功、後半沒有權限
+查詢 training_logs#1：upsert → select
+    training_logs#1.1.upsert[0][0].activity_type = "TrailRun"
+    training_logs#1.1.upsert[0][0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    training_logs#1.1.upsert[0][0].avg_hr = 152
+    training_logs#1.1.upsert[0][0].cadence_spm = 177
+    training_logs#1.1.upsert[0][0].cr10 = 7
+    training_logs#1.1.upsert[0][0].distance_km = 9.87
+    training_logs#1.1.upsert[0][0].doms = 3
+    training_logs#1.1.upsert[0][0].duration_min = 58.5
+    training_logs#1.1.upsert[0][0].effective_load = 311.5
+    training_logs#1.1.upsert[0][0].external_id = "ext-full-1"
+    training_logs#1.1.upsert[0][0].hooper_fatigue = 4
+    training_logs#1.1.upsert[0][0].hooper_sleep = 2
+    training_logs#1.1.upsert[0][0].hooper_stress = 1
+    training_logs#1.1.upsert[0][0].hrv_ms = 75
+    training_logs#1.1.upsert[0][0].load_source = "srpe"
+    training_logs#1.1.upsert[0][0].log_date = "2026-03-19"
+    training_logs#1.1.upsert[0][0].max_hr = 188
+    training_logs#1.1.upsert[0][0].plyo_pvl = 84.5
+    training_logs#1.1.upsert[0][0].power_w = 233
+    training_logs#1.1.upsert[0][0].rhr_bpm = 52
+    training_logs#1.1.upsert[0][0].session_result = {doneReps: 8, plannedReps: 9}
+    training_logs#1.1.upsert[0][0].shoe_name = "測試越野鞋"
+    training_logs#1.1.upsert[0][0].sleep_hours = 7.4
+    training_logs#1.1.upsert[0][0].source = "COROS"
+    training_logs#1.1.upsert[0][0].sprint_hssd_90 = 126.5
+    training_logs#1.1.upsert[0][0].sprint_sel = 17.5
+    training_logs#1.1.upsert[0][0].srpe_load = 409.5
+    training_logs#1.1.upsert[0][0].title = "虛構越野跑"
+    training_logs#1.1.upsert[0][0].trimp = 96.5
+    training_logs#1.1.upsert[1] = {onConflict: "external_id"}
+    training_logs#1.2.select = []
+查詢 training_logs#2：insert → select
+    training_logs#2.1.insert[0][0].activity_type = "TrailRun"
+    training_logs#2.1.insert[0][0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    training_logs#2.1.insert[0][0].avg_hr = 152
+    training_logs#2.1.insert[0][0].cadence_spm = 177
+    training_logs#2.1.insert[0][0].cr10 = 7
+    training_logs#2.1.insert[0][0].distance_km = 9.87
+    training_logs#2.1.insert[0][0].doms = 3
+    training_logs#2.1.insert[0][0].duration_min = 58.5
+    training_logs#2.1.insert[0][0].effective_load = 311.5
+    training_logs#2.1.insert[0][0].hooper_fatigue = 4
+    training_logs#2.1.insert[0][0].hooper_sleep = 2
+    training_logs#2.1.insert[0][0].hooper_stress = 1
+    training_logs#2.1.insert[0][0].hrv_ms = 75
+    training_logs#2.1.insert[0][0].load_source = "srpe"
+    training_logs#2.1.insert[0][0].log_date = "2026-03-19"
+    training_logs#2.1.insert[0][0].max_hr = 188
+    training_logs#2.1.insert[0][0].plyo_pvl = 84.5
+    training_logs#2.1.insert[0][0].power_w = 233
+    training_logs#2.1.insert[0][0].rhr_bpm = 52
+    training_logs#2.1.insert[0][0].shoe_name = "測試越野鞋"
+    training_logs#2.1.insert[0][0].sleep_hours = 7.4
+    training_logs#2.1.insert[0][0].source = "COROS"
+    training_logs#2.1.insert[0][0].sprint_hssd_90 = 126.5
+    training_logs#2.1.insert[0][0].sprint_sel = 17.5
+    training_logs#2.1.insert[0][0].srpe_load = 409.5
+    training_logs#2.1.insert[0][0].title = "虛構越野跑"
+    training_logs#2.1.insert[0][0].trimp = 96.5
+    training_logs#2.2.select = []
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+
+## 批次：回來的不是清單
+查詢 training_logs#1：upsert → select
+    training_logs#1.1.upsert[0][0].activity_type = "TrailRun"
+    training_logs#1.1.upsert[0][0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    training_logs#1.1.upsert[0][0].avg_hr = 152
+    training_logs#1.1.upsert[0][0].cadence_spm = 177
+    training_logs#1.1.upsert[0][0].cr10 = 7
+    training_logs#1.1.upsert[0][0].distance_km = 9.87
+    training_logs#1.1.upsert[0][0].doms = 3
+    training_logs#1.1.upsert[0][0].duration_min = 58.5
+    training_logs#1.1.upsert[0][0].effective_load = 311.5
+    training_logs#1.1.upsert[0][0].external_id = "ext-full-1"
+    training_logs#1.1.upsert[0][0].hooper_fatigue = 4
+    training_logs#1.1.upsert[0][0].hooper_sleep = 2
+    training_logs#1.1.upsert[0][0].hooper_stress = 1
+    training_logs#1.1.upsert[0][0].hrv_ms = 75
+    training_logs#1.1.upsert[0][0].load_source = "srpe"
+    training_logs#1.1.upsert[0][0].log_date = "2026-03-19"
+    training_logs#1.1.upsert[0][0].max_hr = 188
+    training_logs#1.1.upsert[0][0].plyo_pvl = 84.5
+    training_logs#1.1.upsert[0][0].power_w = 233
+    training_logs#1.1.upsert[0][0].rhr_bpm = 52
+    training_logs#1.1.upsert[0][0].session_result = {doneReps: 8, plannedReps: 9}
+    training_logs#1.1.upsert[0][0].shoe_name = "測試越野鞋"
+    training_logs#1.1.upsert[0][0].sleep_hours = 7.4
+    training_logs#1.1.upsert[0][0].source = "COROS"
+    training_logs#1.1.upsert[0][0].sprint_hssd_90 = 126.5
+    training_logs#1.1.upsert[0][0].sprint_sel = 17.5
+    training_logs#1.1.upsert[0][0].srpe_load = 409.5
+    training_logs#1.1.upsert[0][0].title = "虛構越野跑"
+    training_logs#1.1.upsert[0][0].trimp = 96.5
+    training_logs#1.1.upsert[1] = {onConflict: "external_id"}
+    training_logs#1.2.select = []
+查詢 training_logs#2：insert → select
+    training_logs#2.1.insert[0][0].activity_type = "TrailRun"
+    training_logs#2.1.insert[0][0].athlete_id = "20000000-0000-4000-8000-000000000001"
+    training_logs#2.1.insert[0][0].avg_hr = 152
+    training_logs#2.1.insert[0][0].cadence_spm = 177
+    training_logs#2.1.insert[0][0].cr10 = 7
+    training_logs#2.1.insert[0][0].distance_km = 9.87
+    training_logs#2.1.insert[0][0].doms = 3
+    training_logs#2.1.insert[0][0].duration_min = 58.5
+    training_logs#2.1.insert[0][0].effective_load = 311.5
+    training_logs#2.1.insert[0][0].hooper_fatigue = 4
+    training_logs#2.1.insert[0][0].hooper_sleep = 2
+    training_logs#2.1.insert[0][0].hooper_stress = 1
+    training_logs#2.1.insert[0][0].hrv_ms = 75
+    training_logs#2.1.insert[0][0].load_source = "srpe"
+    training_logs#2.1.insert[0][0].log_date = "2026-03-19"
+    training_logs#2.1.insert[0][0].max_hr = 188
+    training_logs#2.1.insert[0][0].plyo_pvl = 84.5
+    training_logs#2.1.insert[0][0].power_w = 233
+    training_logs#2.1.insert[0][0].rhr_bpm = 52
+    training_logs#2.1.insert[0][0].shoe_name = "測試越野鞋"
+    training_logs#2.1.insert[0][0].sleep_hours = 7.4
+    training_logs#2.1.insert[0][0].source = "COROS"
+    training_logs#2.1.insert[0][0].sprint_hssd_90 = 126.5
+    training_logs#2.1.insert[0][0].sprint_sel = 17.5
+    training_logs#2.1.insert[0][0].srpe_load = 409.5
+    training_logs#2.1.insert[0][0].title = "虛構越野跑"
+    training_logs#2.1.insert[0][0].trimp = 96.5
+    training_logs#2.2.select = []
+回傳 = []
+

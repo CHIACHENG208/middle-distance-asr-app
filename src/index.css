@@ -1456,8 +1456,11 @@ html.dark .field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) /
 
 /* ---------- 深色大塊 ----------
  * 一頁只用一塊，放這一頁最重要的東西（教練：誰還沒回報；選手：今天的主課）。
- * 裡面的元件不用另外寫一套：在這裡把色票換成深底用的，照原本的 class 就會變。 */
-.hero-block {
+ * 裡面的元件不用另外寫一套：在這裡把色票換成深底用的，照原本的 class 就會變。
+ * 後面兩行是外觀選項用的深色底（選單、主課表），開關在 src/theme/look.js，其他樣式在 src/look.css。 */
+.hero-block,
+html[data-look~='nav'] :is(.app-chrome, .top-chrome),
+html[data-look~='main'] :is(.plan-main, .meet-list > li[data-on]) {
   --bg-paper: var(--hero-bg);
   --bg-surface: var(--hero-bg);
   --bg-subtle: var(--hero-off);
@@ -1476,10 +1479,10 @@ html.dark .field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) /
   --fg-on-track: var(--hero-on-accent);
   --bd-line: var(--hero-off);
   --bd-strong: var(--hero-soft);
-  border-radius: var(--r-card, 12px);
   background-color: rgb(var(--hero-bg));
   color: rgb(var(--hero-fg));
 }
+.hero-block { border-radius: var(--r-card, 12px); }
 html body .hero-block .bg-track.text-white,
 html body .hero-block .bg-turf.text-white { color: rgb(var(--hero-on-accent)); }
 /* 主課的組數和趟數：走在操場上拿著手機也看得到。26px 是起始值 */
@@ -1656,6 +1659,7 @@ details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rot
   .home-flow { flex-flow: row wrap; }
   .home-flow > * { flex: 1 1 100%; min-width: 0; }
   .home-flow > [data-block='season'] { display: grid; }
+  .home-flow > [data-block='leave'] { order: 9; } /* 請假自己一列，在名單上面 */
   .home-flow > :is([data-block='week'], [data-block='calendar']) { display: flex; }
   .home-flow > :is([data-block='calendar'], [data-block='attention'], [data-block='feedback'], [data-block='todo'], [data-block='races']) { flex-basis: 18rem; }
 }
@@ -1717,6 +1721,15 @@ details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rot
 @container calcard (min-width: 32rem) {
   .cal-body { flex-direction: row; gap: 0.5rem; padding-bottom: 0.75rem; }
   .cal-body > ul { width: 40%; padding-block: 0.25rem 0; }
+}
+
+/* 請假：等同意、今天、接下來，放得下就並排 */
+.home-flow > [data-block='leave'] { container: leavecard / inline-size; }
+.leave-cols { display: grid; }
+.leave-cols > * + * { border-top: 1px solid rgb(var(--bd-line)); }
+@container leavecard (min-width: 40rem) {
+  .leave-cols { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .leave-cols > * + * { border-top: 0; border-left: 1px solid rgb(var(--bd-line)); }
 }
 
 /* 比賽自己佔一整列時分成幾欄，不拉成一條很長的線 */

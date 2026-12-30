@@ -116,7 +116,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
               <button
                 type="button"
                 onClick={saveCustomEquip}
-                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-2 text-[0.6875rem] font-bold text-track"
+                className="link-btn inline-flex h-9 shrink-0 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-2 text-[0.6875rem] font-bold text-track"
                 title="儲存到常用器材清單"
               >
                 存常用
@@ -129,7 +129,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
                 key={eq}
                 type="button"
                 onClick={() => patch({ equipName: eq, ...(eq === '圓盤' ? { heightCm: 0 } : {}) })}
-                className={`rounded-xs border px-2 py-0.5 text-[0.6875rem] font-bold ${
+                aria-pressed={current.equipName === eq} className={`rounded-xs border px-2 py-0.5 text-[0.6875rem] font-bold ${
                   current.equipName === eq
                     ? 'border-ink bg-ink text-white'
                     : 'border-line bg-surface text-muted hover:text-ink'
@@ -167,7 +167,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
                 key={h}
                 type="button"
                 onClick={() => patch({ heightCm: h })}
-                className={`rounded-xs border px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold ${
+                aria-pressed={Number(current.heightCm) === h} className={`rounded-xs border px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold ${
                   Number(current.heightCm) === h
                     ? 'border-track bg-track text-white'
                     : 'border-line bg-surface text-muted hover:text-ink'
@@ -196,7 +196,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
               <button
                 type="button"
                 onClick={saveCustomDrill}
-                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-2 text-[0.6875rem] font-bold text-track"
+                className="link-btn inline-flex h-9 shrink-0 items-center gap-1 rounded-xs border border-track/40 bg-track-tint px-2 text-[0.6875rem] font-bold text-track"
               >
                 存常用
               </button>
@@ -208,7 +208,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
                 key={dr}
                 type="button"
                 onClick={() => patch({ drillType: dr })}
-                className={`rounded-xs border px-2 py-0.5 text-[0.6875rem] font-bold ${
+                aria-pressed={current.drillType === dr} className={`rounded-xs border px-2 py-0.5 text-[0.6875rem] font-bold ${
                   current.drillType === dr
                     ? 'border-ink bg-ink text-white'
                     : 'border-line bg-surface text-muted hover:text-ink'

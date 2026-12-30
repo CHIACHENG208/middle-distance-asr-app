@@ -78,7 +78,7 @@ export default function ExportPreview({ job, options, onOptions, onClose, own = 
           {!own && <ExportOptions inline value={options} onChange={onOptions} />}
           <p className="text-sm text-muted">{isExcel ? '' : '按下去會打開列印，選「儲存為 PDF」。'}存下來的檔案離開系統，誰拿到都看得到內容。</p>
         </div>
-        {failed ? <p role="alert" className="p-6 text-center text-base text-ink">讀不到資料。<button type="button" onClick={reload} className="min-h-11 px-2 font-bold text-track">再讀一次</button></p>
+        {failed ? <p role="alert" className="p-6 text-center text-base text-ink">讀不到資料。<button type="button" onClick={reload} className="link-text min-h-11 px-2 font-bold text-track">再讀一次</button></p>
           : !ready ? <p className="p-10 text-center text-base text-muted">整理中</p>
             : isExcel ? <ExcelPeek tables={tables} />
               : (
