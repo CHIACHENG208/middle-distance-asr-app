@@ -118,7 +118,7 @@ describe('J01–J16：照課表原本寫的減量建議', () => {
       ownTiredVersion(w).blocks.forEach((b, i) => {
         if (isSkippedWhenTired(b) || !b.items) return;
         for (const it of b.items) {
-          const src = before[i].items.find((x) => x.name === it.name);
+          const src = (before[i]?.items || before.flatMap((x) => x.items || [])).find((x) => x.name === it.name);
           if (!src) continue;
           expect(it.sets, `${w.id} ${it.name}`).toBeLessThanOrEqual(src.sets);
           expect(Number(it.repsValue ?? it.reps ?? it.value ?? 0), `${w.id} ${it.name}`).toBeLessThanOrEqual(Number(src.repsValue ?? src.reps ?? src.value ?? 0));
@@ -133,8 +133,33 @@ describe('J01–J16：照課表原本寫的減量建議', () => {
     expect(j('j07')).toContain('慢速腿後收：2 組（離心 8 秒 ＋ 向心 8 秒 × 3 下）');
     expect(j('j09')).toContain('每站 20 秒，做 3 圈');
     expect(j('j14')).toContain('5×800m');
-    expect(j('j05')).toContain('跨步跳：輕一點，組數和次數聽教練的');
+    // 少 1 組、次數乘 0.8（使用者 2026-12-30 決定）
+    expect(j('j05')).toContain('跨步跳 2×5 下');
+    expect(j('j06')).toContain('橋式腿後控制 3×6下');
+    expect(j('j06')).toContain('橋式腿後控制 2×10、');
+    expect(j('j11')).toContain('單腳藥球支撐 2×20 下');
     expect(j('j12')).not.toContain('Pogo jump');
+  });
+
+  it('J01 的上肢不取消，放在最後的輔助訓練，做 2 組', () => {
+    const own = ownTiredVersion(W('j01'));
+    expect(own.tiredNote).toBe('');
+    expect(own.blocks).toHaveLength(3);
+    expect(own.blocks[2]).toMatchObject({ title: '輔助訓練', items: [{ name: '單手臥推', sets: 2, repsValue: 2, measureMode: 'per_side', refLift: 'benchPress' }, {}] });
+    expect(words(W('j01'), 'fatigued')).toContain('三頭肌 2×5、站姿啞鈴划船 2×8、側平舉 2×8');
+    expect(own.blocks.slice(0, 2).flatMap((b) => b.items).some((it) => it.name === '單手臥推')).toBe(false);
+  });
+
+  it('J14 的慢跑是 800m、操場 4 圈；雲端存的舊寫法讀出來也一樣，教練改過的不動', () => {
+    const w = ALL_DEFAULT_WORKOUTS.concat(ALL).find((x) => x.id === 'j14');
+    const stored = (line) => mergeBuiltinWorkouts([{ ...w, segments: w.segments.map((s, i) => (i ? { ...s, exercises: [line, ...s.exercises.slice(1)] } : s)) }]).find((x) => x.id === 'j14');
+    const old = stored('慢跑 2 圈、休 4 分 × 5');
+    expect(words(old, 'normal')).toContain('慢跑 800m（操場 4 圈）、休 4 分 × 5');
+    expect(ownTiredVersion(old)).toBeTruthy();
+    expect(words(old, 'fatigued')).not.toContain('2 圈');
+    const edited = stored('慢跑 3 圈、休 4 分 × 5');
+    expect(edited.segments[1].exercises[0]).toBe('慢跑 3 圈、休 4 分 × 5');
+    expect(ownTiredVersion(edited)).toBeNull();
   });
 
   it('教練改過動作就不套用，照一般減量，免得減錯', () => {

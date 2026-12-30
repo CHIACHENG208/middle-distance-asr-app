@@ -67,6 +67,10 @@ const FILLER = new Set([
   '提升專項體能與目標控制能力。', '維持技術穩定與動作品質。', '避免過度疲勞下動作代償變形。', '依自訂強度區間控制',
 ]);
 
+// J14 的慢跑是 800m（使用者 2026-12-30 決定）。雲端存的還是舊寫法，讀的時候換掉，一字不同的不動
+const J14_OLD_JOG = '慢跑 2 圈、休 4 分 × 5';
+const J14_JOG = '慢跑 800m（操場 4 圈）、休 4 分 × 5';
+
 const SHIPPED = new Map(ALL_DEFAULT_WORKOUTS.map((w) => [w.id, w]));
 const plainHours = (h) => (h ? Object.fromEntries(Object.entries(h).map(([k, v]) => [k, String(v).replace(/（(CNS|DOMS 注意)）/, '')])) : h);
 
@@ -100,7 +104,7 @@ export function plainWording(workout) {
         ...(extra.u && st.unitDesc === shipped.structure?.unitDesc ? { unitDesc: extra.u } : {}),
       };
     }
-    if (workout.id[0] === 'j' && workout.segments) next.segments = workout.segments.map((s) => ({ ...s, label: plainLabel(s.label) }));
+    if (workout.id[0] === 'j' && workout.segments) next.segments = workout.segments.map((s) => ({ ...s, label: plainLabel(s.label), ...(s.exercises ? { exercises: s.exercises.map((x) => (x === J14_OLD_JOG ? J14_JOG : x)) } : {}) }));
     if (workout.id[0] === 'w' && workout.segments) next.segments = workout.segments.map((s) => (s.label ? { ...s, label: plainRunLabel(s.label) } : s));
     next.recoveryHours = plainHours(workout.recoveryHours);
   }

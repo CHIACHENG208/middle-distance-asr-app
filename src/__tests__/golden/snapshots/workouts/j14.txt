@@ -22,7 +22,7 @@
 課表.blocks[0].title = "速度版（參考 7/28、7/29）"
 課表.blocks[0].type = "run"
 課表.blocks[0].unit = "dist"
-課表.blocks[1].compoundText = "慢跑 2 圈、休 4 分 × 5；穿欄 8h×4、走欄×6、側欄×6；大躬背 8×5"
+課表.blocks[1].compoundText = "慢跑 800m（操場 4 圈）、休 4 分 × 5；穿欄 8h×4、走欄×6、側欄×6；大躬背 8×5"
 課表.blocks[1].cue = "20m FLOAT 段不要煞車，肩頸放鬆讓速度帶著走，再加速"
 課表.blocks[1].distanceM = 800
 課表.blocks[1].fatigueRule = "reduce"
@@ -68,14 +68,14 @@
 課表.segments[0].mode = "MSS"
 課表.segments[0].unitType = "dist"
 課表.segments[0].unitVal = 80
-課表.segments[1].exercises = ["慢跑 2 圈、休 4 分 × 5", "穿欄 8h×4、走欄×6、側欄×6", "大躬背 8×5"]
+課表.segments[1].exercises = ["慢跑 800m（操場 4 圈）、休 4 分 × 5", "穿欄 8h×4、走欄×6、側欄×6", "大躬背 8×5"]
 課表.segments[1].highPct = 0.72
 課表.segments[1].label = "恢復調整版（參考 5/13、6/10）"
 課表.segments[1].lowPct = 0.65
 課表.segments[1].mode = "MAS"
 課表.segments[1].unitType = "dist"
 課表.segments[1].unitVal = 800
-課表.structure.fatiguedTemplate = "自動切換至「調整版（5/13、6/10）」：慢跑 2 圈休 4 分×5 + 穿/走/側欄 + 大躬背"
+課表.structure.fatiguedTemplate = "自動切換至「調整版（5/13、6/10）」：慢跑 800m（操場 4 圈）休 4 分×5 + 穿/走/側欄 + 大躬背"
 課表.structure.reps = 1
 課表.structure.restText = "REST 3m–5m 完全恢復"
 課表.structure.sets = 4
@@ -89,7 +89,7 @@
 組數文字·一般.restText = "REST 3m–5m 完全恢復"
 組數文字·疲勞.adjustedReps = 5
 組數文字·疲勞.adjustedSets = 1
-組數文字·疲勞.display = "速度版先不做 ＋ 恢復調整版：慢跑 2 圈、休 4 分 × 5；穿欄 8h×4、走欄×6、側欄×6；大躬背 8×5"
+組數文字·疲勞.display = "速度版先不做 ＋ 恢復調整版：慢跑 800m（操場 4 圈）、休 4 分 × 5；穿欄 8h×4、走欄×6、側欄×6；大躬背 8×5"
 組數文字·疲勞.isAdjusted = true
 組數文字·疲勞.reductionLabel = "偏疲勞減量，照這份課寫的做法"
 組數文字·疲勞.restText = "每趟休 4 分"
@@ -125,7 +125,7 @@
 [全部·疲勞] LINE疲勞版.第04行 = 1. 速度版（參考 7/28、7/29）（今天先不做）
 [全部·疲勞] LINE疲勞版.第05行 = 
 [全部·疲勞] LINE疲勞版.第06行 = 2. 恢復調整版（參考 5/13、6/10）
-[全部·疲勞] LINE疲勞版.第07行 = • 慢跑 2 圈、休 4 分 × 5
+[全部·疲勞] LINE疲勞版.第07行 = • 慢跑 800m（操場 4 圈）、休 4 分 × 5
 [全部·疲勞] LINE疲勞版.第08行 = • 穿欄 8h×4、走欄×6、側欄×6
 [全部·疲勞] LINE疲勞版.第09行 = • 大躬背 8×5
 [甲乙丙·一般] 估算 = {durationMin: 11, easyDistM: 0, goal: "speed", highDistM: 320, loadAu: 79, moderateDistM: 0, rpe: 7.2, totalDistM: 320, volumePending: false}
@@ -238,7 +238,7 @@
 [乙] 處方.segments[0].vLo = 7.45945946
 [丙] 處方.segments[0].vLo = 7.36
 [丁] 處方.segments[0].vLo = null
-[全部] 處方.segments[1].exercises = ["慢跑 2 圈、休 4 分 × 5", "穿欄 8h×4、走欄×6、側欄×6", "大躬背 8×5"]
+[全部] 處方.segments[1].exercises = ["慢跑 800m（操場 4 圈）、休 4 分 × 5", "穿欄 8h×4、走欄×6、側欄×6", "大躬背 8×5"]
 [全部] 處方.segments[1].formulaText = "65–72% MAS"
 [全部] 處方.segments[1].isNonPaceMode = false
 [丁] 處方.segments[1].isPendingBaseline = true
@@ -335,7 +335,7 @@
 [全部·一般] 處方.structureInfo.adjustedSets = 4
 [全部·疲勞] 處方.structureInfo.adjustedSets = 1
 [全部·一般] 處方.structureInfo.display = "In-and-Out [10m ACC - 30m SPRINT - 20m FLOAT - 20m SPRINT] × 4 ｜ 或 Wicket Run 12h + 30m SPRINT × 8"
-[全部·疲勞] 處方.structureInfo.display = "速度版先不做 ＋ 恢復調整版：慢跑 2 圈、休 4 分 × 5；穿欄 8h×4、走欄×6、側欄×6；大躬背 8×5"
+[全部·疲勞] 處方.structureInfo.display = "速度版先不做 ＋ 恢復調整版：慢跑 800m（操場 4 圈）、休 4 分 × 5；穿欄 8h×4、走欄×6、側欄×6；大躬背 8×5"
 [全部·一般] 處方.structureInfo.isAdjusted = false
 [全部·疲勞] 處方.structureInfo.isAdjusted = true
 [全部·一般] 處方.structureInfo.reductionLabel = "標準量 100%"
