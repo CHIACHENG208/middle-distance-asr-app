@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 
 /**
  * 液態玻璃的「鏡片」動畫：選中的分頁底下有一顆玻璃鏡片，換分頁時它會滑過去，
- * 滑動途中像水滴一樣先拉長、再回彈（彈簧曲線寫在 index.css 的 .glass-lens-slider）。
+ * 滑動途中像水滴一樣先拉長、再回彈（彈簧曲線寫在 styles/glass.css 的 .glass-lens-slider）。
  * 用法：容器掛 containerRef（要 position: relative），每個分頁掛 data-lens-item，
  * 再把回傳的 lens 放進容器裡。
  */

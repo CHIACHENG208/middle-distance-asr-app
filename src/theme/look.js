@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 // 外觀的 7 項新樣子，每一項都能換回原本的。只記在這台裝置，不動資料庫，也不影響別人。
 // 作用方式：<html data-look="nav pattern …"> 列出目前打開的項目，樣式在 src/look.css；
-// 圖示要換元件，用 useLookOn('icons')。index.css 是原本的樣子，全部關掉就完全等於原本。
+// 圖示要換元件，用 useLookOn('icons')。src/styles/ 是原本的樣子，全部關掉就完全等於原本。
 export const LOOKS = [
   { id: 'nav', label: '選單用深色', desc: '側邊欄和最上面那列上滿主色，內容區是淺灰' },
   { id: 'main', label: '主課表用深色', desc: '熱身和緩和是淺底，選中的比賽也是深色' },

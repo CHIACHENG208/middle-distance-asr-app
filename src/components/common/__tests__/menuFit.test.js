@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { readStyles } from '../../../__tests__/readStyles';
 import { fitMenu } from '../useMenuFit';
 
 describe('選單留在手機畫面裡', () => {
@@ -16,7 +16,7 @@ describe('選單留在手機畫面裡', () => {
 
 describe('字級跟著手機寬度', () => {
   it('四種大小都乘上螢幕寬度係數，不再寫死百分比', () => {
-    const css = readFileSync(new URL('../../../index.css', import.meta.url), 'utf8');
+    const css = readStyles();
     expect(css).toContain('font-size: calc(var(--fit) * var(--fs))');
     expect(css).toMatch(/--fit: clamp\([^)]*vw/);
     ['sm', 'lg', 'xl'].forEach((id) => expect(css).toContain(`html[data-font-scale='${id}'] { --fs:`));

@@ -1,0 +1,71 @@
+/* ---------- 深色大塊 ----------
+ * 一頁只用一塊，放這一頁最重要的東西（教練：誰還沒回報；選手：今天的主課）。
+ * 裡面的元件不用另外寫一套：在這裡把色票換成深底用的，照原本的 class 就會變。
+ * 後面兩行是外觀選項用的深色底（選單、主課表），開關在 src/theme/look.js，其他樣式在 src/look.css。 */
+.hero-block,
+html[data-look~='nav'] :is(.app-chrome, .top-chrome),
+html[data-look~='main'] :is(.plan-main, .meet-list > li[data-on]) {
+  --bg-paper: var(--hero-bg);
+  --bg-surface: var(--hero-bg);
+  --bg-subtle: var(--hero-off);
+  --bg-track: var(--hero-accent);
+  --bg-track-dark: var(--hero-soft);
+  --bg-track-tint: var(--hero-bg);
+  --bg-turf: var(--hero-mid);
+  --bg-turf-tint: var(--hero-bg);
+  --bg-sand: var(--hero-soft);
+  --bg-sand-tint: var(--hero-bg);
+  --fg-ink: var(--hero-fg);
+  --fg-muted: var(--hero-soft);
+  --fg-track: var(--hero-accent);
+  --fg-turf: var(--hero-accent);
+  --fg-sand: var(--hero-accent);
+  --fg-on-track: var(--hero-on-accent);
+  --bd-line: var(--hero-off);
+  --bd-strong: var(--hero-soft);
+  background-color: rgb(var(--hero-bg));
+  color: rgb(var(--hero-fg));
+}
+.hero-block { border-radius: var(--r-card, 12px); }
+html body .hero-block .bg-track.text-white,
+html body .hero-block .bg-turf.text-white { color: rgb(var(--hero-on-accent)); }
+/* 主課的組數和趟數：走在操場上拿著手機也看得到。26px 是起始值 */
+.hero-block .run-head { font-size: 1.625rem; line-height: 1.2; }
+
+/* ---------- 配色鋪開 ----------
+ * 主色的淡色：側邊欄（side）、卡片標題列（band）、課表格子（cell）。
+ * 搭配色（second）：只給「選手的話」和「比賽」，看到顏色就知道是哪一類。 */
+.app-chrome { --bg-paper: var(--bg-side); }
+.card-band { background-color: rgb(var(--bg-band)); }
+.field-sheet > .card-band:first-child { border-radius: var(--r-card, 12px) var(--r-card, 12px) 0 0; }
+.field-sheet:not([open]) > summary.card-band { border-radius: var(--r-card, 12px); }
+/* 四周留 1rem 的卡片：第一列拉到邊，變成標題列 */
+@layer components {
+  .band-top { margin: -1rem -1rem 0; padding: 0.625rem 1rem; border-radius: var(--r-card, 12px) var(--r-card, 12px) 0 0; background-color: rgb(var(--bg-band)); }
+}
+.card-second, [data-block='feedback'] > .card-band, [data-block='races'] > .card-band { background-color: rgb(var(--bg-second)); }
+.cell { background-color: rgb(var(--bg-cell)); }
+.cell-hard { background-color: rgb(var(--bg-cell-hard)); }
+
+/* 有人要留意時，標題列用警示的淡色 */
+[data-block='attention'] > :is(.card-band, h2:first-child) { background-color: rgb(var(--bg-alert-tint)); }
+/* 最近的一場 */
+.race-list > li:first-child { background-color: rgb(var(--bg-second) / 0.45); }
+
+/* ---------- 選手名單的燈 ----------
+ * 旁邊都有字，不只靠顏色分（WCAG 1.4.1）。黃色在淺底上對比低，外面加一圈深色細線。 */
+.lamp { display: inline-block; width: 0.625rem; height: 0.625rem; flex: none; border-radius: 9999px; }
+.lamp-on { background-color: #1f9d55; }
+.lamp-care { background-color: #fbbf24; box-shadow: inset 0 0 0 1px rgb(var(--fg-sand)); }
+.lamp-stop { background-color: #dc2626; }
+.lamp-off { box-shadow: inset 0 0 0 1.5px rgb(var(--fg-muted)); }
+.text-lamp-stop { color: #b42318; }
+html.dark .text-lamp-stop { color: #ff8a7a; }
+
+/* 淡底：用字色調，深淺主題都看得出來 */
+.tint { background-color: rgb(var(--fg-ink) / 0.055); }
+.tint-strong { background-color: rgb(var(--fg-ink) / 0.12); }
+.tint-btn { background-color: rgb(var(--fg-ink) / 0.06); }
+.tint-btn:hover { background-color: rgb(var(--fg-ink) / 0.11); }
+/* 深色時視窗和後面都是深的，加一圈細線才分得出邊界 */
+html.dark .fixed .shadow-2xl { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 24px 48px -12px rgb(0 0 0 / 0.75); }

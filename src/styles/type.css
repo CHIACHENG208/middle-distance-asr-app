@@ -1,0 +1,78 @@
+/* ==================== 動態字體預設（三套高級字體組合） ==================== */
+:root,
+html[data-font-preset='editorial'] {
+  /* 預設改為全黑體：標題、內文、數字同一套字，數字用等寬數字對齊，不再混搭宋體與程式碼字 */
+  --font-editorial: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif;
+  --font-timer: 'Barlow Condensed', 'Noto Sans TC', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif;
+}
+
+html[data-font-preset='precision'] {
+  --font-editorial: 'Chiron Hei HK', 'Noto Sans TC', sans-serif;
+  --font-timer: 'Barlow Condensed', 'Chiron Hei HK', sans-serif;
+  --font-sans: 'Chiron Hei HK', 'Noto Sans TC', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html[data-font-preset='instant'] {
+  --font-editorial: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-timer: 'Arial Narrow', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ==================== 字級（整體文字大小）：src/theme/fontScale.js ==================== */
+/* 實際字級＝螢幕寬度係數（--fit）× 自己選的大小（--fs）。
+ * 390px 寬的手機是 100%，窄的縮一點、寬的放一點；平板、電腦、手機橫放維持 100%。 */
+html {
+  --fit: 100%;
+  --fs: 1;
+  font-size: calc(var(--fit) * var(--fs));
+}
+html[data-font-scale='sm'] { --fs: 0.9375; }
+html[data-font-scale='lg'] { --fs: 1.125; }
+html[data-font-scale='xl'] { --fs: 1.25; }
+@media (max-width: 639.98px) {
+  html { --fit: clamp(90.625%, 4.1026vw, 109.375%); }
+}
+
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: rgb(var(--bg-paper));
+    color: rgb(var(--fg-ink));
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 修正 iPhone / iPad Safari 的 date/time/select 預設寬度撐破雙欄窗格問題 */
+  input[type='date'],
+  input[type='time'],
+  select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* 手機：格子裡的內容不能把格子撐得比螢幕寬 */
+  @media (max-width: 639.98px) {
+    .grid > *,
+    input,
+    textarea,
+    fieldset {
+      min-width: 0;
+    }
+  }
+
+  /* GOV.UK 啟發：高對比鍵盤焦點框（場邊操作與無障礙清晰辨識） */
+  :focus-visible {
+    outline: 3px solid #ffdd00;
+    outline-offset: 0px;
+    box-shadow: 0 0 0 5px #111110;
+  }
+}

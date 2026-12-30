@@ -1,4 +1,4 @@
-/** 首頁的一塊：標題、右邊一個連結、內容。block 決定寬窄，見 index.css 的 .home-flow */
+/** 首頁的一塊：標題、右邊一個連結、內容。block 決定寬窄，見 styles/home.css 的 .home-flow */
 export default function HomeCard({ block, title, count, hint, action, guide, children }) {
   return (
     <section data-block={block} data-guide={guide} className="field-sheet flex flex-col overflow-hidden">

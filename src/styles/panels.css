@@ -1,0 +1,89 @@
+/* 白底小卡：同一種圓角，靠淡影分開，不畫實線框 */
+.glass-page :is(div, section, form, ul, ol):is(.rounded-xs, .rounded).border.border-line.bg-surface:not(.absolute, .fixed, .border-dashed) {
+  border-width: 0;
+  border-radius: var(--r-lg, 12px);
+  box-shadow: 0 0 0 0.5px rgb(var(--fg-ink) / 0.14), 0 3px 10px -8px rgb(0 0 0 / 0.25);
+}
+
+/* 頁面裡原本的白卡也用同一種玻璃片；標題那一條不另外鋪灰底 */
+.glass-page .field-sheet {
+  background: rgb(var(--bg-surface) / 0.82);
+  box-shadow:
+    0 0 0 0.5px rgb(var(--fg-ink) / 0.09),
+    0 5px 14px -10px rgb(0 0 0 / 0.22);
+}
+/* 視窗和抽屜浮在內容上面，要實色，後面的字才不會透出來 */
+.glass-page .fixed .field-sheet,
+.glass-page .fixed.field-sheet { background: rgb(var(--bg-surface)); }
+html.dark .glass-page .field-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1); }
+html[data-theme='mono'] .glass-page .field-sheet { border-width: 0; box-shadow: 0 0 0 1px rgb(var(--bd-line)); }
+.glass-page .field-sheet > .bg-paper { background-color: rgb(var(--bg-band)); }
+
+/* 彈出選單：實色底，字才好讀 */
+.glass-menu {
+  border-radius: var(--r-card, 12px);
+  background-color: rgb(var(--bg-surface));
+  box-shadow:
+    0 0 0 0.5px rgb(var(--fg-ink) / 0.12),
+    0 14px 34px -12px rgb(0 0 0 / 0.32);
+}
+html.dark .glass-menu {
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.16),
+    0 14px 34px -12px rgb(0 0 0 / 0.8);
+}
+/* 手機從底部拉起的面板 */
+.glass-panel {
+  overflow: hidden;
+  border-radius: calc(var(--r-card, 12px) * 1.5) calc(var(--r-card, 12px) * 1.5) 0 0;
+  background-color: rgb(var(--bg-surface));
+  box-shadow: 0 -12px 34px -14px rgb(0 0 0 / 0.4);
+}
+
+/* 手機面板從底部升起。關閉時直接收掉，不讓人等 */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-dim { animation: sheet-dim 0.25s ease-out; }
+  .sheet-rise { animation: sheet-rise 0.25s cubic-bezier(0.25, 1, 0.5, 1); }
+}
+@keyframes sheet-dim { from { background-color: transparent; } }
+@keyframes sheet-rise { from { transform: translateY(100%); } }
+
+/* 一堂課裡的每一段：用線分開，不再框中框 */
+.wk-block { border-top: 1px solid rgb(var(--bd-line)); }
+.wk-seg {
+  background-color: rgb(var(--fg-ink) / 0.07);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.wk-seg-on {
+  background-color: rgb(var(--bg-surface));
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.9), 0 2px 6px -2px rgb(0 0 0 / 0.28);
+}
+/* 白金、黑金的分頁是方角，滑片跟著方，不要混兩種 */
+html[data-theme='pro'] .wk-seg,
+html[data-theme='pro-night'] .wk-seg { border-radius: 10px; }
+html[data-theme='pro'] .wk-seg > button,
+html[data-theme='pro-night'] .wk-seg > button { border-radius: 7px; }
+html.dark .wk-seg-on {
+  background-color: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.25);
+}
+
+/* 卡片式的收合區：右邊固定一個箭頭，看得出來可以打開 */
+details.field-sheet > summary { position: relative; list-style: none; padding-right: 2.25rem; }
+details.field-sheet > summary::-webkit-details-marker { display: none; }
+details.field-sheet > summary::after {
+  content: '';
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.4rem;
+  border-right: 2px solid rgb(var(--fg-muted));
+  border-bottom: 2px solid rgb(var(--fg-muted));
+  transform: rotate(45deg);
+}
+details.field-sheet[open] > summary::after { margin-top: -0.1rem; transform: rotate(-135deg); }
+
+/* 全螢幕視窗放在 space-y-* 裡時會被推下去一截，上面露出一條沒遮到 */
+.fixed.inset-0 { margin: 0 !important; }

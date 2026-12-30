@@ -1,0 +1,302 @@
+/* ==================== 三套 WCAG 高對比語意色票（RGB 通道，支援 Tailwind /alpha） ==================== */
+:root {
+  /* 2026-12 加兩個語意色階，讓不同類型的格子（熱身／主課表／收操／肌力）分得出來 */
+  --bg-sky: 0 99 204;           /* #0063CC */
+  --bg-sky-tint: 230 241 252;   /* #E6F1FC */
+  --fg-sky: 0 92 191;           /* #005CBF */
+  --bg-grape: 110 64 201;       /* #6E40C9 */
+  --bg-grape-tint: 241 236 251; /* #F1ECFB */
+  --fg-grape: 100 56 186;       /* #6438BA */
+  /* Light — 日間紀錄紙（Track Field Paper） */
+  /* 2026-12 介面翻新：採 iOS／macOS 原生配色——systemGroupedBackground 灰底、白色卡片、淡分隔線 */
+  --bg-paper: 234 221 208; /* #EADDD0 */
+  --bg-surface: 253 250 247; /* #FDFAF7 */
+  --bg-subtle: 239 228 218; /* #EFE4DA */
+  --bg-band: 246 233 220; /* #F6E9DC */
+  --bg-side: 231 213 195; /* #E7D5C3 */
+  --bg-cell: 242 227 214; /* #F2E3D6 */
+  --bg-cell-hard: 217 189 162; /* #D9BDA2 */
+  --bg-second: 211 236 250; /* #D3ECFA */
+  --fg-second: 40 83 104; /* #285368 */
+  --bg-ink: 28 28 30;           /* #1C1C1E */
+  --bg-track: 184 50 32;        /* #B83220 */
+  --bg-track-dark: 150 39 24;   /* #962718 */
+  --bg-track-tint: 252 238 235; /* #FCEEEB */
+  --bg-turf: 22 101 62;         /* #16653E */
+  --bg-turf-tint: 234 246 239;  /* #EAF6EF */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 253 243 227;  /* #FDF3E3 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 28 28 30;           /* #1C1C1E label */
+  --fg-muted: 98 91 84; /* #625B54 */
+  --fg-track: 173 47 30; /* #AD2F1E */
+  --fg-turf: 22 101 62;         /* #16653E */
+  --fg-sand: 154 69 6;          /* #9A4506 */
+  --fg-split: 245 158 11;       /* #F59E0B（計分板深底琥珀） */
+
+  --bd-line: 210 197 184; /* #D2C5B8 */
+  --bd-strong: 18 18 17;        /* #121211 */
+
+  /* 要留意的字色與淡底：沒有另外指定的配色，就用主色 */
+  --fg-alert: var(--fg-track);
+  --bg-alert-tint: var(--bg-track-tint);
+  /* 深色大塊（.hero-block）：沒有另外指定的配色，用原本的深色底配白 */
+  --hero-bg: var(--bg-ink);
+  --hero-fg: 255 255 255;
+  --hero-soft: 214 214 219;
+  --hero-accent: 162 222 253; /* #A2DEFD */
+  --hero-on-accent: 16 34 43; /* #10222B */
+  --hero-off: 92 92 97;
+  --hero-mid: 160 160 166;
+  /* 名單的名字方塊（今天有回報的填滿） */
+  --tile: var(--bg-track-tint);
+  --on-tile: var(--fg-track);
+}
+/* 兩套專業版的大塊用原本的霧金 */
+html:is([data-theme='pro'], [data-theme='pro-night']) {
+  --hero-soft: 211 203 185;
+  --hero-accent: 214 166 58;    /* #D6A63A */
+  --hero-on-accent: 23 18 6;    /* #171206 */
+  --hero-off: 91 81 57;
+  --hero-mid: 156 134 80;
+}
+html:not([data-theme='mono'], [data-theme='stadium'], [data-theme='pro'], [data-theme='pro-night']) {
+  --tile: var(--hero-accent);
+  --on-tile: var(--hero-on-accent);
+}
+
+html.dark {
+  --bg-sky: 10 132 255;
+  --bg-sky-tint: 16 36 61;
+  --fg-sky: 100 170 255;
+  --bg-grape: 140 100 230;
+  --bg-grape-tint: 38 28 61;
+  --fg-grape: 190 160 255;
+  /* Dark — 夜間高對比暗色（Track Night） */
+  --bg-paper: 15 16 18; /* #0F1012 */
+  --bg-surface: 28 30 35; /* #1C1E23 */
+  --bg-subtle: 35 38 44; /* #23262C */
+  --bg-band: 38 43 54; /* #262B36 */
+  --bg-side: 18 21 26; /* #12151A */
+  --bg-cell: 39 43 53; /* #272B35 */
+  --bg-cell-hard: 66 74 93; /* #424A5D */
+  --bg-second: 67 36 28; /* #43241C */
+  --fg-second: 242 169 151; /* #F2A997 */
+  --bg-ink: 40 44 52;           /* #282C34 */
+  --bg-track: 184 50 32;        /* #B83220 */
+  --bg-track-dark: 150 39 24;   /* #962718 */
+  --bg-track-tint: 49 23 21;    /* #311715 */
+  --bg-turf: 22 101 62;         /* #16653E */
+  --bg-turf-tint: 17 41 29;     /* #11291D */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 45 33 14;     /* #2D210E */
+  --c-split: 251 191 36;        /* #FBBF24 */
+
+  --fg-ink: 244 242 236;        /* #F4F2EC */
+  --fg-muted: 167 171 179; /* #A7ABB3 */
+  --fg-track: 255 122 102;      /* #FF7A66 */
+  --fg-turf: 74 222 128;        /* #4ADE80 */
+  --fg-sand: 251 191 36;        /* #FBBF24 */
+  --fg-split: 251 191 36;       /* #FBBF24 */
+
+  --bd-line: 50 53 61; /* #32353D */
+  --bd-strong: 214 210 200;     /* #D6D2C8 */
+  color-scheme: dark;
+  --hero-accent: 251 176 142; /* #FBB08E */
+  --hero-on-accent: 43 27 19; /* #2B1B13 */
+}
+
+html[data-theme='stadium'],
+[data-theme='stadium'] {
+  --bg-sky: 10 132 255;
+  --bg-sky-tint: 16 36 61;
+  --fg-sky: 100 170 255;
+  --bg-grape: 140 100 230;
+  --bg-grape-tint: 38 28 61;
+  --fg-grape: 190 160 255;
+  /* Stadium — 比賽日沉浸式夜場體育館（於 /athlete/race 自動啟用） */
+  --bg-paper: 9 10 13; /* #090A0D */
+  --bg-surface: 27 30 36; /* #1B1E24 */
+  --bg-subtle: 28 31 38; /* #1C1F26 */
+  --bg-band: 37 43 56; /* #252B38 */
+  --bg-side: 18 21 27; /* #12151B */
+  --bg-cell: 38 43 54; /* #262B36 */
+  --bg-cell-hard: 64 74 96; /* #404A60 */
+  --bg-second: 57 44 12; /* #392C0C */
+  --fg-second: 216 186 121; /* #D8BA79 */
+  --bg-ink: 26 30 38;           /* #1A1E26 */
+  --bg-track: 184 50 32;        /* #B83220 */
+  --bg-track-dark: 150 39 24;   /* #962718 */
+  --bg-track-tint: 54 21 19;    /* #361513 */
+  --bg-turf: 22 101 62;         /* #16653E */
+  --bg-turf-tint: 15 42 30;     /* #0F2A1E */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 48 34 12;     /* #30220C */
+  --c-split: 255 193 7;         /* #FFC107 */
+
+  --fg-ink: 255 255 255;        /* #FFFFFF */
+  --fg-muted: 166 171 180; /* #A6ABB4 */
+  --fg-track: 255 122 102;      /* #FF7A66 */
+  --fg-turf: 52 211 153;        /* #34D399 */
+  --fg-sand: 255 193 7;         /* #FFC107 */
+  --fg-split: 255 193 7;        /* #FFC107 */
+
+  --bd-line: 43 47 58; /* #2B2F3A */
+  --bd-strong: 229 226 218;     /* #E5E2DA */
+  color-scheme: dark;
+  --hero-accent: 255 193 7;     /* #FFC107 */
+  --hero-on-accent: 26 20 0;    /* #1A1400 */
+}
+
+html[data-theme='olympic'] {
+  /* Olympic — 奧運藍跑道（淺色） */
+  --bg-paper: 207 226 246; /* #CFE2F6 */
+  --bg-surface: 247 251 254; /* #F7FBFE */
+  --bg-subtle: 217 232 248; /* #D9E8F8 */
+  --bg-band: 221 237 254; /* #DDEDFE */
+  --bg-side: 193 219 248; /* #C1DBF8 */
+  --bg-cell: 212 233 255; /* #D4E9FF */
+  --bg-cell-hard: 158 199 242; /* #9EC7F2 */
+  --bg-second: 247 231 191; /* #F7E7BF */
+  --fg-second: 97 73 0; /* #614900 */
+  --bg-ink: 16 32 56;           /* #102038 */
+  --bg-track: 22 78 150;        /* #164E96 */
+  --bg-track-dark: 15 58 115;   /* #0F3A73 */
+  --bg-track-tint: 232 241 252; /* #E8F1FC */
+  --bg-turf: 20 102 69;         /* #146645 */
+  --bg-turf-tint: 230 245 238;  /* #E6F5EE */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 253 243 227;  /* #FDF3E3 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 14 28 48;           /* #0E1C30 */
+  --fg-muted: 83 93 105; /* #535D69 */
+  --fg-track: 22 78 150;        /* #164E96 */
+  --fg-turf: 20 102 69;         /* #146645 */
+  --fg-sand: 154 69 6;          /* #9A4506 */
+  --fg-split: 245 158 11;       /* #F59E0B */
+
+  --bd-line: 183 202 221; /* #B7CADD */
+  --bd-strong: 16 32 56;        /* #102038 */
+  color-scheme: light;
+  --hero-accent: 244 208 120; /* #F4D078 */
+  --hero-on-accent: 37 30 14; /* #251E0E */
+  --fg-alert: 168 52 31; /* #A8341F */
+  --bg-alert-tint: 251 227 219; /* #FBE3DB */
+}
+
+html[data-theme='forest'] {
+  /* Forest — 森林越野（淺色） */
+  --bg-paper: 215 228 212; /* #D7E4D4 */
+  --bg-surface: 248 252 247; /* #F8FCF7 */
+  --bg-subtle: 223 234 220; /* #DFEADC */
+  --bg-band: 226 240 223; /* #E2F0DF */
+  --bg-side: 204 223 199; /* #CCDFC7 */
+  --bg-cell: 221 235 217; /* #DDEBD9 */
+  --bg-cell-hard: 175 204 169; /* #AFCCA9 */
+  --bg-second: 255 226 197; /* #FFE2C5 */
+  --fg-second: 109 66 4; /* #6D4204 */
+  --bg-ink: 19 36 27;           /* #13241B */
+  --bg-track: 27 94 58;         /* #1B5E3A */
+  --bg-track-dark: 19 70 43;    /* #13462B */
+  --bg-track-tint: 230 243 236; /* #E6F3EC */
+  --bg-turf: 30 102 65;         /* #1E6641 */
+  --bg-turf-tint: 232 245 237;  /* #E8F5ED */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 253 243 227;  /* #FDF3E3 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 17 33 24;           /* #112118 */
+  --fg-muted: 88 96 87; /* #586057 */
+  --fg-track: 27 94 58;         /* #1B5E3A */
+  --fg-turf: 30 102 65;         /* #1E6641 */
+  --fg-sand: 154 69 6;          /* #9A4506 */
+  --fg-split: 245 158 11;       /* #F59E0B */
+
+  --bd-line: 190 204 187; /* #BECCBB */
+  --bd-strong: 19 36 27;        /* #13241B */
+  color-scheme: light;
+  --hero-accent: 252 202 148; /* #FCCA94 */
+  --hero-on-accent: 41 29 15; /* #291D0F */
+  --fg-alert: 168 52 31; /* #A8341F */
+  --bg-alert-tint: 251 227 219; /* #FBE3DB */
+}
+
+html[data-theme='sunrise'] {
+  /* Sunrise — 晨操暖杏（淺色） */
+  --bg-paper: 236 221 201; /* #ECDDC9 */
+  --bg-surface: 253 250 245; /* #FDFAF5 */
+  --bg-subtle: 240 228 212; /* #F0E4D4 */
+  --bg-band: 248 233 212; /* #F8E9D4 */
+  --bg-side: 233 213 185; /* #E9D5B9 */
+  --bg-cell: 244 228 206; /* #F4E4CE */
+  --bg-cell-hard: 220 189 145; /* #DCBD91 */
+  --bg-second: 210 237 252; /* #D2EDFC */
+  --fg-second: 36 83 106; /* #24536A */
+  --bg-ink: 31 24 18;           /* #1F1812 */
+  --bg-track: 166 61 18;        /* #A63D12 */
+  --bg-track-dark: 130 45 11;   /* #822D0B */
+  --bg-track-tint: 253 240 232; /* #FDF0E8 */
+  --bg-turf: 31 99 66;          /* #1F6342 */
+  --bg-turf-tint: 234 245 238;  /* #EAF5EE */
+  --bg-sand: 143 72 5;          /* #8F4805 */
+  --bg-sand-tint: 252 242 224;  /* #FCF2E0 */
+  --c-split: 245 158 11;        /* #F59E0B */
+
+  --fg-ink: 29 22 16;           /* #1D1610 */
+  --fg-muted: 99 91 79; /* #635B4F */
+  --fg-track: 164 60 18; /* #A43C12 */
+  --fg-turf: 31 99 66;          /* #1F6342 */
+  --fg-sand: 143 72 5;          /* #8F4805 */
+  --fg-split: 245 158 11;       /* #F59E0B */
+
+  --bd-line: 211 197 177; /* #D3C5B1 */
+  --bd-strong: 31 24 18;        /* #1F1812 */
+  color-scheme: light;
+  --hero-accent: 162 222 253; /* #A2DEFD */
+  --hero-on-accent: 16 34 43; /* #10222B */
+}
+
+html[data-theme='midnight'] {
+  --bg-sky: 10 132 255;
+  --bg-sky-tint: 16 36 61;
+  --fg-sky: 100 170 255;
+  --bg-grape: 140 100 230;
+  --bg-grape-tint: 38 28 61;
+  --fg-grape: 190 160 255;
+  /* Midnight — 午夜藍場館（深色） */
+  --bg-paper: 10 17 29; /* #0A111D */
+  --bg-surface: 23 31 40; /* #171F28 */
+  --bg-subtle: 27 40 64; /* #1B2840 */
+  --bg-band: 29 44 64; /* #1D2C40 */
+  --bg-side: 13 21 32; /* #0D1520 */
+  --bg-cell: 31 44 61; /* #1F2C3D */
+  --bg-cell-hard: 49 76 110; /* #314C6E */
+  --bg-second: 59 43 13; /* #3B2B0D */
+  --fg-second: 220 184 122; /* #DCB87A */
+  --bg-ink: 30 45 71;           /* #1E2D47 */
+  --bg-track: 29 86 168;        /* #1D56A8 */
+  --bg-track-dark: 21 65 130;   /* #154182 */
+  --bg-track-tint: 20 38 66;    /* #142642 */
+  --bg-turf: 22 101 62;         /* #16653E */
+  --bg-turf-tint: 15 42 30;     /* #0F2A1E */
+  --bg-sand: 154 69 6;          /* #9A4506 */
+  --bg-sand-tint: 46 33 13;     /* #2E210D */
+  --c-split: 251 191 36;        /* #FBBF24 */
+
+  --fg-ink: 243 246 250;        /* #F3F6FA */
+  --fg-muted: 161 172 186; /* #A1ACBA */
+  --fg-track: 120 183 255;      /* #78B7FF */
+  --fg-turf: 74 222 128;        /* #4ADE80 */
+  --fg-sand: 251 191 36;        /* #FBBF24 */
+  --fg-split: 251 191 36;       /* #FBBF24 */
+
+  --bd-line: 42 59 87; /* #2A3B57 */
+  --bd-strong: 212 223 238;     /* #D4DFEE */
+  color-scheme: dark;
+  --hero-accent: 247 197 109; /* #F7C56D */
+  --hero-on-accent: 39 30 14; /* #271E0E */
+  --fg-alert: 255 155 128; /* #FF9B80 */
+  --bg-alert-tint: 62 33 26; /* #3E211A */
+}
