@@ -1,0 +1,15 @@
+/* 清單排成幾欄，看放得下幾張 */
+.card-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: 0.875rem; }
+
+.week-grid { display: grid; grid-template-columns: 4.5rem repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+:is(.week-cell, .cal-day).is-today { box-shadow: inset 0 0 0 2px rgb(var(--fg-ink)); }
+/* 「現在」：和文字同色的實心塊，深色主題會變淺，才看得出來 */
+.now-fill { background-color: rgb(var(--fg-ink)); color: rgb(var(--bg-surface)); }
+/* 比賽用主色。這兩套的主色和「本週」的深色一樣，改用亮色才分得出來 */
+.race-fill { background-color: rgb(var(--bg-track)); color: rgb(var(--fg-on-track, 255 255 255)); }
+html:is([data-theme='navy'], [data-theme='lemon']) .race-fill { background-color: rgb(var(--tile)); color: rgb(var(--on-tile)); }
+
+/* 「首頁顯示」：手機從底部升起，電腦浮在右上角 */
+.home-display { border-radius: calc(var(--r-card, 12px) * 1.5) calc(var(--r-card, 12px) * 1.5) 0 0; background-color: rgb(var(--bg-surface)); box-shadow: 0 0 0 0.5px rgb(var(--fg-ink) / 0.12), 0 14px 34px -12px rgb(0 0 0 / 0.4); }
+@media (min-width: 640px) { .home-display { border-radius: calc(var(--r-card, 12px) * 1.25); } }
+html.dark .home-display { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 34px -12px rgb(0 0 0 / 0.8); }

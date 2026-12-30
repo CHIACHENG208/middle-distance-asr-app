@@ -1,5 +1,5 @@
 // 字級（整體文字大小）：總管設定教練端／選手端的預設，個人可在自己的裝置上再調整。
-// 作用方式：設定 <html data-font-scale>，由 index.css 調整根字級；全站文字都以 rem 計，會一起縮放。
+// 作用方式：設定 <html data-font-scale>，由 styles/type.css 調整根字級；全站文字都以 rem 計，會一起縮放。
 
 export const FONT_SCALES = [
   { id: 'sm', label: '小', percent: 93.75 },

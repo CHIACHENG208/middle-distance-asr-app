@@ -1,5 +1,5 @@
 /**
- * 明德田徑多套語意色彩系統（單一真相來源，與 src/index.css RGB 變數嚴格對齊）
+ * 明德田徑多套語意色彩系統（單一真相來源，與 src/styles/ 的 RGB 變數嚴格對齊）
  * 原版保留：
  * - light：紅土紀錄紙（預設，Track Field Paper）
  * - dark：夜跑暗色（Track Night）
@@ -9,7 +9,7 @@
  * - forest：森林越野（淺色，Hayward Pine）
  * - sunrise：晨操暖杏（淺色，Warm Copper）
  * - midnight：午夜藍場館（深色，Midnight Arena）
- * 2026-12 新增（不只換主色，連圓角、框線、導覽欄都跟著變，見 index.css）：
+ * 2026-12 新增（不只換主色，連圓角、框線、導覽欄都跟著變，見 src/styles/）：
  * - mono：墨白（版面黑白、細黑框、近直角；狀態色與課表類型色保留）
  * - pro / pro-night：專業白金／專業黑金雙旗艦版（霧面香檳暖金、零金屬反光漸層、建築微倒角、多層次精工卡片與霧面分頁塢）
  * 2026-12 樣張 8 套（isNew）：meadow / mint / brick / navy / lemon / berry / pine / gold。

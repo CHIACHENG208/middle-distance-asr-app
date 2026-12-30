@@ -1,0 +1,99 @@
+/* ---------- 比賽頁 ----------
+ * 上半部和首頁同一套：深色大塊、要處理、所有比賽倒數，放得下就並排，量的也是 .home-wrap 的寬度。 */
+.meet-flow { display: flex; flex-direction: column; gap: 0.875rem; }
+@container home (min-width: 37rem) {
+  .meet-flow { flex-flow: row wrap; }
+  .meet-flow > * { flex: 1 1 20rem; min-width: 0; }
+  .meet-flow > [data-block='races']:nth-child(3) { flex-basis: 100%; }
+}
+@container home (min-width: 62rem) {
+  .meet-flow > .hero-block { flex: 1 1 23rem; }
+  .meet-flow > :is([data-block='attention'], [data-block='near']) { flex: 1 1 18rem; }
+  .meet-flow > [data-block='races']:nth-child(n) { flex: 1 1 19rem; }
+}
+.meet-flow > [data-block='races'] { container: racecard / inline-size; }
+@container racecard (min-width: 42rem) {
+  .meet-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); flex: none; min-height: 0; padding-block: 0.375rem; }
+  .meet-flow :is(.meet-list, .race-list) > li:not([hidden]) { border-top-width: 0; }
+}
+.meet-list > li[data-on] { background-color: rgb(var(--bg-second) / 0.45); box-shadow: inset 4px 0 0 rgb(var(--bg-track)); }
+
+/* 比賽名稱同時是選單：透明的選單疊在名稱上面，長的名稱才能換行 */
+.meet-pick { position: relative; display: flex; min-height: 2.75rem; align-items: center; gap: 0.375rem; border-radius: 4px; }
+.meet-pick select { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; font-size: 1rem; }
+.meet-pick:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
+.meet-pick option { background-color: #fff; color: #111; }
+
+/* 每天安排：寬的時候左邊名單、右邊集合和留校 */
+.day-grid { display: grid; gap: 0.875rem; }
+@container home (min-width: 62rem) {
+  .day-grid { grid-template-columns: minmax(0, 1fr) minmax(23rem, 0.62fr); grid-template-rows: repeat(3, auto) 1fr; align-items: start; }
+  .day-grid > * { grid-column: 2; }
+  .day-grid > [data-block='away'] { grid-column: 1; grid-row: 1 / -1; }
+}
+.people { container: people / inline-size; }
+.people-head { display: none; }
+.people-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 0.375rem 0.5rem; }
+.people-name { display: flex; grid-column: 1 / -1; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.people-last { grid-column: 1 / -1; }
+.trip-tag { margin-left: 0.5rem; }
+@container people (min-width: 32rem) {
+  .people-head, .people-row { display: grid; grid-template-columns: 7rem repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .has-last > :is(.people-head, .people-row) { grid-template-columns: 7rem repeat(2, minmax(0, 1fr)) 6rem; }
+  .people-name, .people-last { display: block; grid-column: auto; }
+  .people-name > span, .trip-tag { display: block; margin-left: 0; }
+  .table-narrow { display: none; }
+}
+/* 大螢幕：名單排兩欄，不用一直往下捲。公假寫在名字下面，格子才夠寬 */
+@container people (min-width: 56rem) {
+  .people-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .people-body > .people-head { display: none; }
+  .people-body > .people-row { grid-template-columns: 7.5rem repeat(2, minmax(0, 1fr)); gap: 0 0.75rem; align-content: center; }
+  .people-body > .people-row:nth-child(-n + 3) { border-top-width: 0; }
+  .people-body > .people-row:nth-child(odd) { border-left: 1px solid rgb(var(--bd-line)); }
+  .has-last > .people-row > button { grid-row: 1 / span 2; }
+  .has-last > .people-row > .people-last { grid-row: 2; grid-column: 1; }
+  .trip-tag { display: inline; margin-left: 0.5rem; }
+}
+.timing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.5rem 2rem; }
+
+/* 賽程：一場一列，窄的時候兩欄 */
+.entry-grid { display: grid; gap: 0.875rem; }
+.entry-grid > * { container: entries / inline-size; min-width: 0; }
+.entry-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 0.5rem; }
+.entry-cell > span { display: block; margin-bottom: 0.125rem; white-space: nowrap; }
+.entry-del { justify-self: end; }
+.entry-who { display: grid; gap: 0.5rem; }
+@container entries (min-width: 42rem) {
+  .entry-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1.5fr) 5.75rem 6.75rem 2.75rem; }
+  .entry-who { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
+}
+@container home (min-width: 62rem) {
+  .entry-grid { grid-template-columns: minmax(0, 1fr) 23rem; align-items: start; }
+  .entry-grid > .entry-days { grid-column: 1; grid-row: 1; }
+  .entry-grid > [data-block='entry-tools'] { grid-column: 2; grid-row: 1; }
+}
+/* 名單：一人一格，看放得下幾欄 */
+.roster-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); overflow: hidden; }
+.roster-cols > li { border-top: 1px solid rgb(var(--bd-line)); box-shadow: -1px 0 0 rgb(var(--bd-line)); }
+
+/* 各項排名：卡片高度差很多，用直欄排才不會留一大塊空白 */
+.event-cols { column-gap: 0.875rem; }
+.event-cols > * { margin-bottom: 0.875rem; }
+/* 登錄成績：寬的時候左邊填、右邊看登錄過的 */
+.log-grid { display: grid; gap: 0.875rem; }
+.log-grid > * { container: logcard / inline-size; min-width: 0; }
+@container home (min-width: 62rem) {
+  .log-grid { grid-template-columns: 26rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  .log-grid > [data-block='history'] { grid-column: 2; grid-row: 1 / -1; }
+}
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.log-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 0.75rem; }
+.log-row > .log-date { grid-area: 2 / 1 / auto / span 2; }
+.log-row > .log-meet { grid-area: 3 / 1 / auto / span 2; }
+.log-row > .log-del { grid-area: 2 / 3 / span 2; }
+@container logcard (min-width: 44rem) {
+  .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .log-row { grid-template-columns: 6.25rem minmax(7rem, 1fr) 6rem 7.5rem minmax(8rem, 1.4fr) auto; }
+  .log-row > :is(.log-date, .log-meet, .log-del) { grid-area: auto; }
+}

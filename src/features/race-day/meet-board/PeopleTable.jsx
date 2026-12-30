@@ -18,7 +18,7 @@ export function HalfCell({ cell, extra = '', selected = false, selecting = false
   );
 }
 
-/** 一人一列：上午、下午各一格。last 是最右邊那欄。放得下才排成表格，看的是卡片寬度（index.css 的 .people） */
+/** 一人一列：上午、下午各一格。last 是最右邊那欄。放得下才排成表格，看的是卡片寬度（styles/race.css 的 .people） */
 export default function PeopleTable({ rows, lastHead = '', lastOf = null, extraOf = () => '', canEdit, selecting, selection, onCell }) {
   return (
     <div className="people">

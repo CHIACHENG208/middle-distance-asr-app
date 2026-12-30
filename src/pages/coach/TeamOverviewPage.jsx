@@ -38,7 +38,7 @@ import { buildActiveLeaveByAthlete } from '../../features/calendar/leaveModel';
 const ATTENTION_PREVIEW = 6;
 
 // 「今天」頁：電腦版一頁看完週期、課表、行事曆、回報、選手回饋、待辦和比賽，下面是全隊名單。
-// 這裡只組裝，資料邏輯在 features/coach-home 和 today/rosterModel.js。排版在 index.css 的 .home-flow
+// 這裡只組裝，資料邏輯在 features/coach-home 和 today/rosterModel.js。排版在 styles/home.css 的 .home-flow
 export default function TeamOverviewPage() {
   const [pushCenterOpen, setPushCenterOpen] = useState(false);
   const [proxyAthlete, setProxyAthlete] = useState(null);

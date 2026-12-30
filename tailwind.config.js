@@ -95,7 +95,7 @@ export default {
       borderRadius: {
         none: '0px',
         // 介面翻新：圓角放大一級，按鈕與卡片看起來較柔和
-        // 圓角交給主題變數：預設 iOS 圓潤；墨白近乎直角；專業版收窄（見 index.css --r-*）
+        // 圓角交給主題變數：預設 iOS 圓潤；墨白近乎直角；專業版收窄（見 src/styles/ 的 --r-*）
         xs: 'var(--r-xs, 6px)',
         sm: 'var(--r-sm, 8px)',
         DEFAULT: 'var(--r-md, 10px)',

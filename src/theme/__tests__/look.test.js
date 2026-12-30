@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readStyles, styleFiles } from '../../__tests__/readStyles';
 import { LOOKS, applyLook, parseOff, setAllLooks, setLookOff, toggleLook } from '../look';
 import { phasePattern } from '../patterns';
 import { NAV_LOOK, THEME_PALETTES, contrastRatio, hexToRgbTuple } from '../themePalettes';
@@ -68,9 +69,16 @@ describe('外觀選項：7 項新樣子，每一項都能換回原本的', () =>
     for (const id of IDS.filter((x) => x !== 'icons')) expect(css, id).toContain(`[data-look~='${id}']`);
   });
 
-  it('index.css 只有深色底的色票那一塊提到開關', () => {
-    const lines = read('src/index.css').split('\n').filter((l) => l.includes('data-look'));
+  it('原本的樣式只有深色底的色票那一塊提到開關', () => {
+    const lines = readStyles().split('\n').filter((l) => l.includes('data-look'));
     expect(lines).toHaveLength(2);
+  });
+
+  it('index.css 只排順序；src/styles/ 每個檔剛好引用一次', () => {
+    const rest = read('src/index.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import '\.\/styles\/[\w-]+\.css';/g, '');
+    expect(rest.trim()).toBe('');
+    expect(styleFiles()[0]).toBe('base.css');
+    expect([...styleFiles()].sort()).toEqual(fs.readdirSync(path.join(process.cwd(), 'src/styles')).sort());
   });
 });
 

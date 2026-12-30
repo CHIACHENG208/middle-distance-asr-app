@@ -1,0 +1,54 @@
+/* ---------- 週課表的玻璃片 ----------
+ * 和 .liquid-glass 同一套語言，但不用 backdrop-filter（一頁好幾片，手機會掉幀）。
+ * 一天一片，不是一堂一張卡；每堂課左邊透出顏色：主題主色＝高強度、綠＝其他。 */
+.glass-sheet {
+  border-radius: var(--r-card, 12px);
+  background: rgb(var(--bg-surface) / 0.82);
+  /* 不畫框線：以前的白框會讓左邊的顏色在邊緣前停住，看起來像鑲白邊。輪廓只靠一道很淡的影子 */
+  box-shadow:
+    0 0 0 0.5px rgb(var(--fg-ink) / 0.09),
+    0 5px 14px -10px rgb(0 0 0 / 0.22);
+}
+html.dark .glass-sheet {
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1);
+}
+/* 墨白整頁是白底，輪廓要深一點才看得到 */
+html[data-theme='mono'] .glass-sheet { box-shadow: 0 0 0 1px rgb(var(--bd-line)); }
+.wk-row {
+  --tone: transparent;
+  background-image: radial-gradient(9rem 5.5rem at 0 2rem, var(--tone), transparent);
+}
+.wk-row[data-tone='easy'] { --tone: rgb(var(--bg-turf) / 0.2); }
+.wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) / 0.34); }
+.wk-row[data-tone='alert'] { --tone: rgb(var(--fg-alert) / 0.16); }
+.wk-row[data-tone='clash'] {
+  --tone: rgb(var(--bg-track) / 0.34);
+  background-color: rgb(var(--bg-track-tint));
+}
+/* 森林的主色本來就是綠，其他課改用中性色才分得出來 */
+html:is([data-theme='forest'], [data-theme='meadow'], [data-theme='mint']) .wk-row[data-tone='easy'] { --tone: rgb(var(--fg-ink) / 0.07); }
+html.dark .wk-row[data-tone='easy'] { --tone: rgb(var(--bg-turf) / 0.45); }
+html[data-theme='pine'] .wk-row[data-tone='easy'] { --tone: rgb(var(--fg-ink) / 0.08); }
+html.dark .wk-row[data-tone='hard'],
+html.dark .wk-row[data-tone='clash'] { --tone: rgb(var(--bg-track) / 0.45); }
+/* 名單的灰字會壓在顏色上，調淡到對比至少 4.5:1 */
+.field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) / 0.16); }
+html.dark .field-sheet .wk-row[data-tone='hard'] { --tone: rgb(var(--bg-track) / 0.22); }
+.wk-empty {
+  border-radius: var(--r-card, 12px);
+  background-color: rgb(var(--fg-ink) / 0.035);
+}
+/* 圓角照用途分：可以按的較圓、要填的近方、標籤最小；次要按鈕用淡底不畫框，框線只留給要填的欄位 */
+.glass-page :is(button, a, label.cursor-pointer):is(.rounded-xs, .rounded) { border-radius: var(--r-md, 10px); }
+.glass-page :is(input, select, textarea):is(.rounded-xs, .rounded) { border-radius: min(var(--r-xs, 6px), 4px); }
+.glass-page span.rounded-xs { border-radius: 3px; }
+.glass-page :is(button, a, label.cursor-pointer).border-line:is(.rounded-xs, .rounded, .rounded-full):not(.border-dashed) {
+  border-color: transparent;
+  background-color: rgb(var(--fg-ink) / 0.06);
+}
+.glass-page :is(button, a, label.cursor-pointer).border-line:is(.rounded-xs, .rounded, .rounded-full):not(.border-dashed, :disabled):hover { background-color: rgb(var(--fg-ink) / 0.11); }
+/* 卡片裡的小灰框只留淡底，不再框中框 */
+.glass-page :is(div, section, li, p, details, label):is(.rounded-xs, .rounded).border-line:is(.bg-paper, .bg-subtle):not(.border-dashed, .cursor-pointer) {
+  border-color: transparent;
+  background-color: rgb(var(--fg-ink) / 0.04);
+}

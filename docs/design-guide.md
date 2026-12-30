@@ -1,6 +1,6 @@
 # 介面規範
 
-做新頁面或改舊頁面時照這份做。色碼在 `src/index.css`，`src/theme/themePalettes.js` 是同一份，兩邊要一樣。
+做新頁面或改舊頁面時照這份做。色碼在 `src/styles/`（`colors.css`、`colors-more.css`、`theme-mono.css`、`theme-pro.css`），`src/theme/themePalettes.js` 是同一份，兩邊要一樣。
 
 ## 一頁怎麼排
 
@@ -48,7 +48,7 @@
 
 7 項新樣子都能換回原本的，每台裝置自己選（`localStorage` 的 `mingde_look_off`），不進資料庫。清單在 `src/theme/look.js`，畫面在「設定 → 外觀」和調色盤按鈕。
 
-- `src/index.css` 是原本的樣子。新樣子全部寫在 `src/look.css`，每一條用 `html[data-look~='…']` 開頭，測試會檢查。
+- `src/styles/` 是原本的樣子，`src/index.css` 只排順序，順序不可調換。新樣子全部寫在 `src/look.css`，每一條用 `html[data-look~='…']` 開頭，測試會檢查。
 - 元件只加記號 class，記號本身沒有樣式。要換元件或文字才用 `useLookOn('…')`。
 - 改完兩種都要看：全部用新的、全部用原本的。
 

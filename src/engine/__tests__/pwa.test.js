@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { readStyles } from '../../__tests__/readStyles';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../../..');
@@ -53,7 +54,7 @@ describe('PWA 離線桌面安裝資源與設定檢核', () => {
   });
 
   it('iOS PWA 全螢幕安全區與底部浮水印防護（safe-top / safe-bottom / safe-main-pb / 100dvh / 分頁列不貼死在底邊）', () => {
-    const css = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf-8');
+    const css = readStyles();
     expect(css).toContain('.safe-top');
     expect(css).toContain('safe-area-inset-top');
     expect(css).toContain('.safe-bottom');
@@ -92,7 +93,7 @@ describe('PWA 離線桌面安裝資源與設定檢核', () => {
 
   it('手機整頁面板和置中視窗會讓開狀態列與動態島', () => {
     const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf-8');
-    expect(read('src/index.css')).toMatch(/\.safe-page-top \{\s*padding-top: env\(safe-area-inset-top/);
+    expect(readStyles()).toMatch(/\.safe-page-top \{\s*padding-top: env\(safe-area-inset-top/);
     expect(read('src/features/athlete-panel/AthletePanel.jsx')).toMatch(/<aside[^>]*safe-page-top/);
     expect(read('src/features/race-day/athlete/RaceExtras.jsx')).toContain('env(safe-area-inset-top)');
     for (const file of [

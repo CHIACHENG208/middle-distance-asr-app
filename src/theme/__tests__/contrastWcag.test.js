@@ -1,9 +1,6 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { readStyles } from '../../__tests__/readStyles';
 import { THEME_OPTIONS, THEME_PALETTES, contrastRatio, hexToRgbTuple } from '../themePalettes';
-
-const ROOT = path.resolve(process.cwd());
 
 describe('v6.0 三套語意主題 WCAG AA / AAA 對比度數學護欄', () => {
   for (const [themeName, pal] of Object.entries(THEME_PALETTES)) {
@@ -83,8 +80,8 @@ describe('v6.0 三套語意主題 WCAG AA / AAA 對比度數學護欄', () => {
     expect(THEME_OPTIONS.slice(0, 8).every((o) => o.isNew && THEME_PALETTES[o.id])).toBe(true);
   });
 
-  it('src/index.css 內宣告之 RGB 變數與 themePalettes.js 完全一致', () => {
-    const css = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf-8');
+  it('src/styles/ 內宣告之 RGB 變數與 themePalettes.js 完全一致', () => {
+    const css = readStyles();
     for (const [, pal] of Object.entries(THEME_PALETTES)) {
       for (const hex of [pal.bg.paper, pal.bg.surface, pal.bg.band, pal.bg.side, pal.bg.cell, pal.bg.cellHard, pal.bg.second, pal.fg.second, pal.fg.muted, pal.fg.ink, pal.fg.track, pal.fg.turf, pal.fg.sand, ...(pal.hero ? [pal.fg.alert, ...Object.values(pal.hero)] : [])]) {
         const tuple = hexToRgbTuple(hex).join(' ');
