@@ -230,6 +230,16 @@ describe('發布', () => {
     expect([who(S1), who(S2), who(NEW)]).toEqual([[甲], [丙], [乙]]);
   });
 
+  it('發布和刪除同時按：照順序做，畫面和雲端一致', async () => {
+    await Promise.all([api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '一改'), athleteIds: [甲] }), api.deleteWeeklySheet(S1)]);
+    expect([Boolean(cloud(S1).deleted_at), onScreen()]).toEqual([true, { 課表二: [丙] }]);
+  });
+
+  it('讀雲端一直沒回應：不會卡住發布', async () => {
+    hydrate({}, { prefetched: new Promise(() => {}) });
+    expect(await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲] })).toBeTruthy();
+  });
+
   it('還沒讀到雲端就發布：不寫，請教練等一下，並重新讀取', async () => {
     screen.cells = [];
     render();
@@ -248,11 +258,11 @@ describe('發布', () => {
     expect(cloud(NEW).deleted_at).toBeTruthy();
   });
 
-  it('復原到一半失敗：每個人都還有課表', async () => {
+  it('復原時刪除已經成功、只是回應遺失：每個人都還有課表，再按一次就好', async () => {
     await api.saveWeeklySheetAndAssignments({ sheet: sheet(NEW, '全新'), athleteIds: [乙, 丙] });
-    failOn('update', 'weekly_plan_sheets', NET, 1);
+    lostReply('update', 'weekly_plan_sheets');
     await expect(undo().undoFn()).rejects.toThrow('沒有存到');
-    expect([who(S1), who(S2), who(NEW)]).toEqual([[甲], [], [乙, 丙]]);
+    expect([who(S1), who(S2)]).toEqual([[甲, 乙], [丙]]);
     await undo().undoFn();
     expect(onScreen()).toEqual(START);
   });

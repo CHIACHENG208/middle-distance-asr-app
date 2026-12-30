@@ -24,6 +24,16 @@ import {
 } from '../services/weeklySheetStore';
 import { readLegacyWeekly } from '../utils/weeklyLegacy';
 
+/** 排隊中的讀取不能無限等，不然後面的發布都會卡住。15 秒是起始值 */
+const READ_WAIT_MS = 15000;
+const stopWaiting = (promise) => {
+  let timer;
+  const late = new Promise((_ok, no) => {
+    timer = setTimeout(() => no(new Error('讀取週課表太久沒有回應')), READ_WAIT_MS);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+};
+
 /**
  * 週課表：畫面上的資料，和發布、刪除、復原、拆出單獨排
  * - 正本只有 weekly_plan_sheets / weekly_plan_assignments，先存成功才改畫面（見 commitChange）
@@ -118,57 +128,60 @@ export function useWeeklySheets({
    * 由雲端載入（在 refreshFromCloud 內呼叫）
    */
   const hydrateWeeklySheetsFromCloud = useCallback(
-    ({ cloudConfig, loadedAthletes, prefetched = null, startedAt = Date.now() }) => inTurn(async () => {
-      // prefetched：開站時與其他資料同時發出的請求，省掉一輪等待
-      let res = await (prefetched || fetchWeeklySheetsAndAssignments());
-      // 讀的途中剛存過課表：手上這份是舊的，重讀一次，免得把剛發布的蓋回去
-      if (lastWriteAtRef.current >= startedAt) res = await fetchWeeklySheetsAndAssignments();
-      // 讀到過資料表，就不會再退回舊備份
-      if (!res.schemaReady && tableReadyRef.current) return;
-      setHasWeeklySheetsSchema(Boolean(res.schemaReady));
-      tableReadyRef.current = Boolean(res.schemaReady);
-      const legacy = readLegacyWeekly(cloudConfig);
+    async ({ cloudConfig, loadedAthletes, prefetched = null, startedAt = Date.now() }) => {
+      // prefetched：開站時與其他資料同時發出的請求，省掉一輪等待。在排隊之前等，讀得慢才不會卡住發布
+      const first = await (prefetched || fetchWeeklySheetsAndAssignments());
+      return inTurn(async () => {
+        let res = first;
+        // 讀的途中剛存過課表：手上這份是舊的，重讀一次，免得把剛發布的蓋回去
+        if (lastWriteAtRef.current >= startedAt) res = await stopWaiting(fetchWeeklySheetsAndAssignments());
+        // 讀到過資料表，就不會再退回舊備份
+        if (!res.schemaReady && tableReadyRef.current) return;
+        setHasWeeklySheetsSchema(Boolean(res.schemaReady));
+        tableReadyRef.current = Boolean(res.schemaReady);
+        const legacy = readLegacyWeekly(cloudConfig);
 
-      let resolvedSheets = null;
-      let resolvedAssignments = null;
+        let resolvedSheets = null;
+        let resolvedAssignments = null;
 
-      // 有資料表就只看資料表，空的就是沒有課表。舊備份不再更新，拿來用會讓刪掉的課表又跑出來
-      if (res.schemaReady) {
-        resolvedSheets = (res.sheets || []).map((s) => createWeeklySheet(s));
-        resolvedAssignments = Array.isArray(res.assignments) ? res.assignments : [];
-      } else if (
-        Array.isArray(cloudConfig?.weekly_plan_state?.sheets) &&
-        cloudConfig.weekly_plan_state.sheets.length > 0
-      ) {
-        resolvedSheets = cloudConfig.weekly_plan_state.sheets.map((s) => createWeeklySheet(s));
-        resolvedAssignments = Array.isArray(cloudConfig.weekly_plan_state.assignments)
-          ? cloudConfig.weekly_plan_state.assignments
-          : [];
-      } else if (hasScheduledSessions(legacy.weeklyPlan)) {
-        // 無痛保留既有的真實週課表（例如「段考週」），轉為本週第一張可編輯課表
-        const legacyPlan = normalizeWeeklyPlan(legacy.weeklyPlan);
-        const curWeek = getWeekStartMonday();
-        const promotedSheet = createWeeklySheet({
-          weekStart: curWeek,
-          title: legacyPlan.title || '本週訓練課表',
-          groupId: 'distance',
-          targetPhase: legacyPlan.targetPhase || 'SPP',
-          phaseNote: legacyPlan.phaseNote || '',
-          payload: legacyPlan,
-        });
-        const distIds = (loadedAthletes || [])
-          .filter((a) => (a.groupId || 'distance') === 'distance')
-          .map((a) => a.id);
-        resolvedSheets = [promotedSheet];
-        resolvedAssignments = applySheetAssignments([], curWeek, promotedSheet.id, distIds);
-      }
+        // 有資料表就只看資料表，空的就是沒有課表。舊備份不再更新，拿來用會讓刪掉的課表又跑出來
+        if (res.schemaReady) {
+          resolvedSheets = (res.sheets || []).map((s) => createWeeklySheet(s));
+          resolvedAssignments = Array.isArray(res.assignments) ? res.assignments : [];
+        } else if (
+          Array.isArray(cloudConfig?.weekly_plan_state?.sheets) &&
+          cloudConfig.weekly_plan_state.sheets.length > 0
+        ) {
+          resolvedSheets = cloudConfig.weekly_plan_state.sheets.map((s) => createWeeklySheet(s));
+          resolvedAssignments = Array.isArray(cloudConfig.weekly_plan_state.assignments)
+            ? cloudConfig.weekly_plan_state.assignments
+            : [];
+        } else if (hasScheduledSessions(legacy.weeklyPlan)) {
+          // 無痛保留既有的真實週課表（例如「段考週」），轉為本週第一張可編輯課表
+          const legacyPlan = normalizeWeeklyPlan(legacy.weeklyPlan);
+          const curWeek = getWeekStartMonday();
+          const promotedSheet = createWeeklySheet({
+            weekStart: curWeek,
+            title: legacyPlan.title || '本週訓練課表',
+            groupId: 'distance',
+            targetPhase: legacyPlan.targetPhase || 'SPP',
+            phaseNote: legacyPlan.phaseNote || '',
+            payload: legacyPlan,
+          });
+          const distIds = (loadedAthletes || [])
+            .filter((a) => (a.groupId || 'distance') === 'distance')
+            .map((a) => a.id);
+          resolvedSheets = [promotedSheet];
+          resolvedAssignments = applySheetAssignments([], curWeek, promotedSheet.id, distIds);
+        }
 
-      if (resolvedSheets !== null) {
-        setWeeklySheets(resolvedSheets);
-        setWeeklyAssignments(resolvedAssignments || []);
-        latestRef.current = { ...latestRef.current, sheets: resolvedSheets, assignments: resolvedAssignments || [] };
-      }
-    }),
+        if (resolvedSheets !== null) {
+          setWeeklySheets(resolvedSheets);
+          setWeeklyAssignments(resolvedAssignments || []);
+          latestRef.current = { ...latestRef.current, sheets: resolvedSheets, assignments: resolvedAssignments || [] };
+        }
+      });
+    },
     [inTurn]
   );
 

@@ -80,6 +80,7 @@ export async function writeSheetChange(change, before) {
   const { remove = [], save = [], assign = [] } = change;
   // 只改回真的動過的。第一步就失敗的不碰，免得拿這台的舊內容蓋掉別台剛發布的
   const touched = { save: [], assign: [] };
+  let removing = false;
   try {
     const saved = [];
     for (const item of save) saved.push(await writeSave(item, () => touched.save.push(item)));
@@ -88,11 +89,13 @@ export async function writeSheetChange(change, before) {
       await writeAssign(a);
     }
     // 刪除放最後：前面失敗時，選手至少還有原本那份
+    removing = true;
     for (const id of remove) await softDeleteWeeklySheetCloud(id);
     return { remove, save: saved, assign };
   } catch (err) {
     // 再按一次會寫到同一份，最後的結果還是對的
-    await putBack(touched, before).catch(() => {}); // 改不回去也刻意不另外提示，下面照樣丟出原本的錯誤
+    // 刪除那步沒收到回應時，那份可能已經刪掉了：人留在剛放回的課表，不要再放進去
+    if (!removing) await putBack(touched, before).catch(() => {}); // 改不回去也刻意不另外提示，下面照樣丟出原本的錯誤
     throw err;
   }
 }

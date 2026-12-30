@@ -61,7 +61,7 @@
   - 讀雲端後，會把還沒送出的練前、練後回報合併回畫面，不會被洗掉。
   - 週課表等教練端修改不進這個佇列。全能逐項成績有自己的補傳，在 `combinedSessionService.js`。
 - **週課表只有一份正本**：`weekly_plan_sheets`，誰用哪一張在 `weekly_plan_assignments`。
-  - 發布、刪除、復原、垃圾桶還原、單獨排都走 `useWeeklySheets.js` 的 `commitChange`，寫入在 `src/services/weeklySheetStore.js`。**存成功才改畫面**；沒存成功只提示「沒有存到，請再試一次」，草稿留著。新功能要改週課表也走這裡。一次只做一件；存到一半失敗會盡量改回原狀；還沒讀到雲端不准存；每個請求最多等 15 秒（起始值）。
+  - 發布、刪除、復原、垃圾桶還原、單獨排都走 `useWeeklySheets.js` 的 `commitChange`，寫入在 `src/services/weeklySheetStore.js`。**存成功才改畫面**；沒存成功只提示「沒有存到，請再試一次」，草稿留著。新功能要改週課表也走這裡。一次只做一件；存到一半失敗會盡量改回原狀；還沒讀到雲端不准存；寫入每個請求最多等 15 秒（起始值）。
   - `app_config` 的 `weekly_plan_state` 是 v6.27 以前的備份，不再更新，也不可刪。資料庫沒有這兩張表時才讀寫它；有表就只看表，空的就是沒有課表。
   - 舊版單張課表 `weeklyPlan` 和歷史週 `weeklyHistory` 存在 `app_config` 的 `weekly_plan_legacy`，沒有才讀 `weekly_plan_state`（`src/utils/weeklyLegacy.js`）。
 
