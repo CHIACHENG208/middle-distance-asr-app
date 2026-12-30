@@ -1,15 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Check, CheckSquare, Square, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import useMoreOnScroll from '../hooks/useMoreOnScroll';
 import { GOAL_OPTIONS } from '../data/defaultWorkouts';
-import { getWorkoutGroupIds } from '../data/defaultGroups';
 import { NO_ATHLETE } from '../features/team-first/noAthlete';
 import { sheetLabels } from '../features/weekly-board/sheetLabel';
-import {
-  BLOCK_CATEGORIES,
-  DAYS_OF_WEEK,
-  SESSION_LABEL_OPTIONS,
-} from '../data/defaultWeeklyPlan';
 import { calculateWorkoutPrescription } from '../engine/paceCalculator';
 import {
   copyTextToClipboard,
@@ -20,26 +13,10 @@ import { normalizeWorkoutToV2 } from '../domain/workouts/workoutAdapter';
 import { formatV2WorkoutForLine } from '../domain/workouts/workoutFormatter';
 import { useTrackLength } from '../features/workouts/useTrackLength';
 import { summarizeWorkoutPlan } from '../domain/workouts/workoutModel';
-import GroupPrescriptionMatrixView from '../features/workouts/components/GroupPrescriptionMatrixView';
-import V2BlockCardList from '../features/workouts/components/V2BlockCardList';
-
-/**
- * 統一暖白細框＋左側 3px 田徑語意色條（取代五顏六色泡泡標籤）
- */
-const GOAL_TEXT_MAP = {
-  vo2max: 'text-track',
-  threshold: 'text-turf',
-  speed: 'text-ink',
-  specific: 'text-track',
-  recovery: 'text-turf',
-  strength_power: 'text-track',
-  contrast_pap: 'text-sand',
-  eccentric_post: 'text-ink',
-  circuit_core: 'text-turf',
-  plyo_ankle: 'text-sand',
-  mobility_control: 'text-turf',
-  jump_tech: 'text-sand',
-};
+import AssignToWeeklyModal from './workout-table/AssignToWeeklyModal';
+import WorkoutDrawer from './workout-table/WorkoutDrawer';
+import WorkoutTableRow from './workout-table/WorkoutTableRow';
+import useAssignToWeekly from './workout-table/useAssignToWeekly';
 
 const DENSITY_ROW_PAD = {
   ultra_compact: 'py-1 px-2.5',
@@ -77,16 +54,7 @@ export default function CompactWorkoutTable({
   const [activeWorkoutId, setActiveWorkoutId] = useState(null);
   const [drawerTab, setDrawerTab] = useState('single'); // 'single' | 'matrix'
   const [copiedId, setCopiedId] = useState(null);
-  const [assignTarget, setAssignTarget] = useState(null);
-  const [assigning, setAssigning] = useState(false);
   const [checkedExerciseKeys, setCheckedExerciseKeys] = useState({});
-
-  const [assignDay, setAssignDay] = useState('tue');
-  const [assignPeriod, setAssignPeriod] = useState('下午');
-  const [assignCategory, setAssignCategory] = useState('main');
-  const [assignNote, setAssignNote] = useState('');
-  const [assignTargetSheetId, setAssignTargetSheetId] = useState('');
-  const [assignTargetAthleteIds, setAssignTargetAthleteIds] = useState([]);
 
   const sheetsInActiveWeek = useMemo(
     () =>
@@ -95,6 +63,9 @@ export default function CompactWorkoutTable({
         : weeklySheets,
     [weeklySheets, activeWeekStart]
   );
+
+  const assign = useAssignToWeekly({ sheets: sheetsInActiveWeek, athleteId: athlete.id, readiness, onAssignToWeekly });
+  const { target: assignTarget, close: closeAssign } = assign;
 
   const sheetNames = useMemo(
     () => sheetLabels(sheetsInActiveWeek, weeklyAssignments, athletes, trainingGroups, activeWeekStart),
@@ -105,7 +76,7 @@ export default function CompactWorkoutTable({
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
-      if (assignTarget) setAssignTarget(null);
+      if (assignTarget) closeAssign();
       else if (activeWorkoutId) setActiveWorkoutId(null);
     };
     window.addEventListener('keydown', onKeyDown);
@@ -148,13 +119,6 @@ export default function CompactWorkoutTable({
     [rows, activeWorkoutId]
   );
 
-  // 新格式的課表，上面已經把每一段寫完；下面只留「換算成某位選手」時的 200m、400m 秒數，不再列一次同樣的動作
-  const pacedSegments = useMemo(() => {
-    const all = (activeRow?.rx.segments || []).map((seg, sIdx) => ({ seg, sIdx }));
-    if (activeRow?.workout.schemaVersion !== 2) return all;
-    return team ? [] : all.filter(({ seg }) => !seg.isNonPaceMode);
-  }, [activeRow, team]);
-
   const toggleExerciseCheck = (key) => {
     setCheckedExerciseKeys((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -171,32 +135,6 @@ export default function CompactWorkoutTable({
     setCopiedId(rx.workout.id);
     showToast?.(`已複製課表：${rx.workout.name}`);
     setTimeout(() => setCopiedId(null), 1800);
-  };
-
-  const openAssignModal = (e, workout) => {
-    e?.stopPropagation();
-    setAssignTarget(workout);
-    setAssignNote('');
-    setAssignTargetSheetId(sheetsInActiveWeek[0]?.id || '');
-    setAssignTargetAthleteIds(athlete.id ? [athlete.id] : []);
-  };
-
-  const confirmAssign = async (e) => {
-    e.preventDefault();
-    if (!assignTarget || assigning) return;
-    setAssigning(true);
-    const ok = await onAssignToWeekly?.({
-      dayKey: assignDay,
-      periodLabel: assignPeriod,
-      category: assignCategory,
-      workoutId: assignTarget.id,
-      readiness,
-      note: assignNote.trim(),
-      targetSheetId: assignTargetSheetId || null,
-      targetAthleteIds: !assignTargetSheetId ? assignTargetAthleteIds : [],
-    });
-    setAssigning(false);
-    if (ok !== false) setAssignTarget(null); // 沒存到就留著，選好的不用重選
   };
 
   if (rows.length === 0) {
@@ -266,672 +204,52 @@ export default function CompactWorkoutTable({
             </thead>
 
             <tbody className="divide-y divide-line text-[0.8125rem] num-precision">
-              {rows.slice(0, shownCount).map(({ workout, v2, planSummary, rx, goalMeta }, idx) => {
-                const seg = rx.primarySegment;
-                const isSelected = activeWorkoutId === workout.id;
-                const isNonPace = Boolean(seg.isNonPaceMode);
-                const setsRepsLabel =
-                  workout.schemaVersion === 2 && rx.stepTargets.length > 0
-                    ? workout.structure?.standardText
-                    : workout.structure?.sets && workout.structure?.reps
-                    ? `${workout.structure.sets}×${workout.structure.reps}`
-                    : seg.repTarget;
-                const allExercises = rx.segments.flatMap((s) => s.exercises || []);
-                const goalCls = GOAL_TEXT_MAP[workout.goal] || 'text-ink';
-                const laneCode = workout.code || `L${String(idx + 1).padStart(2, '0')}`;
-
-                return (
-                  <tr data-guide="row"
-                    key={workout.id}
-                    onClick={() => setActiveWorkoutId(workout.id)}
-                    className={`spec-table-row cursor-pointer ${
-                      isSelected
-                        ? '!bg-track-tint shadow-[inset_3px_0_0_0_rgb(var(--bg-track))]'
-                        : rx.isHighRiskWhenFatigued
-                          ? '!bg-track-tint/55 shadow-[inset_3px_0_0_0_rgb(var(--bg-track))] hover:!bg-track-tint'
-                          : 'hover:shadow-[inset_3px_0_0_0_rgb(var(--bg-track))]'
-                    }`}
-                  >
-                    {colSet.has('code') && (
-                      <td className={`${cellPad} whitespace-nowrap`}>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-[0.6875rem] font-bold text-muted min-w-[2rem]">
-                            #{laneCode}
-                          </span>
-                          <span
-                            className={`text-[0.6875rem] px-1.5 py-0.5 tint ${goalCls} font-bold rounded-xs`}
-                          >
-                            {goalMeta?.short || workout.goal}
-                          </span>
-                        </div>
-                      </td>
-                    )}
-
-                    <td className={cellPad}>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-ink leading-snug">{workout.name}</span>
-                        {v2.blocks.length > 1 && (
-                          <span className="font-mono text-[0.625rem] px-1.5 py-0.5 border border-track/35 bg-track-tint text-track font-bold rounded-xs">
-                            {v2.blocks.length} 區塊
-                          </span>
-                        )}
-                        {workout.isExtended && (
-                          <span className="font-mono text-[0.625rem] px-1 py-0.5 border border-line bg-paper text-muted font-bold rounded-xs">
-                            進階
-                          </span>
-                        )}
-                        {rx.isHighRiskWhenFatigued && (
-                          <span className="inline-flex items-center gap-0.5 text-[0.625rem] px-1.5 py-0.5 bg-track text-white font-bold rounded-xs">
-                            高負荷
-                          </span>
-                        )}
-                      </div>
-                      {colSet.has('structure') && (
-                        <div className="text-[0.6875rem] text-muted mt-0.5 leading-tight">
-                          {rx.structureInfo.display}
-                          {rx.structureInfo.isAdjusted && (
-                            <span className="ml-1.5 text-sand font-bold">
-                              [{rx.structureInfo.reductionLabel}]
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </td>
-
-                    {colSet.has('intensity') && (
-                      <td className={`${cellPad} whitespace-nowrap`}>
-                        <div className="font-mono text-xs font-bold text-ink">{seg.formulaText}</div>
-                        <div className="font-mono text-[0.625rem] text-muted">{seg.pctMasText}</div>
-                      </td>
-                    )}
-
-                    {colSet.has('groups') && <td className={`hidden md:table-cell ${cellPad} whitespace-nowrap text-xs text-ink`}>{getWorkoutGroupIds(workout).map((id) => groupNames.get(id) || id).join('、')}</td>}
-                    {colSet.has('time') && (
-                      <td className={`hidden md:table-cell ${cellPad} whitespace-nowrap text-right text-xs text-ink`}>
-                        {planSummary.estMinutes} 分
-                        <div className="text-[0.6875rem] text-muted">{planSummary.plannedSrpeAu}</div>
-                      </td>
-                    )}
-                    {colSet.has('t200') && (
-                      <td className={`${cellPad} text-right font-mono text-xs text-ink whitespace-nowrap`}>
-                        {typeFilter === 'plyo_tech' && planSummary.plannedPvl > 0
-                          ? `${planSummary.totalContacts}次`
-                          : isNonPace
-                            ? `${setsRepsLabel} (${planSummary.estMinutes}m)`
-                            : seg.unitType === 'hill'
-                              ? '—'
-                              : seg.t200Text}
-                      </td>
-                    )}
-
-                    {colSet.has('t400') && (
-                      <td className={`${cellPad} text-right font-mono text-[0.8125rem] font-bold text-track whitespace-nowrap`}>
-                        {typeFilter === 'plyo_tech' && planSummary.plannedPvl > 0
-                          ? `${planSummary.plannedPvl} WU`
-                          : isNonPace
-                            ? seg.formulaText
-                            : seg.unitType === 'hill'
-                              ? seg.repTarget
-                              : seg.sprintView
-                                ? `${seg.unitVal}m ${seg.repTarget}`
-                                : seg.t400Text}
-                      </td>
-                    )}
-
-                    {colSet.has('km') && (
-                      <td className={`${cellPad} text-right font-mono text-xs text-muted whitespace-nowrap`}>
-                        {isNonPace
-                          ? seg.pctMasText
-                          : seg.unitType === 'hill'
-                            ? '陡坡出力'
-                            : seg.sprintView
-                              ? seg.speedMsText
-                              : seg.kmText}
-                      </td>
-                    )}
-
-                    {colSet.has('exercises') && (
-                      <td className={`${cellPad} text-[0.6875rem] text-muted max-w-xs`}>
-                        {allExercises.length > 0 ? (
-                          <div className="truncate text-ink/85" title={allExercises.join(' / ')}>
-                            {allExercises.slice(0, 2).join(' · ')}
-                            {allExercises.length > 2 ? ` (+${allExercises.length - 2})` : ''}
-                          </div>
-                        ) : (
-                          <span className="text-muted/70">依配速區間執行</span>
-                        )}
-                      </td>
-                    )}
-
-                    {colSet.has('recovery') && (
-                      <td className={`${wide} ${cellPad} text-center font-mono text-[0.6875rem] text-muted whitespace-nowrap`}>
-                        {rx.recommendedRecovery}
-                      </td>
-                    )}
-
-                    {colSet.has('copy') && (
-                      <td
-                        className={`${wide} ${cellPad} text-right whitespace-nowrap`}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={(e) => handleCopy(e, rx)}
-                            className={`inline-flex items-center gap-1 px-2 h-7 text-[0.6875rem] font-bold rounded-xs border transition ${
-                              copiedId === workout.id
-                                ? 'bg-turf text-white border-turf'
-                                : 'border-line bg-surface text-ink hover:bg-ink hover:text-white hover:border-ink'
-                            }`}
-                            title="複製課表文字"
-                          >
-                            {copiedId === workout.id && <Check className="w-3 h-3" />}
-                            複製
-                          </button>
-                          {onCloneWorkout && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onCloneWorkout(workout);
-                              }}
-                              className="inline-flex items-center px-2 h-7 text-[0.6875rem] font-bold rounded-xs border border-line bg-paper text-ink hover:bg-subtle"
-                              title="複製成新課表"
-                            >
-                              另存
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={(e) => openAssignModal(e, workout)}
-                            className="inline-flex items-center gap-1 px-2 h-7 text-[0.6875rem] font-bold rounded-xs bg-track text-white hover:bg-track-dark transition"
-                            title="指派至本週課表"
-                          >
-                            指派
-                          </button>
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
+              {rows.slice(0, shownCount).map((row, idx) => (
+                <WorkoutTableRow
+                  key={row.workout.id}
+                  row={row}
+                  idx={idx}
+                  colSet={colSet}
+                  cellPad={cellPad}
+                  wide={wide}
+                  typeFilter={typeFilter}
+                  groupNames={groupNames}
+                  isSelected={activeWorkoutId === row.workout.id}
+                  copied={copiedId === row.workout.id}
+                  onOpen={setActiveWorkoutId}
+                  onCopy={handleCopy}
+                  onClone={onCloneWorkout}
+                  onAssign={assign.open}
+                />
+              ))}
             </tbody>
           </table>
         </div>
         {shownCount < rows.length && <div ref={endRef} aria-hidden="true" className="h-px" />}
       </div>
 
-      {/* ==================== 右側滑出賽事公報抽屜 (Detail Drawer) ==================== */}
       {activeRow && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`課表詳情：${activeRow.workout.name}`}
-        >
-          <div className="fixed inset-0 bg-ink/55" onClick={() => setActiveWorkoutId(null)} />
-
-          <aside className="relative z-10 w-full max-w-lg bg-paper h-full shadow-2xl flex flex-col overflow-hidden">
-            <div className="track-lane-bar shrink-0" />
-
-            <div className="px-5 safe-top pb-3.5 border-b border-line bg-surface text-ink flex items-start justify-between gap-3 shrink-0">
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[0.6875rem]">
-                  <span className="px-1.5 py-0.5 bg-track text-white font-bold rounded-xs">
-                    #{activeRow.workout.code}
-                  </span>
-                  <span className="px-1.5 py-0.5 border border-line text-muted rounded-xs">
-                    {activeRow.goalMeta?.label || activeRow.workout.goal}
-                  </span>
-                  {activeRow.rx.isHighRiskWhenFatigued && (
-                    <span className="px-1.5 py-0.5 bg-split text-ink font-bold rounded-xs">
-                      疲勞高負荷警示
-                    </span>
-                  )}
-                </div>
-
-                <h3 className="font-editorial-title text-lg sm:text-xl font-bold text-ink leading-snug">
-                  {activeRow.workout.name}
-                </h3>
-
-                <p className="font-mono text-[0.6875rem] text-muted num-precision">
-                  {team ? '' : `${athlete.name}（${activeRow.rx.metrics.effectiveLabel}） · `}
-                  {activeRow.rx.structureInfo.display}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveWorkoutId(null)}
-                className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle shrink-0 flex items-center justify-center"
-                aria-label="關閉抽屜 (Esc)"
-                title="關閉 (Esc)"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              <div className="wk-seg inline-flex rounded-full p-1 text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => setDrawerTab('single')}
-                  className={`min-h-9 px-3.5 rounded-full ${drawerTab === 'single' ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
-                >
-                  {team ? '內容' : '個人配速'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrawerTab('matrix')}
-                  className={`min-h-9 px-3.5 rounded-full ${drawerTab === 'matrix' ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'}`}
-                >
-                  每個人的配速
-                </button>
-              </div>
-
-              {drawerTab === 'matrix' ? (
-                <GroupPrescriptionMatrixView
-                  workout={activeRow.workout}
-                  key={activeRow.workout.id}
-                  athletes={athletes}
-                  defaultGroupId={team ? (groupFilter === 'all' ? getWorkoutGroupIds(activeRow.workout)[0] : groupFilter) : athlete.groupId}
-                />
-              ) : (
-                <>
-                  {activeRow.workout.schemaVersion === 2 && (
-                    <V2BlockCardList
-                      workout={activeRow.workout}
-                      athlete={athlete}
-                      readiness={readiness}
-                    />
-                  )}
-              {activeRow.rx.structureInfo.isAdjusted && (
-                <div className="rounded bg-sand-tint px-3.5 py-2.5 text-xs text-ink">
-                  <div className="font-bold text-sand">
-                    偏疲勞減量調節：{activeRow.rx.structureInfo.reductionLabel}
-                  </div>
-                  {activeRow.workout.structure?.standardText && (
-                    <div className="font-mono text-[0.6875rem] text-muted mt-0.5">
-                      原標準結構：{activeRow.workout.structure.standardText}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {pacedSegments.length > 0 && <div className="space-y-3">
-                <div className="flex items-center justify-between border-b border-line pb-1">
-                  <span className="font-mono text-[0.6875rem] font-bold text-muted">
-                    {team ? '分段內容' : '分段配速與執行清單'}
-                  </span>
-                  <span className="font-mono text-[0.6875rem] text-muted">
-                    {pacedSegments.length} 段
-                  </span>
-                </div>
-
-                {pacedSegments.map(({ seg, sIdx }) => {
-                  const hasExercises = Array.isArray(seg.exercises) && seg.exercises.length > 0;
-                  const doneCount = hasExercises
-                    ? seg.exercises.filter((_, eIdx) =>
-                        Boolean(checkedExerciseKeys[`${activeRow.workout.id}:${sIdx}:${eIdx}`])
-                      ).length
-                    : 0;
-
-                  return (
-                    <div
-                      key={sIdx}
-                      className="field-sheet overflow-hidden num-precision"
-                    >
-                      <div className="px-3.5 py-2 border-b border-line flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-ink">{seg.label}</span>
-                        <span className="font-mono text-[0.6875rem] font-bold text-track">
-                          {seg.formulaText}{(team && seg.isPendingBaseline) || !seg.pctMasText ? '' : ` · ${seg.pctMasText}`}
-                        </span>
-                      </div>
-
-                      {!team && !seg.isNonPaceMode && seg.unitType !== 'hill' && (
-                        <div className="grid grid-cols-3 divide-x divide-line border-b border-line text-center">
-                          <div className="py-2.5 px-2">
-                            <div className="font-mono text-[0.625rem] text-muted">
-                              200m
-                            </div>
-                            <div className="font-scoreboard text-2xl font-bold text-ink mt-0.5">
-                              {seg.t200Text}
-                            </div>
-                          </div>
-                          <div className="py-2.5 px-2 bg-track-tint/60">
-                            <div className="font-mono text-[0.625rem] text-track font-bold">
-                              400m
-                            </div>
-                            <div className="font-scoreboard text-2xl font-extrabold text-track mt-0.5">
-                              {seg.t400Text}
-                            </div>
-                          </div>
-                          <div className="py-2.5 px-2">
-                            <div className="font-mono text-[0.625rem] text-muted">
-                              每公里
-                            </div>
-                            <div className="font-scoreboard text-xl font-bold text-ink mt-1">
-                              {seg.kmText}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {hasExercises && (
-                        <div className="p-3 border-b border-line space-y-1.5">
-                          <div className="flex items-center justify-between text-[0.6875rem] font-bold text-ink pb-1 border-b border-line">
-                            <span className="inline-flex items-center gap-1.5">
-                              動作核取清單
-                            </span>
-                            <span className="font-mono text-muted">
-                              {doneCount}/{seg.exercises.length}
-                            </span>
-                          </div>
-                          <ul className="divide-y divide-line/60">
-                            {seg.exercises.map((ex, eIdx) => {
-                              const chkKey = `${activeRow.workout.id}:${sIdx}:${eIdx}`;
-                              const done = Boolean(checkedExerciseKeys[chkKey]);
-                              return (
-                                <li key={eIdx}>
-                                  <button
-                                    type="button"
-                                    onClick={() => toggleExerciseCheck(chkKey)}
-                                    className={`w-full flex items-start gap-2 text-left text-xs py-1.5 px-1 hover:bg-subtle/50 transition ${
-                                      done ? 'line-through text-muted' : 'text-ink font-medium'
-                                    }`}
-                                  >
-                                    {done ? (
-                                      <CheckSquare className="w-3.5 h-3.5 text-turf shrink-0 mt-0.5" />
-                                    ) : (
-                                      <Square className="w-3.5 h-3.5 text-muted shrink-0 mt-0.5" />
-                                    )}
-                                    <span className="leading-snug">{ex}</span>
-                                  </button>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      )}
-
-                      <div className="px-3.5 py-2 bg-paper/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                        {!(team && seg.isPendingBaseline) && (
-                          <span>
-                            {seg.repTargetLabel}：
-                            <strong className="font-mono text-ink ml-1">{seg.repTarget}</strong>
-                          </span>
-                        )}
-                        {activeRow.rx.structureInfo.restText && (
-                          <span className="text-ink/80">
-                            組休：{activeRow.rx.structureInfo.restText}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>}
-
-              <div className="field-sheet divide-y divide-line text-xs">
-                <div className="px-3.5 py-2.5 flex items-center justify-between">
-                  <span className="font-bold text-ink">怎麼做與強度參考</span>
-                  <span className="font-mono text-[0.6875rem] font-bold text-ink">
-                    恢復：{activeRow.rx.recommendedRecovery}
-                  </span>
-                </div>
-
-                {(activeRow.workout.lactateRef || activeRow.workout.cues || activeRow.workout.mistakes) && <div className="p-3.5 space-y-2.5 leading-relaxed">
-                  {activeRow.workout.lactateRef && (
-                    <div className="text-muted">
-                      <span className="font-bold text-ink">強度參考：</span>
-                      {activeRow.workout.lactateRef}
-                    </div>
-                  )}
-                  {activeRow.workout.cues && (
-                    <div className="text-ink">
-                      <span className="font-bold text-turf">怎麼做：</span>
-                      {activeRow.workout.cues}
-                    </div>
-                  )}
-                  {activeRow.workout.mistakes && (
-                    <div className="rounded bg-track-tint px-3 py-2 text-ink">
-                      <span className="font-bold text-track">容易犯的錯：</span>
-                      {activeRow.workout.mistakes}
-                    </div>
-                  )}
-                </div>}
-              </div>
-                </>
-              )}
-            </div>
-
-            <div className="px-5 pt-3 safe-bottom bg-surface border-t border-line flex flex-wrap items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const w = activeRow.workout;
-                    setActiveWorkoutId(null);
-                    onEditWorkout?.(w);
-                  }}
-                  className="inline-flex items-center gap-1 px-3 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
-                >
-                  編輯
-                </button>
-                {onCloneWorkout && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const w = activeRow.workout;
-                      setActiveWorkoutId(null);
-                      onCloneWorkout(w);
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
-                  >
-                    複製新課表
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    // 可從垃圾桶與底部復原列一鍵救回，不跳確認窗打斷操作
-                    const id = activeRow.workout.id;
-                    setActiveWorkoutId(null);
-                    onDeleteWorkout?.(id);
-                  }}
-                  className="link-btn inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  刪除
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={(e) => handleCopy(e, activeRow.rx)}
-                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink transition"
-                >
-                  複製課表
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => openAssignModal(e, activeRow.workout)}
-                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark transition"
-                >
-                  指派至週課表
-                </button>
-              </div>
-            </div>
-          </aside>
-        </div>
+        <WorkoutDrawer
+          row={activeRow}
+          team={team}
+          athlete={athlete}
+          athletes={athletes}
+          groupFilter={groupFilter}
+          readiness={readiness}
+          tab={drawerTab}
+          onTab={setDrawerTab}
+          checkedKeys={checkedExerciseKeys}
+          onToggle={toggleExerciseCheck}
+          onClose={() => setActiveWorkoutId(null)}
+          onCopy={handleCopy}
+          onAssign={assign.open}
+          onEdit={onEditWorkout}
+          onClone={onCloneWorkout}
+          onDelete={onDeleteWorkout}
+        />
       )}
 
-      {/* ==================== 快速指派至週課表彈窗（保留 v3.0 多週表／多對象指派） ==================== */}
-      {assignTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="排入週課表"
-        >
-          <form
-            onSubmit={confirmAssign}
-            className="w-full max-w-md bg-surface rounded-lg shadow-2xl overflow-hidden"
-          >
-            <div className="track-lane-bar" />
-            <div className="px-5 py-3.5 border-b border-line bg-surface text-ink flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="font-mono text-[0.625rem] text-muted">
-                  排進週課表 · #{assignTarget.code}
-                </div>
-                <h4 className="font-editorial-title text-base font-bold truncate mt-0.5">
-                  {assignTarget.name}
-                </h4>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAssignTarget(null)}
-                className="p-1 text-muted hover:text-ink"
-                aria-label="關閉指派視窗"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4 text-xs bg-paper/40 max-h-[70vh] overflow-y-auto">
-              {(sheetsInActiveWeek.length > 0 || athletes.length > 0) && (
-                <div className="space-y-2 p-3 bg-surface border border-line rounded-xs">
-                  <label className="block font-bold text-ink">
-                    排進哪一份課表
-                  </label>
-                  <select
-                    value={assignTargetSheetId}
-                    onChange={(e) => setAssignTargetSheetId(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-bold"
-                  >
-                    {sheetsInActiveWeek.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {sheetNames.get(s.id) || s.title}
-                      </option>
-                    ))}
-                    <option value="">＋ 新開一份，給下面勾選的選手</option>
-                  </select>
-
-                  {!assignTargetSheetId && athletes.length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-1 max-h-28 overflow-y-auto">
-                      {athletes.map((ath) => {
-                        const picked = assignTargetAthleteIds.includes(ath.id);
-                        return (
-                          <button
-                            key={ath.id}
-                            type="button"
-                            onClick={() =>
-                              setAssignTargetAthleteIds((prev) =>
-                                prev.includes(ath.id)
-                                  ? prev.filter((id) => id !== ath.id)
-                                  : [...prev, ath.id]
-                              )
-                            }
-                            aria-pressed={picked} className={`px-2 py-0.5 rounded-xs border text-[0.6875rem] font-bold transition ${
-                              picked
-                                ? 'bg-track text-white border-track'
-                                : 'bg-paper text-ink border-line hover:bg-subtle'
-                            }`}
-                          >
-                            {ath.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div>
-                <label className="block font-bold text-ink mb-1.5">選擇星期</label>
-                <div className="wk-seg grid grid-cols-7 rounded-full p-1">
-                  {DAYS_OF_WEEK.map((d) => {
-                    const active = assignDay === d.key;
-                    return (
-                      <button
-                        key={d.key}
-                        type="button"
-                        onClick={() => setAssignDay(d.key)}
-                        className={`h-9 rounded-full font-bold transition ${
-                          active ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
-                        }`}
-                      >
-                        {d.short}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-ink mb-1">訓練時段</label>
-                  <select
-                    value={assignPeriod}
-                    onChange={(e) => setAssignPeriod(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-bold"
-                  >
-                    {SESSION_LABEL_OPTIONS.map((lbl) => (
-                      <option key={lbl} value={lbl}>
-                        {lbl}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-ink mb-1">區塊類別</label>
-                  <select
-                    value={assignCategory}
-                    onChange={(e) => setAssignCategory(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xs border border-line bg-surface text-ink font-bold"
-                  >
-                    {BLOCK_CATEGORIES.filter((c) => c.id !== 'custom').map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-ink mb-1">執行備註（選填）</label>
-                <input
-                  type="text"
-                  value={assignNote}
-                  onChange={(e) => setAssignNote(e.target.value)}
-                  placeholder="例如：穿訓練鞋、嚴格控制組休時間"
-                  className="w-full h-9 px-3 rounded-xs border border-line bg-surface text-ink placeholder:text-muted/70"
-                />
-              </div>
-            </div>
-
-            <div className="px-5 py-3 bg-surface border-t border-line flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setAssignTarget(null)}
-                className="px-3.5 h-9 rounded-xs border border-line bg-surface text-xs font-bold text-ink hover:bg-subtle"
-              >
-                取消
-              </button>
-              <button
-                type="submit"
-                disabled={assigning || (!assignTargetSheetId && assignTargetAthleteIds.length === 0)}
-                className="px-4 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark transition disabled:opacity-40"
-              >
-                {assigning ? '存檔中' : '確認排入週課表'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      {assign.target && <AssignToWeeklyModal form={assign} sheets={sheetsInActiveWeek} sheetNames={sheetNames} athletes={athletes} />}
     </>
   );
 }
