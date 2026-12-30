@@ -1,0 +1,24 @@
+## 刪除｜正常
+查詢 athletes#1：delete → eq
+    athletes#1.1.delete = []
+    athletes#1.2.eq = ["id", "20000000-0000-4000-8000-000000000001"]
+回傳 = undefined
+
+## 刪除｜第一次缺欄位
+查詢 athletes#1：delete → eq
+    athletes#1.1.delete = []
+    athletes#1.2.eq = ["id", "20000000-0000-4000-8000-000000000001"]
+丟出錯誤 = {code: "42703", message: "虛構：欄位不存在"}
+
+## 刪除｜前兩次缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 刪除｜一直缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 刪除｜沒有權限 42501
+查詢 athletes#1：delete → eq
+    athletes#1.1.delete = []
+    athletes#1.2.eq = ["id", "20000000-0000-4000-8000-000000000001"]
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+

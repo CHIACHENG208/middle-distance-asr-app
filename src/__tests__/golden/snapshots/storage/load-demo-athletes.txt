@@ -1,0 +1,4 @@
+第5版.ids = ["demo-1", "demo-2", "demo-3", "demo-4", "demo-5"]
+第5版.selectedAthleteId = "demo-1"
+第6版.ids = ["ath-chen-speed-800", "ath-lin-endur-1500"]
+第6版.selectedAthleteId = "ath-chen-speed-800"
