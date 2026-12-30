@@ -7,6 +7,7 @@ import { cutCount, fatigueAdjustReps } from '../../engine/core/fatigueReduction'
 import { toNumberOrNull } from '../../utils/nullableNumber';
 import { getWorkoutGroupIds } from '../../data/defaultGroups';
 import { tiredBlocks } from './tiredPlan';
+import { ownTiredVersion } from './tiredVersion';
 import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from './workoutAdapter';
 
 /** 課表庫選的課、或自訂跑步內容組成的課；純文字項目回傳 null */
@@ -70,6 +71,8 @@ function legacyReps(workout) {
 
 /** 教練選「偏疲勞減量」時，預定趟數跟著減，才不會把照做的選手算成沒完成 */
 function fatiguedReps(workout, planned) {
+  const own = ownTiredVersion(workout);
+  if (own) return legacyReps(own.doing);
   if (planned === null) return null;
   const blocks = normalizeWorkoutToV2(workout).blocks || [];
   if (plannedOf(blocks)?.count === planned) return plannedOf(tiredBlocks(blocks))?.count ?? null;

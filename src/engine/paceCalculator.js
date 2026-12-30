@@ -25,6 +25,10 @@ export function buildStructureText(workout, readiness) {
   const adj = fatigueAdjustReps(sets || 1, reps || 1);
   const plan = tiredPlanOf(workout);
   if (plan && !plan.changed) return { ...base, reductionLabel: plan.reductionLabel };
+  if (plan?.structure) {
+    const { sets: ownSets, reps: ownReps, restText: ownRest } = plan.structure;
+    return { ...base, isAdjusted: true, display: plan.display, reductionLabel: plan.reductionLabel, restText: ownRest || '', adjustedSets: ownSets, adjustedReps: ownReps };
+  }
   if (plan) return { ...base, isAdjusted: true, display: plan.display, reductionLabel: plan.reductionLabel, adjustedSets: adj.adjustedSets, adjustedReps: adj.adjustedReps };
 
   // 沒有任何段落的舊課表，只剩組數文字可以算

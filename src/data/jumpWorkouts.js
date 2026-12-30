@@ -730,7 +730,7 @@ export const JUMP_WORKOUTS = [
       unitDesc: '小欄架轉衝刺／In-and-Out／圓盤空跑切換（另附週中動態調整組）',
       standardText: 'In-and-Out [10m ACC - 30m SPRINT - 20m FLOAT - 20m SPRINT] × 4 ｜ 或 Wicket Run 12h + 30m SPRINT × 8',
       restText: 'REST 3m–5m 完全恢復',
-      fatiguedTemplate: '自動切換至「調整版（5/13、6/10）」：慢跑 2 圈休 4 分×5 + 穿/走/側欄 + 大躬背',
+      fatiguedTemplate: '自動切換至「調整版（5/13、6/10）」：慢跑 800m（操場 4 圈）休 4 分×5 + 穿/走/側欄 + 大躬背',
     },
     segments: [
       {
@@ -754,7 +754,7 @@ export const JUMP_WORKOUTS = [
         highPct: 0.72,
         unitType: 'dist',
         unitVal: 800,
-        exercises: ['慢跑 2 圈、休 4 分 × 5', '穿欄 8h×4、走欄×6、側欄×6', '大躬背 8×5'],
+        exercises: ['慢跑 800m（操場 4 圈）、休 4 分 × 5', '穿欄 8h×4、走欄×6、側欄×6', '大躬背 8×5'],
       },
     ],
     benefits: '訓練助跑中後段「高速放鬆不僵硬、再加速上板」的能力；比較累的日子也可以用這份課保持彈性。',

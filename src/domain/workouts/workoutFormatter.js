@@ -6,6 +6,7 @@ import { isStepped, runText, stepText, stepsOf } from '../../engine/core/runStep
 import { DEFAULT_TRACK_M, lapPlan } from '../../engine/core/trackLaps';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { footPatternText, resolveFootPattern } from '../../engine/core/footPattern';
+import { tiredSourceOf } from './tiredVersion';
 import { restTextOf } from './workoutAdapter';
 import { resolveStrengthLoadLabel } from './rmTableModel';
 import { summarizeWorkoutPlan } from './workoutModel';
@@ -96,19 +97,23 @@ export function summarizeAthleteTechMarks(athlete) {
 }
 
 /** 產生單一選手的 LINE 複製課表（依積木區塊自動分段） */
-export function formatV2WorkoutForLine(workout, athlete, { fatigued = false, trackM = DEFAULT_TRACK_M } = {}) {
+export function formatV2WorkoutForLine(source, athlete, { fatigued = false, trackM = DEFAULT_TRACK_M } = {}) {
+  const workout = fatigued ? tiredSourceOf(source) : source;
   const sum = summarizeWorkoutPlan(workout);
   const codeTag = workout.code ? `#${workout.code} ` : '';
   const lines = [`【${codeTag}${workout.name}】${athlete?.name ? ` — ${athlete.name}` : ''}`];
   if (fatigued) lines.push('⚠️ 今天減量：已自動減少，跳躍可能略過');
+  if (workout.tiredNote) lines.push(workout.tiredNote);
 
   (workout.blocks || []).forEach((b, idx) => {
     if (fatigued && isSkippedWhenTired(b)) {
-      lines.push(`\n${idx + 1}. ${b.title}（疲勞日略過，改足踝活化）`);
+      lines.push(`\n${idx + 1}. ${b.title}${b.skipText ? '（今天先不做）' : '（疲勞日略過，改足踝活化）'}`);
       return;
     }
     lines.push(`\n${idx + 1}. ${b.title}`);
-    if (b.type === 'run') {
+    if (b.type === 'run' && workout.doing && b.compoundText) {
+      b.compoundText.split('；').forEach((x) => lines.push(`• ${x}`)); // 專用的減量內容照原文列
+    } else if (b.type === 'run') {
       const run = fatigued && isCutWhenTired(b) ? reduceRunBlock(b) : b;
       const targets = resolveRunTargets(run, athlete);
       const goalOf = (rx, step) => {

@@ -4,6 +4,7 @@ import { cutMinutes, isCutWhenTired, isSkippedWhenTired, oldWorkoutDose, reduceR
 import { isStepped, setsOf, stepsOf } from '../core/runSteps';
 import { typeOfStep } from '../core/sessionInsight';
 import { HILL_SPEED_FACTOR, countsByBlocks, extraMeters, stepSpeed } from '../core/plannedDistance';
+import { ownTiredVersion } from '../../domain/workouts/tiredVersion';
 import { tiredPlanOf } from '../../domain/workouts/tiredPlan';
 import { countedBlocks, summarizeWorkoutPlan } from '../../domain/workouts/workoutModel';
 
@@ -59,6 +60,13 @@ function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
  */
 export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'normal') {
   const rx = calculateWorkoutPrescription(athlete, workout, readiness);
+  const own = readiness === 'fatigued' ? ownTiredVersion(workout) : null;
+  if (own) {
+    // 減量內容已經寫好，照那一份估；強度的扣法和其他課相同
+    const est = estimateWorkoutVolumeAndLoad(athlete, own.doing, 'normal');
+    const ownRpe = est.rpe - (own.doing.fatigueRisk === 'recovery' ? 0 : 0.3);
+    return { ...est, rpe: Number(ownRpe.toFixed(1)), loadAu: Math.round(est.durationMin * ownRpe), prescription: rx };
+  }
   const { metrics, structureInfo } = rx;
   // 下面逐段對照課表原本的段落再自己減量，所以拿原本的分段
   const { segments } = readiness === 'fatigued' ? calculateWorkoutPrescription(athlete, workout, 'normal') : rx;

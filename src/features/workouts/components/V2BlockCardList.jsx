@@ -7,6 +7,7 @@ import { DEFAULT_TRACK_M, normalizeTrackLength } from '../../../engine/core/trac
 import { useTrackLength } from '../useTrackLength';
 import { intensityUnit, resolvePbMode } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../../../domain/workouts/workoutAdapter';
+import { tiredSourceOf } from '../../../domain/workouts/tiredVersion';
 import FootPatternDiagram from './FootPatternDiagram';
 import LapStrip from './LapStrip';
 import MovePictures from './MovePictures';
@@ -199,8 +200,8 @@ export default function V2BlockCardList({
 }) {
   const ownTrackM = useTrackLength();
   const trackM = trackMProp ? normalizeTrackLength(trackMProp) : ownTrackM;
-  const v2 = normalizeWorkoutToV2(workout);
   const fatigued = readiness === 'fatigued';
+  const v2 = fatigued ? tiredSourceOf(workout) : normalizeWorkoutToV2(workout);
   const [checkedMap, setCheckedMap] = useState(() => readBlockChecks(checkStorageKey));
   // 只有選手自己的課表能打勾；只有一段的課，上面已經有「練完了」，不再放第二個勾
 
@@ -226,6 +227,7 @@ export default function V2BlockCardList({
 
   return (
     <div className="space-y-2 text-sm num-precision">
+      {v2.tiredNote && <p className="font-bold text-sand">{v2.tiredNote}</p>}
       {v2.blocks.map((b, idx) => {
         const skipped = fatigued && isSkippedWhenTired(b);
         const done = Boolean(checkedMap[b.id || idx]);
@@ -257,7 +259,7 @@ export default function V2BlockCardList({
 
             {skipped ? (
               <div className="text-xs font-bold text-sand">
-                今天比較累，這段跳躍先不做，改做輕的腳踝動作。
+                {b.skipText || '今天比較累，這段跳躍先不做，改做輕的腳踝動作。'}
               </div>
             ) : b.type === 'run' ? (
               <RunBlockBody block={fatigued && isCutWhenTired(b) ? reduceRunBlock(b) : b} athlete={athlete} trackM={trackM} />
