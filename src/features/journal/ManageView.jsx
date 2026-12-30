@@ -37,7 +37,8 @@ export default function ManageView({ people, span, at, title, options, onOptions
   const [file, setFile] = useState('pdf');
   const [allLate, setAllLate] = useState(false);
 
-  const rows = useMemo(() => people.map((athlete) => ({
+  // 資料還沒到時畫面只有「讀取中」，先不算
+  const rows = useMemo(() => (data.ready ? people : []).map((athlete) => ({
     athlete,
     cells: columns.map((c) => {
       if (span === 'week') return buildWeek(data.ctx, athlete, c.from);
@@ -45,7 +46,7 @@ export default function ManageView({ people, span, at, title, options, onOptions
       for (let d = c.from; d <= c.to && d <= today; d = addDaysToDateKey(d, 1)) days.push(buildDay(data.ctx, athlete, d));
       return sumDays(days);
     }),
-  })), [people, columns, data.ctx, span, today]);
+  })), [people, columns, data.ctx, data.ready, span, today]);
   const late = useMemo(() => lateReports(data.checkins, people), [data.checkins, people]);
 
   if (!data.ready) return <Loading data={data} />;

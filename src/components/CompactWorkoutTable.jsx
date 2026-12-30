@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, CheckSquare, Square, Trash2, X } from 'lucide-react';
+import useMoreOnScroll from '../hooks/useMoreOnScroll';
 import { GOAL_OPTIONS } from '../data/defaultWorkouts';
 import { getWorkoutGroupIds } from '../data/defaultGroups';
 import { NO_ATHLETE } from '../features/team-first/noAthlete';
@@ -140,6 +141,8 @@ export default function CompactWorkoutTable({
     [workouts, athlete, readiness]
   );
 
+  const [shownCount, endRef] = useMoreOnScroll(rows.length);
+
   const activeRow = useMemo(
     () => rows.find((r) => r.workout.id === activeWorkoutId) || null,
     [rows, activeWorkoutId]
@@ -263,7 +266,7 @@ export default function CompactWorkoutTable({
             </thead>
 
             <tbody className="divide-y divide-line text-[0.8125rem] num-precision">
-              {rows.map(({ workout, v2, planSummary, rx, goalMeta }, idx) => {
+              {rows.slice(0, shownCount).map(({ workout, v2, planSummary, rx, goalMeta }, idx) => {
                 const seg = rx.primarySegment;
                 const isSelected = activeWorkoutId === workout.id;
                 const isNonPace = Boolean(seg.isNonPaceMode);
@@ -455,6 +458,7 @@ export default function CompactWorkoutTable({
             </tbody>
           </table>
         </div>
+        {shownCount < rows.length && <div ref={endRef} aria-hidden="true" className="h-px" />}
       </div>
 
       {/* ==================== 右側滑出賽事公報抽屜 (Detail Drawer) ==================== */}

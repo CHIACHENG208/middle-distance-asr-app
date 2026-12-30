@@ -62,6 +62,18 @@ function planDay(day, workoutMap, groupIds) {
   };
 }
 
+// 課表庫和課表內容都沒換時，沿用上次讀好的一天，離開再回來不用重算。內容一改就是新的物件，不會拿到舊的
+const planCache = new WeakMap();
+function planDayOf(workouts, workoutMap, payload, i, groupIds) {
+  if (!planCache.has(workouts)) planCache.set(workouts, new WeakMap());
+  const bySheet = planCache.get(workouts);
+  if (!bySheet.has(payload)) bySheet.set(payload, new Map());
+  const days = bySheet.get(payload);
+  const key = `${groupIds.join()}|${i}`;
+  if (!days.has(key)) days.set(key, planDay(payload.days?.[i], workoutMap, groupIds));
+  return days.get(key);
+}
+
 /** 把要用的資料先排好，後面每個人每一天只查表 */
 export function buildJournalContext({ logs = new Map(), checkins = [], replies = [], pains = [], leaves = [], sheets = [], assignments = [], workouts = [], teamEvents = [], today }) {
   const dayKey = (x) => `${x.athleteId}|${x.date}`;
@@ -79,13 +91,15 @@ export function buildJournalContext({ logs = new Map(), checkins = [], replies =
   const logsOn = (athlete, date) => once(`log|${athlete.id}`, () => byKey(logs.get(athlete.id) || athlete.trainingLog || [], (l) => String(l?.date || '').slice(0, 10))).get(date) || [];
   const preOn = (athlete, date) => once(`pre|${athlete.id}`, () => new Map([...(athlete.preChecks || []), athlete.todayCheck].filter(Boolean).map((c) => [c.date, c]))).get(date) || null;
   const planOn = (athlete, date) => {
-    const week = getMondayDateKey(date);
+    const week = once(`monday|${date}`, () => getMondayDateKey(date));
     const sheet = sheetMap.get(once(`own|${week}`, () => getAssignmentsForWeek(assignments, week)).get(athlete.id));
     if (!sheet?.payload) return null;
     const i = dowIndex(date);
-    const { profile } = profileFromAthletes([athlete]);
-    const groupIds = profile ? groupIdsFor(profile) : [groupOf(athlete)];
-    const plan = once(`plan|${sheet.id}|${groupIds.join()}|${i}`, () => planDay(sheet.payload.days?.[i], workoutMap, groupIds));
+    const groupIds = once(`groups|${athlete.id}`, () => {
+      const { profile } = profileFromAthletes([athlete]);
+      return profile ? groupIdsFor(profile) : [groupOf(athlete)];
+    });
+    const plan = planDayOf(workouts, workoutMap, sheet.payload, i, groupIds);
     const stops = once(`stop|${week}|${athlete.id}`, () => detectStopPracticeDays(week, teamEvents, { groupId: groupOf(athlete), athleteIds: [athlete.id] }).daySet);
     return { ...plan, stop: stops.has(i) };
   };
@@ -179,7 +193,7 @@ export const weekDates = (weekStart) => daysFrom(weekStart, 7);
 
 export function buildWeek(ctx, athlete, weekStart) {
   return ctx.once(`week|${athlete.id}|${weekStart}`, () => {
-    const days = weekDates(weekStart).map((d) => buildDay(ctx, athlete, d));
+    const days = ctx.once(`dates|${weekStart}`, () => weekDates(weekStart)).map((d) => buildDay(ctx, athlete, d));
     return { weekStart, days, ...sumDays(days), closed: addDaysToDateKey(weekStart, 6) < ctx.today };
   });
 }

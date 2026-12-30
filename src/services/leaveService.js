@@ -239,7 +239,7 @@ export function useLeaveLogs({ athleteId = null } = {}) {
   const reload = useCallback(async () => {
     const list = await fetchLeaveLogs({ athleteId });
     setFailed(lastReadFailed);
-    setLeaves(list);
+    setLeaves((prev) => (JSON.stringify(prev) === JSON.stringify(list) ? prev : list)); // 內容一樣就不換，畫面不用重算
     return list;
   }, [athleteId]);
 
