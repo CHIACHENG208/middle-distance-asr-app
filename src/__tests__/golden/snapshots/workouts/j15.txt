@@ -107,7 +107,7 @@
 組數文字·一般.isAdjusted = false
 組數文字·一般.reductionLabel = "標準量 100%"
 組數文字·一般.restText = "每趟休 1–2 分鐘"
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "僅執行坐姿落地、走動空中模擬與 3 步輕量起跳，取消全程跳", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "每趟休 1–2 分鐘"}
+組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "起跳分解（2 項） ＋ 空中與落地分解（3 項）", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "每趟休 1–2 分鐘"}
 課表預定 = {expectedRpe: 5, nextHardHours: 24, plannedReps: null, plannedUnit: "趟", typeLabel: "專項技術"}
 排課劑量·一般[0] = {dose: 1, hours: 24, minutes: 25, name: "起跳、空中與落地技術", type: "tech", workoutId: "j15", 區塊數: 1}
 排課劑量·一般[1] = {dose: 1, hours: 24, minutes: 25, name: "起跳、空中與落地技術", type: "tech", workoutId: "j15", 區塊數: 1}
@@ -165,7 +165,7 @@
 [全部] 處方.coachTip.第01行 = 怎麼做：起跳時看前方，不看板；擺動腿和手臂往上停住；落地收腹、腿往前伸
 [全部] 處方.coachTip.第02行 = 注意事項：最後一步跨太大變成煞車；落地時臀部太早掉下去
 [全部·一般] 處方.fatigueWarning = null
-[全部·疲勞] 處方.fatigueWarning = "已改成減量版（偏疲勞自動減量 -25%）：動作做好就好，不要硬做完原本的組數。"
+[全部·疲勞] 處方.fatigueWarning = "已改成減量版（偏疲勞自動減量）：動作做好就好，不要硬做完原本的組數。"
 [全部] 處方.isHighRiskWhenFatigued = false
 [全部] 處方.profileTips = []
 [全部·一般] 處方.readiness = "normal"
@@ -209,7 +209,8 @@
 [丙] 處方.segments[0].vLo = 3
 [丁] 處方.segments[0].vLo = NaN
 [全部] 處方.segments[1].exercises[0] = "短程助跑起跳 ×8、短程木箱跳（空中動作）×8、落地動作練習 ×8 ＋ 藥球腹背肌 20×3 (4/30)"
-[全部] 處方.segments[1].exercises[1] = "馬克延伸 (5/28)：A/B skip、走+墊步、單雙腳墊步跳、兩步跳、跨步跳/跑"
+[全部·一般] 處方.segments[1].exercises[1] = "馬克延伸 (5/28)：A/B skip、走+墊步、單雙腳墊步跳、兩步跳、跨步跳/跑"
+[全部·疲勞] 處方.segments[1].exercises[1] = "馬克延伸 (5/28)：A/B skip、走+墊步、單雙腳墊步跳、兩步跳、跨步跳/跑 1×6reps"
 [全部] 處方.segments[1].exercises[2] = "分解模擬 (5/28)：坐地板拿小欄架做落地 15×3、坐地板空中動作 6×3、走動空中模擬 20m×6、墊上躬身 12×3、背向跳×12、3 步跳×8"
 [全部] 處方.segments[1].formulaText = "專項技術 (75–85%)"
 [全部] 處方.segments[1].isNonPaceMode = true
@@ -247,7 +248,7 @@
 [丙] 處方.segments[1].vLo = 3
 [丁] 處方.segments[1].vLo = NaN
 [全部] 處方.stepTargets = []
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "僅執行坐姿落地、走動空中模擬與 3 步輕量起跳，取消全程跳", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "每趟休 1–2 分鐘"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "起跳分解（2 項） ＋ 空中與落地分解（3 項）", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "每趟休 1–2 分鐘"}
 [全部·一般] 處方.structureInfo.adjustedReps = 4
 [全部·一般] 處方.structureInfo.adjustedSets = 1
 [全部·一般] 處方.structureInfo.display = "原地/換腳/水平墊步(或拉力帶)起跳 → 3–5 步跳 → 坐姿/走動空中模擬與落地"

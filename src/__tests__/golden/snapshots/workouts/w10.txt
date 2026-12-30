@@ -100,7 +100,8 @@
 [乙] 處方.segments[0].kmText = "2:05.9 – 2:17.0/km"
 [丙] 處方.segments[0].kmText = "2:07.6 – 2:18.9/km"
 [丁] 處方.segments[0].kmText = "待測"
-[全部] 處方.segments[0].label = "10 秒陡坡衝刺"
+[全部·一般] 處方.segments[0].label = "10 秒陡坡衝刺"
+[全部·疲勞] 處方.segments[0].label = "主課"
 [全部] 處方.segments[0].mode = "MSS"
 [全部] 處方.segments[0].note = ""
 [甲] 處方.segments[0].pctAsrHi = 96.4

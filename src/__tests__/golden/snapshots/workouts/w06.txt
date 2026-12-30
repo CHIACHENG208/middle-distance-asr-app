@@ -37,7 +37,7 @@
 課表.segments[0] = {highPct: 0.86, label: "20 分鐘節奏段", lowPct: 0.82, mode: "MAS", unitType: "time", unitVal: 1200}
 課表.structure = {continuousMins: 20, reps: 1, restText: "連續無間斷", sets: 1, standardText: "1 × 20 分鐘連續穩定跑", unitDesc: "20 分鐘連續節奏跑"}
 組數文字·一般 = {adjustedReps: 1, adjustedSets: 1, display: "1 × 20 分鐘連續穩定跑", isAdjusted: false, reductionLabel: "標準量 100%", restText: "連續無間斷"}
-組數文字·疲勞 = {adjustedReps: 1, adjustedSets: 1, display: "1 × 15 分鐘連續跑（原 20 分鐘）", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25% 時間", restText: "連續無間斷"}
+組數文字·疲勞 = {adjustedReps: 1, adjustedSets: 1, display: "15 分（原 20 分）", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25% 時間", restText: "連續無間斷"}
 課表預定 = {expectedRpe: 6, nextHardHours: 24, plannedReps: null, plannedUnit: "趟", typeLabel: "乳酸閾值"}
 排課劑量·一般[0] = {dose: 1, hours: 24, minutes: 20, name: "20 分鐘連續節奏跑 (Tempo)", type: "threshold", workoutId: "w06", 區塊數: 1}
 排課劑量·疲勞[0] = {dose: 0.75, hours: 24, minutes: 20, name: "20 分鐘連續節奏跑 (Tempo)", type: "threshold", workoutId: "w06", 區塊數: 1}
@@ -98,7 +98,8 @@
 [乙] 處方.segments[0].kmText = "3:49.5 – 4:00.7/km"
 [丙] 處方.segments[0].kmText = "5:10.1 – 5:25.2/km"
 [丁] 處方.segments[0].kmText = "待測"
-[全部] 處方.segments[0].label = "20 分鐘節奏段"
+[全部·一般] 處方.segments[0].label = "20 分鐘節奏段"
+[全部·疲勞] 處方.segments[0].label = "主課"
 [全部] 處方.segments[0].mode = "MAS"
 [全部] 處方.segments[0].note = ""
 [甲] 處方.segments[0].pctAsrHi = -11.1
@@ -126,11 +127,15 @@
 [丙] 處方.segments[0].pctMssLo = 38.4
 [丁] 處方.segments[0].pctMssLo = null
 [丁] 處方.segments[0].pendingReason = "待測：MAS（3000m／2000m／6 分鐘跑）"
-[甲] 處方.segments[0].repTarget = "4086–4285 m"
-[乙] 處方.segments[0].repTarget = "4985–5229 m"
-[丙] 處方.segments[0].repTarget = "3690–3870 m"
+[甲·一般] 處方.segments[0].repTarget = "4086–4285 m"
+[甲·疲勞] 處方.segments[0].repTarget = "3064–3214 m"
+[乙·一般] 處方.segments[0].repTarget = "4985–5229 m"
+[乙·疲勞] 處方.segments[0].repTarget = "3739–3921 m"
+[丙·一般] 處方.segments[0].repTarget = "3690–3870 m"
+[丙·疲勞] 處方.segments[0].repTarget = "2767–2903 m"
 [丁] 處方.segments[0].repTarget = "待測：MAS（3000m／2000m／6 分鐘跑）"
-[甲乙丙] 處方.segments[0].repTargetLabel = "20 分鐘目標跑距"
+[甲乙丙·一般] 處方.segments[0].repTargetLabel = "20 分鐘目標跑距"
+[甲乙丙·疲勞] 處方.segments[0].repTargetLabel = "15 分鐘目標跑距"
 [丁] 處方.segments[0].repTargetLabel = "配速"
 [甲] 處方.segments[0].t200Fast = "56.0s"
 [乙] 處方.segments[0].t200Fast = "45.9s"
@@ -157,7 +162,8 @@
 [丙] 處方.segments[0].t400Text = "2:04.0 – 2:10.1"
 [丁] 處方.segments[0].t400Text = "待測"
 [全部] 處方.segments[0].unitType = "time"
-[全部] 處方.segments[0].unitVal = 1200
+[全部·一般] 處方.segments[0].unitVal = 1200
+[全部·疲勞] 處方.segments[0].unitVal = 900
 [甲] 處方.segments[0].vHi = 3.57087017
 [乙] 處方.segments[0].vHi = 4.35714479
 [丙] 處方.segments[0].vHi = 3.225
@@ -168,7 +174,7 @@
 [丁] 處方.segments[0].vLo = null
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 1, adjustedSets: 1, display: "1 × 20 分鐘連續穩定跑", isAdjusted: false, reductionLabel: "標準量 100%", restText: "連續無間斷"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 1, adjustedSets: 1, display: "1 × 15 分鐘連續跑（原 20 分鐘）", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25% 時間", restText: "連續無間斷"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 1, adjustedSets: 1, display: "15 分（原 20 分）", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25% 時間", restText: "連續無間斷"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

@@ -58,7 +58,7 @@
 課表.segments[1].unitType = "dist"
 課表.segments[1].unitVal = 200
 課表.sourceRef = {label: "Haugen 2021 中長跑訓練論文", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8363530/"}
-課表.structure = {fatiguedTemplate: "600m ＋ 200m", reps: 1, restText: "600m 後休 1 分 / 組休 8 分", sets: 2, standardText: "2 組 ×（600m ＋ 200m）", unitDesc: "600m ＋ 200m"}
+課表.structure = {reps: 1, restText: "600m 後休 1 分 / 組休 8 分", sets: 2, standardText: "2 組 ×（600m ＋ 200m）", unitDesc: "600m ＋ 200m"}
 課表.typeLabel = "乳酸耐受"
 組數文字·一般 = {adjustedReps: 1, adjustedSets: 2, display: "2 組 ×（600m ＋ 200m）", isAdjusted: false, reductionLabel: "標準量 100%", restText: "600m 後休 1 分 / 組休 8 分"}
 組數文字·疲勞 = {adjustedReps: 1, adjustedSets: 1, display: "600m ＋ 200m", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -50%", restText: "600m 後休 1 分 / 組休 8 分"}

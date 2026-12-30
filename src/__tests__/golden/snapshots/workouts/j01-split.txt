@@ -161,7 +161,7 @@
 課表.segments[1].unitVal = 12
 課表.structure = {reps: 4, restText: "照每個動作的休息時間", sets: 1, standardText: "肌力 (7項) ＋ 核心 (1項)", unitDesc: "多區塊"}
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "肌力 (7項) ＋ 核心 (1項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "肌力（7 項，2 組） ＋ 核心：彈力繩支撐轉髖 3×12", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 課表預定 = {expectedRpe: 7, nextHardHours: 48, plannedReps: null, plannedUnit: "趟", typeLabel: "大重量肌力"}
 排課劑量·一般[0] = {dose: 1, hours: 72, minutes: 46, name: "爆發力重訓（上搏 / 高拉 / 硬舉）（單一動作版）", type: "strength_heavy", workoutId: "j01-split", 區塊數: 1}
 排課劑量·疲勞[0] = {dose: 0.75, hours: 72, minutes: 46, name: "爆發力重訓（上搏 / 高拉 / 硬舉）（單一動作版）", type: "strength_heavy", workoutId: "j01-split", 區塊數: 1}
@@ -226,7 +226,8 @@
 [全部·疲勞] 處方.readiness = "fatigued"
 [甲乙丙] 處方.recommendedRecovery = "48–72 小時"
 [丁] 處方.recommendedRecovery = "48 小時"
-[全部] 處方.segments[0].exercises = ["上搏 3×5 (80%)", "羅馬尼亞硬舉 (RDL) 3×5 (80%)", "借力推舉 3×5 (80%)", "壺鈴單腳側抬腿 3×8", "三頭肌伸展 3×5", "划船 3×8", "側平舉 3×8"]
+[全部·一般] 處方.segments[0].exercises = ["上搏 3×5 (80%)", "羅馬尼亞硬舉 (RDL) 3×5 (80%)", "借力推舉 3×5 (80%)", "壺鈴單腳側抬腿 3×8", "三頭肌伸展 3×5", "划船 3×8", "側平舉 3×8"]
+[全部·疲勞] 處方.segments[0].exercises = ["上搏 2×5 (80%)", "羅馬尼亞硬舉 (RDL) 2×5 (80%)", "借力推舉 2×5 (80%)", "壺鈴單腳側抬腿 2×8", "三頭肌伸展 2×5", "划船 2×8", "側平舉 2×8"]
 [全部] 處方.segments[0].formulaText = "80% 1RM"
 [全部] 處方.segments[0].isNonPaceMode = true
 [全部] 處方.segments[0].kmFast = "--"
@@ -300,7 +301,7 @@
 [丁] 處方.segments[1].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "肌力 (7項) ＋ 核心 (1項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "肌力（7 項，2 組） ＋ 核心：彈力繩支撐轉髖 3×12", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

@@ -17,7 +17,7 @@
 恢復課不減·normal.教練自己填 = {expectedRpe: 9, key: "s:b", label: "下午 虛構自訂課", plannedReps: 3, plannedUnit: "趟"}
 恢復課不減·normal.照課表 = {expectedRpe: 6, key: "s:b", label: "下午 虛構自訂課", plannedReps: 12, plannedUnit: "趟"}
 恢復課不減·fatigued.教練自己填 = {expectedRpe: 9, key: "s:b", label: "下午 虛構自訂課", plannedReps: 3, plannedUnit: "趟"}
-恢復課不減·fatigued.照課表 = {expectedRpe: 6, key: "s:b", label: "下午 虛構自訂課", plannedReps: 12, plannedUnit: "趟"}
+恢復課不減·fatigued.照課表 = {expectedRpe: 6, key: "s:b", label: "下午 虛構自訂課", plannedReps: 9, plannedUnit: "趟"}
 兩段跑步，一段不減·normal.教練自己填 = {expectedRpe: 9, key: "s:b", label: "下午 虛構自訂課", plannedReps: 3, plannedUnit: "趟"}
 兩段跑步，一段不減·normal.照課表 = {expectedRpe: 6, key: "s:b", label: "下午 虛構自訂課", plannedReps: 12, plannedUnit: "趟"}
 兩段跑步，一段不減·fatigued.教練自己填 = {expectedRpe: 9, key: "s:b", label: "下午 虛構自訂課", plannedReps: 3, plannedUnit: "趟"}

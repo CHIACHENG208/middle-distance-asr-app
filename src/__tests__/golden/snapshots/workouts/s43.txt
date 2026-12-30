@@ -58,7 +58,7 @@
 課表.segments[1].unitType = "dist"
 課表.segments[1].unitVal = 100
 課表.sourceRef = {label: "美國教練協會 400m 訓練講義", url: "https://www.ustfccca.org/assets/symposiums/2012/PDFs/Grigg-Ron-400-meter-training.pdf"}
-課表.structure = {fatiguedTemplate: "300m ＋ 100m", reps: 1, restText: "300m 後休 1 分 / 組休 15 分", sets: 2, standardText: "2 組 ×（300m ＋ 100m）", unitDesc: "300m ＋ 100m"}
+課表.structure = {reps: 1, restText: "300m 後休 1 分 / 組休 15 分", sets: 2, standardText: "2 組 ×（300m ＋ 100m）", unitDesc: "300m ＋ 100m"}
 課表.typeLabel = "乳酸耐受"
 組數文字·一般 = {adjustedReps: 1, adjustedSets: 2, display: "2 組 ×（300m ＋ 100m）", isAdjusted: false, reductionLabel: "標準量 100%", restText: "300m 後休 1 分 / 組休 15 分"}
 組數文字·疲勞 = {adjustedReps: 1, adjustedSets: 1, display: "300m ＋ 100m", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -50%", restText: "300m 後休 1 分 / 組休 15 分"}

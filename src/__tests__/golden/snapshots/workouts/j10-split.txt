@@ -46,7 +46,7 @@
 課表.segments[0].unitVal = 12
 課表.structure = {reps: 4, restText: "照每個動作的休息時間", sets: 1, standardText: "核心 (9項)", unitDesc: "多區塊"}
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "核心 (9項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+組數文字·疲勞 = {adjustedReps: 4, adjustedSets: 1, display: "核心 (9項)", isAdjusted: false, reductionLabel: "這份不減量", restText: "照每個動作的休息時間"}
 課表預定 = {expectedRpe: 5, nextHardHours: 12, plannedReps: null, plannedUnit: "趟", typeLabel: "核心循環"}
 排課劑量·一般[0] = {dose: 0.4, hours: 24, minutes: 20, name: "核心 + 大腿內側（單一動作版）", type: "circuit", workoutId: "j10-split", 區塊數: 1}
 排課劑量·疲勞[0] = {dose: 0.3, hours: 24, minutes: 20, name: "核心 + 大腿內側（單一動作版）", type: "circuit", workoutId: "j10-split", 區塊數: 1}
@@ -87,8 +87,7 @@
 [全部·疲勞] 估算 = {durationMin: 30, easyDistM: 0, goal: "circuit_core", highDistM: 0, loadAu: 165, moderateDistM: 0, rpe: 5.5, totalDistM: 0, volumePending: false}
 [全部] 處方.coachTip.第01行 = 怎麼做：哥本哈根內收時頭、肩、臀、腳踝成一直線；拉力帶側拉時身體不要被拉轉
 [全部] 處方.coachTip.第02行 = 注意事項：棒式或打水時憋氣、塌腰
-[全部·一般] 處方.fatigueWarning = null
-[全部·疲勞] 處方.fatigueWarning = "已改成減量版（偏疲勞自動減量 -25%）：動作做好就好，不要硬做完原本的組數。"
+[全部] 處方.fatigueWarning = null
 [全部] 處方.isHighRiskWhenFatigued = false
 [全部] 處方.profileTips = []
 [全部·一般] 處方.readiness = "normal"
@@ -133,7 +132,7 @@
 [丁] 處方.segments[0].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "核心 (9項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "核心 (9項)", isAdjusted: false, reductionLabel: "這份不減量", restText: "照每個動作的休息時間"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

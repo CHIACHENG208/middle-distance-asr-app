@@ -70,7 +70,12 @@
 課表.structure = {reps: 4, restText: "照每個動作的休息時間", sets: 1, standardText: "高抬腿 3×20 公尺 ＋ 跳躍 (2項) ＋ 核心 (2項)", unitDesc: "多區塊"}
 課表.typeLabel = "跳躍"
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "高抬腿 3×20 公尺 ＋ 跳躍 (2項) ＋ 核心 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+組數文字·疲勞.adjustedReps = 3
+組數文字·疲勞.adjustedSets = 1
+組數文字·疲勞.display = "熱身動作：高抬腿 3×20 公尺 ＋ 跳躍先不做 ＋ 核心：棒式 3×30 秒、側棒 3×20 秒/邊"
+組數文字·疲勞.isAdjusted = true
+組數文字·疲勞.reductionLabel = "偏疲勞自動減量"
+組數文字·疲勞.restText = "照每個動作的休息時間"
 課表預定 = {expectedRpe: 6, nextHardHours: 24, plannedReps: null, plannedUnit: "趟", typeLabel: "跳躍"}
 排課劑量·一般[0] = {dose: 1.125, hours: 48, minutes: 20, name: "雨天室內：跑姿、彈跳、核心", type: "plyo", workoutId: "fd01", 區塊數: 1}
 排課劑量·一般[1] = {dose: 0.4, hours: 24, minutes: 20, name: "雨天室內：跑姿、彈跳、核心", type: "circuit", workoutId: "fd01", 區塊數: 1}
@@ -116,7 +121,7 @@
 [全部] 處方.coachTip.第01行 = 怎麼做：地板溼就拿掉彈跳，改做核心和伸展
 [全部] 處方.coachTip.第02行 = 注意事項：在溼的走廊或樓梯跑跳
 [全部·一般] 處方.fatigueWarning = null
-[全部·疲勞] 處方.fatigueWarning = "已改成減量版（偏疲勞自動減量 -25%）：動作做好就好，不要硬做完原本的組數。"
+[全部·疲勞] 處方.fatigueWarning = "已改成減量版（偏疲勞自動減量）：動作做好就好，不要硬做完原本的組數。"
 [全部] 處方.isHighRiskWhenFatigued = false
 [全部] 處方.profileTips = []
 [全部·一般] 處方.readiness = "normal"
@@ -158,7 +163,8 @@
 [乙] 處方.segments[0].vLo = 4.05315794
 [丙] 處方.segments[0].vLo = 3
 [丁] 處方.segments[0].vLo = NaN
-[全部] 處方.segments[1].exercises = ["推牆快速抬腿 3×20reps (WF 1)", "Pogo 跳 3×10reps (WF 1.5)"]
+[全部·一般] 處方.segments[1].exercises = ["推牆快速抬腿 3×20reps (WF 1)", "Pogo 跳 3×10reps (WF 1.5)"]
+[全部·疲勞] 處方.segments[1].exercises = ["今天先不做，改做輕的腳踝動作"]
 [全部] 處方.segments[1].formulaText = "增強式 (85–95%)"
 [全部] 處方.segments[1].isNonPaceMode = true
 [全部] 處方.segments[1].kmFast = "--"
@@ -232,7 +238,12 @@
 [丁] 處方.segments[2].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "高抬腿 3×20 公尺 ＋ 跳躍 (2項) ＋ 核心 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+[全部·疲勞] 處方.structureInfo.adjustedReps = 3
+[全部·疲勞] 處方.structureInfo.adjustedSets = 1
+[全部·疲勞] 處方.structureInfo.display = "熱身動作：高抬腿 3×20 公尺 ＋ 跳躍先不做 ＋ 核心：棒式 3×30 秒、側棒 3×20 秒/邊"
+[全部·疲勞] 處方.structureInfo.isAdjusted = true
+[全部·疲勞] 處方.structureInfo.reductionLabel = "偏疲勞自動減量"
+[全部·疲勞] 處方.structureInfo.restText = "照每個動作的休息時間"
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

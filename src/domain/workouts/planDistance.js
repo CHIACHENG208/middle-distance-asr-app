@@ -2,9 +2,9 @@ import { calculateSegment } from '../../engine/paceCalculator';
 import { computeAthleteMetrics } from '../../engine/physiology';
 import { computeMarkerGeometry } from '../../engine/core/markerAndInOut';
 import { countsByBlocks, extraMeters, repMeters } from '../../engine/core/plannedDistance';
-import { isCutWhenTired, isSkippedWhenTired, reduceRunBlock } from '../../engine/core/fatigueReduction';
 import { setsOf } from '../../engine/core/runSteps';
 import { summarizeMoves } from './moves';
+import { tiredBlocks } from './tiredPlan';
 import { normalizeWorkoutToV2 } from './workoutAdapter';
 import { resolveRunTargets } from './workoutFormatter';
 import { countedBlocks } from './workoutModel';
@@ -14,8 +14,7 @@ const EXTRA_NAME = { jog: '組間慢跑', runup: '助跑' };
 /** 今天比較累的時候，實際會做的內容：該略過的拿掉，該減的先減 */
 export function plannedBlocks(workout, fatigued = false) {
   const blocks = countedBlocks(workout);
-  if (!fatigued) return blocks;
-  return blocks.filter((b) => !isSkippedWhenTired(b)).map((b) => (b.type === 'run' && isCutWhenTired(b) ? reduceRunBlock(b) : b));
+  return fatigued ? tiredBlocks(blocks) : blocks;
 }
 
 /**

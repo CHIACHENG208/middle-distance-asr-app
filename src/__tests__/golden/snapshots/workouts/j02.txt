@@ -293,9 +293,9 @@
 組數文字·一般.restText = "主項組間休 3 分鐘；交互蹲跳與砸藥球休 2 分鐘"
 組數文字·疲勞.adjustedReps = 6
 組數文字·疲勞.adjustedSets = 3
-組數文字·疲勞.display = "改為 3×4 (@75%) 維持神經張力，刪除交互蹲跳"
+組數文字·疲勞.display = "1/4 蹲版（7 項，2 組）｜或 進階單腳版（7 項）"
 組數文字·疲勞.isAdjusted = true
-組數文字·疲勞.reductionLabel = "偏疲勞自動減量 -25%"
+組數文字·疲勞.reductionLabel = "偏疲勞自動減量"
 組數文字·疲勞.restText = "主項組間休 3 分鐘；交互蹲跳與砸藥球休 2 分鐘"
 課表預定 = {expectedRpe: 8, nextHardHours: 48, plannedReps: null, plannedUnit: "趟", typeLabel: "大重量肌力"}
 排課劑量·一般[0] = {dose: 1, hours: 72, minutes: 46, name: "起跳爆發力（1/4 蹲 / Kbox 分腿蹲）", type: "strength_heavy", workoutId: "j02", 區塊數: 1}
@@ -369,7 +369,8 @@
 [全部·疲勞] 處方.readiness = "fatigued"
 [甲乙丙] 處方.recommendedRecovery = "48–60 小時"
 [丁] 處方.recommendedRecovery = "48 小時"
-[全部] 處方.segments[0].exercises = ["1/4 蹲：3×8 (80%)", "划船：3×8 (80%)", "側拉彈力繩支撐轉髖：3×8 (80%)", "分腿借力推舉：3×8", "壺鈴擺盪：3×8 (67% / 最多12下重量)", "仰臥起坐砸藥球：3×8 (15kg)", "背肌：3×12"]
+[全部·一般] 處方.segments[0].exercises = ["1/4 蹲：3×8 (80%)", "划船：3×8 (80%)", "側拉彈力繩支撐轉髖：3×8 (80%)", "分腿借力推舉：3×8", "壺鈴擺盪：3×8 (67% / 最多12下重量)", "仰臥起坐砸藥球：3×8 (15kg)", "背肌：3×12"]
+[全部·疲勞] 處方.segments[0].exercises = ["1/4 蹲 2×8 (80%)", "划船 2×8 (80%)", "側拉彈力繩支撐轉髖 2×8 (80%)", "分腿借力推舉 2×8", "壺鈴擺盪 2×8 (67%)", "仰臥起坐砸藥球 2×8", "背肌 2×12"]
 [全部] 處方.segments[0].formulaText = "80% 1RM"
 [全部] 處方.segments[0].isNonPaceMode = true
 [全部] 處方.segments[0].kmFast = "--"
@@ -405,7 +406,8 @@
 [乙] 處方.segments[0].vLo = 4.05315794
 [丙] 處方.segments[0].vLo = 3
 [丁] 處方.segments[0].vLo = NaN
-[全部] 處方.segments[1].exercises = ["上搏：5×5 (80%)", "Kbox 分腿 1/4 蹲：5×4/side", "登階：5×4/side", "交互蹲跳：4×12", "頸後借力推舉：5×8", "跪姿送髖加抓舉：5×6/side", "腹背肌等長維持：3×Hold 1min"]
+[全部·一般] 處方.segments[1].exercises = ["上搏：5×5 (80%)", "Kbox 分腿 1/4 蹲：5×4/side", "登階：5×4/side", "交互蹲跳：4×12", "頸後借力推舉：5×8", "跪姿送髖加抓舉：5×6/side", "腹背肌等長維持：3×Hold 1min"]
+[全部·疲勞] 處方.segments[1].exercises = ["上搏 4×5 (80%)", "Kbox 分腿 1/4 蹲 4×4", "登階 4×4", "交互蹲跳 3×12", "頸後借力推舉 4×8", "跪姿送髖加抓舉 4×6", "腹背肌等長維持：3×Hold 1min"]
 [全部] 處方.segments[1].formulaText = "80% 1RM"
 [全部] 處方.segments[1].isNonPaceMode = true
 [全部] 處方.segments[1].kmFast = "--"
@@ -446,11 +448,11 @@
 [全部·疲勞] 處方.structureInfo.adjustedReps = 6
 [全部] 處方.structureInfo.adjustedSets = 3
 [全部·一般] 處方.structureInfo.display = "標準版 3×8 (@80%)｜進階單腳版 5×4–5/side（Kbox 分腿 1/4 蹲 + 登階）"
-[全部·疲勞] 處方.structureInfo.display = "改為 3×4 (@75%) 維持神經張力，刪除交互蹲跳"
+[全部·疲勞] 處方.structureInfo.display = "1/4 蹲版（7 項，2 組）｜或 進階單腳版（7 項）"
 [全部·一般] 處方.structureInfo.isAdjusted = false
 [全部·疲勞] 處方.structureInfo.isAdjusted = true
 [全部·一般] 處方.structureInfo.reductionLabel = "標準量 100%"
-[全部·疲勞] 處方.structureInfo.reductionLabel = "偏疲勞自動減量 -25%"
+[全部·疲勞] 處方.structureInfo.reductionLabel = "偏疲勞自動減量"
 [全部] 處方.structureInfo.restText = "主項組間休 3 分鐘；交互蹲跳與砸藥球休 2 分鐘"
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []

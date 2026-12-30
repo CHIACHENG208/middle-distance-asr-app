@@ -75,10 +75,10 @@
 課表.segments[1].unitType = "reps"
 課表.segments[1].unitVal = 6
 課表.sourceRef = {label: "LA84 高中跳高教材", url: "https://www.bozemantrack.com/uploads/9/8/1/1/98115980/la84_high_jump.pdf"}
-課表.structure = {fatiguedTemplate: "4×50m ＋ 專項技術", reps: 6, restText: "趟休 3 分", sets: 1, standardText: "6×50m ＋ 專項技術 (1項)", unitDesc: "50m"}
+課表.structure = {reps: 6, restText: "趟休 3 分", sets: 1, standardText: "6×50m ＋ 專項技術 (1項)", unitDesc: "50m"}
 課表.typeLabel = "速度耐力"
 組數文字·一般 = {adjustedReps: 6, adjustedSets: 1, display: "6×50m ＋ 專項技術 (1項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "趟休 3 分"}
-組數文字·疲勞 = {adjustedReps: 4, adjustedSets: 1, display: "4×50m ＋ 專項技術", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -33%", restText: "趟休 3 分"}
+組數文字·疲勞 = {adjustedReps: 4, adjustedSets: 1, display: "4×50m ＋ 專項技術：全程助跑不起跳 5 趟", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "趟休 3 分"}
 課表預定 = {expectedRpe: 6, nextHardHours: 48, plannedReps: 6, plannedUnit: "趟", typeLabel: "速度耐力"}
 排課劑量·一般[0] = {dose: 0.833333333, hours: 48, minutes: 11, name: "跳高：彎道速度", type: "speed_endurance", workoutId: "h03", 區塊數: 1}
 排課劑量·一般[1] = {dose: 1, hours: 24, minutes: 25, name: "跳高：彎道速度", type: "tech", workoutId: "h03", 區塊數: 1}
@@ -182,7 +182,8 @@
 [甲] 處方.segments[0].vLo = 7.45762712
 [乙丁] 處方.segments[0].vLo = null
 [丙] 處方.segments[0].vLo = 6.56716418
-[全部] 處方.segments[1].exercises = ["全程助跑不起跳 1×6趟 (看步點和最後三步的節奏)"]
+[全部·一般] 處方.segments[1].exercises = ["全程助跑不起跳 1×6趟 (看步點和最後三步的節奏)"]
+[全部·疲勞] 處方.segments[1].exercises = ["全程助跑不起跳 1×5趟 (看步點和最後三步的節奏)"]
 [全部] 處方.segments[1].formulaText = "專項技術 (90–95%)"
 [全部] 處方.segments[1].isNonPaceMode = true
 [全部] 處方.segments[1].kmFast = "--"
@@ -199,7 +200,8 @@
 [全部] 處方.segments[1].pctMasText = "動作控制／步點"
 [全部] 處方.segments[1].pctMssHi = 95
 [全部] 處方.segments[1].pctMssLo = 90
-[全部] 處方.segments[1].repTarget = "6 下 / 趟"
+[全部·一般] 處方.segments[1].repTarget = "6 下 / 趟"
+[全部·疲勞] 處方.segments[1].repTarget = "5 下 / 趟"
 [全部] 處方.segments[1].repTargetLabel = "單組基準次數"
 [全部] 處方.segments[1].rmTargets = []
 [全部] 處方.segments[1].t200Fast = "--"
@@ -207,9 +209,11 @@
 [全部] 處方.segments[1].t200Text = "--"
 [全部] 處方.segments[1].t400Fast = "--"
 [全部] 處方.segments[1].t400Slow = "--"
-[全部] 處方.segments[1].t400Text = "6 下 / 趟"
+[全部·一般] 處方.segments[1].t400Text = "6 下 / 趟"
+[全部·疲勞] 處方.segments[1].t400Text = "5 下 / 趟"
 [全部] 處方.segments[1].unitType = "reps"
-[全部] 處方.segments[1].unitVal = 6
+[全部·一般] 處方.segments[1].unitVal = 6
+[全部·疲勞] 處方.segments[1].unitVal = 5
 [甲] 處方.segments[1].vHi = 3.32173969
 [乙] 處方.segments[1].vHi = 4.05315794
 [丙] 處方.segments[1].vHi = 3
@@ -220,7 +224,7 @@
 [丁] 處方.segments[1].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 6, adjustedSets: 1, display: "6×50m ＋ 專項技術 (1項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "趟休 3 分"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "4×50m ＋ 專項技術", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -33%", restText: "趟休 3 分"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "4×50m ＋ 專項技術：全程助跑不起跳 5 趟", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "趟休 3 分"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

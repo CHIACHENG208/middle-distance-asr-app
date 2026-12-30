@@ -1,5 +1,4 @@
 import { formatSeconds as formatRest, isHiitMode, isInOutMode, isStepped, runText, setsOf, stepText, stepsOf } from '../../engine/core/runSteps';
-import { isSkippedWhenTired, reduceRunBlock } from '../../engine/core/fatigueReduction';
 import { computeMarkerGeometry, formatHiitRestEn, formatInOutRestEn } from '../../engine/core/markerAndInOut';
 import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { libraryBlocksOf } from './libraryBlocks';
@@ -203,16 +202,6 @@ function continuousMinsOf(blocks) {
   return setsOf(b) * (Number(b.reps) || 1) === 1 ? Math.round(Number(b.durationSec) / 60) || undefined : undefined;
 }
 
-/** 疲勞日的課表文字：單一標準間歇由配速引擎處理，多區塊或分段課在這裡先算好 */
-function fatiguedTextOf(blocks) {
-  if (!blocks.some((b) => b.type === 'run')) return undefined;
-  if (blocks.length === 1 && !isStepped(blocks[0])) return undefined;
-  return blocks
-    .filter((b) => !isSkippedWhenTired(b))
-    .map((b) => (b.type === 'run' ? runText(b.fatigueRule === 'keep' ? b : reduceRunBlock(b)) : b.title))
-    .join(' ＋ ') || undefined;
-}
-
 /** 有負重的段落帶著重量一起存，各畫面才換得出每個人的公斤數 */
 const loadFields = (s) => (s?.load ? { load: s.load, loadStep: { lowPct: s.lowPct, highPct: s.highPct, kind: s.kind }, loadLabel: stepText(s) } : {});
 
@@ -343,7 +332,6 @@ export function compileV2WorkoutPayload(v2Workout) {
     structure: {
       ...(v2Workout.structure || {}),
       // 依目前的區塊重算，避免改過內容後仍沿用舊課表的值
-      fatiguedTemplate: fatiguedTextOf(blocks),
       continuousMins: continuousMinsOf(blocks),
       sets: Number(firstRun?.sets) || Number(v2Workout.structure?.sets) || 1,
       reps: isStepped(firstRun) ? 1 : Number(firstRun?.reps) || Number(v2Workout.structure?.reps) || 4,

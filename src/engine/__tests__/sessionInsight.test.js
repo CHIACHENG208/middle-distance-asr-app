@@ -126,7 +126,7 @@ describe('短跑課表', () => {
 describe('週課表自訂文字與預定趟數', () => {
   const custom = (over = {}) => makeTrainingBlock({
     id: 'c1', category: 'main', mode: 'custom', customTitle: '速耐 200',
-    run: prepareRun(run(200, 4, 'PB_400m', 95, 95, { restAuto: true }), [athlete()]), ...over,
+    run: prepareRun(run(200, 4, 'PB_400m', 95, 95, { restAuto: true, fatigueRule: 'reduce' }), [athlete()]), ...over,
   });
   const plan = (days) => normalizeWeeklyPlan({
     title: '週', days: Array.from({ length: 7 }, (_, i) => days[i]

@@ -46,7 +46,7 @@
 組數文字·疲勞.adjustedSets = 1
 組數文字·疲勞.display = "緩和跑 800 公尺、走路 3 分、腿後伸展 30 秒、大腿前側伸展 30 秒、小腿伸展 30 秒"
 組數文字·疲勞.isAdjusted = false
-組數文字·疲勞.reductionLabel = "標準量 100%"
+組數文字·疲勞.reductionLabel = "這份不減量"
 組數文字·疲勞.restText = "照每個動作的休息時間"
 課表預定 = {expectedRpe: 3, nextHardHours: null, plannedReps: null, plannedUnit: "趟", typeLabel: ""}
 排課劑量·一般 = []
@@ -125,7 +125,8 @@
 [全部] 處方.structureInfo.adjustedSets = 1
 [全部] 處方.structureInfo.display = "緩和跑 800 公尺、走路 3 分、腿後伸展 30 秒、大腿前側伸展 30 秒、小腿伸展 30 秒"
 [全部] 處方.structureInfo.isAdjusted = false
-[全部] 處方.structureInfo.reductionLabel = "標準量 100%"
+[全部·一般] 處方.structureInfo.reductionLabel = "標準量 100%"
+[全部·疲勞] 處方.structureInfo.reductionLabel = "這份不減量"
 [全部] 處方.structureInfo.restText = "照每個動作的休息時間"
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []

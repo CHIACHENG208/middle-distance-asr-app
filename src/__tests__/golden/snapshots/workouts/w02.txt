@@ -108,7 +108,8 @@
 [乙] 處方.segments[0].kmText = "2:51.6 – 3:01.1/km"
 [丙] 處方.segments[0].kmText = "3:27.8 – 3:47.9/km"
 [丁] 處方.segments[0].kmText = "待測"
-[全部] 處方.segments[0].label = "15 秒高速段"
+[全部·一般] 處方.segments[0].label = "15 秒高速段"
+[全部·疲勞] 處方.segments[0].label = "主課"
 [全部] 處方.segments[0].mode = "ASR"
 [全部] 處方.segments[0].note = ""
 [甲乙丙] 處方.segments[0].pctAsrHi = 25

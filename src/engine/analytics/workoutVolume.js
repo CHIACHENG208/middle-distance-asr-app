@@ -1,9 +1,10 @@
 /** 一份課表的跑量、時間和負荷 */
 import { calculateWorkoutPrescription } from '../paceCalculator';
-import { cutMinutes, isSkippedWhenTired, oldWorkoutDose, reduceRunBlock } from '../core/fatigueReduction';
+import { cutMinutes, isCutWhenTired, isSkippedWhenTired, oldWorkoutDose, reduceRunBlock } from '../core/fatigueReduction';
 import { isStepped, setsOf, stepsOf } from '../core/runSteps';
 import { typeOfStep } from '../core/sessionInsight';
 import { HILL_SPEED_FACTOR, countsByBlocks, extraMeters, stepSpeed } from '../core/plannedDistance';
+import { tiredPlanOf } from '../../domain/workouts/tiredPlan';
 import { countedBlocks, summarizeWorkoutPlan } from '../../domain/workouts/workoutModel';
 
 const EASY_TYPES = new Set(['easy', 'strides']);
@@ -11,27 +12,29 @@ const MODERATE_TYPES = new Set(['threshold', 'tempo']);
 
 /** 積木課表（多區塊、分段、分鐘制）逐段累計跑量與時間；單一標準間歇回傳 null，沿用下方算法 */
 function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
+  const tired = readiness === 'fatigued';
+  if (tired && tiredPlanOf(workout)?.allSkipped) return { easyDistM: 0, moderateDistM: 0, highDistM: 0, workSec: 0 }; // 整份先不做
   if (!countsByBlocks(workout)) return null;
   const { blocks } = workout;
   const counted = new Set(countedBlocks(workout)); // 二選一的版本只算第一種
 
   const { sets = 1, reps = 1 } = workout.structure || {};
-  const cut = readiness === 'fatigued' ? 1 : ((structureInfo.adjustedSets || 1) * (structureInfo.adjustedReps || 1)) / (sets * reps || 1);
+  const cut = tired ? 1 : ((structureInfo.adjustedSets || 1) * (structureInfo.adjustedReps || 1)) / (sets * reps || 1);
   const out = { easyDistM: 0, moderateDistM: 0, highDistM: 0, workSec: 0 };
   let cursor = 0;
   for (const block of blocks) {
     if (block.type !== 'run') {
       cursor += 1;
       if (!counted.has(block)) continue;
-      if (readiness === 'fatigued' && isSkippedWhenTired(block)) continue;
+      if (tired && isSkippedWhenTired(block)) continue;
       out.workSec += summarizeWorkoutPlan({ blocks: [block] }).estMinutes * 60 * cut;
       continue;
     }
     const mine = segments.slice(cursor, cursor + (isStepped(block) ? stepsOf(block).length : 1));
     cursor += mine.length;
     if (!counted.has(block)) continue;
-    if (readiness === 'fatigued' && isSkippedWhenTired(block)) continue;
-    const run = readiness === 'fatigued' && block.fatigueRule !== 'keep' ? reduceRunBlock(block) : block;
+    if (tired && isSkippedWhenTired(block)) continue;
+    const run = tired && isCutWhenTired(block) ? reduceRunBlock(block) : block;
     const steps = stepsOf(run);
     const groups = setsOf(run);
     steps.forEach((step, i) => {
@@ -56,7 +59,9 @@ function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
  */
 export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'normal') {
   const rx = calculateWorkoutPrescription(athlete, workout, readiness);
-  const { metrics, segments, structureInfo } = rx;
+  const { metrics, structureInfo } = rx;
+  // 下面逐段對照課表原本的段落再自己減量，所以拿原本的分段
+  const { segments } = readiness === 'fatigued' ? calculateWorkoutPrescription(athlete, workout, 'normal') : rx;
   const sets = structureInfo.adjustedSets || 1;
   const reps = structureInfo.adjustedReps || 1;
   const totalReps = sets * reps;
@@ -94,7 +99,7 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     moderateDistM += nReps * 360 * vMid;
     workSec += nReps * (360 + 60);
   } else if (workout.id === 'w17') {
-    // Mona Fartlek 20 分鐘連續（減量 14 分鐘）
+    // Mona Fartlek 20 分鐘連續（減量 13 分 30 秒）
     const totalMin = dose.minutes;
     const halfSec = (totalMin * 60) / 2;
     const vFast = (segments[0].vLo + segments[0].vHi) / 2;
@@ -117,9 +122,9 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     workSec += nSets * (perSetDist / metrics.v800 + 45) + (nSets - 1) * 420;
   } else if (workout.id === 'w22') {
     // 15min 輕鬆 + 3×100m + 2×150m
-    const { easyMin, reps150 } = dose;
+    const { easyMin, reps100, reps150 } = dose;
     easyDistM += metrics.mas * 0.68 * (easyMin * 60);
-    highDistM += 3 * 100 + reps150 * 150;
+    highDistM += reps100 * 100 + reps150 * 150;
     workSec += easyMin * 60 + 600;
   } else {
     // 一般標準課表計算
