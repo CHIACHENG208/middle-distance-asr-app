@@ -1,6 +1,6 @@
 # 明德國中田徑訓練系統：給 Claude 的專案地圖
 
-記的是 v6.30.2（2026-12-30）的現況。檔案搬家時請一起改這份。
+記的是 v6.31.0（2026-12-30）的現況。檔案搬家時請一起改這份。
 
 ## 這是什麼
 - 教練排課、選手看課表和回報的網站，可以裝到手機桌面（PWA）。教練端 `/coach/*`，選手端 `/athlete/*`。
@@ -31,7 +31,7 @@
 | 自動排課、週期 | `src/features/periodization/`（畫面接線 `usePeriodPlanner.js`）、`src/engine/core/periodization/`（規則） |
 | 賽季行事曆、請假 | `src/pages/coach/CoachCalendarPage.jsx`、`src/features/calendar/`、`src/services/leaveService.js` |
 | 課表庫、編輯器 | `src/pages/coach/WorkoutManagerPage.jsx`、`src/components/CompactWorkoutTable.jsx`、`WorkoutEditorModal.jsx`、`WorkoutDetailModal.jsx`、`src/features/workouts/`（編輯器、圖、卡片）；課表的讀取、換算、預定趟數、LINE 文字在 `src/domain/workouts/`；內建課表 `src/data/` |
-| 偏疲勞減量 | 減多少只寫在 `src/engine/core/fatigueReduction.js`；減量後的內容 `src/domain/workouts/tiredPlan.js`，以選手端看到的為準，教練端照它寫；部位不舒服的減量在 `tissueRules.js`，賽前減量在 `periodization/` |
+| 偏疲勞減量 | 減多少只寫在 `src/engine/core/fatigueReduction.js`；減量後的內容 `src/domain/workouts/tiredPlan.js`，以選手端看到的為準，教練端照它寫；J01–J16 照課表原本寫的建議減，內容在 `src/data/jumpTiredPlans.js`，由 `tiredVersion.js` 套用，教練改過動作的課不套用；部位不舒服的減量在 `tissueRules.js`，賽前減量在 `periodization/` |
 | 練前、練後回報 | `src/pages/athlete/AthleteQuickCheckinPage.jsx`、`src/features/checkin/`、`pain/`、`src/hooks/useAthleteCheckins.js` |
 | 回報追蹤、教練回覆 | `src/features/checkin-tracking/`、`src/services/checkinTrackService.js` |
 | 日誌 | `src/features/journal/`、`src/services/journalService.js` |

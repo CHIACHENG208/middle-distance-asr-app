@@ -9,7 +9,8 @@ import { techDose, techDoseText } from './jumpSession';
 import { isAsWritten } from './legacyDose';
 import { moveText } from './moves';
 import { DOSE_UNIT } from './strengthLoad';
-import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from './workoutAdapter';
+import { ownTiredVersion, tiredSourceOf } from './tiredVersion';
+import { compileV2WorkoutPayload } from './workoutAdapter';
 import { countedBlocks } from './workoutModel';
 
 export const SKIPPED_TEXT = '今天先不做，改做輕的腳踝動作';
@@ -52,8 +53,8 @@ function shortDose(block, items) {
   return items.some(isAsWritten) ? `${items.length} 項` : `${items.length} 項，${lo === hi ? lo : `${lo}–${hi}`} 組`;
 }
 
-function blockText(b) {
-  if (b.type === 'run') return runText(b);
+function blockText(b, own) {
+  if (b.type === 'run') return own && b.compoundText ? `${titleOf(b)}：${b.compoundText}` : runText(b);
   const items = namedOf(b);
   if (!items.length) return titleOf(b);
   const timed = b.type === 'circuit' && b.mode === 'timed';
@@ -97,27 +98,30 @@ export function tiredPlanOf(workout) {
 }
 
 function buildPlan(workout) {
-  const blocks = normalizeWorkoutToV2(workout).blocks || [];
+  const own = ownTiredVersion(workout); // 原本就寫好減量內容的課，已經減好
+  const blocks = tiredSourceOf(workout).blocks || [];
   if (!blocks.length) return null;
   const allSkipped = blocks.every(isSkippedWhenTired);
   const fullText = (b) => JSON.stringify(b.type === 'run' ? runText(b) : namedOf(b).map((it) => itemText(b, it)));
-  const changed = blocks.some((b) => isSkippedWhenTired(b) || fullText(b) !== fullText(tiredBlock(b)));
+  const changed = Boolean(own) || blocks.some((b) => isSkippedWhenTired(b) || fullText(b) !== fullText(tiredBlock(b)));
   if (!changed) return { changed, allSkipped, display: workout.structure?.standardText || '', reductionLabel: '這份不減量', segments: null };
 
-  const counted = new Set(countedBlocks({ ...workout, blocks }));
+  const counted = new Set(countedBlocks({ ...workout, blocks: own ? blocks.filter((b) => !isSkippedWhenTired(b)) : blocks }));
   const single = blocks.length === 1 && blocks[0].type === 'run' && !isStepped(blocks[0]) && !allSkipped;
   const display = single
     ? singleRunText(workout, blocks[0], tiredBlock(blocks[0]))
     : blocks.map((b, i) => {
-      const text = isSkippedWhenTired(b) ? `${titleOf(b)}先不做` : blockText(tiredBlock(b));
-      return `${i ? (counted.has(b) ? ' ＋ ' : '｜或 ') : ''}${text}`;
+      const text = isSkippedWhenTired(b) ? `${titleOf(b)}先不做` : blockText(tiredBlock(b), own);
+      return `${i ? (counted.has(b) || (own && isSkippedWhenTired(b)) ? ' ＋ ' : '｜或 ') : ''}${text}`;
     }).join('');
   // 舊課表的一段對一個動作清單：只換清單，單位和強度照原本的
   const old = workout.schemaVersion !== 2 && workout.segments?.length === blocks.length ? workout.segments : [];
   const segments = blocks.flatMap((b, i) => {
     let segs = compileV2WorkoutPayload({ blocks: [tiredBlock(b)] }).segments;
-    if (old[i] && b.type !== 'run') segs = [{ ...old[i], exercises: segs[0].exercises }];
-    return isSkippedWhenTired(b) ? segs.map((s) => ({ ...s, exercises: [SKIPPED_TEXT] })) : segs;
+    if (own) segs = [own.segments[i]];
+    else if (old[i] && b.type !== 'run') segs = [{ ...old[i], exercises: segs[0].exercises }];
+    return isSkippedWhenTired(b) ? segs.map((s) => ({ ...s, exercises: [b.skipText || SKIPPED_TEXT] })) : segs;
   });
+  if (own) return { changed, allSkipped, display, reductionLabel: '偏疲勞減量，照這份課寫的做法', segments, structure: own.doing.structure };
   return { changed, allSkipped, display, reductionLabel: allSkipped ? `整份${SKIPPED_TEXT}` : labelOf(blocks), segments };
 }
