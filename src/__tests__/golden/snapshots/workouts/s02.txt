@@ -45,6 +45,7 @@
 課表.schemaVersion = 2
 課表.segments[0].exercises = []
 課表.segments[0].highPct = 0.97
+課表.segments[0].hillUnit = "time"
 課表.segments[0].label = "上坡衝刺"
 課表.segments[0].lowPct = 0.92
 課表.segments[0].mode = "MSS"
@@ -66,10 +67,7 @@
 [丁·一般] LINE一般版.第01行 = 【#S02 上坡衝刺 8×5 秒】 — 測試丁
 [全部·一般] LINE一般版.第02行 = 
 [全部·一般] LINE一般版.第03行 = 1. 上坡衝刺
-[甲·一般] LINE一般版.第04行 = • 8×5 秒 上坡 @ 92–97% MSS → 目標 6–10% 陡坡全力衝刺 8–10 秒（不看平地秒數）（400m 44.0s – 46.4s）（趟休 2 分）
-[乙·一般] LINE一般版.第04行 = • 8×5 秒 上坡 @ 92–97% MSS → 目標 6–10% 陡坡全力衝刺 8–10 秒（不看平地秒數）（400m 50.9s – 53.6s）（趟休 2 分）
-[丙·一般] LINE一般版.第04行 = • 8×5 秒 上坡 @ 92–97% MSS → 目標 6–10% 陡坡全力衝刺 8–10 秒（不看平地秒數）（400m 51.5s – 54.3s）（趟休 2 分）
-[丁·一般] LINE一般版.第04行 = • 8×5 秒 上坡 @ 92–97% MSS（趟休 2 分）
+[全部·一般] LINE一般版.第04行 = • 8×5 秒 上坡 @ 92–97% MSS → 上坡 5 秒用力衝，不看平地秒數（趟休 2 分）
 [甲·疲勞] LINE疲勞版.第01行 = 【#S02 上坡衝刺 8×5 秒】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#S02 上坡衝刺 8×5 秒】 — 測試乙
 [丙·疲勞] LINE疲勞版.第01行 = 【#S02 上坡衝刺 8×5 秒】 — 測試丙
@@ -77,10 +75,7 @@
 [全部·疲勞] LINE疲勞版.第02行 = ⚠️ 今天減量：已自動減少，跳躍可能略過
 [全部·疲勞] LINE疲勞版.第03行 = 
 [全部·疲勞] LINE疲勞版.第04行 = 1. 上坡衝刺
-[甲·疲勞] LINE疲勞版.第05行 = • 6×5 秒 上坡 @ 92–97% MSS → 目標 6–10% 陡坡全力衝刺 8–10 秒（不看平地秒數）（400m 44.0s – 46.4s）（趟休 2 分）
-[乙·疲勞] LINE疲勞版.第05行 = • 6×5 秒 上坡 @ 92–97% MSS → 目標 6–10% 陡坡全力衝刺 8–10 秒（不看平地秒數）（400m 50.9s – 53.6s）（趟休 2 分）
-[丙·疲勞] LINE疲勞版.第05行 = • 6×5 秒 上坡 @ 92–97% MSS → 目標 6–10% 陡坡全力衝刺 8–10 秒（不看平地秒數）（400m 51.5s – 54.3s）（趟休 2 分）
-[丁·疲勞] LINE疲勞版.第05行 = • 6×5 秒 上坡 @ 92–97% MSS（趟休 2 分）
+[全部·疲勞] LINE疲勞版.第05行 = • 6×5 秒 上坡 @ 92–97% MSS → 上坡 5 秒用力衝，不看平地秒數（趟休 2 分）
 [甲·一般] 估算 = {durationMin: 15, easyDistM: 0, goal: "speed", highDistM: 255, loadAu: 75, moderateDistM: 0, rpe: 5, totalDistM: 255, volumePending: false}
 [甲·疲勞] 估算 = {durationMin: 11, easyDistM: 0, goal: "speed", highDistM: 191, loadAu: 52, moderateDistM: 0, rpe: 4.7, totalDistM: 191, volumePending: false}
 [乙·一般] 估算 = {durationMin: 15, easyDistM: 0, goal: "speed", highDistM: 221, loadAu: 75, moderateDistM: 0, rpe: 5, totalDistM: 221, volumePending: false}
@@ -148,10 +143,8 @@
 [甲乙丙] 處方.segments[0].pctMssLo = 92
 [丁] 處方.segments[0].pctMssLo = null
 [丁] 處方.segments[0].pendingReason = "待測：MSS（Flying 30m）"
-[甲乙丙] 處方.segments[0].repTarget = "6–10% 陡坡全力衝刺 8–10 秒（不看平地秒數）"
-[丁] 處方.segments[0].repTarget = "待測：MSS（Flying 30m）"
-[甲乙丙] 處方.segments[0].repTargetLabel = "斜坡執行基準"
-[丁] 處方.segments[0].repTargetLabel = "配速"
+[全部] 處方.segments[0].repTarget = "上坡 5 秒用力衝，不看平地秒數"
+[全部] 處方.segments[0].repTargetLabel = "上坡怎麼跑"
 [甲] 處方.segments[0].t200Fast = "22.0s"
 [乙] 處方.segments[0].t200Fast = "25.4s"
 [丙] 處方.segments[0].t200Fast = "25.8s"

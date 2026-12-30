@@ -62,7 +62,7 @@
 [甲·一般] LINE一般版.第04行 = • 2×12×15 秒 @ 15–25% ASR → 目標 74–82 m（400m 1:13.3 – 1:21.0）（趟休 15 秒 / 組休 3 分）
 [乙·一般] LINE一般版.第04行 = • 2×12×15 秒 @ 15–25% ASR → 目標 83–87 m（400m 1:08.6 – 1:12.4）（趟休 15 秒 / 組休 3 分）
 [丙·一般] LINE一般版.第04行 = • 2×12×15 秒 @ 15–25% ASR → 目標 66–72 m（400m 1:23.1 – 1:31.2）（趟休 15 秒 / 組休 3 分）
-[丁·一般] LINE一般版.第04行 = • 2×12×15 秒 @ 15–25% ASR（趟休 15 秒 / 組休 3 分）
+[丁·一般] LINE一般版.第04行 = • 2×12×15 秒 @ 15–25% ASR → 待測：MAS（3000m／2000m／6 分鐘跑）、MSS（Flying 30m）（趟休 15 秒 / 組休 3 分）
 [甲·疲勞] LINE疲勞版.第01行 = 【#02 15/15 短間歇（%ASR）】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#02 15/15 短間歇（%ASR）】 — 測試乙
 [丙·疲勞] LINE疲勞版.第01行 = 【#02 15/15 短間歇（%ASR）】 — 測試丙
@@ -73,7 +73,7 @@
 [甲·疲勞] LINE疲勞版.第05行 = • 2×9×15 秒 @ 15–25% ASR → 目標 74–82 m（400m 1:13.3 – 1:21.0）（趟休 15 秒 / 組休 3 分）
 [乙·疲勞] LINE疲勞版.第05行 = • 2×9×15 秒 @ 15–25% ASR → 目標 83–87 m（400m 1:08.6 – 1:12.4）（趟休 15 秒 / 組休 3 分）
 [丙·疲勞] LINE疲勞版.第05行 = • 2×9×15 秒 @ 15–25% ASR → 目標 66–72 m（400m 1:23.1 – 1:31.2）（趟休 15 秒 / 組休 3 分）
-[丁·疲勞] LINE疲勞版.第05行 = • 2×9×15 秒 @ 15–25% ASR（趟休 15 秒 / 組休 3 分）
+[丁·疲勞] LINE疲勞版.第05行 = • 2×9×15 秒 @ 15–25% ASR → 待測：MAS（3000m／2000m／6 分鐘跑）、MSS（Flying 30m）（趟休 15 秒 / 組休 3 分）
 [甲·一般] 估算 = {durationMin: 15, easyDistM: 673, goal: "vo2max", highDistM: 1871, loadAu: 111, moderateDistM: 0, rpe: 7.4, totalDistM: 2543, volumePending: false}
 [甲·疲勞] 估算 = {durationMin: 12, easyDistM: 504, goal: "vo2max", highDistM: 1403, loadAu: 85, moderateDistM: 0, rpe: 7.1, totalDistM: 1908, volumePending: false}
 [乙·一般] 估算 = {durationMin: 15, easyDistM: 821, goal: "vo2max", highDistM: 2043, loadAu: 111, moderateDistM: 0, rpe: 7.4, totalDistM: 2864, volumePending: false}

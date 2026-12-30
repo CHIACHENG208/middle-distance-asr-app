@@ -68,7 +68,7 @@
 [甲·一般] LINE一般版.第04行 = • 18 分 @ 65–72% MAS → 目標 2915–3229 m（每圈 200m 1:07–1:14）（連續跑）
 [乙·一般] LINE一般版.第04行 = • 18 分 @ 65–72% MAS → 目標 3557–3940 m（每圈 200m 54.8–1:01）（連續跑）
 [丙·一般] LINE一般版.第04行 = • 18 分 @ 65–72% MAS → 目標 2633–2916 m（每圈 200m 1:14–1:22）（連續跑）
-[丁·一般] LINE一般版.第04行 = • 18 分 @ 65–72% MAS（連續跑）
+[丁·一般] LINE一般版.第04行 = • 18 分 @ 65–72% MAS → 待測：MAS（3000m／2000m／6 分鐘跑）（連續跑）
 [甲·疲勞] LINE疲勞版.第01行 = 【#FD05 比賽隔天在校：輕鬆跑 18 分】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#FD05 比賽隔天在校：輕鬆跑 18 分】 — 測試乙
 [丙·疲勞] LINE疲勞版.第01行 = 【#FD05 比賽隔天在校：輕鬆跑 18 分】 — 測試丙
@@ -79,7 +79,7 @@
 [甲·疲勞] LINE疲勞版.第05行 = • 13 分 30 秒 @ 65–72% MAS → 目標 2186–2422 m（每圈 200m 1:07–1:14）（連續跑）
 [乙·疲勞] LINE疲勞版.第05行 = • 13 分 30 秒 @ 65–72% MAS → 目標 2667–2955 m（每圈 200m 54.8–1:01）（連續跑）
 [丙·疲勞] LINE疲勞版.第05行 = • 13 分 30 秒 @ 65–72% MAS → 目標 1974–2187 m（每圈 200m 1:14–1:22）（連續跑）
-[丁·疲勞] LINE疲勞版.第05行 = • 13 分 30 秒 @ 65–72% MAS（連續跑）
+[丁·疲勞] LINE疲勞版.第05行 = • 13 分 30 秒 @ 65–72% MAS → 待測：MAS（3000m／2000m／6 分鐘跑）（連續跑）
 [甲·一般] 估算 = {durationMin: 18, easyDistM: 3072, goal: "recovery", highDistM: 0, loadAu: 54, moderateDistM: 0, rpe: 3, totalDistM: 3072, volumePending: false}
 [甲·疲勞] 估算 = {durationMin: 14, easyDistM: 2304, goal: "recovery", highDistM: 0, loadAu: 42, moderateDistM: 0, rpe: 3, totalDistM: 2304, volumePending: false}
 [乙·一般] 估算 = {durationMin: 18, easyDistM: 3748, goal: "recovery", highDistM: 0, loadAu: 54, moderateDistM: 0, rpe: 3, totalDistM: 3748, volumePending: false}

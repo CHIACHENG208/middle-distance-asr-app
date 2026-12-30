@@ -69,7 +69,7 @@
 [甲·一般] LINE一般版.第04行 = • 4×20m @ 96–100% MSS → 目標 2.1s–2.2s（9.00–9.38 m/s）（趟休 5 分 30 秒）
 [乙·一般] LINE一般版.第04行 = • 4×20m @ 96–100% MSS → 目標 2.5s–2.6s（400m 49.3s – 51.4s）（趟休 5 分 30 秒）
 [丙·一般] LINE一般版.第04行 = • 4×20m @ 96–100% MSS → 目標 2.5s–2.6s（400m 50.0s – 52.1s）（趟休 5 分 30 秒）
-[丁·一般] LINE一般版.第04行 = • 4×20m @ 96–100% MSS（趟休 5 分 30 秒）
+[丁·一般] LINE一般版.第04行 = • 4×20m @ 96–100% MSS → 待測：MSS（Flying 30m）（趟休 5 分 30 秒）
 [甲·疲勞] LINE疲勞版.第01行 = 【#S03 Flying Run 4×20m】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#S03 Flying Run 4×20m】 — 測試乙
 [丙·疲勞] LINE疲勞版.第01行 = 【#S03 Flying Run 4×20m】 — 測試丙
@@ -80,7 +80,7 @@
 [甲·疲勞] LINE疲勞版.第05行 = • 3×20m @ 96–100% MSS → 目標 2.1s–2.2s（9.00–9.38 m/s）（趟休 5 分 30 秒）
 [乙·疲勞] LINE疲勞版.第05行 = • 3×20m @ 96–100% MSS → 目標 2.5s–2.6s（400m 49.3s – 51.4s）（趟休 5 分 30 秒）
 [丙·疲勞] LINE疲勞版.第05行 = • 3×20m @ 96–100% MSS → 目標 2.5s–2.6s（400m 50.0s – 52.1s）（趟休 5 分 30 秒）
-[丁·疲勞] LINE疲勞版.第05行 = • 3×20m @ 96–100% MSS（趟休 5 分 30 秒）
+[丁·疲勞] LINE疲勞版.第05行 = • 3×20m @ 96–100% MSS → 待測：MSS（Flying 30m）（趟休 5 分 30 秒）
 [甲乙丙·一般] 估算 = {durationMin: 17, easyDistM: 0, goal: "speed", highDistM: 80, loadAu: 85, moderateDistM: 0, rpe: 5, totalDistM: 80, volumePending: false}
 [甲乙丙·疲勞] 估算 = {durationMin: 11, easyDistM: 0, goal: "speed", highDistM: 60, loadAu: 52, moderateDistM: 0, rpe: 4.7, totalDistM: 60, volumePending: false}
 [丁·一般] 估算 = {durationMin: 0, easyDistM: 0, goal: "speed", highDistM: 0, loadAu: 0, moderateDistM: 0, rpe: 5, totalDistM: 0, volumePending: true}

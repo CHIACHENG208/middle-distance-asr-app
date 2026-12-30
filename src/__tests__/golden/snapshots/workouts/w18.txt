@@ -52,7 +52,7 @@
 [甲·一般] LINE一般版.第04行 = • 4×1200m @ 93–97% MAS → 目標 4:57.9–5:10.8（每圈 200m 49.7–51.8）（趟休 3 分）
 [乙·一般] LINE一般版.第04行 = • 4×1200m @ 93–97% MAS → 目標 4:04.2–4:14.7（每圈 200m 40.7–42.4）（趟休 3 分）
 [丙·一般] LINE一般版.第04行 = • 4×1200m @ 93–97% MAS → 目標 5:29.9–5:44.1（每圈 200m 55.0–57.3）（趟休 3 分）
-[丁·一般] LINE一般版.第04行 = • 4×1200m @ 93–97% MAS（趟休 3 分）
+[丁·一般] LINE一般版.第04行 = • 4×1200m @ 93–97% MAS → 待測：MAS（3000m／2000m／6 分鐘跑）（趟休 3 分）
 [甲·疲勞] LINE疲勞版.第01行 = 【#18 4×1200m 長間歇】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#18 4×1200m 長間歇】 — 測試乙
 [丙·疲勞] LINE疲勞版.第01行 = 【#18 4×1200m 長間歇】 — 測試丙
@@ -63,7 +63,7 @@
 [甲·疲勞] LINE疲勞版.第05行 = • 3×1200m @ 93–97% MAS → 目標 4:57.9–5:10.8（每圈 200m 49.7–51.8）（趟休 3 分）
 [乙·疲勞] LINE疲勞版.第05行 = • 3×1200m @ 93–97% MAS → 目標 4:04.2–4:14.7（每圈 200m 40.7–42.4）（趟休 3 分）
 [丙·疲勞] LINE疲勞版.第05行 = • 3×1200m @ 93–97% MAS → 目標 5:29.9–5:44.1（每圈 200m 55.0–57.3）（趟休 3 分）
-[丁·疲勞] LINE疲勞版.第05行 = • 3×1200m @ 93–97% MAS（趟休 3 分）
+[丁·疲勞] LINE疲勞版.第05行 = • 3×1200m @ 93–97% MAS → 待測：MAS（3000m／2000m／6 分鐘跑）（趟休 3 分）
 [甲·一般] 估算 = {durationMin: 28, easyDistM: 600, goal: "vo2max", highDistM: 4800, loadAu: 232, moderateDistM: 0, rpe: 8.3, totalDistM: 5400, volumePending: false}
 [甲·疲勞] 估算 = {durationMin: 21, easyDistM: 400, goal: "vo2max", highDistM: 3600, loadAu: 168, moderateDistM: 0, rpe: 8, totalDistM: 4000, volumePending: false}
 [乙·一般] 估算 = {durationMin: 25, easyDistM: 600, goal: "vo2max", highDistM: 4800, loadAu: 208, moderateDistM: 0, rpe: 8.3, totalDistM: 5400, volumePending: false}

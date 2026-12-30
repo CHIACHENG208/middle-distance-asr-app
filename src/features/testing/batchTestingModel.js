@@ -86,9 +86,48 @@ export function readTestingDrafts(storage = typeof window !== 'undefined' ? wind
   }
 }
 
+const SETTING_CHOICES = {
+  timingSource: ['FAT', 'VIDEO_240', 'HAND_RAW'],
+  fps: [240, 120, 60],
+  surface: ['hard', 'sand'],
+};
+
+export const isRealDate = (v) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? ''))) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+};
+
+/**
+ * 讀回草稿當時的測驗項目、日期、計時方式、fps 和地面；draftDates 是每個項目的草稿各自的日期。
+ * 任何一項缺少或不合理就回傳 null（舊版草稿沒有存），由畫面請教練確認，不自己猜。
+ */
+export function readTestingSettings(storage = typeof window !== 'undefined' ? window.localStorage : null) {
+  if (!storage) return null;
+  try {
+    const s = JSON.parse(storage.getItem(TESTING_DRAFTS_STORAGE_KEY) || 'null')?.settings;
+    if (!s || !isRealDate(s.testDate)) return null;
+    if (Object.entries(SETTING_CHOICES).some(([key, allowed]) => !allowed.includes(s[key]))) return null;
+    const draftDates = s.draftDates || {};
+    if (Object.keys(readTestingDrafts(storage)).some((type) => !isRealDate(draftDates[type]))) return null;
+    return {
+      testType: s.testType,
+      testDate: s.testDate,
+      timingSource: s.timingSource,
+      fps: s.fps,
+      surface: s.surface,
+      draftDates,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** settings 傳 null 代表還沒確認過，草稿照存但不記設定 */
 export function writeTestingDrafts(
   draftsByType,
-  storage = typeof window !== 'undefined' ? window.localStorage : null
+  storage = typeof window !== 'undefined' ? window.localStorage : null,
+  settings = null
 ) {
   if (!storage) return;
   try {
@@ -98,7 +137,7 @@ export function writeTestingDrafts(
     } else {
       storage.setItem(
         TESTING_DRAFTS_STORAGE_KEY,
-        JSON.stringify({ drafts: cleaned, updatedAt: Date.now() })
+        JSON.stringify({ drafts: cleaned, ...(settings ? { settings } : {}), updatedAt: Date.now() })
       );
     }
   } catch {

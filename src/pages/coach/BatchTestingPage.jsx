@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Check, Search } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { convertToFat, computeCmj3Avg } from '../../engine/core/noiseGate';
@@ -9,9 +9,11 @@ import {
   saveAssessmentLogsCloud,
 } from '../../services/assessmentService';
 import {
+  isRealDate,
   parseStrict3000mSec,
   pruneEmptyDrafts,
   readTestingDrafts,
+  readTestingSettings,
   writeTestingDrafts,
 } from '../../features/testing/batchTestingModel';
 import { InTopBar, useTopBarSlot } from '../../layouts/coach/topbar/TopBarSlot';
@@ -49,21 +51,51 @@ export default function BatchTestingPage() {
   } = useApp();
   const slot = useTopBarSlot();
 
-  const [testType, setTestType] = useState('fly30m');
-  const [testDate, setTestDate] = useState(() => todayTaipei());
-  const [timingSource, setTimingSource] = useState('VIDEO_240');
-  const [fps, setFps] = useState(240);
-  const [surface, setSurface] = useState('hard');
+  // 有草稿才還原當時的設定；沒有草稿就從今天開始
+  const [saved] = useState(() => {
+    const savedDrafts = readTestingDrafts();
+    const hasDrafts = Object.keys(savedDrafts).length > 0;
+    return { drafts: savedDrafts, hasDrafts, settings: hasDrafts ? readTestingSettings() : null };
+  });
+  const [testType, setTestType] = useState(() =>
+    TEST_TYPES.some((t) => t.id === saved.settings?.testType) ? saved.settings.testType : 'fly30m'
+  );
+  const [testDate, setTestDate] = useState(() => saved.settings?.testDate || todayTaipei());
+  const [timingSource, setTimingSource] = useState(saved.settings?.timingSource || 'VIDEO_240');
+  const [fps, setFps] = useState(saved.settings?.fps || 240);
+  const [surface, setSurface] = useState(saved.settings?.surface || 'hard');
+  // 舊版草稿沒存設定，畫面上是預設值，要教練看過才算數
+  const [settingsUnconfirmed, setSettingsUnconfirmed] = useState(saved.hasDrafts && !saved.settings);
 
   const [groupFilter, setGroupFilter] = useState('all');
   const [gradeFilter, setGradeFilter] = useState('all');
   const [search, setSearch] = useState('');
 
   // 每個項目各自記著填到一半的數字，同步寫入本機 localStorage，重新整理或切去回訊息也不會消失
-  const [drafts, setDrafts] = useState(() => readTestingDrafts());
+  const [drafts, setDrafts] = useState(saved.drafts);
+  // 各項目的草稿各有日期：週二填的 Flying 30m 沒存，週四改日期測 3000m，切回來仍是週二
+  const [draftDates, setDraftDates] = useState(saved.settings?.draftDates || {});
+  const hasDraft = (type) => Object.values(drafts[type] || {}).some((v) => String(v || '').trim());
+  const currentHasDraft = hasDraft(testType);
   useEffect(() => {
-    writeTestingDrafts(drafts);
-  }, [drafts]);
+    if (currentHasDraft) {
+      setDraftDates((prev) => (prev[testType] === testDate ? prev : { ...prev, [testType]: testDate }));
+    }
+  }, [currentHasDraft, testType, testDate]);
+
+  const selectTestType = (type) => {
+    setTestType(type);
+    if (hasDraft(type) && isRealDate(draftDates[type])) setTestDate(draftDates[type]);
+  };
+
+  // 日期、計時方式這些設定跟數字一起存，否則重整後會用預設值存錯
+  useEffect(() => {
+    writeTestingDrafts(
+      drafts,
+      undefined,
+      settingsUnconfirmed ? null : { testType, testDate, timingSource, fps, surface, draftDates }
+    );
+  }, [drafts, settingsUnconfirmed, testType, testDate, timingSource, fps, surface, draftDates]);
 
   // 按過儲存後沒過關的名單，標紅框提醒修正
   const [failedByType, setFailedByType] = useState({});
@@ -115,6 +147,35 @@ export default function BatchTestingPage() {
     () => Object.values(pruneEmptyDrafts(drafts)).reduce((sum, obj) => sum + Object.keys(obj).length, 0),
     [drafts]
   );
+
+  // 草稿都存完或清空，就沒有東西需要確認了
+  useEffect(() => {
+    if (totalDraftCount === 0) setSettingsUnconfirmed(false);
+  }, [totalDraftCount]);
+
+  // 頁面開著放到隔天：沒有草稿、日期也沒改過，就換成新的今天
+  const autoDate = useRef(saved.settings ? null : testDate);
+  useEffect(() => {
+    const refresh = () => {
+      const today = todayTaipei();
+      if (document.visibilityState !== 'visible' || totalDraftCount > 0) return;
+      if (testDate !== autoDate.current || testDate === today) return;
+      autoDate.current = today;
+      setTestDate(today);
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [testDate, totalDraftCount]);
+
+  const confirmSettings = () => {
+    // 舊草稿都還沒有日期，看過後一律用畫面上這一天
+    setDraftDates(Object.fromEntries(Object.keys(pruneEmptyDrafts(drafts)).map((type) => [type, testDate])));
+    setSettingsUnconfirmed(false);
+  };
 
   const handleApplyPaste = () => {
     const res = parseBatchPasteText(pasteText, athletes);
@@ -293,6 +354,15 @@ export default function BatchTestingPage() {
   const handleBatchSave = async () => {
     if (filledEntries.length === 0) {
       showToast('還沒有填任何數字', 'error');
+      return;
+    }
+
+    if (!isRealDate(testDate)) {
+      showToast('請先選測驗日期', 'error');
+      return;
+    }
+    if (settingsUnconfirmed) {
+      showToast('請先看日期和計時方式對不對，再按「看過了」', 'error');
       return;
     }
 
@@ -522,7 +592,7 @@ export default function BatchTestingPage() {
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setTestType(t.id)}
+                onClick={() => selectTestType(t.id)}
                 aria-pressed={testType === t.id}
                 className={`min-h-11 rounded-full px-4 text-sm font-bold ${
                   testType === t.id ? 'wk-seg-on text-ink' : 'text-muted hover:text-ink'
@@ -536,6 +606,21 @@ export default function BatchTestingPage() {
             );
           })}
         </div>
+
+        {settingsUnconfirmed && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
+            <span className="font-bold text-sand">
+              這份草稿是之前填的，沒有記到日期和計時方式。請先看下面對不對，按「看過了」才能儲存。
+            </span>
+            <button
+              type="button"
+              onClick={confirmSettings}
+              className="h-11 rounded-xs border border-line bg-surface px-4 font-bold text-ink hover:border-ink"
+            >
+              看過了
+            </button>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3 text-sm">
           <label className="flex items-center gap-2 font-bold text-ink">

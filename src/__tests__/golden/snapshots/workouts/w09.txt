@@ -57,7 +57,7 @@
 [甲·一般] LINE一般版.第04行 = • 6×30m @ 88–95% MSS → 目標 3.4s–3.6s（8.25–8.91 m/s）（趟休 2 分 30 秒）
 [乙·一般] LINE一般版.第04行 = • 6×30m @ 88–95% MSS → 目標 3.9s–4.2s（400m 51.9s – 56.1s）（趟休 2 分 30 秒）
 [丙·一般] LINE一般版.第04行 = • 6×30m @ 88–95% MSS → 目標 3.9s–4.3s（400m 52.6s – 56.8s）（趟休 2 分 30 秒）
-[丁·一般] LINE一般版.第04行 = • 6×30m @ 88–95% MSS（趟休 2 分 30 秒）
+[丁·一般] LINE一般版.第04行 = • 6×30m @ 88–95% MSS → 待測：MSS（Flying 30m）（趟休 2 分 30 秒）
 [甲·疲勞] LINE疲勞版.第01行 = 【#09 Wicket Run（小欄架步頻跑）】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#09 Wicket Run（小欄架步頻跑）】 — 測試乙
 [丙·疲勞] LINE疲勞版.第01行 = 【#09 Wicket Run（小欄架步頻跑）】 — 測試丙
@@ -68,7 +68,7 @@
 [甲·疲勞] LINE疲勞版.第05行 = • 4×30m @ 88–95% MSS → 目標 3.4s–3.6s（8.25–8.91 m/s）（趟休 2 分 30 秒）
 [乙·疲勞] LINE疲勞版.第05行 = • 4×30m @ 88–95% MSS → 目標 3.9s–4.2s（400m 51.9s – 56.1s）（趟休 2 分 30 秒）
 [丙·疲勞] LINE疲勞版.第05行 = • 4×30m @ 88–95% MSS → 目標 3.9s–4.3s（400m 52.6s – 56.8s）（趟休 2 分 30 秒）
-[丁·疲勞] LINE疲勞版.第05行 = • 4×30m @ 88–95% MSS（趟休 2 分 30 秒）
+[丁·疲勞] LINE疲勞版.第05行 = • 4×30m @ 88–95% MSS → 待測：MSS（Flying 30m）（趟休 2 分 30 秒）
 [甲乙丙·一般] 估算 = {durationMin: 18, easyDistM: 150, goal: "speed", highDistM: 180, loadAu: 130, moderateDistM: 0, rpe: 7.2, totalDistM: 330, volumePending: false}
 [甲乙丙·疲勞] 估算 = {durationMin: 11, easyDistM: 100, goal: "speed", highDistM: 120, loadAu: 76, moderateDistM: 0, rpe: 6.9, totalDistM: 220, volumePending: false}
 [丁·一般] 估算 = {durationMin: 0, easyDistM: 0, goal: "speed", highDistM: 0, loadAu: 0, moderateDistM: 0, rpe: 7.2, totalDistM: 0, volumePending: true}
