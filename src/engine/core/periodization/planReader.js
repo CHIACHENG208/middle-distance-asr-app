@@ -1,4 +1,5 @@
 /** 週課表 ↔ 排課引擎：讀出每一堂的內容、份數與時間；也把算好的課寫回週課表 */
+import { FATIGUE_SHARE } from '../fatigueReduction';
 import { contactsOf } from './supportFactory';
 import { normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
 import { resolvePlanWorkout } from '../../../domain/workouts/planBlocks';
@@ -50,7 +51,7 @@ function itemsOfBlock(blk, workoutMap, groupIds) {
   const workout = resolvePlanWorkout(blk, workoutMap);
   if (workout) {
     const ids = blk.mode === 'workout' ? getWorkoutGroupIds(workout) : groupIds;
-    const cut = blk.readiness === 'fatigued' ? 0.75 : 1;
+    const cut = blk.readiness === 'fatigued' ? FATIGUE_SHARE : 1;
     return itemsFromBlocks(normalizeWorkoutToV2(workout).blocks, ids).map((o) => ({ ...o, dose: o.dose * cut, name: workout.name, ...(blk.mode === 'workout' ? { workoutId: workout.id } : {}) }));
   }
   if (blk.mode === 'workout' || ['warmup', 'cooldown'].includes(blk.category)) return [];

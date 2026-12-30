@@ -1,4 +1,5 @@
 /** 平常的補強（基本操、拉力帶、環形短拉力帶、等長推牆）：一行一個動作，另外記用什麼帶子、多重 */
+import { cutCount } from '../../engine/core/fatigueReduction';
 import { moveDose, moveText } from './moves';
 
 export const SUPP_EQUIP = [
@@ -32,4 +33,4 @@ export function suppLine(items = []) {
 }
 
 /** 疲勞的時候組數打 75 折，至少一組 */
-export const suppDose = (it, reduced = false) => moveDose(reduced ? { ...it, sets: Math.max(1, Math.round((Number(it.sets) || 1) * 0.75)) } : it);
+export const suppDose = (it, reduced = false) => moveDose(reduced ? { ...it, sets: cutCount(Number(it.sets) || 1) } : it);

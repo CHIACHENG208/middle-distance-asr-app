@@ -3,11 +3,11 @@ import {
   calcMas,
   calcMss,
   computeAthleteMetrics,
-  fatigueAdjustReps,
   fmtPaceKm,
   fmtTime,
   parseTimeToSec,
 } from '../physiology';
+import { fatigueAdjustReps } from '../core/fatigueReduction';
 import { calculateWorkoutPrescription, filterWorkouts } from '../paceCalculator';
 import { DEFAULT_ATHLETES } from '../../data/defaultAthletes';
 import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';

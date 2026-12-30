@@ -7,7 +7,8 @@ import {
   normalizeWeeklyPlan,
 } from '../data/defaultWeeklyPlan';
 import { resolvePlanWorkout } from '../domain/workouts/planBlocks';
-import { isStepped, reduceRunBlock, setsOf, stepsOf } from './core/runSteps';
+import { cutMinutes, isSkippedWhenTired, oldWorkoutDose, reduceRunBlock } from './core/fatigueReduction';
+import { isStepped, setsOf, stepsOf } from './core/runSteps';
 import { typeOfStep } from './core/sessionInsight';
 import { fatigueOf } from './core/fatigueModel';
 import { SUPPORT_RULES } from './core/sessionRules';
@@ -40,14 +41,14 @@ function blockVolumeOf(workout, segments, athlete, readiness, structureInfo) {
     if (block.type !== 'run') {
       cursor += 1;
       if (!counted.has(block)) continue;
-      if (readiness === 'fatigued' && block.fatigueRule === 'skip_on_red') continue;
+      if (readiness === 'fatigued' && isSkippedWhenTired(block)) continue;
       out.workSec += summarizeWorkoutPlan({ blocks: [block] }).estMinutes * 60 * cut;
       continue;
     }
     const mine = segments.slice(cursor, cursor + (isStepped(block) ? stepsOf(block).length : 1));
     cursor += mine.length;
     if (!counted.has(block)) continue;
-    if (readiness === 'fatigued' && block.fatigueRule === 'skip_on_red') continue;
+    if (readiness === 'fatigued' && isSkippedWhenTired(block)) continue;
     const run = readiness === 'fatigued' && block.fatigueRule !== 'keep' ? reduceRunBlock(block) : block;
     const steps = stepsOf(run);
     const groups = setsOf(run);
@@ -82,6 +83,7 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
 
   // 多區塊或分段課：逐段用這位選手的配速計算，不只算第一段
   const byBlocks = blockVolumeOf(workout, segments, athlete, readiness, structureInfo);
+  const dose = byBlocks ? null : oldWorkoutDose(workout.id, readiness === 'fatigued');
   // 針對複合特殊課表進行精確拆算
   if (byBlocks) {
     ({ easyDistM, moderateDistM, highDistM, workSec } = byBlocks);
@@ -89,28 +91,26 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     // 25–30 分鐘恢復跑 + 6×100m 漸速
     const easySeg = segments[1] || segments[0];
     const vEasy = (easySeg.vLo + easySeg.vHi) / 2;
-    const easyDurSec = readiness === 'fatigued' ? 1200 : 1500;
+    const easyDurSec = dose.easySec;
     easyDistM += vEasy * easyDurSec;
     highDistM += reps * 100; // 漸速跑距離
     workSec += easyDurSec + reps * 15 + reps * 75;
   } else if (workout.id === 'w15') {
     // 20min 輕鬆 + 3×300m + 2×200m
-    const easyMin = readiness === 'fatigued' ? 15 : 20;
+    const { easyMin, reps300: r300, reps200: r200 } = dose;
     easyDistM += metrics.mas * 0.68 * (easyMin * 60);
-    const r300 = readiness === 'fatigued' ? 2 : 3;
-    const r200 = readiness === 'fatigued' ? 1 : 2;
     highDistM += r300 * 300 + r200 * 200;
     workSec += easyMin * 60 + r300 * 165 + r200 * 210;
   } else if (workout.id === 'w16') {
     // 挪威次閾值（取長版 5×6min 與短版 20×400m 代表均值）
     const seg0 = segments[0];
     const vMid = (seg0.vLo + seg0.vHi) / 2;
-    const nReps = readiness === 'fatigued' ? 4 : 5;
+    const nReps = dose.reps;
     moderateDistM += nReps * 360 * vMid;
     workSec += nReps * (360 + 60);
   } else if (workout.id === 'w17') {
     // Mona Fartlek 20 分鐘連續（減量 14 分鐘）
-    const totalMin = readiness === 'fatigued' ? 14 : 20;
+    const totalMin = dose.minutes;
     const halfSec = (totalMin * 60) / 2;
     const vFast = (segments[0].vLo + segments[0].vHi) / 2;
     const vFloat = (segments[1].vLo + segments[1].vHi) / 2;
@@ -126,15 +126,15 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     workSec += totalReps * (200 / vFast + 200 / vFloat);
   } else if (workout.id === 'w20') {
     // Broken 800m (2×800m) 或 Broken 1500m (2×1200m) 依選手主項
-    const nSets = readiness === 'fatigued' ? 1 : 2;
+    const nSets = dose.sets;
     const perSetDist = athlete.mainEvent === '1500m' ? 1200 : 800;
     highDistM += nSets * perSetDist;
     workSec += nSets * (perSetDist / metrics.v800 + 45) + (nSets - 1) * 420;
   } else if (workout.id === 'w22') {
     // 15min 輕鬆 + 3×100m + 2×150m
-    const easyMin = readiness === 'fatigued' ? 12 : 15;
+    const { easyMin, reps150 } = dose;
     easyDistM += metrics.mas * 0.68 * (easyMin * 60);
-    highDistM += 3 * 100 + (readiness === 'fatigued' ? 0 : 2 * 150);
+    highDistM += 3 * 100 + reps150 * 150;
     workSec += easyMin * 60 + 600;
   } else {
     // 一般標準課表計算
@@ -146,7 +146,7 @@ export function estimateWorkoutVolumeAndLoad(athlete, workout, readiness = 'norm
     if (workout.structure.continuousMins) {
       // 以課表上寫的那段時間為準，畫面底部才會和這裡一樣
       const planned = seg.unitType === 'time' && seg.unitVal >= 600 ? seg.unitVal / 60 : workout.structure.continuousMins;
-      const mins = readiness === 'fatigued' ? Math.max(10, planned * 0.75) : planned;
+      const mins = readiness === 'fatigued' ? cutMinutes(planned) : planned;
       mainDist = vMid * mins * 60;
       workSec = mins * 60;
     } else if (seg.isNonPaceMode) {

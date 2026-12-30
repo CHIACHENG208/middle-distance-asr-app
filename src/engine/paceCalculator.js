@@ -1,5 +1,6 @@
 import { loadTargetFor, loadText } from './core/runLoad';
-import { computeAthleteMetrics, fatigueAdjustReps } from './physiology';
+import { computeAthleteMetrics } from './physiology';
+import { cutWholeMinutes, fatigueAdjustReps } from './core/fatigueReduction';
 import { NON_PACE_MODES, computeDisciplineSegment } from './disciplines';
 import { planTissueAdjustments } from './core/tissueRules';
 import { resolvePbMode } from './core/pbIntensity';
@@ -42,7 +43,7 @@ export function buildStructureText(workout, readiness) {
   }
 
   if (continuousMins) {
-    const newMins = Math.max(10, Math.round(continuousMins * 0.75));
+    const newMins = cutWholeMinutes(continuousMins);
     return {
       isAdjusted: true,
       display: `1 × ${newMins} 分鐘連續跑（原 ${continuousMins} 分鐘）`,

@@ -4,6 +4,7 @@
  *   restSec：每次（趟）休息秒數；approachSteps：助跑步數；noJump：只跑不跳，不算起跳次數
  *   bar：{ mode:'below', cm, rise } 比自己最佳低幾公分；{ mode:'fixed', cm, rise } 固定高度。rise 是每組升高幾公分
  */
+import { cutCount } from '../../engine/core/fatigueReduction';
 import { EXERCISE_MAP, addExercises, pick } from '../../data/exerciseLibrary';
 import { formatSeconds } from '../../engine/core/runSteps';
 import { eventOfItem } from './approachVisual';
@@ -25,12 +26,12 @@ const flag = (item, key) => item?.[key] ?? EXERCISE_MAP.get(item?.exerciseId)?.[
 /** 舊資料的單位有英文代號，也有中文 */
 export const techUnit = (unit) => ({ reps: '趟', h: '欄' }[unit] || unit || '次');
 
-/** 疲勞日減量 25%：有兩組以上就減組，只有一組就減次數 */
+/** 疲勞日減量：有兩組以上就減組，只有一組就減次數 */
 export function techDose(item, reduced = false) {
   const sets = Math.max(1, num(item.sets));
   const reps = Math.max(1, num(item.reps));
   if (!reduced) return { sets, reps };
-  return sets > 1 ? { sets: Math.max(1, Math.round(sets * 0.75)), reps } : { sets, reps: Math.max(1, Math.round(reps * 0.75)) };
+  return sets > 1 ? { sets: cutCount(sets), reps } : { sets, reps: cutCount(reps) };
 }
 
 export function techDoseText(item, reduced = false) {

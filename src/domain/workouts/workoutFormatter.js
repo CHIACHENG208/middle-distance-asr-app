@@ -1,7 +1,8 @@
 import { computeAthleteMetrics } from '../../engine/physiology';
 import { calculateSegment } from '../../engine/paceCalculator';
 import { intensityUnit, isPbMode, resolvePbSpeed } from '../../engine/core/pbIntensity';
-import { isStepped, reduceRunBlock, runText, stepText, stepsOf } from '../../engine/core/runSteps';
+import { cutCount, isCutWhenTired, isSkippedWhenTired, reduceRunBlock } from '../../engine/core/fatigueReduction';
+import { isStepped, runText, stepText, stepsOf } from '../../engine/core/runSteps';
 import { DEFAULT_TRACK_M, lapPlan } from '../../engine/core/trackLaps';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { footPatternText, resolveFootPattern } from '../../engine/core/footPattern';
@@ -102,13 +103,13 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false, tra
   if (fatigued) lines.push('⚠️ 今天減量：已自動減少，跳躍可能略過');
 
   (workout.blocks || []).forEach((b, idx) => {
-    if (fatigued && b.fatigueRule === 'skip_on_red') {
+    if (fatigued && isSkippedWhenTired(b)) {
       lines.push(`\n${idx + 1}. ${b.title}（疲勞日略過，改足踝活化）`);
       return;
     }
     lines.push(`\n${idx + 1}. ${b.title}`);
     if (b.type === 'run') {
-      const run = fatigued && b.fatigueRule === 'reduce' ? reduceRunBlock(b) : b;
+      const run = fatigued && isCutWhenTired(b) ? reduceRunBlock(b) : b;
       const targets = resolveRunTargets(run, athlete);
       const goalOf = (rx, step) => {
         if (!rx) return '';
@@ -142,7 +143,7 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false, tra
           lines.push(`• ${it.name}`);
           continue;
         }
-        const sets = fatigued && b.fatigueRule === 'reduce' ? Math.max(1, Math.round(it.sets * 0.75)) : it.sets;
+        const sets = fatigued && isCutWhenTired(b) ? cutCount(it.sets) : it.sets;
         const load = resolveStrengthLoadLabel(it, athlete);
         const unit = it.measureMode === 'per_side' ? '/side' : DOSE_UNIT[it.measureMode] || '下';
         const spec = resolveGenderSpec(it, athlete?.sex);
@@ -168,14 +169,14 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false, tra
         if (foot) lines.push(`  腳步：${foot}`);
       });
     } else if (b.type === 'supp') {
-      const less = fatigued && b.fatigueRule === 'reduce';
+      const less = fatigued && isCutWhenTired(b);
       (b.items || []).filter((it) => it.name).forEach((it) => lines.push(`• ${[`${it.name}：${suppDose(it, less)}`, equipText(it), it.cue].filter(Boolean).join('｜')}`));
     } else if (b.type === 'moves') {
       (b.items || []).filter((it) => it.name).forEach((it) => lines.push(`• ${moveText(it)}${it.cue ? `｜${it.cue}` : ''}`));
     } else if (b.type === 'tech') {
       const hint = resolveTechMarkHint(b, athlete);
       if (hint) lines.push(`• 個人步點：${hint}`);
-      const reduced = fatigued && b.fatigueRule === 'reduce';
+      const reduced = fatigued && isCutWhenTired(b);
       (b.items || []).filter((it) => it.name).forEach((it) => {
         const steps = eventOfItem(it, b) && it.approachSteps ? `助跑 ${it.approachSteps}${/\d$/.test(it.approachSteps) ? ' 步' : ''}` : '';
         const detail = [steps, barTextOf(it, athlete, reduced), techRestText(it), it.cue].filter(Boolean).map((x) => `｜${x}`).join('');

@@ -3,8 +3,8 @@
  * 設定後視同一份小課表，配速、場邊總表、LINE 與選手端都走同一條路。
  */
 import { analyzeSession, plannedOf } from '../../engine/core/sessionInsight';
-import { isStepped, reduceRunBlock } from '../../engine/core/runSteps';
-import { fatigueAdjustReps } from '../../engine/physiology';
+import { cutCount, fatigueAdjustReps, isSkippedWhenTired, reduceRunBlock } from '../../engine/core/fatigueReduction';
+import { isStepped } from '../../engine/core/runSteps';
 import { toNumberOrNull } from '../../utils/nullableNumber';
 import { getWorkoutGroupIds } from '../../data/defaultGroups';
 import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from './workoutAdapter';
@@ -71,12 +71,12 @@ function legacyReps(workout) {
 /** 教練選「偏疲勞減量」時，預定趟數跟著減，才不會把照做的選手算成沒完成 */
 function fatiguedReps(workout, planned) {
   if (planned === null || workout.fatigueRisk === 'recovery') return planned;
-  const blocks = (normalizeWorkoutToV2(workout).blocks || []).filter((b) => b.type === 'run' && b.fatigueRule !== 'skip_on_red');
+  const blocks = (normalizeWorkoutToV2(workout).blocks || []).filter((b) => b.type === 'run' && !isSkippedWhenTired(b));
   if (blocks.length > 1 || isStepped(blocks[0])) {
     return plannedOf(blocks.map((b) => (b.fatigueRule === 'keep' ? b : reduceRunBlock(b))))?.count ?? planned;
   }
   const { sets = 1, reps = 1 } = workout.structure || {};
-  if (sets * reps !== planned) return Math.max(1, Math.round(planned * 0.75));
+  if (sets * reps !== planned) return cutCount(planned);
   const adjusted = fatigueAdjustReps(sets, reps);
   return adjusted.adjustedSets * adjusted.adjustedReps;
 }

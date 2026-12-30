@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeRunBlock, analyzeSession, plannedOf } from '../core/sessionInsight';
 import { eventFitOf, eventProfileOf, indicatorsFor } from '../core/eventIndicators';
-import { reduceRunBlock, runText, stepsOf } from '../core/runSteps';
+import { reduceRunBlock } from '../core/fatigueReduction';
+import { runText, stepsOf } from '../core/runSteps';
 import { calculateWorkoutPrescription } from '../paceCalculator';
 import { estimateWorkoutVolumeAndLoad } from '../analyticsEngine';
 import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
