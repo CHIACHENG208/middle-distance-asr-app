@@ -14,6 +14,8 @@ const DOT = {
 };
 const DOT_LABEL = { done: '有練習紀錄', leave: '請假', today: '今天還沒紀錄', none: '沒有紀錄' };
 
+// 還沒捲到的列先不排版、不上色，捲到才畫；高度是估的（起始值），畫過之後記住真的高度。舊的 iPad 不支援就照原本全部畫
+const LAZY_ROW = '[content-visibility:auto] [contain-intrinsic-size:auto_7.5rem] lg:[contain-intrinsic-size:auto_6rem]';
 const COLS = 'lg:grid-cols-[minmax(10.5rem,1.1fr)_minmax(12rem,1.8fr)_8.5rem_minmax(9rem,1.1fr)_minmax(8rem,0.9fr)_6.5rem_1rem]';
 // 右邊側欄打開時畫面變窄，只留是誰、今天的課、身體
 const NARROW = 'lg:grid-cols-[minmax(10.5rem,1fr)_minmax(9rem,1.5fr)_minmax(8rem,1fr)]';
@@ -44,7 +46,7 @@ const RosterRow = memo(function RosterRow({ row, narrow, active, thresholds, tod
   const { athlete, phys, compliance, reportStatus } = row;
   return (
     <li data-guide="roster"
-      className={`group grid cursor-pointer grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-subtle/60 lg:gap-4 ${narrow ? NARROW : COLS} ${
+      className={`${LAZY_ROW} group grid cursor-pointer grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-subtle/60 lg:gap-4 ${narrow ? NARROW : COLS} ${
         active ? 'bg-subtle' : ''
       } ${row.attention ? 'wk-row' : ''}`}
       data-tone={row.attention ? 'alert' : undefined}
