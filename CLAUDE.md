@@ -80,7 +80,7 @@
 | 週課表 | `weeklyPlan weeklySheets weekly-board` |
 | 自動排課、週期 | `periodization raceDose seasonEngine` |
 | 課表庫、編輯器 | `features/workouts resistanceRules cscs` |
-| 回報、離線佇列 | `features/checkin dataTrust phase5And6SafetyScale wellnessWriteFailed` |
+| 回報、離線佇列 | `features/checkin dataTrust phase5And6SafetyScale wellnessWriteFailed offline teamBackupImport cloudWritePermission` |
 | 雲端存取、本機存檔、登入 | `src/services src/utils dataTrust` |
 | 比賽、成績 | `race-day race-mind features/results` |
 | 全能／日誌／測驗 | `combined`／`journal`／`features/testing components/testing` |
