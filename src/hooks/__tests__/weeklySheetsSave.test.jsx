@@ -2,14 +2,13 @@
  * 週課表存檔：存成功才改畫面、沒存成功只說沒有存到、不再寫第二份。
  * 用記憶體裡的假資料庫，從 useWeeklySheets 一路跑到真正送出的請求。
  */
-import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readLegacyWeekly } from '../../utils/weeklyLegacy';
 import { applySheetChange } from '../../services/weeklySheetStore';
 import { useWeeklySheets } from '../useWeeklySheets';
 
 const db = vi.hoisted(() => {
-  const state = { tables: {}, writes: [], fail: [], denied: false };
+  const state = { tables: {}, writes: [], fail: [], denied: false, gate: null };
   const from = (table) => {
     const q = { table, op: 'select', filters: [], one: false };
     const rows = () => (state.tables[table] ||= []);
@@ -17,10 +16,8 @@ const db = vi.hoisted(() => {
       const isWrite = q.op !== 'select';
       if (isWrite) state.writes.push(`${q.op} ${table}`);
       const at = state.fail.findIndex((f) => f.op === q.op && f.table === table);
-      if (at >= 0) {
-        const [f] = state.fail[at].times === 1 ? state.fail.splice(at, 1) : [state.fail[at]];
-        return { data: null, error: f.error };
-      }
+      const [bad] = at < 0 ? [] : state.fail[at].times === 1 ? state.fail.splice(at, 1) : [state.fail[at]];
+      if (bad && !bad.written) return { data: null, error: bad.error };
       const hit = (r) => q.filters.every((f) => f(r));
       let out = [];
       if (q.op === 'select') out = rows().filter(hit);
@@ -43,12 +40,13 @@ const db = vi.hoisted(() => {
         }
       }
       out = JSON.parse(JSON.stringify(out));
+      if (bad) return { data: null, error: bad.error }; // 寫進去了，但回應遺失
       return { data: q.one ? out[0] : out, error: null };
     };
     const api = {
       select: () => api,
       order: () => api,
-      limit: () => api,
+      abortSignal: () => api,
       single: () => ((q.one = true), api),
       eq: (k, v) => (q.filters.push((r) => r[k] === v), api),
       is: (k, v) => (q.filters.push((r) => (r[k] ?? null) === v), api),
@@ -56,12 +54,28 @@ const db = vi.hoisted(() => {
       update: (body) => (Object.assign(q, { op: 'update', body }), api),
       delete: () => (Object.assign(q, { op: 'delete' }), api),
       upsert: (body, { onConflict }) => (Object.assign(q, { op: 'upsert', body, conflict: onConflict }), api),
-      then: (ok, bad) => Promise.resolve().then(run).then(ok, bad),
+      then: (ok, no) => (state.gate || Promise.resolve()).then(run).then(ok, no),
     };
     return api;
   };
   return { state, from };
 });
+// 測試環境沒有瀏覽器畫面，用最小的 state 代替，才看得到畫面上的資料什麼時候變
+const screen = vi.hoisted(() => ({ cells: [], n: 0 }));
+vi.mock('react', async (load) => ({
+  ...(await load()),
+  useState: (init) => {
+    const i = screen.n++;
+    if (!(i in screen.cells)) screen.cells[i] = typeof init === 'function' ? init() : init;
+    return [screen.cells[i], (v) => { screen.cells[i] = typeof v === 'function' ? v(screen.cells[i]) : v; }];
+  },
+  useRef: (init) => {
+    const i = screen.n++;
+    if (!(i in screen.cells)) screen.cells[i] = { current: init };
+    return screen.cells[i];
+  },
+  useCallback: (f) => f,
+}));
 vi.mock('../../services/supabase/core', async (load) => ({ ...(await load()), isSupabaseConfigured: true, supabase: { from: db.from } }));
 
 const id = (kind, n) => `${kind}0000000-0000-4000-8000-00000000000${n}`;
@@ -76,35 +90,46 @@ const local = (athleteId, sheetId) => ({ athleteId, weekStart: WEEK, sheetId });
 const who = (sheetId) => (db.state.tables.weekly_plan_assignments || []).filter((r) => r.sheet_id === sheetId).map((r) => r.athlete_id).sort();
 const cloud = (i) => db.state.tables.weekly_plan_sheets.find((r) => r.id === i);
 const NET = { message: 'TypeError: Failed to fetch' };
-const failOn = (op, table, error = NET, times = Infinity) => db.state.fail.push({ op, table, error, times });
+const failOn = (op, table, error = NET, times = Infinity, written = false) => db.state.fail.push({ op, table, error, times, written });
+const lostReply = (op, table) => failOn(op, table, NET, 1, true);
 
 let api;
 let calls;
 let apiRef;
-function mount(over = {}) {
-  calls = Object.fromEntries(['pushUndo', 'addToTrash', 'removeFromTrash', 'showToast'].map((n) => [n, vi.fn()]));
-  calls.addToTrash.mockReturnValue({ trashKey: 'k' });
-  apiRef = { current: null };
-  function Probe() {
-    api = useWeeklySheets({
-      initialSheets: [sheet(S1, '課表一'), sheet(S2, '課表二')],
-      initialAssignments: [local(甲, S1), local(乙, S1), local(丙, S2)],
-      weeklyPlan: null, weeklyHistory: [], athletes: people, apiRef, ...calls, ...over,
-    });
-    return null;
-  }
-  renderToString(<Probe />);
-}
-beforeEach(() => {
+let reload;
+const render = () => {
+  screen.n = 0;
+  api = useWeeklySheets({
+    initialSheets: [sheet(S1, '課表一'), sheet(S2, '課表二')],
+    initialAssignments: [local(甲, S1), local(乙, S1), local(丙, S2)],
+    weeklyPlan: null, weeklyHistory: [], athletes: people, apiRef, reloadRef: { current: reload }, ...calls,
+  });
+  return api;
+};
+/** 畫面上現在是什麼：每份課表的名稱和人 */
+const onScreen = () => {
+  render();
+  return Object.fromEntries(api.weeklySheets.map((s) => [s.title, api.weeklyAssignments.filter((a) => a.sheetId === s.id).map((a) => a.athleteId).sort()]));
+};
+const START = { 課表一: [甲, 乙], 課表二: [丙] };
+const hydrate = (cloudConfig = {}, more) => api.hydrateWeeklySheetsFromCloud({ cloudConfig, loadedAthletes: people, ...more });
+beforeEach(async () => {
   Object.assign(db.state, {
-    writes: [], fail: [], denied: false,
+    writes: [], fail: [], denied: false, gate: null,
     tables: {
       weekly_plan_sheets: [row(S1, '課表一'), row(S2, '課表二')],
       weekly_plan_assignments: [seat(甲, S1), seat(乙, S1), seat(丙, S2)],
       app_config: [],
     },
   });
-  mount();
+  calls = Object.fromEntries(['pushUndo', 'addToTrash', 'removeFromTrash', 'showToast'].map((n) => [n, vi.fn()]));
+  calls.addToTrash.mockReturnValue({ trashKey: 'k' });
+  apiRef = { current: null };
+  reload = vi.fn();
+  screen.cells = [];
+  render();
+  await hydrate();
+  render();
 });
 const toasts = () => calls.showToast.mock.calls;
 const undo = () => calls.pushUndo.mock.calls.at(-1)[0];
@@ -137,6 +162,7 @@ describe('發布', () => {
     expect(toasts()).toEqual([[text, 'error']]);
     expect(calls.pushUndo).not.toHaveBeenCalled();
     expect([cloud(S1).title, who(S1)]).toEqual(['課表一', [甲, 乙]]);
+    expect(onScreen()).toEqual(START);
   });
 
   it('內容寫進去、名單沒寫進去：改回原本的內容，算沒存到', async () => {
@@ -146,17 +172,72 @@ describe('發布', () => {
     expect([cloud(S1).title, who(S1), who(S2)]).toEqual(['課表一', [甲, 乙], [丙]]);
   });
 
-  it('新課表第一次沒存成功，再按一次：雲端只有一份，而且看得到', async () => {
+  it('存成功之前畫面不能先變', async () => {
+    let open;
+    db.state.gate = new Promise((ok) => { open = ok; });
+    const pending = api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲] });
+    await new Promise((ok) => setTimeout(ok, 5));
+    expect(onScreen()).toEqual(START);
+    open();
+    await pending;
+    expect(onScreen()).toEqual({ 新名稱: [甲], 課表二: [丙] });
+  });
+
+  it('新課表第一次沒存成功，用同一個編號再按一次：雲端只有一份，而且看得到', async () => {
     failOn('upsert', 'weekly_plan_assignments', NET, 1);
-    expect(await api.saveWeeklySheetAndAssignments({ sheet: { weekStart: WEEK, title: '全新' }, athleteIds: [丙] })).toBeNull();
-    const saved = await api.saveWeeklySheetAndAssignments({ sheet: { weekStart: WEEK, title: '全新' }, athleteIds: [丙] });
-    const rows = db.state.tables.weekly_plan_sheets.filter((r) => r.title === '全新');
-    expect(rows).toHaveLength(1);
-    expect([rows[0].id, rows[0].deleted_at]).toEqual([saved.id, null]);
-    expect(who(saved.id)).toEqual([丙]);
-    // 下一份新課表要是新的一份，不能蓋掉剛剛那份
-    const next = await api.saveWeeklySheetAndAssignments({ sheet: { weekStart: WEEK, title: '再一份' }, athleteIds: [乙] });
-    expect(next.id).not.toBe(saved.id);
+    expect(await api.saveWeeklySheetAndAssignments({ sheet: sheet(NEW, '全新'), athleteIds: [丙] })).toBeNull();
+    expect([who(S2), Boolean(cloud(NEW).deleted_at)]).toEqual([[丙], true]);
+    await api.saveWeeklySheetAndAssignments({ sheet: sheet(NEW, '全新'), athleteIds: [丙] });
+    expect(db.state.tables.weekly_plan_sheets.filter((r) => r.title === '全新')).toHaveLength(1);
+    expect([cloud(NEW).deleted_at, who(NEW)]).toEqual([null, [丙]]);
+  });
+
+  it('上一份沒存成功，接著發布另一份全新的：兩份不會蓋在一起', async () => {
+    failOn('upsert', 'weekly_plan_assignments'); // 名單和改回原狀都失敗，雲端留著半份
+    await api.saveWeeklySheetAndAssignments({ sheet: sheet(NEW, '甲案'), athleteIds: [丙] });
+    db.state.fail = [];
+    await hydrate();
+    const B = id('b', 8);
+    await api.saveWeeklySheetAndAssignments({ sheet: sheet(B, '乙案'), athleteIds: [乙] });
+    expect([cloud(NEW).title, cloud(B).title]).toEqual(['甲案', '乙案']);
+  });
+
+  it('名單其實寫進去了、只是回應遺失：改回原狀時，被移走的人也要回到原本那份', async () => {
+    lostReply('upsert', 'weekly_plan_assignments');
+    expect(await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲, 乙, 丙] })).toBeNull();
+    expect([cloud(S1).title, who(S1), who(S2)]).toEqual(['課表一', [甲, 乙], [丙]]);
+  });
+
+  it('第一步就斷線：不會拿這台的舊內容去改雲端', async () => {
+    cloud(S1).title = '別台剛改的';
+    failOn('upsert', 'weekly_plan_sheets', NET, 1);
+    await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲, 乙] });
+    expect(cloud(S1).title).toBe('別台剛改的');
+  });
+
+  it('別台已經丟到垃圾桶的課表，這台再發布：會拿出來，選手看得到', async () => {
+    cloud(S1).deleted_at = '2026-12-30';
+    expect(await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲] })).toBeTruthy();
+    expect(cloud(S1).deleted_at).toBeNull();
+  });
+
+  it('同時發布兩份：一次做一份，兩份都在', async () => {
+    await Promise.all([
+      api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '一改'), athleteIds: [甲] }),
+      api.saveWeeklySheetAndAssignments({ sheet: sheet(NEW, '新的'), athleteIds: [乙] }),
+    ]);
+    expect(onScreen()).toEqual({ 一改: [甲], 課表二: [丙], 新的: [乙] });
+    expect([who(S1), who(S2), who(NEW)]).toEqual([[甲], [丙], [乙]]);
+  });
+
+  it('還沒讀到雲端就發布：不寫，請教練等一下，並重新讀取', async () => {
+    screen.cells = [];
+    render();
+    db.state.writes = [];
+    expect(await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '這台的舊內容'), athleteIds: [甲] })).toBeNull();
+    expect(db.state.writes).toEqual([]);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(toasts()[0][0]).toContain('還沒讀到雲端的課表');
   });
 
   it('復原新發布的一份：移到別份的人回到原本那份', async () => {
@@ -165,6 +246,15 @@ describe('發布', () => {
     await undo().undoFn();
     expect([who(S1), who(S2)]).toEqual([[甲, 乙], [丙]]);
     expect(cloud(NEW).deleted_at).toBeTruthy();
+  });
+
+  it('復原到一半失敗：每個人都還有課表', async () => {
+    await api.saveWeeklySheetAndAssignments({ sheet: sheet(NEW, '全新'), athleteIds: [乙, 丙] });
+    failOn('update', 'weekly_plan_sheets', NET, 1);
+    await expect(undo().undoFn()).rejects.toThrow('沒有存到');
+    expect([who(S1), who(S2), who(NEW)]).toEqual([[甲], [], [乙, 丙]]);
+    await undo().undoFn();
+    expect(onScreen()).toEqual(START);
   });
 
   it('復原時沒存成功：丟出錯誤，讓復原留著可以再按', async () => {
@@ -195,6 +285,7 @@ describe('刪除和還原', () => {
     expect(await api.deleteWeeklySheet(S1)).toBe(false);
     expect(toasts()).toEqual([[text, 'error']]);
     expect([calls.addToTrash, calls.pushUndo].map((f) => f.mock.calls.length)).toEqual([0, 0]);
+    expect(onScreen()).toEqual(START);
   });
 
   it('雲端早就沒有這一份：當作刪好了，不會卡住', async () => {
@@ -208,7 +299,7 @@ describe('刪除和還原', () => {
   });
 
   it('從垃圾桶還原：沒存成功會丟出錯誤；雲端已經沒有那份就整份寫回去', async () => {
-    failOn('update', 'weekly_plan_sheets', NET, 1);
+    failOn('upsert', 'weekly_plan_sheets', NET, 1);
     await expect(apiRef.current.restoreWeeklySheet(sheet(NEW, '舊的'), [local(丙, NEW)])).rejects.toThrow('沒有存到');
     await apiRef.current.restoreWeeklySheet(sheet(NEW, '舊的'), [local(丙, NEW)]);
     expect([cloud(NEW).title, who(NEW)]).toEqual(['舊的', [丙]]);
@@ -237,42 +328,44 @@ describe('單獨排、從課表庫排入', () => {
 
 describe('讀雲端', () => {
   const backup = { weekly_plan_state: { sheets: [sheet(NEW, '備份那份')], assignments: [local(甲, NEW)] } };
-  // 讀進來的東西畫面才看得到，這裡直接看最後設定成什麼
-  const load = async (over) => {
-    const got = {};
-    vi.resetModules();
-    vi.doMock('react', async (orig) => {
-      const React = await orig();
-      let n = 0;
-      return { ...React, useState: (init) => { const name = ['sheets', 'assignments'][n++]; return [typeof init === 'function' ? init() : init, (v) => { if (name) got[name] = v; }]; }, useRef: (v) => ({ current: v }), useCallback: (f) => f };
-    });
-    const { useWeeklySheets: hook } = await import('../useWeeklySheets');
-    await hook({ athletes: people, ...over }).hydrateWeeklySheetsFromCloud({ cloudConfig: backup, loadedAthletes: people });
-    vi.doUnmock('react');
-    vi.resetModules();
-    return got.sheets?.map((s) => s.title);
+  const MISSING = { code: 'PGRST205', message: 'x' };
+  const fresh = () => {
+    screen.cells = [];
+    render();
   };
 
-  it('正本有東西就只看正本', async () => expect(await load()).toEqual(['課表一', '課表二']));
-  it('正本從來沒存過：教練讀舊備份', async () => {
+  it('有資料表就只看資料表：全部刪光也不會從舊備份跑回來', async () => {
+    await hydrate(backup);
+    expect(onScreen()).toEqual(START);
     db.state.tables.weekly_plan_sheets = [];
-    expect(await load()).toEqual(['備份那份']);
+    fresh();
+    await hydrate(backup);
+    expect(onScreen()).toEqual({});
   });
-  it('正本全部刪掉了：是空的，刪掉的課表不會從舊備份跑回來', async () => {
-    db.state.tables.weekly_plan_sheets.forEach((r) => { r.deleted_at = '2026-12-30'; });
-    expect(await load()).toEqual([]);
-  });
-  it('選手讀到空的：就是還沒排，不看舊備份', async () => {
-    db.state.tables.weekly_plan_sheets = [];
-    expect(await load({ isAthleteSession: true })).toEqual([]);
-  });
+
   it('還沒有這兩張表：讀舊備份，發布也存在那裡', async () => {
-    failOn('select', 'weekly_plan_sheets', { code: 'PGRST205', message: 'x' });
-    expect(await load()).toEqual(['備份那份']);
-    await api.hydrateWeeklySheetsFromCloud({ cloudConfig: {}, loadedAthletes: people });
-    expect(await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲] })).toBeTruthy();
-    expect(db.state.tables.app_config[0].key).toBe('weekly_plan_state');
-    expect(db.state.tables.app_config[0].value.sheets.map((s) => s.title)).toEqual(['新名稱', '課表二']);
+    fresh();
+    failOn('select', 'weekly_plan_sheets', MISSING);
+    await hydrate(backup);
+    expect(onScreen()).toEqual({ 備份那份: [甲] });
+    expect(await api.saveWeeklySheetAndAssignments({ sheet: sheet(NEW, '新名稱'), athleteIds: [乙] })).toBeTruthy();
+    expect(db.state.tables.app_config[0].value.sheets.map((s) => s.title)).toEqual(['新名稱']);
+  });
+
+  it('資料庫暫時忙線：不當成沒有資料表，也不會去寫舊備份', async () => {
+    fresh();
+    failOn('select', 'weekly_plan_sheets', { code: 'PGRST002', message: 'Could not query the database for the schema cache. Retrying.' });
+    await expect(hydrate(backup)).rejects.toMatchObject({ code: 'PGRST002' });
+    expect(await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲] })).toBeNull();
+    expect(db.state.tables.app_config).toEqual([]);
+  });
+
+  it('讀的途中剛發布過：重讀一次，不會用舊資料蓋回去', async () => {
+    const startedAt = Date.now();
+    const old = Promise.resolve({ schemaReady: true, sheets: [sheet(S1, '課表一')], assignments: [] });
+    await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲, 乙] });
+    await hydrate({}, { prefetched: old, startedAt });
+    expect(onScreen()).toEqual({ 新名稱: [甲, 乙], 課表二: [丙] });
   });
 });
 

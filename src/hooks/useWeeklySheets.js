@@ -12,17 +12,22 @@ import {
 } from '../utils/weeklySheetsEngine';
 import {
   fetchWeeklySheetsAndAssignments,
-  hasAnyWeeklySheetRow,
   isSupabaseConfigured,
   updateAppConfig as updateCloudAppConfig,
 } from '../services/supabaseClient';
-import { applySheetChange, saveFailedText, writeSheetChange } from '../services/weeklySheetStore';
+import {
+  applySheetChange,
+  NOT_LOADED,
+  saveFailedText,
+  seatsElsewhere,
+  writeSheetChange,
+} from '../services/weeklySheetStore';
 import { readLegacyWeekly } from '../utils/weeklyLegacy';
 
 /**
  * 週課表：畫面上的資料，和發布、刪除、復原、拆出單獨排
  * - 正本只有 weekly_plan_sheets / weekly_plan_assignments，先存成功才改畫面（見 commitChange）
- * - 資料庫還沒有這兩張表時，才整包存在 app_config.weekly_plan_state
+ * - 資料庫還沒有這兩張表時，才整包讀寫 app_config.weekly_plan_state
  */
 export function useWeeklySheets({
   initialSheets = [],
@@ -30,8 +35,8 @@ export function useWeeklySheets({
   weeklyPlan,
   weeklyHistory,
   athletes,
-  isAthleteSession = false,
   apiRef,
+  reloadRef,
   pushUndo,
   addToTrash,
   removeFromTrash,
@@ -51,27 +56,54 @@ export function useWeeklySheets({
   // 存檔要等雲端回來，等的時候畫面可能又變了，所以一律拿最新的來改
   const latestRef = useRef(null);
   latestRef.current = { sheets: weeklySheets, assignments: weeklyAssignments, weeklyPlan, weeklyHistory };
-  const tableReadyRef = useRef(null); // null：還沒讀過雲端，先當作有這兩張表
-  const failedNewIdsRef = useRef(new Map()); // 週一日期 → 沒存成功的新課表 id；再試一次沿用，雲端才不會多一份
+  const tableReadyRef = useRef(null); // null：這次開站還沒讀到雲端的週課表
+  const queueRef = useRef(Promise.resolve()); // 一次只做一件，發布和刪除才不會互相蓋掉
+  const lastWriteAtRef = useRef(0);
   const deletingRef = useRef(new Set());
 
-  /** 所有週課表修改的唯一出口：存成功才改畫面；沒存成功就丟出錯誤，畫面不動 */
-  const commitChange = useCallback(async (change) => {
-    let done = change;
-    if (isSupabaseConfigured) {
-      if (tableReadyRef.current === false) {
-        const { weeklyPlan: plan, weeklyHistory: history, ...now } = latestRef.current;
-        await updateCloudAppConfig('weekly_plan_state', { weeklyPlan: plan, weeklyHistory: history, ...applySheetChange(now, change) });
-      } else {
-        done = await writeSheetChange(change, latestRef.current);
-      }
-    }
-    const next = applySheetChange(latestRef.current, done);
-    latestRef.current = { ...latestRef.current, ...next };
-    setWeeklySheets(next.sheets);
-    setWeeklyAssignments(next.assignments);
-    return done;
+  const inTurn = useCallback((job) => {
+    const run = queueRef.current.then(job);
+    queueRef.current = run.catch(() => {}); // 失敗已經交給呼叫的人提示，這裡只是讓下一件接著做
+    return run;
   }, []);
+
+  /**
+   * 所有週課表修改的唯一出口：存成功才改畫面；沒存成功就丟出錯誤，畫面不動
+   * change 可以給函式，輪到它的時候才拿當下的資料來算
+   */
+  const commitChange = useCallback(
+    (changeOrBuild) =>
+      inTurn(async () => {
+        const before = latestRef.current;
+        const change = typeof changeOrBuild === 'function' ? changeOrBuild(before) : changeOrBuild;
+        let done = change;
+        if (isSupabaseConfigured) {
+          if (tableReadyRef.current === null) {
+            reloadRef?.current?.({ silent: true });
+            throw Object.assign(new Error('還沒讀到雲端的週課表'), { code: NOT_LOADED });
+          }
+          try {
+            if (tableReadyRef.current) done = await writeSheetChange(change, before);
+            else {
+              const { weeklyPlan: plan, weeklyHistory: history, sheets, assignments } = before;
+              await updateCloudAppConfig('weekly_plan_state', {
+                weeklyPlan: plan,
+                weeklyHistory: history,
+                ...applySheetChange({ sheets, assignments }, change),
+              });
+            }
+          } finally {
+            lastWriteAtRef.current = Date.now();
+          }
+        }
+        const next = applySheetChange(latestRef.current, done);
+        latestRef.current = { ...latestRef.current, ...next };
+        setWeeklySheets(next.sheets);
+        setWeeklyAssignments(next.assignments);
+        return done;
+      }),
+    [inTurn, reloadRef]
+  );
 
   /** 復原、重做、垃圾桶還原用：失敗時的說明直接給教練看 */
   const commitOrExplain = useCallback(
@@ -86,22 +118,22 @@ export function useWeeklySheets({
    * 由雲端載入（在 refreshFromCloud 內呼叫）
    */
   const hydrateWeeklySheetsFromCloud = useCallback(
-    async ({ cloudConfig, loadedAthletes, prefetched = null }) => {
+    ({ cloudConfig, loadedAthletes, prefetched = null, startedAt = Date.now() }) => inTurn(async () => {
       // prefetched：開站時與其他資料同時發出的請求，省掉一輪等待
-      const res = await (prefetched || fetchWeeklySheetsAndAssignments());
+      let res = await (prefetched || fetchWeeklySheetsAndAssignments());
+      // 讀的途中剛存過課表：手上這份是舊的，重讀一次，免得把剛發布的蓋回去
+      if (lastWriteAtRef.current >= startedAt) res = await fetchWeeklySheetsAndAssignments();
+      // 讀到過資料表，就不會再退回舊備份
+      if (!res.schemaReady && tableReadyRef.current) return;
       setHasWeeklySheetsSchema(Boolean(res.schemaReady));
       tableReadyRef.current = Boolean(res.schemaReady);
       const legacy = readLegacyWeekly(cloudConfig);
-      const hasSheets = Array.isArray(res.sheets) && res.sheets.length > 0;
-      // 舊備份不再更新：表裡存過東西（就算都刪了）就只看表，免得刪掉的課表又跑出來。
-      // 選手只讀得到自己的，讀到空的就是還沒排，也不看備份
-      const tableIsTruth =
-        res.schemaReady && (hasSheets || isAthleteSession || (await hasAnyWeeklySheetRow().catch(() => true)));
 
       let resolvedSheets = null;
       let resolvedAssignments = null;
 
-      if (tableIsTruth) {
+      // 有資料表就只看資料表，空的就是沒有課表。舊備份不再更新，拿來用會讓刪掉的課表又跑出來
+      if (res.schemaReady) {
         resolvedSheets = (res.sheets || []).map((s) => createWeeklySheet(s));
         resolvedAssignments = Array.isArray(res.assignments) ? res.assignments : [];
       } else if (
@@ -134,9 +166,10 @@ export function useWeeklySheets({
       if (resolvedSheets !== null) {
         setWeeklySheets(resolvedSheets);
         setWeeklyAssignments(resolvedAssignments || []);
+        latestRef.current = { ...latestRef.current, sheets: resolvedSheets, assignments: resolvedAssignments || [] };
       }
-    },
-    [isAthleteSession]
+    }),
+    [inTurn]
   );
 
   /**
@@ -144,29 +177,23 @@ export function useWeeklySheets({
    */
   const saveWeeklySheetAndAssignments = useCallback(
     async ({ sheet, athleteIds = [], silent = false }) => {
-      let normalized = createWeeklySheet({ ...sheet, updatedAt: new Date().toISOString() });
-      const before = latestRef.current;
-      const prevSheet = before.sheets.find((s) => s.id === normalized.id) || null;
-      const failedId = prevSheet ? null : failedNewIdsRef.current.get(normalized.weekStart);
-      if (failedId) normalized = { ...normalized, id: failedId };
-
-      const prevIds = getAthleteIdsForSheet(before.assignments, normalized.id, normalized.weekStart);
-      // 這次從別份課表移過來的人，復原時要還回去
-      const movedFrom = before.assignments.filter(
-        (a) => a.weekStart === normalized.weekStart && a.sheetId !== normalized.id && athleteIds.includes(a.athleteId)
-      );
-
+      const normalized = createWeeklySheet({ ...sheet, updatedAt: new Date().toISOString() });
+      const { id, weekStart } = normalized;
+      let prevSheet = null;
+      let prevIds = [];
+      let movedFrom = []; // 這次從別份課表移過來的人，復原時要還回去
       let savedSheet;
       try {
-        const done = await commitChange({ save: [{ sheet: normalized, athleteIds, restore: Boolean(failedId) }] });
+        const done = await commitChange((now) => {
+          prevSheet = now.sheets.find((s) => s.id === id) || null;
+          prevIds = getAthleteIdsForSheet(now.assignments, id, weekStart);
+          movedFrom = seatsElsewhere(now, weekStart, id, athleteIds);
+          return { save: [{ sheet: normalized, athleteIds }] };
+        });
         savedSheet = done.save[0].sheet;
       } catch (err) {
-        if (!prevSheet) failedNewIdsRef.current.set(normalized.weekStart, normalized.id);
         showToast?.(saveFailedText(err), 'error');
         return null;
-      }
-      if (failedNewIdsRef.current.get(savedSheet.weekStart) === savedSheet.id) {
-        failedNewIdsRef.current.delete(savedSheet.weekStart);
       }
 
       if (silent) return savedSheet;
@@ -176,27 +203,14 @@ export function useWeeklySheets({
       }
       pushUndo({
         label: `已發布週課表《${savedSheet.title}》（${athleteIds.length} 人）`,
-        undoFn: () => {
-          const now = latestRef.current;
-          const assign = [...new Set(movedFrom.map((a) => a.sheetId))]
-            .filter((id) => now.sheets.some((s) => s.id === id))
-            .map((id) => ({
-              weekStart: savedSheet.weekStart,
-              sheetId: id,
-              athleteIds: [
-                ...new Set([
-                  ...getAthleteIdsForSheet(now.assignments, id, savedSheet.weekStart),
-                  ...movedFrom.filter((a) => a.sheetId === id).map((a) => a.athleteId),
-                ]),
-              ],
-            }));
-          return commitOrExplain(
-            prevSheet
+        undoFn: () =>
+          commitOrExplain((now) => {
+            const assign = movedFrom.filter((a) => now.sheets.some((s) => s.id === a.sheetId));
+            return prevSheet
               ? { save: [{ sheet: prevSheet, athleteIds: prevIds }], assign }
-              : { remove: [savedSheet.id], assign }
-          );
-        },
-        redoFn: () => commitOrExplain({ save: [{ sheet: savedSheet, athleteIds, restore: true }] }),
+              : { remove: [id], assign };
+          }),
+        redoFn: () => commitOrExplain({ save: [{ sheet: savedSheet, athleteIds }] }),
       });
       return savedSheet;
     },
@@ -206,7 +220,7 @@ export function useWeeklySheets({
   /** 把刪掉的週課表放回來，連同當時的指派。給垃圾桶用，失敗會丟出錯誤 */
   const restoreWeeklySheet = useCallback(
     (sheet, assignments = []) =>
-      commitOrExplain({ save: [{ sheet, athleteIds: assignments.map((a) => a.athleteId), restore: true }] }),
+      commitOrExplain({ save: [{ sheet, athleteIds: assignments.map((a) => a.athleteId) }] }),
     [commitOrExplain]
   );
 

@@ -37,10 +37,11 @@ export {
   dbWeeklySheetToApp,
   dbWeeklyAssignmentToApp,
   fetchWeeklySheetsAndAssignments,
-  hasAnyWeeklySheetRow,
   upsertWeeklyPlanSheetDb,
   deleteWeeklyPlanSheetDb,
   syncSheetAssignmentsDb,
+  assignAthletesDb,
+  withTimeout,
 } from './supabase/workoutsSheetsApi';
 
 export { fetchLoginRoster } from './supabase/loginRosterApi';
