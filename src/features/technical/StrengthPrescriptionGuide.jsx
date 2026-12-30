@@ -8,7 +8,7 @@ import {
   cscsLoadIncrease,
 } from '../../engine/core/cscsRules';
 import { RESISTANCE_SOURCES } from '../../engine/core/resistanceRules';
-import { roundToPlate } from './rmTableModel';
+import { roundToPlate } from '../../domain/workouts/rmTableModel';
 import NscaYouthTable from '../standards/NscaYouthTable';
 
 const Src = ({ children }) => <p className="text-[0.625rem] text-muted">出處：{children}</p>;

@@ -6,7 +6,7 @@ import {
   buildRmLoadTable,
   estimateOneRm,
   extractAthleteBenchmarks,
-} from './rmTableModel';
+} from '../../domain/workouts/rmTableModel';
 import StrengthPrescriptionGuide from './StrengthPrescriptionGuide';
 
 export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }) {

@@ -6,7 +6,7 @@ import { DEFAULT_TRACK_M, lapPlan } from '../../engine/core/trackLaps';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
 import { footPatternText, resolveFootPattern } from '../../engine/core/footPattern';
 import { restTextOf } from './workoutAdapter';
-import { resolveStrengthLoadLabel } from '../technical/rmTableModel';
+import { resolveStrengthLoadLabel } from './rmTableModel';
 import { summarizeWorkoutPlan } from './workoutModel';
 import { eventOfItem } from './approachVisual';
 import { barTextOf, takeoffsOf, techDoseText, techRestText } from './jumpSession';

@@ -4,7 +4,7 @@ import { normalizeWeeklyPlan } from '../../data/defaultWeeklyPlan';
 import { ALL_DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { normalizeAthleteTelemetry } from '../../engine/metricsEngine';
 import { attachDailyChecks } from '../../features/checkin/dailyChecks';
-import { mergeBuiltinWorkouts } from '../../features/workouts/builtinWorkouts';
+import { mergeBuiltinWorkouts } from '../../domain/workouts/builtinWorkouts';
 import { fetchCloudSessionCompletions } from '../../services/sessionCompletionService';
 import {
   DEFAULT_TEAM_LOG_LOOKBACK_DAYS,

@@ -1,7 +1,7 @@
 import NumberInput from '../common/NumberInput';
 import RunBlockEditor from '../../features/workouts/editors/RunBlockEditor';
-import { withAutoRest } from '../../features/workouts/autoPlan';
-import { createEmptyBlock } from '../../features/workouts/workoutModel';
+import { withAutoRest } from '../../domain/workouts/autoPlan';
+import { createEmptyBlock } from '../../domain/workouts/workoutModel';
 import { analyzeSession, schemesOf } from '../../engine/core/sessionInsight';
 
 const FIELD = 'h-10 w-full rounded-xs border border-line bg-surface px-2 font-mono text-ink';

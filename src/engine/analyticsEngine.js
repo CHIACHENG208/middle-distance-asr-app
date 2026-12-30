@@ -6,16 +6,16 @@ import {
   getBlockCategoryLabel,
   normalizeWeeklyPlan,
 } from '../data/defaultWeeklyPlan';
-import { resolvePlanWorkout } from '../features/workouts/planBlocks';
+import { resolvePlanWorkout } from '../domain/workouts/planBlocks';
 import { isStepped, reduceRunBlock, setsOf, stepsOf } from './core/runSteps';
 import { typeOfStep } from './core/sessionInsight';
 import { fatigueOf } from './core/fatigueModel';
 import { SUPPORT_RULES } from './core/sessionRules';
 import { HILL_SPEED_FACTOR, countsByBlocks, extraMeters, stepSpeed } from './core/plannedDistance';
-import { isMovesOnly, isSuppOnly } from '../features/workouts/moves';
-import { countedBlocks, summarizeWorkoutPlan } from '../features/workouts/workoutModel';
-import { planDistance } from '../features/workouts/planDistance';
-import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
+import { isMovesOnly, isSuppOnly } from '../domain/workouts/moves';
+import { countedBlocks, summarizeWorkoutPlan } from '../domain/workouts/workoutModel';
+import { planDistance } from '../domain/workouts/planDistance';
+import { normalizeWorkoutToV2 } from '../domain/workouts/workoutAdapter';
 import { mergeTrainingSessions } from './core/sessionMerge';
 import { excludeLeaveDaysFromSheet } from '../features/calendar/leaveModel';
 import { addDaysToDateKey, todayTaipei } from '../utils/taipeiDate';

@@ -5,7 +5,7 @@ import { SESSION_LABEL_OPTIONS } from '../../data/defaultWeeklyPlan';
 import WeeklyBlockEditorRow from '../../components/weekly/WeeklyBlockEditorRow';
 import { labelOfStart } from '../../engine/core/periodization/planReader';
 import { nameOfAll, titleOfItems, whenOf } from '../../engine/core/periodization/suggestions';
-import { resolvePlanWorkout } from '../workouts/planBlocks';
+import { resolvePlanWorkout } from '../../domain/workouts/planBlocks';
 import { moveBlock } from './moveBlock';
 
 const ADD = [['warmup', '熱身'], ['main', '主課'], ['strength', '肌力／跳躍'], ['aux', '輔助'], ['cooldown', '收操']];

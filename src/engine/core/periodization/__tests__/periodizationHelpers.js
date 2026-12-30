@@ -1,6 +1,6 @@
 // periodization*.test.js 共用的準備工作。檔名沒有 .test，Vitest 不會把它當測試檔。
 import { describe, expect, it } from 'vitest';
-import { mergeBuiltinWorkouts } from '../../../../features/workouts/builtinWorkouts';
+import { mergeBuiltinWorkouts } from '../../../../domain/workouts/builtinWorkouts';
 import { LIMITS, PHASES, PROFILE_IDS } from '../periodRules';
 import { DEFAULT_SLOTS } from '../periodSettings';
 import { draftWeek, hoursOfStart, weekTarget } from '../weekPlanner';

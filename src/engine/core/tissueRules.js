@@ -11,7 +11,7 @@
  */
 import { isSprintPbSegment } from './pbIntensity';
 import { isHopMarkerDrill } from './markerAndInOut';
-import { isSuppOnly } from '../../features/workouts/moves';
+import { isSuppOnly } from '../../domain/workouts/moves';
 import { BONE_CHECK_SITES } from '../../features/pain/painCatalog';
 
 // 部位 → 組織規則。match 比對 injuryStatus.part 或痛點紀錄的部位文字。

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { CheckSquare, Compass, Link2, Square, Timer } from 'lucide-react';
-import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
+import { resolveStrengthLoadLabel } from '../../../domain/workouts/rmTableModel';
 import { formatSeconds, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
 import { DEFAULT_TRACK_M, normalizeTrackLength } from '../../../engine/core/trackLaps';
 import { useTrackLength } from '../useTrackLength';
 import { intensityUnit, resolvePbMode } from '../../../engine/core/pbIntensity';
-import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
+import { normalizeWorkoutToV2, restTextOf } from '../../../domain/workouts/workoutAdapter';
 import FootPatternDiagram from './FootPatternDiagram';
 import LapStrip from './LapStrip';
 import MovePictures from './MovePictures';
@@ -17,16 +17,16 @@ import {
   pctText,
   resolveRunTargets,
   resolveTechMarkHint,
-} from '../workoutFormatter';
-import { BLOCK_TYPES, summarizeWorkoutPlan } from '../workoutModel';
-import { planDistance, planDistanceText, plannedBlocks } from '../planDistance';
-import { jumpEventOf } from '../jumpSession';
-import { moveDose } from '../moves';
-import { equipText, sameEquip, suppDose } from '../supp';
+} from '../../../domain/workouts/workoutFormatter';
+import { BLOCK_TYPES, summarizeWorkoutPlan } from '../../../domain/workouts/workoutModel';
+import { planDistance, planDistanceText, plannedBlocks } from '../../../domain/workouts/planDistance';
+import { jumpEventOf } from '../../../domain/workouts/jumpSession';
+import { moveDose } from '../../../domain/workouts/moves';
+import { equipText, sameEquip, suppDose } from '../../../domain/workouts/supp';
 import { BAND_CHECK, LOOP_CHECK } from '../../../data/exerciseSafety';
-import { DOSE_UNIT } from '../strengthLoad';
+import { DOSE_UNIT } from '../../../domain/workouts/strengthLoad';
 import { isMixedLine, pictureIdsOf } from '../movePictures';
-import { isAsWritten, showsRest } from '../legacyDose';
+import { isAsWritten, showsRest } from '../../../domain/workouts/legacyDose';
 
 function readBlockChecks(storageKey) {
   if (!storageKey) return {};

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toSprintView } from '../disciplines/sprint';
-import { summarizeAthleteTechMarks } from '../../features/workouts/workoutFormatter';
+import { summarizeAthleteTechMarks } from '../../domain/workouts/workoutFormatter';
 import { buildTracksidePaceRows, formatTracksideSheetForLine } from '../../components/common/TracksidePaceSheetModal';
 
 describe('#5 短跑顯示秒數與速度', () => {

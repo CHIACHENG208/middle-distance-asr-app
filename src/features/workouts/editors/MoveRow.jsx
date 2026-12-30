@@ -1,6 +1,6 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
-import { MOVE_UNITS } from '../moves';
+import { MOVE_UNITS } from '../../../domain/workouts/moves';
 
 export const BOX = 'h-10 rounded-xs border border-line bg-paper text-ink';
 const num = (e) => Math.max(0, Number(e.target.value) || 0);

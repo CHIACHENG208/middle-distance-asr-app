@@ -6,7 +6,7 @@ import {
   extractAthleteBenchmarks,
   resolveStrengthLoadLabel,
   roundToPlate,
-} from '../../technical/rmTableModel';
+} from '../../../domain/workouts/rmTableModel';
 
 describe('v4.6 1RM 與次數換算表 (rmTableModel)', () => {
   it('50kg × 5 下以 Wathen 公式正確估算且可進位至 2.5kg 槓片與單邊掛片', () => {

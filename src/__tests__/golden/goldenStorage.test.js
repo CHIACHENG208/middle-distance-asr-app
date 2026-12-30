@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildWeeklyTemplate } from '../../data/defaultWeeklyPlan';
 import { ALL_DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
-import { mergeBuiltinWorkouts } from '../../features/workouts/builtinWorkouts';
+import { mergeBuiltinWorkouts } from '../../domain/workouts/builtinWorkouts';
 import * as storage from '../../utils/storage';
 import { FIXED_NOW, RAW_ATHLETES } from './goldenAthletes';
 import { fullAthlete, fullConfig, fullLog } from './goldenFullData';

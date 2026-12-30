@@ -1,4 +1,4 @@
-import { approachVisualOf } from '../approachVisual';
+import { approachVisualOf } from '../../../domain/workouts/approachVisual';
 import Shoe, { FOOT_COLOR } from './Shoe';
 
 const INK = 'rgb(var(--fg-ink))';

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from '../workoutAdapter';
+import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
 import {
   buildGroupPrescriptionMatrix,
   buildGroupStrengthMatrix,
   formatV2WorkoutForLine,
-} from '../workoutFormatter';
-import { createEmptyBlock, matchesTypeFilter, summarizeWorkoutPlan } from '../workoutModel';
-import { parseStrengthLines } from '../workoutTextParser';
+} from '../../../domain/workouts/workoutFormatter';
+import { createEmptyBlock, matchesTypeFilter, summarizeWorkoutPlan } from '../../../domain/workouts/workoutModel';
+import { parseStrengthLines } from '../../../domain/workouts/workoutTextParser';
 import { validateBackupPayload } from '../../../utils/storage';
 import { ALL_DEFAULT_WORKOUTS } from '../../../data/defaultWorkouts';
 import { DEFAULT_ATHLETES } from '../../../data/defaultAthletes';

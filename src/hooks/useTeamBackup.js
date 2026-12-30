@@ -3,7 +3,7 @@ import { confirmAction } from '../components/common/ConfirmDialog';
 import { DEFAULT_ATHLETES } from '../data/defaultAthletes';
 import { getWorkoutGroupIds } from '../data/defaultGroups';
 import { ALL_DEFAULT_WORKOUTS } from '../data/defaultWorkouts';
-import { mergeBuiltinWorkouts } from '../features/workouts/builtinWorkouts';
+import { mergeBuiltinWorkouts } from '../domain/workouts/builtinWorkouts';
 import {
   buildDefaultWeeklyHistory,
   buildWeeklyTemplate,

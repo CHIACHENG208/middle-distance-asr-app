@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { copyTextToClipboard } from '../../../utils/clipboardFormatter';
-import { normalizeWorkoutToV2 } from '../workoutAdapter';
-import { buildGroupPrescriptionMatrix } from '../workoutFormatter';
+import { normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
+import { buildGroupPrescriptionMatrix } from '../../../domain/workouts/workoutFormatter';
 
 export default function GroupPrescriptionMatrixView({ workout, athletes = [], defaultGroupId = '' }) {
   const [onlySameGroup, setOnlySameGroup] = useState(Boolean(defaultGroupId));

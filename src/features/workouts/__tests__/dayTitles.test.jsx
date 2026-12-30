@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_DEFAULT_WORKOUTS } from '../../../data/defaultWorkouts';
-import { countedBlocks, summarizeWorkoutPlan } from '../workoutModel';
-import { normalizeWorkoutToV2 } from '../workoutAdapter';
+import { countedBlocks, summarizeWorkoutPlan } from '../../../domain/workouts/workoutModel';
+import { normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
 import { dayTitle, sessionTitle } from '../dayTitles';
 import { plainIntensity } from '../components/V2BlockCardList';
 

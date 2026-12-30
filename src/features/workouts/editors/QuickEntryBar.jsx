@@ -4,7 +4,7 @@ import { analyzeBlock, formatRest } from '../../../engine/core/sessionInsight';
 import { clockText, lapPlan } from '../../../engine/core/trackLaps';
 import { BASE_CHOICES, PACE_CHOICES, parseQuickEntry, QUICK_TEMPLATES } from '../quickEntry';
 import { useTrackLength } from '../useTrackLength';
-import { resolveRunTargets } from '../workoutFormatter';
+import { resolveRunTargets } from '../../../domain/workouts/workoutFormatter';
 
 const chip = 'min-h-10 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-ink hover:border-ink';
 

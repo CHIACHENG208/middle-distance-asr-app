@@ -1,7 +1,7 @@
 /** 週課表 ↔ 排課引擎：讀出每一堂的內容、份數與時間；也把算好的課寫回週課表 */
 import { contactsOf } from './supportFactory';
-import { normalizeWorkoutToV2 } from '../../../features/workouts/workoutAdapter';
-import { resolvePlanWorkout } from '../../../features/workouts/planBlocks';
+import { normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
+import { resolvePlanWorkout } from '../../../domain/workouts/planBlocks';
 import { getWorkoutGroupIds } from '../../../data/defaultGroups';
 import { analyzeSession, isHardSpeedItem } from '../sessionInsight';
 import { SESSION_TYPES, SUPPORT_RULES } from '../sessionRules';

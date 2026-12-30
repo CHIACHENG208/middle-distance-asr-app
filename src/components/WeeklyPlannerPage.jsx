@@ -4,7 +4,7 @@ import { PROFILE_LABELS, PHASES } from '../engine/core/periodization/periodRules
 import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
 import { buildPersonalPlan, buildSheetPayloadFromTemplate, createWeeklySheet, detectAssignmentConflicts, findPreviousWeekSheetForAthletes, getAssignmentsForWeek, getWeekStartMonday } from '../utils/weeklySheetsEngine';
 import { eventProfileOf } from '../engine/core/eventIndicators';
-import { resolvePlanWorkout } from '../features/workouts/planBlocks';
+import { resolvePlanWorkout } from '../domain/workouts/planBlocks';
 import useRaceMeets from '../features/periodization/useRaceMeets';
 import { usePeriodPlanner } from '../features/periodization/usePeriodPlanner';
 import { planIsEmpty, usePlanDraft } from '../features/weekly-board/usePlanDraft';

@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { GOAL_OPTIONS, PHASE_OPTIONS } from '../data/defaultWorkouts';
-import { WORKOUT_TYPE_FILTERS, matchesTypeFilter, summarizeWorkoutPlan } from '../features/workouts/workoutModel';
-import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
+import { WORKOUT_TYPE_FILTERS, matchesTypeFilter, summarizeWorkoutPlan } from '../domain/workouts/workoutModel';
+import { normalizeWorkoutToV2 } from '../domain/workouts/workoutAdapter';
 import { blockLine } from '../features/workouts/blockSummary';
-import { WORKOUT_ROLES, rolesOf, workoutsForRole } from '../features/workouts/roles';
+import { WORKOUT_ROLES, rolesOf, workoutsForRole } from '../domain/workouts/roles';
 
 const PHASE_TEXT = { GPP: '一般準備', SPP: '專項準備', COMP: '比賽期' };
 const TYPES = WORKOUT_TYPE_FILTERS.filter((f) => f.id !== 'light');

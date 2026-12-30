@@ -7,8 +7,8 @@ import HighJumpTrainingPlan from '../../components/technical/HighJumpTrainingPla
 import { EXERCISE_MAP } from '../../data/exerciseLibrary';
 import { APPROACH_MOVES, APPROACH_WORKOUTS } from '../../data/highJumpApproachPlan';
 import { TAKEOFF_PLAN } from '../../data/highJumpTakeoffPlan';
-import { eventWorkouts } from '../../features/workouts/builtinWorkouts';
-import { resolveTechMarkHint } from '../../features/workouts/workoutFormatter';
+import { eventWorkouts } from '../../domain/workouts/builtinWorkouts';
+import { resolveTechMarkHint } from '../../domain/workouts/workoutFormatter';
 import { angleFromOffsets, approachSensitivity, averageStep, checkRadiusBySpeed, computeApproach, highJumpMarkText, judgeTrials } from '../highJumpApproach';
 
 const input = { curveSteps: 5, stepCm: 150, angleDeg: 25, alongCm: 70, awayCm: 75, straightSteps: 3, straightStepCm: 150 };

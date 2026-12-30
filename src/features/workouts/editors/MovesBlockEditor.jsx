@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { EXERCISES } from '../../../data/exerciseLibrary';
-import { movesFromText, newMove, summarizeMoves } from '../moves';
+import { movesFromText, newMove, summarizeMoves } from '../../../domain/workouts/moves';
 import useListMove from '../../../components/common/useListMove';
 import MoveRow, { BOX, rowsOf } from './MoveRow';
 

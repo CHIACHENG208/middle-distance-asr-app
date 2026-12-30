@@ -5,9 +5,9 @@ import { ALL_DEFAULT_WORKOUTS, DEFAULT_WORKOUTS } from '../../../data/defaultWor
 import { estimateWorkoutVolumeAndLoad, evaluateTrainingBlock } from '../../../engine/analyticsEngine';
 import { setsOf } from '../../../engine/core/runSteps';
 import V2BlockCardList from '../components/V2BlockCardList';
-import { planDistance, planDistanceText, plannedBlocks } from '../planDistance';
-import { normalizeWorkoutToV2 } from '../workoutAdapter';
-import { resolveRunTargets } from '../workoutFormatter';
+import { planDistance, planDistanceText, plannedBlocks } from '../../../domain/workouts/planDistance';
+import { normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
+import { resolveRunTargets } from '../../../domain/workouts/workoutFormatter';
 
 const W = (id) => ALL_DEFAULT_WORKOUTS.find((w) => w.id === id);
 const FIVE = DEFAULT_ATHLETES.slice(0, 5);

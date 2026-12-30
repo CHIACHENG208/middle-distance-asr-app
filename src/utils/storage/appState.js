@@ -8,7 +8,7 @@ import {
 } from '../../data/defaultWeeklyPlan';
 import { ALL_DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { normalizeAthleteTelemetry } from '../../engine/metricsEngine';
-import { mergeBuiltinWorkouts } from '../../features/workouts/builtinWorkouts';
+import { mergeBuiltinWorkouts } from '../../domain/workouts/builtinWorkouts';
 import { upgradeCompletionMap } from '../completionKey';
 import { DEFAULT_APP_CONFIG } from './appConfigDefaults';
 import { normalizeAppConfig } from './appConfigNormalize';

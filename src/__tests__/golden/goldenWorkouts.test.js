@@ -21,11 +21,11 @@ import { readWeek } from '../../engine/core/periodization/planReader';
 import { normalizeAthleteTelemetry } from '../../engine/metricsEngine';
 import { buildStructureText, calculateWorkoutPrescription } from '../../engine/paceCalculator';
 import { computeAthleteMetrics } from '../../engine/physiology';
-import { mergeBuiltinWorkouts } from '../../features/workouts/builtinWorkouts';
-import { sessionPlanOf, workoutPlanOf } from '../../features/workouts/planBlocks';
-import { planDistance } from '../../features/workouts/planDistance';
-import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
-import { formatV2WorkoutForLine } from '../../features/workouts/workoutFormatter';
+import { mergeBuiltinWorkouts } from '../../domain/workouts/builtinWorkouts';
+import { sessionPlanOf, workoutPlanOf } from '../../domain/workouts/planBlocks';
+import { planDistance } from '../../domain/workouts/planDistance';
+import { normalizeWorkoutToV2 } from '../../domain/workouts/workoutAdapter';
+import { formatV2WorkoutForLine } from '../../domain/workouts/workoutFormatter';
 import { FIXED_NOW, RAW_ATHLETES, SHORT_NAMES } from './goldenAthletes';
 import { groupedLines, linesOf, matchGolden } from './goldenFormat';
 

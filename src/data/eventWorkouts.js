@@ -82,7 +82,7 @@ const W = [
 
 const CODE = (id) => `${id[0].toUpperCase()}${id.slice(1)}`;
 
-/** 尚未判讀與反編譯的原始內容；由 features/workouts/builtinWorkouts.js 補上相容欄位 */
+/** 尚未判讀與反編譯的原始內容；由 domain/workouts/builtinWorkouts.js 補上相容欄位 */
 export const EVENT_WORKOUT_SPECS = W.map(([id, name, groupIds, phases, ref, blocks, cues, mistakes]) => ({
   id, code: CODE(id), name, groupIds, phases, cues, mistakes, ref,
   blocks: blocks.map((b, i) => ({ ...b, id: `${id}-b${i + 1}`, ...(b.items ? { items: b.items.map((it, j) => ({ ...it, id: `${id}-b${i + 1}-${j + 1}` })) } : {}) })),

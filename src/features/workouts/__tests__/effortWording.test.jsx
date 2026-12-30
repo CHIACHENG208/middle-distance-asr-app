@@ -2,10 +2,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { SessionTargetFields } from '../../../components/weekly/WeeklyRunFields';
 import { ALL_DEFAULT_WORKOUTS } from '../../../data/defaultWorkouts';
-import { eventWorkouts } from '../builtinWorkouts';
+import { eventWorkouts } from '../../../domain/workouts/builtinWorkouts';
 import V2BlockCardList, { effortTextOf } from '../components/V2BlockCardList';
-import { formatV2WorkoutForLine, resolveRunTargets } from '../workoutFormatter';
-import { normalizeWorkoutToV2 } from '../workoutAdapter';
+import { formatV2WorkoutForLine, resolveRunTargets } from '../../../domain/workouts/workoutFormatter';
+import { normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
 
 const W = (id) => [...ALL_DEFAULT_WORKOUTS, ...eventWorkouts()].find((w) => w.id === id);
 const ath = (over = {}) => ({ id: 'a', name: '測試', groupId: 'distance', mainEvent: '1500m', ...over });

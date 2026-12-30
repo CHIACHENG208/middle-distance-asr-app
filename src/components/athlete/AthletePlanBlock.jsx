@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
 import { getBlockCategory, getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
-import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
+import { resolvePlanWorkout } from '../../domain/workouts/planBlocks';
 import V2BlockCardList from '../../features/workouts/components/V2BlockCardList';
 import { useCopy } from '../../features/site-copy/useCopy';
 import TissueAdjustmentNotice from './TissueAdjustmentNotice';

@@ -6,7 +6,7 @@ import HurdleCalculatorPanel from '../../components/technical/HurdleCalculatorPa
 import HighJumpCalculatorPanel from '../../components/technical/HighJumpCalculatorPanel';
 import LongJumpCalculatorPanel from '../../components/technical/LongJumpCalculatorPanel';
 import RmConversionTableTab from '../../features/technical/RmConversionTableTab';
-import { LIFT_DEFINITIONS } from '../../features/technical/rmTableModel';
+import { LIFT_DEFINITIONS } from '../../domain/workouts/rmTableModel';
 import { highJumpMarkText } from '../../engine/highJumpApproach';
 import CombinedEventsPanel from '../../features/combined/CombinedEventsPanel';
 
