@@ -18,7 +18,10 @@
 沒設 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY` 時只用本機資料，不連雲端。
 
 ## 功能在哪裡
-路由和每頁要的資料在 `src/App.jsx`；教練端分頁在 `src/layouts/coach/coachNav.js`。
+教練端分頁在 `src/layouts/coach/coachNav.js`。`src/App.jsx` 只負責把整站組起來，內容在 `src/app/`：
+- `AppRoutes.jsx` 路由表；`lazyPages.js` 用到才下載的頁面和彈窗；`routes/` 把資料接給週課表、分析、監控等頁面。
+- `AppModals.jsx` 每頁共用的彈窗；`AppToast.jsx` 短訊息；`AppErrorBoundary.jsx` 出錯時的畫面。
+- 登入頁和選手的今天、週課表、回報、練前問卷直接載入，其他頁用到才下載。新增頁面放進 `lazyPages.js`。
 
 | 功能 | 從這裡看起 |
 | --- | --- |
@@ -40,18 +43,18 @@
 | 訓練紀錄（分析） | `src/components/AnalyticsPage.jsx`、`analytics/`、`src/engine/analyticsEngine.js`；選手端 `src/features/athlete-records/` |
 | 設定、人員權限 | `src/pages/coach/CoachWebSettingsPage.jsx`、`settings/`、`StaffManagementPanel.jsx`、`staff/`；可改的畫面文字 `src/features/site-copy/` |
 | 登入 | `src/pages/LoginPage.jsx`、`src/contexts/AuthContext.jsx`、`src/services/sessionPersistence.js`、`athletePinService.js` |
-| 離線佇列 | `src/utils/offlineQueue.js`；補送在 `src/contexts/TeamDataContext.jsx` 的 `flushPendingOfflineMutations` |
-| 雲端存取 | `src/services/supabaseClient.js`（選手、訓練紀錄、組別）、`src/services/supabase/`（連線、同意書、課表、週課表、設定）、其他各表在 `src/services/` |
+| 離線佇列 | `src/utils/offlineQueue.js`；何時補送在 `src/contexts/team/useCloudSync.js`，每種怎麼寫在 `offlineHandlers.js` |
+| 雲端存取 | 引用時從 `src/services/supabaseClient.js`（只轉出），實作在 `src/services/supabase/`：連線 `core.js`、選手 `athletesApi.js`、訓練紀錄 `trainingLogsApi.js`、問卷 `dailyChecksApi.js`、組別 `trainingGroupsApi.js`、登入名單 `loginRosterApi.js`、同意書 `consentsApi.js`、課表／週課表／設定 `workoutsSheetsApi.js`；資料庫欄位對照在 `athleteMapping.js`、`trainingLogMapping.js`。其他各表在 `src/services/` |
 | 手錶同步 | `src/hooks/useGarminSync.js`、`src/lib/garminSyncService.js`、`netlify/functions/sync-garmin.mjs` |
 | 後端函式 | `netlify/functions/*.mjs`，共用在 `_lib/`；網址 `/api/<檔名>`；排程是 `scheduled-*.mjs`；`scheduled-garmin-sync.mjs` 會引用 `src/engine/core/morningReading.js` |
 | 後端的另一套運算 | `netlify/functions/_engine/snapshotEngine.mjs`（體能、疲勞、負荷風險，門檻寫在它自己裡面）、`recalc-pmc.mjs`；改 `src/engine/` 的負荷計算時要一起看 |
 | 資料庫 | `supabase/schema.sql`、`supabase/migration_v*.sql`（接著往後編號，要能重複執行）；`archive/` 是舊檔；測試站見 `staging/README.md` |
 
-全站資料由 `src/contexts/` 提供，頁面用 `useApp()` 拿。`TeamDataContext.jsx` 是資料中心，載入、合併、存檔都在這裡。
+全站資料由 `src/contexts/` 提供，頁面用 `useApp()` 拿。`TeamDataContext.jsx` 是資料中心，實作拆在 `src/contexts/team/`：狀態 `useTeamState.js`、雲端同步 `useCloudSync.js`、本機備份 `useLocalAutosave.js`、離線補送 `offlineHandlers.js`、垃圾桶還原 `useTrashHandlers.js`、訓練紀錄 `useTrainingLogActions.js`、舊版週課表 `useWeeklyCloudState.js`、選手計算快取 `useAthleteSnapshots.js`、認領身分 `useAthleteIdentity.js`。要加一個給頁面用的名稱，放進 `TeamDataContext.jsx` 的 `value`。
 
 ## 資料流
 - **正本在 Supabase**：開站或重新同步時，`refreshFromCloud` 讀雲端並換掉畫面上的資料。訓練紀錄先讀近 60 天，看個人頁才讀完整。
-- **本機**：整包狀態存在 `localStorage` 的 `md_asr_coach_app_v1`（`src/utils/storage.js`），用來先顯示和離線時用。停手約 1.4 秒才寫，關頁或切到背景時補寫。登入、請假、比賽、成績、草稿、外觀另有自己的 key。
+- **本機**：整包狀態存在 `localStorage` 的 `md_asr_coach_app_v1`，用來先顯示和離線時用。停手約 1.4 秒才寫，關頁或切到背景時補寫。引用時從 `src/utils/storage.js`（只轉出），實作在 `src/utils/storage/`：讀寫 `appState.js`、設定 `appConfigDefaults.js` 和 `appConfigNormalize.js`、備份 `backup.js`。登入、請假、比賽、成績、草稿、外觀另有自己的 key。
 - **離線佇列**：存在 `mdjh_offline_mutation_queue_v1`，只有 4 種：`checkin` 練後回報、`checkinMeta` 幾點填和留言、`precheck` 練前問卷、`completion` 完成勾選。
   - 登入後開站、重新同步、恢復連線時逐筆補送；成功就移除，沒網路之類的失敗留著下次再送。
   - 重送也不會成功的，提示後移除，不再重送：身體警訊、練前問卷遇到 `42501`（沒有有效同意書），以及追蹤紀錄的最終錯誤（`checkinTrackService.js` 的 `isFinalTrackingError`；只有寫了留言才提示）。
@@ -64,7 +67,7 @@
   - 正本寫入失敗時，畫面和備份仍會更新，兩份可能不同。
 
 ## 分層規則
-- 下層 `src/engine`、`utils`、`services`、`data`、`lib`、`theme`、`constants` 不可引用上層 `features`、`components`、`pages`、`contexts`、`hooks`、`layouts` 和 `App.jsx`。
+- 下層 `src/engine`、`utils`、`services`、`data`、`lib`、`theme`、`constants` 不可引用上層 `app`、`features`、`components`、`pages`、`contexts`、`hooks`、`layouts` 和 `App.jsx`。
 - 新增 `src/` 第一層資料夾時，要在 `src/__tests__/architecture/rules.js` 決定它是上層還是下層，不然測試會失敗。
 - 不可循環引用，不可多出從 `src/main.jsx` 走不到的檔案。
 - 由 `src/__tests__/architecture/layers.test.js` 檢查。舊的違規列在同目錄 `known.js`，只能減少；修好一筆就刪一筆。
@@ -77,8 +80,8 @@
 | 週課表 | `weeklyPlan weeklySheets weekly-board` |
 | 自動排課、週期 | `periodization raceDose seasonEngine` |
 | 課表庫、編輯器 | `features/workouts resistanceRules cscs` |
-| 回報、離線佇列 | `features/checkin dataTrust phase5And6SafetyScale wellnessWriteFailed` |
-| 雲端存取、登入 | `src/services dataTrust` |
+| 回報、離線佇列 | `features/checkin dataTrust phase5And6SafetyScale wellnessWriteFailed offline teamBackupImport cloudWritePermission` |
+| 雲端存取、本機存檔、登入 | `src/services src/utils dataTrust` |
 | 比賽、成績 | `race-day race-mind features/results` |
 | 全能／日誌／測驗 | `combined`／`journal`／`features/testing components/testing` |
 | 首頁、設定、選單 | `coach-home pages/coach layouts/coach` |

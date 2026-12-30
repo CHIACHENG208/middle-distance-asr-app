@@ -3,7 +3,10 @@
  * 修好一筆就從這裡刪一筆，忘了刪測試會提醒。規則在 rules.js。
  */
 
-/** 下層引用上層，「下層檔 -> 上層檔」，一對檔案算一筆。建立時 27 筆。 */
+/** 下層引用上層，「下層檔 -> 上層檔」，一對檔案算一筆。建立時 27 筆。
+ * 第 1 段拆檔時等量搬了 4 筆：supabaseClient.js 1 筆搬到 supabase/dailyChecksApi.js，
+ * storage.js 3 筆搬到 storage/appConfigNormalize.js（2 筆）和 storage/appState.js（1 筆）。
+ */
 export const KNOWN_LAYER_VIOLATIONS = [
   'src/data/defaultWeeklyPlan.js -> src/features/workouts/planBlocks.js',
   'src/engine/analyticsEngine.js -> src/features/calendar/leaveModel.js',
@@ -26,12 +29,12 @@ export const KNOWN_LAYER_VIOLATIONS = [
   'src/engine/metricsEngine.js -> src/features/checkin/dailyChecks.js',
   'src/services/combinedSessionService.js -> src/features/results/competitionRecordModel.js',
   'src/services/leaveService.js -> src/features/calendar/leaveModel.js',
-  'src/services/supabaseClient.js -> src/features/checkin/dailyChecks.js',
+  'src/services/supabase/dailyChecksApi.js -> src/features/checkin/dailyChecks.js',
   'src/utils/clipboardFormatter.js -> src/features/workouts/planBlocks.js',
   'src/utils/offlineQueue.js -> src/features/checkin/dailyChecks.js',
-  'src/utils/storage.js -> src/features/coach-home/homeSettings.js',
-  'src/utils/storage.js -> src/features/site-copy/copyModel.js',
-  'src/utils/storage.js -> src/features/workouts/builtinWorkouts.js',
+  'src/utils/storage/appConfigNormalize.js -> src/features/coach-home/homeSettings.js',
+  'src/utils/storage/appConfigNormalize.js -> src/features/site-copy/copyModel.js',
+  'src/utils/storage/appState.js -> src/features/workouts/builtinWorkouts.js',
 ];
 
 /** 從 src/main.jsx 走不到的檔案。建立時 4 個；要不要刪檔由使用者決定。 */

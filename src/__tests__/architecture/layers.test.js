@@ -103,7 +103,7 @@ describe('檢查規則本身', () => {
   });
 
   test.each(['engine', 'utils', 'services', 'data', 'lib', 'theme', 'constants'])('src/%s 引用任何一個上層都算違規', async (low) => {
-    const uppers = ['features', 'components', 'pages', 'contexts', 'hooks', 'layouts'];
+    const uppers = ['app', 'features', 'components', 'pages', 'contexts', 'hooks', 'layouts'];
     const files = Object.fromEntries(uppers.map((u) => [`src/${u}/a.jsx`, 'export default 1;']));
     files[`src/${low}/deep/b.js`] = uppers.map((u) => `import '../../${u}/a';`).join('\n');
     expect(findLayerViolations(await buildGraph(files))).toHaveLength(uppers.length);

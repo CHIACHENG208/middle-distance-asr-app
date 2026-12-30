@@ -1,0 +1,31 @@
+import { lazy } from 'react';
+
+// P2 路由與重型元件懶載入（大幅縮小學生手機端首次下載體積）
+export const CoachLayout = lazy(() => import('../layouts/CoachLayout'));
+export const TeamOverviewPage = lazy(() => import('../pages/coach/TeamOverviewPage'));
+export const CheckinTrackingPage = lazy(() => import('../features/checkin-tracking/CheckinTrackingPage'));
+export const JournalPage = lazy(() => import('../features/journal/JournalPage'));
+export const CoachCalendarPage = lazy(() => import('../pages/coach/CoachCalendarPage'));
+export const WorkoutManagerPage = lazy(() => import('../pages/coach/WorkoutManagerPage'));
+export const CoachWebSettingsPage = lazy(() => import('../pages/coach/CoachWebSettingsPage'));
+export const SiteCopyEditorPage = lazy(() => import('../features/site-copy/editor/SiteCopyEditorPage'));
+export const AthleteCopyEditorPage = lazy(() => import('../features/site-copy/editor/AthleteCopyEditorPage'));
+export const AthleteRecordsPage = lazy(() => import('../pages/athlete/AthleteRecordsPage'));
+export const AthleteRacePage = lazy(() => import('../pages/athlete/AthleteRacePage'));
+export const AthleteTeamBestsPage = lazy(() => import('../pages/athlete/AthleteTeamBestsPage'));
+export const BatchTestingPage = lazy(() => import('../pages/coach/BatchTestingPage'));
+export const TechnicalTrainingPage = lazy(() => import('../pages/coach/TechnicalTrainingPage'));
+export const CompetitionResultsPage = lazy(() => import('../pages/coach/CompetitionResultsPage'));
+export const CoachRaceRosterPage = lazy(() => import('../features/race-day/coach/CoachRaceRosterPage'));
+export const TeamMonitorPage = lazy(() => import('../features/team-first/TeamMonitorPage'));
+export const TeamAnalyticsPage = lazy(() => import('../features/team-first/TeamAnalyticsPage'));
+export const WeeklyPlannerPage = lazy(() => import('../components/WeeklyPlannerPage'));
+export const AnalyticsPage = lazy(() => import('../components/AnalyticsPage'));
+export const MetricsDashboard = lazy(() => import('../components/MetricsDashboard'));
+export const MetricsGlossary = lazy(() => import('../components/MetricsGlossary'));
+export const AthleteModal = lazy(() => import('../components/AthleteModal'));
+export const ConsentStatusModal = lazy(() => import('../components/ConsentStatusModal'));
+export const LegalPage = lazy(() => import('../pages/LegalPage'));
+export const WorkoutEditorModal = lazy(() => import('../components/WorkoutEditorModal'));
+export const SyncAuditDrawer = lazy(() => import('../components/SyncAuditDrawer'));
+export const LayoutStudioDrawer = lazy(() => import('../components/LayoutStudioDrawer'));
