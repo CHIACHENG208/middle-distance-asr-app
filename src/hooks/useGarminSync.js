@@ -13,6 +13,7 @@ import {
   softDeleteTrainingLogCloud,
 } from '../services/trashService';
 import {
+  auditReportToOpen,
   mergeSyncedGarminData,
   rawSyncRecordToAppLog,
   requestGarminSync,
@@ -41,40 +42,19 @@ export function useGarminSync({
     async (athleteId = null) => {
       const targetId = athleteId || effectiveAthleteId;
       const target = athletes.find((a) => a.id === targetId) || currentAthlete;
+      let history = [];
       if (isSupabaseConfigured && cloudStatus === 'connected' && target && isUuid(target.id)) {
         try {
-          const history = await fetchSyncAuditLogs(target.id, 10);
-          setSyncAuditHistory(history);
-          if (
-            history.length > 0 &&
-            (!activeSyncAuditReport || activeSyncAuditReport.athleteId !== target.id)
-          ) {
-            const first = history[0];
-            setActiveSyncAuditReport({
-              id: first.id,
-              athleteId: target.id,
-              athleteName: target.name,
-              dateRange: first.date_range,
-              syncedAt: first.synced_at,
-              items: Array.isArray(first.items) ? first.items : [],
-            });
-          }
+          history = await fetchSyncAuditLogs(target.id, 10);
         } catch {
-          // ignore
+          // 讀不到就先開空的，不擋教練
         }
       }
-      if (!activeSyncAuditReport && target) {
-        setActiveSyncAuditReport({
-          athleteId: target.id,
-          athleteName: target.name,
-          dateRange: '',
-          syncedAt: target.lastGarminSyncAt || null,
-          items: [],
-        });
-      }
+      setSyncAuditHistory(history);
+      if (target) setActiveSyncAuditReport((cur) => auditReportToOpen(cur, target, history));
       setSyncAuditDrawerOpen(true);
     },
-    [effectiveAthleteId, athletes, currentAthlete, cloudStatus, activeSyncAuditReport]
+    [effectiveAthleteId, athletes, currentAthlete, cloudStatus]
   );
 
   const syncAthleteGarmin = useCallback(

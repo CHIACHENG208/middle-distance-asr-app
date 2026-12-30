@@ -100,3 +100,20 @@ export function mergeSyncedGarminData(athlete, syncResult) {
     },
   };
 }
+
+/**
+ * 打開「手錶匯入檢查」時要顯示哪一份：正在看這位選手有內容的那份就留著，
+ * 不然用最近一次同步的紀錄；都沒有才是空的。別位選手的不可留在畫面上。
+ */
+export function auditReportToOpen(current, target, history = []) {
+  if (current?.athleteId === target.id && current.items?.length) return current;
+  const latest = history[0];
+  return {
+    ...(latest ? { id: latest.id } : {}),
+    athleteId: target.id,
+    athleteName: target.name,
+    dateRange: latest?.date_range || '',
+    syncedAt: latest ? latest.synced_at : target.lastGarminSyncAt || null,
+    items: Array.isArray(latest?.items) ? latest.items : [],
+  };
+}

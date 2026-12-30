@@ -1,6 +1,6 @@
 # 明德國中田徑訓練系統：給 Claude 的專案地圖
 
-記的是 v6.31.0（2026-12-30）的現況。檔案搬家時請一起改這份。
+記的是 v6.31.2（2026-12-30）的現況。檔案搬家時請一起改這份。
 
 ## 這是什麼
 - 教練排課、選手看課表和回報的網站，可以裝到手機桌面（PWA）。教練端 `/coach/*`，選手端 `/athlete/*`。
@@ -27,10 +27,10 @@
 | --- | --- |
 | 教練首頁 | `src/pages/coach/TeamOverviewPage.jsx`、`src/pages/coach/today/`、`src/features/coach-home/`、`coach-todo/` |
 | 選手首頁 | `src/pages/athlete/AthleteTodayPage.jsx`、`src/features/athlete-today/`、`athlete-progress/` |
-| 週課表 | 教練 `src/components/WeeklyPlannerPage.jsx`、`src/components/weekly/`、`src/features/weekly-board/`；選手 `src/pages/athlete/AthleteWeeklyPlanPage.jsx`；計算 `src/utils/weeklySheetsEngine.js`；存取 `src/hooks/useWeeklySheets.js`、`src/services/weeklySheetStore.js` |
+| 週課表 | 教練 `src/components/WeeklyPlannerPage.jsx`、`src/components/weekly/`、`src/features/weekly-board/`（發布、單獨排、刪除在 `usePlanActions.js`，左側選單 `PlannerSide.jsx`，手機工具列 `PlannerBar.jsx`）；選手 `src/pages/athlete/AthleteWeeklyPlanPage.jsx`；計算 `src/utils/weeklySheetsEngine.js`；存取 `src/hooks/useWeeklySheets.js`、`src/services/weeklySheetStore.js` |
 | 自動排課、週期 | `src/features/periodization/`（畫面接線 `usePeriodPlanner.js`）、`src/engine/core/periodization/`（規則） |
-| 賽季行事曆、請假 | `src/pages/coach/CoachCalendarPage.jsx`、`src/features/calendar/`、`src/services/leaveService.js` |
-| 課表庫、編輯器 | `src/pages/coach/WorkoutManagerPage.jsx`、`src/components/CompactWorkoutTable.jsx`、`WorkoutEditorModal.jsx`、`WorkoutDetailModal.jsx`、`src/features/workouts/`（編輯器、圖、卡片）；課表的讀取、換算、預定趟數、LINE 文字在 `src/domain/workouts/`；內建課表 `src/data/` |
+| 賽季行事曆、請假 | `src/pages/coach/CoachCalendarPage.jsx`、`src/features/calendar/`（月曆 `MonthGrid.jsx`、整季 `SeasonGantt.jsx`、當天 `DayAgenda.jsx`、新增刪除 `useCalendarActions.js`）、`src/services/leaveService.js` |
+| 課表庫、編輯器 | `src/pages/coach/WorkoutManagerPage.jsx`、`src/components/CompactWorkoutTable.jsx`（清單的列、展開、排入週課表在 `workout-table/`）、`WorkoutEditorModal.jsx`、`WorkoutDetailModal.jsx`、`src/features/workouts/`（編輯器、圖、卡片）；課表的讀取、換算、預定趟數、LINE 文字在 `src/domain/workouts/`；內建課表 `src/data/` |
 | 偏疲勞減量 | 減多少只寫在 `src/engine/core/fatigueReduction.js`；減量後的內容 `src/domain/workouts/tiredPlan.js`，以選手端看到的為準，教練端照它寫；J01–J16 照課表原本寫的建議減，內容在 `src/data/jumpTiredPlans.js`，由 `tiredVersion.js` 套用，教練改過動作的課不套用；部位不舒服的減量在 `tissueRules.js`，賽前減量在 `periodization/` |
 | 練前、練後回報 | `src/pages/athlete/AthleteQuickCheckinPage.jsx`、`src/features/checkin/`、`pain/`、`src/hooks/useAthleteCheckins.js` |
 | 回報追蹤、教練回覆 | `src/features/checkin-tracking/`、`src/services/checkinTrackService.js` |
@@ -39,7 +39,7 @@
 | 賽季、比賽日、成績的計算 | `src/engine/seasonEngine.js`（只轉出，實作在 `season/`） |
 | 成績、標準、紀錄 | `src/pages/coach/CompetitionResultsPage.jsx`、`src/features/results/`、`src/hooks/useCompetitionResults.js`、`src/services/competitionService.js` |
 | 全能 | `src/features/combined/`（`live/` 是逐項登錄）、`src/engine/combinedEvents.js`、`combinedSession.js`、`src/services/combinedSessionService.js`；入口在技術分析頁 |
-| 測驗 | `src/pages/coach/BatchTestingPage.jsx`、`src/components/testing/`、`src/features/testing/`、`src/services/assessmentService.js` |
+| 測驗 | `src/pages/coach/BatchTestingPage.jsx`、`src/components/testing/`（跳部詳細測驗的填寫區在 `specialty/`）、`src/features/testing/`（草稿 `useTestingDrafts.js`、一格換算 `evaluateInput.js`、存檔整理 `batchSave.js`、跳部詳細測驗 `specialtyTests.js`）、`src/services/assessmentService.js` |
 | 技術分析 | `src/pages/coach/TechnicalTrainingPage.jsx`、`src/components/technical/`、`src/features/technical/`、`src/engine/technicalEngine.js`、`highJump*.js` |
 | 選手狀態（監控） | `src/features/team-first/`（先看全隊）、`src/components/MetricsDashboard.jsx`、`monitor/`、`src/features/status-light/`、`src/engine/metricsEngine.js`（只轉出，實作在 `metrics/`）、`loadEngine.js`、`src/engine/core/` |
 | 訓練紀錄（分析） | `src/components/AnalyticsPage.jsx`、`analytics/`、`src/engine/analyticsEngine.js`（只轉出，實作在 `analytics/`）；選手端 `src/features/athlete-records/` |
@@ -47,7 +47,7 @@
 | 登入 | `src/pages/LoginPage.jsx`、`src/contexts/AuthContext.jsx`、`src/services/sessionPersistence.js`、`athletePinService.js` |
 | 離線佇列 | `src/utils/offlineQueue.js`；何時補送在 `src/contexts/team/useCloudSync.js`，每種怎麼寫在 `offlineHandlers.js` |
 | 雲端存取 | 引用時從 `src/services/supabaseClient.js`（只轉出），實作在 `src/services/supabase/`：連線 `core.js`、選手 `athletesApi.js`、訓練紀錄 `trainingLogsApi.js`、問卷 `dailyChecksApi.js`、組別 `trainingGroupsApi.js`、登入名單 `loginRosterApi.js`、同意書 `consentsApi.js`、課表／週課表／設定 `workoutsSheetsApi.js`；資料庫欄位對照在 `athleteMapping.js`、`trainingLogMapping.js`。其他各表在 `src/services/` |
-| 手錶同步 | `src/hooks/useGarminSync.js`、`src/lib/garminSyncService.js`、`netlify/functions/sync-garmin.mjs` |
+| 手錶同步 | `src/hooks/useGarminSync.js`、匯入檢查 `src/components/SyncAuditDrawer.jsx` 和 `sync-audit/`、`src/lib/garminSyncService.js`、`netlify/functions/sync-garmin.mjs` |
 | 後端函式 | `netlify/functions/*.mjs`，共用在 `_lib/`；網址 `/api/<檔名>`；排程是 `scheduled-*.mjs`；`scheduled-garmin-sync.mjs` 會引用 `src/engine/core/morningReading.js` |
 | 後端的另一套運算 | `netlify/functions/_engine/snapshotEngine.mjs`（體能、疲勞、負荷風險，門檻寫在它自己裡面）、`recalc-pmc.mjs`；改 `src/engine/` 的負荷計算時要一起看 |
 | 資料庫 | `supabase/schema.sql`、`supabase/migration_v*.sql`（接著往後編號，要能重複執行）；`archive/` 是舊檔；測試站見 `staging/README.md` |
