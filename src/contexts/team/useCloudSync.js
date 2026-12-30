@@ -25,6 +25,7 @@ import {
 import { flushOfflineQueue, mergePendingCheckinsIntoAthletes } from '../../utils/offlineQueue';
 import { normalizeAppConfig, stripDemoDataFromAthlete } from '../../utils/storage';
 import { sanitizeAthletesForStudent } from '../../utils/studentPrivacy';
+import { readLegacyWeekly } from '../../utils/weeklyLegacy';
 import { createOfflineHandlers } from './offlineHandlers';
 
 /** 和雲端同步：開站載入、補送離線紀錄、讀個人完整紀錄 */
@@ -103,6 +104,7 @@ export function useCloudSync({
         const completionsPromise = configPromise
           .then((cfg) => fetchCloudSessionCompletions(undefined, cfg))
           .catch(() => ({ map: {} }));
+        const sheetsStartedAt = Date.now();
         const sheetsPromise = fetchWeeklySheetsAndAssignments();
         sheetsPromise.catch(() => {}); // 失敗由 hydrateWeeklySheetsFromCloud 接手處理
         const [cloudAthletes, cloudWorkouts, cloudConfig, groupRes, consentRes, dailyChecks] = await Promise.all([
@@ -158,12 +160,13 @@ export function useCloudSync({
 
         if (cloudConfig && Object.keys(cloudConfig).length > 0) {
           setAppConfig((prev) => normalizeAppConfig({ ...prev, ...cloudConfig }));
-          if (cloudConfig.weekly_plan_state?.weeklyPlan) {
-            setWeeklyPlanState(normalizeWeeklyPlan(cloudConfig.weekly_plan_state.weeklyPlan));
+          const legacy = readLegacyWeekly(cloudConfig);
+          if (legacy.weeklyPlan) {
+            setWeeklyPlanState(normalizeWeeklyPlan(legacy.weeklyPlan));
           }
-          if (Array.isArray(cloudConfig.weekly_plan_state?.weeklyHistory)) {
+          if (legacy.weeklyHistory) {
             setWeeklyHistory(
-              cloudConfig.weekly_plan_state.weeklyHistory.map((h) => ({
+              legacy.weeklyHistory.map((h) => ({
                 ...h,
                 plan: normalizeWeeklyPlan(h.plan),
               }))
@@ -177,6 +180,7 @@ export function useCloudSync({
             cloudConfig,
             loadedAthletes: scopedAthletes,
             prefetched: sheetsPromise,
+            startedAt: sheetsStartedAt,
           }),
         ]);
         if (compRes?.map && Object.keys(compRes.map).length > 0) {
@@ -237,11 +241,16 @@ export function useCloudSync({
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onOnline = () => {
+      // 開站時沒網路：連上就重讀雲端（裡面會先補送），教練才能發布課表
+      if (cloudStatus !== 'connected') {
+        refreshFromCloud({ silent: true });
+        return;
+      }
       flushPendingOfflineMutations().catch(() => {}); // 同上：失敗留在佇列
     };
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
-  }, [flushPendingOfflineMutations]);
+  }, [cloudStatus, refreshFromCloud, flushPendingOfflineMutations]);
 
   return { flushPendingOfflineMutations, refreshFromCloud, loadFullHistoryForAthlete };
 }

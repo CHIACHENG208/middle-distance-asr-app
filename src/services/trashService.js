@@ -12,8 +12,8 @@ import {
   isUuid,
   supabase,
   upsertAthlete,
-  upsertWeeklyPlanSheetDb,
   upsertWorkout,
+  withTimeout,
 } from './supabaseClient';
 
 async function trySoftMark(table, eqCol, eqVal, deletedAtValue) {
@@ -70,19 +70,22 @@ export async function permanentDeleteWorkoutCloud(workoutId) {
 
 export async function softDeleteWeeklySheetCloud(sheetId) {
   if (!supabase || !isUuid(sheetId)) return;
-  const res = await trySoftMark('weekly_plan_sheets', 'id', sheetId, new Date().toISOString());
-  if (!res.supported) {
-    await deleteWeeklyPlanSheetDb(sheetId);
+  const table = () => supabase.from('weekly_plan_sheets');
+  const { data, error } = await withTimeout(
+    table().update({ deleted_at: new Date().toISOString() }).eq('id', sheetId).select('id')
+  );
+  if (error && ['PGRST204', '42703'].includes(error.code)) {
+    await deleteWeeklyPlanSheetDb(sheetId); // 舊資料庫還沒有 deleted_at 這一欄
+    return;
   }
-}
-
-export async function restoreWeeklySheetCloud(sheetPayload) {
-  if (!supabase || !sheetPayload) return;
-  if (isUuid(sheetPayload.id)) {
-    const res = await trySoftMark('weekly_plan_sheets', 'id', sheetPayload.id, null);
-    if (res.supported) return;
+  if (error) throw error;
+  if ((data || []).length > 0) return;
+  // 改到 0 筆：雲端本來就沒有這份就算刪好了；還在的話是沒有權限（資料庫不會報錯）
+  const left = await withTimeout(table().select('id').eq('id', sheetId));
+  if (left.error) throw left.error;
+  if ((left.data || []).length > 0) {
+    throw Object.assign(new Error('這個帳號不能改週課表'), { code: '42501' });
   }
-  await upsertWeeklyPlanSheetDb(sheetPayload);
 }
 
 export async function permanentDeleteWeeklySheetCloud(sheetId) {

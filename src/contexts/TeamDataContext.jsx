@@ -60,6 +60,7 @@ export function TeamDataProvider({ initialState, children }) {
   });
 
   const weeklySheetsApiRef = useRef(null);
+  const reloadRef = useRef(null);
   const { handleRestoreTrashPayload, handlePermanentDeleteTrashPayload } = useTrashHandlers({
     ...state,
     cloudStatus,
@@ -76,22 +77,13 @@ export function TeamDataProvider({ initialState, children }) {
     ...state,
     initialSheets: initialState.weeklySheets,
     initialAssignments: initialState.weeklyAssignments,
-    cloudStatus,
-    isAthleteSession: session?.role === 'athlete',
+    apiRef: weeklySheetsApiRef,
+    reloadRef,
     pushUndo: undoApi.pushUndo,
     addToTrash: trashApi.addToTrash,
     removeFromTrash: trashApi.removeFromTrash,
     showToast,
   });
-
-  weeklySheetsApiRef.current = {
-    restoreSheetSnapshot: (sheet, assignments) => {
-      weeklySheetsApi.setWeeklySheets?.((prev) =>
-        prev.some((s) => s.id === sheet.id) ? prev : [...prev, sheet]
-      );
-      weeklySheetsApi.setWeeklyAssignments?.((prev) => [...prev, ...assignments]);
-    },
-  };
 
   const { weeklySheets, weeklyAssignments, hydrateWeeklySheetsFromCloud, assignWorkoutToSheetOrAthletes } =
     weeklySheetsApi;
@@ -125,6 +117,7 @@ export function TeamDataProvider({ initialState, children }) {
     setCompletedSessions: checkinsApi.setCompletedSessions,
     hydrateWeeklySheetsFromCloud,
   });
+  reloadRef.current = refreshFromCloud;
 
   const { effectiveAthleteId, currentAthlete, currentGroup, currentMetrics, fullPhysiology, teamSnapshots } = useAthleteSnapshots({
     ...state,
@@ -135,8 +128,6 @@ export function TeamDataProvider({ initialState, children }) {
   const { setWeeklyPlan, persistWeeklyStateToCloud } = useWeeklyCloudState({
     ...state,
     cloudStatus,
-    weeklySheets,
-    weeklyAssignments,
   });
 
   const crudApi = useTeamCrud({

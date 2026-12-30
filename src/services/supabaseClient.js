@@ -40,6 +40,8 @@ export {
   upsertWeeklyPlanSheetDb,
   deleteWeeklyPlanSheetDb,
   syncSheetAssignmentsDb,
+  assignAthletesDb,
+  withTimeout,
 } from './supabase/workoutsSheetsApi';
 
 export { fetchLoginRoster } from './supabase/loginRosterApi';

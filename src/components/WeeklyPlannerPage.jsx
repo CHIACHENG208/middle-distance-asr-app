@@ -41,7 +41,7 @@ export default function WeeklyPlannerPage({
   const [view, setView] = useState('board');
   const roomH = useMainRoom(); // 電腦左側選單的高度，「發布」一定看得到
   const [conflictNames, setConflictNames] = useState(null);
-  const [publishing, setPublishing] = useState(false);
+  const [saving, setSaving] = useState(''); // 正在存什麼；存的時候整頁先鎖住，免得換到別週或改到一半被蓋掉
   const [focusId, setFocusId] = useState(''); // 從誰的「改課表」進來，選單先幫忙勾好
   const [soloIds, setSoloIds] = useState([]); // 正在只改這幾個人，發布時不用再問要不要移過來
 
@@ -178,17 +178,18 @@ export default function WeeklyPlannerPage({
 
   const publish = async () => {
     setConflictNames(null);
-    setPublishing(true);
+    setSheet(null);
+    setSaving('publish');
     const groupIds = [...new Set(picked.map((a) => a.groupId || 'distance'))];
     const title = plan.title?.trim() || `${PROFILE_LABELS[planner.profile]} ${phaseLabel}第 ${planner.weekInPhase} 週`;
     try {
       const saved = await onSaveSheetAndAssignments?.({
-        sheet: createWeeklySheet({ id: sheetId, weekStart, title, groupId: groupIds.length === 1 ? groupIds[0] : null, targetPhase: plan.targetPhase || 'SPP', phaseNote: plan.phaseNote || '', payload: { ...plan, title } }),
+        sheet: createWeeklySheet({ id: sheetId || draft.newId, weekStart: draft.weekStart, title, groupId: groupIds.length === 1 ? groupIds[0] : null, targetPhase: plan.targetPhase || 'SPP', phaseNote: plan.phaseNote || '', payload: { ...plan, title } }),
         athleteIds,
       });
       if (saved) draft.markSaved(saved, athleteIds);
     } finally {
-      setPublishing(false);
+      setSaving('');
     }
   };
   const tryPublish = () => {
@@ -212,15 +213,22 @@ export default function WeeklyPlannerPage({
       });
       if (!ok) return;
     }
-    const created = await onSplitAthlete?.(sheetId, athleteId);
-    if (created) draft.markSaved(created, [athleteId]);
     setSheet(null);
+    setSaving('split');
+    try {
+      const created = await onSplitAthlete?.(sheetId, athleteId);
+      if (created) draft.markSaved(created, [athleteId]);
+    } finally {
+      setSaving('');
+    }
   };
   const deleteSheet = async () => {
     const current = weekSheets.find((s) => s.id === sheetId);
     if (!current) return;
     // 刪除週課表會進垃圾桶並顯示底部復原列（連同選手指派一併還原），不跳確認窗
-    await onDeleteSheet?.(sheetId);
+    setSaving('delete');
+    const removed = await Promise.resolve(onDeleteSheet?.(sheetId)).finally(() => setSaving(''));
+    if (removed === false) return; // 沒刪成功，留在這一份
     const next = weekSheets.find((s) => s.id !== sheetId);
     if (next) draft.openSheet(next);
     else draft.resetNew();
@@ -257,14 +265,14 @@ export default function WeeklyPlannerPage({
   };
   const autoLabel = planner.hasContent ? '重排，保留固定的' : '自動排一週';
   const autoButton = (cls) => <button type="button" onClick={generate} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-ink ${cls}`}>{autoLabel}</button>;
-  const publishLabel = publishing ? '發布中' : !isNew && !dirty ? '已發布' : `發布給 ${picked.length} 人`;
-  const publishOff = publishing || empty || (!isNew && !dirty);
+  const publishLabel = saving === 'publish' ? '發布中' : !isNew && !dirty ? '已發布' : `發布給 ${picked.length} 人`;
+  const publishOff = Boolean(saving) || empty || (!isNew && !dirty);
   const sharedBy = isNew ? [] : athletes.filter((a) => assignedTo.get(a.id) === sheetId);
   const onlyThese = isNew && picked.length > 0 && picked.every((a) => soloIds.includes(a.id) && assignedTo.has(a.id));
   const badge = { athletes: picked.length || null, suggest: urgent || null };
 
   return (
-    <div className="space-y-3 text-xs">
+    <div className="space-y-3 text-xs" aria-busy={Boolean(saving)} {...(saving ? { inert: '' } : {})}>
       <div className="items-start gap-3 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
         {/* 電腦：固定在左邊 */}
         <aside aria-label="排課選單" className="no-print sticky top-0 hidden lg:block">
@@ -347,7 +355,7 @@ export default function WeeklyPlannerPage({
               </button>
             );
           })}
-          <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-sm font-bold ${publishOff ? 'bg-subtle text-muted' : 'bg-track text-white'}`}>{!isNew && !dirty ? '已發布' : '發布'}</button>
+          <button type="button" data-guide="publish" disabled={publishOff} onClick={tryPublish} className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-sm font-bold ${publishOff ? 'bg-subtle text-muted' : 'bg-track text-white'}`}>{saving === 'publish' ? '發布中' : !isNew && !dirty ? '已發布' : '發布'}</button>
         </div>
       </nav>
       {sheet && (
