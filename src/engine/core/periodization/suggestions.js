@@ -4,7 +4,7 @@
  */
 import { getWorkoutGroupIds } from '../../../data/defaultGroups';
 import { itemsFromBlocks, nameOf, typeLabel } from './planReader';
-import { normalizeWorkoutToV2 } from '../../../features/workouts/workoutAdapter';
+import { normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
 import { EXERCISE_MAP } from '../../../data/exerciseLibrary';
 import { JUMP_PROFILES, QUALITIES, SPRINT_PROFILES, qualityOf } from './periodRules';
 import { contextOf, evaluate, hoursOfStart, menuFor, usable } from './weekPlanner';

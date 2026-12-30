@@ -7,7 +7,7 @@ import {
 import { computeAthleteMetrics, fmtTime } from '../engine/physiology';
 import { fmtSpeedWithUnit } from '../engine/core/baselineStatus';
 import { calculateWorkoutPrescription } from '../engine/paceCalculator';
-import { resolvePlanWorkout } from '../features/workouts/planBlocks';
+import { resolvePlanWorkout } from '../domain/workouts/planBlocks';
 import { computeWeeklyAnalytics } from '../engine/analyticsEngine';
 
 /**

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { FIELD_WORKOUT_SPECS } from '../../data/fieldWorkouts';
-import { mergeBuiltinWorkouts } from '../../features/workouts/builtinWorkouts';
+import { mergeBuiltinWorkouts } from '../../domain/workouts/builtinWorkouts';
 import { panelKeyAllowed, sorePartsOf, stepInOrder } from '../../features/athlete-panel/panelModel';
 import { parseQuickEntry, QUICK_TEMPLATES } from '../../features/workouts/quickEntry';
-import { formatV2WorkoutForLine } from '../../features/workouts/workoutFormatter';
-import { createEmptyBlock } from '../../features/workouts/workoutModel';
+import { formatV2WorkoutForLine } from '../../domain/workouts/workoutFormatter';
+import { createEmptyBlock } from '../../domain/workouts/workoutModel';
 import { DEFAULT_ATHLETES } from '../../data/defaultAthletes';
 import { ALL_DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { FATIGUE_KINDS, fatigueOf, levelsOfType, overlapOf } from '../core/fatigueModel';

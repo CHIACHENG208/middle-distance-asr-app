@@ -7,7 +7,7 @@ import { InTopBar, useTopBarSlot } from '../../../layouts/coach/topbar/TopBarSlo
 import { deleteRaceMeet, fetchRacePlans, saveAthleteRacePlan } from '../../../services/raceDayService';
 import { todayTaipei } from '../../../utils/taipeiDate';
 import { getWeekStartMonday } from '../../../utils/weeklySheetsEngine';
-import { resolvePlanWorkout } from '../../workouts/planBlocks';
+import { resolvePlanWorkout } from '../../../domain/workouts/planBlocks';
 import { isRelayEvent } from '../../results/relayUtils';
 import MeetBoard from '../meet-board/MeetBoard';
 import NoticeSheet from '../meet-board/NoticeSheet';

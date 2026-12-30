@@ -3,9 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { JUMP_WORKOUTS } from '../../../data/jumpWorkouts';
 import { plainWording } from '../../../data/workoutWording';
 import V2BlockCardList from '../components/V2BlockCardList';
-import { hasOwnDose, isAsWritten, readDoseLine } from '../legacyDose';
-import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
-import { parseStrengthLines } from '../workoutTextParser';
+import { hasOwnDose, isAsWritten, readDoseLine } from '../../../domain/workouts/legacyDose';
+import { normalizeWorkoutToV2, restTextOf } from '../../../domain/workouts/workoutAdapter';
+import { parseStrengthLines } from '../../../domain/workouts/workoutTextParser';
 
 const jump = (id) => normalizeWorkoutToV2(plainWording(JUMP_WORKOUTS.find((w) => w.id === id)));
 const itemsOf = (id) => jump(id).blocks.flatMap((b) => b.items || []);

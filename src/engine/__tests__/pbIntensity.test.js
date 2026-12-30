@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { calculateSegment, calculateWorkoutPrescription } from '../paceCalculator';
 import { computeAthleteMetrics } from '../physiology';
 import { workoutLoadTags } from '../core/tissueRules';
-import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
+import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from '../../domain/workouts/workoutAdapter';
 import {
   buildGroupPrescriptionMatrix,
   formatV2WorkoutForLine,
   listMissingPb,
-} from '../../features/workouts/workoutFormatter';
+} from '../../domain/workouts/workoutFormatter';
 
 const ath = (over = {}) => ({
   id: 'a',

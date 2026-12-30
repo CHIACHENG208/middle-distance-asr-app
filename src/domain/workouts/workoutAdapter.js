@@ -1,4 +1,5 @@
-import { formatSeconds as formatRest, isHiitMode, isInOutMode, isStepped, reduceRunBlock, runText, setsOf, stepText, stepsOf } from '../../engine/core/runSteps';
+import { formatSeconds as formatRest, isHiitMode, isInOutMode, isStepped, runText, setsOf, stepText, stepsOf } from '../../engine/core/runSteps';
+import { isSkippedWhenTired, reduceRunBlock } from '../../engine/core/fatigueReduction';
 import { computeMarkerGeometry, formatHiitRestEn, formatInOutRestEn } from '../../engine/core/markerAndInOut';
 import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { libraryBlocksOf } from './libraryBlocks';
@@ -207,7 +208,7 @@ function fatiguedTextOf(blocks) {
   if (!blocks.some((b) => b.type === 'run')) return undefined;
   if (blocks.length === 1 && !isStepped(blocks[0])) return undefined;
   return blocks
-    .filter((b) => b.fatigueRule !== 'skip_on_red')
+    .filter((b) => !isSkippedWhenTired(b))
     .map((b) => (b.type === 'run' ? runText(b.fatigueRule === 'keep' ? b : reduceRunBlock(b)) : b.title))
     .join(' ＋ ') || undefined;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolvePlanWorkout } from '../../../../features/workouts/planBlocks';
+import { resolvePlanWorkout } from '../../../../domain/workouts/planBlocks';
 import { buildWeeklyTemplate, normalizeWeeklyPlan } from '../../../../data/defaultWeeklyPlan';
 import { LIMITS, PROFILE_IDS, REFERENCE_WEEKS } from '../periodRules';
 import { DEFAULT_SLOTS } from '../periodSettings';

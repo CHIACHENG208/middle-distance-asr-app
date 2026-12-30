@@ -3,7 +3,7 @@
  * 看不懂回 { ok: false }；看得懂但少了強度，回 needsPace 或 needsBase，由畫面請教練點一下，不自己猜。
  */
 import { parseRunText } from './runTextParser';
-import { createEmptyBlock } from './workoutModel';
+import { createEmptyBlock } from '../../domain/workouts/workoutModel';
 
 const PB_GROUP = { 100: 'sprint', 200: 'sprint', 400: 'sprint', 800: 'distance', 1500: 'distance', 3000: 'distance', 5000: 'distance' };
 const PACE = /@?\s*(?<!\d)(100|200|400|800|1500|3000|5000)\s*m?\s*(?:比賽)?配速/i;

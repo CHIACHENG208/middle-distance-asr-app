@@ -3,7 +3,6 @@
  * 每段：{ unit:'dist'|'time', distanceM, durationSec, reps, mode, lowPct, highPct, restSec, restFloat, kind }
  * kind：'fast' 快跑｜'float' 浮動慢跑｜'strides' 漸速跑。restFloat：段間是慢跑而不是站休。
  */
-import { fatigueAdjustReps } from '../physiology';
 import { loadKindOf, loadText } from './runLoad';
 import {
   computeMarkerGeometry,
@@ -145,25 +144,4 @@ export function plannedUnitsOf(block) {
   const linked = isStepped(block) && sets > 1 && stepsOf(block).some((s) => s.kind === 'float' || (s.restSec <= 45 && s.reps === 1));
   if (linked) return { count: sets, unit: '組', strides };
   return reps * sets > 1 ? { count: reps * sets, unit: '趟', strides } : null;
-}
-
-/** 疲勞日減量：多組減組、多趟減趟、金字塔拿掉最後一段、連續跑減時間或距離 */
-export function reduceRunBlock(block) {
-  const cut = (n) => fatigueAdjustReps(1, n).adjustedReps;
-  if (isTextOnlyCompound(block)) return block;
-  if (isStepped(block)) {
-    if (setsOf(block) > 1) return { ...block, sets: fatigueAdjustReps(setsOf(block), 1).adjustedSets };
-    if (block.steps.some((s) => num(s.reps, 1) > 1)) {
-      return { ...block, steps: block.steps.map((s) => (num(s.reps, 1) > 1 ? { ...s, reps: cut(num(s.reps, 1)) } : s)) };
-    }
-    return block.steps.length > 1 ? { ...block, steps: block.steps.slice(0, -1) } : block;
-  }
-  const sets = setsOf(block);
-  const reps = num(block.reps, 1);
-  if (sets * reps > 1) {
-    const next = fatigueAdjustReps(sets, reps);
-    return { ...block, sets: next.adjustedSets, reps: next.adjustedReps };
-  }
-  if (block.unit === 'time') return { ...block, durationSec: Math.round((num(block.durationSec) * 0.75) / 30) * 30 };
-  return num(block.distanceM) >= 2000 ? { ...block, distanceM: Math.round((num(block.distanceM) * 0.75) / 100) * 100 } : block;
 }

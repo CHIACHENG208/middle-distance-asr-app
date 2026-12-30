@@ -1,14 +1,14 @@
 import { formatSeconds, isHiitMode, isInOutMode, runText, stepsOf } from '../../engine/core/runSteps';
 import { computeMarkerGeometry } from '../../engine/core/markerAndInOut';
 import { intensityUnit } from '../../engine/core/pbIntensity';
-import { restTextOf } from './workoutAdapter';
-import { pctText } from './workoutFormatter';
+import { restTextOf } from '../../domain/workouts/workoutAdapter';
+import { pctText } from '../../domain/workouts/workoutFormatter';
 import { loadEffortText } from '../../engine/core/runLoad';
-import { barTextOf, techUnit } from './jumpSession';
-import { moveText } from './moves';
-import { suppLine, suppText } from './supp';
-import { DOSE_UNIT, fixedLoadText } from './strengthLoad';
-import { isAsWritten } from './legacyDose';
+import { barTextOf, techUnit } from '../../domain/workouts/jumpSession';
+import { moveText } from '../../domain/workouts/moves';
+import { suppLine, suppText } from '../../domain/workouts/supp';
+import { DOSE_UNIT, fixedLoadText } from '../../domain/workouts/strengthLoad';
+import { isAsWritten } from '../../domain/workouts/legacyDose';
 
 
 /** 跑步區塊的一行文字；其他類型回 null */

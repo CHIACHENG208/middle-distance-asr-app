@@ -1,7 +1,7 @@
 import NumberInput from '../common/NumberInput';
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, FilePlus2, Trash2 } from 'lucide-react';
-import { workoutPlanOf } from '../../features/workouts/planBlocks';
+import { workoutPlanOf } from '../../domain/workouts/planBlocks';
 import { CustomRunFields, SessionTargetFields } from './WeeklyRunFields';
 import WeeklyContentFields from './WeeklyContentFields';
 import {

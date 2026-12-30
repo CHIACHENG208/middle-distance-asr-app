@@ -6,9 +6,9 @@ import { isKey } from '../../engine/core/periodization/weekPlanner';
 import { labelOfStart, startOf } from '../../engine/core/periodization/planReader';
 import { nameOfAll, titleOfItems } from '../../engine/core/periodization/suggestions';
 import { addDaysToDateKey } from '../../utils/taipeiDate';
-import { resolvePlanWorkout } from '../workouts/planBlocks';
-import { isSuppOnly, movesFromText } from '../workouts/moves';
-import { isLightWorkout, roleOfCategory, rolesOf, usageOf, workoutsForRole } from '../workouts/roles';
+import { resolvePlanWorkout } from '../../domain/workouts/planBlocks';
+import { isSuppOnly, movesFromText } from '../../domain/workouts/moves';
+import { isLightWorkout, roleOfCategory, rolesOf, usageOf, workoutsForRole } from '../../domain/workouts/roles';
 import SessionEditor from './SessionEditor';
 
 const keyOf = (s) => `${s.day}-${s.start}`;

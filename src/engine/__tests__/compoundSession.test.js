@@ -2,17 +2,18 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeRunBlock, analyzeSession, plannedOf } from '../core/sessionInsight';
 import { eventFitOf, eventProfileOf, indicatorsFor } from '../core/eventIndicators';
-import { reduceRunBlock, runText, stepsOf } from '../core/runSteps';
+import { reduceRunBlock } from '../core/fatigueReduction';
+import { runText, stepsOf } from '../core/runSteps';
 import { calculateWorkoutPrescription } from '../paceCalculator';
 import { estimateWorkoutVolumeAndLoad } from '../analyticsEngine';
 import { DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
-import { compileV2WorkoutPayload, normalizeWorkoutToV2, restTextOf } from '../../features/workouts/workoutAdapter';
-import { formatV2WorkoutForLine, listMissingPb, resolveRunTargets } from '../../features/workouts/workoutFormatter';
+import { compileV2WorkoutPayload, normalizeWorkoutToV2, restTextOf } from '../../domain/workouts/workoutAdapter';
+import { formatV2WorkoutForLine, listMissingPb, resolveRunTargets } from '../../domain/workouts/workoutFormatter';
 import { parseRunText } from '../../features/workouts/runTextParser';
 import { applyParsed } from '../../features/workouts/editors/RunStepFields';
-import { withAutoRest } from '../../features/workouts/autoPlan';
-import { workoutPlanOf } from '../../features/workouts/planBlocks';
-import { createEmptyBlock } from '../../features/workouts/workoutModel';
+import { withAutoRest } from '../../domain/workouts/autoPlan';
+import { workoutPlanOf } from '../../domain/workouts/planBlocks';
+import { createEmptyBlock } from '../../domain/workouts/workoutModel';
 
 const base = (over = {}) => ({ ...createEmptyBlock('run'), id: 'b', title: '主課', intensityMode: 'PB_800m', lowPct: 100, highPct: 100, ...over });
 const fromText = (text, over) => {

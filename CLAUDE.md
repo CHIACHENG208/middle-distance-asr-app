@@ -1,6 +1,6 @@
 # 明德國中田徑訓練系統：給 Claude 的專案地圖
 
-記的是 v6.30.0（2026-12-30）的現況。檔案搬家時請一起改這份。
+記的是 v6.30.1（2026-12-30）的現況。檔案搬家時請一起改這份。
 
 ## 這是什麼
 - 教練排課、選手看課表和回報的網站，可以裝到手機桌面（PWA）。教練端 `/coach/*`，選手端 `/athlete/*`。
@@ -30,17 +30,19 @@
 | 週課表 | 教練 `src/components/WeeklyPlannerPage.jsx`、`src/components/weekly/`、`src/features/weekly-board/`；選手 `src/pages/athlete/AthleteWeeklyPlanPage.jsx`；計算 `src/utils/weeklySheetsEngine.js`；存取 `src/hooks/useWeeklySheets.js`、`src/services/weeklySheetStore.js` |
 | 自動排課、週期 | `src/features/periodization/`（畫面接線 `usePeriodPlanner.js`）、`src/engine/core/periodization/`（規則） |
 | 賽季行事曆、請假 | `src/pages/coach/CoachCalendarPage.jsx`、`src/features/calendar/`、`src/services/leaveService.js` |
-| 課表庫、編輯器 | `src/pages/coach/WorkoutManagerPage.jsx`、`src/components/CompactWorkoutTable.jsx`、`WorkoutEditorModal.jsx`、`WorkoutDetailModal.jsx`、`src/features/workouts/`；內建課表 `src/data/` |
+| 課表庫、編輯器 | `src/pages/coach/WorkoutManagerPage.jsx`、`src/components/CompactWorkoutTable.jsx`、`WorkoutEditorModal.jsx`、`WorkoutDetailModal.jsx`、`src/features/workouts/`（編輯器、圖、卡片）；課表的讀取、換算、預定趟數、LINE 文字在 `src/domain/workouts/`；內建課表 `src/data/` |
+| 偏疲勞減量 | 規則只寫在 `src/engine/core/fatigueReduction.js`；部位不舒服的減量在 `tissueRules.js`，賽前減量在 `periodization/` |
 | 練前、練後回報 | `src/pages/athlete/AthleteQuickCheckinPage.jsx`、`src/features/checkin/`、`pain/`、`src/hooks/useAthleteCheckins.js` |
 | 回報追蹤、教練回覆 | `src/features/checkin-tracking/`、`src/services/checkinTrackService.js` |
 | 日誌 | `src/features/journal/`、`src/services/journalService.js` |
 | 比賽日、出賽名單 | `src/features/race-day/`（`coach/`、`athlete/`、`meet-board/`）、`race-mind/`、`src/pages/athlete/AthleteRacePage.jsx`、`src/services/raceDayService.js` |
+| 賽季、比賽日、成績的計算 | `src/engine/seasonEngine.js`（只轉出，實作在 `season/`） |
 | 成績、標準、紀錄 | `src/pages/coach/CompetitionResultsPage.jsx`、`src/features/results/`、`src/hooks/useCompetitionResults.js`、`src/services/competitionService.js` |
 | 全能 | `src/features/combined/`（`live/` 是逐項登錄）、`src/engine/combinedEvents.js`、`combinedSession.js`、`src/services/combinedSessionService.js`；入口在技術分析頁 |
 | 測驗 | `src/pages/coach/BatchTestingPage.jsx`、`src/components/testing/`、`src/features/testing/`、`src/services/assessmentService.js` |
 | 技術分析 | `src/pages/coach/TechnicalTrainingPage.jsx`、`src/components/technical/`、`src/features/technical/`、`src/engine/technicalEngine.js`、`highJump*.js` |
-| 選手狀態（監控） | `src/features/team-first/`（先看全隊）、`src/components/MetricsDashboard.jsx`、`monitor/`、`src/features/status-light/`、`src/engine/metricsEngine.js`、`loadEngine.js`、`src/engine/core/` |
-| 訓練紀錄（分析） | `src/components/AnalyticsPage.jsx`、`analytics/`、`src/engine/analyticsEngine.js`；選手端 `src/features/athlete-records/` |
+| 選手狀態（監控） | `src/features/team-first/`（先看全隊）、`src/components/MetricsDashboard.jsx`、`monitor/`、`src/features/status-light/`、`src/engine/metricsEngine.js`（只轉出，實作在 `metrics/`）、`loadEngine.js`、`src/engine/core/` |
+| 訓練紀錄（分析） | `src/components/AnalyticsPage.jsx`、`analytics/`、`src/engine/analyticsEngine.js`（只轉出，實作在 `analytics/`）；選手端 `src/features/athlete-records/` |
 | 設定、人員權限 | `src/pages/coach/CoachWebSettingsPage.jsx`、`settings/`、`StaffManagementPanel.jsx`、`staff/`；可改的畫面文字 `src/features/site-copy/` |
 | 登入 | `src/pages/LoginPage.jsx`、`src/contexts/AuthContext.jsx`、`src/services/sessionPersistence.js`、`athletePinService.js` |
 | 離線佇列 | `src/utils/offlineQueue.js`；何時補送在 `src/contexts/team/useCloudSync.js`，每種怎麼寫在 `offlineHandlers.js` |
@@ -67,7 +69,7 @@
 - **剛讀過的資料**：`src/services/readMemory.js` 只放記憶體，讓首頁、回報追蹤、日誌先顯示再重讀；登出或換帳號就清空。編輯中的資料、要匯出的資料不要用。
 
 ## 分層規則
-- 下層 `src/engine`、`utils`、`services`、`data`、`lib`、`theme`、`constants` 不可引用上層 `app`、`features`、`components`、`pages`、`contexts`、`hooks`、`layouts` 和 `App.jsx`。
+- 下層 `src/domain`、`engine`、`utils`、`services`、`data`、`lib`、`theme`、`constants` 不可引用上層 `app`、`features`、`components`、`pages`、`contexts`、`hooks`、`layouts` 和 `App.jsx`。
 - 新增 `src/` 第一層資料夾時，要在 `src/__tests__/architecture/rules.js` 決定它是上層還是下層，不然測試會失敗。
 - 不可循環引用，不可多出從 `src/main.jsx` 走不到的檔案。
 - 由 `src/__tests__/architecture/layers.test.js` 檢查。舊的違規列在同目錄 `known.js`，只能減少；修好一筆就刪一筆。
@@ -76,7 +78,7 @@
 | 改了 | 跑 `npx vitest run` 加上 |
 | --- | --- |
 | 搬檔、改引用、加檔案 | `architecture appRenderSmoke` |
-| 訓練計算（`src/engine/`） | `golden src/engine/__tests__ statusScore`；`periodization` 很慢，改到排課才跑 |
+| 訓練計算（`src/engine/`） | `golden src/engine/__tests__ features/workouts statusScore`；`periodization` 很慢，改到排課才跑 |
 | 週課表 | `weeklyPlan weeklySheets weeklySheetsSave weekly-board` |
 | 自動排課、週期 | `periodization raceDose seasonEngine` |
 | 課表庫、編輯器 | `features/workouts resistanceRules cscs` |

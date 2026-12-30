@@ -8,11 +8,11 @@ import {
   BLOCK_TYPES,
   FATIGUE_RULE_OPTIONS,
   createEmptyBlock,
-} from '../features/workouts/workoutModel';
+} from '../domain/workouts/workoutModel';
 import {
   compileV2WorkoutPayload,
   normalizeWorkoutToV2,
-} from '../features/workouts/workoutAdapter';
+} from '../domain/workouts/workoutAdapter';
 import RunBlockEditor from '../features/workouts/editors/RunBlockEditor';
 import StrengthBlockEditor from '../features/workouts/editors/StrengthBlockEditor';
 import CircuitBlockEditor from '../features/workouts/editors/CircuitBlockEditor';
@@ -20,13 +20,13 @@ import PlyoBlockEditor from '../features/workouts/editors/PlyoBlockEditor';
 import TechBlockEditor from '../features/workouts/editors/TechBlockEditor';
 import MovesBlockEditor from '../features/workouts/editors/MovesBlockEditor';
 import SuppBlockEditor from '../features/workouts/editors/SuppBlockEditor';
-import { WORKOUT_ROLES, isLightWorkout, lightPlanOf, rolesOf } from '../features/workouts/roles';
+import { WORKOUT_ROLES, isLightWorkout, lightPlanOf, rolesOf } from '../domain/workouts/roles';
 import SessionPlanFields from '../features/session-plan/SessionPlanFields';
-import { initialManual, resolveAutoPlan, withAutoRest } from '../features/workouts/autoPlan';
+import { initialManual, resolveAutoPlan, withAutoRest } from '../domain/workouts/autoPlan';
 import ExercisePicker from '../features/periodization/ExercisePicker';
 import { addExercises } from '../data/exerciseLibrary';
 import { autoNameOf, blockLine } from '../features/workouts/blockSummary';
-import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
+import { summarizeWorkoutPlan } from '../domain/workouts/workoutModel';
 import BottomSheet from '../features/weekly-board/BottomSheet';
 import { confirmAction } from './common/ConfirmDialog';
 import WorkoutLivePreviewPanel from '../features/workouts/editors/WorkoutLivePreviewPanel';

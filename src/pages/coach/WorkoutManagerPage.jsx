@@ -18,8 +18,8 @@ import FocusBar from '../../features/team-first/FocusBar';
 import GroupTabs from '../../features/team-first/GroupTabs';
 import { NO_ATHLETE } from '../../features/team-first/noAthlete';
 import { personPath, useFocusAthlete } from '../../features/team-first/useFocusAthlete';
-import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
-import { WORKOUT_TYPE_FILTERS, matchesTypeFilter } from '../../features/workouts/workoutModel';
+import { normalizeWorkoutToV2 } from '../../domain/workouts/workoutAdapter';
+import { WORKOUT_TYPE_FILTERS, matchesTypeFilter } from '../../domain/workouts/workoutModel';
 
 const PHASE_TEXT = { GPP: '一般準備', SPP: '專項準備', COMP: '比賽期' };
 const GRID_COL_CLASS = {

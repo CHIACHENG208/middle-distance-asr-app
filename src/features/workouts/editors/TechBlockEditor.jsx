@@ -1,6 +1,6 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { Trash2 } from 'lucide-react';
-import { jumpEventOf, switchJumpEvent, techUnit } from '../jumpSession';
+import { jumpEventOf, switchJumpEvent, techUnit } from '../../../domain/workouts/jumpSession';
 import JumpBlockEditor from './JumpBlockEditor';
 import MarkerSetupFields from './MarkerSetupFields';
 

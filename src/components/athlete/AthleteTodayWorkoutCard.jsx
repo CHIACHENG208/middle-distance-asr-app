@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronRight } from 'lucide-react';
 import WeekBar from '../../features/athlete-progress/WeekBar';
 import { lastSame, lastSameText } from '../../features/athlete-progress/progressModel';
-import { sessionPlanOf } from '../../features/workouts/planBlocks';
+import { sessionPlanOf } from '../../domain/workouts/planBlocks';
 import { useCopy } from '../../features/site-copy/useCopy';
 import AthletePlanBlock from './AthletePlanBlock';
 

@@ -3,10 +3,10 @@ import { AlertTriangle, Check } from 'lucide-react';
 import { getWorkoutGroupIds } from '../../../data/defaultGroups';
 import { copyTextToClipboard } from '../../../utils/clipboardFormatter';
 import { useTrackLength } from '../useTrackLength';
-import { formatV2WorkoutForLine, listMissingPb } from '../workoutFormatter';
+import { formatV2WorkoutForLine, listMissingPb } from '../../../domain/workouts/workoutFormatter';
 import { listImpossibleTargets } from '../../../engine/core/sessionInsight';
-import { summarizeWorkoutPlan } from '../workoutModel';
-import { planDistance, planDistanceText } from '../planDistance';
+import { summarizeWorkoutPlan } from '../../../domain/workouts/workoutModel';
+import { planDistance, planDistanceText } from '../../../domain/workouts/planDistance';
 import EventIndicators from '../../session-plan/EventIndicators';
 
 export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], defaultAthlete }) {

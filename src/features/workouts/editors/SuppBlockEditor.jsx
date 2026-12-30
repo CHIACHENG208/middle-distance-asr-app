@@ -5,9 +5,9 @@ import { SUPP_PATTERNS } from '../../../data/suppExercises';
 import { normalizePeriodSettings } from '../../../engine/core/periodization/periodSettings';
 import { useOptionalConfig } from '../../../contexts/ConfigContext';
 import TextTabs from '../../../components/common/TextTabs';
-import { newMove, summarizeMoves } from '../moves';
-import { BAND_LEVELS, SUPP_EQUIP } from '../supp';
-import { suppSetItems, suppTitle } from '../suppLibrary';
+import { newMove, summarizeMoves } from '../../../domain/workouts/moves';
+import { BAND_LEVELS, SUPP_EQUIP } from '../../../domain/workouts/supp';
+import { suppSetItems, suppTitle } from '../../../domain/workouts/suppLibrary';
 import useListMove from '../../../components/common/useListMove';
 import MoveRow, { BOX, rowsOf } from './MoveRow';
 

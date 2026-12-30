@@ -16,7 +16,7 @@ import { INCOMPLETE_REASONS } from '../checkin/sessionResult';
 import { coachAttentionReasons } from '../pain/painModel';
 import { detectStopPracticeDays } from '../periodization/customPeriodBlocks';
 import { sessionTitle } from '../workouts/dayTitles';
-import { resolvePlanWorkout, workoutPlanOf } from '../workouts/planBlocks';
+import { resolvePlanWorkout, workoutPlanOf } from '../../domain/workouts/planBlocks';
 import { BACKFILL_DAYS, dowIndex } from './journalDates';
 
 export * from './journalDates';

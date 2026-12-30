@@ -1,6 +1,6 @@
 import { Timer } from 'lucide-react';
-import { barTextOf, isJumpItem, techDoseText, techRestText } from '../jumpSession';
-import { resolveGenderSpec } from '../workoutFormatter';
+import { barTextOf, isJumpItem, techDoseText, techRestText } from '../../../domain/workouts/jumpSession';
+import { resolveGenderSpec } from '../../../domain/workouts/workoutFormatter';
 import ApproachDiagram from './ApproachDiagram';
 import FootPatternDiagram from './FootPatternDiagram';
 import MovePictures from './MovePictures';

@@ -1,10 +1,10 @@
 import NumberInput from '../../../components/common/NumberInput';
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
-import { LIFT_DEFINITIONS } from '../../technical/rmTableModel';
+import { LIFT_DEFINITIONS } from '../../../domain/workouts/rmTableModel';
 import { EXERCISES } from '../../../data/exerciseLibrary';
 import { STRENGTH_ACTION_PRESETS } from '../presets/actionPresets';
-import { inferLiftKey, parseStrengthLines } from '../workoutTextParser';
+import { inferLiftKey, parseStrengthLines } from '../../../domain/workouts/workoutTextParser';
 import { checkStrengthItems } from '../../../engine/core/resistanceRules';
 import { CSCS_GOALS, SOURCE_LABELS } from '../../../engine/core/cscsRules';
 import { exerciseSafetyTags } from '../../../data/exerciseSafety';

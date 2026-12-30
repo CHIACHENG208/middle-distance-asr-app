@@ -4,8 +4,8 @@
  */
 import { parseAst, transformWithEsbuild } from 'vite';
 
-/** 下層：訓練計算、資料、工具、雲端存取、配色和固定文字。不可以知道畫面的存在。 */
-export const LOWER_LAYERS = ['engine', 'utils', 'services', 'data', 'lib', 'theme', 'constants'];
+/** 下層：課表共用計算（domain）、訓練計算、資料、工具、雲端存取、配色和固定文字。不可以知道畫面的存在。 */
+export const LOWER_LAYERS = ['domain', 'engine', 'utils', 'services', 'data', 'lib', 'theme', 'constants'];
 /** 上層：畫面和畫面用的狀態。 */
 export const UPPER_LAYERS = ['app', 'features', 'components', 'pages', 'contexts', 'hooks', 'layouts'];
 /** 直接放在 src/ 底下的檔案，算上層。 */

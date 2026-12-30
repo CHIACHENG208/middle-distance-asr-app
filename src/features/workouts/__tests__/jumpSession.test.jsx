@@ -2,17 +2,17 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { addExercises, EXERCISE_MAP, EXERCISES, pick } from '../../../data/exerciseLibrary';
-import { resolveAutoPlan } from '../autoPlan';
-import { mergeBuiltinWorkouts } from '../builtinWorkouts';
+import { resolveAutoPlan } from '../../../domain/workouts/autoPlan';
+import { mergeBuiltinWorkouts } from '../../../domain/workouts/builtinWorkouts';
 import { blockLine } from '../blockSummary';
 import V2BlockCardList from '../components/V2BlockCardList';
 import TechBlockEditor from '../editors/TechBlockEditor';
 import {
   JUMP_EVENTS, JUMP_TEMPLATES, barTextOf, createJumpBlock, highJumpPbOf, switchJumpEvent, takeoffsOf, techDoseText, techMinutes, templateItems,
-} from '../jumpSession';
-import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from '../workoutAdapter';
-import { formatV2WorkoutForLine, resolveTechMarkHint } from '../workoutFormatter';
-import { ADD_CHOICES, createEmptyBlock, matchesTypeFilter, summarizeWorkoutPlan } from '../workoutModel';
+} from '../../../domain/workouts/jumpSession';
+import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
+import { formatV2WorkoutForLine, resolveTechMarkHint } from '../../../domain/workouts/workoutFormatter';
+import { ADD_CHOICES, createEmptyBlock, matchesTypeFilter, summarizeWorkoutPlan } from '../../../domain/workouts/workoutModel';
 
 const block = (discipline, ...picks) => ({ ...createJumpBlock(discipline), items: templateItems({ picks }) });
 const workout = (...blocks) => ({ id: 'w', name: '課', schemaVersion: 2, blocks });

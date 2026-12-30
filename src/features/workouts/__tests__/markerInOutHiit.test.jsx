@@ -15,9 +15,9 @@ import { planTissueAdjustments } from '../../../engine/core/tissueRules';
 import { blockLine } from '../blockSummary';
 import V2BlockCardList from '../components/V2BlockCardList';
 import { parseRunText } from '../runTextParser';
-import { compileV2WorkoutPayload, restTextOf } from '../workoutAdapter';
-import { formatV2WorkoutForLine } from '../workoutFormatter';
-import { createEmptyBlock, summarizeWorkoutPlan } from '../workoutModel';
+import { compileV2WorkoutPayload, restTextOf } from '../../../domain/workouts/workoutAdapter';
+import { formatV2WorkoutForLine } from '../../../domain/workouts/workoutFormatter';
+import { createEmptyBlock, summarizeWorkoutPlan } from '../../../domain/workouts/workoutModel';
 
 const sprinter = {
   id: 'ath-sprint-1',

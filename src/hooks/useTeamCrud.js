@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { getWorkoutGroupIds, normalizeTrainingGroup } from '../data/defaultGroups';
 import { normalizeWeeklyPlan } from '../data/defaultWeeklyPlan';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
-import { mergeBuiltinWorkouts } from '../features/workouts/builtinWorkouts';
+import { mergeBuiltinWorkouts } from '../domain/workouts/builtinWorkouts';
 import { todayTaipei } from '../utils/taipeiDate';
 import { assignWorkoutToWeeklyPlan } from '../utils/weeklyAssigner';
 import {

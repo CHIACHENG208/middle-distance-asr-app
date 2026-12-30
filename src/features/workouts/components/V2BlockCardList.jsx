@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { CheckSquare, Compass, Link2, Square, Timer } from 'lucide-react';
-import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
-import { formatSeconds, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
+import { resolveStrengthLoadLabel } from '../../../domain/workouts/rmTableModel';
+import { formatSeconds, isInOutMode, isStepped, runText, stepText } from '../../../engine/core/runSteps';
+import { cutCount, isCutWhenTired, isSkippedWhenTired, reduceRunBlock } from '../../../engine/core/fatigueReduction';
 import { DEFAULT_TRACK_M, normalizeTrackLength } from '../../../engine/core/trackLaps';
 import { useTrackLength } from '../useTrackLength';
 import { intensityUnit, resolvePbMode } from '../../../engine/core/pbIntensity';
-import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
+import { normalizeWorkoutToV2, restTextOf } from '../../../domain/workouts/workoutAdapter';
 import FootPatternDiagram from './FootPatternDiagram';
 import LapStrip from './LapStrip';
 import MovePictures from './MovePictures';
@@ -17,16 +18,16 @@ import {
   pctText,
   resolveRunTargets,
   resolveTechMarkHint,
-} from '../workoutFormatter';
-import { BLOCK_TYPES, summarizeWorkoutPlan } from '../workoutModel';
-import { planDistance, planDistanceText, plannedBlocks } from '../planDistance';
-import { jumpEventOf } from '../jumpSession';
-import { moveDose } from '../moves';
-import { equipText, sameEquip, suppDose } from '../supp';
+} from '../../../domain/workouts/workoutFormatter';
+import { BLOCK_TYPES, summarizeWorkoutPlan } from '../../../domain/workouts/workoutModel';
+import { planDistance, planDistanceText, plannedBlocks } from '../../../domain/workouts/planDistance';
+import { jumpEventOf } from '../../../domain/workouts/jumpSession';
+import { moveDose } from '../../../domain/workouts/moves';
+import { equipText, sameEquip, suppDose } from '../../../domain/workouts/supp';
 import { BAND_CHECK, LOOP_CHECK } from '../../../data/exerciseSafety';
-import { DOSE_UNIT } from '../strengthLoad';
+import { DOSE_UNIT } from '../../../domain/workouts/strengthLoad';
 import { isMixedLine, pictureIdsOf } from '../movePictures';
-import { isAsWritten, showsRest } from '../legacyDose';
+import { isAsWritten, showsRest } from '../../../domain/workouts/legacyDose';
 
 function readBlockChecks(storageKey) {
   if (!storageKey) return {};
@@ -226,7 +227,7 @@ export default function V2BlockCardList({
   return (
     <div className="space-y-2 text-sm num-precision">
       {v2.blocks.map((b, idx) => {
-        const skipped = fatigued && b.fatigueRule === 'skip_on_red';
+        const skipped = fatigued && isSkippedWhenTired(b);
         const done = Boolean(checkedMap[b.id || idx]);
         const typeLabel = b.type === 'supp' ? '補強' : jumpEventOf(b)?.label || BLOCK_TYPES.find((t) => t.id === b.type)?.label || b.type;
         const techHint = b.type === 'tech' ? resolveTechMarkHint(b, athlete) : '';
@@ -259,11 +260,11 @@ export default function V2BlockCardList({
                 今天比較累，這段跳躍先不做，改做輕的腳踝動作。
               </div>
             ) : b.type === 'run' ? (
-              <RunBlockBody block={fatigued && b.fatigueRule === 'reduce' ? reduceRunBlock(b) : b} athlete={athlete} trackM={trackM} />
+              <RunBlockBody block={fatigued && isCutWhenTired(b) ? reduceRunBlock(b) : b} athlete={athlete} trackM={trackM} />
             ) : b.type === 'strength' ? (
               <ul className="space-y-1">
                 {(b.items || []).filter((it) => it.name).map((it, i) => {
-                  const sets = fatigued && b.fatigueRule === 'reduce' ? Math.max(1, Math.round(it.sets * 0.75)) : it.sets;
+                  const sets = fatigued && isCutWhenTired(b) ? cutCount(it.sets) : it.sets;
                   const unit = it.measureMode === 'per_side' ? '/邊' : DOSE_UNIT[it.measureMode] || '下';
                   return (
                     <li key={it.id || i} className="flex flex-wrap items-center justify-between gap-1 border-b border-line/50 pb-1 last:border-b-0 last:pb-0">
@@ -325,7 +326,7 @@ export default function V2BlockCardList({
                       <button type="button" disabled={!canTickMoves} aria-pressed={canTickMoves ? ticked : undefined} onClick={() => toggleBlock(key)} className="flex min-h-11 w-full items-start gap-2 py-2 text-left">
                         {canTickMoves && (ticked ? <CheckSquare className="mt-0.5 h-5 w-5 shrink-0 text-turf" /> : <Square className="mt-0.5 h-5 w-5 shrink-0 text-muted" />)}
                         <span className="min-w-0 flex-1"><strong className={ticked ? 'text-muted line-through' : 'text-ink'}>{it.name}</strong>{equipText(it) && !sameEquip(b.items) && <span className="ml-1.5 text-muted">{equipText(it)}</span>}{it.cue && <span className="block text-muted">{it.cue}</span>}</span>
-                        <span className="shrink-0 font-mono text-ink">{b.type === 'supp' ? suppDose(it, fatigued && b.fatigueRule === 'reduce') : moveDose(it)}</span>
+                        <span className="shrink-0 font-mono text-ink">{b.type === 'supp' ? suppDose(it, fatigued && isCutWhenTired(b)) : moveDose(it)}</span>
                       </button>
                       {b.type === 'supp' && hasMovePicture(it) && <div className="pb-2"><MovePictures item={it} block={b} athlete={athlete} /></div>}
                     </li>
@@ -360,7 +361,7 @@ export default function V2BlockCardList({
                     {techHint}
                   </div>
                 )}
-                <TechItemList block={b} athlete={athlete} reduced={fatigued && b.fatigueRule === 'reduce'} />
+                <TechItemList block={b} athlete={athlete} reduced={fatigued && isCutWhenTired(b)} />
               </div>
             )}
           </div>

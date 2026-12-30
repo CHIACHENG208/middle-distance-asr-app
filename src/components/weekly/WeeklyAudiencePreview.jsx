@@ -6,7 +6,7 @@ import {
 import { DAYS_OF_WEEK, getBlockCategoryLabel } from '../../data/defaultWeeklyPlan';
 import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
 import PaceSummary, { StepTargets } from '../../features/workouts/components/PaceSummary';
-import { resolvePlanWorkout } from '../../features/workouts/planBlocks';
+import { resolvePlanWorkout } from '../../domain/workouts/planBlocks';
 import { needsRepTarget } from '../../engine/core/pbIntensity';
 import { computeWeeklyAnalytics } from '../../engine/analyticsEngine';
 import {

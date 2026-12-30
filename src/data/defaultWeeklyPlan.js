@@ -1,5 +1,5 @@
 import { toNumberOrNull } from '../utils/nullableNumber';
-import { resolvePlanWorkout, workoutPlanOf } from '../features/workouts/planBlocks';
+import { resolvePlanWorkout, workoutPlanOf } from '../domain/workouts/planBlocks';
 
 export const DAYS_OF_WEEK = [
   { key: 'mon', label: '週一', short: '一' },

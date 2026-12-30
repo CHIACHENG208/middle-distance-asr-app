@@ -4,9 +4,9 @@ import { getWorkoutGroupIds } from '../data/defaultGroups';
 import { GOAL_OPTIONS } from '../data/defaultWorkouts';
 import { fmtSpeedWithUnit } from '../engine/core/baselineStatus';
 import { copyTextToClipboard, formatWorkoutForLine } from '../utils/clipboardFormatter';
-import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
+import { normalizeWorkoutToV2 } from '../domain/workouts/workoutAdapter';
 import { useTrackLength } from '../features/workouts/useTrackLength';
-import { formatV2WorkoutForLine } from '../features/workouts/workoutFormatter';
+import { formatV2WorkoutForLine } from '../domain/workouts/workoutFormatter';
 import GroupPrescriptionMatrixView from '../features/workouts/components/GroupPrescriptionMatrixView';
 import V2BlockCardList from '../features/workouts/components/V2BlockCardList';
 

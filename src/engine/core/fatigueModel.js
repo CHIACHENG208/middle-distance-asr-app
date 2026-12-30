@@ -1,7 +1,7 @@
 /** 一堂課累在哪裡：四種，各 0–4 級。等級是依文獻排的起始值，教練可以調整。 */
 import { getWorkoutGroupIds } from '../../data/defaultGroups';
 import { analyzeSession, isHardJumpItem, isHardSpeedItem } from './sessionInsight';
-import { normalizeWorkoutToV2 } from '../../features/workouts/workoutAdapter';
+import { normalizeWorkoutToV2 } from '../../domain/workouts/workoutAdapter';
 
 export const FATIGUE_KINDS = [
   { id: 'tendon', label: '肌腱與腿後', short: '腿後' },

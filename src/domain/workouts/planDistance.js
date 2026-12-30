@@ -2,7 +2,8 @@ import { calculateSegment } from '../../engine/paceCalculator';
 import { computeAthleteMetrics } from '../../engine/physiology';
 import { computeMarkerGeometry } from '../../engine/core/markerAndInOut';
 import { countsByBlocks, extraMeters, repMeters } from '../../engine/core/plannedDistance';
-import { reduceRunBlock, setsOf } from '../../engine/core/runSteps';
+import { isCutWhenTired, isSkippedWhenTired, reduceRunBlock } from '../../engine/core/fatigueReduction';
+import { setsOf } from '../../engine/core/runSteps';
 import { summarizeMoves } from './moves';
 import { normalizeWorkoutToV2 } from './workoutAdapter';
 import { resolveRunTargets } from './workoutFormatter';
@@ -14,7 +15,7 @@ const EXTRA_NAME = { jog: '組間慢跑', runup: '助跑' };
 export function plannedBlocks(workout, fatigued = false) {
   const blocks = countedBlocks(workout);
   if (!fatigued) return blocks;
-  return blocks.filter((b) => b.fatigueRule !== 'skip_on_red').map((b) => (b.type === 'run' && b.fatigueRule === 'reduce' ? reduceRunBlock(b) : b));
+  return blocks.filter((b) => !isSkippedWhenTired(b)).map((b) => (b.type === 'run' && isCutWhenTired(b) ? reduceRunBlock(b) : b));
 }
 
 /**

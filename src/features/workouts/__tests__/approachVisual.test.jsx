@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { approachVisualOf, eventOfItem, parseApproachSteps } from '../approachVisual';
+import { approachVisualOf, eventOfItem, parseApproachSteps } from '../../../domain/workouts/approachVisual';
 import { EXERCISES, toItem } from '../../../data/exerciseLibrary';
 import V2BlockCardList from '../components/V2BlockCardList';
 

@@ -7,8 +7,8 @@ import { ALL_DEFAULT_WORKOUTS } from '../../data/defaultWorkouts';
 import { estimateWorkoutVolumeAndLoad } from '../../engine/analyticsEngine';
 import { normalizeAthleteTelemetry } from '../../engine/metricsEngine';
 import { buildStructureText } from '../../engine/paceCalculator';
-import { mergeBuiltinWorkouts } from '../../features/workouts/builtinWorkouts';
-import { sessionPlanOf } from '../../features/workouts/planBlocks';
+import { mergeBuiltinWorkouts } from '../../domain/workouts/builtinWorkouts';
+import { sessionPlanOf } from '../../domain/workouts/planBlocks';
 import { FIXED_NOW, RAW_ATHLETES, SHORT_NAMES } from './goldenAthletes';
 import { groupedLines, linesOf, matchGolden } from './goldenFormat';
 

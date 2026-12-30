@@ -5,10 +5,10 @@ import useListMove from '../../../components/common/useListMove';
 import NumberInput from '../../../components/common/NumberInput';
 import ApproachDiagram from '../components/ApproachDiagram';
 import FootPatternFields from './FootPatternFields';
-import { eventOfItem } from '../approachVisual';
+import { eventOfItem } from '../../../domain/workouts/approachVisual';
 import {
   BAR_BELOW_CHOICES, JUMP_EVENTS, JUMP_TEMPLATES, REST_CHOICES, isJumpItem, jumpEventOf, switchJumpEvent, takeoffsOf, techMinutes, techUnit, templateItems,
-} from '../jumpSession';
+} from '../../../domain/workouts/jumpSession';
 
 const chip = (on) => `min-h-10 shrink-0 rounded-xs border px-3 font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'}`;
 const input = 'h-10 rounded-xs border border-line bg-surface px-2 text-ink';

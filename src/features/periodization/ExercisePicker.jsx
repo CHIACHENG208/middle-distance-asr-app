@@ -4,9 +4,9 @@ import ModalPortal from '../../components/common/ModalPortal';
 import { Check, Search, Trash2, X } from 'lucide-react';
 import { allExercises, EXERCISE_PATTERNS, suppExercises } from '../../data/exerciseLibrary';
 import { SUPP_PATTERNS } from '../../data/suppExercises';
-import { MOVE_UNITS } from '../workouts/moves';
-import { equipText, SUPP_EQUIP } from '../workouts/supp';
-import { fixedLoadText } from '../workouts/strengthLoad';
+import { MOVE_UNITS } from '../../domain/workouts/moves';
+import { equipText, SUPP_EQUIP } from '../../domain/workouts/supp';
+import { fixedLoadText } from '../../domain/workouts/strengthLoad';
 import { useOptionalConfig } from '../../contexts/ConfigContext';
 import { normalizePeriodSettings } from '../../engine/core/periodization/periodSettings';
 

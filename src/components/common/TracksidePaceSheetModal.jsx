@@ -4,7 +4,7 @@ import { calculateWorkoutPrescription } from '../../engine/paceCalculator';
 import { DEFAULT_TRACK_M, lapPlan } from '../../engine/core/trackLaps';
 import { useTrackLength } from '../../features/workouts/useTrackLength';
 import { StepTargets } from '../../features/workouts/components/PaceSummary';
-import { summarizeAthleteTechMarks } from '../../features/workouts/workoutFormatter';
+import { summarizeAthleteTechMarks } from '../../domain/workouts/workoutFormatter';
 
 /**
  * 產生場邊多人對照配速／配重總表純資料列（供列印表與 LINE 群發共用）

@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { isMixedLine, pictureIdsOf } from '../movePictures';
 import { POSES, heightOf, skeletonOf } from '../poseVisual';
-import { mergeBuiltinWorkouts } from '../builtinWorkouts';
-import { normalizeWorkoutToV2 } from '../workoutAdapter';
+import { mergeBuiltinWorkouts } from '../../../domain/workouts/builtinWorkouts';
+import { normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
 import { ALL_DEFAULT_WORKOUTS } from '../../../data/defaultWorkouts';
 import V2BlockCardList from '../components/V2BlockCardList';
 

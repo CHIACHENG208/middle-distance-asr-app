@@ -1,4 +1,4 @@
-import { resolvePlanWorkout } from './planBlocks';
+import { resolvePlanWorkout } from '../../domain/workouts/planBlocks';
 
 const SIDE = new Set(['warmup', 'cooldown']);
 

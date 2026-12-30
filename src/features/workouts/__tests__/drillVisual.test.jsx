@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DRILL_VISUAL_IDS, drillVisualOf } from '../drillVisual';
-import { eventWorkouts } from '../builtinWorkouts';
+import { eventWorkouts } from '../../../domain/workouts/builtinWorkouts';
 import { EXERCISE_MAP, toItem } from '../../../data/exerciseLibrary';
 import V2BlockCardList from '../components/V2BlockCardList';
 

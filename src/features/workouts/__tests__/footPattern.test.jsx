@@ -5,8 +5,8 @@ import { FOOT_PRESETS, countFeet, footPatternText, normalizeFootPattern, parseFo
 import { EXERCISE_MAP, toItem } from '../../../data/exerciseLibrary';
 import V2BlockCardList from '../components/V2BlockCardList';
 import PlyoBlockEditor from '../editors/PlyoBlockEditor';
-import { formatV2WorkoutForLine } from '../workoutFormatter';
-import { summarizeWorkoutPlan } from '../workoutModel';
+import { formatV2WorkoutForLine } from '../../../domain/workouts/workoutFormatter';
+import { summarizeWorkoutPlan } from '../../../domain/workouts/workoutModel';
 
 const LLRR = parseFootText('左左右右').pattern;
 const REL = parseFootText('正正正反反正').pattern;

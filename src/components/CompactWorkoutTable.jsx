@@ -16,10 +16,10 @@ import {
   formatWorkoutForLine,
 } from '../utils/clipboardFormatter';
 import { DEFAULT_VISIBLE_WORKOUT_COLUMNS } from '../utils/storage';
-import { normalizeWorkoutToV2 } from '../features/workouts/workoutAdapter';
-import { formatV2WorkoutForLine } from '../features/workouts/workoutFormatter';
+import { normalizeWorkoutToV2 } from '../domain/workouts/workoutAdapter';
+import { formatV2WorkoutForLine } from '../domain/workouts/workoutFormatter';
 import { useTrackLength } from '../features/workouts/useTrackLength';
-import { summarizeWorkoutPlan } from '../features/workouts/workoutModel';
+import { summarizeWorkoutPlan } from '../domain/workouts/workoutModel';
 import GroupPrescriptionMatrixView from '../features/workouts/components/GroupPrescriptionMatrixView';
 import V2BlockCardList from '../features/workouts/components/V2BlockCardList';
 
