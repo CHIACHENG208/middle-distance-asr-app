@@ -39,6 +39,7 @@ export {
   fetchWeeklySheetsAndAssignments,
   upsertWeeklyPlanSheetDb,
   deleteWeeklyPlanSheetDb,
+  readSheetSeatsDb,
   syncSheetAssignmentsDb,
   assignAthletesDb,
   withTimeout,

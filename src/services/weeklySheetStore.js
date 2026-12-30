@@ -9,7 +9,7 @@
  * }
  */
 import { createWeeklySheet, getAthleteIdsForSheet } from '../utils/weeklySheetsEngine';
-import { assignAthletesDb, syncSheetAssignmentsDb, upsertWeeklyPlanSheetDb } from './supabaseClient';
+import { assignAthletesDb, readSheetSeatsDb, syncSheetAssignmentsDb, upsertWeeklyPlanSheetDb } from './supabaseClient';
 import { softDeleteWeeklySheetCloud } from './trashService';
 
 const seat = (athleteId, weekStart, sheetId) => ({ athleteId, weekStart, sheetId, assignedAt: new Date().toISOString() });
@@ -49,10 +49,12 @@ export function seatsElsewhere({ sheets, assignments }, weekStart, sheetId, athl
 }
 
 const writeSave = async ({ sheet, athleteIds }, onWritten) => {
+  // 名單只是讀，和存課表同時送；寫名單一定等課表存好
+  const seats = readSheetSeatsDb(sheet.weekStart, sheet.id);
   const row = await upsertWeeklyPlanSheetDb(sheet);
   if (!row) throw new Error('週課表沒有寫進去');
   onWritten?.();
-  await syncSheetAssignmentsDb(row.weekStart, row.id, athleteIds);
+  await syncSheetAssignmentsDb(row.weekStart, row.id, athleteIds, row.id === sheet.id ? seats : null);
   return { sheet: createWeeklySheet(row), athleteIds };
 };
 const writeAssign = (a) => assignAthletesDb(a.weekStart, a.sheetId, a.athleteIds);

@@ -178,19 +178,27 @@ export function useAthleteCheckins({
       let redflagSaved = true;
       let redflagDenied = false;
       let wellnessSaved = true;
+      let noteSaved = null; // null：還沒記幾點填的
+      const track = () => trackCheckin(updated.id, { date: trainingLogPayload.date, timing: 'post', note: payload.note, byCoach: Boolean(payload.byCoach) });
       if (isSupabaseConfigured && isUuid(updated.id)) {
         try {
-          const [, wellnessRes, rfRes] = await Promise.all([
+          const main = Promise.all([
             addTrainingLog(updated.id, trainingLogPayload),
             isAthleteSession
               ? updateAthleteSelfWellnessRpc(updated.id, wellnessSnapshot).catch(() => ({ __failed: true }))
               : upsertAthlete(updated),
+          ]);
+          const [[, wellnessRes], rfRes, tracked] = await Promise.all([
+            main,
             saveDailyRedFlagLog(updated.id, redflagPayload).catch((rfErr) => {
               if (isSchemaMissingError(rfErr)) return null;
               // 42501 = RLS 拒絕，最常見原因是尚未完成有效同意書
               return { __failed: true, permissionDenied: rfErr?.code === '42501' };
             }),
+            // 訓練紀錄存好才記幾點填的，不用再等身體問卷
+            main.then(track),
           ]);
+          noteSaved = tracked;
           if (rfRes?.__failed) {
             redflagSaved = false;
             redflagDenied = Boolean(rfRes.permissionDenied);
@@ -218,7 +226,7 @@ export function useAthleteCheckins({
         }
       }
 
-      const noteSaved = await trackCheckin(updated.id, { date: trainingLogPayload.date, timing: 'post', note: payload.note, byCoach: Boolean(payload.byCoach) });
+      if (noteSaved === null) noteSaved = await track();
 
       if (!redflagSaved) {
         // #20：任何等級的身體警訊沒送到雲端都要明確告知，不只紅旗
