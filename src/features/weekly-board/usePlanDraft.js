@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { normalizeWeeklyPlan } from '../../data/defaultWeeklyPlan';
-import { buildSheetPayloadFromTemplate, getAthleteIdsForSheet } from '../../utils/weeklySheetsEngine';
+import { buildSheetPayloadFromTemplate, generateUuid, getAthleteIdsForSheet } from '../../utils/weeklySheetsEngine';
 
 // 還沒發布的草稿留在這台裝置，換頁、換課表都不會不見。只存選手代號，不存姓名
 const KEY = 'mdjh_weekly_drafts_v1';
@@ -65,7 +65,7 @@ export function usePlanDraft({ weekStart, sheets, assignments }) {
   useEffect(() => {
     const drafts = readDrafts();
     const key = keyOf(state.weekStart, state.sheetId);
-    if (state.dirty) writeDrafts({ ...drafts, [key]: { plan: state.plan, athleteIds: state.athleteIds, sign: state.sign, edited: state.edited, at: Date.now() } });
+    if (state.dirty) writeDrafts({ ...drafts, [key]: { plan: state.plan, athleteIds: state.athleteIds, newId: state.newId, sign: state.sign, edited: state.edited, at: Date.now() } });
     else if (drafts[key]) {
       delete drafts[key];
       writeDrafts(drafts);
@@ -128,7 +128,8 @@ const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id
 /** 改回原樣就不算有修改 */
 const settle = (s) => ({ ...s, dirty: !(s.base && s.plan === s.base.plan && sameIds(s.athleteIds, s.base.athleteIds)) });
 const withBase = (s) => ({ ...s, base: { plan: s.plan, athleteIds: s.athleteIds } });
-const emptyState = (weekStart, athleteIds = []) => ({ weekStart, sheetId: null, plan: blankPlan(), athleteIds, dirty: false, started: false, sign: 0, base: null });
+// newId：新課表一開始就定好編號。沒存成功再按一次會寫到同一份，也不會寫到別份
+const emptyState = (weekStart, athleteIds = []) => ({ weekStart, sheetId: null, newId: generateUuid(), plan: blankPlan(), athleteIds, dirty: false, started: false, sign: 0, base: null });
 const fromSheet = (sheet, assignments) => withBase({
   weekStart: sheet.weekStart, sheetId: sheet.id, plan: normalizeWeeklyPlan({ ...sheet.payload, title: sheet.title || sheet.payload?.title || '' }),
   athleteIds: getAthleteIdsForSheet(assignments, sheet.id, sheet.weekStart), dirty: false, started: true, sign: signOf(sheet),
@@ -136,7 +137,7 @@ const fromSheet = (sheet, assignments) => withBase({
 function restore(base) {
   const saved = readDrafts()[keyOf(base.weekStart, base.sheetId)];
   if (!saved?.plan || (base.sheetId && saved.sign !== base.sign)) return base; // 雲端已經改過就不用舊草稿
-  return { ...base, base: null, plan: normalizeWeeklyPlan(saved.plan), athleteIds: saved.athleteIds || [], edited: Boolean(saved.edited), dirty: true, started: true };
+  return { ...base, base: null, newId: saved.newId || base.newId, plan: normalizeWeeklyPlan(saved.plan), athleteIds: saved.athleteIds || [], edited: Boolean(saved.edited), dirty: true, started: true };
 }
 /** 進到一週：先回到最近改到一半的那份，沒有就開第一份 */
 function load(weekStart, weekSheets, assignments) {

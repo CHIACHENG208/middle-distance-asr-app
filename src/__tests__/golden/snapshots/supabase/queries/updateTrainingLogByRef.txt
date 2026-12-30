@@ -1,0 +1,113 @@
+## 用外部編號｜正常
+查詢 training_logs#1：update → eq → eq
+    training_logs#1.1.update[0] = {avg_hr: 151, distance_km: 0, duration_min: null, title: "改過"}
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.eq = ["external_id", "ext-full-1"]
+回傳 = undefined
+
+## 用外部編號｜第一次缺欄位
+查詢 training_logs#1：update → eq → eq
+    training_logs#1.1.update[0] = {avg_hr: 151, distance_km: 0, duration_min: null, title: "改過"}
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.eq = ["external_id", "ext-full-1"]
+丟出錯誤 = {code: "42703", message: "虛構：欄位不存在"}
+
+## 用外部編號｜前兩次缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 用外部編號｜一直缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 用外部編號｜沒有權限 42501
+查詢 training_logs#1：update → eq → eq
+    training_logs#1.1.update[0] = {avg_hr: 151, distance_km: 0, duration_min: null, title: "改過"}
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.eq = ["external_id", "ext-full-1"]
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+
+## 用編號｜正常
+查詢 training_logs#1：update → eq → eq
+    training_logs#1.1.update[0] = {avg_hr: null, distance_km: 3.2, duration_min: 25, title: "用 title"}
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.eq = ["id", "30000000-0000-4000-8000-000000000001"]
+回傳 = undefined
+
+## 用編號｜第一次缺欄位
+查詢 training_logs#1：update → eq → eq
+    training_logs#1.1.update[0] = {avg_hr: null, distance_km: 3.2, duration_min: 25, title: "用 title"}
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.eq = ["id", "30000000-0000-4000-8000-000000000001"]
+丟出錯誤 = {code: "42703", message: "虛構：欄位不存在"}
+
+## 用編號｜前兩次缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 用編號｜一直缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 用編號｜沒有權限 42501
+查詢 training_logs#1：update → eq → eq
+    training_logs#1.1.update[0] = {avg_hr: null, distance_km: 3.2, duration_min: 25, title: "用 title"}
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.eq = ["id", "30000000-0000-4000-8000-000000000001"]
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+
+## 改成一｜正常
+查詢 training_logs#1：update → eq → eq
+    training_logs#1.1.update[0] = {avg_hr: 1, duration_min: 1}
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.eq = ["id", "30000000-0000-4000-8000-000000000001"]
+回傳 = undefined
+
+## 改成一｜第一次缺欄位
+查詢 training_logs#1：update → eq → eq
+    training_logs#1.1.update[0] = {avg_hr: 1, duration_min: 1}
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.eq = ["id", "30000000-0000-4000-8000-000000000001"]
+丟出錯誤 = {code: "42703", message: "虛構：欄位不存在"}
+
+## 改成一｜前兩次缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 改成一｜一直缺欄位
+（和「第一次缺欄位」完全相同）
+
+## 改成一｜沒有權限 42501
+查詢 training_logs#1：update → eq → eq
+    training_logs#1.1.update[0] = {avg_hr: 1, duration_min: 1}
+    training_logs#1.2.eq = ["athlete_id", "20000000-0000-4000-8000-000000000001"]
+    training_logs#1.3.eq = ["id", "30000000-0000-4000-8000-000000000001"]
+丟出錯誤 = {code: "42501", message: "虛構：沒有權限"}
+
+## 沒有要改的｜正常
+（沒有送出查詢）
+回傳 = undefined
+
+## 沒有要改的｜第一次缺欄位
+（和「正常」完全相同）
+
+## 沒有要改的｜前兩次缺欄位
+（和「正常」完全相同）
+
+## 沒有要改的｜一直缺欄位
+（和「正常」完全相同）
+
+## 沒有要改的｜沒有權限 42501
+（和「正常」完全相同）
+
+## 編號不是UUID｜正常
+（沒有送出查詢）
+回傳 = undefined
+
+## 編號不是UUID｜第一次缺欄位
+（和「正常」完全相同）
+
+## 編號不是UUID｜前兩次缺欄位
+（和「正常」完全相同）
+
+## 編號不是UUID｜一直缺欄位
+（和「正常」完全相同）
+
+## 編號不是UUID｜沒有權限 42501
+（和「正常」完全相同）
+

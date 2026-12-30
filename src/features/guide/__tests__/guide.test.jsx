@@ -18,7 +18,7 @@ const all = [...Object.entries(COACH_GUIDES), ...Object.entries(ATHLETE_GUIDES)]
 const wordsOf = ([, title, text, more = {}]) => [title, text, more.none].filter(Boolean).join('');
 
 describe('每一頁都有教學', () => {
-  const app = readFileSync(join(SRC, 'App.jsx'), 'utf8');
+  const app = readFileSync(join(SRC, 'app/AppRoutes.jsx'), 'utf8');
   const routes = (side) => {
     const from = app.indexOf(`path="/${side}"`);
     const to = side === 'coach' ? app.indexOf('path="/athlete"') : app.length;

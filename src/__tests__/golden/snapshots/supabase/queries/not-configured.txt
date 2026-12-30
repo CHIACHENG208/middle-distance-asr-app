@@ -1,0 +1,61 @@
+## fetchLoginRoster
+（沒有送出查詢）
+回傳.isMaskedRpc = false
+回傳.roster = []
+
+## fetchAthletes
+（沒有送出查詢）
+回傳 = []
+
+## fetchTrainingGroups
+（沒有送出查詢）
+回傳 = {groups: null, schemaReady: false}
+
+## upsertTrainingGroup
+（沒有送出查詢）
+回傳 = null
+
+## deleteTrainingGroupDb
+（沒有送出查詢）
+回傳 = undefined
+
+## upsertAthlete
+（沒有送出查詢）
+丟出錯誤 = {message: "尚未設定 Supabase 連線"}
+
+## fetchRecentDailyChecks
+（沒有送出查詢）
+回傳 = []
+
+## upsertTrainingLogsBatch
+（沒有送出查詢）
+回傳 = []
+
+## fetchAthleteFullTrainingLogs
+（沒有送出查詢）
+回傳 = []
+
+## fetchTrainingLogs
+（沒有送出查詢）
+回傳 = []
+
+## deleteAthleteDb
+（沒有送出查詢）
+回傳 = undefined
+
+## addTrainingLog
+（沒有送出查詢）
+回傳 = null
+
+## updateTrainingLogByRef
+（沒有送出查詢）
+回傳 = undefined
+
+## deleteTrainingLogByRef
+（沒有送出查詢）
+回傳 = undefined
+
+## saveDailyRedFlagLog
+（沒有送出查詢）
+回傳 = null
+

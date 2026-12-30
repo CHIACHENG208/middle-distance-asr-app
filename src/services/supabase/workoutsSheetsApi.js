@@ -163,6 +163,20 @@ export function dbWeeklyAssignmentToApp(row) {
   };
 }
 
+/**
+ * 週課表的寫入要等雲端回答才改畫面，所以不能無限等。15 秒是起始值。
+ * 時間到算沒存到；教練再按一次會寫到同一份，不會多出來。
+ */
+const WEEKLY_WRITE_TIMEOUT_MS = 15000;
+export function withTimeout(query) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), WEEKLY_WRITE_TIMEOUT_MS);
+  return Promise.resolve(query.abortSignal(stop.signal)).finally(() => clearTimeout(timer));
+}
+
+/** 資料庫真的沒有這張表。暫時忙線（PGRST002）的訊息也會提到 schema cache，不能算 */
+const isTableMissing = (err) => ['PGRST205', '42P01'].includes(String(err?.code || ''));
+
 export async function fetchWeeklySheetsAndAssignments() {
   if (!supabase) return { sheets: null, assignments: null, schemaReady: false };
   let sheetsRes = await supabase
@@ -181,11 +195,10 @@ export async function fetchWeeklySheetsAndAssignments() {
   const assignsRes = await supabase.from('weekly_plan_assignments').select('*');
 
   if (sheetsRes.error || assignsRes.error) {
-    const err = sheetsRes.error || assignsRes.error;
-    if (isSchemaMissingError(err)) {
+    if (isTableMissing(sheetsRes.error) || isTableMissing(assignsRes.error)) {
       return { sheets: null, assignments: null, schemaReady: false };
     }
-    throw err;
+    throw sheetsRes.error || assignsRes.error;
   }
 
   return {
@@ -195,6 +208,7 @@ export async function fetchWeeklySheetsAndAssignments() {
   };
 }
 
+/** 存一份週課表。在垃圾桶裡的會一起拿出來，不然會顯示已發布、選手卻看不到 */
 export async function upsertWeeklyPlanSheetDb(sheet) {
   if (!supabase || !sheet) return null;
   const row = {
@@ -209,15 +223,12 @@ export async function upsertWeeklyPlanSheetDb(sheet) {
   if (isUuid(sheet.id)) {
     row.id = sheet.id;
   }
-  const { data, error } = await supabase
-    .from('weekly_plan_sheets')
-    .upsert(row, { onConflict: 'id' })
-    .select()
-    .single();
-  if (error) {
-    if (isSchemaMissingError(error)) return null;
-    throw error;
-  }
+  const save = (body) =>
+    withTimeout(supabase.from('weekly_plan_sheets').upsert(body, { onConflict: 'id' }).select().single());
+  let { data, error } = await save({ ...row, deleted_at: null });
+  // 舊資料庫還沒有 deleted_at 這一欄
+  if (error && ['PGRST204', '42703'].includes(error.code)) ({ data, error } = await save(row));
+  if (error) throw error;
   return dbWeeklySheetToApp(data);
 }
 
@@ -227,45 +238,43 @@ export async function deleteWeeklyPlanSheetDb(sheetId) {
   if (error && !isSchemaMissingError(error)) throw error;
 }
 
+/** 讓這份課表的名單剛好是這些人 */
 export async function syncSheetAssignmentsDb(weekStart, sheetId, athleteIds = []) {
   if (!supabase || !isUuid(sheetId)) return;
-  const validIds = (athleteIds || []).filter((id) => isUuid(id));
-
-  const { data: existingForSheet, error: selErr } = await supabase
-    .from('weekly_plan_assignments')
-    .select('athlete_id')
-    .eq('week_start', weekStart)
-    .eq('sheet_id', sheetId);
-  if (selErr) {
-    if (isSchemaMissingError(selErr)) return;
-    throw selErr;
-  }
-  const keepSet = new Set(validIds);
-  const toDelete = (existingForSheet || [])
-    .map((r) => r.athlete_id)
-    .filter((id) => !keepSet.has(id));
+  const { data: existing, error } = await withTimeout(
+    supabase.from('weekly_plan_assignments').select('athlete_id').eq('week_start', weekStart).eq('sheet_id', sheetId)
+  );
+  if (error) throw error;
+  const keepSet = new Set(athleteIds || []);
+  const toDelete = (existing || []).map((r) => r.athlete_id).filter((id) => !keepSet.has(id));
 
   if (toDelete.length > 0) {
-    const { error: delErr } = await supabase
-      .from('weekly_plan_assignments')
-      .delete()
-      .eq('week_start', weekStart)
-      .eq('sheet_id', sheetId)
-      .in('athlete_id', toDelete);
-    if (delErr && !isSchemaMissingError(delErr)) throw delErr;
+    const { error: delErr } = await withTimeout(
+      supabase
+        .from('weekly_plan_assignments')
+        .delete()
+        .eq('week_start', weekStart)
+        .eq('sheet_id', sheetId)
+        .in('athlete_id', toDelete)
+    );
+    if (delErr) throw delErr;
   }
+  await assignAthletesDb(weekStart, sheetId, athleteIds);
+}
 
-  if (validIds.length > 0) {
-    const now = new Date().toISOString();
-    const rows = validIds.map((athleteId) => ({
-      athlete_id: athleteId,
-      week_start: weekStart,
-      sheet_id: sheetId,
-      assigned_at: now,
-    }));
-    const { error: upErr } = await supabase
-      .from('weekly_plan_assignments')
-      .upsert(rows, { onConflict: 'athlete_id,week_start' });
-    if (upErr && !isSchemaMissingError(upErr)) throw upErr;
-  }
+/** 把這些人放到這份課表，名單上其他人不動。一個人一週只有一份，會從原本那份移過來 */
+export async function assignAthletesDb(weekStart, sheetId, athleteIds = []) {
+  const validIds = (athleteIds || []).filter((id) => isUuid(id));
+  if (!supabase || !isUuid(sheetId) || validIds.length === 0) return;
+  const now = new Date().toISOString();
+  const rows = validIds.map((athleteId) => ({
+    athlete_id: athleteId,
+    week_start: weekStart,
+    sheet_id: sheetId,
+    assigned_at: now,
+  }));
+  const { error } = await withTimeout(
+    supabase.from('weekly_plan_assignments').upsert(rows, { onConflict: 'athlete_id,week_start' })
+  );
+  if (error) throw error;
 }
