@@ -92,7 +92,7 @@ const ExportButtons = ({ onExport }) => (
 
 function TeamView({ kind, people, at, title, onOpen }) {
   const { trainingGroups } = useApp();
-  const data = useJournalData(rangeOf(kind, at));
+  const data = useJournalData({ ...rangeOf(kind, at), remember: true });
   if (!data.ready) return <Loading data={data} />;
   if (!people.length) return <p className="field-sheet p-10 text-center text-base text-muted">這一組還沒有選手</p>;
   return (
@@ -102,7 +102,7 @@ function TeamView({ kind, people, at, title, onOpen }) {
 
 function PersonView({ athlete, people, span, at, today, onBack, onSwitch, onSpan, onAt, onOpen, onExport }) {
   const { trainingGroups, competitionResults } = useApp();
-  const data = useJournalData({ ...rangeOf(span, at), athlete });
+  const data = useJournalData({ ...rangeOf(span, at), athlete, remember: true });
   const i = people.findIndex((a) => a.id === athlete.id);
   const step = (n) => onSwitch(people[(i + n + people.length) % people.length].id);
   return (

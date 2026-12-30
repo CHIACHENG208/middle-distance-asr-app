@@ -22,7 +22,7 @@ export default function JournalTab({ athlete }) {
   const [job, setJob] = useState(null);
   const span = SPANS.some((x) => x.id === params.get('span')) ? params.get('span') : 'week';
   const at = DATE.test(params.get('at') || '') && params.get('at') <= today ? params.get('at') : defaultAt(today);
-  const data = useJournalData({ ...rangeOf(span, at), athlete });
+  const data = useJournalData({ ...rangeOf(span, at), athlete, remember: true });
   // 教練預覽選手畫面時不能替他補寫，免得算成選手自己寫的
   const canWrite = session?.role === 'athlete';
   const change = (patch) => setParams({ tab: 'journal', span, at, ...patch }, { replace: true });

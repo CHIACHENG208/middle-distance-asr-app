@@ -238,17 +238,24 @@ export async function deleteWeeklyPlanSheetDb(sheetId) {
   if (error && !isSchemaMissingError(error)) throw error;
 }
 
-/** 讓這份課表的名單剛好是這些人 */
-export async function syncSheetAssignmentsDb(weekStart, sheetId, athleteIds = []) {
-  if (!supabase || !isUuid(sheetId)) return;
-  const { data: existing, error } = await withTimeout(
+/** 這份課表現在有哪些人。只讀，可以和存課表同時送；讀失敗放在 error，不丟出來 */
+export async function readSheetSeatsDb(weekStart, sheetId) {
+  if (!supabase || !isUuid(sheetId)) return { data: [], error: null };
+  return withTimeout(
     supabase.from('weekly_plan_assignments').select('athlete_id').eq('week_start', weekStart).eq('sheet_id', sheetId)
-  );
+  ).then((r) => r, (error) => ({ data: null, error }));
+}
+
+/** 讓這份課表的名單剛好是這些人。課表要先存好才能叫這支。seats 是先讀好的 readSheetSeatsDb */
+export async function syncSheetAssignmentsDb(weekStart, sheetId, athleteIds = [], seats = null) {
+  if (!supabase || !isUuid(sheetId)) return;
+  const { data: existing, error } = await (seats || readSheetSeatsDb(weekStart, sheetId));
   if (error) throw error;
   const keepSet = new Set(athleteIds || []);
   const toDelete = (existing || []).map((r) => r.athlete_id).filter((id) => !keepSet.has(id));
 
-  if (toDelete.length > 0) {
+  const removeOthers = async () => {
+    if (toDelete.length === 0) return;
     const { error: delErr } = await withTimeout(
       supabase
         .from('weekly_plan_assignments')
@@ -258,8 +265,11 @@ export async function syncSheetAssignmentsDb(weekStart, sheetId, athleteIds = []
         .in('athlete_id', toDelete)
     );
     if (delErr) throw delErr;
-  }
-  await assignAthletesDb(weekStart, sheetId, athleteIds);
+  };
+  // 移出和排入的是不同的人，可以同時送。兩件都有結果才往下，失敗時改回原狀才不會和還在路上的撞在一起
+  const done = await Promise.allSettled([removeOthers(), assignAthletesDb(weekStart, sheetId, athleteIds)]);
+  const failed = done.find((r) => r.status === 'rejected');
+  if (failed) throw failed.reason;
 }
 
 /** 把這些人放到這份課表，名單上其他人不動。一個人一週只有一份，會從原本那份移過來 */

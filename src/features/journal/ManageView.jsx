@@ -31,7 +31,7 @@ export default function ManageView({ people, span, at, title, options, onOptions
   const { trainingGroups } = useApp();
   const today = todayTaipei();
   const columns = useMemo(() => columnsOf(span, at, today), [span, at, today]);
-  const data = useJournalData({ from: columns[0]?.from || seasonStart(at), to: columns[columns.length - 1]?.to || today });
+  const data = useJournalData({ from: columns[0]?.from || seasonStart(at), to: columns[columns.length - 1]?.to || today, remember: true });
   const [picked, setPicked] = useState(() => new Set());
   const [kind, setKind] = useState(span);
   const [file, setFile] = useState('pdf');

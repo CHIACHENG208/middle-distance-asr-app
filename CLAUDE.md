@@ -1,6 +1,6 @@
 # 明德國中田徑訓練系統：給 Claude 的專案地圖
 
-記的是 v6.29.0（2026-12-30）的現況。檔案搬家時請一起改這份。
+記的是 v6.30.0（2026-12-30）的現況。檔案搬家時請一起改這份。
 
 ## 這是什麼
 - 教練排課、選手看課表和回報的網站，可以裝到手機桌面（PWA）。教練端 `/coach/*`，選手端 `/athlete/*`。
@@ -64,6 +64,7 @@
   - 發布、刪除、復原、垃圾桶還原、單獨排都走 `useWeeklySheets.js` 的 `commitChange`，寫入在 `src/services/weeklySheetStore.js`。**存成功才改畫面**；沒存成功只提示「沒有存到，請再試一次」，草稿留著。新功能要改週課表也走這裡。一次只做一件；存到一半失敗會盡量改回原狀；還沒讀到雲端不准存；寫入每個請求最多等 15 秒（起始值）。
   - `app_config` 的 `weekly_plan_state` 是 v6.27 以前的備份，不再更新，也不可刪。資料庫沒有這兩張表時才讀寫它；有表就只看表，空的就是沒有課表。
   - 舊版單張課表 `weeklyPlan` 和歷史週 `weeklyHistory` 存在 `app_config` 的 `weekly_plan_legacy`，沒有才讀 `weekly_plan_state`（`src/utils/weeklyLegacy.js`）。
+- **剛讀過的資料**：`src/services/readMemory.js` 只放記憶體，讓首頁、回報追蹤、日誌先顯示再重讀；登出或換帳號就清空。編輯中的資料、要匯出的資料不要用。
 
 ## 分層規則
 - 下層 `src/engine`、`utils`、`services`、`data`、`lib`、`theme`、`constants` 不可引用上層 `app`、`features`、`components`、`pages`、`contexts`、`hooks`、`layouts` 和 `App.jsx`。

@@ -34,7 +34,7 @@ export default function CheckinTrackingPage() {
   const [consents, setConsents] = useState(null);
   const { leaves } = useLeaveLogs();
   const dates = useMemo(() => windowDates(date), [date]);
-  const data = useTracking({ from: dates[0], to: date, enabled: !isPhysio });
+  const data = useTracking({ from: dates[0], to: date, enabled: !isPhysio, remember: true });
 
   useEffect(() => {
     let alive = true;

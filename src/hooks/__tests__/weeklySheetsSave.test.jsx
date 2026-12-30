@@ -208,6 +208,20 @@ describe('發布', () => {
     expect([cloud(S1).title, who(S1), who(S2)]).toEqual(['課表一', [甲, 乙], [丙]]);
   });
 
+  it('課表存好之後才寫名單', async () => {
+    await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲, 丙] });
+    expect(db.state.writes[0]).toBe('upsert weekly_plan_sheets');
+    expect(db.state.writes.slice(1).sort()).toEqual(['delete weekly_plan_assignments', 'upsert weekly_plan_assignments']);
+  });
+
+  it.each([['讀名單', 'select'], ['移出名單', 'delete']])('%s那步失敗：改回原本的內容和名單，算沒存到', async (_n, op) => {
+    failOn(op, 'weekly_plan_assignments', NET, 1);
+    expect(await api.saveWeeklySheetAndAssignments({ sheet: sheet(S1, '新名稱'), athleteIds: [甲, 丙] })).toBeNull();
+    expect(toasts()).toEqual(LOST);
+    expect([cloud(S1).title, who(S1), who(S2)]).toEqual(['課表一', [甲, 乙], [丙]]);
+    expect(onScreen()).toEqual(START);
+  });
+
   it('第一步就斷線：不會拿這台的舊內容去改雲端', async () => {
     cloud(S1).title = '別台剛改的';
     failOn('upsert', 'weekly_plan_sheets', NET, 1);

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { supabase } from '../services/supabaseClient';
 import { clearDeviceSession } from '../services/sessionPersistence';
+import { clearReadMemory } from '../services/readMemory';
 import { clearOfflineQueue } from '../utils/offlineQueue';
 
 const IDLE_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
@@ -9,6 +10,7 @@ const IDLE_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
  * 登出時完整清除 Supabase JWT Session、localStorage、sessionStorage、離線佇列與瀏覽器 CacheStorage
  */
 export async function performSecureClientCleanup() {
+  clearReadMemory();
   try {
     if (supabase) {
       await supabase.auth.signOut().catch(() => {}); // 登出失敗不影響本機清除，刻意不提示
