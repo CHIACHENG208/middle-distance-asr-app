@@ -78,10 +78,10 @@
 課表.segments[1].unitType = "dist"
 課表.segments[1].unitVal = 80
 課表.sourceRef = {label: "Haugen 2019 短跑訓練論文", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6872694/"}
-課表.structure = {fatiguedTemplate: "3×30m ＋ 80m", reps: 4, restText: "趟休 4 分", sets: 1, standardText: "4×30m ＋ 80m", unitDesc: "30m"}
+課表.structure = {reps: 4, restText: "趟休 4 分", sets: 1, standardText: "4×30m ＋ 80m", unitDesc: "30m"}
 課表.typeLabel = "起跑加速＋短跑專項耐力"
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "4×30m ＋ 80m", isAdjusted: false, reductionLabel: "標準量 100%", restText: "趟休 4 分"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3×30m ＋ 80m", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "趟休 4 分"}
+組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3×30m ＋ 80m", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "趟休 4 分"}
 課表預定 = {expectedRpe: 7, nextHardHours: 48, plannedReps: 4, plannedUnit: "趟", typeLabel: "起跑加速＋短跑專項耐力"}
 排課劑量·一般[0] = {dose: 1.2, hours: 48, minutes: 9, name: "賽前輕快跑 4×30m＋80m", type: "acceleration", workoutId: "s10", 區塊數: 1}
 排課劑量·一般[1] = {dose: 0.380952381, hours: 48, minutes: 0, name: "賽前輕快跑 4×30m＋80m", type: "sprint_endurance", workoutId: "s10", 區塊數: 1}
@@ -242,7 +242,7 @@
 [甲丙] 處方.stepTargets[1] = {formula: "95% 100m PB", label: "放鬆快跑", pending: false, target: "95% 力跑"}
 [乙丁] 處方.stepTargets[1] = {formula: "95% 100m PB", label: "放鬆快跑", pending: true, target: "缺 100m PB"}
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "4×30m ＋ 80m", isAdjusted: false, reductionLabel: "標準量 100%", restText: "趟休 4 分"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3×30m ＋ 80m", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "趟休 4 分"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3×30m ＋ 80m", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "趟休 4 分"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

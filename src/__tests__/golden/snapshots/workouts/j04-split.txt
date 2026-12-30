@@ -167,7 +167,7 @@
 課表.segments[1].unitVal = 5
 課表.structure = {reps: 4, restText: "照每個動作的休息時間", sets: 1, standardText: "專項技術 (1項) ＋ 肌力 (7項)", unitDesc: "多區塊"}
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (1項) ＋ 肌力 (7項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "專項技術：圓盤跑 6 組 × 60 公尺 ＋ 肌力（7 項，2 組）", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 課表預定 = {expectedRpe: 6, nextHardHours: 36, plannedReps: null, plannedUnit: "趟", typeLabel: "肌力"}
 排課劑量·一般[0] = {dose: 1, hours: 24, minutes: 25, name: "圓盤跑 + 高拉 + 等長 Kbox（單一動作版）", type: "tech", workoutId: "j04-split", 區塊數: 1}
 排課劑量·一般[1] = {dose: 1, hours: 48, minutes: 46, name: "圓盤跑 + 高拉 + 等長 Kbox（單一動作版）", type: "strength", workoutId: "j04-split", 區塊數: 1}
@@ -223,14 +223,15 @@
 [全部] 處方.coachTip.第01行 = 怎麼做：圓盤跑前 30m 慢、後 30m 加速，要分清楚；等長 Kbox 全力往上拉 5 秒
 [全部] 處方.coachTip.第02行 = 注意事項：高拉重量輕卻拉得慢；單腳舉踵沒有踮到最高
 [全部·一般] 處方.fatigueWarning = null
-[全部·疲勞] 處方.fatigueWarning = "已改成減量版（偏疲勞自動減量 -25%）：動作做好就好，不要硬做完原本的組數。"
+[全部·疲勞] 處方.fatigueWarning = "已改成減量版（偏疲勞自動減量）：動作做好就好，不要硬做完原本的組數。"
 [全部] 處方.isHighRiskWhenFatigued = false
 [全部] 處方.profileTips = []
 [全部·一般] 處方.readiness = "normal"
 [全部·疲勞] 處方.readiness = "fatigued"
 [甲乙丙] 處方.recommendedRecovery = "48 小時"
 [丁] 處方.recommendedRecovery = "36–48 小時"
-[全部] 處方.segments[0].exercises = ["圓盤跑 8×60m (前半慢、後半快)"]
+[全部·一般] 處方.segments[0].exercises = ["圓盤跑 8×60m (前半慢、後半快)"]
+[全部·疲勞] 處方.segments[0].exercises = ["圓盤跑 6×60m (前半慢、後半快)"]
 [全部] 處方.segments[0].formulaText = "專項技術 (90–95%)"
 [全部] 處方.segments[0].isNonPaceMode = true
 [全部] 處方.segments[0].kmFast = "--"
@@ -266,7 +267,8 @@
 [乙] 處方.segments[0].vLo = 4.05315794
 [丙] 處方.segments[0].vLo = 3
 [丁] 處方.segments[0].vLo = NaN
-[全部] 處方.segments[1].exercises = ["高拉 3×5 (65%)", "六角槓硬舉 3×5 (65%)", "等長 Kbox 硬舉 3×5 秒", "登階 3×5", "單腳舉踵 3×6", "單手啞鈴臥推 3×8", "划船 3×6"]
+[全部·一般] 處方.segments[1].exercises = ["高拉 3×5 (65%)", "六角槓硬舉 3×5 (65%)", "等長 Kbox 硬舉 3×5 秒", "登階 3×5", "單腳舉踵 3×6", "單手啞鈴臥推 3×8", "划船 3×6"]
+[全部·疲勞] 處方.segments[1].exercises = ["高拉 2×5 (65%)", "六角槓硬舉 2×5 (65%)", "等長 Kbox 硬舉 2×5 秒", "登階 2×5", "單腳舉踵 2×6", "單手啞鈴臥推 2×8", "划船 2×6"]
 [全部] 處方.segments[1].formulaText = "65% 1RM"
 [全部] 處方.segments[1].isNonPaceMode = true
 [全部] 處方.segments[1].kmFast = "--"
@@ -304,7 +306,7 @@
 [丁] 處方.segments[1].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (1項) ＋ 肌力 (7項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "專項技術：圓盤跑 6 組 × 60 公尺 ＋ 肌力（7 項，2 組）", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

@@ -1,10 +1,11 @@
 import { loadTargetFor, loadText } from './core/runLoad';
 import { computeAthleteMetrics } from './physiology';
-import { cutWholeMinutes, fatigueAdjustReps } from './core/fatigueReduction';
+import { cutMinutes, fatigueAdjustReps } from './core/fatigueReduction';
 import { NON_PACE_MODES, computeDisciplineSegment } from './disciplines';
 import { planTissueAdjustments } from './core/tissueRules';
 import { resolvePbMode } from './core/pbIntensity';
 import { todayTaipei } from '../utils/taipeiDate';
+import { tiredPlanOf } from '../domain/workouts/tiredPlan';
 
 export { NON_PACE_MODES };
 
@@ -16,56 +17,28 @@ export function calculateSegment(metrics, segment, athlete = null) {
 }
 
 export function buildStructureText(workout, readiness) {
-  const { sets, reps, unitDesc, restText, continuousMins, fatiguedTemplate } =
-    workout.structure || { sets: 1, reps: 1, unitDesc: '', restText: '', standardText: '' };
-  if (readiness !== 'fatigued' || workout.fatigueRisk === 'recovery') {
-    return {
-      isAdjusted: false,
-      display: workout.structure?.standardText || '',
-      restText: restText || '',
-      reductionLabel: readiness === 'good' ? '狀態佳：可瞄準區間偏快端' : '標準量 100%',
-      adjustedSets: sets || 1,
-      adjustedReps: reps || 1,
-    };
-  }
+  const { sets, reps, unitDesc, restText, continuousMins } = workout.structure || {};
+  const base = { isAdjusted: false, display: workout.structure?.standardText || '', restText: restText || '', adjustedSets: sets || 1, adjustedReps: reps || 1 };
+  if (readiness !== 'fatigued') return { ...base, reductionLabel: readiness === 'good' ? '狀態佳：可瞄準區間偏快端' : '標準量 100%' };
 
+  // 以選手端看到的內容為準
   const adj = fatigueAdjustReps(sets || 1, reps || 1);
+  const plan = tiredPlanOf(workout);
+  if (plan && !plan.changed) return { ...base, reductionLabel: plan.reductionLabel };
+  if (plan) return { ...base, isAdjusted: true, display: plan.display, reductionLabel: plan.reductionLabel, adjustedSets: adj.adjustedSets, adjustedReps: adj.adjustedReps };
 
-  if (fatiguedTemplate) {
-    return {
-      isAdjusted: true,
-      display: fatiguedTemplate,
-      restText: restText || '',
-      reductionLabel: `偏疲勞自動減量 ${adj.reductionLabel}`,
-      adjustedSets: adj.adjustedSets,
-      adjustedReps: adj.adjustedReps,
-    };
-  }
-
+  // 沒有任何段落的舊課表，只剩組數文字可以算
   if (continuousMins) {
-    const newMins = cutWholeMinutes(continuousMins);
-    return {
-      isAdjusted: true,
-      display: `1 × ${newMins} 分鐘連續跑（原 ${continuousMins} 分鐘）`,
-      restText: restText || '',
-      reductionLabel: '偏疲勞自動減量 -25% 時間',
-      adjustedSets: 1,
-      adjustedReps: 1,
-    };
+    return { ...base, isAdjusted: true, display: `1 × ${cutMinutes(continuousMins)} 分鐘連續跑（原 ${continuousMins} 分鐘）`, reductionLabel: '偏疲勞自動減量 -25% 時間', adjustedSets: 1, adjustedReps: 1 };
   }
-
-  const display =
-    adj.adjustedSets > 1
-      ? `${adj.adjustedSets} 組 × (${adj.adjustedReps} × ${unitDesc})`
-      : `${adj.adjustedReps} × ${unitDesc}`;
-
+  const { adjustedSets, adjustedReps } = adj;
   return {
+    ...base,
     isAdjusted: true,
-    display,
-    restText: restText || '',
+    display: adjustedSets > 1 ? `${adjustedSets} 組 × (${adjustedReps} × ${unitDesc})` : `${adjustedReps} × ${unitDesc}`,
     reductionLabel: `偏疲勞自動減量 ${adj.reductionLabel}`,
-    adjustedSets: adj.adjustedSets,
-    adjustedReps: adj.adjustedReps,
+    adjustedSets,
+    adjustedReps,
   };
 }
 
@@ -131,7 +104,6 @@ function stepTargetsOf(segments) {
  */
 export function calculateWorkoutPrescription(athlete, workout, readiness = 'normal', context = {}) {
   const metrics = computeAthleteMetrics(athlete);
-  const segments = (workout.segments || []).map((seg) => withLoad(calculateSegment(metrics, seg, athlete), seg, athlete));
   const tissue = planTissueAdjustments({ ...workout, segments: (workout.segments || []).map((s) => ({ ...s, mode: resolvePbMode(s.mode, athlete) })) }, {
     injuryStatus: athlete?.injuryStatus,
     painSites: context.painSites,
@@ -140,9 +112,13 @@ export function calculateWorkoutPrescription(athlete, workout, readiness = 'norm
     todayKey: context.todayKey || todayTaipei(),
   });
   // 有部位資訊時用部位規則；只有全身疲勞時才用原本的整體減量
-  const structureInfo = tissue.hasAdjustment && (tissue.workoutBlocked || tissue.volumeMultiplier < 1)
+  const byTissue = tissue.hasAdjustment && (tissue.workoutBlocked || tissue.volumeMultiplier < 1);
+  const structureInfo = byTissue
     ? applyTissueToStructure(workout, buildStructureText(workout, 'normal'), tissue)
     : buildStructureText(workout, readiness);
+  // 減量時，動作清單也寫減量後的組數，和選手看到的一樣
+  const tiredSegments = readiness === 'fatigued' && !byTissue ? tiredPlanOf(workout)?.segments : null;
+  const segments = (tiredSegments || workout.segments || []).map((seg) => withLoad(calculateSegment(metrics, seg, athlete), seg, athlete));
 
   const isHighRiskWhenFatigued =
     readiness === 'fatigued' &&
@@ -154,8 +130,8 @@ export function calculateWorkoutPrescription(athlete, workout, readiness = 'norm
       workout.fatigueRisk === 'high_cns'
         ? '今天比較累，做全速跑、大重量或跳躍容易拉傷，建議改減量版或輕鬆課。'
         : '今天比較累，跑很痠的課達不到目標，恢復也會更久，建議改閾值減量或恢復跑。';
-  } else if (readiness === 'fatigued' && workout.fatigueRisk !== 'recovery') {
-    fatigueWarning = `已改成減量版（${structureInfo.reductionLabel}）：動作做好就好，不要硬做完原本的組數。`;
+  } else if (readiness === 'fatigued' && structureInfo.isAdjusted) {
+    fatigueWarning = tiredPlanOf(workout)?.allSkipped && !byTissue ? structureInfo.reductionLabel : `已改成減量版（${structureInfo.reductionLabel}）：動作做好就好，不要硬做完原本的組數。`;
   }
   if (tissue.hasAdjustment) {
     const extra = [

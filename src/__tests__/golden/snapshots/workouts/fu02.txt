@@ -50,7 +50,7 @@
 課表.structure = {reps: 4, restText: "照每個動作的休息時間", sets: 1, standardText: "專項技術 (2項)", unitDesc: "多區塊"}
 課表.typeLabel = "全速技術"
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "專項技術：側欄 2 組 × 8 欄、5 欄（欄距縮短） 3 趟", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 課表預定 = {expectedRpe: 7, nextHardHours: 48, plannedReps: null, plannedUnit: "趟", typeLabel: "全速技術"}
 排課劑量·一般[0] = {dose: 1, hours: 48, minutes: 25, name: "跨欄：5 欄 4 趟（欄距縮短）", type: "tech", workoutId: "fu02", 區塊數: 1}
 排課劑量·疲勞[0] = {dose: 0.75, hours: 48, minutes: 25, name: "跨欄：5 欄 4 趟（欄距縮短）", type: "tech", workoutId: "fu02", 區塊數: 1}
@@ -86,7 +86,8 @@
 [全部·一般] 處方.readiness = "normal"
 [全部·疲勞] 處方.readiness = "fatigued"
 [全部] 處方.recommendedRecovery = "48 小時"
-[全部] 處方.segments[0].exercises = ["側欄 2×8欄", "5 欄（欄距縮短） 1×4趟 (欄距縮短 0.3–0.5m，步頻快)"]
+[全部·一般] 處方.segments[0].exercises = ["側欄 2×8欄", "5 欄（欄距縮短） 1×4趟 (欄距縮短 0.3–0.5m，步頻快)"]
+[全部·疲勞] 處方.segments[0].exercises = ["側欄 2×8欄", "5 欄（欄距縮短） 1×3趟 (欄距縮短 0.3–0.5m，步頻快)"]
 [全部] 處方.segments[0].formulaText = "專項技術 (90–95%)"
 [全部] 處方.segments[0].isNonPaceMode = true
 [全部] 處方.segments[0].kmFast = "--"
@@ -124,7 +125,7 @@
 [丁] 處方.segments[0].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "專項技術：側欄 2 組 × 8 欄、5 欄（欄距縮短） 3 趟", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

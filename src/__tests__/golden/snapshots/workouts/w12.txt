@@ -104,7 +104,8 @@
 [乙] 處方.segments[0].kmText = "3:00.4 – 3:04.0/km"
 [丙] 處方.segments[0].kmText = "4:02.1 – 4:06.9/km"
 [丁] 處方.segments[0].kmText = "待測"
-[全部] 處方.segments[0].label = "400m 專項配速段"
+[全部·一般] 處方.segments[0].label = "400m 專項配速段"
+[全部·疲勞] 處方.segments[0].label = "主課"
 [全部] 處方.segments[0].mode = "RP1500"
 [全部] 處方.segments[0].note = ""
 [甲] 處方.segments[0].pctAsrHi = 8.1

@@ -60,7 +60,7 @@
 課表.structure = {reps: 4, restText: "照每個動作的休息時間", sets: 1, standardText: "專項技術 (2項)", unitDesc: "多區塊"}
 課表.typeLabel = "專項技術"
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "專項技術：原地接棒 2 組 × 10 次、慢跑接棒 6 次", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 課表預定 = {expectedRpe: 5, nextHardHours: 24, plannedReps: null, plannedUnit: "趟", typeLabel: "專項技術"}
 排課劑量·一般[0] = {dose: 1, hours: 24, minutes: 25, name: "接力：原地和慢跑接棒", type: "tech", workoutId: "fr01", 區塊數: 1}
 排課劑量·疲勞[0] = {dose: 0.75, hours: 24, minutes: 25, name: "接力：原地和慢跑接棒", type: "tech", workoutId: "fr01", 區塊數: 1}
@@ -88,13 +88,14 @@
 [全部] 處方.coachTip.第01行 = 怎麼做：口令固定，接的人不回頭
 [全部] 處方.coachTip.第02行 = 注意事項：還沒喊就先伸手
 [全部·一般] 處方.fatigueWarning = null
-[全部·疲勞] 處方.fatigueWarning = "已改成減量版（偏疲勞自動減量 -25%）：動作做好就好，不要硬做完原本的組數。"
+[全部·疲勞] 處方.fatigueWarning = "已改成減量版（偏疲勞自動減量）：動作做好就好，不要硬做完原本的組數。"
 [全部] 處方.isHighRiskWhenFatigued = false
 [全部] 處方.profileTips = []
 [全部·一般] 處方.readiness = "normal"
 [全部·疲勞] 處方.readiness = "fatigued"
 [全部] 處方.recommendedRecovery = "24 小時"
-[全部] 處方.segments[0].exercises = ["原地接棒 2×10次 (喊「接」才伸手，接的人不回頭)", "慢跑接棒 1×8次 (兩個人速度一樣了再給棒)"]
+[全部·一般] 處方.segments[0].exercises = ["原地接棒 2×10次 (喊「接」才伸手，接的人不回頭)", "慢跑接棒 1×8次 (兩個人速度一樣了再給棒)"]
+[全部·疲勞] 處方.segments[0].exercises = ["原地接棒 2×10次 (喊「接」才伸手，接的人不回頭)", "慢跑接棒 1×6次 (兩個人速度一樣了再給棒)"]
 [全部] 處方.segments[0].formulaText = "專項技術 (90–95%)"
 [全部] 處方.segments[0].isNonPaceMode = true
 [全部] 處方.segments[0].kmFast = "--"
@@ -132,7 +133,7 @@
 [丁] 處方.segments[0].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "專項技術：原地接棒 2 組 × 10 次、慢跑接棒 6 次", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

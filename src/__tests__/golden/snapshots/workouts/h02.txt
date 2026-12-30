@@ -73,7 +73,7 @@
 課表.structure = {reps: 4, restText: "照每個動作的休息時間", sets: 1, standardText: "專項技術 (2項) ＋ 跳躍 (2項)", unitDesc: "多區塊"}
 課表.typeLabel = "跳躍"
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (2項) ＋ 跳躍 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "專項技術：弧線跑 4 趟、5 步助跑起跳摸高 6 次 ＋ 跳躍先不做", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 課表預定 = {expectedRpe: 6, nextHardHours: 48, plannedReps: null, plannedUnit: "趟", typeLabel: "跳躍"}
 排課劑量·一般[0] = {dose: 1, hours: 24, minutes: 25, name: "跳高：起跳速度", type: "tech", workoutId: "h02", 區塊數: 1}
 排課劑量·一般[1] = {dose: 0.5625, hours: 48, minutes: 20, name: "跳高：起跳速度", type: "plyo", workoutId: "h02", 區塊數: 1}
@@ -141,7 +141,8 @@
 [全部·一般] 處方.readiness = "normal"
 [全部·疲勞] 處方.readiness = "fatigued"
 [全部] 處方.recommendedRecovery = "48 小時"
-[全部] 處方.segments[0].exercises = ["弧線跑 1×5趟 (沿半徑 5–7m 的圓跑半圈，整個人往圓心傾，不折腰)", "5 步助跑起跳摸高 1×8次 (起跳快，不蹲深)"]
+[全部·一般] 處方.segments[0].exercises = ["弧線跑 1×5趟 (沿半徑 5–7m 的圓跑半圈，整個人往圓心傾，不折腰)", "5 步助跑起跳摸高 1×8次 (起跳快，不蹲深)"]
+[全部·疲勞] 處方.segments[0].exercises = ["弧線跑 1×4趟 (沿半徑 5–7m 的圓跑半圈，整個人往圓心傾，不折腰)", "5 步助跑起跳摸高 1×6次 (起跳快，不蹲深)"]
 [全部] 處方.segments[0].formulaText = "專項技術 (90–95%)"
 [全部] 處方.segments[0].isNonPaceMode = true
 [全部] 處方.segments[0].kmFast = "--"
@@ -158,7 +159,8 @@
 [全部] 處方.segments[0].pctMasText = "動作控制／步點"
 [全部] 處方.segments[0].pctMssHi = 95
 [全部] 處方.segments[0].pctMssLo = 90
-[全部] 處方.segments[0].repTarget = "5 下 / 趟"
+[全部·一般] 處方.segments[0].repTarget = "5 下 / 趟"
+[全部·疲勞] 處方.segments[0].repTarget = "4 下 / 趟"
 [全部] 處方.segments[0].repTargetLabel = "單組基準次數"
 [全部] 處方.segments[0].rmTargets = []
 [全部] 處方.segments[0].t200Fast = "--"
@@ -166,9 +168,11 @@
 [全部] 處方.segments[0].t200Text = "--"
 [全部] 處方.segments[0].t400Fast = "--"
 [全部] 處方.segments[0].t400Slow = "--"
-[全部] 處方.segments[0].t400Text = "5 下 / 趟"
+[全部·一般] 處方.segments[0].t400Text = "5 下 / 趟"
+[全部·疲勞] 處方.segments[0].t400Text = "4 下 / 趟"
 [全部] 處方.segments[0].unitType = "reps"
-[全部] 處方.segments[0].unitVal = 5
+[全部·一般] 處方.segments[0].unitVal = 5
+[全部·疲勞] 處方.segments[0].unitVal = 4
 [甲] 處方.segments[0].vHi = 3.32173969
 [乙] 處方.segments[0].vHi = 4.05315794
 [丙] 處方.segments[0].vHi = 3
@@ -177,7 +181,8 @@
 [乙] 處方.segments[0].vLo = 4.05315794
 [丙] 處方.segments[0].vLo = 3
 [丁] 處方.segments[0].vLo = NaN
-[全部] 處方.segments[1].exercises = ["單腳跳小欄架 3×5reps (WF 2.5)", "Pogo 跳 3×10reps (WF 1.5)"]
+[全部·一般] 處方.segments[1].exercises = ["單腳跳小欄架 3×5reps (WF 2.5)", "Pogo 跳 3×10reps (WF 1.5)"]
+[全部·疲勞] 處方.segments[1].exercises = ["今天先不做，改做輕的腳踝動作"]
 [全部] 處方.segments[1].formulaText = "增強式 (85–95%)"
 [全部] 處方.segments[1].isNonPaceMode = true
 [全部] 處方.segments[1].kmFast = "--"
@@ -215,7 +220,7 @@
 [丁] 處方.segments[1].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (2項) ＋ 跳躍 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "專項技術：弧線跑 4 趟、5 步助跑起跳摸高 6 次 ＋ 跳躍先不做", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "照每個動作的休息時間"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

@@ -118,7 +118,12 @@
 課表.structure = {reps: 4, restText: "照每個動作的休息時間", sets: 1, standardText: "肌力 (4項) ＋ 核心 (2項)", unitDesc: "多區塊"}
 課表.typeLabel = "肌力"
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "肌力 (4項) ＋ 核心 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+組數文字·疲勞.adjustedReps = 3
+組數文字·疲勞.adjustedSets = 1
+組數文字·疲勞.display = "肌力：六角槓硬舉 2×6 下、分腿蹲 2×8/邊、單腳腿後收 2×6/邊、單手啞鈴臥推 2×8/邊 ＋ 核心：側棒 3×20 秒/邊、瑜伽球死蟲 3×8/邊"
+組數文字·疲勞.isAdjusted = true
+組數文字·疲勞.reductionLabel = "偏疲勞自動減量"
+組數文字·疲勞.restText = "照每個動作的休息時間"
 課表預定 = {expectedRpe: 6, nextHardHours: 48, plannedReps: null, plannedUnit: "趟", typeLabel: "肌力"}
 排課劑量·一般[0] = {dose: 1, hours: 48, minutes: 26, name: "肌力 B：臀腿後側 ＋ 單腳", type: "strength", workoutId: "p02", 區塊數: 1}
 排課劑量·疲勞[0] = {dose: 0.75, hours: 48, minutes: 26, name: "肌力 B：臀腿後側 ＋ 單腳", type: "strength", workoutId: "p02", 區塊數: 1}
@@ -172,7 +177,8 @@
 [全部·一般] 處方.readiness = "normal"
 [全部·疲勞] 處方.readiness = "fatigued"
 [全部] 處方.recommendedRecovery = "48 小時"
-[全部] 處方.segments[0].exercises = ["六角槓硬舉 3×6 (67%)", "分腿蹲 3×8", "單腳腿後收 3×6", "單手啞鈴臥推 3×8"]
+[全部·一般] 處方.segments[0].exercises = ["六角槓硬舉 3×6 (67%)", "分腿蹲 3×8", "單腳腿後收 3×6", "單手啞鈴臥推 3×8"]
+[全部·疲勞] 處方.segments[0].exercises = ["六角槓硬舉 2×6 (67%)", "分腿蹲 2×8", "單腳腿後收 2×6", "單手啞鈴臥推 2×8"]
 [全部] 處方.segments[0].formulaText = "67% 1RM"
 [全部] 處方.segments[0].isNonPaceMode = true
 [全部] 處方.segments[0].kmFast = "--"
@@ -246,7 +252,12 @@
 [丁] 處方.segments[1].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "肌力 (4項) ＋ 核心 (2項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+[全部·疲勞] 處方.structureInfo.adjustedReps = 3
+[全部·疲勞] 處方.structureInfo.adjustedSets = 1
+[全部·疲勞] 處方.structureInfo.display = "肌力：六角槓硬舉 2×6 下、分腿蹲 2×8/邊、單腳腿後收 2×6/邊、單手啞鈴臥推 2×8/邊 ＋ 核心：側棒 3×20 秒/邊、瑜伽球死蟲 3×8/邊"
+[全部·疲勞] 處方.structureInfo.isAdjusted = true
+[全部·疲勞] 處方.structureInfo.reductionLabel = "偏疲勞自動減量"
+[全部·疲勞] 處方.structureInfo.restText = "照每個動作的休息時間"
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

@@ -44,7 +44,7 @@
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "4 × Flying 40m（全速共 160m）", isAdjusted: false, reductionLabel: "標準量 100%", restText: "組間 4–6 分鐘完全靜態或慢走恢復"}
 組數文字·疲勞.adjustedReps = 3
 組數文字·疲勞.adjustedSets = 1
-組數文字·疲勞.display = "建議改恢復跑；若執行最多降為 3 × 30m"
+組數文字·疲勞.display = "3 × Flying 40m（前接 20–30m 助跑）"
 組數文字·疲勞.isAdjusted = true
 組數文字·疲勞.reductionLabel = "偏疲勞自動減量 -25%"
 組數文字·疲勞.restText = "組間 4–6 分鐘完全靜態或慢走恢復"
@@ -106,7 +106,8 @@
 [乙] 處方.segments[0].kmText = "2:03.3 – 2:09.8/km"
 [丙] 處方.segments[0].kmText = "2:05.0 – 2:11.6/km"
 [丁] 處方.segments[0].kmText = "待測"
-[全部] 處方.segments[0].label = "40m 全速區"
+[全部·一般] 處方.segments[0].label = "40m 全速區"
+[全部·疲勞] 處方.segments[0].label = "主課"
 [全部] 處方.segments[0].mode = "MSS"
 [全部] 處方.segments[0].note = ""
 [甲乙丙] 處方.segments[0].pctAsrHi = 100
@@ -182,7 +183,7 @@
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "4 × Flying 40m（全速共 160m）", isAdjusted: false, reductionLabel: "標準量 100%", restText: "組間 4–6 分鐘完全靜態或慢走恢復"}
 [全部·疲勞] 處方.structureInfo.adjustedReps = 3
 [全部·疲勞] 處方.structureInfo.adjustedSets = 1
-[全部·疲勞] 處方.structureInfo.display = "建議改恢復跑；若執行最多降為 3 × 30m"
+[全部·疲勞] 處方.structureInfo.display = "3 × Flying 40m（前接 20–30m 助跑）"
 [全部·疲勞] 處方.structureInfo.isAdjusted = true
 [全部·疲勞] 處方.structureInfo.reductionLabel = "偏疲勞自動減量 -25%"
 [全部·疲勞] 處方.structureInfo.restText = "組間 4–6 分鐘完全靜態或慢走恢復"

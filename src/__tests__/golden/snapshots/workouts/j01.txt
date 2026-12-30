@@ -259,9 +259,9 @@
 組數文字·一般.restText = "主項組間休 3–4 分鐘；輔助項休 90 秒"
 組數文字·疲勞.adjustedReps = 4
 組數文字·疲勞.adjustedSets = 3
-組數文字·疲勞.display = "主項降為 2×3 (@75–80%)，取消輔助上肢組數"
+組數文字·疲勞.display = "高拉／硬舉版（6 項，2 組）｜或 上搏版（6 項）"
 組數文字·疲勞.isAdjusted = true
-組數文字·疲勞.reductionLabel = "偏疲勞自動減量 -20%"
+組數文字·疲勞.reductionLabel = "偏疲勞自動減量"
 組數文字·疲勞.restText = "主項組間休 3–4 分鐘；輔助項休 90 秒"
 課表預定 = {expectedRpe: 8, nextHardHours: 48, plannedReps: null, plannedUnit: "趟", typeLabel: "大重量肌力"}
 排課劑量·一般[0] = {dose: 1, hours: 72, minutes: 37, name: "爆發力重訓（上搏 / 高拉 / 硬舉）", type: "strength_heavy", workoutId: "j01", 區塊數: 1}
@@ -351,7 +351,8 @@
 [全部·疲勞] 處方.readiness = "fatigued"
 [甲乙丙] 處方.recommendedRecovery = "48–72 小時"
 [丁] 處方.recommendedRecovery = "48 小時"
-[全部] 處方.segments[0].exercises = ["高拉：3×3 (87% RM / 5RM強度)", "硬舉：3×3 (80% RM / 8RM強度)", "單手臥推：3×2/邊 (67% RM)", "分腿蹲推舉：3×4/邊 (67% RM)", "仰臥壺鈴側擺：3×4/邊 (約 12kg)", "連續藥球側拋：2×4/邊"]
+[全部·一般] 處方.segments[0].exercises = ["高拉：3×3 (87% RM / 5RM強度)", "硬舉：3×3 (80% RM / 8RM強度)", "單手臥推：3×2/邊 (67% RM)", "分腿蹲推舉：3×4/邊 (67% RM)", "仰臥壺鈴側擺：3×4/邊 (約 12kg)", "連續藥球側拋：2×4/邊"]
+[全部·疲勞] 處方.segments[0].exercises = ["高拉 2×3 (87%)", "硬舉 2×3 (80%)", "單手臥推 2×2 (67%)", "分腿蹲推舉 2×4 (67%)", "仰臥壺鈴側擺 2×4", "連續藥球側拋 2×4"]
 [全部] 處方.segments[0].formulaText = "80–87% 1RM"
 [全部] 處方.segments[0].isNonPaceMode = true
 [全部] 處方.segments[0].kmFast = "--"
@@ -387,7 +388,8 @@
 [乙] 處方.segments[0].vLo = 4.05315794
 [丙] 處方.segments[0].vLo = 3
 [丁] 處方.segments[0].vLo = NaN
-[全部] 處方.segments[1].exercises = ["上搏：3×5 (80%)", "羅馬尼亞硬舉 (RDL)：3×5 (80%)", "借力推舉：3×5 (80%)", "側拉彈力繩支撐轉髖：3×12 (拉緊維持張力)", "壺鈴單腳側抬腿：3×8 (15kg)", "輔助上肢：三頭肌 3×5、站姿啞鈴划船 3×8、側平舉 3×8 (67%)"]
+[全部·一般] 處方.segments[1].exercises = ["上搏：3×5 (80%)", "羅馬尼亞硬舉 (RDL)：3×5 (80%)", "借力推舉：3×5 (80%)", "側拉彈力繩支撐轉髖：3×12 (拉緊維持張力)", "壺鈴單腳側抬腿：3×8 (15kg)", "輔助上肢：三頭肌 3×5、站姿啞鈴划船 3×8、側平舉 3×8 (67%)"]
+[全部·疲勞] 處方.segments[1].exercises = ["上搏 2×5 (80%)", "羅馬尼亞硬舉 (RDL) 2×5 (80%)", "借力推舉 2×5 (80%)", "側拉彈力繩支撐轉髖 2×12", "壺鈴單腳側抬腿 2×8", "輔助上肢：三頭肌 3×5、站姿啞鈴划船 3×8、側平舉 3×8 (67%)"]
 [全部] 處方.segments[1].formulaText = "80% 1RM"
 [全部] 處方.segments[1].isNonPaceMode = true
 [全部] 處方.segments[1].kmFast = "--"
@@ -428,11 +430,11 @@
 [全部·疲勞] 處方.structureInfo.adjustedReps = 4
 [全部] 處方.structureInfo.adjustedSets = 3
 [全部·一般] 處方.structureInfo.display = "上搏／高拉 3×3–5 (@80–87%) + RDL/硬舉 3×3–5 + 借力推舉 + 轉髖補強"
-[全部·疲勞] 處方.structureInfo.display = "主項降為 2×3 (@75–80%)，取消輔助上肢組數"
+[全部·疲勞] 處方.structureInfo.display = "高拉／硬舉版（6 項，2 組）｜或 上搏版（6 項）"
 [全部·一般] 處方.structureInfo.isAdjusted = false
 [全部·疲勞] 處方.structureInfo.isAdjusted = true
 [全部·一般] 處方.structureInfo.reductionLabel = "標準量 100%"
-[全部·疲勞] 處方.structureInfo.reductionLabel = "偏疲勞自動減量 -20%"
+[全部·疲勞] 處方.structureInfo.reductionLabel = "偏疲勞自動減量"
 [全部] 處方.structureInfo.restText = "主項組間休 3–4 分鐘；輔助項休 90 秒"
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []

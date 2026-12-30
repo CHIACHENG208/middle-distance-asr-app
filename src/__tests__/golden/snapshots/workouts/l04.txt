@@ -61,7 +61,12 @@
 課表.structure = {reps: 4, restText: "照每個動作的休息時間", sets: 1, standardText: "專項技術 (3項)", unitDesc: "多區塊"}
 課表.typeLabel = "助跑跳躍"
 組數文字·一般 = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (3項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-組數文字·疲勞 = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+組數文字·疲勞.adjustedReps = 3
+組數文字·疲勞.adjustedSets = 1
+組數文字·疲勞.display = "專項技術：連續起跳 2 組 × 6 次、8–12 步助跑跳遠 5 次、落地動作分解 2 組 × 6 次"
+組數文字·疲勞.isAdjusted = true
+組數文字·疲勞.reductionLabel = "偏疲勞自動減量"
+組數文字·疲勞.restText = "照每個動作的休息時間"
 課表預定 = {expectedRpe: 5, nextHardHours: 48, plannedReps: null, plannedUnit: "趟", typeLabel: "助跑跳躍"}
 排課劑量·一般[0] = {dose: 1, hours: 24, minutes: 25, name: "跳遠：8–12 步助跑", type: "tech", workoutId: "l04", 區塊數: 1}
 排課劑量·疲勞[0] = {dose: 0.75, hours: 24, minutes: 25, name: "跳遠：8–12 步助跑", type: "tech", workoutId: "l04", 區塊數: 1}
@@ -111,7 +116,8 @@
 [全部·一般] 處方.readiness = "normal"
 [全部·疲勞] 處方.readiness = "fatigued"
 [全部] 處方.recommendedRecovery = "48 小時"
-[全部] 處方.segments[0].exercises = ["連續起跳 3×6次 (節奏 1-2-跳)", "8–12 步助跑跳遠 1×6次 (休息夠再跳)", "落地動作分解 2×6次 (腳跟先到，臀部跟上)"]
+[全部·一般] 處方.segments[0].exercises = ["連續起跳 3×6次 (節奏 1-2-跳)", "8–12 步助跑跳遠 1×6次 (休息夠再跳)", "落地動作分解 2×6次 (腳跟先到，臀部跟上)"]
+[全部·疲勞] 處方.segments[0].exercises = ["連續起跳 2×6次 (節奏 1-2-跳)", "8–12 步助跑跳遠 1×5次 (休息夠再跳)", "落地動作分解 2×6次 (腳跟先到，臀部跟上)"]
 [全部] 處方.segments[0].formulaText = "專項技術 (90–95%)"
 [全部] 處方.segments[0].isNonPaceMode = true
 [全部] 處方.segments[0].kmFast = "--"
@@ -149,7 +155,12 @@
 [丁] 處方.segments[0].vLo = NaN
 [全部] 處方.stepTargets = []
 [全部·一般] 處方.structureInfo = {adjustedReps: 4, adjustedSets: 1, display: "專項技術 (3項)", isAdjusted: false, reductionLabel: "標準量 100%", restText: "照每個動作的休息時間"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3 × 多區塊", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -25%", restText: "照每個動作的休息時間"}
+[全部·疲勞] 處方.structureInfo.adjustedReps = 3
+[全部·疲勞] 處方.structureInfo.adjustedSets = 1
+[全部·疲勞] 處方.structureInfo.display = "專項技術：連續起跳 2 組 × 6 次、8–12 步助跑跳遠 5 次、落地動作分解 2 組 × 6 次"
+[全部·疲勞] 處方.structureInfo.isAdjusted = true
+[全部·疲勞] 處方.structureInfo.reductionLabel = "偏疲勞自動減量"
+[全部·疲勞] 處方.structureInfo.restText = "照每個動作的休息時間"
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

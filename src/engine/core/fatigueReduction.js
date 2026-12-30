@@ -12,9 +12,9 @@ export const FATIGUE_SHARE = 0.75;
 /** 組數或次數減量，至少留 1 */
 export const cutCount = (n) => Math.max(1, Math.round(n * FATIGUE_SHARE));
 
-/** 連續跑減量後幾分鐘，至少 10 分鐘。畫面上寫的要再取整數 */
-export const cutMinutes = (minutes) => Math.max(10, minutes * FATIGUE_SHARE);
-export const cutWholeMinutes = (minutes) => Math.max(10, Math.round(minutes * FATIGUE_SHARE));
+/** 連續跑減量後的時間，取到 30 秒 */
+const cutSeconds = (seconds) => Math.round((seconds * FATIGUE_SHARE) / 30) * 30;
+export const cutMinutes = (minutes) => cutSeconds(minutes * 60) / 60;
 
 /** 區塊設定「疲勞的時候」怎麼做：略過、減量、照做 */
 export const isSkippedWhenTired = (block) => block?.fatigueRule === 'skip_on_red';
@@ -61,18 +61,18 @@ export function reduceRunBlock(block) {
     const next = fatigueAdjustReps(sets, reps);
     return { ...block, sets: next.adjustedSets, reps: next.adjustedReps };
   }
-  if (block.unit === 'time') return { ...block, durationSec: Math.round((num(block.durationSec) * FATIGUE_SHARE) / 30) * 30 };
+  if (block.unit === 'time') return { ...block, durationSec: cutSeconds(num(block.durationSec)) };
   return num(block.distanceM) >= 2000 ? { ...block, distanceM: Math.round((num(block.distanceM) * FATIGUE_SHARE) / 100) * 100 } : block;
 }
 
-/** 舊格式、內容不只一段的內建課表，估跑量時的份量：[照課表, 減量後] */
+/** 舊格式、內容不只一段的內建課表，估跑量時的份量：[照課表, 減量後]。減量後和選手看到的一樣，由 tiredPlan.test.jsx 檢查 */
 const OLD_WORKOUT_DOSES = {
-  w14: { easySec: [1500, 1200] },
+  w14: { easySec: [1500, 1140] },
   w15: { easyMin: [20, 15], reps300: [3, 2], reps200: [2, 1] },
   w16: { reps: [5, 4] },
-  w17: { minutes: [20, 14] },
+  w17: { minutes: [20, 13.5] },
   w20: { sets: [2, 1] },
-  w22: { easyMin: [15, 12], reps150: [2, 0] },
+  w22: { easyMin: [15, 11.5], reps100: [3, 2], reps150: [2, 1] },
 };
 export const oldWorkoutDose = (id, fatigued) =>
   Object.fromEntries(Object.entries(OLD_WORKOUT_DOSES[id] || {}).map(([key, pair]) => [key, pair[fatigued ? 1 : 0]]));

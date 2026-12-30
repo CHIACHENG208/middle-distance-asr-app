@@ -106,10 +106,10 @@
 課表.segments[2].unitType = "dist"
 課表.segments[2].unitVal = 30
 課表.sourceRef = {label: "Haugen 2019 短跑訓練論文", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6872694/"}
-課表.structure = {fatiguedTemplate: "2×10m ＋ 2×20m ＋ 2×30m", reps: 3, restText: "趟休 2 分", sets: 1, standardText: "3×10m ＋ 3×20m ＋ 3×30m", unitDesc: "10m"}
+課表.structure = {reps: 3, restText: "趟休 2 分", sets: 1, standardText: "3×10m ＋ 3×20m ＋ 3×30m", unitDesc: "10m"}
 課表.typeLabel = "起跑加速"
 組數文字·一般 = {adjustedReps: 3, adjustedSets: 1, display: "3×10m ＋ 3×20m ＋ 3×30m", isAdjusted: false, reductionLabel: "標準量 100%", restText: "趟休 2 分"}
-組數文字·疲勞 = {adjustedReps: 2, adjustedSets: 1, display: "2×10m ＋ 2×20m ＋ 2×30m", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -33%", restText: "趟休 2 分"}
+組數文字·疲勞 = {adjustedReps: 2, adjustedSets: 1, display: "2×10m ＋ 2×20m ＋ 2×30m", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "趟休 2 分"}
 課表預定 = {expectedRpe: 5, nextHardHours: 48, plannedReps: 9, plannedUnit: "趟", typeLabel: "起跑加速"}
 排課劑量·一般[0] = {dose: 0.3, hours: 48, minutes: 4, name: "起跑加速 10–30m", type: "acceleration", workoutId: "s01", 區塊數: 1}
 排課劑量·一般[1] = {dose: 0.6, hours: 48, minutes: 4, name: "起跑加速 10–30m", type: "acceleration", workoutId: "s01", 區塊數: 1}
@@ -336,7 +336,7 @@
 [甲丙] 處方.stepTargets[2] = {formula: "98–100% 100m PB", label: "起跑 30m", pending: false, target: "全力跑"}
 [乙丁] 處方.stepTargets[2] = {formula: "98–100% 100m PB", label: "起跑 30m", pending: true, target: "缺 100m PB"}
 [全部·一般] 處方.structureInfo = {adjustedReps: 3, adjustedSets: 1, display: "3×10m ＋ 3×20m ＋ 3×30m", isAdjusted: false, reductionLabel: "標準量 100%", restText: "趟休 2 分"}
-[全部·疲勞] 處方.structureInfo = {adjustedReps: 2, adjustedSets: 1, display: "2×10m ＋ 2×20m ＋ 2×30m", isAdjusted: true, reductionLabel: "偏疲勞自動減量 -33%", restText: "趟休 2 分"}
+[全部·疲勞] 處方.structureInfo = {adjustedReps: 2, adjustedSets: 1, display: "2×10m ＋ 2×20m ＋ 2×30m", isAdjusted: true, reductionLabel: "偏疲勞自動減量", restText: "趟休 2 分"}
 [全部] 處方.tissue.adjustments = []
 [全部] 處方.tissue.blocked = []
 [全部] 處方.tissue.conflicts = []

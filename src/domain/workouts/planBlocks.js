@@ -3,10 +3,10 @@
  * 設定後視同一份小課表，配速、場邊總表、LINE 與選手端都走同一條路。
  */
 import { analyzeSession, plannedOf } from '../../engine/core/sessionInsight';
-import { cutCount, fatigueAdjustReps, isSkippedWhenTired, reduceRunBlock } from '../../engine/core/fatigueReduction';
-import { isStepped } from '../../engine/core/runSteps';
+import { cutCount, fatigueAdjustReps } from '../../engine/core/fatigueReduction';
 import { toNumberOrNull } from '../../utils/nullableNumber';
 import { getWorkoutGroupIds } from '../../data/defaultGroups';
+import { tiredBlocks } from './tiredPlan';
 import { compileV2WorkoutPayload, normalizeWorkoutToV2 } from './workoutAdapter';
 
 /** 課表庫選的課、或自訂跑步內容組成的課；純文字項目回傳 null */
@@ -70,15 +70,13 @@ function legacyReps(workout) {
 
 /** 教練選「偏疲勞減量」時，預定趟數跟著減，才不會把照做的選手算成沒完成 */
 function fatiguedReps(workout, planned) {
-  if (planned === null || workout.fatigueRisk === 'recovery') return planned;
-  const blocks = (normalizeWorkoutToV2(workout).blocks || []).filter((b) => b.type === 'run' && !isSkippedWhenTired(b));
-  if (blocks.length > 1 || isStepped(blocks[0])) {
-    return plannedOf(blocks.map((b) => (b.fatigueRule === 'keep' ? b : reduceRunBlock(b))))?.count ?? planned;
-  }
+  if (planned === null) return null;
+  const blocks = normalizeWorkoutToV2(workout).blocks || [];
+  if (plannedOf(blocks)?.count === planned) return plannedOf(tiredBlocks(blocks))?.count ?? null;
+  // 舊格式只有組數文字
   const { sets = 1, reps = 1 } = workout.structure || {};
-  if (sets * reps !== planned) return cutCount(planned);
   const adjusted = fatigueAdjustReps(sets, reps);
-  return adjusted.adjustedSets * adjusted.adjustedReps;
+  return sets * reps === planned ? adjusted.adjustedSets * adjusted.adjustedReps : cutCount(planned);
 }
 
 /** 一個時段的主課計畫：教練在週課表填的值優先，其次是課表本身 */
