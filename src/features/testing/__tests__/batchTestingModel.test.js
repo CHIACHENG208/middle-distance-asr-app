@@ -6,6 +6,7 @@ import {
   parseStrict3000mSec,
   pruneEmptyDrafts,
   readTestingDrafts,
+  readTestingSettings,
   writeTestingDrafts,
 } from '../batchTestingModel';
 
@@ -79,6 +80,31 @@ describe('batchTestingModel: 3000m 冒號防呆與本機草稿保護', () => {
     writeTestingDrafts({ mas3000m: {} }, storage);
     expect(storage.getItem(TESTING_DRAFTS_STORAGE_KEY)).toBeNull();
     expect(pruneEmptyDrafts(null)).toEqual({});
+  });
+
+  const settings = { testType: 'fly30m', testDate: '2026-12-20', timingSource: 'HAND_RAW', fps: 60, surface: 'sand', draftDates: { fly30m: '2026-12-20' } };
+
+  it('草稿連同日期、計時方式、fps、地面一起還原', () => {
+    const storage = createMemoryStorage();
+    writeTestingDrafts({ fly30m: { a1: '3.45' } }, storage, settings);
+    expect(readTestingDrafts(storage)).toEqual({ fly30m: { a1: '3.45' } });
+    expect(readTestingSettings(storage)).toEqual(settings);
+
+    writeTestingDrafts({ fly30m: {} }, storage, settings);
+    expect(readTestingSettings(storage)).toBeNull();
+  });
+
+  it('舊版草稿沒有設定，或設定不合理時回傳 null，數字仍保留', () => {
+    const storage = createMemoryStorage();
+    writeTestingDrafts({ fly30m: { a1: '3.45' } }, storage);
+    expect(readTestingSettings(storage)).toBeNull();
+    for (const bad of [{ testDate: '' }, { testDate: '2026-02-31' }, { timingSource: 'X' }, { fps: 30 }, { draftDates: {} }]) {
+      writeTestingDrafts({ fly30m: { a1: '3.45' } }, storage, { ...settings, ...bad });
+      expect(readTestingSettings(storage)).toBeNull();
+      expect(readTestingDrafts(storage)).toEqual({ fly30m: { a1: '3.45' } });
+    }
+    storage.setItem(TESTING_DRAFTS_STORAGE_KEY, '{壞掉');
+    expect(readTestingSettings(storage)).toBeNull();
   });
 });
 
