@@ -25,6 +25,7 @@ import {
 import { flushOfflineQueue, mergePendingCheckinsIntoAthletes } from '../../utils/offlineQueue';
 import { normalizeAppConfig, stripDemoDataFromAthlete } from '../../utils/storage';
 import { sanitizeAthletesForStudent } from '../../utils/studentPrivacy';
+import { readLegacyWeekly } from '../../utils/weeklyLegacy';
 import { createOfflineHandlers } from './offlineHandlers';
 
 /** 和雲端同步：開站載入、補送離線紀錄、讀個人完整紀錄 */
@@ -158,12 +159,13 @@ export function useCloudSync({
 
         if (cloudConfig && Object.keys(cloudConfig).length > 0) {
           setAppConfig((prev) => normalizeAppConfig({ ...prev, ...cloudConfig }));
-          if (cloudConfig.weekly_plan_state?.weeklyPlan) {
-            setWeeklyPlanState(normalizeWeeklyPlan(cloudConfig.weekly_plan_state.weeklyPlan));
+          const legacy = readLegacyWeekly(cloudConfig);
+          if (legacy.weeklyPlan) {
+            setWeeklyPlanState(normalizeWeeklyPlan(legacy.weeklyPlan));
           }
-          if (Array.isArray(cloudConfig.weekly_plan_state?.weeklyHistory)) {
+          if (legacy.weeklyHistory) {
             setWeeklyHistory(
-              cloudConfig.weekly_plan_state.weeklyHistory.map((h) => ({
+              legacy.weeklyHistory.map((h) => ({
                 ...h,
                 plan: normalizeWeeklyPlan(h.plan),
               }))

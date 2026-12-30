@@ -76,22 +76,13 @@ export function TeamDataProvider({ initialState, children }) {
     ...state,
     initialSheets: initialState.weeklySheets,
     initialAssignments: initialState.weeklyAssignments,
-    cloudStatus,
+    apiRef: weeklySheetsApiRef,
     isAthleteSession: session?.role === 'athlete',
     pushUndo: undoApi.pushUndo,
     addToTrash: trashApi.addToTrash,
     removeFromTrash: trashApi.removeFromTrash,
     showToast,
   });
-
-  weeklySheetsApiRef.current = {
-    restoreSheetSnapshot: (sheet, assignments) => {
-      weeklySheetsApi.setWeeklySheets?.((prev) =>
-        prev.some((s) => s.id === sheet.id) ? prev : [...prev, sheet]
-      );
-      weeklySheetsApi.setWeeklyAssignments?.((prev) => [...prev, ...assignments]);
-    },
-  };
 
   const { weeklySheets, weeklyAssignments, hydrateWeeklySheetsFromCloud, assignWorkoutToSheetOrAthletes } =
     weeklySheetsApi;
@@ -135,8 +126,6 @@ export function TeamDataProvider({ initialState, children }) {
   const { setWeeklyPlan, persistWeeklyStateToCloud } = useWeeklyCloudState({
     ...state,
     cloudStatus,
-    weeklySheets,
-    weeklyAssignments,
   });
 
   const crudApi = useTeamCrud({

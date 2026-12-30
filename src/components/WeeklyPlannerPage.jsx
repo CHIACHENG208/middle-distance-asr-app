@@ -220,7 +220,8 @@ export default function WeeklyPlannerPage({
     const current = weekSheets.find((s) => s.id === sheetId);
     if (!current) return;
     // 刪除週課表會進垃圾桶並顯示底部復原列（連同選手指派一併還原），不跳確認窗
-    await onDeleteSheet?.(sheetId);
+    const removed = await onDeleteSheet?.(sheetId);
+    if (removed === false) return; // 沒刪成功，留在這一份
     const next = weekSheets.find((s) => s.id !== sheetId);
     if (next) draft.openSheet(next);
     else draft.resetNew();

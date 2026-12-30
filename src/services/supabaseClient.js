@@ -37,6 +37,7 @@ export {
   dbWeeklySheetToApp,
   dbWeeklyAssignmentToApp,
   fetchWeeklySheetsAndAssignments,
+  hasAnyWeeklySheetRow,
   upsertWeeklyPlanSheetDb,
   deleteWeeklyPlanSheetDb,
   syncSheetAssignmentsDb,

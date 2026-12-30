@@ -195,6 +195,14 @@ export async function fetchWeeklySheetsAndAssignments() {
   };
 }
 
+/** 週課表的表裡有沒有存過東西（刪掉的也算） */
+export async function hasAnyWeeklySheetRow() {
+  if (!supabase) return false;
+  const { data, error } = await supabase.from('weekly_plan_sheets').select('id').limit(1);
+  if (error) throw error;
+  return (data || []).length > 0;
+}
+
 export async function upsertWeeklyPlanSheetDb(sheet) {
   if (!supabase || !sheet) return null;
   const row = {

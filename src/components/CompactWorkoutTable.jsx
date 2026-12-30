@@ -77,6 +77,7 @@ export default function CompactWorkoutTable({
   const [drawerTab, setDrawerTab] = useState('single'); // 'single' | 'matrix'
   const [copiedId, setCopiedId] = useState(null);
   const [assignTarget, setAssignTarget] = useState(null);
+  const [assigning, setAssigning] = useState(false);
   const [checkedExerciseKeys, setCheckedExerciseKeys] = useState({});
 
   const [assignDay, setAssignDay] = useState('tue');
@@ -177,10 +178,11 @@ export default function CompactWorkoutTable({
     setAssignTargetAthleteIds(athlete.id ? [athlete.id] : []);
   };
 
-  const confirmAssign = (e) => {
+  const confirmAssign = async (e) => {
     e.preventDefault();
-    if (!assignTarget) return;
-    onAssignToWeekly?.({
+    if (!assignTarget || assigning) return;
+    setAssigning(true);
+    const ok = await onAssignToWeekly?.({
       dayKey: assignDay,
       periodLabel: assignPeriod,
       category: assignCategory,
@@ -190,7 +192,8 @@ export default function CompactWorkoutTable({
       targetSheetId: assignTargetSheetId || null,
       targetAthleteIds: !assignTargetSheetId ? assignTargetAthleteIds : [],
     });
-    setAssignTarget(null);
+    setAssigning(false);
+    if (ok !== false) setAssignTarget(null); // 沒存到就留著，選好的不用重選
   };
 
   if (rows.length === 0) {
@@ -916,10 +919,10 @@ export default function CompactWorkoutTable({
               </button>
               <button
                 type="submit"
-                disabled={!assignTargetSheetId && assignTargetAthleteIds.length === 0}
+                disabled={assigning || (!assignTargetSheetId && assignTargetAthleteIds.length === 0)}
                 className="px-4 h-9 rounded-xs bg-track text-white text-xs font-bold hover:bg-track-dark transition disabled:opacity-40"
               >
-                確認排入週課表
+                {assigning ? '存檔中' : '確認排入週課表'}
               </button>
             </div>
           </form>

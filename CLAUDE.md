@@ -1,6 +1,6 @@
 # 明德國中田徑訓練系統：給 Claude 的專案地圖
 
-記的是 v6.27.0（2026-12-30）的現況。檔案搬家時請一起改這份。
+記的是 v6.28.0（2026-12-30）的現況。檔案搬家時請一起改這份。
 
 ## 這是什麼
 - 教練排課、選手看課表和回報的網站，可以裝到手機桌面（PWA）。教練端 `/coach/*`，選手端 `/athlete/*`。
@@ -27,7 +27,7 @@
 | --- | --- |
 | 教練首頁 | `src/pages/coach/TeamOverviewPage.jsx`、`src/pages/coach/today/`、`src/features/coach-home/`、`coach-todo/` |
 | 選手首頁 | `src/pages/athlete/AthleteTodayPage.jsx`、`src/features/athlete-today/`、`athlete-progress/` |
-| 週課表 | 教練 `src/components/WeeklyPlannerPage.jsx`、`src/components/weekly/`、`src/features/weekly-board/`；選手 `src/pages/athlete/AthleteWeeklyPlanPage.jsx`；計算 `src/utils/weeklySheetsEngine.js`；存取 `src/hooks/useWeeklySheets.js` |
+| 週課表 | 教練 `src/components/WeeklyPlannerPage.jsx`、`src/components/weekly/`、`src/features/weekly-board/`；選手 `src/pages/athlete/AthleteWeeklyPlanPage.jsx`；計算 `src/utils/weeklySheetsEngine.js`；存取 `src/hooks/useWeeklySheets.js`、`src/services/weeklySheetStore.js` |
 | 自動排課、週期 | `src/features/periodization/`（畫面接線 `usePeriodPlanner.js`）、`src/engine/core/periodization/`（規則） |
 | 賽季行事曆、請假 | `src/pages/coach/CoachCalendarPage.jsx`、`src/features/calendar/`、`src/services/leaveService.js` |
 | 課表庫、編輯器 | `src/pages/coach/WorkoutManagerPage.jsx`、`src/components/CompactWorkoutTable.jsx`、`WorkoutEditorModal.jsx`、`WorkoutDetailModal.jsx`、`src/features/workouts/`；內建課表 `src/data/` |
@@ -60,11 +60,10 @@
   - 重送也不會成功的，提示後移除，不再重送：身體警訊、練前問卷遇到 `42501`（沒有有效同意書），以及追蹤紀錄的最終錯誤（`checkinTrackService.js` 的 `isFinalTrackingError`；只有寫了留言才提示）。
   - 讀雲端後，會把還沒送出的練前、練後回報合併回畫面，不會被洗掉。
   - 週課表等教練端修改不進這個佇列。全能逐項成績有自己的補傳，在 `combinedSessionService.js`。
-- **週課表目前存兩份**：
-  - 正本是 `weekly_plan_sheets`，誰用哪一張在 `weekly_plan_assignments`。
-  - 每次儲存也把整包抄到 `app_config` 的 `weekly_plan_state` 當備份。資料表不存在或沒有任何一張時，才改讀備份。
-  - 注意：`weekly_plan_state` 裡的 `weeklyPlan`（舊版單張課表）和 `weeklyHistory`（歷史週）沒有別的雲端正本，不可直接刪。
-  - 正本寫入失敗時，畫面和備份仍會更新，兩份可能不同。
+- **週課表只有一份正本**：`weekly_plan_sheets`，誰用哪一張在 `weekly_plan_assignments`。
+  - 發布、刪除、復原、垃圾桶還原、單獨排都走 `useWeeklySheets.js` 的 `commitChange`，寫入在 `src/services/weeklySheetStore.js`。**存成功才改畫面**；沒存成功只提示「沒有存到，請再試一次」，草稿留著。新功能要改週課表也走這裡。
+  - `app_config` 的 `weekly_plan_state` 是 v6.27 以前的備份，不再更新，也不可刪。只有正本從來沒存過東西時才讀它；資料庫沒有這兩張表時才寫它。
+  - 舊版單張課表 `weeklyPlan` 和歷史週 `weeklyHistory` 存在 `app_config` 的 `weekly_plan_legacy`，沒有才讀 `weekly_plan_state`（`src/utils/weeklyLegacy.js`）。
 
 ## 分層規則
 - 下層 `src/engine`、`utils`、`services`、`data`、`lib`、`theme`、`constants` 不可引用上層 `app`、`features`、`components`、`pages`、`contexts`、`hooks`、`layouts` 和 `App.jsx`。
@@ -77,7 +76,7 @@
 | --- | --- |
 | 搬檔、改引用、加檔案 | `architecture appRenderSmoke` |
 | 訓練計算（`src/engine/`） | `golden src/engine/__tests__ statusScore`；`periodization` 很慢，改到排課才跑 |
-| 週課表 | `weeklyPlan weeklySheets weekly-board` |
+| 週課表 | `weeklyPlan weeklySheets weeklySheetsSave weekly-board` |
 | 自動排課、週期 | `periodization raceDose seasonEngine` |
 | 課表庫、編輯器 | `features/workouts resistanceRules cscs` |
 | 回報、離線佇列 | `features/checkin dataTrust phase5And6SafetyScale wellnessWriteFailed offline teamBackupImport cloudWritePermission` |

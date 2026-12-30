@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { normalizeAthleteTelemetry } from '../../engine/metricsEngine';
 import { reportCloudWriteFailure } from '../../services/cloudWriteMonitor';
 import { upsertCompetitionResultCloud } from '../../services/competitionService';
-import { isSupabaseConfigured, syncSheetAssignmentsDb } from '../../services/supabaseClient';
+import { isSupabaseConfigured } from '../../services/supabaseClient';
 import {
   permanentDeleteAthleteCloud,
   permanentDeleteTrainingLogCloud,
@@ -10,7 +10,6 @@ import {
   permanentDeleteWorkoutCloud,
   restoreAthleteCloud,
   restoreTrainingLogCloud,
-  restoreWeeklySheetCloud,
   restoreWorkoutCloud,
 } from '../../services/trashService';
 
@@ -39,15 +38,8 @@ export function useTrashHandlers({
         }
       } else if (entry.type === 'weekly_sheet' && entry.payload?.sheet) {
         const { sheet, assignments = [] } = entry.payload;
-        weeklySheetsApiRef.current?.restoreSheetSnapshot?.(sheet, assignments);
-        if (isSupabaseConfigured && cloudStatus === 'connected') {
-          await restoreWeeklySheetCloud(sheet).catch(reportCloudWriteFailure('還原週課表'));
-          await syncSheetAssignmentsDb(
-            sheet.weekStart,
-            sheet.id,
-            assignments.map((a) => a.athleteId)
-          ).catch(reportCloudWriteFailure('週課表指派'));
-        }
+        // 存成功才放回畫面；失敗會丟出錯誤，垃圾桶那筆留著
+        await weeklySheetsApiRef.current?.restoreWeeklySheet(sheet, assignments);
       } else if (entry.type === 'training_log' && entry.payload?.athleteId && entry.payload?.log) {
         const { athleteId, log } = entry.payload;
         setAthletes((prev) =>
