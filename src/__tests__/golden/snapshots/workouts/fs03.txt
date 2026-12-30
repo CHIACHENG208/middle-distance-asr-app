@@ -65,7 +65,7 @@
 [丁·一般] LINE一般版.第01行 = 【#FS03 出彎接直道 3×60m】 — 測試丁
 [全部·一般] LINE一般版.第02行 = 
 [全部·一般] LINE一般版.第03行 = 1. 出彎接直道 60m
-[甲·一般] LINE一般版.第04行 = • 3×60m @ 95–98% 200m PB → 目標 全力跑（比當天最快慢 3% 就停）（趟休 6 分）
+[甲·一般] LINE一般版.第04行 = • 3×60m @ 95–98% 200m PB → 目標 95–98% 力跑（比當天最快慢 3% 就停）（趟休 6 分）
 [乙丙丁·一般] LINE一般版.第04行 = • 3×60m @ 95–98% 200m PB → 缺 200m PB（趟休 6 分）
 [甲·疲勞] LINE疲勞版.第01行 = 【#FS03 出彎接直道 3×60m】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#FS03 出彎接直道 3×60m】 — 測試乙
@@ -74,7 +74,7 @@
 [全部·疲勞] LINE疲勞版.第02行 = ⚠️ 今天減量：已自動減少，跳躍可能略過
 [全部·疲勞] LINE疲勞版.第03行 = 
 [全部·疲勞] LINE疲勞版.第04行 = 1. 出彎接直道 60m
-[甲·疲勞] LINE疲勞版.第05行 = • 2×60m @ 95–98% 200m PB → 目標 全力跑（比當天最快慢 3% 就停）（趟休 6 分）
+[甲·疲勞] LINE疲勞版.第05行 = • 2×60m @ 95–98% 200m PB → 目標 95–98% 力跑（比當天最快慢 3% 就停）（趟休 6 分）
 [乙丙丁·疲勞] LINE疲勞版.第05行 = • 2×60m @ 95–98% 200m PB → 缺 200m PB（趟休 6 分）
 [甲·一般] 估算 = {durationMin: 12, easyDistM: 0, goal: "speed", highDistM: 180, loadAu: 60, moderateDistM: 0, rpe: 5, totalDistM: 180, volumePending: false}
 [甲·疲勞] 估算 = {durationMin: 8, easyDistM: 0, goal: "speed", highDistM: 120, loadAu: 38, moderateDistM: 0, rpe: 4.7, totalDistM: 120, volumePending: false}
@@ -118,7 +118,7 @@
 [全部] 處方.segments[0].pctMssLo = null
 [甲] 處方.segments[0].pendingReason = ""
 [乙丙丁] 處方.segments[0].pendingReason = "缺 200m PB"
-[甲] 處方.segments[0].repTarget = "全力跑"
+[甲] 處方.segments[0].repTarget = "95–98% 力跑"
 [乙丙丁] 處方.segments[0].repTarget = "缺 200m PB"
 [甲] 處方.segments[0].repTargetLabel = "執行方式"
 [乙丙丁] 處方.segments[0].repTargetLabel = "配速"

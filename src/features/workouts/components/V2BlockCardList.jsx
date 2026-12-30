@@ -4,7 +4,7 @@ import { resolveStrengthLoadLabel } from '../../technical/rmTableModel';
 import { formatSeconds, isInOutMode, isStepped, reduceRunBlock, runText, stepText } from '../../../engine/core/runSteps';
 import { DEFAULT_TRACK_M, normalizeTrackLength } from '../../../engine/core/trackLaps';
 import { useTrackLength } from '../useTrackLength';
-import { intensityUnit } from '../../../engine/core/pbIntensity';
+import { intensityUnit, resolvePbMode } from '../../../engine/core/pbIntensity';
 import { normalizeWorkoutToV2, restTextOf } from '../workoutAdapter';
 import FootPatternDiagram from './FootPatternDiagram';
 import LapStrip from './LapStrip';
@@ -37,15 +37,39 @@ function readBlockChecks(storageKey) {
   }
 }
 
-/** 沒有 PB 或 MAS 時，用幾成力告訴選手怎麼跑 */
+/**
+ * 還沒有成績、算不出秒數時，告訴選手怎麼跑。
+ * 百分比的意思要看是對什麼的百分比：最快速度的 90% 約 9 成力，有氧速度和比賽配速不能這樣換。
+ * 有氧速度用說話測試的說法（Woltmann 2015，doi 10.1519/JSC.0000000000000811）；分界 75%、90% 是起始值。
+ */
 export function effortTextOf(step) {
   const lo = Number(step?.lowPct) || 0;
   const hi = Math.max(lo, Number(step?.highPct) || lo);
+  const mode = String(step?.mode || '');
+  if (mode === 'ASR') return '比有氧速度快';
   if (!lo) return '用感覺跑';
-  if (lo >= 95) return '全力跑';
+  if (/^RP|^PB_(400|800|1500|3000|5000)m$/.test(mode)) {
+    if (hi >= 95) return '照比賽配速的感覺跑';
+    if (!/PB_400m/.test(mode)) return '比比賽配速慢';
+  }
+  const mid = (lo + hi) / 2;
+  if (mode === 'MAS') return mid <= 75 ? '輕鬆跑，還能聊天' : mid <= 90 ? '有點喘，只能講短句' : '很喘，每趟一樣快';
+  if (lo >= 95) return hi >= 100 ? '全力跑' : lo === hi ? `${hi}% 力跑` : `${lo}–${hi}% 力跑`;
   const a = Math.floor(lo / 10);
   const b = Math.min(10, Math.ceil(hi / 10));
   return a >= b ? `約 ${a} 成力` : `約 ${a}–${b} 成力`;
+}
+
+/** 「待測：MSS（Flying 30m）」改成選手看得懂的一句 */
+function missingText(reason) {
+  if (/^需重測/.test(reason)) return '測驗成績可能有誤，請教練重測，先照感覺跑。';
+  if (/主項不是/.test(reason)) return '你的主項不能換算這堂的秒數，先照感覺跑。';
+  const what = reason
+    .replace(/^(待測：|缺\s*)/, '')
+    .replace('MAS（3000m／2000m／6 分鐘跑）', '有氧測驗')
+    .replace('MSS（Flying 30m）', 'Flying 30m')
+    .replace(' 或 MAS', '或有氧測驗');
+  return `還沒有${what}成績，先照感覺跑。補上成績就會算出秒數。`.replace('成績或有氧測驗成績', '成績或有氧測驗');
 }
 
 const SPEED_NAME = { MSS: '最快速度', MAS: '有氧速度', ASR: '速度儲備' };
@@ -58,10 +82,10 @@ export function plainIntensity(step, athlete) {
   return `${SPEED_NAME[unit] || unit.replace(/ PB$/, ' 最佳成績').replace(/^RP(\d+)$/, '$1m 比賽配速')}的 ${pct}%`;
 }
 
-function RunTarget({ rx, step, small = false }) {
+function RunTarget({ rx, step, athlete, small = false }) {
   if (!rx) return null;
-  if (rx.isPendingBaseline) {
-    return <span className="font-bold text-sand">{effortTextOf(step)}</span>;
+  if (rx.isPendingBaseline && !step?.hill) {
+    return <span className="font-bold text-sand">{effortTextOf({ ...step, mode: resolvePbMode(step.mode, athlete) })}</span>;
   }
   const size = small ? 'text-base' : 'text-xl';
   return (
@@ -99,7 +123,7 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
   const noOne = !athlete?.id; // 沒指定選手：只寫內容，不寫目標秒數
   const [first] = targets;
   const pendingReasons = !noOne && !markerPaceExempt && !inout
-    ? [...new Set(targets.map((t) => t.rx?.isPendingBaseline && t.rx?.pendingReason).filter(Boolean))]
+    ? [...new Set(targets.map((t) => !t.step.hill && t.rx?.isPendingBaseline && t.rx?.pendingReason).filter(Boolean))]
     : [];
   const restLabel = restTextOf(block);
   return (
@@ -116,7 +140,7 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
               </span>
             ) : null
           ) : (
-            <RunTarget rx={first?.rx} step={first?.step} />
+            <RunTarget rx={first?.rx} step={first?.step} athlete={athlete} />
           )
         )}
       </div>
@@ -139,7 +163,7 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
                 <strong className="font-bold">{i + 1}. {stepText(step)}</strong>{' '}
                 {!step.load && <span className="text-xs text-muted">{plainIntensity(step, athlete)}</span>}
               </span>
-              {!noOne && <RunTarget rx={rx} step={step} small />}
+              {!noOne && <RunTarget rx={rx} step={step} athlete={athlete} small />}
               {!noOne && !markerPaceExempt && !inout && step.kind !== 'float' && <div className="w-full"><LapStrip rx={rx} step={step} trackM={trackM} small /></div>}
             </li>
           ))}
@@ -148,7 +172,7 @@ function RunBlockBody({ block, athlete, trackM = DEFAULT_TRACK_M }) {
       {!stepped && !markerPaceExempt && !inout && !noOne && first && <LapStrip rx={first.rx} step={first.step} trackM={trackM} />}
       {pendingReasons.length > 0 && (
         <div className="rounded-xs border border-sand/35 bg-sand-tint px-2 py-1 text-xs text-sand">
-          還沒有 {pendingReasons.map((r) => r.replace(/^缺\s*/, '')).join('、')}，先照幾成力跑。補上成績就會算出秒數。
+          {pendingReasons.map((r) => <p key={r}>{missingText(r)}</p>)}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">

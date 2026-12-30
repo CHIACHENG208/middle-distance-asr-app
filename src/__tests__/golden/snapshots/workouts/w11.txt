@@ -57,7 +57,7 @@
 [甲·一般] LINE一般版.第04行 = • 3×300m @ 100–103% RP800 → 目標 58.5s–1:00.2（每圈 200m 39.0–40.1）（趟休 7 分）
 [乙·一般] LINE一般版.第04行 = • 3×300m @ 100–103% RP800 → 目標 48.8s–50.3s（每圈 200m 32.5–33.5）（趟休 7 分）
 [丙·一般] LINE一般版.第04行 = • 3×300m @ 100–103% RP800 → 目標 1:04.7–1:06.7（每圈 200m 43.1–44.4）（趟休 7 分）
-[丁·一般] LINE一般版.第04行 = • 3×300m @ 100–103% RP800（趟休 7 分）
+[丁·一般] LINE一般版.第04行 = • 3×300m @ 100–103% RP800 → 待測：800m 目標成績或 MAS（趟休 7 分）
 [甲·疲勞] LINE疲勞版.第01行 = 【#11 3×300m @ 800m 配速（長休）】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#11 3×300m @ 800m 配速（長休）】 — 測試乙
 [丙·疲勞] LINE疲勞版.第01行 = 【#11 3×300m @ 800m 配速（長休）】 — 測試丙
@@ -68,7 +68,7 @@
 [甲·疲勞] LINE疲勞版.第05行 = • 2×300m @ 100–103% RP800 → 目標 58.5s–1:00.2（每圈 200m 39.0–40.1）（趟休 7 分）
 [乙·疲勞] LINE疲勞版.第05行 = • 2×300m @ 100–103% RP800 → 目標 48.8s–50.3s（每圈 200m 32.5–33.5）（趟休 7 分）
 [丙·疲勞] LINE疲勞版.第05行 = • 2×300m @ 100–103% RP800 → 目標 1:04.7–1:06.7（每圈 200m 43.1–44.4）（趟休 7 分）
-[丁·疲勞] LINE疲勞版.第05行 = • 2×300m @ 100–103% RP800（趟休 7 分）
+[丁·疲勞] LINE疲勞版.第05行 = • 2×300m @ 100–103% RP800 → 待測：800m 目標成績或 MAS（趟休 7 分）
 [甲丙·一般] 估算 = {durationMin: 11, easyDistM: 0, goal: "specific", highDistM: 900, loadAu: 99, moderateDistM: 0, rpe: 9, totalDistM: 900, volumePending: false}
 [甲乙丙·疲勞] 估算 = {durationMin: 8, easyDistM: 0, goal: "specific", highDistM: 600, loadAu: 70, moderateDistM: 0, rpe: 8.7, totalDistM: 600, volumePending: false}
 [乙·一般] 估算 = {durationMin: 10, easyDistM: 0, goal: "specific", highDistM: 900, loadAu: 90, moderateDistM: 0, rpe: 9, totalDistM: 900, volumePending: false}

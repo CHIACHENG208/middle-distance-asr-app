@@ -81,6 +81,11 @@ export function SessionTargetFields({ blk, base, onChange }) {
           />
         </label>
       </div>
+      {blk.plannedReps > 0 && base.plannedReps > 0 && blk.plannedReps !== base.plannedReps && (
+        <p role="status" className="text-xs font-bold text-sand">
+          學生看到的課表是 {base.plannedReps} {base.plannedUnit || '趟'}，這裡填 {blk.plannedReps} 只會改回報的數字。要改趟數，請改課表內容。
+        </p>
+      )}
       {base.typeLabel && (
         <div className="text-[0.6875rem] text-muted">
           判讀：{base.typeLabel}{base.nextHardHours ? `，建議 ${base.nextHardHours} 小時後再排高強度課` : ''}

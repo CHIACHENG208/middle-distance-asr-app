@@ -247,6 +247,7 @@ export function compileV2WorkoutPayload(v2Workout) {
         lowPct: (Number(b.lowPct) || 95) / 100,
         highPct: (Number(b.highPct) || Number(b.lowPct) || 100) / 100,
         unitType: b.hill ? 'hill' : b.unit === 'time' ? 'time' : 'dist',
+        ...(b.hill ? { hillUnit: b.unit === 'time' ? 'time' : 'dist' } : {}),
         unitVal: b.unit === 'time' ? Number(b.durationSec) || 60 : Number(b.distanceM) || 400,
         exercises: ex,
       };

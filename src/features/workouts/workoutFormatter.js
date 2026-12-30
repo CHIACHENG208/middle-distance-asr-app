@@ -35,9 +35,8 @@ export function resolveRunTargets(block, athlete) {
   const metrics = computeAthleteMetrics(athlete);
   return stepsOf(block).map((step) => {
     if (step.load) return { step, rx: { loaded: true, isPendingBaseline: false, repTarget: loadTargetFor(step, athlete) } };
-    // PB 強度不需要 MAS 測驗
-    const usable = isPbMode(step.mode) || Number(athlete.masValue) > 0;
-    const rx = usable && step.lowPct > 0
+    // 缺哪一項測驗由 calculateSegment 判斷：有目標成績或 Flying 30m 就能算，不必先有 MAS
+    const rx = step.lowPct > 0
       ? calculateSegment(
           metrics,
           {
@@ -46,6 +45,7 @@ export function resolveRunTargets(block, athlete) {
             lowPct: step.lowPct / 100,
             highPct: step.highPct / 100,
             unitType: step.hill ? 'hill' : step.unit,
+            hillUnit: step.unit,
             unitVal: step.unit === 'time' ? step.durationSec : step.distanceM,
           },
           athlete
@@ -113,6 +113,7 @@ export function formatV2WorkoutForLine(workout, athlete, { fatigued = false, tra
       const goalOf = (rx, step) => {
         if (!rx) return '';
         if (rx.loaded || rx.isPendingBaseline) return ` → ${rx.repTarget}`;
+        if (step?.hill) return ` → ${rx.repTarget}`;
         const lap = step
           ? lapPlan({
               vLo: rx.vLo,

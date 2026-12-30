@@ -52,7 +52,7 @@
 [甲·一般] LINE一般版.第04行 = • 20 分 @ 82–86% MAS → 目標 4086–4285 m（每圈 200m 56.0–58.7）（連續跑）
 [乙·一般] LINE一般版.第04行 = • 20 分 @ 82–86% MAS → 目標 4985–5229 m（每圈 200m 45.9–48.1）（連續跑）
 [丙·一般] LINE一般版.第04行 = • 20 分 @ 82–86% MAS → 目標 3690–3870 m（每圈 200m 1:02–1:05）（連續跑）
-[丁·一般] LINE一般版.第04行 = • 20 分 @ 82–86% MAS（連續跑）
+[丁·一般] LINE一般版.第04行 = • 20 分 @ 82–86% MAS → 待測：MAS（3000m／2000m／6 分鐘跑）（連續跑）
 [甲·疲勞] LINE疲勞版.第01行 = 【#06 20 分鐘連續節奏跑 (Tempo)】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#06 20 分鐘連續節奏跑 (Tempo)】 — 測試乙
 [丙·疲勞] LINE疲勞版.第01行 = 【#06 20 分鐘連續節奏跑 (Tempo)】 — 測試丙
@@ -63,7 +63,7 @@
 [甲·疲勞] LINE疲勞版.第05行 = • 15 分 @ 82–86% MAS → 目標 3064–3214 m（每圈 200m 56.0–58.7）（連續跑）
 [乙·疲勞] LINE疲勞版.第05行 = • 15 分 @ 82–86% MAS → 目標 3739–3921 m（每圈 200m 45.9–48.1）（連續跑）
 [丙·疲勞] LINE疲勞版.第05行 = • 15 分 @ 82–86% MAS → 目標 2767–2903 m（每圈 200m 1:02–1:05）（連續跑）
-[丁·疲勞] LINE疲勞版.第05行 = • 15 分 @ 82–86% MAS（連續跑）
+[丁·疲勞] LINE疲勞版.第05行 = • 15 分 @ 82–86% MAS → 待測：MAS（3000m／2000m／6 分鐘跑）（連續跑）
 [甲·一般] 估算 = {durationMin: 20, easyDistM: 0, goal: "threshold", highDistM: 0, loadAu: 116, moderateDistM: 4185, rpe: 5.8, totalDistM: 4185, volumePending: false}
 [甲·疲勞] 估算 = {durationMin: 15, easyDistM: 0, goal: "threshold", highDistM: 0, loadAu: 83, moderateDistM: 3139, rpe: 5.5, totalDistM: 3139, volumePending: false}
 [乙·一般] 估算 = {durationMin: 20, easyDistM: 0, goal: "threshold", highDistM: 0, loadAu: 116, moderateDistM: 5107, rpe: 5.8, totalDistM: 5107, volumePending: false}

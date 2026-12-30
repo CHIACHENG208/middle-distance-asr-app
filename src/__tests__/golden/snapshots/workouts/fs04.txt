@@ -65,7 +65,7 @@
 [丁·一般] LINE一般版.第01行 = 【#FS04 速度耐力 2 組 3×60m（92%）】 — 測試丁
 [全部·一般] LINE一般版.第02行 = 
 [全部·一般] LINE一般版.第03行 = 1. 次極速 60m
-[甲丙·一般] LINE一般版.第04行 = • 2×3×60m @ 90–94% 100m PB → 目標 94% 力跑（動作放鬆，不計秒）（趟休 2 分 / 組休 8 分）
+[甲丙·一般] LINE一般版.第04行 = • 2×3×60m @ 90–94% 100m PB → 目標 90–94% 力跑（動作放鬆，不計秒）（趟休 2 分 / 組休 8 分）
 [乙丁·一般] LINE一般版.第04行 = • 2×3×60m @ 90–94% 100m PB → 缺 100m PB（趟休 2 分 / 組休 8 分）
 [甲·疲勞] LINE疲勞版.第01行 = 【#FS04 速度耐力 2 組 3×60m（92%）】 — 測試甲
 [乙·疲勞] LINE疲勞版.第01行 = 【#FS04 速度耐力 2 組 3×60m（92%）】 — 測試乙
@@ -74,7 +74,7 @@
 [全部·疲勞] LINE疲勞版.第02行 = ⚠️ 今天減量：已自動減少，跳躍可能略過
 [全部·疲勞] LINE疲勞版.第03行 = 
 [全部·疲勞] LINE疲勞版.第04行 = 1. 次極速 60m
-[甲丙·疲勞] LINE疲勞版.第05行 = • 2×2×60m @ 90–94% 100m PB → 目標 94% 力跑（動作放鬆，不計秒）（趟休 2 分 / 組休 8 分）
+[甲丙·疲勞] LINE疲勞版.第05行 = • 2×2×60m @ 90–94% 100m PB → 目標 90–94% 力跑（動作放鬆，不計秒）（趟休 2 分 / 組休 8 分）
 [乙丁·疲勞] LINE疲勞版.第05行 = • 2×2×60m @ 90–94% 100m PB → 缺 100m PB（趟休 2 分 / 組休 8 分）
 [甲丙·一般] 估算 = {durationMin: 11, easyDistM: 0, goal: "speed", highDistM: 360, loadAu: 66, moderateDistM: 0, rpe: 6, totalDistM: 360, volumePending: false}
 [甲丙·疲勞] 估算 = {durationMin: 8, easyDistM: 0, goal: "speed", highDistM: 240, loadAu: 46, moderateDistM: 0, rpe: 5.7, totalDistM: 240, volumePending: false}
@@ -119,7 +119,7 @@
 [全部] 處方.segments[0].pctMssLo = null
 [甲丙] 處方.segments[0].pendingReason = ""
 [乙丁] 處方.segments[0].pendingReason = "缺 100m PB"
-[甲丙] 處方.segments[0].repTarget = "94% 力跑"
+[甲丙] 處方.segments[0].repTarget = "90–94% 力跑"
 [乙丁] 處方.segments[0].repTarget = "缺 100m PB"
 [甲丙] 處方.segments[0].repTargetLabel = "執行方式"
 [乙丁] 處方.segments[0].repTargetLabel = "配速"
