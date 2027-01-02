@@ -108,8 +108,8 @@ export default function AppModals() {
             trainingGroups={trainingGroups}
             nextCode={nextCode}
             roles={workoutEditorState.roles}
-            onSave={(saved) => {
-              handleSaveWorkout(saved);
+            onSave={async (saved) => {
+              if ((await handleSaveWorkout(saved)) === false) return;
               workoutEditorState.onSaved?.(saved.id); // 從週課表進來的，存好直接放回那一格
             }}
             onClose={() => setWorkoutEditorState({ open: false, workout: null })}

@@ -41,7 +41,7 @@ export default function SiteCopyEditorPanel({
     setNotice(null);
     const ok = await save();
     if (!ok) {
-      setNotice({ tone: 'error', text: '沒有存到雲端，檢查網路後再存一次。' });
+      setNotice({ tone: 'error', text: '還沒上傳，連上網路再存一次。' });
       return;
     }
     setNotice({

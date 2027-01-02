@@ -22,6 +22,7 @@ const WORDS = {
   密碼: 'pin', PIN: 'pin', 忘記密碼: 'pin', 登不進去: 'pin', 改密碼: 'password', 權限: 'staff', 同意書: 'consent', 新增選手: 'athlete-new', 換組: 'athlete-edit',
   成績: 'result-add', 登錄成績: 'result-add', 貼成績: 'result-paste', 排名: 'result-see', 達標: 'result-see', 參賽標準: 'standards',
   測驗: 'test-add', 檢測: 'test-add', 測驗順序: 'test-order', 比賽: 'result-add', 加比賽: 'meet-add', 集合: 'stop', 出賽名單: 'raceday', 檢錄: 'raceday', 公假單: 'race-notice', 全能: 'combined',
+  請長假: 'leave-add', 遲到: 'leave-add', 早退: 'leave-add', 發燒: 'leave-add', 膝蓋痛: 'injury', 腳踝: 'injury', 小腿痛: 'injury', 腳痛: 'injury', 抽筋: 'injury',
   受傷: 'injury', 痛: 'injury', 拉傷: 'injury', 疲勞: 'injury-team', 回報: 'missing', 沒回報: 'missing', 提醒: 'remind', 代填: 'proxy', 忘記填: 'proxy', 留言: 'reply', 補登: 'log-add', 負荷: 'load', 跑量: 'load', 鞋子: 'shoes', 日誌: 'journal',
   備份: 'backup', 還原: 'backup', 垃圾桶: 'trash', 刪錯: 'trash', 推播: 'push', 傳訊息: 'push', 深色: 'look', 字太小: 'font', 組別: 'groups', 桌面: 'install', 首頁: 'home',
 };

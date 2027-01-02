@@ -10,6 +10,7 @@ import { LEAVE_TYPE_OPTIONS } from '../../features/calendar/leaveModel';
 import {
   cancelLeaveLog,
   createLeaveLog,
+  isLeaveWaiting,
   useLeaveLogs,
 } from '../../services/leaveService';
 import { todayTaipei } from '../../utils/taipeiDate';
@@ -118,7 +119,7 @@ export default function AthleteMonthCalendarPanel({
       showToast?.(
         synced
           ? '送出了，等教練確認'
-          : errorMessage || '現在沒有網路，先存在手機，連上網後會自動送出',
+          : errorMessage || '還沒上傳。先存在手機，連上網路會自動傳',
         synced ? 'info' : 'error'
       );
     } catch (err) {
@@ -356,7 +357,7 @@ export default function AthleteMonthCalendarPanel({
               className="flex items-center justify-between rounded-xs border border-sand/45 bg-sand-tint px-2.5 py-1.5"
             >
               <span className="font-bold text-sand">
-                {lv.status === 'pending' ? '請假，等教練確認' : '請假'}：{lv.meta.label}
+                {isLeaveWaiting(lv) ? '請假，還沒上傳' : lv.status === 'pending' ? '請假，等教練確認' : '請假'}：{lv.meta.label}
                 {lv.reason ? `（${lv.reason}）` : ''}
               </span>
               <button
@@ -386,7 +387,7 @@ export default function AthleteMonthCalendarPanel({
                   <span className="ml-2 font-mono text-muted">
                     {lv.startDate === lv.endDate ? lv.startDate : `${lv.startDate} 到 ${lv.endDate}`}
                   </span>
-                  {(lv.reason || lv.status === 'pending') && <div className="text-muted">{[lv.status === 'pending' ? '等教練確認' : '', lv.reason].filter(Boolean).join('　')}</div>}
+                  {(lv.reason || lv.status === 'pending' || isLeaveWaiting(lv)) && <div className="text-muted">{[isLeaveWaiting(lv) ? '還沒上傳，教練還看不到' : lv.status === 'pending' ? '等教練確認' : '', lv.reason].filter(Boolean).join('　')}</div>}
                 </div>
                 <button
                   type="button"

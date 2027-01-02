@@ -1,8 +1,11 @@
 import { useCallback, useEffect } from 'react';
+import { confirmAction } from '../components/common/ConfirmDialog';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import {
+  checkMarkRange,
   formatAthleticMark,
   isHigherBetterEvent,
+  markQuestion,
   normalizeEventKey,
   parseAthleticMark,
 } from '../engine/seasonEngine';
@@ -21,13 +24,15 @@ import {
 import { inferGroupIdForEvent } from '../features/results/meetResultPasteParser';
 import {
   fetchCompetitionResults,
+  markResultPending,
   submitOwnResult,
   upsertCompetitionResultCloud,
   upsertCompetitionResultsBatchCloud,
 } from '../services/competitionService';
 import { isSupabaseConfigured, isUuid, upsertAthlete } from '../services/supabaseClient';
 import { todayTaipei } from '../utils/taipeiDate';
-import { CLOUD_FAIL_MSG, tryWrite, useDeleteCompetitionResult } from './useDeleteCompetitionResult';
+import { tryWrite, useDeleteCompetitionResult } from './useDeleteCompetitionResult';
+import { usePendingResults } from './usePendingResults';
 
 export function useCompetitionResults({
   sessionRole,
@@ -51,6 +56,9 @@ export function useCompetitionResults({
     }
   }, [sessionRole, setCompetitionResults]);
 
+  usePendingResults({ sessionRole, athletes, setAthletes, setCompetitionResults, cloudStatus, showToast });
+
+  /** 記一筆成績。超出合理範圍會先問；markConfirmed＝已經問過了。回傳 null 表示沒有記 */
   const handleAddCompetitionResult = useCallback(
     async (rawEntry) => {
       const targetAth = athletes.find((a) => a.id === rawEntry.athleteId);
@@ -61,6 +69,8 @@ export function useCompetitionResults({
         showToast('看不懂這個成績，打成 11.42、4:15.30 或 6.18', 'error');
         return null;
       }
+      const issue = rawEntry.markConfirmed ? null : checkMarkRange({ event: evt, value: val, raw: rawEntry.markRaw, sex: targetAth.sex });
+      if (issue && !(await confirmAction(markQuestion({ event: evt, who: isRelayEvent(evt) ? '' : targetAth.name, issue })))) return null;
       const windNum =
         rawEntry.wind !== '' && rawEntry.wind !== null && rawEntry.wind !== undefined
           ? Number(rawEntry.wind)
@@ -116,7 +126,7 @@ export function useCompetitionResults({
           return record;
         }
         if (!res.ok && !res.missing) {
-          showToast('沒有傳出去，有網路後再存一次', 'error');
+          showToast('還沒上傳。你填的還在，連上網路後再按一次存成績', 'error');
           return null;
         }
         const mine = { ...record, id: res.id || record.id, notes: '選手自己填' };
@@ -147,15 +157,20 @@ export function useCompetitionResults({
       }
 
       setAthletes((prev) => prev.map((a) => updatedMap.get(a.id) || a));
-      if (isSupabaseConfigured && cloudStatus === 'connected') {
+      if (isSupabaseConfigured) {
         for (const [aid, updatedAth] of updatedMap.entries()) {
-          if (isUuid(aid) && !(await tryWrite(upsertAthlete(updatedAth)))) failed += 1;
+          if (isUuid(aid) && !(cloudStatus === 'connected' && (await tryWrite(upsertAthlete(updatedAth))))) failed += 1;
         }
       }
 
-      if (failed) showToast(CLOUD_FAIL_MSG(failed), 'error');
       const displayTarget =
         relay && relayMemberNames.length > 1 ? relayMemberNames.join('・') : targetAth.name;
+      if (failed) {
+        markResultPending([record.id], true, { [record.id]: targetIdsToUpdate });
+        setCompetitionResults((prev) => prev.map((r) => (r.id === record.id ? { ...r, unsynced: true } : r)));
+        showToast(`${displayTarget} ${evt} ${formatAthleticMark(val, evt)} 還沒上傳。先存在這台，連上網路會自動傳`, 'error');
+        return record;
+      }
       showToast(
         anyBrokePb
           ? `${displayTarget} ${evt} ${formatAthleticMark(val, evt)}，最佳成績！`
@@ -194,6 +209,8 @@ export function useCompetitionResults({
       const touchedAthleteIds = new Set();
       let skippedDuplicateCount = 0;
       let unmatchedCount = 0;
+      let oddCount = 0;
+      const athleteIdsOf = {}; // 每筆成績要更新最佳的人，沒上傳成功時補傳用
 
       for (let i = 0; i < rawEntries.length; i += 1) {
         const item = rawEntries[i];
@@ -202,6 +219,11 @@ export function useCompetitionResults({
         const evt = normalizeEventKey(item.event || '');
         const val = parseAthleticMark(item.markRaw, evt);
         if (!evt || !val) continue;
+        // 匯入畫面沒有按「沒打錯」的怪成績不存，也不會變成最佳
+        if (!item.markConfirmed && checkMarkRange({ event: evt, value: val, raw: item.markRaw, sex: item.sex })) {
+          oddCount += 1;
+          continue;
+        }
 
         let targetAth =
           (item.matchedAthleteId && workingAthletes.get(item.matchedAthleteId)) ||
@@ -263,6 +285,7 @@ export function useCompetitionResults({
         };
         newRecords.push(rec);
         touchedAthleteIds.add(targetAth.id);
+        athleteIdsOf[rec.id] = [targetAth.id];
 
         const { updatedAth } = applyResultToAthlete(targetAth, rec, {
           higherBetter: isHigherBetterEvent(evt),
@@ -284,6 +307,7 @@ export function useCompetitionResults({
             workingAthletes.set(teammate.id, updatedMate);
             athByName.set(updatedMate.name, updatedMate);
             touchedAthleteIds.add(teammate.id);
+            athleteIdsOf[rec.id].push(teammate.id);
           }
         }
       }
@@ -296,6 +320,7 @@ export function useCompetitionResults({
         ];
         setAthletes(nextAthletesList);
 
+        if (isSupabaseConfigured && cloudStatus !== 'connected') batchFailed += 1;
         if (isSupabaseConfigured && cloudStatus === 'connected') {
           for (const created of newlyCreatedAthletes) {
             const latest = workingAthletes.get(created.id) || created;
@@ -314,12 +339,18 @@ export function useCompetitionResults({
         if (!(await tryWrite(upsertCompetitionResultsBatchCloud(newRecords)))) batchFailed += 1;
       }
 
-      const parts = [`已匯入 ${newRecords.length} 筆成績`];
+      if (batchFailed && newRecords.length) {
+        const ids = newRecords.map((r) => r.id);
+        const waiting = new Set(ids);
+        markResultPending(ids, true, athleteIdsOf);
+        setCompetitionResults((prev) => prev.map((r) => (waiting.has(r.id) ? { ...r, unsynced: true } : r)));
+      }
+      const parts = [batchFailed ? `${newRecords.length} 筆成績還沒上傳，先存在這台，連上網路會自動傳` : `已匯入 ${newRecords.length} 筆成績`];
       if (newlyCreatedAthletes.length > 0) parts.push(`新增 ${newlyCreatedAthletes.length} 位選手`);
       if (skippedDuplicateCount > 0) parts.push(`略過重複 ${skippedDuplicateCount} 筆`);
       if (unmatchedCount > 0) parts.push(`找不到選手 ${unmatchedCount} 筆`);
-      showToast(parts.join('，'));
-      if (batchFailed) showToast(CLOUD_FAIL_MSG(batchFailed), 'error');
+      if (oddCount > 0) parts.push(`${oddCount} 筆成績不合理，沒有匯入`);
+      showToast(parts.join('，'), batchFailed || oddCount ? 'error' : undefined);
 
       return {
         importedCount: newRecords.length,

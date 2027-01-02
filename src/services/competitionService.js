@@ -43,8 +43,12 @@ export async function fetchCompetitionResults() {
       throw error;
     }
     if (Array.isArray(data)) {
-      saveLocalCompetitionResults(data);
-      return data;
+      // 還沒上傳的不能被雲端的清單洗掉
+      const waiting = pendingCompetitionResults();
+      const waitingIds = new Set(waiting.map((r) => r.id));
+      const merged = waiting.length ? [...waiting, ...data.filter((r) => !waitingIds.has(r.id))] : data;
+      saveLocalCompetitionResults(merged);
+      return merged;
     }
     return local;
   } catch {
@@ -52,40 +56,37 @@ export async function fetchCompetitionResults() {
   }
 }
 
+const toRow = (entry) => ({
+  id: entry.id,
+  athlete_id: entry.athleteId || entry.athlete_id,
+  meet_name: entry.meetName || entry.meet_name || '正式賽會',
+  meet_date: entry.meetDate || entry.meet_date,
+  event: entry.event,
+  mark_raw: entry.markRaw || entry.mark_raw,
+  mark_value: entry.markValue ?? entry.mark_value ?? null,
+  wind: entry.wind !== '' && entry.wind !== null && entry.wind !== undefined ? Number(entry.wind) : null,
+  place: entry.place || '',
+  round: entry.round || '決賽',
+  notes: entry.notes || '',
+  deleted_at: null,
+});
+
+/** 還沒上傳的成績（unsynced 只存在這台裝置，不會寫進資料庫） */
+export const pendingCompetitionResults = () => loadLocalCompetitionResults().filter((r) => r?.unsynced);
+
+/** 標上或拿掉「還沒上傳」。athleteIds：這筆要更新最佳成績的人，接力有四位 */
+export function markResultPending(ids, pending, athleteIdsOf = {}) {
+  const set = new Set(ids);
+  saveLocalCompetitionResults(loadLocalCompetitionResults().map((r) => {
+    if (!set.has(r.id)) return r;
+    const { unsynced: _unsynced, pendingAthleteIds: kept, ...row } = r;
+    return pending ? { ...row, unsynced: true, pendingAthleteIds: athleteIdsOf[r.id] || kept || [r.athlete_id] } : row;
+  }));
+}
+
 export async function upsertCompetitionResultCloud(entry) {
-  const row = {
-    id: entry.id,
-    athlete_id: entry.athleteId || entry.athlete_id,
-    meet_name: entry.meetName || entry.meet_name || '正式賽會',
-    meet_date: entry.meetDate || entry.meet_date,
-    event: entry.event,
-    mark_raw: entry.markRaw || entry.mark_raw,
-    mark_value: entry.markValue ?? entry.mark_value ?? null,
-    wind: entry.wind !== '' && entry.wind !== null && entry.wind !== undefined ? Number(entry.wind) : null,
-    place: entry.place || '',
-    round: entry.round || '決賽',
-    notes: entry.notes || '',
-    deleted_at: null,
-  };
-
-  const currentLocal = loadLocalCompetitionResults();
-  const nextLocal = [row, ...currentLocal.filter((x) => x.id !== row.id)];
-  saveLocalCompetitionResults(nextLocal);
-
-  if (!isSupabaseConfigured || !supabase) {
-    return { savedToTable: false, row };
-  }
-
-  try {
-    const { error } = await supabase.from('competition_results').upsert(row, { onConflict: 'id' });
-    if (error) {
-      if (isSchemaMissingError(error)) return { savedToTable: false, row };
-      throw error;
-    }
-    return { savedToTable: true, row };
-  } catch {
-    return { savedToTable: false, row };
-  }
+  const { savedToTable, rows } = await upsertCompetitionResultsBatchCloud([entry]);
+  return { savedToTable, row: rows[0] };
 }
 
 /**
@@ -112,23 +113,7 @@ export async function submitOwnResult(row) {
 }
 
 export async function upsertCompetitionResultsBatchCloud(entries = []) {
-  const rows = (Array.isArray(entries) ? entries : []).map((entry) => ({
-    id: entry.id,
-    athlete_id: entry.athleteId || entry.athlete_id,
-    meet_name: entry.meetName || entry.meet_name || '正式賽會',
-    meet_date: entry.meetDate || entry.meet_date,
-    event: entry.event,
-    mark_raw: entry.markRaw || entry.mark_raw,
-    mark_value: entry.markValue ?? entry.mark_value ?? null,
-    wind:
-      entry.wind !== '' && entry.wind !== null && entry.wind !== undefined
-        ? Number(entry.wind)
-        : null,
-    place: entry.place || '',
-    round: entry.round || '決賽',
-    notes: entry.notes || '',
-    deleted_at: null,
-  }));
+  const rows = (Array.isArray(entries) ? entries : []).map(toRow);
 
   if (rows.length === 0) return { savedToTable: true, rows: [] };
 
@@ -141,16 +126,17 @@ export async function upsertCompetitionResultsBatchCloud(entries = []) {
     return { savedToTable: false, rows };
   }
 
+  const ids = rows.map((r) => r.id);
   try {
     const { error } = await supabase
       .from('competition_results')
       .upsert(rows, { onConflict: 'id' });
     if (error) {
-      if (isSchemaMissingError(error)) return { savedToTable: false, rows };
       throw error;
     }
     return { savedToTable: true, rows };
   } catch {
+    markResultPending(ids, true); // 下次連上雲端再補傳
     return { savedToTable: false, rows };
   }
 }

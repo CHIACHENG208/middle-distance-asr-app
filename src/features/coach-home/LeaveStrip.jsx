@@ -18,7 +18,7 @@ export default function LeaveStrip({ leaves, people, everyone, today, failed = f
   const answer = async (l, ok) => {
     setBusy(l.id);
     const saved = await (ok ? updateLeaveStatus(l.id, 'approved') : cancelLeaveLog(l.id)).catch(() => false);
-    showToast(!saved ? '沒有存到，連上網路再按一次' : ok ? `已同意${l.athlete.name}請假` : `沒有同意${l.athlete.name}請假`, saved ? undefined : 'error');
+    showToast(!saved ? '還沒上傳，連上網路再按一次' : ok ? `已同意${l.athlete.name}請假` : `沒有同意${l.athlete.name}請假`, saved ? undefined : 'error');
     setBusy('');
   };
   const { now, soon } = board;

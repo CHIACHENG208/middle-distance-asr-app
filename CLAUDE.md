@@ -49,7 +49,7 @@
 | 日誌 | `src/features/journal/`、`src/services/journalService.js` |
 | 比賽日、出賽名單 | `src/features/race-day/`（`coach/`、`athlete/`、`meet-board/`）、`race-mind/`、`src/pages/athlete/AthleteRacePage.jsx`、`src/services/raceDayService.js` |
 | 賽季、比賽日、成績的計算 | `src/engine/seasonEngine.js`（只轉出，實作在 `season/`） |
-| 成績、標準、紀錄 | `src/pages/coach/CompetitionResultsPage.jsx`、`src/features/results/`、`src/hooks/useCompetitionResults.js`、`src/services/competitionService.js` |
+| 成績、標準、紀錄 | `src/pages/coach/CompetitionResultsPage.jsx`、`src/features/results/`、`src/hooks/useCompetitionResults.js`、`src/services/competitionService.js`；合理範圍 `src/engine/season/markRange.js`，補傳 `src/hooks/usePendingResults.js` |
 | 全能 | `src/features/combined/`（`live/` 是逐項登錄）、`src/engine/combinedEvents.js`、`combinedSession.js`、`src/services/combinedSessionService.js`；入口在技術分析頁 |
 | 測驗 | `src/pages/coach/BatchTestingPage.jsx`、`src/components/testing/`（跳部詳細測驗的填寫區在 `specialty/`）、`src/features/testing/`（草稿 `useTestingDrafts.js`、一格換算 `evaluateInput.js`、存檔整理 `batchSave.js`、跳部詳細測驗 `specialtyTests.js`）、`src/services/assessmentService.js` |
 | 技術分析 | `src/pages/coach/TechnicalTrainingPage.jsx`、`src/components/technical/`、`src/features/technical/`、`src/engine/technicalEngine.js`、`highJump*.js` |
@@ -58,6 +58,7 @@
 | 設定、人員權限 | `src/pages/coach/CoachWebSettingsPage.jsx`、`settings/`、`StaffManagementPanel.jsx`、`staff/`；可改的畫面文字 `src/features/site-copy/` |
 | 搜尋 | `src/layouts/coach/QuickJumpModal.jsx`、`quickJumpModel.js`（排序）、`quickJumpTasks.js`（聽得懂的詞和去哪裡，加新功能時補一列）；過去之後停在哪裡 `useSpotlight.js`、頁面用 `src/hooks/useArrival.js` 收；課表的搜尋字 `src/domain/workouts/searchText.js` |
 | 登入 | `src/pages/LoginPage.jsx`、`src/contexts/AuthContext.jsx`、`src/services/sessionPersistence.js`、`athletePinService.js` |
+| 沒存到雲端 | 說法和判斷在 `src/services/saveErrors.js`（`cannotUpload`、`NOT_UPLOADED`）；等多久 `src/utils/deadline.js` |
 | 離線佇列 | `src/utils/offlineQueue.js`；何時補送在 `src/contexts/team/useCloudSync.js`，每種怎麼寫在 `offlineHandlers.js` |
 | 雲端存取 | 引用時從 `src/services/supabaseClient.js`（只轉出），實作在 `src/services/supabase/`：連線 `core.js`、選手 `athletesApi.js`、訓練紀錄 `trainingLogsApi.js`、問卷 `dailyChecksApi.js`、組別 `trainingGroupsApi.js`、登入名單 `loginRosterApi.js`、同意書 `consentsApi.js`、課表／週課表／設定 `workoutsSheetsApi.js`；資料庫欄位對照在 `athleteMapping.js`、`trainingLogMapping.js`。其他各表在 `src/services/` |
 | 手錶同步 | `src/hooks/useGarminSync.js`、匯入檢查 `src/components/SyncAuditDrawer.jsx` 和 `sync-audit/`、`src/lib/garminSyncService.js`、`netlify/functions/sync-garmin.mjs` |
@@ -70,10 +71,13 @@
 ## 資料流
 - **正本在 Supabase**：開站或重新同步時，`refreshFromCloud` 讀雲端並換掉畫面上的資料。訓練紀錄先讀近 60 天，看個人頁才讀完整。
 - **本機**：整包狀態存在 `localStorage` 的 `md_asr_coach_app_v1`，用來先顯示和離線時用。停手約 1.4 秒才寫，關頁或切到背景時補寫。引用時從 `src/utils/storage.js`（只轉出），實作在 `src/utils/storage/`：讀寫 `appState.js`、設定 `appConfigDefaults.js` 和 `appConfigNormalize.js`、備份 `backup.js`。登入、請假、比賽、成績、草稿、外觀另有自己的 key。
-- **離線佇列**：存在 `mdjh_offline_mutation_queue_v1`，只有 4 種：`checkin` 練後回報、`checkinMeta` 幾點填和留言、`precheck` 練前問卷、`completion` 完成勾選。
+- **離線佇列**：存在 `mdjh_offline_mutation_queue_v1`，7 種：`checkin` 練後回報、`pain` 哪裡痛、`dailyCheck` 只有身體狀況沒存到、`wellness` HRV 心跳睡眠、`checkinMeta` 幾點填和留言、`precheck` 練前問卷、`completion` 完成勾選。每筆記著是誰填的（`owner`），登出不清掉，只在同一個人登入時顯示和補送。
   - 登入後開站、重新同步、恢復連線時逐筆補送；成功就移除，沒網路之類的失敗留著下次再送。
   - 重送也不會成功的，提示後移除，不再重送：身體警訊、練前問卷遇到 `42501`（沒有有效同意書），以及追蹤紀錄的最終錯誤（`checkinTrackService.js` 的 `isFinalTrackingError`；只有寫了留言才提示）。
   - 讀雲端後，會把還沒送出的練前、練後回報合併回畫面，不會被洗掉。
+  - 成績、請假、出賽名單不進這個佇列，沒傳出去的留在各自的本機資料裡，標 `unsynced`（請假是 `local-lv-` 開頭的編號），連上網路自動補傳。
+  - 其他教練端修改不排隊：沒存到就不改畫面，寫「還沒上傳」。`updateAppConfig`、`handleSaveAthlete`、`handleSaveWorkout`、`handleInlineUpdateAthlete` 回傳 `false` 就是沒存到，呼叫的地方不可以再說存好了。
+  - 練後回報填到一半放 `sessionStorage`（`src/features/checkin/checkinDraft.js`）。
   - 週課表等教練端修改不進這個佇列。全能逐項成績有自己的補傳，在 `combinedSessionService.js`。
 - **週課表只有一份正本**：`weekly_plan_sheets`，誰用哪一張在 `weekly_plan_assignments`。
   - 發布、刪除、復原、垃圾桶還原、單獨排都走 `useWeeklySheets.js` 的 `commitChange`，寫入在 `src/services/weeklySheetStore.js`。**存成功才改畫面**；沒存成功只提示「沒有存到，請再試一次」，草稿留著。新功能要改週課表也走這裡。一次只做一件；存到一半失敗會盡量改回原狀；還沒讀到雲端不准存；寫入每個請求最多等 15 秒（起始值）。
@@ -95,9 +99,9 @@
 | 週課表 | `weeklyPlan weeklySheets weeklySheetsSave weekly-board` |
 | 自動排課、週期 | `periodization raceDose seasonEngine` |
 | 課表庫、編輯器 | `features/workouts resistanceRules cscs` |
-| 回報、離線佇列 | `features/checkin dataTrust phase5And6SafetyScale wellnessWriteFailed offline teamBackupImport cloudWritePermission` |
+| 回報、離線佇列、沒存到 | `keepUnsent features/checkin dataTrust phase5And6SafetyScale wellnessWriteFailed offline teamBackupImport cloudWritePermission` |
 | 雲端存取、本機存檔、登入 | `src/services src/utils dataTrust` |
-| 比賽、成績 | `race-day race-mind features/results` |
+| 比賽、成績 | `markRange keepUnsent race-day race-mind features/results` |
 | 全能／日誌／測驗 | `combined`／`journal`／`features/testing components/testing` |
 | 首頁、設定、選單 | `coach-home pages/coach layouts/coach` |
 | 畫面文字 | `site-copy guide` |

@@ -26,6 +26,8 @@ import {
 import { performSecureClientCleanup, useIdleLogout } from '../hooks/useIdleLogout';
 import { useConfig } from './ConfigContext';
 
+import { queueOf, queueOwnerOf } from '../utils/offlineQueue';
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -173,14 +175,18 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(
     async ({ idle = false } = {}) => {
+      const waiting = queueOf(queueOwnerOf(session, coachProfile)).length;
       await performSecureClientCleanup();
       setSession(null);
       setCoachProfile(null);
+      const left = waiting ? `還有 ${waiting} 筆沒傳出去，留在這台裝置。用同一個帳號再登入就會自動傳` : '';
       if (idle) {
-        showToast('超過 30 分鐘沒用，已經登出', 'error');
+        showToast(`超過 30 分鐘沒用，已經登出${left ? `。${left}` : ''}`, 'error');
+      } else if (left) {
+        showToast(left, 'error');
       }
     },
-    [showToast]
+    [showToast, session, coachProfile]
   );
 
   // 僅在未勾選「在此裝置保持登入 14 天」（公用電腦模式）時啟用 30 分鐘閒置自動登出

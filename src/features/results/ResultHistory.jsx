@@ -25,7 +25,7 @@ export default function ResultHistory({ records, onDelete }) {
           {list.slice(0, limit).map((r) => (
             <li key={r.id} className="log-row px-4 py-2 text-base">
               <span className="log-date text-sm tabular-nums text-muted">{r.meetDate}</span>
-              <strong className="min-w-0 break-words text-ink">{nameOf(r)}{r.notes === '選手自己填' && <span className="ml-2 text-sm font-normal text-muted">選手自己填</span>}</strong>
+              <strong className="min-w-0 break-words text-ink">{nameOf(r)}{r.unsynced && <span className="ml-2 text-sm font-bold text-track">還沒上傳</span>}{r.notes === '選手自己填' && <span className="ml-2 text-sm font-normal text-muted">選手自己填</span>}</strong>
               <span className="text-ink">{r.event}</span>
               <span className="font-bold tabular-nums text-ink">{r.formattedMark}{r.isPb && <span className="ml-1.5 text-sm text-turf">最佳</span>}</span>
               <span className="log-meet flex flex-wrap items-center gap-2 text-sm text-muted">{[r.meetName, r.round, r.place].filter(Boolean).join('　')}{r.wind !== null && <WindGaugeBadge wind={r.wind} />}</span>

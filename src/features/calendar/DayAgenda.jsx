@@ -1,4 +1,5 @@
 import { Flag, Trash2 } from 'lucide-react';
+import { isLeaveWaiting } from '../../services/leaveService';
 import { rangeText } from '../coach-home/dateText';
 import { BLOCK_GROUP_OPTIONS } from '../periodization/customPeriodBlocks';
 import { TEAM_EVENT_TYPE_MAP, WEEKDAY_HEADERS } from './calendarModel';
@@ -138,6 +139,7 @@ export default function DayAgenda({ cell, plans, dayIndex, athleteMap, todayIso,
                 <span className="ml-2 text-sm font-bold text-ink">
                   {lv.meta.label}
                 </span>
+                {isLeaveWaiting(lv) && <span className="ml-2 text-sm font-bold text-track">還沒上傳</span>}
                 {lv.status === 'pending' && (
                   <span className="ml-2 text-sm font-bold text-alert">
                     等你同意

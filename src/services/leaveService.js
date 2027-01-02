@@ -16,6 +16,9 @@ const REOPEN_GAP_MS = 20 * 1000;
 let lastReadFailed = false;
 let lastReadAt = 0;
 
+/** 這筆請假還沒上傳，只存在這台裝置（沒接雲端的示範模式不算） */
+export const isLeaveWaiting = (leave) => Boolean(isSupabaseConfigured) && String(leave?.id).startsWith('local-lv-');
+
 function readLocalLeaves() {
   try {
     const raw = localStorage.getItem(LOCAL_LEAVE_KEY);
@@ -155,7 +158,7 @@ export async function createLeaveLog({
   }
 
   // 寫入前先確認 JWT 新鮮度，避免超過 1 小時後報 401/RLS 失敗
-  await getAccessToken();
+  await getAccessToken().catch(() => null); // 拿不到就照送，失敗會留在這台，下面會講
 
   const tryInsert = () =>
     supabase
@@ -189,7 +192,7 @@ export async function createLeaveLog({
     return {
       record: draft,
       synced: false,
-      errorMessage: `已暫存手機，但雲端同步失敗（${error.message || '權限不足'}），請重新登入後再試`,
+      errorMessage: '還沒上傳。先存在手機，連上網路會自動傳',
     };
   }
 

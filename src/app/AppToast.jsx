@@ -1,6 +1,6 @@
-import { AlertTriangle, Check } from 'lucide-react';
+import { AlertTriangle, Check, CloudUpload } from 'lucide-react';
 
-/** 畫面下方的短訊息 */
+/** 畫面下方的短訊息。type：error 紅色；waiting 先存在這台、還沒上傳，不打勾 */
 export default function AppToast({ toast }) {
   if (!toast) return null;
   return (
@@ -12,7 +12,7 @@ export default function AppToast({ toast }) {
           : 'bg-ink text-white'
       }`}
     >
-      {toast.type === 'error' ? <AlertTriangle className="h-4 w-4 shrink-0" /> : <Check className="h-4 w-4 shrink-0 text-split" />}
+      {toast.type === 'error' ? <AlertTriangle className="h-4 w-4 shrink-0" /> : toast.type === 'waiting' ? <CloudUpload className="h-4 w-4 shrink-0 text-split" /> : <Check className="h-4 w-4 shrink-0 text-split" />}
       <span>{toast.msg}</span>
     </div>
   );

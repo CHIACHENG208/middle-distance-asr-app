@@ -16,7 +16,7 @@ const round = 'icon-btn flex h-11 w-11 shrink-0 items-center justify-center roun
 
 /** 點名字就在右邊看到今天的課表和秒數，名單不會不見。手機是整頁 */
 export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
-  const { teamSnapshots, workouts, weeklySheets, weeklyAssignments, getAthleteWeeklySheet, setSelectedAthleteId, setAthleteModalState, submitAthleteCheckin, loadFullHistoryForAthlete } = useApp();
+  const { teamSnapshots, workouts, weeklySheets, weeklyAssignments, getAthleteWeeklySheet, setSelectedAthleteId, setAthleteModalState, submitAthleteCheckin, savePain, showToast, loadFullHistoryForAthlete } = useApp();
   const navigate = useNavigate();
   const today = todayTaipei();
   const todayKey = getTaipeiDayKey();
@@ -114,7 +114,7 @@ export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
         </div>
       </footer>
 
-      {checkinFor && <CoachQuickCheckinModal key={checkinFor.id} athlete={checkinFor} onSubmit={submitAthleteCheckin} onClose={() => setCheckinFor(null)} />}
+      {checkinFor && <CoachQuickCheckinModal key={checkinFor.id} athlete={checkinFor} onSubmit={submitAthleteCheckin} onSavePain={savePain} showToast={showToast} onClose={() => setCheckinFor(null)} />}
     </aside>
   );
 }

@@ -2,6 +2,7 @@
 // 資料表尚未建立（未執行 migration_v4_06）時，讀取回傳 missing: true，寫入丟出 PAIN_TABLE_MISSING，
 // 讓畫面能明確告知「功能尚未啟用」，而不是默默丟資料。
 import { supabase, isSchemaMissingError, isUuid } from './supabaseClient';
+import { pendingPain } from '../utils/offlineQueue';
 
 const GEAR_COLUMNS = 'id, athlete_id, kind, name, max_km, retired, created_by, created_at';
 const PAIN_COLUMNS = 'id, athlete_id, log_date, site_code, site_label, side, pain_types, nrs, timing';
@@ -35,6 +36,7 @@ export function mapPainRow(r) {
 /** 痛點草稿 → 資料表欄位（純函式，可測試） */
 export function painEntryToRow(athleteId, date, entry) {
   return {
+    ...(isUuid(entry.id) ? { id: entry.id } : {}),
     athlete_id: athleteId,
     log_date: date,
     site_code: entry.siteCode,
@@ -95,7 +97,21 @@ export async function insertPainEntries(athleteId, date, entries = []) {
   if (entries.length === 0) return [];
   if (!ready(athleteId)) throw new Error('現在沒網路，痛點沒有送出');
   const rows = entries.map((e) => painEntryToRow(athleteId, date, e));
-  const { data, error } = await supabase.from('athlete_pain_logs').insert(rows).select(PAIN_COLUMNS);
+  const write = (list) => supabase.from('athlete_pain_logs').insert(list).select(PAIN_COLUMNS);
+  let { data, error } = await write(rows);
+  // 同一個編號已經在資料庫：上次其實有存到，只是沒收到回應。改成一筆一筆送，存過的跳過
+  if (error?.code === '23505') {
+    data = [];
+    error = null;
+    for (const row of rows) {
+      const one = await write([row]);
+      if (one.error && one.error.code !== '23505') {
+        error = one.error;
+        break;
+      }
+      data.push(...(one.data || []));
+    }
+  }
   if (error) {
     if (isSchemaMissingError(error)) {
       const e = new Error('PAIN_TABLE_MISSING');
@@ -186,6 +202,8 @@ export async function fetchPainLogsForDate(date) {
 /** 讀取一位選手近幾天的痛點，供趨勢判斷 */
 export async function fetchRecentPain(athleteId, fromDate) {
   if (!ready(athleteId)) return { rows: [], missing: false };
+  // 還沒上傳的也要算進來，今天的建議才會跟著調整
+  const waiting = pendingPain(athleteId).filter((r) => r.date >= fromDate);
   const { data, error } = await supabase
     .from('athlete_pain_logs')
     .select(PAIN_COLUMNS)
@@ -195,7 +213,9 @@ export async function fetchRecentPain(athleteId, fromDate) {
     .order('log_date', { ascending: true });
   if (error) {
     if (isSchemaMissingError(error)) return { rows: [], missing: true };
+    if (waiting.length) return { rows: waiting, missing: false };
     throw error;
   }
-  return { rows: (data || []).map(mapPainRow), missing: false };
+  const rows = (data || []).map(mapPainRow);
+  return { rows: [...rows, ...waiting.filter((w) => !rows.some((r) => r.id === w.id))], missing: false };
 }

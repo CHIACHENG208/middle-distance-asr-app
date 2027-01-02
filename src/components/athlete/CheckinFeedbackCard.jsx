@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, CloudUpload, X } from 'lucide-react';
 import { addDaysToDateKey, todayTaipei } from '../../utils/taipeiDate';
 import { isReportedLog } from '../../features/checkin/reportedLog';
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
@@ -19,7 +19,7 @@ export function countWeekCheckins(trainingLog = [], today = todayTaipei()) {
 
 // 送出回報後，第一眼看到的是這次真的做到了什麼（earned，查得到才有），再來才是教練會怎麼用。
 // 刻意不做「連續天數」：生病或考試中斷時會被歸零，反而讓人放棄。
-export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain, earned = '', onWin = null, onClose }) {
+export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain, waiting = false, earned = '', onWin = null, onClose }) {
   const weekCount = countWeekCheckins(trainingLog);
   const [win, setWin] = useState('');
   const [kept, setKept] = useState(false);
@@ -29,8 +29,10 @@ export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain,
     onWin(win);
     setKept(true);
   };
-  const usedFor =
-    dailyAction?.action === 'refer' || dailyAction?.action === 'modify' || hadPain
+  // 還在手機裡的，教練看不到，不能說送出了
+  const usedFor = waiting
+    ? `教練還看不到，有網路會自動傳。${hadPain || dailyAction?.action === 'refer' ? '會痛的地方先當面跟教練說。' : ''}`
+    : dailyAction?.action === 'refer' || dailyAction?.action === 'modify' || hadPain
       ? '教練和防護員會看到，課表會換別的練法。'
       : dailyAction?.action === 'reduce'
         ? '這幾天比較累，教練會看到，幫你調整。'
@@ -40,9 +42,9 @@ export default function CheckinFeedbackCard({ dailyAction, trainingLog, hadPain,
     <div role="status" className="field-sheet bg-turf-tint px-4 py-3">
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1">
-          <div className="flex items-center gap-1.5 text-base font-bold text-turf">
-            <CheckCircle2 className="h-4 w-4" />
-            送出了
+          <div className={`flex items-center gap-1.5 text-base font-bold ${waiting ? 'text-track' : 'text-turf'}`}>
+            {waiting ? <CloudUpload className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+            {waiting ? '還沒上傳，先存在手機' : '送出了'}
           </div>
           {earned && <div className="text-xl font-black leading-snug text-ink">{earned}</div>}
           <div className="text-sm text-ink">{usedFor}</div>

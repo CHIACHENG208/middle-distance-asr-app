@@ -64,11 +64,11 @@ export default function PmcLoadPanel({ analytics, loadMode = 'auto', onChangeLoa
     const gear = (athlete.gear || []).map((g) => (g.id === shoeId && km > 0 ? { ...g, distanceKm: Number((g.distanceKm + km).toFixed(1)) } : g));
     const subjective = { borg: entry.borg, cr10: entry.cr10, durationMin: entry.durationMin, doms: entry.doms, avgHr: entry.avgHr };
     if (onAddTrainingLog) {
-      await onAddTrainingLog(athlete.id, entry, { updatedGear: gear, updatedSubjective: subjective });
-      return;
+      return Boolean(await onAddTrainingLog(athlete.id, entry, { updatedGear: gear, updatedSubjective: subjective }));
     }
     onUpdateField({ trainingLog: [...athlete.trainingLog, entry], gear, subjective });
     showToast?.('已加入');
+    return true;
   };
   const importCsv = async (text) => {
     try {

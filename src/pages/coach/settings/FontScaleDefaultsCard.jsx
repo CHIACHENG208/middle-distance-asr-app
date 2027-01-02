@@ -13,7 +13,7 @@ export default function FontScaleDefaultsCard({ appConfig, updateAppConfig, show
 
   const change = async (side, id) => {
     if (current[side] === id) return;
-    await updateAppConfig({ font_scale: { ...current, [side]: id } }, { silent: true });
+    if ((await updateAppConfig({ font_scale: { ...current, [side]: id } }, { silent: true })) === false) return;
     showToast?.(`已將${side === 'coach' ? '教練端' : '選手端'}預設文字大小設為「${
       FONT_SCALES.find((s) => s.id === id)?.label
     }」`);

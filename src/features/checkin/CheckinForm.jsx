@@ -9,7 +9,6 @@ import { summarizeWorkoutPlan } from '../../domain/workouts/workoutModel';
 import { dayPlansOf, resolvePlanWorkout } from '../../domain/workouts/planBlocks';
 import { buildSessionResult, resultDraft } from './sessionResult';
 import SessionResultSection from './sections/SessionResultSection';
-import { insertPainEntries } from '../../services/athleteSelfService';
 import { useAthleteGear } from '../gear/useAthleteGear';
 import { buildShoeOptions, mergeGearList } from '../gear/gearModel';
 import {
@@ -23,6 +22,7 @@ import TrainingSection, { DistanceField } from './sections/TrainingSection';
 import PainSection from './sections/PainSection';
 import ExternalLoadSection from './sections/ExternalLoadSection';
 import { isReportedLog } from './reportedLog';
+import { readCheckinDraft, writeCheckinDraft } from './checkinDraft';
 import NoteSection from './sections/NoteSection';
 import { useTracking } from '../checkin-tracking/useTracking';
 import ExtrasSection from './sections/ExtrasSection';
@@ -32,13 +32,13 @@ import { useCopy } from '../site-copy/useCopy';
 // 痛點或回報寫入失敗時，給選手一句能理解、知道下一步的話
 function describeSaveError(err) {
   if (err?.code === 'PAIN_TABLE_MISSING') return '痛點現在存不進去，回報還沒送出。請告訴教練。';
-  return '沒有送出去，可能是網路不穩。你填的還在，再按一次送出；還是不行就直接跟教練說。';
+  return '沒有送出去。你填的還在，再按一次送出；還是不行就直接跟教練說。';
 }
 
 /** date：從日誌的「補寫」進來時是那一天，沒有就是今天。afterSave：送出後要去哪裡，沒有就回今天頁 */
 export default function CheckinForm({ athlete, locked, date = '', afterSave = null }) {
   const t = useCopy();
-  const { session, appConfig, workouts, getAthleteWeeklySheet, submitAthleteCheckin } = useApp();
+  const { session, appConfig, workouts, getAthleteWeeklySheet, submitAthleteCheckin, savePain } = useApp();
   const navigate = useNavigate();
   const groupId = athlete?.groupId || 'distance';
   const hasExternal = groupId === 'jumps' || groupId === 'sprint';
@@ -60,7 +60,9 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
     [athlete?.trainingLog, todayIso]
   );
 
+  const [restored] = useState(() => readCheckinDraft(athlete?.id, todayIso)); // 上次填到一半的
   const [rawDraft, setDraft] = useState(() => {
+    if (restored) return { ...createDraft({ athlete, today: todayIso }), ...restored };
     const base = createDraft({ athlete, today: todayIso });
     if (existingTodayLog) {
       return {
@@ -178,8 +180,14 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
     };
   }, []);
 
+  const dirty = useRef(Boolean(restored));
+  useEffect(() => {
+    if (dirty.current) writeCheckinDraft(athlete?.id, todayIso, rawDraft);
+  }, [athlete?.id, todayIso, rawDraft]);
+
   const patch = (partial) => {
     window.__MDJH_FORM_DIRTY__ = true;
+    dirty.current = true;
     setDraft((d) => ({ ...d, ...partial }));
   };
 
@@ -195,11 +203,13 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
     setSaving(true);
     setSaveError('');
     try {
-      // 痛點寫不進去就不送出整份回報，避免「回報成功、痛點卻消失」
+      // 沒網路：痛的地方和整份回報一起存在手機，有網路自動傳。
+      // 重送也不會成功的（沒有同意書等）就不送出整份回報，避免「回報成功、痛點卻消失」
       // 痛點存好、後面才失敗時，再按一次只送還沒存過的，不會變成兩筆
       const newPain = draft.hasPain === true ? draft.painEntries.filter((x) => !savedPain.current.has(x.uid)) : [];
+      let painQueued = false;
       if (newPain.length > 0) {
-        await insertPainEntries(athlete.id, draft.date, newPain);
+        painQueued = (await savePain(athlete.id, draft.date, newPain)) === 'queued';
         newPain.forEach((x) => savedPain.current.add(x.uid));
       }
       window.__MDJH_FORM_DIRTY__ = false;
@@ -209,7 +219,10 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
         sessionResult: buildSessionResult(sessionPlans, result),
         // 沒動過就不送，不會洗掉之前寫的
         ...(isCoach ? {} : { note: draft.note }),
+        painQueued,
       });
+      dirty.current = false;
+      writeCheckinDraft(athlete.id, todayIso, null);
       // G1：回到今日頁時顯示「回報後得到什麼」的即時回饋
       if (afterSave) navigate(afterSave, { replace: true });
       else if (!date) navigate('/athlete/today', { state: { justCheckedIn: true, hadPain: draft.hasPain === true } });
@@ -222,6 +235,7 @@ export default function CheckinForm({ athlete, locked, date = '', afterSave = nu
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
+      {restored && <p className="text-sm text-muted">上次填到一半的還在，接著填就好。</p>}
       {(isUpdatingToday || (isMergingGarmin && isReportedLog(todayGarminLog))) && (
         <p className="text-sm text-muted">{date ? '這天填過了' : '今天填過了'}。改完再送出，會蓋掉原本那一筆。</p>
       )}

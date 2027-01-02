@@ -101,7 +101,7 @@ export default function AthleteRacePage() {
       await savePlan(payload);
       showToast?.('已儲存');
     } catch (err) {
-      showToast?.(`沒有存到：${err.message}`, 'error');
+      showToast?.('還沒上傳，只存在這台手機。連上網路再存一次', 'error');
     }
   };
   const copyForParents = async () => {

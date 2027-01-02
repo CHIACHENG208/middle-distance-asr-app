@@ -58,6 +58,7 @@ export default function TeamOverviewPage() {
     updateAppConfig,
     setAthleteModalState,
     submitAthleteCheckin,
+    savePain,
     syncTeamGarmin,
     setSelectedAthleteId,
     syncingAthleteId,
@@ -210,6 +211,8 @@ export default function TeamOverviewPage() {
         <CoachQuickCheckinModal
           athlete={proxyAthlete}
           onSubmit={submitAthleteCheckin}
+          onSavePain={savePain}
+          showToast={showToast}
           onClose={() => setProxyAthlete(null)}
         />
       )}

@@ -4,11 +4,11 @@ import {
   normalizeAppConfig,
 } from '../utils/storage';
 import {
-  isSchemaMissingError,
   isSupabaseConfigured,
   updateAppConfig as updateCloudAppConfig,
 } from '../services/supabaseClient';
 import { usePwaInstall } from '../utils/usePwaInstall';
+import { withDeadline } from '../utils/deadline';
 import { mergeAppConfigPartial } from '../utils/appConfigMerge';
 import { setCloudWriteNotifier } from '../services/cloudWriteMonitor';
 import { isDarkTheme, isValidThemeId } from '../theme/themePalettes';
@@ -61,11 +61,11 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
       clearTimeout(toastTimerRef.current);
     }
     setToast({ msg, type });
-    // 錯誤訊息停留較久，避免選手或教練沒看到「沒有存到雲端」
+    // 錯誤訊息停留較久，避免選手或教練沒看到「還沒上傳」
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
       toastTimerRef.current = null;
-    }, type === 'error' ? 6000 : 3000);
+    }, type === 'error' || type === 'waiting' ? 6000 : 3000);
   }, []);
 
   // F2：讓各處雲端寫入失敗能彙整成一則提示
@@ -94,6 +94,7 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
     }
   }, [themeId]);
 
+  /** 改設定。回傳 false＝沒有存到（這裡已經提示「還沒上傳」），呼叫的地方不能再說存好了 */
   const updateAppConfig = useCallback(
     async (nextPartialOrKey, optionsOrValue = {}) => {
       const nextPartial =
@@ -104,6 +105,14 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
         typeof nextPartialOrKey === 'string' ? {} : optionsOrValue || {};
 
       const prevConfig = appConfig;
+      // 沒存到就改回原本的，不能讓人以為好了：下次讀雲端，只存在這台的會被換掉
+      const notUploaded = () => {
+        showToast('還沒上傳。現在連不上雲端，這次的修改沒有存，連上網路再做一次', 'error');
+        return false;
+      };
+      // 側欄、間距這種只影響這台畫面的，沒網路也可以先換
+      const screenOnly = Object.keys(nextPartial).every((key) => key === 'coach_ui_layout');
+      if (isSupabaseConfigured && cloudStatus !== 'connected' && !screenOnly) return notUploaded();
 
       const merged = normalizeAppConfig(mergeAppConfigPartial(appConfig, nextPartial));
       setAppConfig(merged);
@@ -181,15 +190,23 @@ export function ConfigProvider({ initialAppConfig = DEFAULT_APP_CONFIG, children
           if (nextPartial.consent_template !== undefined) {
             tasks.push(updateCloudAppConfig('consent_template', merged.consent_template));
           }
+          // 自己加的器材和動作，原本只留在這台，重新整理就不見
+          if (nextPartial.custom_markers !== undefined) {
+            tasks.push(updateCloudAppConfig('custom_markers', merged.custom_markers));
+          }
+          if (nextPartial.custom_marker_drills !== undefined) {
+            tasks.push(updateCloudAppConfig('custom_marker_drills', merged.custom_marker_drills));
+          }
           if (nextPartial.test_day_items !== undefined) {
             tasks.push(updateCloudAppConfig('test_day_items', merged.test_day_items));
           }
-          if (tasks.length > 0) await Promise.all(tasks);
+          if (tasks.length > 0) await withDeadline(Promise.all(tasks));
         } catch (err) {
-          if (isSchemaMissingError(err)) return true;
-          setAppConfig(prevConfig);
-          showToast(`雲端設定同步異常：${err.message}`, 'error');
-          return false;
+          if (screenOnly) return true;
+          console.warn('[cloud-write] 設定寫入失敗', err?.message || err);
+          // 只退回這次改的那幾項，等待的時候別處改的不動
+          setAppConfig((now) => ({ ...now, ...Object.fromEntries(Object.keys(nextPartial).map((key) => [key, prevConfig[key]])) }));
+          return notUploaded();
         }
       }
       if (!silent && !nextPartial.coach_ui_layout && nextPartial.competitions === undefined) {

@@ -22,7 +22,7 @@ import {
   isUuid,
   upsertWorkout,
 } from '../../services/supabaseClient';
-import { flushOfflineQueue, mergePendingCheckinsIntoAthletes } from '../../utils/offlineQueue';
+import { flushOfflineQueue, queueOf, mergePendingCheckinsIntoAthletes } from '../../utils/offlineQueue';
 import { normalizeAppConfig, stripDemoDataFromAthlete } from '../../utils/storage';
 import { sanitizeAthletesForStudent } from '../../utils/studentPrivacy';
 import { readLegacyWeekly } from '../../utils/weeklyLegacy';
@@ -31,6 +31,7 @@ import { createOfflineHandlers } from './offlineHandlers';
 /** 和雲端同步：開站載入、補送離線紀錄、讀個人完整紀錄 */
 export function useCloudSync({
   session,
+  queueOwner = '',
   showToast,
   cloudStatus,
   setCloudStatus,
@@ -54,13 +55,13 @@ export function useCloudSync({
 
   const flushPendingOfflineMutations = useCallback(async () => {
     if (!isSupabaseConfigured) return { flushed: 0, remaining: 0 };
-    const res = await flushOfflineQueue(createOfflineHandlers({ isAthlete: session?.role === 'athlete' }));
+    const res = await flushOfflineQueue(createOfflineHandlers({ isAthlete: session?.role === 'athlete' }), queueOwner);
     setPendingOfflineCount(res.remaining);
     if (res.flushed > 0) {
       showToast(`剛剛沒網路的 ${res.flushed} 筆紀錄補傳好了`);
     }
     return res;
-  }, [showToast, session?.role]);
+  }, [showToast, session?.role, queueOwner]);
 
   // 只採用最新一次同步的結果，避免較早的請求（例如過期選手身分）較晚失敗時把狀態蓋成「離線」
   const refreshSeqRef = useRef(0);
@@ -135,7 +136,7 @@ export function useCloudSync({
             ? cloudAthletes.map(stripDemoDataFromAthlete).map(normalizeAthleteTelemetry)
             : [];
 
-        const mergedPending = mergePendingCheckinsIntoAthletes(attachDailyChecks(rawLoaded, dailyChecks));
+        const mergedPending = mergePendingCheckinsIntoAthletes(attachDailyChecks(rawLoaded, dailyChecks), queueOf(queueOwner));
         const scopedAthletes = isStudentMode
           ? sanitizeAthletesForStudent(mergedPending, session?.athleteId)
           : mergedPending;
@@ -200,6 +201,7 @@ export function useCloudSync({
     [
       session?.role,
       session?.athleteId,
+      queueOwner,
       flushPendingOfflineMutations,
       setCloudStatus,
       setCloudSyncing,

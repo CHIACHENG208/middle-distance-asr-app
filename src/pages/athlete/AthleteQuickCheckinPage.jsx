@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import GlassTabs from '../../components/common/GlassTabs';
-import { confirmAction } from '../../components/common/ConfirmDialog';
 import { PreCheckForm } from '../../components/athlete/PreCheckCard';
 import WeekReport from '../../components/athlete/WeekReport';
 import CheckinForm from '../../features/checkin/CheckinForm';
@@ -52,10 +51,9 @@ export default function AthleteQuickCheckinPage() {
   const isCoach = session?.role === 'coach';
   const isConsentLocked = Boolean(consentSchemaReady && !activeConsentMap?.[currentAthlete?.id]);
 
-  // 換一天表單會重來，填到一半先問
-  const openDay = async (next) => {
+  // 換一天：填到一半的會留著，換回來還在
+  const openDay = (next) => {
     if (next === at) return;
-    if (window.__MDJH_FORM_DIRTY__ && !(await confirmAction({ title: '這天還沒送出，要換到別天嗎？', detail: '剛剛填的不會留著。', confirmLabel: '換到別天', cancelLabel: '繼續填' }))) return;
     window.__MDJH_FORM_DIRTY__ = false;
     setEditing(false);
     setParams({ date: next, part }, { replace: true });

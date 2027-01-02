@@ -7,7 +7,6 @@ import { HOOPER_ITEMS } from '../../engine/loadEngine';
 import { HOOPER_CHOICES } from '../../features/checkin/checkinConfig';
 import { EMPTY_PRE_CHECK, preCheckDraft, preCheckMissing } from '../../features/checkin/preCheckForm';
 import { createPainEntry } from '../../features/pain/painModel';
-import { insertPainEntries } from '../../services/athleteSelfService';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { preCheckOn } from '../../features/checkin/weekReport';
 import { useWeekReport } from '../../features/checkin/useWeekReport';
@@ -64,7 +63,7 @@ function PainQuestions({ form, set }) {
  * saved：今天已經填過、現在要改。說過有地方痛的不能在這裡改成沒有，免得警訊被按掉。
  */
 export function PreCheckForm({ athlete, dateKey, saved = null, onSaved }) {
-  const { submitPreCheck, showToast } = useApp();
+  const { submitPreCheck, savePain, showToast } = useApp();
   const keepPain = saved?.hasPain === true;
   const [mode, setMode] = useState(saved ? (keepPain ? 'ok' : 'tired') : null);
   const [saving, setSaving] = useState(false);
@@ -87,7 +86,7 @@ export function PreCheckForm({ athlete, dateKey, saved = null, onSaved }) {
           timing: 'during',
         });
         // 部位沒存到雲端也不擋住問卷，但要讓選手知道，才會記得當面講
-        await insertPainEntries(athlete.id, dateKey, [entry]).catch(() => showToast?.('痛的部位沒有存到，記得直接跟教練說', 'error'));
+        await savePain(athlete.id, dateKey, [entry]).catch(() => showToast?.('痛的部位沒有存到，記得直接跟教練說', 'error'));
       }
       await submitPreCheck(athlete.id, draft);
       onSaved?.();

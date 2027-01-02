@@ -1,6 +1,7 @@
 // 痛點紀錄的資料邏輯（純函式）。
 // 注意：下面的門檻是「訓練調整提醒」用的經驗值，不是醫療判斷，需由教練與專業人員審核後才能定案。
 import { DAILY_ACTIONS } from '../../engine/core/dailyAction';
+import { randomUuid } from '../../utils/randomUuid';
 import { BONE_CHECK_SITES, MAX_PAIN_ENTRIES, PAIN_SIDES, PAIN_TIMINGS, PAIN_TYPES, findSiteLabel } from './painCatalog';
 
 const SIDE_IDS = PAIN_SIDES.map((s) => s.id);
@@ -12,6 +13,7 @@ const SHARP_OR_NUMB = ['sharp', 'numb', 'burning'];
 export function createPainEntry({ siteCode, siteLabel, side = 'unknown', painTypes = [], nrs = null, timing = 'during' }) {
   return {
     uid: `pain-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: randomUuid(), // 資料庫也用這個編號，重送同一筆不會變成兩筆
     siteCode,
     // 自訂部位不自動補名稱，空白交給驗證擋下（避免把「沒輸入」悄悄變成「其他」）
     siteLabel: (siteCode === 'custom' ? siteLabel || '' : siteLabel || findSiteLabel(siteCode) || '').trim(),

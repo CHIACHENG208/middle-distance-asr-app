@@ -93,13 +93,13 @@ export default function ExercisePicker({ onAdd, onClose, startPattern = 'all' })
                   <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-ink">{x.name}{x.level >= 2 && <span className="ml-1.5 rounded-xs bg-sand-tint px-1 py-0.5 text-[0.625rem] text-sand">{x.level === 3 ? '進階' : '需技術基礎'}</span>}</span>{(equipText(x) || x.cue) && <span className="text-muted">{[equipText(x), x.cue].filter(Boolean).join('，')}</span>}</span>
                   <span className="shrink-0 font-mono text-ink">{doseText(x)}</span>
                 </button>
-                {x.custom && <button type="button" aria-label={`刪除${x.name}`} onClick={() => { saveCustom(custom.filter((c) => c.id !== x.id)); setPicked((p) => without(p, x)); }} className="flex w-10 items-center justify-center rounded-xs border border-line text-muted hover:text-track"><Trash2 className="h-4 w-4" /></button>}
+                {x.custom && <button type="button" aria-label={`刪除${x.name}`} onClick={async () => { if ((await saveCustom(custom.filter((c) => c.id !== x.id))) !== false) setPicked((p) => without(p, x)); }} className="flex w-10 items-center justify-center rounded-xs border border-line text-muted hover:text-track"><Trash2 className="h-4 w-4" /></button>}
               </div>
             );
           })}
           {!shown.length && <p className="py-6 text-center text-muted">找不到這個動作，可以在下面自己加。</p>}
           {cfg?.updateAppConfig && (adding ? (
-            <CustomForm pattern={pattern} onCancel={() => setAdding(false)} onSave={(ex) => { const mine = { ...ex, id: `my-${Date.now().toString(36)}` }; saveCustom([...custom, mine]); setPicked((p) => [...p, ...allExercises([mine]).filter((x) => x.custom)]); setAdding(false); setQuery(''); setPattern(suppOf(ex.pattern) ? ex.pattern : 'all'); }} />
+            <CustomForm pattern={pattern} onCancel={() => setAdding(false)} onSave={async (ex) => { const mine = { ...ex, id: `my-${Date.now().toString(36)}` }; if ((await saveCustom([...custom, mine])) === false) return; setPicked((p) => [...p, ...allExercises([mine]).filter((x) => x.custom)]); setAdding(false); setQuery(''); setPattern(suppOf(ex.pattern) ? ex.pattern : 'all'); }} />
           ) : (
             <button type="button" onClick={() => setAdding(true)} className="flex min-h-11 w-full items-center justify-center gap-1 rounded-xs border border-dashed border-line font-bold text-ink">新增自己的動作</button>
           ))}
