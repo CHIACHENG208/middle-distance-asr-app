@@ -29,7 +29,7 @@ export const YOUTH_PCT_ALERT = 85;
 
 const POWER_WORDS = ['擺盪', '跳躍蹲', '蹲跳', '藥球', '爆發', 'swing', 'jump squat', 'push press', 'med ball'];
 
-const SINGLE_JOINT_WORDS = ['彎舉', '三頭', '側平舉', '飛鳥', '腿後收', '舉踵', '腿伸展', 'curl', 'raise', 'fly', 'extension', 'pushdown', '下壓'];
+const SINGLE_JOINT_WORDS = ['彎舉', '三頭', '側平舉', '飛鳥', '腿後收', '舉踵', '腿伸展', '勾腳尖', 'curl', 'raise', 'fly', 'extension', 'pushdown', '下壓'];
 
 /** 單關節輔助動作（CSCS 第 17 章排序的最後一類） */
 export function isSingleJointMove(name = '') {

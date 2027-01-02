@@ -6,7 +6,7 @@ import { isOlympicLift } from '../engine/disciplines/strength';
 
 const has = (n, words) => words.some((w) => n.includes(w));
 
-const SPOT_WORDS = ['臥推', 'bench', '背蹲', '半蹲', '全蹲', '1/4 蹲', '深蹲', 'squat', '三頭肌伸展', '過頭三頭'];
+const SPOT_WORDS = ['臥推', 'bench', '背蹲', '前蹲', '半蹲', '全蹲', '1/4 蹲', '深蹲', 'squat', '三頭肌伸展', '過頭三頭'];
 const NO_SPOT_EXCLUDE = ['高腳杯', 'goblet', '分腿', 'split', '啞鈴', '壺鈴', 'kbox', '單手', '單腳', '徒手', '跳', '推牆', '等長'];
 const SPINE_WORDS = ['蹲', 'squat', '硬舉', 'deadlift', 'rdl', '上搏', '抓舉', '挺舉', '高拉', 'clean', 'snatch', '早安'];
 const UNSTABLE_WORDS = ['bosu', '抗力球', '瑜伽球', '平衡墊', '不穩定'];
@@ -32,7 +32,7 @@ export function exerciseSafetyTags(nameOrId = '') {
     if (!has(n, ['啞鈴', '單手'])) tags.push({ code: 'spot', label: '要護槓', text: '安排 1 位護槓員，開始前說好口令（例如「我數到三起槓」）。' });
     tags.push({ code: 'spine_bench', label: '姿勢', text: '頭、上背、臀部貼椅，雙腳踩地；不要過度拱腰抬胸，槓放到乳頭連線附近。' });
   } else if (has(n, SPOT_WORDS) && !has(n, NO_SPOT_EXCLUDE)) {
-    tags.push({ code: 'spot', label: '要護槓', text: '槓鈴背蹲、過頭三頭肌伸展這類動作要有護槓員，或在深蹲架設好安全槓；開始前說好口令。' });
+    tags.push({ code: 'spot', label: '要護槓', text: '槓鈴背蹲、前蹲、過頭三頭肌伸展這類動作要有護槓員，或在深蹲架設好安全槓；開始前說好口令。' });
   }
 
   if (has(n, SPINE_WORDS) && !n.includes('臥推')) {

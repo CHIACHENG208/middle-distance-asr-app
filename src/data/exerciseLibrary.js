@@ -34,6 +34,10 @@ const S = (id, name, pattern, sets, reps, measure, pct, ref, restSec, cue = '', 
 // 跳躍：wf 為衝擊加權（1 低、2 中、3 高）
 const P = (id, name, pattern, sets, value, unit, wf, restSec, cue = '', level = 1, foot = '') =>
   ({ id, name, pattern, sets, reps: value, unit, wf, restSec, cue, level, ...(foot ? { footPattern: parseFootText(foot).pattern } : {}) });
+/** 要拿重量、但重量由教練決定的動作：課表上不寫成「自體重」 */
+const askLoad = (x) => ({ ...x, loadUnknown: true });
+const TEN_UP = '加重時用能做 10 下以上的重量';
+const LEAVE_3 = '做完還能再做 3 下';
 const C = (id, name, sets, reps, equip = '地墊', cue = '') => ({ id, name, pattern: 'core', sets, reps, equip, cue, level: 1 });
 const T = (id, name, pattern, sets, reps, unit, cue = '', approach = '', { foot = '', ...more } = {}) =>
   ({ id, name, pattern, sets, reps, unit, cue, approach, level: 1, ...more, ...(foot ? { footPattern: parseFootText(foot).pattern } : {}) });
@@ -91,6 +95,24 @@ const RAW = [
   S('row', '划船', 'pull', 3, 8, 'reps', null, '', 90, '腰不要晃'),
   S('back-ext', '背肌', 'pull', 3, 12, 'reps', null, '', 60),
   S('roman-iso', '羅馬椅等長', 'pull', 3, 30, 'seconds', null, '', 60),
+
+  // 2027-01 新增。起始量照 CSCS 國中規範（CSCS_YOUTH：1–3 組 × 6–15 下）取 2 組；組數、次數、休息是起始值。
+  // 起始重量要能做 10–15 下（Dahab 與 McCambridge 2009，https://doi.org/10.1177/1941738109334215）：
+  // 每組 6 下的用「能做 10 下以上」，8、10 下的用「做完還能再做 3 下」（留餘力的做法：Arede 2020，17 歲以下女籃 14 人，https://doi.org/10.23736/S0022-4707.20.10907-1）。
+  S('push-up', '伏地挺身', 'push', 2, 8, 'reps', null, '', 60, '身體一直線，胸口靠近地面再推直'),
+  S('inverted-row', '反式划船', 'pull', 2, 8, 'reps', null, '', 90, '身體一直線，把胸口拉到槓'),
+  askLoad(S('db-row', '單手啞鈴划船', 'pull', 2, 10, 'per_side', null, '', 60, `背打平，手肘往髖部拉，身體不轉；${LEAVE_3}`)),
+  askLoad(S('box-squat', '箱上深蹲', 'squat', 2, 8, 'reps', null, '', 90, `髖往後坐，輕碰箱子就站起來；先徒手，加重後${LEAVE_3}`)),
+  askLoad(S('front-squat', '前蹲舉', 'squat', 2, 6, 'reps', null, '', 150, `手肘抬高，胸口朝前，直直往下蹲；用能做 10 下以上的重量`, 2)),
+  askLoad(S('rear-foot-split', '後腳抬高分腿蹲', 'single', 2, 6, 'per_side', null, '', 90, `重量放前腳，直直往下蹲；先徒手，${TEN_UP}`, 2)),
+  askLoad(S('reverse-lunge', '反向弓步', 'single', 2, 8, 'per_side', null, '', 60, `往後踩，前腳蹬回來站直；先徒手，加重後${LEAVE_3}`)),
+  askLoad(S('lateral-lunge', '側弓步', 'single', 2, 6, 'per_side', null, '', 60, `往旁邊跨，髖往後坐，另一腳伸直；先徒手，${TEN_UP}`)),
+  askLoad(S('single-rdl', '單腳羅馬尼亞硬舉', 'hinge', 2, 6, 'per_side', null, '', 90, `髖往後推，後腳和身體一直線，骨盆不要翻開；先徒手，${TEN_UP}`, 2)),
+  S('slider-curl', '滑盤腿後收', 'posterior', 2, 6, 'reps', null, '', 90, '髖頂高，慢慢滑出去 3 秒再收回來', 2),
+  S('soleus-raise', '屈膝舉踵', 'calf', 2, 15, 'reps', null, '', 60, '膝蓋一直彎著，腳跟抬到最高再慢慢放'),
+  S('tib-raise', '靠牆勾腳尖', 'calf', 2, 15, 'reps', null, '', 45, '背靠牆，腳尖往上勾到最高，慢慢放'),
+  askLoad(S('half-kneel-press', '半跪姿單手肩推', 'push', 2, 8, 'per_side', null, '', 60, `身體不後仰，單手推過頭；${LEAVE_3}`)),
+  C('bird-dog', '鳥狗式', 2, '6/邊', '地墊', '背打平，對側手腳伸直停 3 秒'),
 
   C('plank', '棒式', 3, '30 秒'), C('side-plank', '側棒', 3, '20 秒/邊'), C('copenhagen', '哥本哈根內收', 3, '15 秒/邊'),
   C('deadbug', '瑜伽球死蟲', 3, '8/邊', '瑜伽球'), C('v-up', 'V 字捲腹', 3, '10 下'), C('reverse-crunch', '反向捲腹', 3, '12 下'),
@@ -196,6 +218,7 @@ export function toItem(ex, over = {}) {
       id: uid('ex'), exerciseId: x.id, name: x.name, sets: x.sets, measureMode: x.measure || 'reps', repsValue: x.reps,
       loadMode: x.loadMode || (x.pct ? 'pct_1rm' : 'bodyweight'), loadValue: x.loadValue || x.pct || '', refLift: x.ref || '', restSec: x.restSec,
       pairedWithPrev: false, tempo: '', pyramidText: '', maleSpec: '', femaleSpec: '', cue: x.cue || '',
+      ...(x.loadUnknown ? { loadUnknown: true } : {}),
     };
   }
   if (x.type === 'circuit') return { id: uid('ci'), exerciseId: x.id, name: x.name, sets: x.sets, repsText: String(x.reps), equip: x.equip || '' };

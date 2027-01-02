@@ -1,4 +1,5 @@
-import { POSE_ALIASES, STRENGTH_POSES } from './poseStrength';
+import { POSE_FIXES } from './poseFixes';
+import { STRENGTH_POSES } from './poseStrength';
 
 /**
  * 動作姿勢圖要畫什麼（純函式）。側面看，人面向右邊。
@@ -21,9 +22,6 @@ export const POSES = {
   'wall-run': { title: '手推牆，身體斜一直線，左右腳快速交換', frames: [
     { t: 25, a: [92, 92], l: [85, -5, 80], L: [-25, -25, 50], props: [{ kind: 'wall', x: 30 }] },
     { t: 25, a: [92, 92], l: [-25, -25, 50], L: [85, -5, 80], props: [{ kind: 'wall', x: 30 }] },
-  ] },
-  'wall-iso': { title: '踮腳、膝蓋微彎，用力推牆撐住', frames: [
-    { t: 18, a: [88, 88], l: [38, -38, 45], L: [30, -46, 40], props: [{ kind: 'wall', x: 30 }] },
   ] },
   pogo: { title: '膝蓋少彎，用腳踝彈', frames: [{ ...STAND, l: [6, -6, 60] }, { ...STAND, a: [20, 60], l: [2, -4, 60], up: 14 }] },
   'single-pogo': { title: '單腳用腳踝彈，做完換腳', frames: [{ ...STAND, l: [6, -6, 60], L: BACK_LEG }, { ...STAND, a: [20, 60], l: [2, -4, 60], L: BACK_LEG, up: 12 }] },
@@ -65,21 +63,16 @@ export const POSES = {
     { t: 62, a: [30, 60], l: [98, -28, 90], L: [40, -62, 40], x: 0, props: [{ kind: 'hurdle', x: 6, h: 64 }] },
   ] },
   plank: { title: '手肘在肩膀下面，身體一直線', frames: [{ t: 85, a: [0, 90], l: [-85, -85, 5], wide: true }] },
-  'side-plank': { title: '側面撐，髖不要掉下去', frames: [{ t: 77, a: [0, 90], A: [180, 180], l: [-80, -80, -10], wide: true }] },
   'step-up': { title: '用上面那隻腳站上去', frames: [
     { t: 18, a: [0, 10], l: [82, 2, 90], L: [-6, -14, 70], x: -14, props: [box(24, 14, 40)] },
     { ...STAND, L: KNEE_UP, on: 24, x: 4, props: [box(24, 4, 44)] },
   ] },
-  'hip-thrust': { title: '上背靠椅子，髖往上頂到身體水平', frames: [
-    { t: -60, a: [35, 60], l: [132, 0, 90], x: 6, wide: true, props: [{ kind: 'bench', x: -32, h: 19, w: 26 }, { kind: 'plate', at: 'hip' }] },
-    { t: -90, a: [70, 90], l: [90, 0, 90], x: 6, wide: true, props: [{ kind: 'bench', x: -28, h: 19, w: 26 }, { kind: 'plate', at: 'hip' }] },
-  ] },
-  'split-squat': { title: '一前一後站，直直往下蹲', frames: [{ t: 2, a: [3, 10], l: [22, 6, 90], L: [-18, -32, 45] }, { t: 5, a: [3, 10], l: [82, -4, 90], L: [-8, -82, 15] }] },
   'back-ext': { title: '趴著把胸口抬起來，再慢慢放下', frames: [{ t: 90, a: [80, 80], l: [-90, -90, -80], wide: true }, { t: 66, a: [70, 95], l: [-90, -90, -80], wide: true }] },
   ...STRENGTH_POSES,
+  ...POSE_FIXES,
 };
 
-export const poseOf = (id) => POSES[POSE_ALIASES[id] || id] || null;
+export const poseOf = (id) => POSES[id] || null;
 
 const LEN = { torso: 30, arm: 14, fore: 13, thigh: 21, shin: 21, foot: 9 };
 const HEAD = 6.5;

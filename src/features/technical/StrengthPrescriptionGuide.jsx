@@ -121,7 +121,7 @@ export default function StrengthPrescriptionGuide({ base1Rm, plateStep = 2.5 }) 
         <div className="space-y-2">
           <p className="font-bold text-ink">6. 動作安全</p>
           <ul className="list-disc space-y-0.5 pl-5">
-            <li>臥推、槓鈴背蹲、過頭三頭肌伸展要有護槓員，開始前說好口令。</li>
+            <li>臥推、槓鈴背蹲、前蹲舉、過頭三頭肌伸展要有護槓員，開始前說好口令。</li>
             <li>上搏、抓舉、挺舉不安排護槓員；四周淨空，先教會怎麼安全把槓放掉。</li>
             <li>蹲、硬舉、舉重動作：背打直，下背保持自然弧度。臥推不要過度拱腰，槓放到乳頭連線附近。</li>
             <li>BOSU、抗力球適合傷後重建或熱身，不用在最大肌力、速度、爆發力的主課。</li>
