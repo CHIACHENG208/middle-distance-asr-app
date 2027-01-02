@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useArrival } from '../../hooks/useArrival';
 import { useNavigate } from 'react-router-dom';
 import { Search, ShieldAlert } from 'lucide-react';
 import {
@@ -18,6 +19,7 @@ import FocusBar from '../../features/team-first/FocusBar';
 import GroupTabs from '../../features/team-first/GroupTabs';
 import { NO_ATHLETE } from '../../features/team-first/noAthlete';
 import { personPath, useFocusAthlete } from '../../features/team-first/useFocusAthlete';
+import { searchWords, workoutText } from '../../domain/workouts/searchText';
 import { normalizeWorkoutToV2 } from '../../domain/workouts/workoutAdapter';
 import { WORKOUT_TYPE_FILTERS, matchesTypeFilter } from '../../domain/workouts/workoutModel';
 
@@ -63,6 +65,12 @@ export default function WorkoutManagerPage() {
   const [typeFilter, setTypeFilter] = useState('all');
   const [searchText, setSearchText] = useState('');
 
+  useArrival('workouts', (job) => {
+    resetFilters();
+    focus.setGroup('all');
+    setSearchText(job.query || '');
+  });
+
   const layout = appConfig?.coach_ui_layout || {};
   const viewMode = layout.workoutViewMode === 'grid' ? 'grid' : 'table';
   const gridCols = Number(layout.gridColumns) || 3;
@@ -103,14 +111,9 @@ export default function WorkoutManagerPage() {
       if (typeFilter !== 'all' && !matchesTypeFilter(normalizeWorkoutToV2(w), typeFilter)) return false;
       return true;
     });
-    const q = searchText.trim().toLowerCase();
-    if (!q) return base;
-    return base.filter(
-      (w) =>
-        w.name.toLowerCase().includes(q) ||
-        String(w.code).toLowerCase().includes(q) ||
-        String(w.structure?.standardText || w.structure || '').toLowerCase().includes(q)
-    );
+    const q = searchText.normalize('NFKC').trim().toLowerCase();
+    const words = searchWords(q);
+    return q ? base.filter((w) => words.some((x) => workoutText(w).includes(x))) : base;
   }, [
     workouts,
     selectedGoals,

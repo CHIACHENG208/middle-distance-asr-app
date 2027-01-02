@@ -9,6 +9,7 @@ import CoachSidebar from './coach/sidebar/CoachSidebar';
 import CoachTopBar from './coach/topbar/CoachTopBar';
 import SectionTabs from './coach/sections/SectionTabs';
 import BottomTabBar from './coach/sections/BottomTabBar';
+import { useSpotlight } from './coach/useSpotlight';
 import QuickJumpModal from './coach/QuickJumpModal';
 import ForcedPasswordModal from './coach/ForcedPasswordModal';
 import { readLayoutSettings } from './coach/layoutSettings';
@@ -37,6 +38,7 @@ export default function CoachLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [swUpdatePending, setSwUpdatePending] = useState(false);
+  useSpotlight();
   const oneRow = useMedia('(min-width: 700px)'); // 平板和電腦：子分頁併進頂端那一列，多出來的高度留給內容
   const tablet = useMedia('(min-width: 1024px) and (max-width: 1279px)'); // 平板橫放：側邊欄先收成圖示，按一下再打開
   const [railOpen, setRailOpen] = useState(false);

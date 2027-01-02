@@ -56,6 +56,7 @@
 | 選手狀態（監控） | `src/features/team-first/`（先看全隊）、`src/components/MetricsDashboard.jsx`、`monitor/`、`src/features/status-light/`、`src/engine/metricsEngine.js`（只轉出，實作在 `metrics/`）、`loadEngine.js`、`src/engine/core/` |
 | 訓練紀錄（分析） | `src/components/AnalyticsPage.jsx`、`analytics/`、`src/engine/analyticsEngine.js`（只轉出，實作在 `analytics/`）；選手端 `src/features/athlete-records/` |
 | 設定、人員權限 | `src/pages/coach/CoachWebSettingsPage.jsx`、`settings/`、`StaffManagementPanel.jsx`、`staff/`；可改的畫面文字 `src/features/site-copy/` |
+| 搜尋 | `src/layouts/coach/QuickJumpModal.jsx`、`quickJumpModel.js`（排序）、`quickJumpTasks.js`（聽得懂的詞和去哪裡，加新功能時補一列）；過去之後停在哪裡 `useSpotlight.js`、頁面用 `src/hooks/useArrival.js` 收；課表的搜尋字 `src/domain/workouts/searchText.js` |
 | 登入 | `src/pages/LoginPage.jsx`、`src/contexts/AuthContext.jsx`、`src/services/sessionPersistence.js`、`athletePinService.js` |
 | 離線佇列 | `src/utils/offlineQueue.js`；何時補送在 `src/contexts/team/useCloudSync.js`，每種怎麼寫在 `offlineHandlers.js` |
 | 雲端存取 | 引用時從 `src/services/supabaseClient.js`（只轉出），實作在 `src/services/supabase/`：連線 `core.js`、選手 `athletesApi.js`、訓練紀錄 `trainingLogsApi.js`、問卷 `dailyChecksApi.js`、組別 `trainingGroupsApi.js`、登入名單 `loginRosterApi.js`、同意書 `consentsApi.js`、課表／週課表／設定 `workoutsSheetsApi.js`；資料庫欄位對照在 `athleteMapping.js`、`trainingLogMapping.js`。其他各表在 `src/services/` |

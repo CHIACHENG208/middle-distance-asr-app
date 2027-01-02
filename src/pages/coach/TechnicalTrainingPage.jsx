@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useArrival } from '../../hooks/useArrival';
 import { useApp } from '../../contexts/AppContext';
 import TextTabs from '../../components/common/TextTabs';
 import { useFocusAthlete } from '../../features/team-first/useFocusAthlete';
@@ -54,6 +55,8 @@ export default function TechnicalTrainingPage() {
     if (!currentAthlete?.id) return;
     setActiveTab((tab) => (['rm_table', 'combined'].includes(tab) ? tab : inferDefaultTabForAthlete(currentAthlete)));
   }, [currentAthlete?.id]);
+
+  useArrival('technical', (job) => setActiveTab(job.tab));
 
   const savedMarks = currentAthlete?.specialtyMetrics?.techMarks || {};
 

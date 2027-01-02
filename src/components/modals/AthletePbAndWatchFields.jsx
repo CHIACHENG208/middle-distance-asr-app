@@ -106,7 +106,7 @@ export default function AthletePbAndWatchFields({
       </div>
 
       {/* Garmin / Intervals.icu 手錶數據橋接 */}
-      <div className="p-4 rounded-xs bg-turf-tint border border-turf/30 space-y-2.5">
+      <div data-guide="watchkey" className="p-4 rounded-xs bg-turf-tint border border-turf/30 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-xs font-extrabold text-turf">
