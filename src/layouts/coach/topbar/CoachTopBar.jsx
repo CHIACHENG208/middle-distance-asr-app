@@ -11,7 +11,7 @@ import { useCoachSections } from '../sections/useCoachSections';
 
 const square = 'flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink hover:border-ink lg:h-10';
 
-// 頂端只有一列：現在在哪個分頁、找選手、復原。選手自己的數字放在他的個人頁，這裡不重複。
+// 頂端只有一列：現在在哪個分頁、搜尋、復原。選手自己的數字放在他的個人頁，這裡不重複。
 // 寬螢幕（oneRow）把子分頁也放進來，slotRef 是留給頁面放按鈕的位置
 export default function CoachTopBar({ onOpenMenu, onOpenQuickJump, oneRow = false, slotRef }) {
   const { appConfig, canUndo, canRedo, lastUndoLabel, lastRedoLabel, undo, redo } = useApp();
@@ -34,7 +34,7 @@ export default function CoachTopBar({ onOpenMenu, onOpenQuickJump, oneRow = fals
         {[['復原', canUndo, lastUndoLabel, undo, Undo2], ['重做', canRedo, lastRedoLabel, redo, Redo2]].map(([label, can, what, run, Icon]) => (can ? (
           <button key={label} type="button" onClick={() => run()} aria-label={label} title={`${label}：${what || ''}`} className={square}><Icon className="h-4 w-4" /></button>
         ) : null))}
-        <button type="button" data-guide="quick" onClick={onOpenQuickJump} aria-label="找選手" title="找選手或頁面（⌘K）" className={square}><Search className="h-4 w-4 text-muted" /><span className="hidden sm:inline">找選手</span></button>
+        <button type="button" data-guide="quick" onClick={onOpenQuickJump} aria-label="搜尋選手、課表和要做的事" title="搜尋（⌘K）" className={square}><Search className="h-4 w-4 text-muted" /><span className="hidden sm:inline">搜尋</span></button>
       </div>
     </header>
   );

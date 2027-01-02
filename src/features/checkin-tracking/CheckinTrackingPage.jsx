@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useArrival } from '../../hooks/useArrival';
 import { ChevronLeft, ChevronRight, MessageSquare } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../contexts/AppContext';
@@ -30,6 +31,11 @@ export default function CheckinTrackingPage() {
   const [view, setView] = useState(params.get('view') === 'week' ? 'week' : 'day');
   const [group, setGroup] = useState('all');
   const [only, setOnly] = useState(['waiting', 'missing', 'noConsent'].includes(params.get('only')) ? params.get('only') : '');
+  useArrival('tracking', (job) => {
+    setDate(today);
+    setView('day');
+    setOnly(job.only || '');
+  });
   const [openId, setOpenId] = useState(null);
   const [consents, setConsents] = useState(null);
   const { leaves } = useLeaveLogs();

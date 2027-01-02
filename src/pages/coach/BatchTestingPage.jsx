@@ -232,7 +232,7 @@ export default function BatchTestingPage() {
   return (
     <div className="home-wrap space-y-3.5">
       {slot ? (
-        <InTopBar>{tools}</InTopBar>
+        <InTopBar><span data-guide="tools" className="flex items-center gap-1.5">{tools}</span></InTopBar>
       ) : (
         <header className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-[1.625rem] font-black leading-tight text-ink">測驗登錄</h1>

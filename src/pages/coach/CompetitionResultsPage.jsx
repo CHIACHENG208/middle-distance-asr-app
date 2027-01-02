@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useArrival } from '../../hooks/useArrival';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../contexts/AppContext';
 import TextTabs from '../../components/common/TextTabs';
@@ -59,6 +60,8 @@ export default function CompetitionResultsPage() {
     setStart(null);
     setTab(id);
   };
+
+  useArrival('results', (job) => openTab(job.tab));
 
   return (
     <div className="home-wrap space-y-3.5">

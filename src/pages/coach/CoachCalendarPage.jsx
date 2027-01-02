@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useArrival } from '../../hooks/useArrival';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../contexts/AppContext';
 import CalendarScopeBar from '../../features/calendar/CalendarScopeBar';
@@ -164,6 +165,15 @@ export default function CoachCalendarPage() {
   const { form, set, actions } = useCalendarActions({
     startIso, selectedDate, groupId, selectedAthleteIds, scopeText: scopeBadgeText, athletes, athleteMap,
     competitions, examWeeks, teamEvents, updateAppConfig, reloadLeaves, showToast,
+  });
+
+  useArrival('calendar', ({ add, athleteId }) => {
+    setViewMode('month');
+    if (add) setActionTab(add);
+    if (athleteId) {
+      setSelectedAthleteIds([]); // 已經勾了別人的話，會變成幫那些人請假
+      set({ leaveAthleteId: athleteId });
+    }
   });
 
   const handleSelectDay = (dateIso) => {

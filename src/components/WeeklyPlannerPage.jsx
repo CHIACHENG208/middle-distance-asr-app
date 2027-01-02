@@ -214,7 +214,7 @@ export default function WeeklyPlannerPage({
     suggest: { title: '建議', body: <SuggestPanel planner={planner} onOpenAthlete={onOpenEditAthlete} /> },
   };
   const autoLabel = planner.hasContent ? '重排，保留固定的' : '自動排一週';
-  const autoButton = (cls) => <button type="button" onClick={generate} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-ink ${cls}`}>{autoLabel}</button>;
+  const autoButton = (cls) => <button type="button" data-guide="auto" onClick={generate} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xs border border-line bg-surface px-3 font-bold text-ink ${cls}`}>{autoLabel}</button>;
   const publishLabel = saving === 'publish' ? '發布中' : !isNew && !dirty ? '已發布' : `發布給 ${picked.length} 人`;
   const publishOff = Boolean(saving) || empty || (!isNew && !dirty);
   const sharedBy = isNew ? [] : athletes.filter((a) => assignedTo.get(a.id) === sheetId);

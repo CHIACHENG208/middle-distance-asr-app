@@ -1,4 +1,5 @@
 import React, { startTransition, useMemo, useState } from 'react';
+import { useArrival } from '../hooks/useArrival';
 import { computeFullAthleteAnalytics } from '../engine/metricsEngine';
 import { useOptionalApp } from '../contexts/AppContext';
 import TextTabs from './common/TextTabs';
@@ -37,6 +38,8 @@ export default function MetricsDashboard({
   const app = useOptionalApp();
   const [subTab, setSubTab] = useState('plan');
   const [loadMode, setLoadMode] = useState('srpe'); // A4：預設 sRPE 主軌；'auto' 才混入心率
+
+  useArrival('monitor', (job) => job.tab && setSubTab(job.tab));
 
   const visibleTabs = useMemo(
     () => (uiMode === 'advanced' ? SUB_TABS : SUB_TABS.filter((t) => t.id !== 'toolbox')),

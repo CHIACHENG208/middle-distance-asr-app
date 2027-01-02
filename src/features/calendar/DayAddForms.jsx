@@ -8,7 +8,7 @@ const INPUT_CLS =
 /** 「加到這天」：停練和行程、比賽、請假三張表單；form、set 和 actions 來自 useCalendarActions */
 export default function DayAddForms({ tab, onTab, form, set, actions, athletes, selectedDate, pickedCount, scopeText }) {
   return (
-    <div className="space-y-3 border-t border-line pt-3">
+    <div data-guide="dayadd" className="space-y-3 border-t border-line pt-3">
       <h4 className="text-sm font-bold text-ink">加到這天<span className="ml-2 font-normal text-muted">給 {scopeText}</span></h4>
 
       <div className="wk-seg grid grid-cols-3 rounded-full p-1 font-bold">

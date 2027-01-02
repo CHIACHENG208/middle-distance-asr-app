@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useArrival } from '../../hooks/useArrival';
 import { useNavigate } from 'react-router-dom';
 import { personPath } from '../../features/team-first/useFocusAthlete';
 import { useAthletePanel } from '../../features/athlete-panel/AthletePanelHost';
@@ -64,6 +65,10 @@ export default function TeamOverviewPage() {
     coachProfile,
   } = useApp();
   const navigate = useNavigate();
+  useArrival('overview', (job) => {
+    if (job.push) setPushCenterOpen(true);
+    if (job.proxy) setProxyAthlete(everyone.find((a) => a.id === job.proxy) || null);
+  });
   const panel = useAthletePanel();
   const t = useCopy();
   const slot = useTopBarSlot();

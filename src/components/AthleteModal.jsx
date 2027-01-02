@@ -341,8 +341,11 @@ export default function AthleteModal({
             </div>
           )}
 
+          {isEdit && onResetPin && (!base?.hasPin || pinCleared) && (
+            <p data-guide="pin" className="text-sm text-muted">{pinCleared ? 'PIN 清掉了，' : '還沒設 PIN，'}他登入時自己設一組。</p>
+          )}
           {isEdit && base?.hasPin && !pinCleared && onResetPin && (
-            <div className="p-3.5 rounded-xs bg-sand-tint border border-sand/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div data-guide="pin" className="p-3.5 rounded-xs bg-sand-tint border border-sand/35 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-col gap-0.5 text-sand font-semibold">
                 <span>有設 PIN，忘記可以清掉</span>
                 {pinErr && <span className="text-track font-bold">{pinErr}</span>}
