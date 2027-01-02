@@ -5,7 +5,7 @@ let openDialogListener = null;
 
 /**
  * 呼叫站內實色確認視窗（取代瀏覽器原生確認窗，支援電腦、手機與 iOS 主畫面 PWA）
- * @param {{ title: string, detail?: string, confirmLabel?: string, cancelLabel?: string, danger?: boolean } | string} options
+ * @param {{ title: string, detail?: string, confirmLabel?: string, cancelLabel?: string, danger?: boolean, focusCancel?: boolean } | string} options
  * @returns {Promise<boolean>}
  */
 export function confirmAction(options) {
@@ -18,6 +18,7 @@ export function confirmAction(options) {
           confirmLabel: options?.confirmLabel || '確定',
           cancelLabel: options?.cancelLabel || '取消',
           danger: options?.danger !== false,
+          focusCancel: options?.focusCancel === true, // 先停在取消：連按兩下 Enter 不會直接過
         };
 
   if (typeof openDialogListener === 'function') {
@@ -92,6 +93,7 @@ export function ConfirmDialogHost() {
           <div className="flex items-center justify-end gap-2 pt-1">
             <button
               type="button"
+              autoFocus={req.focusCancel}
               onClick={() => close(false)}
               className="h-11 flex-1 rounded-xs border border-line bg-paper px-4 text-sm font-bold text-ink hover:border-ink sm:flex-none"
             >
@@ -99,7 +101,7 @@ export function ConfirmDialogHost() {
             </button>
             <button
               type="button"
-              autoFocus
+              autoFocus={!req.focusCancel}
               onClick={() => close(true)}
               className={`h-11 flex-1 rounded-xs px-5 text-sm font-bold text-white sm:flex-none ${
                 req.danger ? 'bg-track hover:bg-track-dark' : 'bg-ink hover:opacity-90'

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../../contexts/AppContext';
 import { formatCombinedForLine, formatMark } from '../../../engine/combinedEvents';
+import { checkMarkRange, markQuestion } from '../../../engine/seasonEngine';
 import { scoreSession } from '../../../engine/combinedSession';
+import { confirmAction } from '../../../components/common/ConfirmDialog';
 import { mergeResults } from '../../athlete-records/recordsModel';
 import HistoryPanel from './HistoryPanel';
 import LiveEditor from './LiveEditor';
@@ -42,10 +44,21 @@ export default function CombinedLive({ mode, setMode, athlete, onSelectAthlete }
     setMode('live');
     if (session.athlete_id !== athlete?.id) onSelectAthlete?.(session.athlete_id);
   };
-  const logTotal = (session, total) => addResult.current({ id: session.id, athleteId: session.athlete_id, event: '全能運動', markRaw: String(total), meetName: session.meet_name, meetDate: session.start_date, round: '決賽', notes: '', sameRace: true });
+  const logTotal = (session, total) => addResult.current({ id: session.id, athleteId: session.athlete_id, event: '全能運動', markRaw: String(total), meetName: session.meet_name, meetDate: session.start_date, round: '決賽', notes: '', sameRace: true, markConfirmed: true });
+
+  // 成績不合理先問；要在把這場記成比完之前問，按「回去改」才改得到。全部問過就回傳 true
+  const askMarks = async (athleteId, marks) => {
+    const sex = athletes.find((a) => a.id === athleteId)?.sex;
+    for (const { event, value, raw } of marks) {
+      const issue = checkMarkRange({ event, value, raw, sex });
+      if (issue && !(await confirmAction(markQuestion({ event, who: nameOf(athleteId), issue })))) return false;
+    }
+    return true;
+  };
 
   const start = async (fields) => {
     if (fields.total_only) {
+      if (!(await askMarks(fields.athlete_id, [{ event: '全能運動', value: fields.total_only }]))) return undefined;
       const row = store.create({ ...fields, status: 'finished', finished_at: new Date().toISOString() });
       if (row.total_only !== fields.total_only) return showToast('這場已經有紀錄了', 'error');
       setAdding(null);
@@ -57,6 +70,7 @@ export default function CombinedLive({ mode, setMode, athlete, onSelectAthlete }
   };
 
   const finish = async (session, score, singles) => {
+    if (!score.abandoned && !(await askMarks(session.athlete_id, score.items.filter((i) => i.value !== null).map((i) => ({ event: i.event.eventKey, value: i.value }))))) return undefined;
     store.patch(session.id, { status: 'finished', finished_at: session.finished_at || new Date().toISOString() });
     store.flush();
     if (session.athlete_id !== athlete?.id) onSelectAthlete?.(session.athlete_id);
@@ -67,7 +81,7 @@ export default function CombinedLive({ mode, setMode, athlete, onSelectAthlete }
     await logTotal(session, score.total);
     for (const item of singles) {
       await nextRender();
-      await addResult.current({ athleteId: session.athlete_id, event: item.event.eventKey, markRaw: formatMark(item.event, item.value), wind: item.wind, meetName: session.meet_name, meetDate: session.start_date, round: '全能', notes: '', sameRace: true });
+      await addResult.current({ athleteId: session.athlete_id, event: item.event.eventKey, markRaw: formatMark(item.event, item.value), wind: item.wind, meetName: session.meet_name, meetDate: session.start_date, round: '全能', notes: '', sameRace: true, markConfirmed: true });
     }
     return undefined;
   };

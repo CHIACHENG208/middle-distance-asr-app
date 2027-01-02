@@ -11,7 +11,7 @@ import {
   saveDailyRedFlagLog,
   upsertAthlete,
 } from '../services/supabaseClient';
-import { updateAthleteSelfWellnessRpc } from '../services/athleteSelfService';
+import { insertPainEntries, updateAthleteSelfWellnessRpc } from '../services/athleteSelfService';
 
 // #20：身體警訊未寫入雲端時的提示（依警訊等級與原因）
 export function describeRedflagSaveFailure(redflagEval, permissionDenied = false) {
@@ -35,7 +35,11 @@ import {
   saveCloudSessionCompletion,
 } from '../services/sessionCompletionService';
 import { getWeekStartMonday } from '../utils/weeklySheetsEngine';
-import { enqueueOfflineMutation } from '../utils/offlineQueue';
+import { dropQueuedCheckin, enqueueOfflineMutation } from '../utils/offlineQueue';
+import { confirmAction } from '../components/common/ConfirmDialog';
+import { checkMarkRange, markQuestion, parseAthleticMark } from '../engine/seasonEngine';
+import { isFinalSaveError, isOffline } from '../services/saveErrors';
+import { withDeadline } from '../utils/deadline';
 import {
   buildAthleteCheckinMutation,
   buildNewAthleteDraft,
@@ -57,7 +61,14 @@ export function useAthleteCheckins({
   showToast,
   // 選手身分不能直接寫入 athletes 列（RLS 會擋），改寫 training_logs、紅旗與 v4_09 安全 RPC
   isAthleteSession = false,
+  // 誰填的，登出後換人登入才不會送錯（utils/offlineQueue.js 的 queueOwnerOf）
+  queueOwner = '',
 }) {
+  const queueUp = useCallback((item) => {
+    enqueueOfflineMutation({ ...item, ...(queueOwner ? { owner: queueOwner } : {}) });
+    onQueueChanged?.();
+  }, [queueOwner, onQueueChanged]);
+
   const [completedSessions, setCompletedSessions] = useState(initialCompletedSessions);
   const completedRef = useRef(completedSessions);
   useEffect(() => {
@@ -80,7 +91,7 @@ export function useAthleteCheckins({
       setCompletedSessions(nextSnapshot);
 
       const enqueueCompletion = () => {
-        enqueueOfflineMutation({
+        queueUp({
           type: 'completion',
           athleteId,
           dayKey,
@@ -88,7 +99,6 @@ export function useAthleteCheckins({
           completed: nextCompleted,
           weekStart,
         });
-        onQueueChanged?.();
       };
 
       if (isSupabaseConfigured && cloudStatus === 'connected') {
@@ -104,7 +114,7 @@ export function useAthleteCheckins({
         enqueueCompletion();
       }
     },
-    [cloudStatus, onQueueChanged]
+    [cloudStatus, queueUp]
   );
 
   const isSessionCompleted = useCallback(
@@ -130,6 +140,10 @@ export function useAthleteCheckins({
       }
 
       const draft = buildNewAthleteDraft(input);
+      for (const pb of draft.personalBests || []) {
+        const issue = checkMarkRange({ event: pb.event, value: parseAthleticMark(pb.mark, pb.event), raw: pb.mark, sex: draft.sex });
+        if (issue && !(await confirmAction(markQuestion({ event: pb.event, issue })))) throw new Error(`${pb.event} 的成績改好再送出`);
+      }
       let created = draft;
       if (isSupabaseConfigured && cloudStatus === 'connected') {
         try {
@@ -157,14 +171,35 @@ export function useAthleteCheckins({
         return true;
       } catch (err) {
         if (isFinalTrackingError(err)) return !note;
-        enqueueOfflineMutation({ type: 'checkinMeta', athleteId, date, timing, note });
-        onQueueChanged?.();
+        queueUp({ type: 'checkinMeta', athleteId, date, timing, note });
         return true;
       }
     },
-    [onQueueChanged]
+    [queueUp]
   );
 
+  /**
+   * 存哪裡痛。回傳 'saved' 或 'queued'（沒網路，先存在手機，有網路自動傳）；
+   * 重送也不會成功的（沒有同意書、資料表還沒建）照樣丟出錯誤，讓畫面講清楚。
+   */
+  const savePain = useCallback(
+    async (athleteId, date, entries = []) => {
+      if (!entries.length || !isSupabaseConfigured) return 'saved';
+      try {
+        if (isOffline()) throw new Error('沒有網路');
+        await withDeadline(insertPainEntries(athleteId, date, entries));
+        return 'saved';
+      } catch (err) {
+        if (isFinalSaveError(err)) throw err;
+        queueUp({ type: 'pain', athleteId, date, entries });
+        window.dispatchEvent(new CustomEvent('mdjh-pain-updated', { detail: { athleteId } }));
+        return 'queued';
+      }
+    },
+    [queueUp]
+  );
+
+  /** painQueued：哪裡痛已經先存在手機（沒網路），這份也直接排隊，不再等一次 */
   const submitAthleteCheckin = useCallback(
     async (athleteId, payload) => {
       const target = athletes.find((a) => a.id === athleteId);
@@ -178,48 +213,66 @@ export function useAthleteCheckins({
       let redflagSaved = true;
       let redflagDenied = false;
       let wellnessSaved = true;
+      let bodyQueued = false;
+      const painQueued = payload.painQueued === true;
+      const hasWellness = isAthleteSession && Object.values(wellnessSnapshot).some((v) => v !== null);
+      const queueWellness = () => queueUp({ type: 'wellness', athleteId: updated.id, date: trainingLogPayload.date, snapshot: wellnessSnapshot });
       let noteSaved = null; // null：還沒記幾點填的
       const track = () => trackCheckin(updated.id, { date: trainingLogPayload.date, timing: 'post', note: payload.note, byCoach: Boolean(payload.byCoach) });
       if (isSupabaseConfigured && isUuid(updated.id)) {
         try {
+          if (painQueued || isOffline()) throw new Error('沒有網路');
           const main = Promise.all([
             addTrainingLog(updated.id, trainingLogPayload),
             isAthleteSession
               ? updateAthleteSelfWellnessRpc(updated.id, wellnessSnapshot).catch(() => ({ __failed: true }))
               : upsertAthlete(updated),
           ]);
-          const [[, wellnessRes], rfRes, tracked] = await Promise.all([
+          const [[, wellnessRes], rfRes, tracked] = await withDeadline(Promise.all([
             main,
             saveDailyRedFlagLog(updated.id, redflagPayload).catch((rfErr) => {
               if (isSchemaMissingError(rfErr)) return null;
               // 42501 = RLS 拒絕，最常見原因是尚未完成有效同意書
+              if (!isFinalSaveError(rfErr)) return { __later: true };
               return { __failed: true, permissionDenied: rfErr?.code === '42501' };
             }),
             // 訓練紀錄存好才記幾點填的，不用再等身體問卷
             main.then(track),
-          ]);
+          ]));
+          // 同一天更早排隊的那份已經過期；裡面的留言這次沒重寫就補上
+          const earlierNote = dropQueuedCheckin(trainingLogPayload.id);
+          if (earlierNote && payload.note === undefined && !payload.byCoach) await trackCheckin(updated.id, { date: trainingLogPayload.date, timing: 'post', note: earlierNote });
+          onQueueChanged?.();
+          if (rfRes?.__later) {
+            queueUp({ type: 'dailyCheck', athleteId: updated.id, row: redflagPayload });
+            bodyQueued = true;
+          }
           noteSaved = tracked;
           if (rfRes?.__failed) {
             redflagSaved = false;
             redflagDenied = Boolean(rfRes.permissionDenied);
           }
-          if (isAthleteSession && isWellnessWriteFailed(wellnessRes)) wellnessSaved = false;
+          if (isAthleteSession && isWellnessWriteFailed(wellnessRes)) {
+            if (wellnessRes.__failed) queueWellness();
+            else wellnessSaved = false;
+          }
         } catch (err) {
           if (!isSchemaMissingError(err)) {
-            enqueueOfflineMutation({
+            const earlierNote = dropQueuedCheckin(trainingLogPayload.id);
+            queueUp({
               type: 'checkin',
               athleteId: updated.id,
               log: trainingLogPayload,
               athletePatch: isAthleteSession ? undefined : updated,
               redflagLog: redflagPayload,
-              note: payload.byCoach ? undefined : payload.note,
+              note: payload.byCoach ? undefined : payload.note ?? earlierNote,
             });
-            onQueueChanged?.();
+            if (hasWellness) queueWellness();
             showToast(
               redflagEval.hasHardOverride
-                ? '現在沒網路，哪裡痛還沒傳出去，直接跟教練說'
-                : '目前訊號不穩，已暫存於本機，恢復網路將自動補送',
-              redflagEval.hasHardOverride ? 'error' : 'info'
+                ? '現在沒網路，哪裡痛還沒傳出去，直接跟教練說。填的都存在手機，有網路會自動傳'
+                : '還沒上傳。填的都存在手機，有網路會自動傳',
+              redflagEval.hasHardOverride ? 'error' : 'waiting'
             );
             return;
           }
@@ -227,6 +280,16 @@ export function useAthleteCheckins({
       }
 
       if (noteSaved === null) noteSaved = await track();
+
+      if (bodyQueued) {
+        showToast(
+          redflagEval.hasHardOverride
+            ? '訓練存好了，哪裡痛還沒上傳，直接跟教練說。有網路會自動傳'
+            : '訓練存好了，身體狀況還沒上傳。存在手機，有網路會自動傳',
+          redflagEval.hasHardOverride ? 'error' : 'waiting'
+        );
+        return;
+      }
 
       if (!redflagSaved) {
         // #20：任何等級的身體警訊沒送到雲端都要明確告知，不只紅旗
@@ -250,7 +313,7 @@ export function useAthleteCheckins({
           : '回報存好了'
       );
     },
-    [athletes, setAthletes, onQueueChanged, showToast, isAthleteSession, trackCheckin]
+    [athletes, setAthletes, queueUp, showToast, isAthleteSession, trackCheckin]
   );
 
   /** 練前問卷：只寫每日身體問卷，不建立訓練紀錄 */
@@ -265,20 +328,20 @@ export function useAthleteCheckins({
 
       if (isSupabaseConfigured && isUuid(athleteId)) {
         try {
-          await saveDailyRedFlagLog(athleteId, row);
+          if (isOffline()) throw new Error('沒有網路');
+          await withDeadline(saveDailyRedFlagLog(athleteId, row));
         } catch (err) {
           if (err?.code === '42501') {
             // 缺少有效同意書，重送也不會成功
             showToast(describeRedflagSaveFailure(flagEval, true), 'error');
             return;
           }
-          enqueueOfflineMutation({ type: 'precheck', athleteId, row });
-          onQueueChanged?.();
+          queueUp({ type: 'precheck', athleteId, row });
           showToast(
             flagEval.hasHardOverride
-              ? '現在沒網路，哪裡痛還沒傳出去，直接跟教練說'
-              : '目前訊號不穩，練前問卷已暫存，恢復網路會自動補送',
-            flagEval.hasHardOverride ? 'error' : 'info'
+              ? '現在沒網路，哪裡痛還沒傳出去，直接跟教練說。填的都存在手機，有網路會自動傳'
+              : '還沒上傳。填的都存在手機，有網路會自動傳',
+            flagEval.hasHardOverride ? 'error' : 'waiting'
           );
           return;
         }
@@ -288,7 +351,7 @@ export function useAthleteCheckins({
         flagEval.hasHardOverride ? '記下來了。今天先不要跑跳，直接去跟教練說' : '存好了，教練會看到'
       );
     },
-    [athletes, setAthletes, onQueueChanged, showToast, trackCheckin]
+    [athletes, setAthletes, queueUp, showToast, trackCheckin]
   );
 
   const importAthleteCsvLogs = useCallback(
@@ -324,6 +387,7 @@ export function useAthleteCheckins({
     registerNewAthlete,
     submitAthleteCheckin,
     submitPreCheck,
+    savePain,
     importAthleteCsvLogs,
   };
 }

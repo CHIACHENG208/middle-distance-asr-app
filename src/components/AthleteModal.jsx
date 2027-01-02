@@ -4,6 +4,7 @@ import { PRESET_EVENTS } from '../data/defaultAthletes';
 import { DEFAULT_TRAINING_GROUPS } from '../data/defaultGroups';
 import { getDiscipline } from '../engine/disciplines';
 import { computeAthleteMetrics, formatSecForInput, parseTimeToSec } from '../engine/physiology';
+import { checkMarkRange, markQuestion, parseAthleticMark } from '../engine/seasonEngine';
 import { normalizeAthleteTelemetry } from '../engine/metricsEngine';
 import AthleteBasicFields from './modals/AthleteBasicFields';
 import AthletePhysiologyFields from './modals/AthletePhysiologyFields';
@@ -193,6 +194,13 @@ export default function AthleteModal({
           : null;
       })
       .filter(Boolean);
+
+    // 新填或改過的最佳成績，超出合理範圍先問；原本就有的不再問
+    for (const pb of cleanedPbs) {
+      if ((base?.personalBests || []).some((p) => p.event === pb.event && p.mark === pb.mark)) continue;
+      const issue = checkMarkRange({ event: pb.event, value: parseAthleticMark(pb.mark, pb.event), raw: pb.mark, sex });
+      if (issue && !(await confirmAction(markQuestion({ event: pb.event, issue })))) return;
+    }
 
     const updated = normalizeAthleteTelemetry({
       ...(base || {}),

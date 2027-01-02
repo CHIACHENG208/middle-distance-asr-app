@@ -2,12 +2,12 @@ import { useEffect } from 'react';
 import { supabase } from '../services/supabaseClient';
 import { clearDeviceSession } from '../services/sessionPersistence';
 import { clearReadMemory } from '../services/readMemory';
-import { clearOfflineQueue } from '../utils/offlineQueue';
 
 const IDLE_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
 
 /**
- * 登出時完整清除 Supabase JWT Session、localStorage、sessionStorage、離線佇列與瀏覽器 CacheStorage
+ * 登出時完整清除 Supabase JWT Session、localStorage、sessionStorage 與瀏覽器 CacheStorage。
+ * 還沒送出的回報不清：留在這台裝置，同一個人下次登入才補送（見 utils/offlineQueue.js 的 owner）
  */
 export async function performSecureClientCleanup() {
   clearReadMemory();
@@ -15,11 +15,6 @@ export async function performSecureClientCleanup() {
     if (supabase) {
       await supabase.auth.signOut().catch(() => {}); // 登出失敗不影響本機清除，刻意不提示
     }
-  } catch {
-    // ignore
-  }
-  try {
-    clearOfflineQueue();
   } catch {
     // ignore
   }

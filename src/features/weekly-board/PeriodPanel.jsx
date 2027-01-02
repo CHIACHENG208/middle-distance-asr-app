@@ -51,9 +51,8 @@ export default function PeriodPanel({ planner, weekStart, competitions, onSelect
   const toggle = (id) => setFold((v) => (v === id ? '' : id));
   const saved = weightsOf(settings, profile, phase);
   const phaseLabel = PHASES.find((p) => p.id === phase).label;
-  const save = (patch, text) => {
-    onSaveSettings({ ...settings, ...patch });
-    showToast?.(text);
+  const save = async (patch, text) => {
+    if ((await onSaveSettings({ ...settings, ...patch })) !== false) showToast?.(text);
   };
   const meet = season.meet;
   const why = customBlock

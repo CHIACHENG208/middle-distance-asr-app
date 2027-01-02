@@ -8,6 +8,8 @@ import {
   isUuid,
   upsertAthlete,
 } from '../../services/supabaseClient';
+import { cannotUpload, NOT_UPLOADED } from '../../services/saveErrors';
+import { withDeadline } from '../../utils/deadline';
 import { restoreTrainingLogCloud, softDeleteTrainingLogCloud } from '../../services/trashService';
 
 /** 教練新增、刪除訓練紀錄，都能復原 */
@@ -24,15 +26,21 @@ export function useTrainingLogActions({
     async (athleteId, newLog, { updatedGear = null, updatedSubjective = null } = {}) => {
       const target = athletes.find((a) => a.id === athleteId);
       if (!target) return null;
+      if (cannotUpload(cloudStatus)) {
+        showToast(NOT_UPLOADED, 'error');
+        return null;
+      }
 
       let persistedLog = newLog;
       if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(athleteId)) {
         try {
-          const saved = await addTrainingLog(athleteId, newLog);
+          const saved = await withDeadline(addTrainingLog(athleteId, newLog));
           if (saved) persistedLog = saved;
         } catch (err) {
           if (!isSchemaMissingError(err)) {
-            showToast(`訓練紀錄雲端寫入異常：${err.message}`, 'error');
+            console.warn('[cloud-write] 訓練紀錄寫入失敗', err?.message || err);
+            showToast(NOT_UPLOADED, 'error');
+            return null; // 不先放進畫面，填的留在表單裡
           }
         }
       }
@@ -97,6 +105,10 @@ export function useTrainingLogActions({
       if (!target) return;
       const targetLog = (target.trainingLog || []).find((l) => l.id === logId);
       if (!targetLog) return;
+      if (cannotUpload(cloudStatus)) {
+        showToast(NOT_UPLOADED, 'error');
+        return;
+      }
 
       setAthletes((prev) =>
         prev.map((a) =>
@@ -112,7 +124,7 @@ export function useTrainingLogActions({
       if (isSupabaseConfigured && cloudStatus === 'connected' && isUuid(athleteId)) {
         await softDeleteTrainingLogCloud(athleteId, targetLog).catch((err) => {
           if (!isSchemaMissingError(err)) {
-            showToast(`刪除紀錄雲端同步異常：${err.message}`, 'error');
+            reportCloudWriteFailure('刪除訓練紀錄')(err);
           }
         });
       }

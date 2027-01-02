@@ -151,7 +151,7 @@ export default function CoachRaceRosterPage() {
       setPlans((prev) => [...prev.filter((p) => p.id !== saved.id), saved]);
       showToast?.('已儲存熱身安排');
     } catch (err) {
-      showToast?.(`沒有存到：${err.message}`, 'error');
+      showToast?.('熱身安排還沒上傳，連上網路再存一次', 'error');
       throw err;
     }
   };

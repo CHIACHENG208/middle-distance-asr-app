@@ -74,7 +74,7 @@ export default function TechnicalTrainingPage() {
         },
       },
     };
-    await handleInlineUpdateAthlete(nextAthlete);
+    if ((await handleInlineUpdateAthlete(nextAthlete)) === false) return;
     const domainLabel =
       domainKey === 'hurdle'
         ? '欄架設定'
@@ -94,7 +94,7 @@ export default function TechnicalTrainingPage() {
       benchmarks: { ...prevBench, [liftKey]: Number(kgVal) },
     };
     if (def?.legacyKey) nextSpec[def.legacyKey] = Number(kgVal);
-    await handleInlineUpdateAthlete({ ...currentAthlete, specialtyMetrics: nextSpec });
+    if ((await handleInlineUpdateAthlete({ ...currentAthlete, specialtyMetrics: nextSpec })) === false) return;
     showToast(`已更新 ${currentAthlete.name} 的 ${def?.label || liftKey} 1RM = ${kgVal} kg`);
   };
 

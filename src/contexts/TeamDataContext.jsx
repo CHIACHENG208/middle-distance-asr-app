@@ -16,6 +16,7 @@ import { useCloudSync } from './team/useCloudSync';
 import { useLocalAutosave } from './team/useLocalAutosave';
 import { useTeamState } from './team/useTeamState';
 import { useTrainingLogActions } from './team/useTrainingLogActions';
+import { queueOwnerOf } from '../utils/offlineQueue';
 import { useTrashHandlers } from './team/useTrashHandlers';
 import { useWeeklyCloudState } from './team/useWeeklyCloudState';
 
@@ -36,9 +37,10 @@ export function TeamDataProvider({ initialState, children }) {
     setWorkoutEditorState,
     showToast,
   } = useConfig();
-  const { session, persistAthleteSession } = useAuth();
+  const { session, coachProfile, persistAthleteSession } = useAuth();
+  const queueOwner = queueOwnerOf(session, coachProfile);
 
-  const state = useTeamState(initialState);
+  const state = useTeamState(initialState, queueOwner);
   const {
     trainingGroups,
     hasGroupsSchema,
@@ -96,6 +98,7 @@ export function TeamDataProvider({ initialState, children }) {
     onQueueChanged: state.refreshQueueCount,
     showToast,
     isAthleteSession: session?.role === 'athlete',
+    queueOwner,
   });
 
   useLocalAutosave({
@@ -109,6 +112,7 @@ export function TeamDataProvider({ initialState, children }) {
   const { flushPendingOfflineMutations, refreshFromCloud, loadFullHistoryForAthlete } = useCloudSync({
     ...state,
     session,
+    queueOwner,
     showToast,
     cloudStatus,
     setCloudStatus,

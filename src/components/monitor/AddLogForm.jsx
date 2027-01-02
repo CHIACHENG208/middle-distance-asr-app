@@ -21,13 +21,13 @@ export default function AddLogForm({ gear = [], onAdd, onImport }) {
     const km = Number(form.distanceKm) || 0;
     const min = Number(form.durationMin);
     const cr10 = toNumberOrNull(form.cr10); // 沒填就是沒有資料
-    await onAdd({
+    const saved = await onAdd({
       id: `log-${Date.now()}`, date, source: '手動登錄', shoeId: form.shoeId || undefined, shoeName: gear.find((g) => g.id === form.shoeId)?.name, note: form.note.trim() || '訓練',
       distanceKm: km > 0 ? km : undefined, durationMin: min, avgHr: Number(form.avgHr) || 0, cr10,
       srpeLoad: cr10 === null ? null : Number((cr10 * min).toFixed(1)), borg: cr10 === null ? null : Math.min(20, Math.max(6, Math.round(6 + cr10 * 1.4))), doms: toNumberOrNull(form.doms),
     }, { shoeId: form.shoeId, km });
     setBusy(false);
-    setForm(EMPTY);
+    if (saved !== false) setForm(EMPTY); // 沒存到：填的留著，連上網路再按一次
   };
   const pickFile = async (e) => {
     const picked = e.target.files?.[0];

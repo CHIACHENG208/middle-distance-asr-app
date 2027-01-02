@@ -2,5 +2,6 @@
 export { MACRO_PHASE_SPECS, getCurrentWeekMacroPhase, buildSeasonMacrocycle } from './season/macrocycle';
 export { DEFAULT_RACE_DAY_CUES, computeRaceDayTimeline } from './season/raceDay';
 export { isFieldDistanceEvent, isCombinedPointsEvent, isHigherBetterEvent, isWindAffectedEvent, parseAthleticMark, formatAthleticMark, normalizeEventKey } from './season/marks';
+export { checkMarkRange, markQuestion, markRangeOf } from './season/markRange';
 export { evaluateAthleteResults } from './season/results';
 export { DEFAULT_QUALIFYING_STANDARDS, evaluateQualifyingGap, buildTeamPbWall } from './season/standards';

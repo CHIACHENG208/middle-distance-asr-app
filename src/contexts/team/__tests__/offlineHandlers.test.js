@@ -2,7 +2,7 @@
  * 補送時每種項目怎麼寫到雲端。佇列本身（順序、失敗留著）在 utils/__tests__/offlineQueueFlows.test.js。
  * 規則：會往外拋的錯誤，那一筆留在佇列下次再送；不拋就算送完、從佇列移除。
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addTrainingLog, saveDailyRedFlagLog, upsertAthlete } from '../../../services/supabaseClient';
 import { recordCheckin } from '../../../services/checkinTrackService';
 import { reportCloudWriteFailure } from '../../../services/cloudWriteMonitor';
@@ -40,7 +40,10 @@ const completion = { type: 'completion', athleteId: A, enqueuedAt: AT, queueId: 
 const athleteSide = () => createOfflineHandlers({ isAthlete: true });
 const coachSide = () => createOfflineHandlers({ isAthlete: false });
 
+afterEach(() => vi.useRealTimers());
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(AT)); // 當天就補送
   vi.resetAllMocks();
   spy.order = [];
   spy.warned = [];
@@ -53,8 +56,8 @@ beforeEach(() => {
   reportCloudWriteFailure.mockImplementation((label) => (err) => { spy.warned.push([label, err?.code]); return null; });
 });
 
-it('四種項目都有對應的處理', () => {
-  expect(Object.keys(athleteSide()).sort()).toEqual(['checkin', 'checkinMeta', 'completion', 'precheck']);
+it('每種項目都有對應的處理', () => {
+  expect(Object.keys(athleteSide()).sort()).toEqual(['checkin', 'checkinMeta', 'completion', 'dailyCheck', 'pain', 'precheck', 'wellness']);
 });
 
 describe('練後回報 checkin', () => {
@@ -78,6 +81,12 @@ describe('練後回報 checkin', () => {
     upsertAthlete.mockClear();
     await coachSide().checkin(checkin({ athletePatch: undefined }));
     expect(upsertAthlete).not.toHaveBeenCalled();
+  });
+
+  it('教練：隔天才補送就不寫整筆選手資料，免得舊的蓋掉新的', async () => {
+    vi.setSystemTime(new Date(new Date(AT).getTime() + 86400e3));
+    await coachSide().checkin(checkin());
+    expect(spy.order).toEqual(['訓練紀錄', '身體問卷', '回報時間']);
   });
 
   it('沒有身體問卷就跳過那一步', async () => {

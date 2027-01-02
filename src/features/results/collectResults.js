@@ -8,11 +8,12 @@ export function collectResults(athletes = [], results = []) {
     const own = byAthlete.get(a.id);
     for (const r of a.specialtyMetrics?.competitionResults || []) if (!own.has(r.id)) own.set(r.id, r);
   }
+  const waiting = new Set((results || []).filter((r) => r.unsynced).map((r) => r.id));
   const out = new Map();
   for (const a of athletes) {
     const list = [...byAthlete.get(a.id).values()];
     if (!list.length) continue;
-    for (const rec of evaluateAthleteResults(list, a).records) if (!out.has(rec.id)) out.set(rec.id, { ...rec, athleteName: a.name, groupId: a.groupId || 'distance' });
+    for (const rec of evaluateAthleteResults(list, a).records) if (!out.has(rec.id)) out.set(rec.id, { ...rec, athleteName: a.name, groupId: a.groupId || 'distance', ...(waiting.has(rec.id) ? { unsynced: true } : {}) });
   }
   return [...out.values()].sort((x, y) => String(y.meetDate).localeCompare(String(x.meetDate)));
 }

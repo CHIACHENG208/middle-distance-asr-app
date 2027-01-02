@@ -6,7 +6,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { todayTaipei } from '../taipeiDate';
 import {
-  clearOfflineQueue,
   enqueueOfflineMutation,
   flushOfflineQueue,
   mergePendingCheckinsIntoAthletes,
@@ -147,15 +146,10 @@ describe('讀到壞掉的存檔', () => {
     const no = () => { throw new Error('不能用'); };
     vi.stubGlobal('window', { localStorage: { getItem: no, setItem: no, removeItem: no } });
     expect(readOfflineQueue()).toEqual([]);
-    expect(() => { writeOfflineQueue([ITEMS.checkin]); enqueueOfflineMutation(ITEMS.checkin); clearOfflineQueue(); }).not.toThrow();
+    expect(() => { writeOfflineQueue([ITEMS.checkin]); enqueueOfflineMutation(ITEMS.checkin); }).not.toThrow();
     expect(await flushOfflineQueue({ checkin: async () => {} })).toEqual({ flushed: 0, remaining: 0 });
   });
 
-  it('清空之後什麼都不留', () => {
-    enqueueOfflineMutation(ITEMS.checkin);
-    clearOfflineQueue();
-    expect(store.has(KEY)).toBe(false);
-  });
 });
 
 describe('還沒送出的回報併回名單，不會被雲端資料洗掉', () => {

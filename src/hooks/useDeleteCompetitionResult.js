@@ -12,7 +12,7 @@ export const tryWrite = (promise) =>
     (res) => !(isSupabaseConfigured && (res === false || res?.savedToTable === false)),
     () => false
   );
-export const CLOUD_FAIL_MSG = (n) => `有 ${n} 項資料未能寫入雲端（已保留在本機），請確認網路後重新整理檢查`;
+export const CLOUD_FAIL_MSG = (n) => `有 ${n} 項還沒上傳，只有這台裝置改了。連上網路後再做一次`;
 
 /** 刪掉一筆比賽成績：最佳成績一起退回去，也可以復原 */
 export function useDeleteCompetitionResult({ athletes, setAthletes, competitionResults, setCompetitionResults, cloudStatus, trashApi, undoApi, showToast }) {
@@ -39,8 +39,8 @@ export function useDeleteCompetitionResult({ athletes, setAthletes, competitionR
           return next ? normalizeAthleteTelemetry({ ...a, personalBests: next.personalBests, specialtyMetrics: { ...(a.specialtyMetrics || {}), competitionResults: next.specialtyMetrics?.competitionResults || [] } }) : a;
         }));
         let failed = 0;
-        if (isSupabaseConfigured && cloudStatus === 'connected') {
-          for (const a of list) if (isUuid(a.id) && !(await tryWrite(upsertAthlete(a)))) failed += 1;
+        if (isSupabaseConfigured) {
+          for (const a of list) if (isUuid(a.id) && !(cloudStatus === 'connected' && await tryWrite(upsertAthlete(a)))) failed += 1;
         }
         return failed;
       };

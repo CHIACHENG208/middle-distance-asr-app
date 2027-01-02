@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getWorkoutGroupIds } from '../../data/defaultGroups';
 import { loadLocalCompetitionResults } from '../../services/competitionService';
 import { isSupabaseConfigured, isUuid, maskDisplayName } from '../../services/supabaseClient';
-import { readOfflineQueue } from '../../utils/offlineQueue';
+import { queueOf } from '../../utils/offlineQueue';
 
 /** 全隊資料的狀態。先用這台裝置上次存的，雲端讀到後再換掉 */
-export function useTeamState(initialState) {
+export function useTeamState(initialState, queueOwner = '') {
   const [trainingGroups, setTrainingGroups] = useState(initialState.trainingGroups);
   const [hasGroupsSchema, setHasGroupsSchema] = useState(false);
   const [athletes, setAthletes] = useState(initialState.athletes);
@@ -29,11 +29,12 @@ export function useTeamState(initialState) {
   );
   const [activeConsentMap, setActiveConsentMap] = useState({});
   const [consentSchemaReady, setConsentSchemaReady] = useState(false);
-  const [pendingOfflineCount, setPendingOfflineCount] = useState(() => readOfflineQueue().length);
+  const [pendingOfflineCount, setPendingOfflineCount] = useState(() => queueOf(queueOwner).length);
 
   const refreshQueueCount = useCallback(() => {
-    setPendingOfflineCount(readOfflineQueue().length);
-  }, []);
+    setPendingOfflineCount(queueOf(queueOwner).length);
+  }, [queueOwner]);
+  useEffect(() => refreshQueueCount(), [refreshQueueCount]); // 換人登入就換成那個人的
 
   return {
     trainingGroups,

@@ -281,9 +281,10 @@ export default function CoachCalendarPage() {
           defaultAthleteIds={selectedAthleteIds}
           onClose={() => setBlocksModalOpen(false)}
           onSave={async (patch) => {
-            await updateAppConfig({
+            const saved = await updateAppConfig({
               period_settings: { ...periodSettings, ...patch },
             });
+            if (saved === false) return; // 沒存到：視窗留著，不用重填
             setBlocksModalOpen(false);
             showToast?.(
               selectedAthleteIds.length > 0

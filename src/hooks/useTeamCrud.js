@@ -30,6 +30,8 @@ import {
 } from '../services/trashService';
 import { saveAthleteGarminKeySecure } from '../services/garminSecretService';
 import { reportCloudWriteFailure } from '../services/cloudWriteMonitor';
+import { cannotUpload, NOT_UPLOADED } from '../services/saveErrors';
+import { withDeadline } from '../utils/deadline';
 
 export function useTeamCrud({
   athletes,
@@ -59,15 +61,28 @@ export function useTeamCrud({
   removeFromTrash,
   showToast,
 }) {
+  /** 連不上雲端：說「還沒上傳」，這次不存 */
+  const blocked = useCallback(() => {
+    if (!cannotUpload(cloudStatus)) return false;
+    showToast(NOT_UPLOADED, 'error');
+    return true;
+  }, [cloudStatus, showToast]);
+  const notUploaded = useCallback((what, err) => {
+    console.warn(`[cloud-write] ${what}寫入失敗`, err?.message || err);
+    showToast(err?.code === '42501' ? '沒有存：這個帳號不能改這一項' : NOT_UPLOADED, 'error');
+    return false;
+  }, [showToast]);
+
   const handleSaveAthlete = useCallback(
     async (saved) => {
+      if (blocked()) return false;
       const prevAthlete = athletes.find((a) => a.id === saved.id) || null;
       const normalized = normalizeAthleteTelemetry(saved);
       let finalAthlete = normalized;
       let garminKeyUpdated = false;
       if (isSupabaseConfigured && cloudStatus === 'connected') {
         try {
-          const cloudSaved = await upsertAthlete(normalized);
+          const cloudSaved = await withDeadline(upsertAthlete(normalized));
           finalAthlete = normalizeAthleteTelemetry({
             ...cloudSaved,
             trainingLog: normalized.trainingLog,
@@ -90,11 +105,12 @@ export function useTeamCrud({
               garminKeyUpdated = true;
             } catch (secErr) {
               showToast(secErr?.message || 'Garmin / Intervals.icu API Key 驗證或寫入失敗', 'error');
-              return;
+              return false;
             }
           }
         } catch (err) {
-          if (!isSchemaMissingError(err)) showToast(`沒有存到雲端：${err.message}`, 'error');
+          // 沒存到就留著視窗，不能先關掉再說存好了
+          if (!isSchemaMissingError(err)) return notUploaded('選手資料', err);
         }
       }
       setAthletes((prev) => {
@@ -133,8 +149,9 @@ export function useTeamCrud({
       } else {
         showToast(`已儲存選手資料：${finalAthlete.name}`);
       }
+      return true;
     },
-    [athletes, cloudStatus, setAthletes, setSelectedAthleteId, setAthleteModalState, pushUndo, showToast]
+    [blocked, notUploaded, athletes, cloudStatus, setAthletes, setSelectedAthleteId, setAthleteModalState, pushUndo, showToast]
   );
 
   // 打字時每個字都寫一次資料庫，會卡也可能後寫的先到。停 0.8 秒再寫最後的版本；離開頁面前一定寫完
@@ -176,6 +193,12 @@ export function useTeamCrud({
       if (!isAthleteSession && isSupabaseConfigured && cloudStatus === 'connected' && isUuid(normalized.id)) {
         queueWrite(normalized);
       }
+      // 回傳 false＝現在連不上雲端，呼叫的地方不能說存好了
+      if (!isAthleteSession && cannotUpload(cloudStatus)) {
+        if (cloudStatus !== 'connected') reportCloudWriteFailure('選手資料')(new Error('還沒連上雲端'));
+        return false;
+      }
+      return true;
     },
     [cloudStatus, isAthleteSession, setAthletes, queueWrite]
   );
@@ -184,7 +207,7 @@ export function useTeamCrud({
     async (id) => {
       if (athletes.length <= 1) return;
       const target = athletes.find((a) => a.id === id);
-      if (!target) return;
+      if (!target || blocked()) return;
       const next = athletes.filter((a) => a.id !== id);
       setAthletes(next);
       if (selectedAthleteId === id) setSelectedAthleteId(next[0].id);
@@ -224,6 +247,7 @@ export function useTeamCrud({
       }
     },
     [
+      blocked,
       athletes,
       setAthletes,
       selectedAthleteId,
@@ -238,14 +262,21 @@ export function useTeamCrud({
   );
   const handleSaveWorkout = useCallback(
     async (saved) => {
+      if (blocked()) return false;
       const prevWorkout = workouts.find((w) => w.id === saved.id) || null;
+      if (isSupabaseConfigured && cloudStatus === 'connected') {
+        try {
+          await withDeadline(upsertWorkout(saved));
+        } catch (err) {
+          if (!isSchemaMissingError(err)) return notUploaded('課表', err); // 編輯視窗留著，寫好的不會不見
+        }
+      }
       setWorkouts((prev) =>
         prev.some((w) => w.id === saved.id)
           ? prev.map((w) => (w.id === saved.id ? saved : w))
           : [...prev, saved]
       );
       setWorkoutEditorState({ open: false, workout: null });
-      if (isSupabaseConfigured && cloudStatus === 'connected') upsertWorkout(saved).catch(reportCloudWriteFailure('課表'));
       if (prevWorkout && pushUndo) {
         pushUndo({
           label: `已修改課表：${saved.name}`,
@@ -261,8 +292,9 @@ export function useTeamCrud({
       } else {
         showToast(`已儲存課表：${saved.name}`);
       }
+      return true;
     },
-    [workouts, setWorkouts, setWorkoutEditorState, cloudStatus, pushUndo, showToast]
+    [blocked, notUploaded, workouts, setWorkouts, setWorkoutEditorState, cloudStatus, pushUndo, showToast]
   );
 
   const handleDeleteWorkout = useCallback(
@@ -272,7 +304,7 @@ export function useTeamCrud({
         return;
       }
       const target = workouts.find((w) => w.id === id);
-      if (!target) return;
+      if (!target || blocked()) return;
       setWorkouts((prev) => prev.filter((w) => w.id !== id));
       if (detailState?.workoutId === id) setDetailState(null);
 
@@ -309,7 +341,7 @@ export function useTeamCrud({
         showToast(`已將課表「${target.name}」移至垃圾桶`);
       }
     },
-    [workouts, setWorkouts, detailState, setDetailState, cloudStatus, addToTrash, removeFromTrash, pushUndo, showToast]
+    [blocked, workouts, setWorkouts, detailState, setDetailState, cloudStatus, addToTrash, removeFromTrash, pushUndo, showToast]
   );
 
   const handleAssignWorkoutToWeekly = useCallback(
@@ -368,20 +400,23 @@ export function useTeamCrud({
 
   const handleSaveTrainingGroup = useCallback(
     async (groupInput) => {
+      if (blocked()) return false;
       const norm = normalizeTrainingGroup(groupInput, trainingGroups.length + 1);
       const nextGroups = trainingGroups.some((g) => g.id === norm.id)
         ? trainingGroups.map((g) => (g.id === norm.id ? norm : g))
         : [...trainingGroups, norm];
-      setTrainingGroups(nextGroups);
       if (isSupabaseConfigured && cloudStatus === 'connected') {
-        (hasGroupsSchema
-          ? upsertTrainingGroup(norm)
-          : updateCloudAppConfig('custom_groups', nextGroups)
-        ).catch(reportCloudWriteFailure('訓練組別'));
+        try {
+          await withDeadline(hasGroupsSchema ? upsertTrainingGroup(norm) : updateCloudAppConfig('custom_groups', nextGroups));
+        } catch (err) {
+          if (!isSchemaMissingError(err)) return notUploaded('訓練組別', err);
+        }
       }
+      setTrainingGroups(nextGroups);
       showToast(`${norm.name}存好了`);
+      return true;
     },
-    [trainingGroups, setTrainingGroups, cloudStatus, hasGroupsSchema, showToast]
+    [blocked, notUploaded, trainingGroups, setTrainingGroups, cloudStatus, hasGroupsSchema, showToast]
   );
 
   const handleDeleteTrainingGroup = useCallback(
@@ -390,17 +425,22 @@ export function useTeamCrud({
         showToast('系統內建核心組別不可刪除', 'error');
         return;
       }
+      if (blocked()) return;
       const nextGroups = trainingGroups.filter((g) => g.id !== groupId);
-      setTrainingGroups(nextGroups);
       if (isSupabaseConfigured && cloudStatus === 'connected') {
-        (hasGroupsSchema
-          ? deleteTrainingGroupDb(groupId)
-          : updateCloudAppConfig('custom_groups', nextGroups)
-        ).catch(reportCloudWriteFailure('訓練組別'));
+        try {
+          await withDeadline(hasGroupsSchema ? deleteTrainingGroupDb(groupId) : updateCloudAppConfig('custom_groups', nextGroups));
+        } catch (err) {
+          if (!isSchemaMissingError(err)) {
+            notUploaded('訓練組別', err);
+            return;
+          }
+        }
       }
+      setTrainingGroups(nextGroups);
       showToast('已移除自訂組別');
     },
-    [trainingGroups, setTrainingGroups, cloudStatus, hasGroupsSchema, showToast]
+    [blocked, notUploaded, trainingGroups, setTrainingGroups, cloudStatus, hasGroupsSchema, showToast]
   );
 
   const handleSyncJumpWorkouts = useCallback(async () => {

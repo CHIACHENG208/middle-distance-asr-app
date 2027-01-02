@@ -5,6 +5,7 @@
  */
 
 import { applyCheckToAthlete } from '../features/checkin/dailyChecks';
+import { SAVE_WAIT_MS, withDeadline } from './deadline';
 
 const QUEUE_KEY = 'mdjh_offline_mutation_queue_v1';
 
@@ -26,12 +27,39 @@ export function writeOfflineQueue(queue) {
   }
 }
 
-export function clearOfflineQueue() {
-  try {
-    window.localStorage.removeItem(QUEUE_KEY);
-  } catch {
-    // ignore storage access errors
-  }
+/** 這一筆是誰填的：'athlete:編號' 或 'coach:帳號'。登出後資料留著，只在同一個人登入時才顯示和補送 */
+export function queueOwnerOf(session, coachProfile) {
+  if (session?.role === 'athlete' && session.athleteId) return `athlete:${session.athleteId}`;
+  if (session?.role === 'coach') return `coach:${coachProfile?.username || session.name || ''}`;
+  return '';
+}
+
+function ownedBy(item, owner) {
+  if (!owner) return false;
+  if (item.owner) return item.owner === owner;
+  // 舊版存的沒有寫是誰：只有教練代填的會帶選手資料，其他都是選手本人填的
+  return owner.startsWith('coach:') ? Boolean(item.athletePatch) : owner === `athlete:${item.athleteId}`;
+}
+
+/** 這個人還沒送出的 */
+export const queueOf = (owner) => readOfflineQueue().filter((item) => ownedBy(item, owner));
+
+/** 同一天重新送出、已經存好了：把更早排隊的那份拿掉，不然補送時舊的會蓋掉新的。回傳舊的留言 */
+export function dropQueuedCheckin(logId) {
+  const queue = readOfflineQueue();
+  const isOld = (item) => item.type === 'checkin' && item.log?.id === logId;
+  const old = queue.filter(isOld);
+  if (old.length) writeOfflineQueue(queue.filter((item) => !isOld(item)));
+  return old.map((item) => item.note).filter((note) => note !== undefined).pop();
+}
+
+/** 還沒上傳的痛點，格式和雲端讀回來的一樣 */
+export function pendingPain(athleteId) {
+  return readOfflineQueue()
+    .filter((item) => item.type === 'pain' && item.athleteId === athleteId)
+    .flatMap((item) => item.entries.map((e) => ({
+      id: e.id, athleteId, date: item.date, siteCode: e.siteCode, siteLabel: e.siteLabel, side: e.side, painTypes: e.painTypes || [], nrs: Number(e.nrs), timing: e.timing, unsynced: true,
+    })));
 }
 
 export function enqueueOfflineMutation(mutation) {
@@ -55,8 +83,10 @@ export function mergePendingCheckinsIntoAthletes(cloudAthletes = [], queue = rea
   // 尚未送出的練前問卷先套回本機，重新整理後才不會又叫選手重填
   const athletes = cloudAthletes.map((ath) =>
     queue
-      .filter((item) => item.type === 'precheck' && item.athleteId === ath.id)
-      .reduce((acc, item) => applyCheckToAthlete(acc, item.row), ath)
+      .filter((item) => item.athleteId === ath.id)
+      .map((item) => (item.type === 'precheck' || item.type === 'dailyCheck' ? item.row : item.type === 'checkin' && item.redflagLog?.hooperRaw ? item.redflagLog : null))
+      .filter(Boolean)
+      .reduce((acc, row) => applyCheckToAthlete(acc, row), ath)
   );
   const checkinsByAth = new Map();
   const redflagsByAth = new Map();
@@ -102,24 +132,26 @@ export function mergePendingCheckinsIntoAthletes(cloudAthletes = [], queue = rea
 let activeFlush = null;
 
 /** 同時被呼叫兩次時共用同一次補送，避免同一筆送兩遍 */
-export function flushOfflineQueue(handlers = {}) {
+export function flushOfflineQueue(handlers = {}, owner) {
   if (!activeFlush) {
-    activeFlush = runFlush(handlers).finally(() => {
+    activeFlush = runFlush(handlers, owner).finally(() => {
       activeFlush = null;
     });
   }
   return activeFlush;
 }
 
-async function runFlush(handlers) {
+async function runFlush(handlers, owner) {
+  // 給了 owner 就只送這個人填的，別人的留著等本人登入
+  const mine = () => (owner === undefined ? readOfflineQueue() : queueOf(owner));
   let flushed = 0;
-  for (const item of readOfflineQueue()) {
+  for (const item of mine()) {
     const handler = handlers[item.type];
     // 不認得的類型可能是新版 App 存的，留著，不丟棄
     if (typeof handler !== 'function') continue;
     let sent = false;
     try {
-      await handler(item);
+      await withDeadline(handler(item), SAVE_WAIT_MS * 2); // 一筆要寫好幾張表，卡住時不能擋住開站
       sent = true;
       flushed += 1;
     } catch {
@@ -133,5 +165,5 @@ async function runFlush(handlers) {
       })
     );
   }
-  return { flushed, remaining: readOfflineQueue().length };
+  return { flushed, remaining: mine().length };
 }

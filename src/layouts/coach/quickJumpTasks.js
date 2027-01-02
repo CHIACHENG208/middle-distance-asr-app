@@ -8,7 +8,7 @@
  */
 export const TASKS = [
   // 請假、停練、考試
-  { id: 'leave-add', title: '登記請假', sub: '幫選手請假，選人和日期', words: '請假 假 假單 病假 事假 公假 生病 不能來 缺席 leave', to: '/coach/calendar', page: 'calendar', add: 'leave', spot: 'dayadd', named: true, common: true },
+  { id: 'leave-add', title: '登記請假', sub: '幫選手請假，選人和日期', words: '請假 請長假 長假 請幾天 假 假單 病假 事假 公假 傷假 生病 發燒 感冒 不能來 不來 沒來 遲到 晚到 早退 缺席 曠課 leave', to: '/coach/calendar', page: 'calendar', add: 'leave', spot: 'dayadd', named: true, common: true },
   { id: 'leave-see', title: '看誰請假、同意假單', sub: '首頁的待辦和請假', words: '請假 假單 同意請假 准假 誰請假 缺席', to: '/coach/overview', page: 'overview', spot: 'leaveboard todo' },
   { id: 'stop', title: '加停練、集合或行程', sub: '行事曆，加到那一天', words: '停練 放假 休息日 休息 行程 集合 移地訓練 下雨 取消練習', to: '/coach/calendar', page: 'calendar', add: 'event', spot: 'dayadd' },
   { id: 'exam', title: '設定段考週', sub: '那週的量會自動減三成', words: '段考 考試 考試週 月考 期中考 期末考', to: '/coach/settings?tab=team', spot: 'exam' },
@@ -51,7 +51,7 @@ export const TASKS = [
   { id: 'test-order', title: '測驗當天的順序', sub: '勾要測的，排好先後', words: '測驗 測驗順序 測驗日 測驗流程', to: '/coach/testing', spot: 'order' },
 
   // 身體、回報
-  { id: 'injury', title: '記受傷、哪裡痛', sub: '選人，記部位和回場階段', words: '受傷 傷 痛 疼痛 不舒服 扭到 拉傷 傷勢 回場 復出 防護 injury', who: '/coach/monitor?who={id}', page: 'monitor', tab: 'gear', spot: 'parts', common: true },
+  { id: 'injury', title: '記受傷、哪裡痛', sub: '選人，記部位和回場階段', words: '受傷 傷 痛 疼痛 膝蓋痛 膝蓋 腳痛 腿痛 小腿痛 大腿痛 腳踝痛 腳踝 腰痛 背痛 腳底痛 腳跟痛 髖痛 抽筋 痠痛 不舒服 扭到 拉傷 傷勢 回場 復出 防護 injury', who: '/coach/monitor?who={id}', page: 'monitor', tab: 'gear', spot: 'parts', common: true },
   { id: 'injury-team', title: '今天誰要留意', sub: '會痛、狀況差的人排在首頁', words: '受傷 痛 疼痛 不舒服 疲勞 累 太累 狀況 留意', to: '/coach/overview', page: 'overview', spot: 'attention attendance' },
   { id: 'missing', title: '今天誰沒回報', sub: '回報追蹤，只看沒填的人', words: '回報 沒回報 沒填 誰沒填 點名 追蹤', to: '/coach/tracking', page: 'tracking', only: 'missing', spot: 'trackonly', coachOnly: true, common: true },
   { id: 'remind', title: '提醒沒回報的人', sub: '送通知或複製到 LINE', words: '回報 提醒 催 沒回報 通知', to: '/coach/overview', page: 'overview', spot: 'attendance' },

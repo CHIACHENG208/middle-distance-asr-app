@@ -159,10 +159,12 @@ export default function DayAddForms({ tab, onTab, form, set, actions, athletes, 
             <label className="block font-bold text-muted">
               請假選手
               <select
-                value={form.leaveAthleteId || athletes?.[0]?.id || ''}
+                required
+                value={form.leaveAthleteId}
                 onChange={(e) => set({ leaveAthleteId: e.target.value })}
                 className={INPUT_CLS}
               >
+                <option value="">選一位</option>
                 {(athletes || []).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}（{a.grade || a.mainEvent || '隊員'}）

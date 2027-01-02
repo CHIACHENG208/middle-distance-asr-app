@@ -47,7 +47,7 @@ export default function CoachTodoCard({ today, leaves, athletes, groups, competi
       if (!saved) throw new Error('not saved');
       showToast(ok ? '已同意請假' : '沒有同意這次請假');
     } catch {
-      showToast('沒有存到，再按一次', 'error');
+      showToast('還沒上傳，連上網路再按一次', 'error');
     } finally {
       setBusy('');
     }

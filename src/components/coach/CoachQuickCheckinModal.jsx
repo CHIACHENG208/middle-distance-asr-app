@@ -4,7 +4,6 @@ import { X } from 'lucide-react';
 import { todayTaipei } from '../../utils/taipeiDate';
 import { BONE_CHECK_SITES } from '../../features/pain/painCatalog';
 import { createPainEntry } from '../../features/pain/painModel';
-import { insertPainEntries } from '../../services/athleteSelfService';
 
 // 只記教練看到的樣子。睡眠、疲勞、痠痛、壓力四題只有選手自己知道，代填一律留空，不幫他猜數字
 const STATE_PRESETS = [
@@ -24,7 +23,7 @@ const QUICK_PAIN_SITES = [
   { code: 'low_back', label: '下背' },
 ];
 
-export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, onSubmit, onClose }) {
+export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, onSubmit, onSavePain, onClose, showToast }) {
   // 都不先選好：沒問就按儲存，會存進沒發生過的數字
   const [durationMin, setDurationMin] = useState('');
   const [cr10, setCr10] = useState(null);
@@ -57,6 +56,7 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, on
     setSaving(true);
     try {
       let painEntry = null;
+      let painQueued = false;
       if (preset.hasPain && painSiteCode) {
         const siteMeta = QUICK_PAIN_SITES.find((s) => s.code === painSiteCode);
         painEntry = createPainEntry({
@@ -67,8 +67,8 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, on
           nrs: painNrs,
           timing: 'during',
         });
-        // 同步寫入 athlete_pain_logs，讓今日課表與傷病監控立即連動（表缺失時不阻擋主回報）
-        await insertPainEntries(athlete.id, today, [painEntry]).catch(() => null); // 沒存到痛點表也不擋回報，部位仍跟著回報送出
+        // 同步寫入 athlete_pain_logs，讓今日課表與傷病監控立即連動（沒網路就先存在這台，之後自動傳）
+        painQueued = (await onSavePain(athlete.id, today, [painEntry]).catch(() => showToast?.('痛的部位沒有存到，先另外記下來', 'error'))) === 'queued';
       }
 
       await onSubmit(athlete.id, {
@@ -84,6 +84,7 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, on
         hasPain: preset.hasPain,
         redflags,
         painEntries: painEntry ? [painEntry] : [],
+        painQueued,
       });
       onClose();
     } finally {

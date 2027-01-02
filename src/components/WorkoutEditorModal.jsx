@@ -206,13 +206,16 @@ export default function WorkoutEditorModal({
     }
     onClose();
   };
-  const submit = () => {
-    if (!blocks.length) return;
-    onSave({
+  const sending = useRef(false); // 存檔要等雲端，連按兩下不會變成兩份
+  const submit = async () => {
+    if (!blocks.length || sending.current) return;
+    sending.current = true;
+    await onSave({
       ...draftWorkout,
       id: workout?.id || `custom-${Date.now()}`,
       code: workout?.code || nextCode,
     });
+    sending.current = false;
   };
 
   const field = 'mt-1 h-10 w-full rounded-xs border border-line bg-surface px-2 text-ink';

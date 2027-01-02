@@ -38,7 +38,10 @@ export async function fetchRaceMeets() {
       .select('*')
       .order('start_date', { ascending: false });
     if (!error && Array.isArray(data)) {
-      const rows = keepLocalDayPlan(data, readLs(MEETS_LS));
+      const local = readLs(MEETS_LS);
+      // 上次沒傳出去的修改不能被雲端的洗掉；useMeetStore 會接著補傳，別人改過會先問
+      const waiting = local.filter((m) => m.unsynced);
+      const rows = [...waiting, ...keepLocalDayPlan(data, local).filter((m) => !waiting.some((w) => w.id === m.id))];
       writeLs(MEETS_LS, rows);
       return rows;
     }
@@ -63,15 +66,15 @@ const cleanDates = (meet) => ({ ...meet, start_date: meet.start_date || null, en
  * @param {{ base?: string }} options base＝上次讀到的 updated_at；雲端版本不同就丟 MeetConflictError，不會默默蓋掉別人的修改
  */
 export async function saveRaceMeet(meet, { base = '' } = {}) {
-  const { dayPlanLocalOnly: _flag, ...rest } = meet;
+  const { dayPlanLocalOnly: _flag, unsynced: _unsynced, ...rest } = meet;
   const payload = { ...cleanDates(rest), updated_at: new Date().toISOString() };
   const remember = (row) => {
     writeLs(MEETS_LS, [row, ...readLs(MEETS_LS).filter((m) => m.id !== row.id)]);
     return row;
   };
   // 先留一份在這台裝置，雲端失敗也不會不見
-  remember({ ...payload, updated_at: meet.updated_at || payload.updated_at });
   if (!isSupabaseConfigured || !supabase) return remember(payload);
+  remember({ ...payload, updated_at: meet.updated_at || payload.updated_at, unsynced: { base } }); // 存好了才拿掉
 
   const write = async (row) => {
     if (!base) return supabase.from('race_meets').upsert(row, { onConflict: 'id' }).select('updated_at');
@@ -93,6 +96,11 @@ export async function saveRaceMeet(meet, { base = '' } = {}) {
     throw again.error || new Error('這場比賽已經被刪除，或你沒有修改權限');
   }
   return remember({ ...payload, updated_at: data?.[0]?.updated_at || payload.updated_at, ...(localOnly ? { dayPlanLocalOnly: true } : {}) });
+}
+
+/** 教練選了雲端那份：這台還沒上傳的修改不要了 */
+export function keepCloudMeet(latest) {
+  writeLs(MEETS_LS, [latest, ...readLs(MEETS_LS).filter((m) => m.id !== latest.id)]);
 }
 
 export async function deleteRaceMeet(meetId) {

@@ -63,7 +63,7 @@ export default function ConsentEditor({ canEdit }) {
       const next = buildConsentUpdate(saved, { ...form, items, sections }, { minor, by: coachProfile?.display_name || '' });
       const ok = await updateAppConfig({ consent_template: next }, { silent: true });
       if (ok === false) {
-        setError('沒有存到，你改的字還在，再按一次。');
+        setError('還沒上傳，你改的字還在，再按一次。');
         return;
       }
       setDraft(null);

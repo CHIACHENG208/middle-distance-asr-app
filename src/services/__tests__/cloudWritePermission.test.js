@@ -5,7 +5,7 @@ import { __setCloudConfiguredForTest, reportCloudWriteFailure, setCloudWriteNoti
 
 // Supabase 在權限不足時回的樣子：HTTP 403，內容是 42501
 const DENIED = { code: '42501', message: 'new row violates row-level security policy for table "athletes"', details: null, hint: null };
-const tip = (labels) => `${labels}未能寫入雲端（畫面上的變更只存在這台裝置），請確認網路後重新整理檢查`;
+const tip = (labels) => `${labels}還沒上傳，只有這台裝置改了。確認網路後再做一次`;
 
 let notify;
 beforeEach(() => {

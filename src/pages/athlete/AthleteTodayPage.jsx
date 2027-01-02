@@ -67,6 +67,7 @@ export default function AthleteTodayPage() {
     isSessionCompleted,
     competitionResults,
     session,
+    pendingOfflineCount,
   } = useApp();
   const [mind, setMind] = useMind(currentAthlete?.id);
 
@@ -160,6 +161,7 @@ export default function AthleteTodayPage() {
           trainingLog={currentAthlete?.trainingLog}
           earned={earnedText({ logs: currentAthlete?.trainingLog, today: todayIso, hadPain: Boolean(location.state?.hadPain) })}
           hadPain={Boolean(location.state?.hadPain)}
+          waiting={pendingOfflineCount > 0}
           onWin={session?.role === 'coach' ? null : (text) => setMind((prev) => addWin(prev, text, todayIso))}
           onClose={() => setFeedbackOpen(false)}
         />

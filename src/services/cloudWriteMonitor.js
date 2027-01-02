@@ -23,7 +23,7 @@ export function buildCloudWriteMessage(labels) {
   const list = [...labels];
   const shown = list.slice(0, 3).join('、');
   const more = list.length > 3 ? ` 等 ${list.length} 項` : '';
-  return `${shown}${more}未能寫入雲端（畫面上的變更只存在這台裝置），請確認網路後重新整理檢查`;
+  return `${shown}${more}還沒上傳，只有這台裝置改了。確認網路後再做一次`;
 }
 
 function flush() {

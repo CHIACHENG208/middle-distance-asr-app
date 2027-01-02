@@ -92,6 +92,7 @@ registerNewAthlete: function
 rememberDevice: boolean
 removeFromTrash: function
 restoreTrashItem: function
+savePain: function
 saveWeeklySheetAndAssignments: function
 selectedAthleteId: string
 session: object

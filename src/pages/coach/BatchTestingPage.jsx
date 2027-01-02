@@ -13,15 +13,17 @@ import TestDayPlanner from '../../components/testing/TestDayPlanner';
 import TestEntryTable from '../../components/testing/TestEntryTable';
 import TestSettingsCard from '../../components/testing/TestSettingsCard';
 import TestSummary from '../../components/testing/TestSummary';
-import { reportCloudWriteFailure } from '../../services/cloudWriteMonitor';
+import { cannotUpload } from '../../services/saveErrors';
 
 const EMPTY = {};
+const KEEP_DRAFT = '還沒上傳。現在連不上雲端，填的數字留在這裡，連上網路再按一次儲存';
 
 export default function BatchTestingPage() {
   const {
     athletes,
     trainingGroups,
     handleInlineUpdateAthlete,
+    cloudStatus,
     pushUndo,
     showToast,
   } = useApp();
@@ -135,6 +137,11 @@ export default function BatchTestingPage() {
       return;
     }
 
+    if (cannotUpload(cloudStatus)) {
+      showToast(KEEP_DRAFT, 'error');
+      return;
+    }
+
     setSaving(true);
     try {
       const { prevSnapshots, nextSnapshots, cloudLogs, remainingDraft, nextFailed } = prepareBatchSave(setup, filledEntries, athletes);
@@ -150,10 +157,17 @@ export default function BatchTestingPage() {
       }
 
       if (nextSnapshots.length > 0) {
+        // 先存到雲端才改畫面、清格子：沒存到時填的數字都還在，不會以為登錄好了
+        try {
+          await saveAssessmentLogsCloud(cloudLogs);
+        } catch (err) {
+          console.warn('[cloud-write] 測驗紀錄寫入失敗', err?.message || err);
+          showToast(KEEP_DRAFT, 'error');
+          return;
+        }
         for (const upd of nextSnapshots) {
           await handleInlineUpdateAthlete(upd);
         }
-        await saveAssessmentLogsCloud(cloudLogs).catch(reportCloudWriteFailure('測驗紀錄'));
       }
 
       // 只清除已成功寫入的格子，保留格式有誤的格子在原位

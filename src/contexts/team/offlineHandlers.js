@@ -1,5 +1,8 @@
 import { addTrainingLog, isUuid, saveDailyRedFlagLog, upsertAthlete } from '../../services/supabaseClient';
 import { isFinalTrackingError, recordCheckin } from '../../services/checkinTrackService';
+import { insertPainEntries, updateAthleteSelfWellnessRpc } from '../../services/athleteSelfService';
+import { isFinalSaveError } from '../../services/saveErrors';
+import { todayTaipei } from '../../utils/taipeiDate';
 import { reportCloudWriteFailure } from '../../services/cloudWriteMonitor';
 import { saveCloudSessionCompletion } from '../../services/sessionCompletionService';
 
@@ -22,7 +25,8 @@ export function createOfflineHandlers({ isAthlete }) {
         if (err?.code !== '23505') throw err;
       }
       // 選手身分不寫 athletes 列；舊佇列項目也不再嘗試這一步，避免永遠卡在佇列裡
-      if (item.athletePatch && !isAthlete) {
+      // 教練代填帶的是整筆選手資料，隔天才補送時可能已經改過成績或資料，只送當天的，不拿舊的蓋新的
+      if (item.athletePatch && !isAthlete && (!item.enqueuedAt || todayTaipei(new Date(item.enqueuedAt)) === todayTaipei())) {
         await upsertAthlete(item.athletePatch);
       }
       if (item.redflagLog) {
@@ -36,6 +40,29 @@ export function createOfflineHandlers({ isAthlete }) {
         }
       }
       await trackLater(item, item.log.date, 'post');
+    },
+    // 痛的地方。編號在填的時候就給了，重送不會變成兩筆
+    pain: async (item) => {
+      if (!isUuid(item.athleteId)) return;
+      await insertPainEntries(item.athleteId, item.date, item.entries).catch((err) => {
+        if (!isFinalSaveError(err)) throw err;
+        reportCloudWriteFailure('哪裡痛')(err);
+      });
+    },
+    // 練後回報存好了、只有身體狀況沒存到
+    dailyCheck: async (item) => {
+      await saveDailyRedFlagLog(item.athleteId, item.row).catch((err) => {
+        if (err?.code !== '42501') throw err;
+        reportCloudWriteFailure('身體警訊回報')(err);
+      });
+    },
+    // HRV、心跳、睡眠：雲端只放今天的，過了那天就不補，免得舊數字蓋掉新的
+    wellness: async (item) => {
+      if (item.date !== todayTaipei()) return;
+      await updateAthleteSelfWellnessRpc(item.athleteId, item.snapshot).catch((err) => {
+        if (!isFinalSaveError(err)) throw err;
+        reportCloudWriteFailure('HRV、心跳、睡眠')(err);
+      });
     },
     precheck: async (item) => {
       try {

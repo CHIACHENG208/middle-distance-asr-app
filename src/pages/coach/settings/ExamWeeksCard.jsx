@@ -8,9 +8,7 @@ export default function ExamWeeksCard({ appConfig, updateAppConfig, showToast })
   const weeks = normalizeExamWeeks(appConfig?.exam_weeks);
   const [draft, setDraft] = useState({ label: '段考', start: '', end: '' });
 
-  const save = async (next) => {
-    await updateAppConfig({ exam_weeks: normalizeExamWeeks(next) }, { silent: true });
-  };
+  const save = (next) => updateAppConfig({ exam_weeks: normalizeExamWeeks(next) }, { silent: true });
 
   const add = async () => {
     const candidate = normalizeExamWeeks([{ ...draft, end: draft.end || draft.start }]);
@@ -18,7 +16,7 @@ export default function ExamWeeksCard({ appConfig, updateAppConfig, showToast })
       showToast?.('請填寫正確的開始與結束日期（結束不可早於開始）', 'error');
       return;
     }
-    await save([...weeks, candidate[0]]);
+    if ((await save([...weeks, candidate[0]])) === false) return; // 沒存到：填的日期留著
     setDraft({ label: draft.label, start: '', end: '' });
     showToast?.(`已加入${candidate[0].label}（${candidate[0].start}～${candidate[0].end}）`);
   };

@@ -24,15 +24,15 @@ export default function TeamDisplayTab() {
 
   useEffect(() => setTitle(savedTitle), [savedTitle]);
 
-  const saveTitle = () => {
+  const saveTitle = async () => {
     const next = title.trim() || DEFAULT_TITLE;
     setTitle(next);
-    if (next !== savedTitle) updateAppConfig({ site_brand: { title: next } });
+    if (next !== savedTitle && (await updateAppConfig({ site_brand: { title: next } })) === false) setTitle(savedTitle);
   };
-  const addGroup = () => {
+  const addGroup = async () => {
     const draft = createCustomGroupDraft({ name: group.name, shortName: group.shortName, color: group.color, eventsText: group.events, sortOrder: trainingGroups.length + 1 });
     if (!draft) return;
-    handleSaveTrainingGroup(draft);
+    if ((await handleSaveTrainingGroup(draft)) === false) return;
     setGroup(EMPTY_GROUP);
   };
   const removeGroup = async (g) => {
@@ -43,10 +43,10 @@ export default function TeamDisplayTab() {
     });
     if (ok) handleDeleteTrainingGroup(g.id);
   };
-  const addShoe = () => {
+  const addShoe = async () => {
     const name = shoe.trim();
     if (!name) return;
-    if (!shoes.includes(name)) updateAppConfig({ shoe_options: [...shoes, name] });
+    if (!shoes.includes(name) && (await updateAppConfig({ shoe_options: [...shoes, name] })) === false) return;
     setShoe('');
   };
 

@@ -4,7 +4,7 @@ export default function MeetSaveStatus({ meet, status, onRetry, onResolve }) {
   const act = 'h-10 rounded-xs border border-line bg-surface px-3 text-sm font-bold text-ink hover:border-ink';
   if (state === 'error') {
     return (
-      <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-track"><strong>沒有存到雲端</strong><span className="text-muted">內容還在這台裝置</span><button type="button" onClick={onRetry} className={act}>再試一次</button></div>
+      <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-track"><strong>還沒上傳</strong><span className="text-muted">先存在這台，連上網路會自動傳</span><button type="button" onClick={onRetry} className={act}>再試一次</button></div>
     );
   }
   if (state === 'conflict') {

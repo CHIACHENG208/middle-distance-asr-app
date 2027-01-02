@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchRaceMeets, MeetConflictError, saveRaceMeet } from '../../../services/raceDayService';
+import { fetchRaceMeets, keepCloudMeet, MeetConflictError, saveRaceMeet } from '../../../services/raceDayService';
 
 const WAIT_MS = 800;
 
@@ -62,20 +62,27 @@ export default function useMeetStore({ editor = 'coach', onSaved } = {}) {
     fetchRaceMeets()
       .then((list) => {
         if (!alive.current) return;
-        list.forEach((m) => versions.current.set(m.id, m.updated_at));
-        setMeets(list);
+        list.forEach((m) => versions.current.set(m.id, m.unsynced ? m.unsynced.base : m.updated_at));
+        setMeets(list.map(({ unsynced: _unsynced, ...m }) => m));
+        // 上次還沒上傳的，接著傳
+        list.filter((m) => m.unsynced).forEach(({ unsynced: _unsynced, ...m }) => {
+          pending.current.set(m.id, m);
+          flush(m.id);
+        });
       })
       .finally(() => alive.current && setLoading(false));
     const onHide = () => document.visibilityState === 'hidden' && flushAll();
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('pagehide', flushAll);
+    window.addEventListener('online', flushAll);
     return () => {
       alive.current = false;
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', flushAll);
+      window.removeEventListener('online', flushAll);
       flushAll();
     };
-  }, [flushAll]);
+  }, [flush, flushAll]);
 
   /** 改一場比賽。now＝不等 0.8 秒，馬上存 */
   const update = useCallback((next, { now = false } = {}) => {
@@ -104,6 +111,7 @@ export default function useMeetStore({ editor = 'coach', onSaved } = {}) {
       return;
     }
     pending.current.delete(id);
+    keepCloudMeet(latest);
     setMeets((prev) => prev.map((m) => (m.id === id ? latest : m)));
     mark(id, '');
   }, [flush, mark, status]);
