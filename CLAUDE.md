@@ -17,6 +17,18 @@
 
 沒設 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY` 時只用本機資料，不連雲端。
 
+## 讀程式：先搜索引，再只讀那一段
+使用者的規矩：不要整個專案讀，也不要一開始就整檔讀。照這個順序：
+1. `npm run -s map -- find 週課表 發布 publish`：搜摘要，列出檔案、函式和行號。中文說法加上英文名稱一起搜最準。
+2. `npm run -s map -- show 檔案`：只看大綱、誰引用它、相關測試。
+3. `npm run -s map -- show 檔案#函式`（或 `檔案:行號`）：只印那一段，附上它用到的介面。
+4. 動手改之前 `npm run -s map -- uses 檔案#函式`：找齊所有用到它的地方。「同名」那幾行也要看；有「換了名字傳出去」就用新名字再找一次。
+
+- **測驗紀錄、訓練內容、負荷計算不可為了省 Token 少看**：`uses` 列出的每一處都要看過，再看下面「後端的另一套運算」。
+- 搜不到不代表沒有：換個說法，或用 `git grep` 找畫面上的原文。索引看不懂動態組出來的名字（例如 `obj[key]`）和 `data-*` 這類標籤屬性。
+- `npm run -s map -- tree 資料夾` 看資料夾裡有什麼。索引每次執行會自動更新，不用重建，也不進版本庫；摘要取自程式旁的註解，所以新函式上面要寫一句中文說明。
+- 要先 `npm ci`。工具在 `scripts/code-map/`。
+
 ## 功能在哪裡
 教練端分頁在 `src/layouts/coach/coachNav.js`。`src/App.jsx` 只負責把整站組起來，內容在 `src/app/`：
 - `AppRoutes.jsx` 路由表；`lazyPages.js` 用到才下載的頁面和彈窗；`routes/` 把資料接給週課表、分析、監控等頁面。
@@ -89,6 +101,7 @@
 | 首頁、設定、選單 | `coach-home pages/coach layouts/coach` |
 | 畫面文字 | `site-copy guide` |
 | 顏色、外觀 | `src/theme trackTheme` |
+| 程式索引、這份地圖的路徑 | `code-map` |
 | 後端函式、資料庫 | `netlifyFunctions security roleModel consentTemplate` |
 
 防護網測試在 `src/__tests__/golden/`：固定現在的計算結果。重構後數字變了，先當成改壞，不要改測試的答案。
