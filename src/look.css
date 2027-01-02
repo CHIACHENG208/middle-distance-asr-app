@@ -303,6 +303,12 @@ html[data-look~='glass'] .glass-page .pick-bar > .season-week { min-width: 0; }
 
 /* 不在一條裡的選項、整列可以點的項目：實色底加框，看得出來可以點 */
 html[data-look~='glass'] .glass-page :is(button, a):is(.border-line:is(.rounded-xs, .rounded), .tint-btn, .link-btn):is(.text-left, [role='option'], .link-pick):not(.border-dashed, .row-btns *, .pick-bar > *) { border: 1px solid rgb(var(--fg-ink) / 0.45); border-radius: 14px; background-color: rgb(var(--bg-surface)); }
+/* 這裡面選到的那一格和「今天」：用字色框，不用主色，紅框會像警告 */
+html[data-look~='glass'] .glass-page main :is(button, a):is(.border-line:is(.rounded-xs, .rounded, .rounded-full), .tint-btn, .link-btn):is(.text-left, .flex-col, .link-pick):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true']):not(.border-dashed, .row-btns *, .pick-bar > *) {
+  border: 1px solid rgb(var(--fg-ink));
+  background-color: rgb(var(--fg-ink) / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-ink));
+}
 html[data-look~='glass'] .glass-page label.cursor-pointer.border-line:is(.rounded-xs, .rounded):not(.border-dashed) { border-color: rgb(var(--fg-ink) / 0.45); border-radius: 14px; background-color: rgb(var(--bg-surface)); }
 
 /* 清單列的一排小按鈕：維持底線，列高不變；按得到的範圍往上下多 8px */
