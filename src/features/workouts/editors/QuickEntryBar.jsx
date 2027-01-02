@@ -57,7 +57,7 @@ export default function QuickEntryBar({ athletes = [], onApply }) {
           placeholder="例：5x600 3000配速"
           className="h-12 min-w-0 flex-1 rounded-xs border border-line bg-paper px-3 text-base font-bold text-ink outline-none focus:border-track placeholder:font-normal"
         />
-        <button type="button" disabled={!ready} onClick={apply} className="h-12 shrink-0 rounded-xs bg-ink px-5 text-sm font-bold text-white disabled:opacity-40">加入</button>
+        <button type="button" disabled={!ready} onClick={apply} className="btn-sub h-12 shrink-0 rounded-xs bg-ink px-5 text-sm font-bold text-white disabled:opacity-40">加入</button>
       </div>
 
       {!text && <div className="flex flex-wrap gap-2">{QUICK_TEMPLATES.map((t) => <button key={t.label} type="button" onClick={() => type(t.text)} className={chip}>{t.label}</button>)}</div>}

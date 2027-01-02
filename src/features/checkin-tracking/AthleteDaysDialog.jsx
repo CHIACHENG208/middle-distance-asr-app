@@ -26,7 +26,7 @@ export default function AthleteDaysDialog({ row, canDelete, onReply, onDelete, o
             </div>
             <div className="flex shrink-0 items-center">
               <button type="button" onClick={onOpenProfile} className="link-text h-11 px-2 text-sm font-bold text-track">看課表</button>
-              <button type="button" aria-label="關閉" onClick={onClose} className="flex h-11 w-11 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
+              <button type="button" aria-label="關閉" onClick={onClose} className="icon-btn flex h-11 w-11 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
             </div>
           </div>
           <ol className="divide-y divide-line px-4">

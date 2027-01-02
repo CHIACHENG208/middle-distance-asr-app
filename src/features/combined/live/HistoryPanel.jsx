@@ -48,7 +48,7 @@ function AthleteHistory({ athlete, sessions, results, onEdit, onDelete }) {
               <div className="mr-auto min-w-0"><h3 className="text-base font-black text-ink">{s.meet_name}{isBest && <span className="ml-2 rounded-xs bg-turf-tint px-2 py-0.5 text-sm text-turf">個人最佳</span>}</h3><p className="text-sm text-muted">{s.start_date}｜{score.division.name}</p></div>
               {ranked && prev && <span className="text-sm text-muted">比前一場 <strong className={`text-sm ${tone(score.total - prev.total)}`}>{signed(score.total - prev.total)}</strong></span>}
               <strong className="font-scoreboard text-3xl font-extrabold tabular-nums text-ink">{score.abandoned ? '棄賽' : score.total}</strong>
-              <span className="flex gap-2">{(score.detailed || score.abandoned) && <button type="button" onClick={() => onEdit(s)} className={btn}>改成績</button>}<button type="button" onClick={() => onDelete(s)} className={btn}>刪除</button></span>
+              <span className="row-btns flex gap-2">{(score.detailed || score.abandoned) && <button type="button" onClick={() => onEdit(s)} className={btn}>改成績</button>}<button type="button" onClick={() => onDelete(s)} className={btn}>刪除</button></span>
             </header>
             {score.detailed && (
               <div className="grid grid-cols-3 gap-px border-t border-line bg-line sm:grid-cols-5">

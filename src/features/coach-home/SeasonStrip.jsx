@@ -48,7 +48,7 @@ export default function SeasonStrip({ onOpenWeek, onOpenSeason, ...input }) {
         <div className="grid gap-[3px]" style={cols}>
           {segments.map((s) => <span key={s.start} title={s.label} style={{ gridColumn: `span ${s.span}` }} className={`truncate rounded-[5px] px-1 py-1 text-center text-[0.8125rem] font-bold leading-5 ${TONE[s.tone]}`}>{s.label || '還沒排'}</span>)}
         </div>
-        <div className="mt-1 grid gap-[3px]" style={cols}>
+        <div className="pick-bar mt-1 grid gap-[3px]" style={cols}>
           {weeks.map((w) => {
             const race = w.meets.map((m) => m.name).join('、');
             return (

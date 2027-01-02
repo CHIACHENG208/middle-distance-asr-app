@@ -142,7 +142,7 @@ export default function AthletePhysiologyFields({
             MAS
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="pick-bar grid grid-cols-3 gap-1.5">
           {[
             { id: '6min', label: '6分鐘距離' },
             { id: '2000m', label: '2000m 測驗' },
@@ -189,7 +189,7 @@ export default function AthletePhysiologyFields({
             最準的是 Flying 30m
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="pick-bar grid grid-cols-3 gap-1.5">
           {[
             { id: '30m_fly', label: 'Flying 30m' },
             { id: '200m', label: '200m 成績' },
@@ -225,7 +225,7 @@ export default function AthletePhysiologyFields({
           {mssMethod === '30m_fly' && (
             <div className="space-y-1.5">
               <div className="text-[0.6875rem] font-bold text-muted">怎麼計時</div>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="pick-bar grid grid-cols-3 gap-1.5">
                 {[
                   { id: 'FAT', label: '電動計時' },
                   { id: 'VIDEO_240', label: '手機慢動作' },

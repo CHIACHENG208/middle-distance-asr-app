@@ -22,7 +22,7 @@ function RaceRow({ race, athleteId, date, days, onResult, onAdvance }) {
       <div className="flex gap-2">
         <input aria-label={`${entry.eventName}成績`} value={mark} onChange={(e) => setMark(e.target.value)} placeholder="成績，例：12.35、4:32.10、1.65" className={`${field} min-w-0 flex-1 tabular-nums`} />
         <button type="button" disabled={!mark.trim() || mark.trim() === kept} onClick={async () => (await onResult(entry, relay ? entry.athleteIds : [athleteId], mark.trim())) && setKept(mark.trim())}
-          className="h-11 shrink-0 rounded-xs bg-ink px-4 font-bold text-white disabled:opacity-40">{kept && mark.trim() === kept ? '已記' : '記成績'}</button>
+          className="btn-sub h-11 shrink-0 rounded-xs bg-ink px-4 font-bold text-white disabled:opacity-40">{kept && mark.trim() === kept ? '已記' : '記成績'}</button>
       </div>
       {relay && <p className="text-xs text-muted">接力會一起記給 {(entry.athleteIds || []).length} 個人</p>}
       {next ? (

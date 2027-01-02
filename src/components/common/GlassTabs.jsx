@@ -1,6 +1,6 @@
 import useGlassLens from './useGlassLens';
 
-/** 頁面裡的小分頁（外觀選項「頁面裡的分頁用底線」關掉時是液態玻璃）。items：[{ id, label, sub }]。選項太多時手機換行、電腦左右滑 */
+/** 頁面裡的小分頁（樣子由外觀選項「按鈕用液態玻璃」「頁面裡的分頁用底線」決定）。items：[{ id, label, sub }]。選項太多時手機換行、電腦左右滑 */
 export default function GlassTabs({ items, value, onChange, label, className = '', guide = undefined }) {
   const { containerRef, lens } = useGlassLens(items.findIndex((x) => x.id === value));
   return (

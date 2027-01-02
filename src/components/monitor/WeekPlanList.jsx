@@ -8,7 +8,7 @@ import { addDaysToDateKey, getTaipeiDayKey, todayTaipei } from '../../utils/taip
 import { getWeekStartMonday } from '../../utils/weeklySheetsEngine';
 
 const md = (iso) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
-const arrow = 'flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5';
+const arrow = 'icon-btn flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5';
 
 /** 一週課表和目標秒數。每天先寫一句練什麼，今天直接展開；可以往前往後看別週 */
 export default function WeekPlanList({ athlete }) {

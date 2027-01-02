@@ -68,7 +68,7 @@ function Picker({ title, items, on, onPick }) {
   return (
     <div role="group" aria-label={title}>
       <p className="mb-1.5 text-sm text-muted">{title}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="pick-bar flex flex-wrap gap-2">
         {items.map((x) => {
           const active = on.includes(x.id);
           return <button key={x.id} type="button" aria-pressed={active} onClick={() => onPick(x.id)} className={`min-h-11 rounded-full border px-4 text-sm font-bold ${active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{x.label}</button>;

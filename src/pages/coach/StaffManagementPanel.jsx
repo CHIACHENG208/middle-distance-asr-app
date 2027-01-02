@@ -233,7 +233,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
             <button
               type="button"
               onClick={() => setIssuedCred(null)}
-              className="px-2.5 h-11 rounded-xs bg-white/10 text-white/80 font-sans font-bold"
+              className="btn-sub px-2.5 h-11 rounded-xs bg-white/10 text-white/80 font-sans font-bold"
             >
               關閉
             </button>
@@ -294,7 +294,7 @@ export default function StaffManagementPanel({ trainingGroups = [], athletes = [
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="row-btns flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         disabled={loading}

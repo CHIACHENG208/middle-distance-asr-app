@@ -51,7 +51,7 @@ export default function TrainingSection({ draft, patch, errors, showErrors, plan
             {draft.cr10 === null ? '' : CR10_WORDS[draft.cr10]}
           </span>
         </div>
-        <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-11">
+        <div className="pick-bar grid grid-cols-6 gap-1.5 sm:grid-cols-11">
           {CR10_VALUES.map((value) => (
             <button
               key={value}

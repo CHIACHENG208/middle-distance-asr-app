@@ -115,7 +115,7 @@ function TextToSteps({ block, onApply }) {
           placeholder="例：3×(300m+200m) 休60秒 組休5分"
           className="h-9 min-w-0 flex-1 rounded-xs border border-line bg-surface px-2.5 text-ink"
         />
-        <button type="button" onClick={convert} className="h-9 shrink-0 rounded-xs bg-ink px-3 font-bold text-white">轉成分段</button>
+        <button type="button" onClick={convert} className="btn-sub h-9 shrink-0 rounded-xs bg-ink px-3 font-bold text-white">轉成分段</button>
       </div>
       {failed ? (
         <p className="font-bold text-sand">看不懂這段文字，請參考下面的寫法，或直接用「加一段」。</p>

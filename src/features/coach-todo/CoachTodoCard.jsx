@@ -83,7 +83,7 @@ export default function CoachTodoCard({ today, leaves, athletes, groups, competi
                   {t.detail && <p className="mt-0.5 text-sm text-muted">{t.detail}</p>}
                 </div>
               ) : <p className="min-w-[9rem] flex-1 break-words text-base font-bold text-ink">{t.text}</p>}
-              <div className="ml-auto flex items-center gap-1">
+              <div className="row-btns ml-auto flex items-center gap-1">
                 {t.leave && <><button type="button" disabled={busy === t.id} onClick={() => answer(t, true)} className={`${btn} border-ink bg-ink text-white`}>同意</button><button type="button" disabled={busy === t.id} onClick={() => answer(t, false)} className={`${btn} border-line bg-surface text-ink`}>不同意</button></>}
                 {t.to && <button type="button" onClick={() => go(t)} className={`${btn} border-line bg-surface text-ink hover:border-ink`}>{t.act}</button>}
                 {!t.auto && <button type="button" onClick={() => store.done(t.id)} className={`${btn} border-line bg-surface text-ink hover:border-ink`}>做完了</button>}

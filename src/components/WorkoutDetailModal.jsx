@@ -87,7 +87,7 @@ export default function WorkoutDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] min-w-[36px] p-2 rounded-xs text-muted hover:bg-subtle hover:text-ink shrink-0 flex items-center justify-center"
+            className="icon-btn min-h-[36px] min-w-[36px] p-2 rounded-xs text-muted hover:bg-subtle hover:text-ink shrink-0 flex items-center justify-center"
             aria-label="關閉視窗"
           >
             <X className="w-5 h-5" />
@@ -340,7 +340,7 @@ export default function WorkoutDetailModal({
             <button
               type="button"
               onClick={() => onDelete(workout.id)}
-              className="link-btn inline-flex items-center gap-1 px-3 h-10 rounded-xs border border-track/40 bg-track-tint text-xs sm:text-sm font-bold text-track hover:bg-track hover:text-white transition"
+              className="btn-risk link-btn inline-flex items-center gap-1 px-3 h-10 rounded-xs border border-track/40 bg-track-tint text-xs sm:text-sm font-bold text-track hover:bg-track hover:text-white transition"
             >
               <Trash2 className="w-4 h-4" />
               刪除
@@ -350,7 +350,7 @@ export default function WorkoutDetailModal({
           <button
             type="button"
             onClick={handleCopy}
-            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 h-10 rounded-xs text-sm font-bold transition ${
+            className={`btn-sub flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 h-10 rounded-xs text-sm font-bold transition ${
               copied
                 ? 'bg-turf text-white'
                 : 'bg-ink text-white hover:bg-ink/90'

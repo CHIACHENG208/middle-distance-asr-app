@@ -43,7 +43,7 @@ export default function LeaveStrip({ leaves, people, everyone, today, failed = f
                     {l.reason && <p className="break-words text-sm text-muted">{l.reason}</p>}
                   </div>
                   {canAnswer && (
-                    <div className="ml-auto flex gap-1.5">
+                    <div className="row-btns ml-auto flex gap-1.5">
                       <button type="button" disabled={busy === l.id} aria-label={`同意${l.athlete.name}請假`} onClick={() => answer(l, true)} className={`${btn} border-ink bg-ink text-white`}>同意</button>
                       <button type="button" disabled={busy === l.id} aria-label={`不同意${l.athlete.name}請假`} onClick={() => answer(l, false)} className={`${btn} border-line bg-surface text-ink`}>不同意</button>
                     </div>

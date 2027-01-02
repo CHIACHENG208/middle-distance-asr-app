@@ -189,3 +189,144 @@ html[data-look~='num'] .cal-day { font-size: 1.25rem; font-weight: 600; }
 html[data-look~='num'] .season-week { font-size: 1.0625rem; font-weight: 600; }
 html[data-look~='num'] :is(.race-list, .meet-list) .font-scoreboard { font-size: 2.25rem; line-height: 1; }
 html[data-look~='num'] :is(.cell, .cell-hard, .week-cell) { font-size: 0.875rem; }
+
+/* ==================== glass 按鈕用液態玻璃 ====================
+ * 四種：主要（一塊一顆，主色）、次要（透明）、選一個（一條玻璃，選到的浮起來）、刪除（紅字）。
+ * 打開時 link、tabs 兩項讓開（look.js 的 activeLooks）。名單、課表卡片、數字維持實色。
+ * 記號：btn-sub 一律當次要、btn-risk 刪除、icon-btn 只有圖示、pick-bar 一排選一個、tab-bar 分頁、row-btns 清單列的小按鈕。
+ * 不用 backdrop-filter：一頁上百顆按鈕，手機會掉格（同 glass-sheet.css）。每顆至少 44px 高（WCAG 2.5.5）。
+ * 透明度和陰影的數字都是起始值；字的對比由 look.test.js 檢查（WCAG 1.4.3）。 */
+html[data-look~='glass'] {
+  --gl-risk: 163 30 18; /* #A31E12 */
+  --gl-face: linear-gradient(160deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.2) 48%, rgb(255 255 255 / 0.42));
+  --gl-edge: inset 0 1.5px 1px rgb(255 255 255 / 0.95), 0 4px 10px -6px rgb(0 0 0 / 0.35);
+  --gl-line: 0.62;
+  --gl-lens: var(--bg-surface);
+}
+html.dark[data-look~='glass'] {
+  --gl-risk: 255 200 188; /* #FFC8BC */
+  --gl-face: linear-gradient(160deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.06) 48%, rgb(255 255 255 / 0.12));
+  --gl-edge: inset 0 1.5px 1px rgb(255 255 255 / 0.3), 0 4px 10px -6px rgb(0 0 0 / 0.7);
+  --gl-line: 0.4;
+  --gl-lens: 86 86 92;
+}
+/* 底色自己換過的大塊（選單、深色大塊、主課表）：用那一塊的字色調淡，深底淺底都成立 */
+html[data-look~='glass'] :is(.app-chrome, .top-chrome, .hero-block, .plan-main) {
+  --gl-risk: 255 200 188;
+  --gl-face: linear-gradient(160deg, rgb(var(--fg-ink) / 0.2), rgb(var(--fg-ink) / 0.07) 48%, rgb(var(--fg-ink) / 0.14));
+  --gl-edge: inset 0 1.5px 1px rgb(255 255 255 / 0.32);
+  --gl-line: 0.42;
+  --gl-lens: 86 86 92;
+}
+
+/* 主要 */
+html[data-look~='glass'] .glass-page :is(button, a):is(.bg-track, .bg-ink):is(.rounded-xs, .rounded, .rounded-full):not(.btn-sub, .btn-risk, .flex-col, .text-left, .glass-item, .row-btns *, .liquid-glass *) {
+  min-height: 2.75rem;
+  border-color: transparent;
+  border-radius: 9999px;
+  background-color: rgb(var(--bg-track));
+  box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.5), inset 0 -6px 8px -6px rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(0 0 0 / 0.14), 0 6px 14px -6px rgb(var(--bg-track) / 0.65);
+  color: rgb(var(--fg-on-track, 255 255 255));
+}
+
+/* 次要 */
+html[data-look~='glass'] .glass-page :is(button, a):is(.border-line:is(.rounded-xs, .rounded, .rounded-full), .tint-btn, .tint-strong, .link-btn, .link-text, .btn-sub, .btn-risk, .icon-btn, .border-track.text-track:not([aria-pressed], [role])):not(.border-dashed, .flex-col, .text-left, [role='option'], .row-btns *, .pick-bar > *, .tab-bar > *) {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background-color: transparent;
+  background-image: var(--gl-face);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-ink) / var(--gl-line)), var(--gl-edge);
+  color: rgb(var(--fg-ink));
+  text-decoration: none;
+}
+html[data-look~='glass'] .glass-page :is(button, a):is(.border-line, .tint-btn, .tint-strong, .link-btn, .link-text, .btn-sub, .btn-risk):not(.border-dashed, .flex-col, .text-left, [role='option'], .row-btns *, .pick-bar > *, .tab-bar > *, .icon-btn, .w-9, .w-10, .w-11, .w-12, .px-0) { padding-inline: 1rem; }
+html[data-look~='glass'] .glass-page :is(button, a):is(.border-line:is(.rounded-xs, .rounded, .rounded-full), .tint-btn, .tint-strong, .link-btn, .link-text, .btn-sub, .btn-risk, .icon-btn, .border-track.text-track:not([aria-pressed], [role])):not(.border-dashed, .flex-col, .text-left, [role='option'], .row-btns *, .pick-bar > *, .tab-bar > *, :disabled):hover { background-color: rgb(var(--fg-ink) / 0.08); }
+html[data-look~='glass'] .glass-page :is(button, a):is(.icon-btn, .tint-btn, .border-line, .btn-risk, .btn-sub):is(.w-9, .w-10, .w-11, .w-12):not(.border-dashed, .text-left, .row-btns *, .pick-bar > *, .tab-bar > *) { width: 2.75rem; height: 2.75rem; padding: 0; }
+html[data-look~='glass'] .glass-page .icon-btn { padding: 0; }
+html[data-look~='glass'] .glass-page .icon-btn:not(.hidden, [class*='lg:hidden']) { display: inline-flex; }
+/* 深色塊上直接寫白字的按鈕 */
+html[data-look~='glass'] .glass-page :is(button, a):is([class*='bg-white/1'], [class*='bg-black/2']):is(.btn-sub, .btn-risk, .icon-btn, .rounded-xs) { background-image: linear-gradient(160deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07) 48%, rgb(255 255 255 / 0.14)); box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.32), inset 0 0 0 1px rgb(255 255 255 / 0.42); border-radius: 9999px; color: rgb(255 255 255); }
+
+/* 文字大小、配色按鈕外面那一格跟著放大，才不會疊在一起 */
+html[data-look~='glass'] :is(.app-chrome, .top-chrome) div:has(> .tint-btn) { min-width: 2.75rem; min-height: 2.75rem; }
+html[data-look~='glass'] .glass-page .icon-btn + span { margin-inline: 0.25rem; }
+
+/* 刪除：紅字，不搶主要按鈕 */
+html[data-look~='glass'] .glass-page :is(button, a).btn-risk.btn-risk.btn-risk:not(.border-dashed, .text-left, .row-btns *) { box-shadow: inset 0 0 0 1px rgb(var(--gl-risk) / 0.6), var(--gl-edge); color: rgb(var(--gl-risk)); }
+
+/* 選一個：一整條玻璃 */
+html[data-look~='glass'] .glass-page :is(.wk-seg, .page-tabs, .pick-bar, .tab-bar) {
+  gap: 0.125rem;
+  border: 0;
+  border-radius: 1.625rem;
+  background-color: transparent;
+  background-image: linear-gradient(160deg, rgb(var(--fg-ink) / 0.07), rgb(var(--fg-ink) / 0.11));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.14), inset 0 0 0 1px rgb(var(--fg-ink) / 0.16);
+  padding: 0.25rem;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-look~='glass'] .glass-page :is(.wk-seg, .page-tabs, .pick-bar, .tab-bar):not(.grid, .hidden) { width: fit-content; max-width: 100%; }
+html[data-look~='glass'] .page-tabs::before,
+html[data-look~='glass'] .page-tabs > .glass-lens { display: none; }
+html[data-look~='glass'] .glass-page :is(.wk-seg, .page-tabs, .pick-bar, .tab-bar) > :is(button, a) {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 1.375rem;
+  background-color: transparent;
+  box-shadow: none;
+  color: rgb(var(--fg-ink));
+  text-decoration: none;
+}
+html[data-look~='glass'] .glass-page :is(.wk-seg, .page-tabs, .tab-bar) > :is(button, a) .text-muted { color: inherit; }
+html[data-look~='glass'] .glass-page :is(.wk-seg > .wk-seg-on, .page-tabs > [aria-selected='true'], .tab-bar > .border-track, .pick-bar > .now-fill) {
+  background-color: rgb(var(--gl-lens));
+  box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.4), 0 0 0 1.5px rgb(var(--fg-ink) / 0.74), 0 5px 12px -4px rgb(0 0 0 / 0.45);
+  font-weight: 800;
+}
+/* 一格一格按的（幾分、哪一組）：每格留框，選到的用主色 */
+html[data-look~='glass'] .glass-page .pick-bar { gap: 0.375rem; padding: 0.375rem; }
+html[data-look~='glass'] .glass-page .pick-bar.pick-bar > :is(button, a):not(.season-week) { background-color: rgb(var(--bg-surface) / 0.6); box-shadow: inset 0 0 0 1px rgb(var(--fg-ink) / 0.64); }
+html[data-look~='glass'] .glass-page .pick-bar.pick-bar > :is(button, a):not(.season-week):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+  background-color: rgb(var(--bg-track));
+  box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.5), inset 0 -6px 8px -6px rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(0 0 0 / 0.14), 0 6px 14px -6px rgb(var(--bg-track) / 0.65);
+  color: rgb(var(--fg-on-track, 255 255 255));
+}
+html[data-look~='glass'] .glass-page .pick-bar.pick-bar > :is(button, a):not(.season-week):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) :is(.text-muted, .text-white, .text-ink, .text-turf) { color: inherit; }
+html[data-look~='glass'] .glass-page .pick-bar:has(> .season-week) { gap: 0; padding: 0.25rem 0; }
+html[data-look~='glass'] .glass-page .pick-bar > .season-week { min-width: 0; }
+
+/* 不在一條裡的選項、整列可以點的項目：實色底加框，看得出來可以點 */
+html[data-look~='glass'] .glass-page :is(button, a):is(.border-line:is(.rounded-xs, .rounded), .tint-btn, .link-btn):is(.text-left, [role='option'], .link-pick):not(.border-dashed, .row-btns *, .pick-bar > *) { border: 1px solid rgb(var(--fg-ink) / 0.45); border-radius: 14px; background-color: rgb(var(--bg-surface)); }
+html[data-look~='glass'] .glass-page label.cursor-pointer.border-line:is(.rounded-xs, .rounded):not(.border-dashed) { border-color: rgb(var(--fg-ink) / 0.45); border-radius: 14px; background-color: rgb(var(--bg-surface)); }
+
+/* 清單列的一排小按鈕：維持底線，列高不變；按得到的範圍往上下多 8px */
+html[data-look~='glass'] .glass-page .row-btns :is(button, a):is(.border-line:is(.rounded-xs, .rounded, .rounded-full), .tint-btn, .link-btn) {
+  border-color: transparent;
+  background-color: transparent;
+  padding-inline: 0.5rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+html[data-look~='glass'] .glass-page .row-btns :is(button, a):is(.border-line:is(.rounded-xs, .rounded, .rounded-full), .tint-btn, .link-btn):not(:disabled):hover { background-color: rgb(var(--fg-ink) / 0.07); color: rgb(var(--fg-ink)); }
+html[data-look~='glass'] .glass-page .row-btns :is(.h-7, .h-8) { position: relative; }
+html[data-look~='glass'] .glass-page .row-btns :is(.h-7, .h-8)::after { content: ''; position: absolute; inset: -8px -2px; }
+
+/* 最上面那列的主要分頁也到 44px */
+html[data-look~='glass'] :is(.top-chrome, nav) .glass-item { min-height: 2.75rem; }
+/* 按鈕不往卡片外面凸；標題列和下面的線留 8px */
+html[data-look~='glass'] .glass-page .link-text.-ml-2 { margin-left: 0; }
+html[data-look~='glass'] .glass-page .card-band:has(button, a) { padding-block: 0.5rem; }
+/* 分頁原本貼齊卡片邊，往內縮 8px */
+html[data-look~='glass'] .glass-page .tab-bar:is(.border-b, .flex-1) { flex: 0 1 auto; max-width: calc(100% - 1rem); margin: 0.5rem; }
+html[data-look~='glass'] .glass-page .tab-bar + .btn-sub { align-self: center; margin-inline: auto 0.5rem; flex: none; }
+html[data-look~='glass'] .glass-page :is(button, a):is(.border-dashed, [aria-pressed], [aria-checked]):is(.rounded-xs, .rounded, .rounded-full):not(.row-btns *) { min-height: 2.75rem; }
+html[data-look~='glass'] .glass-page .tab-bar:not(.border-b, .flex-1) { margin-bottom: 0.5rem; }
+/* 一條超過 8 格時左右縮一點，iPad 橫放才放得進同一列 */
+html[data-look~='glass'] .glass-page .wk-seg:has(> :nth-child(9)) > button { padding-inline: 0.5625rem; }

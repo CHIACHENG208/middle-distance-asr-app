@@ -52,7 +52,7 @@ export default function ShoeAddForm({ existingNames = [], onSubmit, onCancel }) 
 
       <div className="space-y-1">
         <span className="text-sm font-bold text-ink">{t('athlete.gear.kindLabel')}</span>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="pick-bar flex flex-wrap gap-1.5">
           {SHOE_KINDS.map((k) => (
             <button
               key={k.id}

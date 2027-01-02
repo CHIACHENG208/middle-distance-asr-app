@@ -246,7 +246,7 @@ export default function AthleteModal({
           <h2 className="font-editorial-title text-lg font-bold">
             {isEdit ? base.name : '新增選手'}
           </h2>
-          <button type="button" onClick={onClose} className="p-2 rounded-xs text-muted hover:bg-ink/5 hover:text-ink" aria-label="關閉">
+          <button type="button" onClick={onClose} className="icon-btn p-2 rounded-xs text-muted hover:bg-ink/5 hover:text-ink" aria-label="關閉">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -334,7 +334,7 @@ export default function AthleteModal({
                   onClose();
                   onOpenConsentModal(base);
                 }}
-                className="px-3 h-8 rounded-xs bg-ink hover:bg-track text-white font-bold transition-colors"
+                className="btn-sub px-3 h-8 rounded-xs bg-ink hover:bg-track text-white font-bold transition-colors"
               >
                 打開
               </button>
@@ -368,7 +368,7 @@ export default function AthleteModal({
                     setResettingPin(false);
                   }
                 }}
-                className="px-4 h-11 rounded-xs bg-sand hover:bg-sand/90 text-white text-sm font-bold disabled:opacity-50"
+                className="btn-risk px-4 h-11 rounded-xs bg-sand hover:bg-sand/90 text-white text-sm font-bold disabled:opacity-50"
               >
                 {resettingPin ? '清除中…' : '清掉 PIN'}
               </button>
@@ -381,7 +381,7 @@ export default function AthleteModal({
               <button
                 type="button"
                 onClick={() => onDelete(base.id)}
-                className="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-xs text-sm font-semibold text-track hover:bg-track-tint"
+                className="btn-risk inline-flex items-center gap-1.5 px-3.5 h-11 rounded-xs text-sm font-semibold text-track hover:bg-track-tint"
               >
                 <Trash2 className="w-4 h-4" />
                 刪除選手

@@ -3,7 +3,7 @@ export default function PlannerSide({ panels, badge, tab, onTab, height, autoBut
   return (
     <aside aria-label="排課選單" className="no-print sticky top-0 hidden lg:block">
       <div className="glass-sheet flex flex-col overflow-hidden" style={{ height: height ? `${height}px` : 'calc(100dvh - 12rem)' }}>
-        <div role="tablist" className="flex shrink-0 border-b border-line bg-paper">
+        <div role="tablist" className="tab-bar flex shrink-0 border-b border-line bg-paper">
           {Object.entries(panels).map(([id, p]) => (
             <button key={id} type="button" role="tab" data-guide={id} aria-selected={tab === id} onClick={() => onTab(id)} className={`min-h-11 flex-1 border-b-2 font-bold ${tab === id ? 'border-track bg-surface text-ink' : 'border-transparent text-muted'}`}>
               {p.title}{badge[id] ? <span className={`ml-1 rounded-xs px-1 font-mono ${id === 'suggest' ? 'bg-track text-white' : 'bg-subtle text-ink'}`}>{badge[id]}</span> : null}

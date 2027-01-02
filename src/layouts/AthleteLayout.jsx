@@ -100,7 +100,7 @@ export default function AthleteLayout() {
           <button
             type="button"
             onClick={() => navigate('/coach/overview')}
-            className="inline-flex h-10 items-center gap-1 px-3 rounded-xs bg-black/20 text-white font-bold"
+            className="btn-sub inline-flex h-10 items-center gap-1 px-3 rounded-xs bg-black/20 text-white font-bold"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             {t('athlete.layout.backToCoach')}
@@ -183,7 +183,7 @@ export default function AthleteLayout() {
               window.__MDJH_FORM_DIRTY__ = false;
               window.location.reload();
             }}
-            className="h-10 rounded-xs bg-ink px-4 text-white font-bold shrink-0"
+            className="btn-sub h-10 rounded-xs bg-ink px-4 text-white font-bold shrink-0"
           >
             {t('athlete.layout.applyUpdate')}
           </button>

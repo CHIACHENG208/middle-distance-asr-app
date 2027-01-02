@@ -126,11 +126,11 @@ export default function HighJumpFootprintCalculator({ athlete, onSaveTechMark, s
           <p className="text-xs text-muted">每個腳印都量鞋子中間；步長量兩個腳印的直線距離，不要沿弧線拉皮尺。</p>
           <div className="flex flex-wrap gap-2 pt-1">
             {isExample ? (
-              <button type="button" onClick={() => { setForm(before.form); setTrials(before.trials); setBefore(null); }} className="h-10 px-3 rounded-xs border border-ink bg-ink text-white text-xs font-bold">離開範例，填選手的數字</button>
+              <button type="button" onClick={() => { setForm(before.form); setTrials(before.trials); setBefore(null); }} className="btn-sub h-10 px-3 rounded-xs border border-ink bg-ink text-white text-xs font-bold">離開範例，填選手的數字</button>
             ) : (
               <>
                 <button type="button" onClick={() => { setBefore({ form, trials }); setForm(EXAMPLE); setTrials(BLANK_TRIALS); }} className="h-10 px-3 rounded-xs border border-line bg-paper text-xs font-bold text-ink">看範例</button>
-                <button type="button" onClick={() => { setForm(BLANK); setTrials(BLANK_TRIALS); }} className="h-10 px-3 rounded-xs border border-line bg-paper text-xs font-bold text-ink">清空</button>
+                <button type="button" onClick={() => { setForm(BLANK); setTrials(BLANK_TRIALS); }} className="btn-risk h-10 px-3 rounded-xs border border-line bg-paper text-xs font-bold text-ink">清空</button>
               </>
             )}
           </div>

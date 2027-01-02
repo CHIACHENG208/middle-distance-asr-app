@@ -8,7 +8,7 @@ import { buildCalendarWindow, WINDOW_WEEKS } from './calendarWindow';
 import { md, rangeText, weekdayText } from './dateText';
 import { buildWeekGlance } from './weekGlance';
 
-const arrow = 'flex h-11 w-9 items-center justify-center text-muted';
+const arrow = 'icon-btn flex h-11 w-9 items-center justify-center text-muted';
 const SHOWN = 6; // 起始值
 const HEAD = ['一', '二', '三', '四', '五', '六', '日'];
 

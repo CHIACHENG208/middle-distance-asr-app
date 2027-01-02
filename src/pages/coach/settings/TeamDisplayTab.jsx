@@ -8,7 +8,7 @@ import { confirmAction } from '../../../components/common/ConfirmDialog';
 import { createCustomGroupDraft } from './settingsModel';
 
 const INPUT = 'h-11 w-full rounded-xs border border-line bg-surface px-3 text-sm text-ink';
-const DARK = 'h-11 rounded-xs bg-ink px-4 text-sm font-bold text-white disabled:opacity-40';
+const DARK = 'btn-sub h-11 rounded-xs bg-ink px-4 text-sm font-bold text-white disabled:opacity-40';
 const DEFAULT_TITLE = '明德田徑訓練系統';
 const EMPTY_GROUP = { name: '', shortName: '', color: 'violet', events: '' };
 

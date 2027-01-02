@@ -60,7 +60,7 @@ export default function FootPatternFields({ item, onChange }) {
 
       {pattern && <FootPatternDiagram pattern={pattern} contacts={item.once ? pattern.steps.length : item.value} unit={item.unit === 'm' ? 'm' : 'reps'} />}
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pick-bar flex flex-wrap gap-1.5">
         {FOOT_PRESETS.map((p) => (
           <button
             key={p.id}

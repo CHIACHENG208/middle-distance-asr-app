@@ -257,11 +257,11 @@ export default function WorkoutEditorModal({
         <div className="space-y-4">
           <div className="space-y-1.5">
             <h3 className="font-bold text-ink">給哪一組</h3>
-            <div className="flex flex-wrap gap-1.5">{trainingGroups.map((g) => <button key={g.id} type="button" aria-pressed={groupIds.includes(g.id)} onClick={() => changeGroups(g.id)} className={chip(groupIds.includes(g.id))}>{g.short_name}</button>)}</div>
+            <div className="pick-bar flex flex-wrap gap-1.5">{trainingGroups.map((g) => <button key={g.id} type="button" aria-pressed={groupIds.includes(g.id)} onClick={() => changeGroups(g.id)} className={chip(groupIds.includes(g.id))}>{g.short_name}</button>)}</div>
           </div>
           <div className="space-y-1.5">
             <h3 className="font-bold text-ink">用在哪個階段</h3>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="pick-bar flex flex-wrap gap-1.5">
               {PHASE_OPTIONS.map((p) => (
                 <button key={p.id} type="button" title={p.label} aria-pressed={phases.includes(p.id)} onClick={() => setPhases((prev) => (prev.includes(p.id) ? (prev.length > 1 ? prev.filter((x) => x !== p.id) : prev) : [...prev, p.id]))} className={chip(phases.includes(p.id))}>{{ GPP: '一般準備', SPP: '專項準備', COMP: '比賽期' }[p.id] || p.id}</button>
               ))}
@@ -310,14 +310,14 @@ export default function WorkoutEditorModal({
           <h2 className="truncate py-3 font-editorial-title text-base font-bold">{title || (isEdit ? `編輯課表：${workout.name}` : '新增課表')}</h2>
           <div className="flex shrink-0 items-center gap-1">
             <GuideButton resolve={editorGuide} className="border border-line text-ink hover:border-ink" />
-            <button type="button" aria-label="關閉" onClick={close} className="flex h-12 w-12 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
+            <button type="button" aria-label="關閉" onClick={close} className="icon-btn flex h-12 w-12 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
           </div>
         </div>
 
         <div className="flex min-h-0 flex-1">
           {/* 電腦：左側固定選單，內容各自捲動 */}
           <aside aria-label="編輯選單" className="hidden w-80 shrink-0 flex-col border-r border-line bg-surface lg:flex">
-            <div role="tablist" data-guide="ed-tools" className="flex shrink-0 border-b border-line bg-paper">
+            <div role="tablist" data-guide="ed-tools" className="tab-bar flex shrink-0 border-b border-line bg-paper">
               {Object.entries(panels).map(([id, p]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 flex-1 border-b-2 font-bold ${tab === id ? 'border-track bg-surface text-ink' : 'border-transparent text-muted'}`}>{p.title}</button>)}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3">{panels[tab].body}</div>

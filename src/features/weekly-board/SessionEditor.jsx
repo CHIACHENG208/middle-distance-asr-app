@@ -93,7 +93,7 @@ export default function SessionEditor({ planner, index, slot, session, athletes,
             <button type="button" aria-pressed={!session.auto} onClick={() => onPatchSession({ auto: !session.auto })} title={session.auto ? '重排時會換新' : '重排時會保留'} className={`inline-flex min-h-10 items-center gap-1 rounded-xs border bg-surface px-2.5 font-bold ${session.auto ? 'border-line text-muted' : 'border-ink text-ink'}`}>
               {session.auto ? <>可重排</> : <><Lock className="h-3 w-3" />固定</>}
             </button>
-            <button type="button" aria-label="刪掉這堂" onClick={onRemove} className="flex h-10 w-10 items-center justify-center rounded-xs border border-line bg-surface text-muted hover:text-track"><Trash2 className="h-4 w-4" /></button>
+            <button type="button" aria-label="刪掉這堂" onClick={onRemove} className="btn-risk flex h-10 w-10 items-center justify-center rounded-xs border border-line bg-surface text-muted hover:text-track"><Trash2 className="h-4 w-4" /></button>
           </div>
         ) : <button type="button" onClick={() => { onCreateBlank(); setTab('edit'); }} className="min-h-10 rounded-xs border border-line bg-surface px-3 font-bold text-ink">自己寫</button>}
       </div>

@@ -58,7 +58,7 @@ export default function WorkoutDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle shrink-0 flex items-center justify-center"
+            className="icon-btn min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle shrink-0 flex items-center justify-center"
             aria-label="關閉抽屜 (Esc)"
             title="關閉 (Esc)"
           >
@@ -184,7 +184,7 @@ export default function WorkoutDrawer({
                 onClose();
                 onDelete?.(id);
               }}
-              className="link-btn inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
+              className="btn-risk link-btn inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/40 bg-surface text-xs font-bold text-track hover:bg-track-tint"
             >
               <Trash2 className="w-3.5 h-3.5" />
               刪除

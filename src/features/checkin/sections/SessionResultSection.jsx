@@ -21,7 +21,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
         {plan && <p className="text-sm text-muted">{plan.label}，課表是 {plan.plannedReps} {unit}</p>}
       </div>
       {withReps.length > 1 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="pick-bar flex flex-wrap gap-1.5">
           {withReps.map((p) => (
             <button key={p.key} type="button" aria-pressed={plan?.key === p.key}
               onClick={() => patch({ sessionPlanKey: p.key, completedReps: null, incompleteReason: null })}
@@ -34,7 +34,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
       {plan && (
         <>
           {plan.plannedReps <= 12 ? (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="pick-bar flex flex-wrap gap-1.5">
               {Array.from({ length: plan.plannedReps + 1 }, (_, n) => (
                 <button key={n} type="button" aria-pressed={done === n} onClick={() => pick(n)} className={chip(done === n)}>
                   {n === plan.plannedReps ? `${n} 都做完` : n}
@@ -52,7 +52,7 @@ export default function SessionResultSection({ plans, draft, patch }) {
           {done !== null && done < plan.plannedReps && (
             <div className="space-y-1.5">
               <p className="text-sm font-bold text-ink">為什麼沒做完</p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="pick-bar flex flex-wrap gap-1.5">
                 {INCOMPLETE_REASONS.map((r) => (
                   <button key={r.id} type="button" aria-pressed={draft.incompleteReason === r.id}
                     onClick={() => patch({ incompleteReason: r.id })} className={chip(draft.incompleteReason === r.id)}>

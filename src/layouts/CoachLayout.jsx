@@ -108,7 +108,7 @@ export default function CoachLayout() {
                 window.__MDJH_FORM_DIRTY__ = false;
                 window.location.reload();
               }}
-              className="min-h-10 shrink-0 rounded-xs bg-ink px-3.5 text-sm font-bold text-white"
+              className="btn-sub min-h-10 shrink-0 rounded-xs bg-ink px-3.5 text-sm font-bold text-white"
             >
               儲存完畢，立即套用新版
             </button>

@@ -55,7 +55,7 @@ export default function TrashDrawer({
             type="button"
             onClick={onClose}
             aria-label="關閉垃圾桶"
-            className="p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
+            className="icon-btn p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
           >
             <X className="w-5 h-5" />
           </button>
@@ -98,7 +98,7 @@ export default function TrashDrawer({
             <button
               type="button"
               onClick={onPurgeExpired}
-              className="px-2.5 py-1 rounded-xs bg-sand text-white font-bold"
+              className="btn-risk px-2.5 py-1 rounded-xs bg-sand text-white font-bold"
             >
               清掉
             </button>
@@ -149,7 +149,7 @@ export default function TrashDrawer({
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="row-btns flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => onRestore(entry)}
@@ -205,7 +205,7 @@ export default function TrashDrawer({
                   type="button"
                   disabled={confirmWord.trim() !== '刪除'}
                   onClick={handleConfirmPermanentDelete}
-                  className="px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold disabled:opacity-40"
+                  className="btn-risk px-3.5 h-9 rounded-xs bg-track hover:bg-track-dark text-white text-xs font-bold disabled:opacity-40"
                 >
                   永久刪除
                 </button>

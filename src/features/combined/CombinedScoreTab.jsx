@@ -42,10 +42,10 @@ export default function CombinedScoreTab({
                 {prefillLabel}
               </button>
             )}
-            <button type="button" onClick={onClear} className="inline-flex h-8 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 text-xs text-muted hover:text-ink">
+            <button type="button" onClick={onClear} className="btn-risk inline-flex h-8 items-center gap-1 rounded-xs border border-line bg-surface px-2.5 text-xs text-muted hover:text-ink">
               清空
             </button>
-            <button type="button" onClick={copyLine} className="inline-flex h-8 items-center gap-1 rounded-xs bg-ink px-2.5 text-xs font-bold text-white hover:bg-track">
+            <button type="button" onClick={copyLine} className="btn-sub inline-flex h-8 items-center gap-1 rounded-xs bg-ink px-2.5 text-xs font-bold text-white hover:bg-track">
               {copied && <Check className="h-3.5 w-3.5" />}
               {copied ? '已複製' : '複製 LINE 戰報'}
             </button>

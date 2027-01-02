@@ -14,7 +14,7 @@ export const TONE = {
   other: 'tint-strong text-ink',
 };
 const SHOWN = 4; // 起始值
-const arrow = 'flex h-11 w-9 items-center justify-center text-muted hover:text-ink';
+const arrow = 'icon-btn flex h-11 w-9 items-center justify-center text-muted hover:text-ink';
 
 /** 從這週起 5 週：比賽、停練、段考、測驗。點一天去看那天的安排 */
 export default function CalendarGlance({ today, competitions, examWeeks, teamEvents, onOpenDay }) {

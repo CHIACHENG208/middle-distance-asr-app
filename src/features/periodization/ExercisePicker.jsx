@@ -39,8 +39,8 @@ function CustomForm({ pattern, onSave, onCancel }) {
         {supp && <label className="col-span-2 text-muted">器材<select value={form.equip} onChange={(e) => set('equip', e.target.value)} className="mt-1 h-10 w-full rounded-xs border border-line bg-surface px-1 text-ink">{SUPP_EQUIP.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}</select></label>}
       </div>
       <div className="flex gap-2">
-        <button type="button" onClick={onCancel} className="h-10 px-3 font-bold text-muted">取消</button>
-        <button type="button" disabled={!form.name.trim()} onClick={() => onSave({ ...JSON.parse(JSON.stringify(form)), name: form.name.trim(), sets: Math.max(1, form.sets || 1), reps: Math.max(1, form.reps || 1) })} className="h-10 flex-1 rounded-xs bg-ink font-bold text-white disabled:opacity-40">存到動作庫</button>
+        <button type="button" onClick={onCancel} className="btn-sub h-10 px-3 font-bold text-muted">取消</button>
+        <button type="button" disabled={!form.name.trim()} onClick={() => onSave({ ...JSON.parse(JSON.stringify(form)), name: form.name.trim(), sets: Math.max(1, form.sets || 1), reps: Math.max(1, form.reps || 1) })} className="btn-sub h-10 flex-1 rounded-xs bg-ink font-bold text-white disabled:opacity-40">存到動作庫</button>
       </div>
     </div>
   );
@@ -70,7 +70,7 @@ export default function ExercisePicker({ onAdd, onClose, startPattern = 'all' })
         <div className="flex h-[90dvh] w-full max-w-2xl flex-col overflow-hidden field-sheet text-xs">
         <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2 text-ink">
           <h2 className="font-editorial-title text-base font-bold">動作庫</h2>
-          <button type="button" aria-label="關閉動作庫" onClick={onClose} className="flex h-11 w-10 items-center justify-center"><X className="h-5 w-5" /></button>
+          <button type="button" aria-label="關閉動作庫" onClick={onClose} className="icon-btn flex h-11 w-10 items-center justify-center"><X className="h-5 w-5" /></button>
         </div>
         <div className="space-y-2 border-b border-line bg-paper p-3">
           <div className="relative">

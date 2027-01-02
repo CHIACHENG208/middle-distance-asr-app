@@ -41,7 +41,7 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="hidden h-11 w-11 items-center justify-center rounded-xs text-muted hover:bg-subtle hover:text-ink lg:inline-flex"
+              className="icon-btn hidden h-11 w-11 items-center justify-center rounded-xs text-muted hover:bg-subtle hover:text-ink lg:inline-flex"
               title={collapsedView ? '打開側邊選單' : '收起側邊選單'}
               aria-label={collapsedView ? '打開側邊選單' : '收起側邊選單'}
             >
@@ -55,7 +55,7 @@ export default function SidebarBrand({ collapsedView, forceExpanded, onToggleCol
             <button
               type="button"
               onClick={() => onNavigate?.()}
-              className="lg:hidden min-h-11 min-w-11 p-2 rounded-xs text-ink/80 hover:text-ink hover:bg-subtle flex items-center justify-center"
+              className="icon-btn lg:hidden min-h-11 min-w-11 p-2 rounded-xs text-ink/80 hover:text-ink hover:bg-subtle flex items-center justify-center"
               aria-label="關閉選單"
             >
               <X className="w-4 h-4" />

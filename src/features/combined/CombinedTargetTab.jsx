@@ -35,7 +35,7 @@ export default function CombinedTargetTab({ division, target, alloc, handTiming,
             onChange={(e) => onTargetChange(e.target.value)}
             className="h-9 w-24 rounded-xs border border-line bg-surface px-2 font-mono text-sm font-bold"
           />
-          <button type="button" onClick={onEvenSplit} className="h-9 rounded-xs bg-ink px-3 text-xs font-bold text-white hover:bg-track">
+          <button type="button" onClick={onEvenSplit} className="btn-sub h-9 rounded-xs bg-ink px-3 text-xs font-bold text-white hover:bg-track">
             平均分配
           </button>
           <button

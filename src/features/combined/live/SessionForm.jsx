@@ -37,7 +37,7 @@ export default function SessionForm({ athletes, trainingGroups, competitions, at
     <form onSubmit={submit} className="field-sheet space-y-4 p-4">
       <h2 className="band-top text-base font-black text-ink">{past ? '補登以前的全能成績' : '開始一場全能'}</h2>
       {near.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="pick-bar flex flex-wrap gap-1.5">
           {near.map((c) => {
             const on = form.meetName === c.name && form.date === c.date;
             return <button key={c.id || c.name} type="button" aria-pressed={on} onClick={() => set({ meetName: c.name, date: c.date })} className={`h-11 rounded-xs border px-3 text-sm font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{c.name}</button>;

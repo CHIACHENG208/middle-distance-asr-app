@@ -105,7 +105,7 @@ export default function TestDayPlanner() {
                   {TEST_TIERS.map((t) => <option key={t.tier} value={t.tier}>{t.tier}. {t.label}</option>)}
                 </select>
                 <input value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} placeholder="單位" className="h-9 w-20 rounded-xs border border-line bg-surface px-2" />
-                <button type="button" onClick={addCustom} disabled={!draft.name.trim() || !cfg?.updateAppConfig} className="inline-flex h-9 items-center gap-1 rounded-xs bg-track px-3 font-bold text-white disabled:opacity-40">
+                <button type="button" onClick={addCustom} disabled={!draft.name.trim() || !cfg?.updateAppConfig} className="btn-sub inline-flex h-9 items-center gap-1 rounded-xs bg-track px-3 font-bold text-white disabled:opacity-40">
                   新增
                 </button>
               </div>

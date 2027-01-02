@@ -27,7 +27,7 @@ export default function HomeDisplay({ settings, groups, athletes, isPhysio = fal
             <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="首頁顯示" className="home-display sheet-rise max-h-[88dvh] w-full overflow-y-auto p-5 outline-none sm:w-[36rem] sm:max-w-full">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-black text-ink">首頁顯示</h2>
-                <button type="button" aria-label="關閉" onClick={() => setOpen(false)} className="-mr-2 flex h-11 w-11 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
+                <button type="button" aria-label="關閉" onClick={() => setOpen(false)} className="icon-btn -mr-2 flex h-11 w-11 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
               </div>
               <div className="mt-1 grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>

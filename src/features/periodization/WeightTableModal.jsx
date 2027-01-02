@@ -34,7 +34,7 @@ export default function WeightTableModal({ settings, initialProfile, onSave, onC
         <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden field-sheet text-xs">
         <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3 text-ink">
           <h2 className="font-editorial-title text-base font-bold">各項目比重表</h2>
-          <button type="button" aria-label="關閉" onClick={onClose} className="flex h-10 w-10 items-center justify-center"><X className="h-5 w-5" /></button>
+          <button type="button" aria-label="關閉" onClick={onClose} className="icon-btn flex h-10 w-10 items-center justify-center"><X className="h-5 w-5" /></button>
         </div>
         <div className="flex-1 space-y-3 overflow-y-auto bg-surface p-4">
           <label className="block font-bold text-ink">

@@ -79,7 +79,7 @@ export default function AuditSummary({ counts, filter, onFilter, history, report
             <button
               type="button"
               onClick={onDeleteSelected}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xs text-xs font-bold bg-track hover:bg-track-dark text-white"
+              className="btn-risk inline-flex items-center gap-1 px-2.5 py-1 rounded-xs text-xs font-bold bg-track hover:bg-track-dark text-white"
             >
               <Trash2 className="w-3.5 h-3.5" />
               刪掉勾選的 {selectedCount} 筆

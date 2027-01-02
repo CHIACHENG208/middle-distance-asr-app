@@ -46,7 +46,7 @@ export default function ThresholdsWatchTab() {
 
       <section data-guide="watch" className="field-sheet space-y-3 p-5">
         <h2 className="text-sm font-bold text-ink">手錶要匯入哪些活動</h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="pick-bar flex flex-wrap gap-2">
           {WATCH_ACTIVITY_TYPES.map((id) => (
             <button key={id} type="button" aria-pressed={allowed.includes(id)} onClick={() => toggle(id)} className={`h-11 rounded-xs border px-4 text-sm font-bold ${allowed.includes(id) ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{WATCH_ACTIVITY_LABELS[id]}</button>
           ))}

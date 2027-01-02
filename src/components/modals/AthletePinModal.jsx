@@ -125,7 +125,7 @@ export default function AthletePinModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xs text-muted hover:bg-subtle hover:text-ink"
+            className="icon-btn p-1.5 rounded-xs text-muted hover:bg-subtle hover:text-ink"
             aria-label="關閉"
           >
             <X className="w-4 h-4" />

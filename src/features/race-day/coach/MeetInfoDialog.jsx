@@ -21,7 +21,7 @@ export default function MeetInfoDialog({ meet, onUpdate, onRemove, onClose }) {
       </Label>
       <div className="flex gap-2 pt-1">
         <button type="button" onClick={onClose} className="h-12 flex-1 rounded-xs bg-track text-base font-bold text-white">好了</button>
-        <button type="button" onClick={onRemove} className="tint-btn flex h-12 items-center gap-1.5 rounded-xs px-4 text-sm font-bold text-alert"><Trash2 className="h-4 w-4" />刪除這場比賽</button>
+        <button type="button" onClick={onRemove} className="btn-risk tint-btn flex h-12 items-center gap-1.5 rounded-xs px-4 text-sm font-bold text-alert"><Trash2 className="h-4 w-4" />刪除這場比賽</button>
       </div>
     </BoardDialog>
   );

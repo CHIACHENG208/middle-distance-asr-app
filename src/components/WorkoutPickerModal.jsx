@@ -36,10 +36,10 @@ export default function WorkoutPickerModal({ dayLabel, periodLabel, workouts, cu
       <div className="field-sheet flex h-[92dvh] w-full max-w-2xl flex-col overflow-hidden sm:h-[85dvh]">
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface pl-4 pr-1 text-ink">
           <h2 className="min-w-0 truncate py-3 font-editorial-title text-base font-bold">選課表 <span className="font-mono text-xs font-normal text-muted">{dayLabel} {periodLabel}</span></h2>
-          <button type="button" aria-label="關閉" onClick={onClose} className="flex h-12 w-12 shrink-0 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
+          <button type="button" aria-label="關閉" onClick={onClose} className="icon-btn flex h-12 w-12 shrink-0 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
         </div>
 
-        <div role="tablist" aria-label="用在哪一段" className="flex shrink-0 border-b border-line bg-surface">
+        <div role="tablist" aria-label="用在哪一段" className="tab-bar flex shrink-0 border-b border-line bg-surface">
           {[...WORKOUT_ROLES, { id: 'all', label: '全部' }].map((r) => (
             <button key={r.id} type="button" role="tab" aria-selected={role === r.id} onClick={() => setRole(r.id)} className={`min-h-12 flex-1 border-b-2 text-sm font-bold ${role === r.id ? 'border-track text-ink' : 'border-transparent text-muted hover:text-ink'}`}>{r.label}</button>
           ))}
@@ -63,8 +63,8 @@ export default function WorkoutPickerModal({ dayLabel, periodLabel, workouts, cu
           </div>
           {more && (
             <div className="space-y-1.5">
-              {role !== 'warmup' && role !== 'cooldown' && <div className="flex flex-wrap gap-1.5">{TYPES.map((f) => <button key={f.id} type="button" aria-pressed={type === f.id} onClick={() => setType(f.id)} className={chip(type === f.id)}>{f.label}</button>)}</div>}
-              <div className="flex flex-wrap gap-1.5">{[{ id: 'all' }, ...PHASE_OPTIONS].map((p) => <button key={p.id} type="button" aria-pressed={phase === p.id} onClick={() => setPhase(p.id)} className={chip(phase === p.id)}>{PHASE_TEXT[p.id] || '不限階段'}</button>)}</div>
+              {role !== 'warmup' && role !== 'cooldown' && <div className="pick-bar flex flex-wrap gap-1.5">{TYPES.map((f) => <button key={f.id} type="button" aria-pressed={type === f.id} onClick={() => setType(f.id)} className={chip(type === f.id)}>{f.label}</button>)}</div>}
+              <div className="pick-bar flex flex-wrap gap-1.5">{[{ id: 'all' }, ...PHASE_OPTIONS].map((p) => <button key={p.id} type="button" aria-pressed={phase === p.id} onClick={() => setPhase(p.id)} className={chip(phase === p.id)}>{PHASE_TEXT[p.id] || '不限階段'}</button>)}</div>
             </div>
           )}
         </div>

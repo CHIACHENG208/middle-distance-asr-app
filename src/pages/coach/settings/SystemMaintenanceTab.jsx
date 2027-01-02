@@ -110,7 +110,7 @@ export default function SystemMaintenanceTab() {
             更新跳部和重訓課表（J01–J16）
           </button>
         </div>
-        <button type="button" onClick={handleResetDefaults} className="min-h-11 text-sm font-bold text-track underline underline-offset-4">清掉全部，回到剛安裝的樣子</button>
+        <button type="button" onClick={handleResetDefaults} className="btn-risk min-h-11 text-sm font-bold text-track underline underline-offset-4">清掉全部，回到剛安裝的樣子</button>
       </section>
 
       <SchemaHealthPanel />

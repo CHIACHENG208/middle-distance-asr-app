@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-// 外觀的 7 項新樣子，每一項都能換回原本的。只記在這台裝置，不動資料庫，也不影響別人。
+// 外觀的 8 項新樣子，每一項都能換回原本的。只記在這台裝置，不動資料庫，也不影響別人。
 // 作用方式：<html data-look="nav pattern …"> 列出目前打開的項目，樣式在 src/look.css；
 // 圖示要換元件，用 useLookOn('icons')。src/styles/ 是原本的樣子，全部關掉就完全等於原本。
 export const LOOKS = [
@@ -9,6 +9,7 @@ export const LOOKS = [
   { id: 'pattern', label: '週期和行事曆用圖樣', desc: '空白、斜線、橫線、實心，黑白列印也分得出來' },
   { id: 'link', label: '次要按鈕只留底線', desc: '一塊只有一顆實心按鈕，其他的字加底線' },
   { id: 'tabs', label: '頁面裡的分頁用底線', desc: '玻璃留在最上面和最下面的主要分頁' },
+  { id: 'glass', label: '按鈕用液態玻璃', desc: '主要、次要、選一個、刪除各一種樣子。關掉就換回上面兩項的底線' },
   { id: 'icons', label: '田徑圖示', desc: '碼錶、跑道、號碼布、頒獎台' },
   { id: 'num', label: '計分板數字', desc: '日期、秒數、倒數用窄高的數字' },
 ];
@@ -28,12 +29,21 @@ function load() {
   }
 }
 
+/** 按鈕用玻璃時，這兩項（底線按鈕、底線分頁）先讓開；關掉玻璃就照原本選的 */
+export const UNDER_GLASS = ['link', 'tabs'];
+
+/** 目前真的套用的項目 */
+export function activeLooks(offIds) {
+  const glass = !offIds.includes('glass');
+  return IDS.filter((id) => !offIds.includes(id) && !(glass && UNDER_GLASS.includes(id)));
+}
+
 let off = typeof window === 'undefined' ? [] : load();
 const listeners = new Set();
 
 /** 把目前的選擇寫到 <html>。開頁時在 main.jsx 先跑一次，畫面才不會閃一下 */
 export function applyLook() {
-  document.documentElement.setAttribute('data-look', IDS.filter((id) => !off.includes(id)).join(' '));
+  document.documentElement.setAttribute('data-look', activeLooks(off).join(' '));
 }
 
 export function setLookOff(next) {

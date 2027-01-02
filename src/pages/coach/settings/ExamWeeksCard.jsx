@@ -76,7 +76,7 @@ export default function ExamWeeksCard({ appConfig, updateAppConfig, showToast })
           onChange={(e) => setDraft({ ...draft, end: e.target.value })}
           className="h-11 rounded-xs border border-line bg-surface px-3 text-sm text-ink"
         />
-        <button type="button" onClick={add} className="h-11 rounded-xs bg-ink px-3 text-sm font-bold text-white">
+        <button type="button" onClick={add} className="btn-sub h-11 rounded-xs bg-ink px-3 text-sm font-bold text-white">
           加入
         </button>
       </div>

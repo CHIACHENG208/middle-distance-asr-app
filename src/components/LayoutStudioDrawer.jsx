@@ -68,7 +68,7 @@ export default function LayoutStudioDrawer({ open, onClose, appConfig, onUpdateC
             <h2 className="text-base font-bold text-ink">版面調整</h2>
             <p className="text-xs text-muted">改了馬上看到，會自動存</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="關閉" className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5"><X className="h-5 w-5" /></button>
+          <button type="button" onClick={onClose} aria-label="關閉" className="icon-btn flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-ink/5"><X className="h-5 w-5" /></button>
         </header>
         <div className="flex-1 space-y-6 overflow-y-auto p-5">
           <Choice title="左邊選單" options={SIDEBAR} value={layout.sidebarMode} onPick={(id) => patch({ sidebarMode: id })} />

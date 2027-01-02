@@ -410,7 +410,7 @@ export default function AnalyticsPage({
                   onDeleteHistoryItem?.(selectedEntry.id);
                   setActiveSourceId('current');
                 }}
-                className="link-btn inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/35 bg-track-tint text-sm font-bold text-track hover:bg-track hover:text-white transition-colors"
+                className="btn-risk link-btn inline-flex items-center gap-1 px-3 h-11 rounded-xs border border-track/35 bg-track-tint text-sm font-bold text-track hover:bg-track hover:text-white transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 刪掉這週

@@ -85,7 +85,7 @@ function Waiting({ note, today, open, onOpen, onReply, onOpenAthlete }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <div className="min-w-[9rem] flex-1">
           <NoteHead note={note} today={today} onOpenAthlete={onOpenAthlete} />
-          <p className={`whitespace-pre-wrap break-words text-base leading-snug text-ink ${open ? '' : 'line-clamp-2'}`}>{note.note}</p>
+          <p className={`row-btns whitespace-pre-wrap break-words text-base leading-snug text-ink ${open ? '' : 'line-clamp-2'}`}>{note.note}</p>
         </div>
         {!open && <div className="ml-auto flex gap-1.5"><button type="button" aria-label={`回${note.athlete.name}`} onClick={onOpen} className={smallBtn}>回他</button>{seenBtn}</div>}
       </div>

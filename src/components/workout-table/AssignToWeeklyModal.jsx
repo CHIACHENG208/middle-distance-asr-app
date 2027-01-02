@@ -27,7 +27,7 @@ export default function AssignToWeeklyModal({ form, sheets, sheetNames, athletes
           <button
             type="button"
             onClick={form.close}
-            className="p-1 text-muted hover:text-ink"
+            className="icon-btn p-1 text-muted hover:text-ink"
             aria-label="關閉指派視窗"
           >
             <X className="w-4 h-4" />
@@ -54,7 +54,7 @@ export default function AssignToWeeklyModal({ form, sheets, sheetNames, athletes
               </select>
 
               {!form.sheetId && athletes.length > 0 && (
-                <div className="flex flex-wrap gap-1 pt-1 max-h-28 overflow-y-auto">
+                <div className="pick-bar flex flex-wrap gap-1 pt-1 max-h-28 overflow-y-auto">
                   {athletes.map((ath) => {
                     const picked = form.athleteIds.includes(ath.id);
                     return (

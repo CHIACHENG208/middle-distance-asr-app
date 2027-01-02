@@ -59,7 +59,7 @@ export default function TeamAnalyticsPage({ group, onGroup, onOpen, onGoWeekly }
               aria-label="上一週"
               disabled={week <= oldest}
               onClick={() => setWeek(shiftWeekStart(week, -1))}
-              className="flex h-11 w-11 items-center justify-center rounded-xs bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
+              className="icon-btn flex h-11 w-11 items-center justify-center rounded-xs bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -72,7 +72,7 @@ export default function TeamAnalyticsPage({ group, onGroup, onOpen, onGoWeekly }
               aria-label="下一週"
               disabled={week >= current}
               onClick={() => setWeek(shiftWeekStart(week, 1))}
-              className="flex h-11 w-11 items-center justify-center rounded-xs bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
+              className="icon-btn flex h-11 w-11 items-center justify-center rounded-xs bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
             >
               <ChevronRight className="h-5 w-5" />
             </button>

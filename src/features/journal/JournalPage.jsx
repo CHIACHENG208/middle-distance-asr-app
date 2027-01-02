@@ -109,12 +109,12 @@ function PersonView({ athlete, people, span, at, today, onBack, onSwitch, onSpan
     <div className="space-y-4">
       <div data-guide="focus" data-guide-bar="top" className="no-print sticky top-0 z-30">
         <div className="liquid-glass relative flex items-center gap-1 rounded-full p-1">
-          <button type="button" onClick={onBack} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-ink hover:bg-ink/5"><ArrowLeft className="h-4 w-4" />回全隊</button>
-          <button type="button" aria-label="上一位選手" onClick={() => step(-1)} className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5"><ChevronLeft className="h-5 w-5" /></button>
+          <button type="button" onClick={onBack} className="btn-sub inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-ink hover:bg-ink/5"><ArrowLeft className="h-4 w-4" />回全隊</button>
+          <button type="button" aria-label="上一位選手" onClick={() => step(-1)} className="icon-btn ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5"><ChevronLeft className="h-5 w-5" /></button>
           <select aria-label="換選手" value={athlete.id} onChange={(e) => onSwitch(e.target.value)} className="h-11 min-w-0 max-w-[15rem] flex-1 rounded-full bg-transparent text-center text-base font-bold text-ink outline-none">
             {people.map((a) => <option key={a.id} value={a.id}>{a.name} {a.mainEvent}</option>)}
           </select>
-          <button type="button" aria-label="下一位選手" onClick={() => step(1)} className="mr-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5"><ChevronRight className="h-5 w-5" /></button>
+          <button type="button" aria-label="下一位選手" onClick={() => step(1)} className="icon-btn mr-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5"><ChevronRight className="h-5 w-5" /></button>
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
