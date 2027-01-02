@@ -30,7 +30,7 @@ export default function AthletePbAndWatchFields({
           <button
             type="button"
             onClick={onAddPbRow}
-            className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xs bg-ink text-white text-xs font-bold hover:bg-track transition-colors"
+            className="btn-sub inline-flex items-center gap-1 px-2.5 h-8 rounded-xs bg-ink text-white text-xs font-bold hover:bg-track transition-colors"
           >
             新增項目
           </button>

@@ -26,7 +26,7 @@ export default function TestSummary({ meta, filledCount, totalDraftCount, failed
             <button
               type="button"
               onClick={onClear}
-              className="h-11 rounded-xs bg-white/15 px-3.5 text-sm font-bold text-white hover:bg-white/25"
+              className="btn-risk h-11 rounded-xs bg-white/15 px-3.5 text-sm font-bold text-white hover:bg-white/25"
             >
               清空本項草稿
             </button>

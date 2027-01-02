@@ -46,7 +46,7 @@
 
 ## 外觀選項
 
-7 項新樣子都能換回原本的，每台裝置自己選（`localStorage` 的 `mingde_look_off`），不進資料庫。清單在 `src/theme/look.js`，畫面在「設定 → 外觀」和調色盤按鈕。
+8 項新樣子都能換回原本的，每台裝置自己選（`localStorage` 的 `mingde_look_off`），不進資料庫。清單在 `src/theme/look.js`，畫面在「設定 → 外觀」和調色盤按鈕。
 
 - `src/styles/` 是原本的樣子，`src/index.css` 只排順序，順序不可調換。新樣子全部寫在 `src/look.css`，每一條用 `html[data-look~='…']` 開頭，測試會檢查。
 - 元件只加記號 class，記號本身沒有樣式。要換元件或文字才用 `useLookOn('…')`。
@@ -59,8 +59,21 @@
 | `pattern` | 空白 打基礎、恢復；斜線 練專項、停練；橫線 減量、段考；實心 比賽期、測驗；搭配色加粗底線 比賽 | `phasePattern()` 給的 `pt-*`，小圖例加 `pt-sm` |
 | `link` | 一塊一顆實心按鈕，其他是底線字；要選的格子有框，選中的加粗 | `.border-line`、`.tint-btn` 會自動套用；其他加 `link-btn`、`link-text`，一定要有框的加 `link-pick` |
 | `tabs` | 玻璃只給主要分頁，頁面裡的分頁用底線 | `.wk-seg`、`.page-tabs` |
+| `glass` | 按鈕四種液態玻璃，見下面。打開時 `link`、`tabs` 讓開（`activeLooks()`） | `btn-sub`、`btn-risk`、`icon-btn`、`pick-bar`、`tab-bar`、`row-btns` |
 | `icons` | 自己畫的田徑圖示 | `src/components/ui/TrackIcons.jsx` |
 | `num` | 數字用 Barlow Condensed，中文不變 | 不用加 |
+
+### 按鈕（`glass`）
+
+| 種類 | 什麼時候用 | 怎麼寫 |
+| --- | --- | --- |
+| 主要 | 發布、送出、存。一塊一顆，主色 | `bg-track text-white rounded-xs` |
+| 次要 | 取消、更多、匯出、加一堂。透明 | `border border-line bg-surface rounded-xs`、`tint-btn`；同一塊已經有主要的，加 `btn-sub`；只有圖示的加 `icon-btn` |
+| 選一個 | 分頁、組別、日期、幾分 | 外層 `wk-seg`、`tab-bar` 或 `pick-bar`，每一格寫 `aria-pressed` |
+| 刪除 | 刪除、清掉。紅字 | 加 `btn-risk` |
+
+- 清單每一列的一排小按鈕不換玻璃，外層加 `row-btns`：維持底線，列高不變。
+- 名單、課表卡片、數字維持實色。按鈕不用 `backdrop-filter`，一頁上百顆會掉格。
 
 要選的按鈕要寫 `aria-pressed`、`aria-checked` 或 `role`，不然會被當成一般按鈕，只剩底線。
 

@@ -147,7 +147,7 @@ export default function DayAgenda({ cell, plans, dayIndex, athleteMap, todayIso,
                   {rangeText(lv.startDate, lv.endDate, todayIso)}{lv.reason ? `　${lv.reason}` : ''}
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="row-btns flex items-center gap-1">
                 {lv.status === 'pending' && (
                   <button
                     type="button"

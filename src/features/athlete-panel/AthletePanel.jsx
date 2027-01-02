@@ -12,7 +12,7 @@ import CoachEventBests from '../athlete-progress/CoachEventBests';
 import { personPath } from '../team-first/useFocusAthlete';
 import { sorePartsOf } from './panelModel';
 
-const round = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5';
+const round = 'icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5';
 
 /** 點名字就在右邊看到今天的課表和秒數，名單不會不見。手機是整頁 */
 export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
@@ -62,7 +62,7 @@ export default function AthletePanel({ athleteId, canStep, onStep, onClose }) {
           <button type="button" aria-label="關閉" onClick={onClose} className={round}><X className="h-5 w-5" /></button>
         </header>
 
-        <div className="mb-3 grid grid-cols-7 gap-1" role="tablist" aria-label="這一週">
+        <div className="pick-bar mb-3 grid grid-cols-7 gap-1" role="tablist" aria-label="這一週">
           {DAYS_OF_WEEK.map((d) => (
             <button key={d.key} type="button" role="tab" aria-selected={dayKey === d.key} aria-label={`${d.label}${d.key === todayKey ? '，今天' : ''}`} onClick={() => setDayKey(d.key)}
               className={`min-h-11 rounded-xs text-sm font-bold ${dayKey === d.key ? 'bg-ink text-white' : byDay.get(d.key)?.sessions?.length ? 'bg-surface text-ink' : 'text-muted'}`}>

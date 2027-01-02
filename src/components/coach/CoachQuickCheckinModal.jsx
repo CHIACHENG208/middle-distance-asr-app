@@ -100,7 +100,7 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, on
         <form onSubmit={handleSave} className="max-h-[min(90dvh,100%)] w-full max-w-md space-y-5 overflow-y-auto rounded-lg shadow-2xl bg-surface p-5 text-sm">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-black text-ink">代填：{athlete.name}</h2>
-            <button type="button" aria-label="關閉" onClick={onClose} className="-mr-2 flex h-11 w-11 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
+            <button type="button" aria-label="關閉" onClick={onClose} className="icon-btn -mr-2 flex h-11 w-11 items-center justify-center text-muted hover:text-ink"><X className="h-5 w-5" /></button>
           </div>
 
           <fieldset className="space-y-2">
@@ -113,14 +113,14 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, on
 
           <fieldset className="space-y-2">
             <legend className="font-bold text-ink">他說多累，10 最累</legend>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="pick-bar grid grid-cols-5 gap-2">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <button key={n} type="button" aria-pressed={cr10 === n} onClick={() => setCr10(n)} className={pill(cr10 === n)}>{n}</button>)}
             </div>
           </fieldset>
 
           <fieldset className="space-y-2">
             <legend className="font-bold text-ink">身體怎麼樣</legend>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="pick-bar grid grid-cols-3 gap-2">
               {STATE_PRESETS.map((p) => <button key={p.id} type="button" aria-pressed={presetId === p.id} onClick={() => setPresetId(p.id)} className={pill(presetId === p.id, p.hasPain ? 'border-track bg-track' : undefined)}>{p.label}</button>)}
             </div>
             <p className="text-xs text-muted">睡眠、疲勞、痠痛、壓力要他自己填，這裡會留空。</p>
@@ -136,7 +136,7 @@ export default function CoachQuickCheckinModal({ athlete, defaultMinutes = 0, on
               </fieldset>
               <fieldset className="space-y-2">
                 <legend className="font-bold text-ink">多痛，10 最痛</legend>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="pick-bar grid grid-cols-5 gap-2">
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <button key={n} type="button" aria-pressed={painNrs === n} onClick={() => setPainNrs(n)} className={pill(painNrs === n)}>{n}</button>)}
                 </div>
               </fieldset>

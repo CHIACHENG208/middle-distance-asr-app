@@ -20,7 +20,7 @@ export default function EntryPicker({ entry, athletes, groups, prelimIds, onTogg
       {rows.map((g) => (
         <div key={g.id} role="group" aria-label={g.name} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-2">
           <span className="pt-2.5 text-sm font-bold text-muted">{g.name}</span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pick-bar flex flex-wrap gap-1.5">
             {g.list.map((a) => (
               <button key={a.id} type="button" aria-pressed={picked.has(a.id)} onClick={() => onToggle(a.id)} className={`h-11 rounded-xs px-3 text-base ${picked.has(a.id) ? 'bg-ink font-bold text-white' : 'tint-btn text-ink'}`}>
                 {a.name}{prelim.has(a.id) && <span className="ml-1.5 text-sm font-normal opacity-80">預賽</span>}

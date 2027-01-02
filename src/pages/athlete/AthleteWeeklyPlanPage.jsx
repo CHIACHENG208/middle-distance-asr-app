@@ -51,7 +51,7 @@ export default function AthleteWeeklyPlanPage() {
   const week = weekSessions(plan, (key, slotId) => isSessionCompleted(currentAthlete?.id, key, slotId, weekStart));
   const doneDays = new Set(DAYS_OF_WEEK.map((d) => d.key).filter((k) => { const own = week.list.filter((s) => s.dayKey === k); return own.length > 0 && own.every((s) => s.done); }));
   const rest = !day || day.sessionCount === 0 || !(day.sessions || []).length;
-  const NAV = 'flex h-11 w-11 items-center justify-center rounded-xs text-ink disabled:opacity-25';
+  const NAV = 'icon-btn flex h-11 w-11 items-center justify-center rounded-xs text-ink disabled:opacity-25';
 
   return (
     <div className="space-y-4">
@@ -67,7 +67,7 @@ export default function AthleteWeeklyPlanPage() {
               <h1 className="text-center text-base font-black text-ink">{WEEK_NAME[offset]}<span className="block text-xs font-normal text-muted">{formatWeekRangeLabel(weekStart).rangeText}</span></h1>
               <button type="button" aria-label="後一週" disabled={offset >= 0} onClick={() => move(7)} className={NAV}><ChevronRight className="h-5 w-5" /></button>
             </div>
-            <div className="mt-1 grid grid-cols-7 gap-1">
+            <div className="pick-bar mt-1 grid grid-cols-7 gap-1">
               {DAYS_OF_WEEK.map((d, i) => {
                 const has = plan?.days?.find((x) => x.dayKey === d.key)?.sessionCount > 0;
                 const active = d.key === dayKey;

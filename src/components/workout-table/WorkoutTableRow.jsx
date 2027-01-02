@@ -167,7 +167,7 @@ export default function WorkoutTableRow({ row, idx, colSet, cellPad, wide, typeF
           className={`${wide} ${cellPad} text-right whitespace-nowrap`}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="inline-flex items-center gap-1">
+          <div className="row-btns inline-flex items-center gap-1">
             <button
               type="button"
               onClick={(e) => onCopy(e, rx)}

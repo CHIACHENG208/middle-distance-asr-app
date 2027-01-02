@@ -19,7 +19,7 @@ export default function NoticeSheet({ meet, day, boards, workoutName, onCopy, on
   return (
     <BoardDialog wide title="通知和公假" onClose={onClose}>
       {boards.length > 1 && (
-        <div role="group" aria-label="哪一天" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="哪一天" className="pick-bar flex flex-wrap gap-1.5">
           {boards.map((b) => <button key={b.date} type="button" aria-pressed={b.date === board.date} onClick={() => { setDate(b.date); setId('all'); }} className={`h-11 rounded-xs px-3.5 font-bold tabular-nums ${b.date === board.date ? 'bg-ink text-white' : 'tint-btn text-ink'}`}>{md(b.date)} {weekdayText(b.date)}</button>)}
         </div>
       )}

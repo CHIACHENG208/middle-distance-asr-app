@@ -38,7 +38,7 @@ export default function RemindDialog({ people, groupNameOf, onCopy, onClose, sho
         <div className="sheet-rise flex max-h-[85dvh] w-full max-w-md flex-col rounded-t-lg bg-surface text-sm text-ink shadow-2xl sm:rounded-lg">
           <div className="flex items-center justify-between gap-2 py-2 pl-5 pr-2">
             <h2 className="text-lg font-black">提醒這 {people.length} 人</h2>
-            <button type="button" onClick={onClose} aria-label="關閉" className="flex h-11 w-11 items-center justify-center text-muted"><X className="h-5 w-5" /></button>
+            <button type="button" onClick={onClose} aria-label="關閉" className="icon-btn flex h-11 w-11 items-center justify-center text-muted"><X className="h-5 w-5" /></button>
           </div>
           <dl className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-2">
             {[...groups].map(([name, list]) => (

@@ -37,7 +37,7 @@ function MeetForm({ onAdd }) {
         <label className="font-bold text-muted">日期<input type="date" aria-label="比賽日期" value={date} onChange={(e) => setDate(e.target.value)} className={`${field} block min-w-0 appearance-none font-mono`} /></label>
         <label className="font-bold text-muted">名稱<input type="text" aria-label="比賽名稱" value={name} onChange={(e) => setName(e.target.value)} placeholder="可不填" className={field} /></label>
       </div>
-      <button type="button" disabled={!date} onClick={() => onAdd({ name: name.trim() || '主要比賽', date })} className="min-h-11 w-full rounded-xs bg-ink font-bold text-white disabled:opacity-40">{date ? '加入這場比賽' : '先選日期'}</button>
+      <button type="button" disabled={!date} onClick={() => onAdd({ name: name.trim() || '主要比賽', date })} className="btn-sub min-h-11 w-full rounded-xs bg-ink font-bold text-white disabled:opacity-40">{date ? '加入這場比賽' : '先選日期'}</button>
     </div>
   );
 }

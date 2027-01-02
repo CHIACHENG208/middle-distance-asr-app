@@ -75,7 +75,7 @@ function Tour({ steps, done = '知道了', onClose }) {
       <div ref={card} data-guide-card className="fixed max-h-[60dvh] w-[calc(100%-1.5rem)] max-w-[22.5rem] overflow-y-auto rounded-lg shadow-2xl bg-surface text-ink" style={place ? { left: place.card.left, top: place.card.top } : { left: 12, top: 12, visibility: 'hidden' }}>
         <div className="flex items-center justify-between border-b border-line bg-paper pl-4">
           <h2 className="text-sm font-bold">{now.title}</h2>
-          <button type="button" aria-label="關閉教學" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center text-muted"><X className="h-4 w-4" /></button>
+          <button type="button" aria-label="關閉教學" onClick={onClose} className="icon-btn flex h-11 w-11 shrink-0 items-center justify-center text-muted"><X className="h-4 w-4" /></button>
         </div>
         <p aria-live="polite" className="p-4 text-sm leading-relaxed">{text}</p>
         <div className="flex items-center gap-2 px-4 pb-4">

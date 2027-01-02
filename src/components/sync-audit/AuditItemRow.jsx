@@ -145,7 +145,7 @@ export default function AuditItemRow({ item, checked, onToggle, onEdit, onRemove
         )}
       </td>
       <td className="py-2.5 px-2.5 text-right whitespace-nowrap align-top">
-        <div className="inline-flex items-center gap-1">
+        <div className="row-btns inline-flex items-center gap-1">
           {canSelect && (
             <>
               <button

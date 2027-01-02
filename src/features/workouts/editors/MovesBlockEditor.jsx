@@ -28,7 +28,7 @@ export default function MovesBlockEditor({ block, onChange }) {
       {paste !== null && (
         <div className="flex gap-1.5">
           <input type="text" autoFocus aria-label="熱身文字" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="例：慢跑 800m + 擺腿 10下 + 3×60m 漸速跑" className={`${BOX} min-w-0 flex-1 bg-surface px-2.5`} />
-          <button type="button" disabled={!paste.trim()} onClick={() => { setItems([...items.filter((it) => it.name.trim()), ...movesFromText(paste)]); setPaste(null); }} className="h-10 rounded-xs bg-ink px-3 font-bold text-white disabled:opacity-40">加入</button>
+          <button type="button" disabled={!paste.trim()} onClick={() => { setItems([...items.filter((it) => it.name.trim()), ...movesFromText(paste)]); setPaste(null); }} className="btn-sub h-10 rounded-xs bg-ink px-3 font-bold text-white disabled:opacity-40">加入</button>
         </div>
       )}
       <ul ref={listRef} className="divide-y divide-line rounded-xs border border-line bg-surface">

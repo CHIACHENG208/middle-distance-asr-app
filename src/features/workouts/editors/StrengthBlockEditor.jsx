@@ -132,8 +132,8 @@ export default function StrengthBlockEditor({ block, onChange }) {
             className="w-full rounded-xs border border-line bg-paper p-2 font-mono text-ink"
           />
           <div className="flex justify-end gap-1.5">
-            <button type="button" onClick={() => setPasteOpen(false)} className="h-7 px-2.5 text-muted">取消</button>
-            <button type="button" onClick={handleApplyPaste} className="h-7 rounded-xs bg-track px-3 font-bold text-white">加入</button>
+            <button type="button" onClick={() => setPasteOpen(false)} className="btn-sub h-7 px-2.5 text-muted">取消</button>
+            <button type="button" onClick={handleApplyPaste} className="btn-sub h-7 rounded-xs bg-track px-3 font-bold text-white">加入</button>
           </div>
         </div>
       )}

@@ -312,7 +312,7 @@ export default function PeriodBlockManagerModal({
                 <button
                   type="button"
                   onClick={handleApplyContinue}
-                  className="min-h-11 w-full rounded-xs bg-ink px-3 font-bold text-white hover:opacity-90"
+                  className="btn-sub min-h-11 w-full rounded-xs bg-ink px-3 font-bold text-white hover:opacity-90"
                 >
                   從本週（第 {Math.max(0, Number(completedWeeks) || 0) + 1}/
                   {Math.max(0, Number(completedWeeks) || 0) + Math.max(1, Number(remainingWeeks) || 1)} 週）往後排

@@ -112,7 +112,7 @@ function AssessmentForm({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
+            className="icon-btn p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
             aria-label="關閉"
           >
             <X className="w-5 h-5" />

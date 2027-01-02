@@ -58,7 +58,7 @@ export default function GroupPrescriptionMatrixView({ workout, athletes = [], de
           <button
             type="button"
             onClick={handleCopyMatrix}
-            className={`inline-flex h-7 items-center gap-1 rounded-xs px-2.5 font-bold text-white ${
+            className={`btn-sub inline-flex h-7 items-center gap-1 rounded-xs px-2.5 font-bold text-white ${
               copied ? 'bg-turf' : 'bg-ink hover:bg-ink/90'
             }`}
           >

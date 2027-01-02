@@ -4,7 +4,7 @@ import NumberInput from '../../common/NumberInput';
 export default function ConversionForm({ form, set, tj, lj, hj }) {
   return (
     <div className="field-sheet p-4 space-y-3">
-      <div className="flex gap-1.5">
+      <div className="pick-bar flex gap-1.5">
         {[
           { id: 'tj', label: '三級跳三段比例' },
           { id: 'lj', label: '跳遠 V10 轉換' },

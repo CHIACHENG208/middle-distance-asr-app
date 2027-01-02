@@ -207,7 +207,7 @@ export default function HighJumpHeightTable({ athlete, onSaveTechMark, showToast
 
           <div>
             <label className="block font-bold text-ink mb-1">起跳點中線偏移（性別）</label>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="pick-bar grid grid-cols-2 gap-1.5">
               {[
                 { id: 'men', label: '男子 (0.85m)' },
                 { id: 'women', label: '女子 (0.65m)' },

@@ -81,7 +81,7 @@ function CompactList({ title, rows, footer, onOpen, onEditPlan }) {
     <HomeCard block="attention" guide="attention" title={title}>
       <ul className="flex-1 divide-y divide-line border-t border-line">
         {(all ? rows : rows.slice(0, PREVIEW)).map((row) => (
-          <li key={row.athlete.id} data-tone="alert" className="wk-row flex min-h-[3.9375rem] items-center gap-2 py-2 pl-4 pr-2">
+          <li key={row.athlete.id} data-tone="alert" className="row-btns wk-row flex min-h-[3.9375rem] items-center gap-2 py-2 pl-4 pr-2">
             <button type="button" onClick={() => onOpen(row.athlete.id)} className="min-w-0 flex-1 text-left">
               <span className="block truncate text-base font-bold leading-snug text-ink">{row.athlete.name}<span className="ml-2 text-sm font-normal text-muted">{row.athlete.mainEvent}</span></span>
               <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-alert">{shortReason(row)}</span>
@@ -104,7 +104,7 @@ export function FollowUpList({ people, footer = null, onOpen }) {
     <HomeCard block="attention" guide="attention" title={`昨天會痛的 ${people.length} 人`}>
       <ul className="flex-1 divide-y divide-line border-t border-line">
         {(all ? people : people.slice(0, PREVIEW)).map(({ athlete, worst }) => (
-          <li key={athlete.id} className="flex min-h-[3.9375rem] items-center gap-2 py-2 pl-4 pr-2">
+          <li key={athlete.id} className="row-btns flex min-h-[3.9375rem] items-center gap-2 py-2 pl-4 pr-2">
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-bold leading-snug text-ink">{athlete.name}<span className="ml-2 text-sm font-normal text-muted">{athlete.mainEvent}</span></p>
               <p className="text-sm font-bold leading-snug text-alert">昨天{worst.siteLabel}痛 {worst.nrs} 分</p>

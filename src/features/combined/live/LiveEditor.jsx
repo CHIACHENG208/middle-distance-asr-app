@@ -69,7 +69,7 @@ export default function LiveEditor({ session, athleteName, sessions, conflicts =
             <button type="button" disabled={saving || conflicts.length > 0 || !(score.complete || score.abandoned)} onClick={finish} className="h-11 rounded-xs bg-track px-5 text-sm font-bold text-white hover:bg-track-dark disabled:opacity-40">{saving ? '儲存中…' : score.abandoned ? '記成棄賽' : '比完，存成績'}</button>
             <button type="button" onClick={() => onCopy(session, score)} className="h-11 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink">複製戰報</button>
             {!score.complete && !score.abandoned && <span className="text-sm text-muted">還有 {score.totalEvents - score.completed} 項沒填，填的都存著</span>}
-            <button type="button" onClick={() => onDelete(session)} className="ml-auto h-11 px-2 text-sm font-bold text-muted hover:text-alert">刪掉這場</button>
+            <button type="button" onClick={() => onDelete(session)} className="btn-risk ml-auto h-11 px-2 text-sm font-bold text-muted hover:text-alert">刪掉這場</button>
           </div>
         </footer>
       </section>

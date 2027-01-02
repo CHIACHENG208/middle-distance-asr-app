@@ -15,7 +15,7 @@ export default function MonthGrid({ year, month, grid, dayPlans, athleteMap, sel
             type="button"
             onClick={() => onShiftMonth(-1)}
             aria-label="上個月"
-            className="inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5 sm:w-11"
+            className="icon-btn inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5 sm:w-11"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -26,7 +26,7 @@ export default function MonthGrid({ year, month, grid, dayPlans, athleteMap, sel
             type="button"
             onClick={() => onShiftMonth(1)}
             aria-label="下個月"
-            className="inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5 sm:w-11"
+            className="icon-btn inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5 sm:w-11"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

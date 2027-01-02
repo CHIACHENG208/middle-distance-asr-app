@@ -217,7 +217,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
                 <button
                   type="button"
                   onClick={handleSaveVlToAthlete}
-                  className="inline-flex items-center gap-1 px-2.5 h-7 rounded-xs bg-track text-white text-[0.6875rem] font-bold"
+                  className="btn-sub inline-flex items-center gap-1 px-2.5 h-7 rounded-xs bg-track text-white text-[0.6875rem] font-bold"
                 >
                   寫入選手實測 VL
                 </button>
@@ -225,7 +225,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
               <button
                 type="button"
                 onClick={() => setReps([])}
-                className="inline-flex items-center gap-1 px-2 h-7 rounded-xs border border-line bg-surface text-[0.6875rem] font-bold text-ink"
+                className="btn-risk inline-flex items-center gap-1 px-2 h-7 rounded-xs border border-line bg-surface text-[0.6875rem] font-bold text-ink"
               >
                 清空
               </button>
@@ -262,7 +262,7 @@ export default function SprintTracksideTool({ athlete, onUpdateField, showToast 
             placeholder="本趟秒數 (如 3.45)"
             className="h-9 px-2 rounded-xs border border-ink bg-surface font-mono font-bold"
           />
-          <button type="submit" className="inline-flex items-center justify-center gap-1 h-9 rounded-xs bg-ink text-white font-bold hover:bg-ink/90">
+          <button type="submit" className="btn-sub inline-flex items-center justify-center gap-1 h-9 rounded-xs bg-ink text-white font-bold hover:bg-ink/90">
             加入趟次
           </button>
         </form>

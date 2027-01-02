@@ -80,7 +80,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                 <button
                   type="button"
                   onClick={() => setTarget1Rm(String(est.wathen))}
-                  className="min-h-9 shrink-0 whitespace-nowrap rounded-xs bg-ink px-3 font-bold text-white hover:bg-ink/90"
+                  className="btn-sub min-h-9 shrink-0 whitespace-nowrap rounded-xs bg-ink px-3 font-bold text-white hover:bg-ink/90"
                 >
                   帶入配重表 ↓
                 </button>
@@ -138,7 +138,7 @@ export default function RmConversionTableTab({ currentAthlete, onSaveBenchmark }
                 <button
                   type="button"
                   onClick={() => onSaveBenchmark(saveLiftKey, Number(target1Rm))}
-                  className="inline-flex h-10 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
+                  className="btn-sub inline-flex h-10 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
                 >
                   存給這位選手
                 </button>

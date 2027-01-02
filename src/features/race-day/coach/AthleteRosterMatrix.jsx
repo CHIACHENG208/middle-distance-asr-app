@@ -42,7 +42,7 @@ export default function AthleteRosterMatrix({ meet, rosterRows = [], trainingGro
               <li data-guide="row" key={athlete.id} className="space-y-2 px-4 py-3">
                 <div className="flex items-start justify-between gap-2">
                   <p className="min-w-0 text-base font-bold text-ink">{athlete.name}<span className="ml-2 text-sm font-normal text-muted">{[athlete.classSeat, hasRace ? `${entryCount} 項` : '沒出賽'].filter(Boolean).join('　')}</span></p>
-                  <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="row-btns flex shrink-0 items-center gap-1.5">
                   {hasRace && <button type="button" aria-label={`複製 ${athlete.name} 個人通知`} title="複製個人通知" onClick={() => onCopyText(formatParentSummary(meet, athlete, { assemblies, entries, notices: meet?.notices || [] }), `已複製 ${athlete.name} 個人通知`)} className="tint-btn flex h-11 w-11 items-center justify-center rounded-xs text-ink"><Copy className="h-4 w-4" /></button>}
                   {canEditRace && <button type="button" aria-expanded={editing} onClick={() => setEditingId(editing ? null : athlete.id)} className={smallBtn}>{editing ? '好了' : '加項目'}</button>}
                   </span>

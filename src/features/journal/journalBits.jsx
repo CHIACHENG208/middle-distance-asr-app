@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { shiftAt, spanLabel } from './reportKinds';
 
-const arrow = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xs border border-line bg-surface text-ink disabled:opacity-30';
+const arrow = 'icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xs border border-line bg-surface text-ink disabled:opacity-30';
 export const mainBtn = 'inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xs bg-track px-4 text-sm font-bold text-white disabled:opacity-40';
 
 export function PeriodNav({ span, at, today, onChange }) {

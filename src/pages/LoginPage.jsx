@@ -213,7 +213,7 @@ export default function LoginPage() {
         </header>
 
         <div className="field-sheet overflow-hidden">
-          <div role="tablist" aria-label="身分" className="grid grid-cols-2 border-b border-line">
+          <div role="tablist" aria-label="身分" className="tab-bar grid grid-cols-2 border-b border-line">
             {[['athlete', '選手'], ['coach', '教練、防護員']].map(([id, label]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setErrorMsg(''); }} className={`h-12 border-b-2 text-base font-bold ${tab === id ? 'border-track text-ink' : 'border-transparent text-muted'}`}>{label}</button>
             ))}

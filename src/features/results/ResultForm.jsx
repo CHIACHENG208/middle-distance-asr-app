@@ -36,7 +36,7 @@ export default function ResultForm({ athletes, trainingGroups, competitions, eve
       <h2 className="card-band flex min-h-[3rem] items-center px-4 text-base font-black text-ink">登錄一筆成績</h2>
       <div className="space-y-4 border-t border-line p-4">
       {recent.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="pick-bar flex flex-wrap gap-1.5">
           {recent.map((c) => <button key={c.id || c.name} type="button" aria-pressed={form.meetName === c.name} onClick={() => set({ meetName: c.name, meetDate: c.date })} className={`h-11 rounded-xs border px-3 text-sm font-bold ${form.meetName === c.name ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}`}>{c.name}</button>)}
         </div>
       )}

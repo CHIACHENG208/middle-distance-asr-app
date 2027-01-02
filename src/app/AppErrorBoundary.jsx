@@ -45,7 +45,7 @@ export default class AppErrorBoundary extends React.Component {
                     }
                     window.location.href = '/login';
                   }}
-                  className="px-4 h-10 rounded-xs border border-line bg-surface hover:bg-subtle text-ink text-xs font-bold"
+                  className="btn-risk px-4 h-10 rounded-xs border border-line bg-surface hover:bg-subtle text-ink text-xs font-bold"
                 >
                   清除本機暫存並回登入頁
                 </button>

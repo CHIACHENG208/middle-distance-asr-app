@@ -140,7 +140,7 @@ export default function WeeklyAudiencePreview({
           <button
             type="button"
             onClick={previewMode === 'compare' ? handleCopyAllSelected : handleCopySingle}
-            className="inline-flex items-center gap-1 px-3.5 h-11 rounded-xs bg-ink hover:bg-ink/90 text-white font-bold"
+            className="btn-sub inline-flex items-center gap-1 px-3.5 h-11 rounded-xs bg-ink hover:bg-ink/90 text-white font-bold"
           >
             {copiedKey && <Check className="w-3.5 h-3.5 text-split" />}
             {previewMode === 'compare' ? '批次複製 LINE' : '複製個人 LINE'}
@@ -186,7 +186,7 @@ export default function WeeklyAudiencePreview({
       ) : (
         <div className="p-4 sm:p-5 space-y-4">
           <div className="no-print flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="pick-bar flex flex-wrap gap-1.5">
               {selectedAthletes.map((ath) => (
                 <button
                   key={ath.id}

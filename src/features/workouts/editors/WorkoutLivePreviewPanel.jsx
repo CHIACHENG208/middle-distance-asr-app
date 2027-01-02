@@ -130,7 +130,7 @@ export default function WorkoutLivePreviewPanel({ draftWorkout, athletes = [], d
       <button
         type="button"
         onClick={handleCopy}
-        className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xs font-bold text-white ${
+        className={`btn-sub inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xs font-bold text-white ${
           copied ? 'bg-turf' : 'bg-ink hover:bg-ink/90'
         }`}
       >

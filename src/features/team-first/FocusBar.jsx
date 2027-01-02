@@ -2,7 +2,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Edit3, FileCheck2, KeyRound, Refr
 import MoreMenu from '../../components/common/MoreMenu';
 import { useApp } from '../../contexts/AppContext';
 
-const round = 'flex h-11 w-9 sm:w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5';
+const round = 'icon-btn flex h-11 w-9 sm:w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ink/5';
 
 /** 個人頁最上面唯一的一列：回全隊、是誰、換人、少用的動作。往下捲也看得到 */
 export default function FocusBar({ athlete, athletes, groups, backLabel = '回全隊', onBack, onSwitch }) {

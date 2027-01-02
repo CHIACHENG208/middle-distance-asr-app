@@ -29,7 +29,7 @@ export default function PwaInstallModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xs text-muted hover:bg-subtle"
+            className="icon-btn p-2 rounded-xs text-muted hover:bg-subtle"
             aria-label="關閉"
           >
             <X className="w-5 h-5" />
@@ -131,7 +131,7 @@ export default function PwaInstallModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 h-10 rounded-xs bg-ink text-white text-sm font-bold hover:bg-ink/90"
+              className="btn-sub px-5 h-10 rounded-xs bg-ink text-white text-sm font-bold hover:bg-ink/90"
             >
               關閉
             </button>

@@ -1,4 +1,4 @@
-import { LOOKS, setAllLooks, toggleLook, useLookOff } from '../../theme/look';
+import { LOOKS, UNDER_GLASS, setAllLooks, toggleLook, useLookOff } from '../../theme/look';
 
 const CHOICES = [
   { on: true, label: '新的' },
@@ -9,6 +9,7 @@ const CHOICES = [
 export default function LookSettings({ folded = false }) {
   const off = useLookOff();
   const now = off.length === 0 ? true : off.length === LOOKS.length ? false : null;
+  const glass = !off.includes('glass');
   const rows = (
     <ul className="divide-y divide-line">
       {LOOKS.map((x) => (
@@ -16,9 +17,9 @@ export default function LookSettings({ folded = false }) {
           <label className="flex min-h-[3.25rem] cursor-pointer items-center justify-between gap-3 py-1.5">
             <span className="min-w-0">
               <span className="block text-sm font-bold text-ink">{x.label}</span>
-              <span className="block text-xs text-muted">{x.desc}</span>
+              <span className="block text-xs text-muted">{glass && UNDER_GLASS.includes(x.id) ? '「按鈕用液態玻璃」關掉後才會用到' : x.desc}</span>
             </span>
-            <input type="checkbox" checked={!off.includes(x.id)} onChange={() => toggleLook(x.id)} className="h-6 w-6 shrink-0 accent-track" />
+            <input type="checkbox" checked={!off.includes(x.id)} disabled={glass && UNDER_GLASS.includes(x.id)} onChange={() => toggleLook(x.id)} className="h-6 w-6 shrink-0 accent-track disabled:opacity-40" />
           </label>
         </li>
       ))}

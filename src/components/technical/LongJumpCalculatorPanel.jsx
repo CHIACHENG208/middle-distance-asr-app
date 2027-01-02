@@ -292,7 +292,7 @@ export default function LongJumpCalculatorPanel({ athlete, athleteMss, onSaveTec
               <button
                 type="button"
                 onClick={() => setFly10Input((10 / athleteMss).toFixed(2))}
-                className="px-2 py-1 rounded-xs bg-ink text-split text-xs min-h-9 font-bold"
+                className="btn-sub px-2 py-1 rounded-xs bg-ink text-split text-xs min-h-9 font-bold"
               >
                 用 {athlete?.name} 的最快速度
               </button>

@@ -18,7 +18,7 @@ import { addDaysToDateKey, getMondayDateKey, getTaipeiDayKey, todayTaipei } from
 import { useCopy } from '../../features/site-copy/useCopy';
 
 const taipeiHour = () => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
-const NAV = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xs text-ink disabled:opacity-30';
+const NAV = 'icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xs text-ink disabled:opacity-30';
 
 /** 我的回報：上面選哪一天，下面分練前、練後。表單本體在 PreCheckCard 和 features/checkin */
 export default function AthleteQuickCheckinPage() {

@@ -33,7 +33,7 @@ function Scale({ item, value, onPick }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
       <span className="min-w-[6rem] flex-1"><span className="block font-bold text-ink">{item.label}</span><span className="block text-xs leading-tight text-muted">5 {item.highLabel}</span></span>
-      <div role="radiogroup" aria-label={item.label} className="flex shrink-0 gap-1">
+      <div role="radiogroup" aria-label={item.label} className="pick-bar flex shrink-0 gap-1">
         {HOOPER_CHOICES.map((n) => <button key={n} type="button" role="radio" aria-checked={value === n} onClick={() => onPick(n)} className={choice(value === n, 'h-11 w-10 tabular-nums')}>{n}</button>)}
       </div>
     </div>
@@ -50,7 +50,7 @@ function PainQuestions({ form, set }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="shrink-0 font-bold text-ink">多痛？10 最痛</span>
-        <div className="flex gap-1">
+        <div className="pick-bar flex gap-1">
           {[2, 3, 4, 5, 7].map((n) => <button key={n} type="button" aria-pressed={form.painNrs === n} onClick={() => set({ painNrs: n })} className={choice(form.painNrs === n, 'h-11 w-10 tabular-nums')}>{n}</button>)}
         </div>
       </div>
@@ -106,7 +106,7 @@ export function PreCheckForm({ athlete, dateKey, saved = null, onSaved }) {
   return (
     <div data-guide="precheck" className="space-y-3 text-sm">
       {!saved && (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="pick-bar grid grid-cols-3 gap-2">
           {/* 三個一樣大、一樣顏色，要答的題目也一樣多：哪個比較省事，就會有人為了省事按哪個 */}
           {MODES.map(([id, label]) => <button key={id} type="button" disabled={saving} aria-pressed={mode === id} onClick={() => setMode(mode === id ? null : id)} className={choice(mode === id, 'min-h-14 px-1 text-base leading-tight')}>{label.map((x) => <span key={x} className="inline-block">{x}</span>)}</button>)}
         </div>
@@ -120,7 +120,7 @@ export function PreCheckForm({ athlete, dateKey, saved = null, onSaved }) {
           {mode === 'tired' && (
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-ink">有沒有哪裡痛？</span>
-              <div className="flex gap-1.5">
+              <div className="pick-bar flex gap-1.5">
                 {[[false, '沒有'], [true, '有']].map(([v, label]) => <button key={label} type="button" aria-pressed={form.hasPain === v} onClick={() => set({ hasPain: v })} className={choice(form.hasPain === v, 'h-11 px-5')}>{label}</button>)}
               </div>
             </div>

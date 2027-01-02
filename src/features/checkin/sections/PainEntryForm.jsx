@@ -102,7 +102,7 @@ export default function PainEntryForm({ disabled, onAdd }) {
           <span className="text-sm font-bold text-ink">{t('athlete.pain.scoreLabel')}</span>
           <span className="text-sm font-bold text-track">{band ? band.label : ''}</span>
         </div>
-        <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-11">
+        <div className="pick-bar grid grid-cols-6 gap-1.5 sm:grid-cols-11">
           {Array.from({ length: 11 }, (_, n) => (
             <button
               key={n}

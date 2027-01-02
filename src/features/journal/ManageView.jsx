@@ -114,8 +114,8 @@ export default function ManageView({ people, span, at, title, options, onOptions
 
           <HomeCard title="匯出" count={person ? `已選 ${own.length} 人` : title} guide="journalout">
             <div className="grid gap-4 p-4">
-              <div className="flex flex-wrap gap-2" role="group" aria-label="哪一種">{KINDS.map((k) => <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)} className={choice(kind === k.id)}>{k.label}</button>)}</div>
-              <div className="flex gap-2" role="group" aria-label="檔案">{[['pdf', 'PDF'], ['xlsx', 'Excel']].map(([id, label]) => <button key={id} type="button" aria-pressed={file === id} onClick={() => setFile(id)} className={`${choice(file === id)} flex-1`}>{label}</button>)}</div>
+              <div className="pick-bar flex flex-wrap gap-2" role="group" aria-label="哪一種">{KINDS.map((k) => <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)} className={choice(kind === k.id)}>{k.label}</button>)}</div>
+              <div className="pick-bar flex gap-2" role="group" aria-label="檔案">{[['pdf', 'PDF'], ['xlsx', 'Excel']].map(([id, label]) => <button key={id} type="button" aria-pressed={file === id} onClick={() => setFile(id)} className={`${choice(file === id)} flex-1`}>{label}</button>)}</div>
               <ExportOptions value={options} onChange={onOptions} />
               <button type="button" disabled={person && !own.length} onClick={() => onExport({ kind, file, at, athletes: person ? own : people, title })} className={`${mainBtn} h-12 w-full text-base`}>{person ? (own.length ? `看 ${own.length} 人的預覽` : '先勾選手') : '看預覽'}</button>
             </div>

@@ -151,7 +151,7 @@ export default function WorkoutManagerPage() {
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xs border border-track/35 bg-track-tint p-3.5">
           <p className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink"><ShieldAlert className="h-4 w-4 shrink-0 text-track" /><span><strong>{person.name}今天比較累，建議減量。</strong>{alert.alerts[0]?.message}</span></p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setReadiness('fatigued')} className="h-11 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark">改看減量版</button>
+            <button type="button" onClick={() => setReadiness('fatigued')} className="btn-sub h-11 rounded-xs bg-track px-4 text-sm font-bold text-white hover:bg-track-dark">改看減量版</button>
             <button type="button" onClick={() => navigate(personPath('/coach/monitor', person.id))} className="h-11 rounded-xs border border-line bg-surface px-4 text-sm font-bold text-ink hover:border-ink">看身體狀況</button>
           </div>
         </div>
@@ -192,7 +192,7 @@ export default function WorkoutManagerPage() {
               ].map(([label, options, value, set]) => (
                 <div key={label} className="flex items-start gap-2">
                   <span className="w-10 shrink-0 pt-2.5 font-bold text-muted">{label}</span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="pick-bar flex flex-wrap gap-1.5">
                     {options.map(([id, text]) => (
                       <button key={id} type="button" aria-pressed={value.includes(id)} onClick={() => set(value.includes(id) ? value.filter((x) => x !== id) : [...value, id])} className={`min-h-10 rounded-xs border px-3 font-bold ${value.includes(id) ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:bg-paper'}`}>{text}</button>
                     ))}
@@ -249,7 +249,7 @@ export default function WorkoutManagerPage() {
             onClick={() =>
               setDetailState({ workoutId: activeGroupId === 'jumps' ? 'j11' : 'w14' })
             }
-            className="h-10 rounded-xs bg-sand px-4 font-bold text-white hover:opacity-90"
+            className="btn-sub h-10 rounded-xs bg-sand px-4 font-bold text-white hover:opacity-90"
           >
             看恢復課表
           </button>

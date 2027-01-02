@@ -136,7 +136,7 @@ export default function LegalPage() {
             </button>
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 px-4 h-11 rounded-xs bg-ink hover:bg-track text-white text-sm font-bold transition-colors"
+              className="btn-sub inline-flex items-center gap-1.5 px-4 h-11 rounded-xs bg-ink hover:bg-track text-white text-sm font-bold transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               返回首頁

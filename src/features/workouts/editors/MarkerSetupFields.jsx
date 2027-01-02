@@ -83,7 +83,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
             <button
               type="button"
               onClick={() => onApplyAutoIntensity(auto, geo)}
-              className="inline-flex h-7 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
+              className="btn-sub inline-flex h-7 items-center gap-1 rounded-xs bg-track px-2.5 text-[0.6875rem] font-bold text-white hover:bg-track-dark"
               title="依器材高度、距離與種類自動帶入建議強度百分比與休息時間"
             >
               套用自動判定強度（{auto.lowPct}–{auto.highPct}%）
@@ -123,7 +123,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
               </button>
             )}
           </div>
-          <div className="flex flex-wrap gap-1 pt-0.5">
+          <div className="pick-bar flex flex-wrap gap-1 pt-0.5">
             {equipOptions.map((eq) => (
               <button
                 key={eq}
@@ -161,7 +161,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
               className={`${INPUT_CLS} w-24 font-normal`}
             />
           </div>
-          <div className="flex flex-wrap gap-1 pt-0.5">
+          <div className="pick-bar flex flex-wrap gap-1 pt-0.5">
             {MARKER_HEIGHT_PRESETS_CM.map((h) => (
               <button
                 key={h}
@@ -202,7 +202,7 @@ export default function MarkerSetupFields({ setup, onChange, onApplyAutoIntensit
               </button>
             )}
           </div>
-          <div className="flex flex-wrap gap-1 pt-0.5">
+          <div className="pick-bar flex flex-wrap gap-1 pt-0.5">
             {drillOptions.map((dr) => (
               <button
                 key={dr}

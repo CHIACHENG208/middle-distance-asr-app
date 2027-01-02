@@ -145,7 +145,7 @@ export default function TracksidePaceSheetModal({
             <button
               type="button"
               onClick={handleCopyLine}
-              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-xs bg-turf hover:bg-turf/90 text-white text-xs font-bold"
+              className="btn-sub inline-flex items-center gap-1.5 px-3 h-8 rounded-xs bg-turf hover:bg-turf/90 text-white text-xs font-bold"
             >
               複製 LINE 總表
             </button>
@@ -159,7 +159,7 @@ export default function TracksidePaceSheetModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
+              className="icon-btn p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle"
               aria-label="關閉"
             >
               <X className="w-4 h-4" />

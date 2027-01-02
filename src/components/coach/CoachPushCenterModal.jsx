@@ -227,7 +227,7 @@ export default function CoachPushCenterModal({
               type="button"
               disabled={sendingRemind || !summary?.configured || summary?.tableMissing}
               onClick={handleRemindUnchecked}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xs bg-ink px-3.5 font-bold text-white hover:opacity-90 disabled:opacity-40"
+              className="btn-sub inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xs bg-ink px-3.5 font-bold text-white hover:opacity-90 disabled:opacity-40"
             >
               {sendingRemind ? '傳送中…' : '現在提醒'}
             </button>
@@ -300,7 +300,7 @@ export default function CoachPushCenterModal({
                     </button>
                   )}
                 </div>
-                <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto py-0.5">
+                <div className="pick-bar flex max-h-36 flex-wrap gap-1.5 overflow-y-auto py-0.5">
                   {filteredAthletes.map((a) => {
                     const active = selectedAthleteIds.includes(String(a.id));
                     const hasPush = subscribedIdSet.has(String(a.id));

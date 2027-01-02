@@ -22,7 +22,7 @@ export default function TeamRecordDialog({ sec, onSave, onClose }) {
           <label key={key} className="block space-y-1"><span className="text-sm font-bold">{label}</span><input autoFocus={i === 0} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} placeholder={hint} className={field} /></label>
         ))}
         <button type="submit" disabled={saving} className="h-12 w-full rounded-xs bg-track text-base font-bold text-white hover:bg-track-dark disabled:opacity-40">{saving ? '儲存中…' : '儲存'}</button>
-        {sec.teamRecord && <button type="button" onClick={async () => (await onSave(sec, {})) && onClose()} className="h-11 w-full text-sm font-bold text-muted hover:text-track">刪掉這筆紀錄</button>}
+        {sec.teamRecord && <button type="button" onClick={async () => (await onSave(sec, {})) && onClose()} className="btn-risk h-11 w-full text-sm font-bold text-muted hover:text-track">刪掉這筆紀錄</button>}
       </form>
     </BoardDialog>
   );

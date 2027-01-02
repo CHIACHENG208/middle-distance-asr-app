@@ -133,7 +133,7 @@ export default function SyncAuditDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:bg-subtle hover:text-ink flex items-center justify-center"
+              className="icon-btn min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:bg-subtle hover:text-ink flex items-center justify-center"
               aria-label="關閉檢查結果"
             >
               <X className="w-5 h-5" />

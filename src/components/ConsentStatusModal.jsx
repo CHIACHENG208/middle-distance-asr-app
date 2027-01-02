@@ -231,7 +231,7 @@ export default function ConsentStatusModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle flex items-center justify-center"
+            className="icon-btn min-h-[36px] min-w-[36px] p-1.5 rounded-xs text-muted hover:text-ink hover:bg-subtle flex items-center justify-center"
             aria-label="關閉"
           >
             <X className="w-5 h-5" />
@@ -292,7 +292,7 @@ export default function ConsentStatusModal({
                     type="button"
                     disabled={loading}
                     onClick={() => handleRevoke(activeConsent.id)}
-                    className="link-btn px-2.5 h-8 rounded-xs border border-track/40 bg-track-tint text-track font-bold hover:bg-track hover:text-white transition-colors"
+                    className="btn-risk link-btn px-2.5 h-8 rounded-xs border border-track/40 bg-track-tint text-track font-bold hover:bg-track hover:text-white transition-colors"
                   >
                     撤回同意
                   </button>
@@ -377,7 +377,7 @@ export default function ConsentStatusModal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 h-9 rounded-xs bg-turf hover:opacity-90 text-white font-bold disabled:opacity-50"
+                  className="btn-sub px-4 h-9 rounded-xs bg-turf hover:opacity-90 text-white font-bold disabled:opacity-50"
                 >
                   登記
                 </button>
@@ -398,7 +398,7 @@ export default function ConsentStatusModal({
                 type="button"
                 disabled={loading}
                 onClick={handleResetPin}
-                className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink font-bold"
+                className="btn-risk inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs border border-line bg-surface hover:bg-subtle text-ink font-bold"
               >
                 清掉 PIN，登出所有手機
               </button>
@@ -432,7 +432,7 @@ export default function ConsentStatusModal({
                       setConfirmLifecycleMode('anonymize');
                       setConfirmText('');
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-sand text-white font-bold hover:opacity-90"
+                    className="btn-risk inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-sand text-white font-bold hover:opacity-90"
                   >
                     清掉姓名，只留統計
                   </button>
@@ -443,7 +443,7 @@ export default function ConsentStatusModal({
                       setConfirmLifecycleMode('hard_delete');
                       setConfirmText('');
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track text-white font-bold hover:bg-track-dark"
+                    className="btn-risk inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xs bg-track text-white font-bold hover:bg-track-dark"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     全部刪除

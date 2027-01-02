@@ -93,7 +93,7 @@ export default function CheckinTrackingPage() {
             {[{ id: 'all', short_name: '全部' }, ...trainingGroups].map((g) => <button key={g.id} type="button" aria-pressed={group === g.id} onClick={() => setGroup(g.id)} className={`h-10 flex-auto whitespace-nowrap rounded-full px-3.5 text-sm font-bold ${group === g.id ? 'wk-seg-on text-ink' : 'text-muted'}`}>{g.short_name}</button>)}
           </div>
           {view === 'day' && <p className="text-sm text-muted tabular-nums">{[`填了 ${sum.done} 人`, sum.pre && `只填練前 ${sum.pre} 人`, sum.missing && `沒填 ${sum.missing} 人`, sum.leave && `請假 ${sum.leave} 人`, sum.noPin && `還沒設 PIN ${sum.noPin} 人`, sum.noConsent && `沒有同意書 ${sum.noConsent} 人`].filter(Boolean).join('　')}</p>}
-          <div data-guide="trackonly" className="flex flex-wrap gap-1.5">
+          <div data-guide="trackonly" className="pick-bar flex flex-wrap gap-1.5">
             <button type="button" aria-pressed={only === 'waiting'} onClick={() => setOnly((o) => (o === 'waiting' ? '' : 'waiting'))} className={chip(only === 'waiting')}>等你看 {waiting}</button>
             <button type="button" aria-pressed={only === 'missing'} onClick={() => setOnly((o) => (o === 'missing' ? '' : 'missing'))} className={chip(only === 'missing')}>{view === 'week' ? '7 天都沒填' : '沒填'}</button>
             {sum.noConsent > 0 && <button type="button" aria-pressed={only === 'noConsent'} onClick={() => setOnly((o) => (o === 'noConsent' ? '' : 'noConsent'))} className={chip(only === 'noConsent')}>沒有同意書</button>}
