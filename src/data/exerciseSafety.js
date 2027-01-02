@@ -7,7 +7,7 @@ import { isOlympicLift } from '../engine/disciplines/strength';
 const has = (n, words) => words.some((w) => n.includes(w));
 
 const SPOT_WORDS = ['臥推', 'bench', '背蹲', '前蹲', '半蹲', '全蹲', '1/4 蹲', '深蹲', 'squat', '三頭肌伸展', '過頭三頭'];
-const NO_SPOT_EXCLUDE = ['高腳杯', 'goblet', '分腿', 'split', '啞鈴', '壺鈴', 'kbox', '單手', '單腳', '徒手', '跳', '推牆', '等長'];
+const NO_SPOT_EXCLUDE = ['箱上', '高腳杯', 'goblet', '分腿', 'split', '啞鈴', '壺鈴', 'kbox', '單手', '單腳', '徒手', '跳', '推牆', '等長'];
 const SPINE_WORDS = ['蹲', 'squat', '硬舉', 'deadlift', 'rdl', '上搏', '抓舉', '挺舉', '高拉', 'clean', 'snatch', '早安'];
 const UNSTABLE_WORDS = ['bosu', '抗力球', '瑜伽球', '平衡墊', '不穩定'];
 const VARIABLE_WORDS = ['鐵鍊', '彈力帶', 'band', 'chain'];
