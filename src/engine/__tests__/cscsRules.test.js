@@ -60,6 +60,7 @@ describe('cscsRules（教練規範：CSCS 第四版）', () => {
   it('動作安全標籤', () => {
     expect(exerciseSafetyTags('上搏').map((t) => t.code)).toContain('no_spot');
     expect(exerciseSafetyTags('上搏').map((t) => t.code)).not.toContain('spot');
+    expect(exerciseSafetyTags('前蹲舉').map((t) => t.code)).toEqual(['spot', 'spine']);
     expect(exerciseSafetyTags('臥推').map((t) => t.code)).toEqual(['spot', 'spine_bench']);
     expect(exerciseSafetyTags('單手啞鈴臥推').map((t) => t.code)).not.toContain('spot');
     expect(exerciseSafetyTags('半蹲').map((t) => t.code)).toEqual(['spot', 'spine']);

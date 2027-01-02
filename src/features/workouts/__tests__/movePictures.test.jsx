@@ -6,6 +6,8 @@ import { POSES, heightOf, skeletonOf } from '../poseVisual';
 import { mergeBuiltinWorkouts } from '../../../domain/workouts/builtinWorkouts';
 import { normalizeWorkoutToV2 } from '../../../domain/workouts/workoutAdapter';
 import { ALL_DEFAULT_WORKOUTS } from '../../../data/defaultWorkouts';
+import { addExercises, EXERCISES } from '../../../data/exerciseLibrary';
+import { CSCS_YOUTH } from '../../../engine/core/cscsRules';
 import V2BlockCardList from '../components/V2BlockCardList';
 
 const all = mergeBuiltinWorkouts(ALL_DEFAULT_WORKOUTS);
@@ -53,6 +55,37 @@ describe('動作要配哪些圖', () => {
     expect(of('Hang Power Clean')).toEqual(['hang-clean']);
     expect(of('分腿蹲／分腿蹲跳')).toEqual(['split-squat', 'split-jump']);
     for (const name of ['藥球屈髖 BOSU 側拋', '羅馬尼亞分腿蹲腳踝藥球', '藥球背肌前丟', '腹背肌等長維持']) expect(of(name), name).toEqual([]);
+  });
+
+  it('新增的 14 個重訓動作都有圖，打字寫的課表也配到自己的圖', () => {
+    const names = ['伏地挺身', '反式划船', '單手啞鈴划船', '箱上深蹲', '前蹲舉', '後腳抬高分腿蹲', '反向弓步', '側弓步', '單腳羅馬尼亞硬舉', '滑盤腿後收', '屈膝舉踵', '靠牆勾腳尖', '半跪姿單手肩推', '鳥狗式'];
+    for (const name of names) {
+      const x = EXERCISES.find((e) => e.name === name);
+      expect(POSES[x.id], name).toBeTruthy();
+      expect(pictureIdsOf({ name: `${name}：2×8` }), name).toEqual([x.id]);
+    }
+    // 原本的說法不受影響
+    const of = (name) => pictureIdsOf({ name });
+    expect([of('站姿啞鈴划船 3×8'), of('分腿蹲 3×8'), of('羅馬尼亞硬舉 3×5'), of('站姿肩推 2×12')]).toEqual([['row'], ['split-squat'], ['rdl'], ['shoulder-press']]);
+  });
+
+  it('新增的動作照 CSCS 國中範圍；要拿重量的不寫成自體重', () => {
+    const at = EXERCISES.findIndex((e) => e.id === 'push-up');
+    const added = EXERCISES.slice(at, at + 14);
+    expect(added.at(-1).id).toBe('bird-dog');
+    for (const x of added) {
+      const reps = parseInt(x.reps, 10);
+      expect(x.sets >= CSCS_YOUTH.sets[0] && x.sets <= CSCS_YOUTH.sets[1] && reps >= CSCS_YOUTH.reps[0] && reps <= CSCS_YOUTH.reps[1], x.name).toBe(true);
+      if (x.loadUnknown && reps < 10) expect(x.cue, x.name).toMatch(reps + 3 >= 10 ? /還能再做 3 下/ : /能做 10 下以上/);
+    }
+    const workout = { id: 'w', name: '測試', schemaVersion: 2, blocks: addExercises([], [EXERCISES.find((e) => e.id === 'front-squat'), EXERCISES.find((e) => e.id === 'push-up')]) };
+    const html = renderToStaticMarkup(<V2BlockCardList workout={workout} athlete={null} />);
+    expect(html.match(/自體重/g)).toHaveLength(1);
+    expect(html).toContain('能做 10 下以上的重量');
+  });
+
+  it('熱身動作不配圖', () => {
+    for (const x of EXERCISES.filter((e) => e.pattern === 'warm')) expect(pictureIdsOf({ exerciseId: x.id }), x.name).toEqual([]);
   });
 
   it('J02 腹背肌等長維持照原文顯示，不補預設的 5 下', () => {

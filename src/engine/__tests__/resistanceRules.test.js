@@ -12,6 +12,7 @@ describe('resistanceRules（CSCS 為預設，ACSM 2026 補充）', () => {
     expect(isPowerMove('半蹲')).toBe(false);
     expect(isSingleJointMove('二頭肌彎舉')).toBe(true);
     expect(isSingleJointMove('單腳舉踵')).toBe(true);
+    expect(isSingleJointMove('靠牆勾腳尖')).toBe(true);
     expect(isSingleJointMove('半蹲')).toBe(false);
   });
 
